@@ -89,3 +89,5 @@ The lead gives channel 5 more weight than the Reviewer (who did not size it sepa
 
 ---
 Addenda (dated, below this line only).
+
+**Addendum 1 (2026-12-06, before any shifter read was seen).** Section 5 item 2 states the shifter threshold as `0.15` "utility-index units". Under the `2019` linear form used here, shifters are in dollars (`04_utility.R`: `V_n = -C_n - E[OOP_n] - (rho/2) Var[OOP_n] + shifter_n`), and the logit index is `beta * V_n` with `beta = 1.05e-3` (`00_params.R:99`), before division by the nest parameter `mu`. The threshold is therefore restated as a shifter rise of at least `0.15 / 1.05e-3 = $143` in `f_250_400` and `f_gt400`. Because within-nest scaling divides by `mu < 1`, `$143` is a conservative (high) bar in log-odds terms. Raw dollar deltas are reported.
