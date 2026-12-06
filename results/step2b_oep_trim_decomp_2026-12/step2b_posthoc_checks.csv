@@ -1,0 +1,9 @@
+arm,check,value,pass
+A3,shifters_identical_to_extract,1,TRUE
+A3,scorecard_max_abs_diff,0,TRUE
+A3,dW_max_abs_diff,1.25055521493778e-11,TRUE
+A4,shifters_identical_to_extract,1,TRUE
+A4,scorecard_max_abs_diff,0,TRUE
+A4,dW_max_abs_diff,9.37916411203332e-12,TRUE
+D3,shifters_identical_to_extract,1,TRUE
+D4,shifters_identical_to_extract,1,TRUE

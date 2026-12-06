@@ -98,7 +98,8 @@ cms_oep_2026_state <- function(root) {
 
 # CMS 2026 targets: shares by state group, income band (with "other"
 # allocated above 400%), and age band; plus the CDF knots for Step B.
-cms_marketplace_targets <- function(root, oep_100_150_target = NA_real_) {
+cms_marketplace_targets <- function(root, oep_100_150_target = NA_real_, oep_trim_realloc = c("proportional", "150_250")) {
+  oep_trim_realloc <- match.arg(oep_trim_realloc)
   x <- cms_oep_2026_state(root)
   g <- x[, lapply(.SD, sum), by = state_group, .SDcols = setdiff(names(x), c("State_Abrvtn", "Pltfrm", "state_group"))]
   # Allocate "other/unknown income" above 400% FPL, split by known 400-500 vs >500.
@@ -119,10 +120,29 @@ cms_marketplace_targets <- function(root, oep_100_150_target = NA_real_) {
               oep_100_150_target > 0, oep_100_150_target < 1)
     low <- inc$band %in% c("100_138", "138_150")
     L <- sum(inc$people[low]); H <- sum(inc$people[!low])
+    if (oep_trim_realloc == "proportional") {
     alpha <- (oep_100_150_target / (1 - oep_100_150_target)) * (H / L)
     inc[low, people := people * alpha]
     oep_trim <- list(target = oep_100_150_target, raw_share = L / (L + H), alpha = alpha,
                      realized_share = sum(inc$people[low]) / sum(inc$people))
+    } else {
+      # Step 2b (D6), "150_250": the removed 100-150% mass is moved, within each state group, to the
+      # 150-200% and 200-250% bands pro rata, instead of renormalizing every other band. Total
+      # enrollment per state group and every band below 100% and from 250% up keep their raw CMS
+      # counts. alpha is pooled over both groups so the pooled 100-150% share hits the target, as in
+      # the proportional rule. Rationale: improper broker enrollment at 100-150% argues the true
+      # incomes are modestly higher, not above 400%. [EMPIRICAL MEANING; default OFF]
+      alpha <- oep_100_150_target * (L + H) / L
+      if (alpha > 1) stop("oep_trim_realloc = \"150_250\": target exceeds the raw 100-150% share.", call. = FALSE)
+      lo_b <- c("100_138", "138_150"); mid_b <- c("150_200", "200_250")   # band names, not row masks: by-group j sees group rows only
+      inc[, removed := sum(people[band %in% lo_b]) * (1 - alpha), by = state_group]
+      inc[low, people := people * alpha]
+      inc[, mid_tot := sum(people[band %in% mid_b]), by = state_group]
+      inc[band %in% mid_b, people := people + removed * people / mid_tot]
+      inc[, c("removed", "mid_tot") := NULL]
+      oep_trim <- list(target = oep_100_150_target, raw_share = L / (L + H), alpha = alpha,
+                       realized_share = sum(inc$people[low]) / sum(inc$people), realloc = oep_trim_realloc)
+    }
   }
   inc[, share_in_group := people / sum(people), by = state_group]
   inc[, cdf_hi := cumsum(share_in_group), by = state_group]
@@ -159,11 +179,12 @@ mkt_age_band <- function(a) {
   data.table::fcase(a < 18, "a0_17", a < 26, "a18_25", a < 35, "a26_34", a < 45, "a35_44", a < 55, "a45_54", default = "a55_64")
 }
 
-adjust_marketplace <- function(p, root, level = "cbo", seed = 20261125L, verbose = TRUE, oep_100_150_target = NA_real_) {
+adjust_marketplace <- function(p, root, level = "cbo", seed = 20261125L, verbose = TRUE, oep_100_150_target = NA_real_,
+                               oep_trim_realloc = "proportional") {
   need <- c("cov_marketplace_adj", "cov_offmarket_adj", "cov_nongroup_adj", "lawful_present", "pe_aca_magi_fpl_pct",
             "A_AGE", "wgt", "GESTFIPS", "hiu_id", "pid", "PH_SEQ", "tax_unit_ID_pppos")
   stopifnot(all(need %in% names(p)))
-  cms <- cms_marketplace_targets(root, oep_100_150_target = oep_100_150_target)
+  cms <- cms_marketplace_targets(root, oep_100_150_target = oep_100_150_target, oep_trim_realloc = oep_trim_realloc)
   T <- mkt_level_target(root, cms, level)
   M <- function(x) sum(x) / 1e6
 

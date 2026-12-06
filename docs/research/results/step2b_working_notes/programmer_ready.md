@@ -1,0 +1,26 @@
+# Programmer readiness note (bootstrap done; no R run, no edits)
+
+## (a) cm_params("p4", offer_kappa = 0) and cells_on_proj_income = FALSE
+Both pass as is. cm_params() applies named overrides after the preset (00_params.R:573-576; unknown names error). Both fields exist (offer_kappa :292, cells_on_proj_income :226); no new_fields entry needed.
+- offer_kappa = 0: score_policy perm mode reads prm$offer_kappa only (16_scenario.R:508); offer_kappa_temp is used only in temp mode, so irrelevant to the perm arm. kappa = 0 gives P1 = P0, so d = 0 (11_employer_offers.R:230) AND zero T2d gains (eo_gain_probs :112 uses the same kappa), so p4's two-way channel is also off. Code path stays the offers path (full-offer universe, premium loop), so it is a cleaner contrast than offers$mode = "none". I will log offers_lost_m (expect 0) as a check. Only run the perm arm for D1/D2 (skip temp to save time unless you want it).
+- cells_on_proj_income = FALSE: switches only the shifter-cell income (03_singles_data.R:172, 07_family_data.R:122) to annual FPL. Credits still use fpl_proj (03:74). NOTE for the prereg: off_dominance (03:~160, prm default) also keys on fpl_proj via ptc_cl > 0, so the trim also changes which observed OFF units are relabeled MKT at calibration, in both D3/D4 and A3/A4. That is a 5th channel (observed-choice relabel) that cells_on_proj_income = FALSE does not remove. I will count obs OFF->MKT relabels by arm.
+
+## (b) Saved A3/A4 objects
+None on disk. run_step2_d34_diagnostic.R never calls saveRDS; it writes only the three CSVs (choice_model/output and results/step2_v5_p4_2026-12/). S$cal, F$cal$delta, holders and dWbar must be regenerated: calibrate_baseline() + score_policy() per arm (~2.5 min each, as before). Plan: the step-2 reads (shifters by cell, dWbar and offers lost by band/coworker cell, mixed-household holder counts) come out of the same runner that does A3/A4 rescoring, so the reads cost no extra solves. I will saveRDS the small extracted tables (not full states) to choice_model/output/ (gitignored) so reruns are not needed for the memo.
+
+## (c) D5 hybrid base file
+Issue found: the trim does not touch Step B alone. cms$income feeds Step A too (11_marketplace_adjust.R:182-183, tg_inc), so the off-market -> marketplace relabel rates differ between v5 and v5_notrim, and cov_marketplace_adj / mkt_relabeled may differ by person. Then (i) a pid swap of fpl_proj_mkt is incoherent for people enrolled in one file and not the other, and (ii) the Step B tie-break draws can shift because enr differs. ("ESI identical" in the Step 2 memo is right; marketplace vs off-market labels were not checked.)
+Plan, all in a scratch script (no edit to build_v5.R or base_file/R):
+1. First check (cheap, reads two rds): count persons whose cov_marketplace_adj / mkt_relabeled / fpl_proj_mkt-NA-status differ between v5 and v5_notrim. If zero, the literal pid swap (fpl_proj_mkt + recompute mkt_sub_adj) is exact and I do that.
+2. If nonzero: reconstruct the pre-marketplace input from v5_notrim by undoing mkt_relabeled and mkt_unlawful_to_off (both flags are saved), then run a local copy of adjust_marketplace() that takes separate CMS targets for Step A and Step B. Validate the copy first: (NA, NA) must reproduce v5_notrim and (0.30, 0.30) must reproduce v5, identical() on all columns. Then build two hybrids: H_B = notrim Step A + trimmed Step B, H_A = trimmed Step A + notrim Step B. That splits relabeling from the income map cleanly (A3 -> H_B -> A4 and A3 -> H_A -> A4).
+Saved to data/processed/base_file/asec2026_persons_v5_hybrid_*.rds (gitignored), attrs recording the construction.
+
+## (c) D6 oep_trim_realloc switch
+Edit base_file/R/11_marketplace_adjust.R only (not protected; nothing hashes it; 06 untouched):
+- cms_marketplace_targets(root, oep_100_150_target = NA_real_, oep_trim_realloc = c("proportional", "150_250")) and adjust_marketplace(..., oep_trim_realloc = "proportional") passing it through. Default branch is the existing code untouched, so v5 and v4 builds are unchanged (v4 does not set a target at all).
+- "150_250": alpha2 = t (L + H) / L pooled (same pooled 100-150 share target 0.30 as v5), and within each state group the removed mass L_g (1 - alpha2) is added to 150_200 and 200_250 in proportion to their counts. Group totals and every band at 250%+ (400%+ included) and lt100 keep their raw counts. Flag for the prereg: proportional also inflates lt100 by ~1.30x; 150_250 does not.
+- Verification: rebuild v5 via the reconstructed-input route with the default arg and check identical() to the saved v5; a small unit test (new file, added to run_gates.sh) that the default returns identical targets to a call without the arg, and that 150_250 preserves group totals and 250%+ counts. No cm_params field, so test_params new_fields unchanged.
+- Build v5_trim150250 in a scratch script (adjust_marketplace on the reconstructed input, seed unchanged), score as A4' with p4 perm.
+
+## Run plan (one R process, sequential, after prereg commit)
+R1 (read-only check, seconds): label diff v5 vs v5_notrim. R2: hybrid + v5_trim150250 builds with identity checks. R3: one runner, arms A3, A4 (with step-2 reads), D1, D2, D3, D4, D5 (H_A, H_B), A4'; about 9 arms x ~2.5 min = ~25 min. Gates under UTF-8 after the D6 code change (~45 min).

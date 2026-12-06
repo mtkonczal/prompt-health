@@ -1,0 +1,13 @@
+item,value
+other_columns_identical,251
+persons_mkt_label_differs,41
+wgt_m_mkt_label_differs,0.102140525743558
+wgt_m_notrim_only_mkt,0.0395570806258259
+wgt_m_v5_only_mkt,0.0625834451177325
+persons_relabel_flag_differs,41
+persons_fpl_proj_na_status_differs,41
+wgt_m_fpl_proj_changed_both_enrolled,15.4310210064162
+mkt_u65_m_notrim,16.6086037680128
+mkt_u65_m_v5,16.6316301325047
+off_u65_m_notrim,3.22213118205638
+off_u65_m_v5,3.19910481756448
