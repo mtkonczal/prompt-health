@@ -1,0 +1,30 @@
+# Phase 4 T2b diagnostic (Neon's finding): why do the dispersion modes push up entrants and no-offer families?
+
+Run 2026-11-29 on branch p4-t2a (model code unchanged; `analysis/p4_t2b_diag.R <variant>`, one R process at a time, Session 14 config, base file v4). Variants: both channels as shipped; `_fw` dispersion in the 9.96% firewall only (family utility reads the flat scalars); `_ut` dispersion in the utility only (family firewall reads the flat scalars); `_fixsh` the mode's contributions with the FLAT-mode calibrated family shifters held fixed. Singles stay in the full mode in the channel splits (the splits are for families; singles contribute 0.68-0.72M of the above-400 entrants in every variant). CSVs: `p4_t2b_diag_<variant>_2026-11-29.csv` (+ `_shifters_`, `_cap_`). Correction: the first `_ut` runs were invalid (a data.table `set()` overwrote the columns being restored, so they equalled flat); fixed and rerun, only the corrected numbers are reported. No refit.
+
+## (a) Calibrated family shifters and budget caps
+Target-weighted mean of the calibrated family delta (dollars of utility), flat / size_mean / size_bins: ESI 6,480 / 6,575 / 6,944; MKT 2,439 / 2,466 / 2,648; largest MKT cell 8,851 / 9,179 / 10,128 (+3.7%, +14%). Family tau (G, B): 2,112 / 2,110 / 2,013 and 3,665 / 3,660 / 3,505. So the finding is confirmed: both ESI and MKT shifters rise, more in size_bins. The shifters move only when DISPERSION enters the UTILITY channel: with dispersion only in the firewall (`_fw`) the family delta is the flat one (ESI 6,479 / 6,478), with it in the utility (`_ut`) they equal the both-channel values (6,575 / 6,955).
+Budget cap (premium at least 30% of income) at base-year premiums, family HIUs with an offer 1 whose family ESI alternative is cap-blocked: 335 (1.61% of persons) flat, 488 (2.34%) size_bins; marketplace bronze blocked 3.8% flat vs 4.1% size_bins; HIUs whose observed alternative is cap-blocked and forced available: 221 flat, 220 size_mean, 268 size_bins. The cap bites more at the top of the dispersion, but it is a small slice.
+
+## (b) 60437 entrants above 400% FPL, no-offer families, R0 (millions of persons)
+| variant | R0 | offers lost | entrants 400%+ | entrants <400% | family 400%+ | no-offer family entrants | offer-holder family 400%+ | delta ESI | delta MKT | max delta MKT |
+|---|---|---|---|---|---|---|---|---|---|---|
+| flat | 1.0347 | 2.701 | 2.116 | 4.492 | 1.440 | 2.347 | 0.430 | 6480 | 2439 | 8851 |
+| size_mean | 1.0348 | 2.786 | 2.234 | 4.506 | 1.551 | 2.383 | 0.507 | 6575 | 2466 | 9179 |
+| size_mean_fw | 1.0333 | 2.685 | 2.167 | 4.476 | 1.490 | 2.348 | 0.479 | 6479 | 2453 | 8864 |
+| size_mean_ut | 1.0356 | 2.818 | 2.196 | 4.507 | 1.511 | 2.383 | 0.466 | 6575 | 2472 | 9187 |
+| size_mean_fixsh | 1.0357 | 2.664 | 2.161 | 4.476 | 1.485 | 2.343 | 0.477 | 6480 | 2439 | 8851 |
+| size_bins | 1.0506 | 3.237 | 2.602 | 4.639 | 1.886 | 2.458 | 0.750 | 6944 | 2648 | 10128 |
+| size_bins_fw | 1.0352 | 2.699 | 2.256 | 4.484 | 1.577 | 2.339 | 0.561 | 6478 | 2526 | 8914 |
+| size_bins_ut | 1.0410 | 3.194 | 2.420 | 4.663 | 1.708 | 2.463 | 0.573 | 6955 | 2628 | 10100 |
+| size_bins_fixsh | 1.0549 | 2.688 | 2.303 | 4.514 | 1.620 | 2.338 | 0.614 | 6480 | 2439 | 8851 |
+
+## Reading
+1. **No-offer families (Neon's mechanism): confirmed, and it is a calibration effect.** No-offer family entrants rise 2.347 to 2.383 (+1.5%) and 2.458 (+4.7%). With the flat shifters held fixed they do not move (2.343, 2.338), and with dispersion only in the firewall they do not move (2.348, 2.339). They move only when dispersion is in the utility channel (2.383, 2.463), through the recalibrated shifters. Base-year family marketplace persons among no-offer families also rise in size_bins (4.626M to 4.790M, +3.5%) and no-offer family persons in the enhanced state +0.5% / +4.0%.
+2. **Entrants above 400% FPL: three pieces.** Change vs flat (+0.118M size_mean, +0.486M size_bins): firewall-only +0.051 / +0.140; utility-only +0.080 / +0.304 (the two nearly add: 0.131 / 0.444). With flat shifters held fixed the rise is +0.045 / +0.187, so the shifter recalibration accounts for about 62% of the rise in both modes. Offer-holder families above 400% (0.430M flat) rise to 0.507 / 0.750M in the full modes, 0.477 / 0.614 with fixed flat shifters.
+3. **Offers lost.** Rise in both full modes (2.786, 3.237) comes from the utility channel (2.818, 3.194); the firewall channel alone lowers it slightly (2.685, 2.699); fixed flat shifters give 2.664 / 2.688, i.e. BELOW flat. So the "offers lost UP" surprise in `p4_t2b_results.md` is a recalibration effect: the dispersion raises the calibrated ESI and MKT shifters, which makes the marketplace relatively more attractive at the margin.
+4. **R0.** size_bins moves R0 to 1.0506 (+0.016): the utility-only run gives 1.0410, the firewall-only run 1.0352, fixed shifters 1.0549. It is a pool-composition effect: the marketplace pool gains more of the cap-blocked or low-delta groups when shifters recalibrate. Not interpretable as a policy result; it is above the 0.01 band I pre-registered but below the 0.03 surprise threshold.
+5. **Cap and fixed-shifter caveat.** In `size_bins_fixsh` the base-year family marketplace count is 7.955M vs 8.244M observed (the flat shifters no longer reproduce the base under size_bins premiums), so that variant is a counterfactual of "what the policy response would be if calibration ignored the dispersion", not a calibrated model.
+
+## What this implies (for the lead; no model change made)
+The upward drift in entrants, no-offer family entrants and offers lost under T2b is mostly the shifter recalibration absorbing dispersion in the utility channel (about 62% of the above-400 rise), not the 9.96% firewall. T2a does not address that. Options for the owner: (i) accept `size_mean` as the T2b default candidate (smaller recalibration effect: +0.118M above 400%); (ii) calibrate the dispersion modes with shifters by size class or pool cells differently (a calibration change, an owner-level decision, not done); (iii) keep flat. Nothing refit.

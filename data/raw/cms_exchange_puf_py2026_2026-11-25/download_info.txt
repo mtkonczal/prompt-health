@@ -1,0 +1,12 @@
+Source: CMS Health Insurance Exchange Public Use Files, plan year 2026 (https://www.cms.gov/marketplace/resources/data/public-use-files). HealthCare.gov states only; state-based exchanges are in a separate PUF set.
+Downloaded: 2026-11-25 18:45:11 EST
+URL: https://download.cms.gov/marketplace-puf/2026/plan-attributes-puf.zip
+  File: plan-attributes-puf.zip  Bytes: 1001032  SHA256: 954e697885efcb709aed0be1de14075afe11704bf3447372960d08c879950af2  HTTP: 200
+URL: https://download.cms.gov/marketplace-puf/2026/rate-puf.zip
+  File: rate-puf.zip  Bytes: 16240924  SHA256: a05423ee91d137420510ca0d325fb8538861ace21d07ea062e8c3f6410732edf  HTTP: 200
+URL: https://www.cms.gov/files/document/rate-datadictionary-py26.pdf
+  File: rate-datadictionary-py26.pdf  Bytes: 257973  SHA256: b1e5915689fa9a26f64fb49ce5a6b3a883c5fc348b44ea88f870e8c8cd5e375a  HTTP: 200
+URL: https://www.cms.gov/files/document/planattributes-datadictionary-py26.pdf
+  File: planattributes-datadictionary-py26.pdf  Bytes: 458535  SHA256: ead6f97e18ab1cf814fa7c57b564d70d8e785f3cfa4f534c0123cbe4d679f371  HTTP: 200
+URL: https://www.cms.gov/files/document/exchange-pufs-faqs-py26.pdf-0
+  File: exchange-pufs-faqs-py26.pdf-0  Bytes: 145422  SHA256: c60c50f23fc247f63f4acf39cacf5232fcb8df623beca17f0f34115026a578a5  HTTP: 200

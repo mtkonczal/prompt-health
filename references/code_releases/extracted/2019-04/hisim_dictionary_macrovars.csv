@@ -1,0 +1,55 @@
+Common,Macro Variable Name,Description
+,&DIM.,maximum number of people in an HIU
+,&Marketplace_Exists.,whether ACA marketplace exists
+,,
+prep_for_simulated_hiu_file,&DIM_HC.,Maximum number of nondependent children (whose coverage types are held constant) in an HIU
+,&base_year.,The initial year of simulation
+,&DSETNAME.,Name stamp of output datasets
+,&ER_mandate_size.,Firm size (number of full-time employees or full-time equivalents) at which the employer mandate applies
+,&ER_mandate_nooffer.,Employer mandate penalty per person if they do not offer ESI
+,&ER_mandate_disregard.,Number of employees disregarded in the employer mandate penalty calculation
+,&ER_perceived_liability.,Adjustment factor to adjust the employer mandate penalty down to reflect employer avoidance of employer mandate penalty
+,&Caid_Expand.,Whether Medicaid expansion exists
+,&IM_exists.,Whether individual mandate exists
+,,
+simulate_multi_person_HIUs,&DIV_HIU2p.,A constant scaling factor applied to reduce the utility value
+,&alpha_ESI_Fpo_ESI.,allocation parameter for the ESI nest of the alternative of choosing ESI family plan with public insurance
+,&alpha_ESI_FpCD_ESI.,allocation parameter for the ESI nest of the alternative of choosing ESI family plan with Medicaid double coverage for children
+,&alpha_ESI_S_ESI.,allocation parameter for the ESI nest of the alternative of choosing ESI single plans with the rest being uninsured
+,&alpha_ESI_Spo_ESI.,allocation parameter for the ESI nest of the alternative of choosing ESI single plans with the rest either being on public insurance or being uninsured
+,&alpha_onmarket_onmarket.,allocation parameter for the nest of non-group in the marketplace of the alternatives of choosing non-group plans in the marketplace
+,&alpha_public_public.,allocation parameter for the public insurance nest associated with the alternatives of choosing Medicaid
+,&alpha_onmarket_F_public.,allocation parameter for the public insurance nest associated with the alternatives of choosing non-group plans in the marketplace
+,&alpha_ESI_Fpo_public.,allocation parameter for the public insurance nest associated with the alternative of choosing ESI family plan with public insurance
+,&alpha_ESI_FpCD_public.,allocation parameter for the public insurance nest associated with the alternative of choosing ESI family plan with Medicaid double coverage for eligible children
+,&alpha_ESI_Spo_public.,allocation parameter for the public insurance nest associated with the alternative of choosing ESI single plan with the rest either being on public insurance or being uninsured 
+,&alpha_onmarket_F_UN.,allocation parameter for the uninsured nest associated with the alternatives of choosing non-group plans in the marketplace
+,&alpha_ESI_S_UN.,allocation parameter for the uninsured nest associated with the alternative of choosing ESI single plan with the rest being uninsured
+,&alpha_ESI_Spo_UN.,allocation parameter for the uninsured nest associated with the alternative of choosing ESI single plan with the rest either being on public insurance or being uninsured 
+,&alpha_public_UN.,allocation parameter for the uninsured nest associated with the alternative of choosing Medicaid with the rest being uninsured
+,&mu_uninsured.,dissimilarity parameter for the uninsured nest
+,,
+simulate_single_person_HIUs,&DIV_HIU1.,A constant scaling factor applied to reduce the utility value
+,&EXCISE_TAX_THRESH_S.,threshold for excise tax on high-cost employer-sponsored single plans
+,,
+Common by,&mu_esi.,dissimilarity parameter for ESI nest
+simulate_multi_person_HIUs,&mu_onmarket.,dissimilarity parameter for the nest of non-group in the marketplace
+simulate_single_person_HIUs,&mu_offmarket.,dissimilarity parameter for the nest of non-group outside the marketplace
+,&mu_public.,dissimilarity parameter for the public insurance nest
+,,
+calc_U_ESI_Fpo_hiu2p,&MCD_pct.,Cost-sharing requirement in Medicaid
+,,
+calc_U_nongroup_hiu1,&network_breadth_b_ns.,A component of the shifter that penalizes marketplace plan due to narrow networks_unsubsidized_bronze
+,&network_breadth_b.,A component of the shifter that penalizes marketplace plan due to narrow networks_subsidized_bronze
+,&network_breadth_s_ns.,A component of the shifter that penalizes marketplace plan due to narrow networks_unsubsidized_silver
+,&network_breadth_s.,A component of the shifter that penalizes marketplace plan due to narrow networks_subsidized_silver
+,&nb_lt30.,A component of the shifter that penalizes marketplace plan due to narrow networks_age < 30
+,&nb_30to50.,A component of the shifter that penalizes marketplace plan due to narrow networks_age between 30 and 50
+,&nb_50p.,A component of the shifter that penalizes marketplace plan due to narrow networks_age > 50
+,&network_breadth_g_ns.,A component of the shifter that penalizes marketplace plan due to narrow networks_unsubsidized_gold
+,&network_breadth_g.,A component of the shifter that penalizes marketplace plan due to narrow networks_subsidized_gold
+,&network_breadth_offmarket.,A component of the shifter that penalizes outside the marketplace plan due to narrow networks_all tiers
+,,
+Common by,&budget_constraint_frac.,"A multiplification factor to income to limit the choice (i.e., if premiums for nongroup or ESI are greater than budget_constraint_frac*disposable income, then the HIU cannot make that choice)"
+calc_U_ESI_Fpo_hiu2p,&RA_param.,Risk aversion parameter that scales variance into a dollar penalty (CARA risk premium) for insured
+calc_U_nongroup_hiu1,,

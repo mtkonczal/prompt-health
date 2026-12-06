@@ -1,0 +1,3 @@
+Source: CBO, The Demographic Outlook: 2026 to 2056 (pub. 61879), supplemental demographic projections data (file 57059-2026-01). Downloaded by the user from cbo.gov and placed in manual_downloads/ on 2026-11-25 18:45; filed 2026-11-25.
+  File: 57059-2026-01-Demographic-Projections.zip  Bytes: 5071122  SHA256: 60c47190113c6ced49b52fc6e33a45a7ca877c725419c486c692e93c3748585d
+Contains example code from CBO (Example Python Code.py, Example Stata Code.do): read as documentation only, never executed.

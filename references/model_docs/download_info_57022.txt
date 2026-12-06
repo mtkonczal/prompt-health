@@ -1,0 +1,12 @@
+CBO publication 57022, retrieved 2026-11-28 (reviewer request; the legal-status/immigration imputation method cited by Hanson et al. 2023's appendix)
+
+Title: Estimating the Legal Status of Foreign-Born People, CBO Working Paper 2021-02, March 2021, by Julia Heinzel, Rebecca Heller and Natalie Tawil (53 PDF pages).
+Publication page: https://www.cbo.gov/publication/57022 (its summary: CBO adapted a methodology to estimate, annually, the number of people without legal status and to assign legal status to the foreign-born in survey data to match those totals).
+Original PDF URL: https://www.cbo.gov/system/files/2021-03/57022-Legal-Status.pdf
+
+Method: cbo.gov returns bot protection (HTTP 403) to automated requests and I did not try to evade it. Both files are the Internet Archive's copies:
+- PDF: https://web.archive.org/web/20211210030021id_/https://www.cbo.gov/system/files/2021-03/57022-Legal-Status.pdf
+  Archive snapshot timestamp 20211210030021 (2021-12-10 03:00:21 UTC); the request to web.archive.org/web/2021id_/... redirected to this snapshot. HTTP 200, application/pdf, 1,124,290 bytes.
+- Publication page: archive snapshot 20210511081800 (2021-05-11 08:18:00 UTC), saved as 2021-03_57022_publication_page_wayback-20210511081800.html.
+SHA256 of the PDF: d35f326ee5d15c3da4e85498b5ea60c2c3f870823d8bc57be7dbd8a165f09caf (all hashes in SHA256SUMS_57022.txt).
+The PDF is the archived original (the id_ form serves the unmodified bytes). I read the first page only to confirm title, authors and number; I did not review the paper's content.

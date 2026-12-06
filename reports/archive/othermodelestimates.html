@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other Models on the Enhanced Credits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Same visual system as checkpoint_2026-11-26.html: one reading column, full-width tables, data in mono. Light only. */
+:root {
+  --bg: #f6f7f8; --surface: #ffffff; --fg: #1a2026; --muted: #5a6570; --rule: #d9dee3;
+  --accent: #1d6a85; --accent-soft: #e3eff4;
+  --ok: #2f7d4f; --ok-soft: #e4f2e9; --warn: #9a6a12; --warn-soft: #f6eedb; --off: #6b7580; --off-soft: #eceff2;
+  /* series colors, used the same way in every chart */
+  --s-cbo: #1d6a85; --s-rep: #b4691b; --s-urb: #6a4c93; --s-oth: #7b8791; --s-obs: #2f7d4f;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 15.5px/1.6 var(--f-body); margin: 0; }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 2.5rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: grid; gap: .6rem; padding-bottom: 1.6rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px/1.2 var(--f-data); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 700 2.3rem/1.1 var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font: 600 1.5rem/1.2 var(--f-display); margin: 0; text-wrap: balance; }
+h3 { font: 600 1.05rem/1.3 var(--f-body); margin: 0; }
+p { margin: 0; max-width: 70ch; }
+.lede { font-size: 1.07rem; }
+.meta { color: var(--muted); font-size: .9rem; }
+nav.index { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding-block: 1rem; border-bottom: 1px solid var(--rule); font-size: .88rem; }
+nav.index a { color: var(--accent); text-decoration: none; }
+nav.index a:hover { text-decoration: underline; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section { display: grid; gap: 1rem; padding-block: 2.2rem; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: 0; }
+ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .45rem; max-width: 70ch; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .8rem; }
+.kpi { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; display: grid; gap: .25rem; align-content: start; }
+.kpi .v { font: 500 1.3rem/1.2 var(--f-data); font-variant-numeric: tabular-nums; }
+.kpi .l { font-size: .85rem; color: var(--muted); }
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: .87rem; }
+th, td { padding: .5rem .7rem; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 500 .74rem/1.3 var(--f-data); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--bg); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-family: var(--f-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.rep td { background: #fbf3e8; } tr.urb td { background: #f3eff8; } tr.cbo td { background: #eaf3f7; }
+.tag { display: inline-block; font: 500 .68rem/1 var(--f-data); letter-spacing: .04em; text-transform: uppercase; padding: .25rem .4rem; border-radius: 4px; color: #fff; white-space: nowrap; }
+.t-cbo { background: var(--s-cbo); } .t-rep { background: var(--s-rep); } .t-urb { background: var(--s-urb); } .t-oth { background: var(--s-oth); } .t-obs { background: var(--s-obs); }
+.callout { background: var(--accent-soft); border-radius: 6px; padding: .9rem 1rem; display: grid; gap: .4rem; }
+.warn { background: var(--warn-soft); }
+.chart { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1rem .6rem; }
+.chart h3 { margin-bottom: .15rem; }
+.chart .sub { color: var(--muted); font-size: .84rem; margin-bottom: .6rem; max-width: none; }
+.chart svg { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .82rem; color: var(--muted); margin-top: .4rem; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: .35rem; }
+.note { font-size: .82rem; color: var(--muted); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: .8rem; }
+code { font: .86em var(--f-data); background: var(--off-soft); padding: .05rem .3rem; border-radius: 3px; }
+svg text { font-family: var(--f-body); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">HISIM2 replica · option A · 26 November 2026</div>
+  <h1>What other models say about the enhanced credits</h1>
+  <p class="lede">CBO, our replica, Urban's HIPSM and everyone else who has published a number, side by side. The short version: the models agree on direction and rough size for coverage, RAND has published nothing on this policy, Urban publishes no federal cost, and the premium response is where CBO stands apart.</p>
+  <p class="meta">Every number is copied from a downloaded source and listed with its file in the source section; numbers I computed are marked. Companion to <code>references/other_model_estimates.md</code> (same content, plain text). Files: <code>references/external/other_models/</code>.</p>
+</header>
+
+<nav class="index" aria-label="Sections">
+  <a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#premiums">Premiums</a><a href="#expire">Expiration</a><a href="#cost">Cost</a><a href="#rand">RAND</a><a href="#others">Other sources</a><a href="#realized">What happened in 2026</a><a href="#why">Why they differ</a><a href="#replica">Replica</a><a href="#gaps">Gaps</a><a href="#sources">Sources</a>
+</nav>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v">+3.4 to +4.9M</div><div class="l">more people insured with the credits extended: CBO (permanent, average), our replica 3.4, Urban's 2026 run 4.9</div></div>
+    <div class="kpi"><div class="v">-3.2 to -3.5M</div><div class="l">employer coverage, Urban against CBO's permanent score; CBO's through-2028 score is -2.1M</div></div>
+    <div class="kpi"><div class="v">about 6%</div><div class="l">Urban's lower gross premiums, between our replica (4% to 5%) and CBO (7.6% to 9.0%)</div></div>
+    <div class="kpi"><div class="v">none</div><div class="l">RAND estimates of the 2025-26 credits; Urban federal cost after 2022</div></div>
+  </div>
+  <ul>
+    <li><b>Coverage is a tight range.</b> Insured gains run from 3.4M (CBO permanent, our replica) to 4.9M (Urban, 2026). Subsidized marketplace gains run 6.2M to 7.3M. The spread is mostly timing and baseline, which the sources say (see "Why they differ").</li>
+    <li><b>Urban agrees with CBO about employers.</b> Urban finds 3.2M fewer people with employer coverage when the credits are extended. CBO's permanent score is 3.5M. Our replica was fitted to CBO's number, so this is a genuine outside check on it.</li>
+    <li><b>The premium gap is not only ours.</b> Urban's own HIPSM output is about 6%, and the insurer-reported add-on in 2026 rates is about 4 points. CBO's 7.6% (average) and 9.0% (2028) are the high end. Our 4% to 5% is not an outlier among outside models.</li>
+    <li><b>RAND has nothing on this policy.</b> The only COMPARE estimate of this credit structure is a March 2022 ASPE data point on the first sunset (3.0M uninsured).</li>
+    <li><b>Cost is CBO and JCT only.</b> Everyone else repeats CBO's $350B (permanent) or $80-83B (through 2028).</li>
+  </ul>
+</section>
+
+<section id="coverage">
+  <h2>Coverage with the credits extended</h2>
+  <p>Change from current law (standard credits) to enhanced credits. Our replica compares to CBO's permanent score (60437) and its through-2028 score (S. 3385). Urban's brief compares "extended" with "expire" for 2026; I flip the sign so it reads as an extension.</p>
+
+  <div class="chart">
+    <h3>People insured, change from current law (millions)</h3>
+    <p class="sub">Years and policy variants differ by row; the label says which.</p>
+    <div id="c-insured"></div>
+    <div class="legend"><span><i style="background:var(--s-cbo)"></i>CBO/JCT</span><span><i style="background:var(--s-rep)"></i>Our replica</span><span><i style="background:var(--s-urb)"></i>Urban HIPSM</span></div>
+  </div>
+
+  <div class="chart">
+    <h3>Where the change comes from (millions), permanent extension</h3>
+    <p class="sub">CBO 60437 (average 2025-34), our replica, Urban 2026. Urban's marketplace figure is subsidized enrollment only; Urban does not separate other nongroup coverage the way CBO does.</p>
+    <div class="grid2">
+      <div id="c-mkt"></div><div id="c-emp"></div><div id="c-mcd"></div>
+    </div>
+  </div>
+
+  <div class="chart">
+    <h3>Timing: insured gain by year (millions)</h3>
+    <p class="sub">CBO's two scores have very different paths. Permanent: +2.0M in 2026 rising to +3.8M. Through 2028: a peak of +4.0M in 2028, then +1.1M in 2029 as the credit lapses. Our replica and Urban report one year each.</p>
+    <div id="c-path"></div>
+    <div class="legend"><span><i style="background:var(--s-cbo)"></i>CBO permanent (61734)</span><span><i style="background:#58a0b8"></i>CBO through 2028 (S. 3385)</span><span><i style="background:var(--s-rep)"></i>Replica (steady state)</span><span><i style="background:var(--s-urb)"></i>Urban 2026</span></div>
+  </div>
+
+  <h3>Full comparison table</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>Variant</th><th>Year</th><th class="n">Insured</th><th class="n">Marketplace</th><th class="n">Employer</th><th class="n">Medicaid</th><th>Premiums</th><th>Federal cost</th></tr></thead>
+    <tbody>
+      <tr class="cbo"><td><span class="tag t-cbo">CBO</span> 60437, Jun 2024</td><td>Permanent</td><td>Avg 2025-34</td><td class="n">+3.4</td><td class="n">+6.9 net</td><td class="n">-3.5</td><td class="n">+0.5</td><td>not in letter</td><td>+$335B FY25-34</td></tr>
+      <tr class="cbo"><td><span class="tag t-cbo">CBO</span> 61734, Sep 2025</td><td>Permanent</td><td>2026 to 2035</td><td class="n">+3.6 (2030), +3.8 (2035)</td><td class="n">not in letter</td><td class="n">not in letter</td><td class="n">not in letter</td><td>-7.6% avg; -2.4% in 2026</td><td>+$349.8B FY26-35</td></tr>
+      <tr class="cbo"><td><span class="tag t-cbo">CBO</span> S. 3385, Dec 2025</td><td>Through 2028</td><td>2028 peak</td><td class="n">+4.0</td><td class="n">+6.2</td><td class="n">-2.1</td><td class="n">+0.4</td><td>-9.0% (2028); 0% (2026)</td><td>+$82.9B FY26-35</td></tr>
+      <tr class="cbo"><td><span class="tag t-cbo">CBO</span> H.R. 1834, Jan 2026</td><td>Through 2028</td><td>2028 peak</td><td class="n">+4.0</td><td class="n">+6.2</td><td class="n">-2.1</td><td class="n">+0.4</td><td>same</td><td>+$80.6B FY26-35</td></tr>
+      <tr class="rep"><td><span class="tag t-rep">Replica</span> permanent</td><td>Permanent</td><td>Steady state</td><td class="n">+3.40 (fitted)</td><td class="n">+6.65</td><td class="n">-3.51 (fitted)</td><td class="n">+0.22</td><td>-3.9% (-5.1% household only)</td><td>not reported as a total</td></tr>
+      <tr class="rep"><td><span class="tag t-rep">Replica</span> through 2028</td><td>Through 2028</td><td>Steady state</td><td class="n">+4.03</td><td class="n">+6.06</td><td class="n">-2.09 (fitted)</td><td class="n">+0.14</td><td>-4.6%</td><td>not reported</td></tr>
+      <tr class="urb"><td><span class="tag t-urb">Urban</span> Buettgens et al., Sep 2025, Table 2</td><td>Extend vs expire</td><td>2026</td><td class="n">+4.9</td><td class="n">+7.3 subsidized</td><td class="n">-3.2</td><td class="n">+0.4</td><td>about -5.7% (6% higher if expired; my arithmetic)</td><td>not published</td></tr>
+      <tr class="urb"><td><span class="tag t-urb">Urban</span> Banthin et al., Jun 2024, Table A2</td><td>Enhanced vs original</td><td>2025</td><td class="n">+4.07</td><td class="n">+7.2 subsidized</td><td class="n">-4.03</td><td class="n">+0.22</td><td>-5%</td><td>not published</td></tr>
+      <tr class="urb"><td><span class="tag t-urb">Urban</span> Banthin et al., Apr 2021</td><td>Permanent ARPA, fully adjusted</td><td>2022</td><td class="n">+4.2</td><td class="n">+5.1 subsidized</td><td class="n">-0.475</td><td class="n">+0.366</td><td>nongroup -15%</td><td>+$17.6B in 2022 (CBO, temporary ARPA: +$21.9B)</td></tr>
+      <tr><td><span class="tag t-oth">RAND</span> COMPARE</td><td colspan="8">No published estimate of the 2025-26 credits. See the RAND section.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Urban's baselines: Sep 2025 uses HIPSM "2025", calibrated to 2025 open enrollment and premiums, and includes the 2026 provisions of the reconciliation law (OBBBA) and the 2025 Marketplace Integrity rule. Jun 2024 uses HIPSM "2024" (before both). CBO 61734 uses a baseline through August 22, 2025 (after OBBBA); 60437 uses June 2024; the through-2028 estimates do not state their baseline. Urban's "full-pay nongroup" row (+0.4M if extended) has no CBO counterpart; CBO's "nongroup outside marketplace -0.5M" has no Urban counterpart.</p>
+</section>
+
+<section id="premiums">
+  <h2>Premiums: the open question</h2>
+  <p>Our replica's benchmark premium decline is about half of CBO's. The outside models are informative here, with a caveat: Urban's 6% and 5% are marked "data not shown" in its briefs, so the model output is not public.</p>
+
+  <div class="chart">
+    <h3>Gross premiums with the credits extended (percent change)</h3>
+    <p class="sub">Benchmark premium for CBO and our replica; total Marketplace premiums for Urban. Urban 2026 is 1 minus 1/1.06, my arithmetic on "6 percent higher on average" if the credits expire.</p>
+    <div id="c-prem"></div>
+  </div>
+  <div class="chart">
+    <h3>The same effect seen from the expiration side (percent higher gross premiums)</h3>
+    <p class="sub">KFF's 4 points is what insurers told regulators they added to 2026 rates for expected healthier-people-leave selection; it is a self-report, not a model run.</p>
+    <div id="c-prem2"></div>
+  </div>
+  <ul>
+    <li><b>Urban, Dec 2025 (Holahan, O'Brien, Kennedy):</b> 2026 benchmark premiums rose 21.7% on average, and the expiration "is expected to increase total premiums by at least another 4 to 6 percent" (citing Buettgens et al.). The authors add that "there is uncertainty regarding the magnitude of this change."</li>
+    <li><b>CBO:</b> the permanent score implies -7.6% average and -2.4% in 2026, where 2026 is discounted for a 50% chance that 2026 rates would not be adjusted. CBO's expiration estimates are +4.3% (2026), +7.7% (2027) and +7.9% (average 2026-34).</li>
+    <li><b>Milliman (Oct 2026):</b> of an average $79 per member per month gross increase in 2026 filings, $47 is morbidity change "largely explained by" the expiration. It does not give a percentage for the expiration alone.</li>
+    <li><b>Urban 2021:</b> -15% nongroup premiums for a permanent ARPA with everyone "fully adjusted". It is a different time, base and assumption set, and is not on the chart.</li>
+  </ul>
+  <div class="callout">
+    <b>Reading.</b> Three outside signals (Urban's 5% to 6%, Urban's 4 to 6 points, insurers' 4 points) are closer to our 4% to 5% than to CBO's 7.6% to 9.0%. This is suggestive, not proof: CBO's figure is a ten-year average of a permanent policy, and its sources of difference are not documented publicly. A model that matched Urban's premium effect would need little change from the current replica; one matching CBO would need a structural change we have not found.
+  </div>
+</section>
+
+<section id="expire">
+  <h2>The expiration side: more uninsured</h2>
+  <div class="chart">
+    <h3>Change in the number of uninsured if the credits expire (millions)</h3>
+    <p class="sub">CBO's numbers are for expiration relative to a permanent extension. The CMS Office of the Actuary row is all current law, not the credits alone.</p>
+    <div id="c-unins"></div>
+  </div>
+  <ul>
+    <li><b>CBO, Dec 5, 2024 (mirror copy, p. 3):</b> +2.2M in 2026, +3.7M in 2027, +3.8M on average 2026-34. CBO says initial effects are smaller because some people stay enrolled temporarily.</li>
+    <li><b>CBO, Jun 4, 2025 (Table 1, p. 3):</b> +4.2M in 2034, one part of a table totaling 16.0M more uninsured with H.R. 1 (10.9M) and the proposed marketplace rule (0.9M).</li>
+    <li><b>Urban, Sep 2025:</b> 23,150k to 27,915k, +4.77M (+20.6%) in 2026, with 7.3M fewer subsidized marketplace enrollees (19.0M to 11.7M, -38%) and 3.2M more with employer coverage. By income, subsidized marketplace falls 4.2M below 250% of poverty, 2.1M at 250-400% and 0.9M above 400% (Table 2).</li>
+    <li><b>CMS Office of the Actuary (Jun 24, 2026):</b> uninsured 28.6M (2025) to 31.6M (2026), +3.0M (my arithmetic), and direct-purchase enrollment -3.7M "largely due to the expiration of enhanced marketplace subsidies".</li>
+  </ul>
+  <p>CBO's average (+3.8M) and its permanent-extension insured gain (+3.4M in 2025-34, +3.8M in 2035) are the same contrast measured at different dates and baselines, so they are consistent.</p>
+</section>
+
+<section id="cost">
+  <h2>Federal cost</h2>
+  <div class="chart">
+    <h3>Ten-year deficit effect ($ billions)</h3>
+    <p class="sub">CBO and JCT scores, plus outside figures that repeat or approximate them. Windows differ (FY2025-34 or FY2026-35).</p>
+    <div id="c-cost"></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>Policy</th><th>Window</th><th class="n">Cost</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr class="cbo"><td>CBO/JCT 61734</td><td>Permanent</td><td>FY2026-35</td><td class="n">$349.8B</td><td>Outlays +$295.7B, revenues -$54.1B</td></tr>
+      <tr class="cbo"><td>CBO/JCT 60437</td><td>Permanent</td><td>FY2025-34</td><td class="n">$335B</td><td>$325B excluding 2017-act interactions</td></tr>
+      <tr class="cbo"><td>CBO/JCT S. 3385</td><td>Through 2028</td><td>FY2026-35</td><td class="n">$82.9B</td><td>$83.4B in FY2026-30</td></tr>
+      <tr class="cbo"><td>CBO/JCT H.R. 1834</td><td>Through 2028</td><td>FY2026-35</td><td class="n">$80.6B</td><td>$81.1B in FY2026-30</td></tr>
+      <tr><td>CRFB, Jan 30, 2026</td><td>One year / permanent</td><td>10 years</td><td class="n">about $30B / $350B</td><td>Repeats CBO; no offsets</td></tr>
+      <tr><td>Penn Wharton Budget Model</td><td>Permanent IRA expansion</td><td>2025-34</td><td class="n">$226B</td><td>Secondary report of a May 2024 analysis; not verified in a primary source</td></tr>
+      <tr class="urb"><td>Urban, Apr 2021</td><td>Permanent ARPA</td><td>2022 only</td><td class="n">$17.6B</td><td>Net federal spending. CBO scored the temporary ARPA at $21.9B for 2022</td></tr>
+      <tr class="rep"><td>Our replica</td><td>Permanent, household response</td><td>Per year</td><td class="n">+$38.3B</td><td>Modeled population only, 2026 dollars, against $88.6B under current law; shown at both premium paths in the checkpoint</td></tr>
+    </tbody>
+  </table></div>
+  <p>Urban's 2025 work reports health spending and uncompensated care (-$32.1B and +$7.7B in 2026, Blavin and Simpson), not federal credit outlays. For federal cost, CBO and JCT stand alone.</p>
+</section>
+
+<section id="rand">
+  <h2>RAND</h2>
+  <div class="callout warn"><b>RAND has not published a national estimate of the 2025-26 enhanced credits, expiring or extended.</b> I searched the COMPARE page, the ACA topic page, research reports, commentary and RAND's 2025 reconciliation work. COMPARE is still active; none of its featured items covers the credits. RAND's 2026 reconciliation report (Rao, Baker, Girosi, Li, Kerber, Eibner) is about Medicaid.</div>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>What it estimates</th><th>Number</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>ASPE/RAND COMPARE, Branham, Eibner, Girosi, Liu, Finegold, Peters, Sommers, HP-2022-10, Mar 23, 2022</td><td>ARPA credits expire after 2022 (first sunset)</td><td>3.0M of 19.6M individual-market insured (15%) become uninsured; 8.9M keep coverage with subsidy cuts averaging $406 a year; about 1.5M lose all subsidy (average $3,277 a year) but stay insured</td><td>Only COMPARE estimate of this credit structure. 2022 base, so levels are not comparable. Federal cost and premium change not published.</td></tr>
+      <tr><td>RAND Minnesota, Rao, Girosi, Eibner, Jan 2024</td><td>State coverage 2025 to 2026</td><td>Uninsured 277k to 364k</td><td>Not usable: expiration of the credits and of state reinsurance move together.</td></tr>
+      <tr><td>RAND commentary, Eibner, Jul 9, 2026</td><td>2026 enrollment</td><td>"More than 2.5 million fewer people enrolled in marketplace plans for 2026"</td><td>No source named; not a model estimate.</td></tr>
+      <tr><td>RAND RR-708, Eibner and Saltzman, Oct 2014</td><td>Eliminating all ACA credits in 2015</td><td>Premiums up about 43-45%; individual enrollment down 68-70%</td><td>Different counterfactual.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">rand.org blocks automated downloads, so only the ASPE-hosted PDF is archived. A direct inquiry to RAND would settle whether an unpublished COMPARE run exists.</p>
+</section>
+
+<section id="others">
+  <h2>Everyone else</h2>
+  <p>Almost none of these is an independent coverage model. They either report observed data, repackage CBO and Urban, or measure premiums.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>What it adds</th><th>Key numbers</th></tr></thead>
+    <tbody>
+      <tr><td><b>KFF</b> (Lo, Levitt, Ortaliza, Cox, Sep 30, 2025)</td><td>Net premium payments if the credits expire. Same plan, no behavioral response, 18% gross premium growth for those who lose eligibility.</td><td>Average subsidized enrollee pays $888 (2025) to $1,904 (2026), +114%. Insurers add "about 4 percentage points" to 2026 rates for expected selection; average 2026 gross premium +26%.</td></tr>
+      <tr><td><b>KFF</b> (May 19, 2026)</td><td>Realized enrollment and premiums</td><td>Average monthly effectuated enrollment about 17.5M (low 16.5M) against 22.3M in 2025; all-consumer net premium $113 to $178 (+58%).</td></tr>
+      <tr><td><b>Wakely</b> (Apr 2026, Jul 2026)</td><td>Paid-premium data from 75+ issuers, nearly 80% of the individual market</td><td>Average 2026 enrollment -17.0% to -26.0%; January to April enrollment -12.0%, normalized relative risk +6.3%. Bundles the credits with other 2026 changes.</td></tr>
+      <tr><td><b>Oliver Wyman</b> (Oct 2025, Jan 2026)</td><td>No model of its own</td><td>Post-subsidy increase under $80 a month below 400% of poverty, over $450 a month above. Premiums "up an estimated 17% to 30%" (no source given).</td></tr>
+      <tr><td><b>Milliman</b> (Sep 2025, Oct 2026)</td><td>Value of the subsidy; premium decomposition</td><td>Subsidy worth $76 per member per month (15.2% of benchmark silver, age 40, 31 HealthCare.gov states). 2026 gross +18% ($79 per member per month), of which $47 morbidity.</td></tr>
+      <tr><td><b>CMS</b> 2026 open enrollment report (Mar 27, 2026)</td><td>Observed plan selections and prices</td><td>23.1M selections (-5%); gross premium $741 (Table 5); net after credit $178 for all consumers, $96 for credit recipients; credit share 92% to 87%.</td></tr>
+      <tr><td><b>CMS Office of the Actuary</b> (Jun 24, 2026)</td><td>All-law projection</td><td>Direct purchase 38.3M to 34.5M (-3.7M), "largely" the expiration; uninsured 28.6M to 31.6M.</td></tr>
+      <tr><td><b>HHS-ASPE</b> (Jun 26, 2026)</td><td>February 2026 effectuated count and a contrary reading</td><td>19.2M enrolled; says improper, phantom and fraudulent enrollment peaked at 5.6M in 2025. Does not attribute the drop to the credits.</td></tr>
+      <tr><td>Brookings, CBPP, CRFB, CRS, Tax Policy Center, Georgetown CHIR</td><td>Cite CBO, Urban or KFF</td><td>"About 4 million" uninsured; "about $1,000 more per year"; CBO's $350B.</td></tr>
+      <tr><td>AEI, Paragon</td><td>Argue against extending</td><td>No coverage or premium model; Paragon reads the ASPE report as showing the decline is not an affordability effect.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">JCT: its scores appear inside CBO's estimates; no standalone JCT document on the 2026 extension was found. Commonwealth Fund, Manatt, Penn Wharton and Tax Policy Center: nothing usable found in primary form.</p>
+</section>
+
+<section id="realized">
+  <h2>What happened in 2026</h2>
+  <p>The credits lapsed on January 1, 2026 and have not been restored. The observed declines are a reality check on the models, not an estimate of the credits alone: 2026 also includes the reconciliation law's immigrant and special-enrollment provisions, the Integrity rule, fraud removals (CMS counts about 1.5M ended in 2025; ASPE 2.9M removed or blocked) and state backfills.</p>
+  <div class="chart">
+    <h3>Change in marketplace or individual-market enrollment, 2026 against 2025 (percent)</h3>
+    <p class="sub">Observed or observation-based figures in green and grey; the Urban modeled steady-state change in subsidized enrollment in purple for scale. Bars with two ends show the published range.</p>
+    <div id="c-real"></div>
+  </div>
+  <ul>
+    <li>Plan selections fell only 5%, but they count sign-ups, not people who pay (KFF explains the gap in its Feb 5, 2026 piece). Effectuated enrollment fell 12% by February and individual-market enrollment fell 18% by June (Mark Farrah, via KFF Oct 14, 2026).</li>
+    <li>The 2025 baseline differs across KFF pieces (21.8M versus 22.1M), and the CMS report text gives $619 as the 2026 gross premium where its Table 5 gives $741 ($619 is the 2025 value). The numbers above use Table 5.</li>
+    <li>Our replica's gross premium of $737 and credit of $648 match CMS's $741 and $650 within 1%. The model's steady-state enrollment response (shown in the checkpoint by income) has the right shape and a larger level than the first-year data.</li>
+  </ul>
+</section>
+
+<section id="why">
+  <h2>Why the estimates differ, where the sources say</h2>
+  <ul>
+    <li><b>Permanent versus temporary, and employers.</b> CBO 60437 says more employers would change offers if the policy were permanent, so employment-based coverage falls more and the extra marketplace enrollees have higher incomes. This is why CBO's permanent insured gain (+3.4M) is below its through-2028 gain (+4.0M). Urban's 2021 brief goes the other way on firms: employers "would be unlikely to change coverage decisions" either way, with workers switching instead.</li>
+    <li><b>Full adjustment versus "as written".</b> Urban 2021 says its uninsured reduction "is more than three times as large as the CBO's" because it assumes everyone has fully adjusted to a permanent policy while CBO scored the temporary law (+4.2M against CBO's 1.3M in 2022; subsidized marketplace +5.1M against +1.7M; cost $17.6B against $21.9B). Urban's 2026 brief is a single year on a baseline calibrated to 2025 enrollment, which in my reading is closer to a steady state than to CBO's phased path; the brief does not say so.</li>
+    <li><b>Timing.</b> CBO's expiration path is +2.2M (2026) and +3.7M (2027), with initial effects smaller because some stay temporarily enrolled. Urban's +4.8M is 2026 alone. The through-2028 path (+0.4M, +3.0M, +4.0M, +1.1M) and 2026 premiums "unchanged" because rates were already set show the same logic.</li>
+    <li><b>Baseline.</b> CBO's December 2024 letter predates the reconciliation law and the Integrity rule; its September 2025 letter and Urban's September 2025 brief include them. CMS, Wakely and all observed data bundle them with the credits.</li>
+    <li><b>Premium effects.</b> Both CBO and Urban attribute the gross premium decline to a healthier pool (CBO: "the people who enroll in the marketplaces would be healthier"; Urban: more and healthier people, plus more insurer competition). The sources give no further reason for CBO's larger number.</li>
+    <li><b>Cost.</b> Urban's 2021 brief ties its lower cost partly to its larger nongroup premium decline (-15%). Only CBO and JCT publish a federal cost for the 2025-35 policy.</li>
+  </ul>
+</section>
+
+<section id="replica">
+  <h2>What this means for the replica</h2>
+  <p class="note">Interpretation, not sourced fact.</p>
+  <ul>
+    <li><b>Coverage:</b> the replica reproduces CBO by construction, and Urban's employer (-3.2M), marketplace (+7.3M) and Medicaid (+0.4M) effects bracket it closely. Urban's insured gain is larger (+4.9M against +3.4M), so a "Urban-like" setting of the household parameters would be more price-sensitive than CBO's; this is the starting point for option C, with Urban's 2025 and 2026 runs as two targets.</li>
+    <li><b>Medicaid:</b> our +0.22M is below both CBO (+0.5M) and Urban (+0.4M), consistent with the open Medicaid miss.</li>
+    <li><b>Premium gap:</b> Urban is not at CBO's level either, so the gap is not evidence the replica is broken. It does mean the cost comparison should be shown at both premium paths, as the checkpoint already proposes, and that Urban's 6% is a third reference point for the "forced premium" runs (the replica gets -5.1%).</li>
+    <li><b>Reporting:</b> a three-column table (CBO, replica, Urban) for the 2026 extension is feasible now. A RAND column is not, and the write-up should say so rather than leave it blank.</li>
+  </ul>
+</section>
+
+<section id="gaps">
+  <h2>Gaps</h2>
+  <ul>
+    <li><b>RAND:</b> no 2025-26 estimate in anything I could reach. A direct inquiry to RAND would settle whether an unpublished run exists.</li>
+    <li><b>Urban cost:</b> no federal cost after 2022. Ask for the HIPSM output, or compute credits from Urban's enrollment (not done here).</li>
+    <li><b>Urban premiums:</b> the 6% and 5% effects are "data not shown". The model run is not public.</li>
+    <li><b>Urban 2027 and later:</b> no multi-year path, and no Urban score of H.R. 1834 or the CARE Act (its Feb 2026 piece cites CBO). A Sep 2026 Urban brief (young adults, HIPSM "2026", year 2028) is the only later run: subsidized enrollment 1.809M extended, -908k (-50%) expired.</li>
+    <li><b>CBO PDFs from cbo.gov:</b> the Dec 2024 and Jun 2025 letters are mirror copies from Senate websites. CBO's Feb 2026 <i>Federal Subsidies for Health Insurance</i> (51298) was blocked, so the 25.4M-to-20.0M and 16.9M marketplace figures are secondary. The May and July 2026 CBO products are already in <code>references/baselines/</code>; check them for the 2026 marketplace baseline before citing.</li>
+    <li><b>Baselines not stated:</b> S. 3385 and H.R. 1834 do not give a baseline vintage.</li>
+    <li><b>Not verified:</b> that no new extension has passed since January 2026 (KFF's October 2026 pieces describe the credits as expired); the Penn Wharton figure; Commonwealth Fund and Manatt papers (403 or not read).</li>
+    <li><b>Source inconsistencies, not resolved:</b> Wakely's morbidity range (2.9% to 6.5% in Table 1 against 2.5% to 6.0% in Table 12); KFF's 2025 baseline (21.8M or 22.1M); the CMS report's $619 against $741; Oliver Wyman's attribution of 7.3M to the Commonwealth Fund.</li>
+    <li><b>Author correction:</b> the Sep 2025 Urban brief "4.8 Million People Will Lose Coverage in 2026 If Enhanced Premium Tax Credits Expire" is by Buettgens, Simpson, Levitis, Hernandez-Lepe and Banthin (checked on the PDF), not Blavin and Simpson, who wrote the companion spending brief.</li>
+  </ul>
+</section>
+
+<section id="sources">
+  <h2>Sources and local files</h2>
+  <p class="note">PDFs are gitignored (repo convention) and exist on this machine in <code>references/external/other_models/</code>; hashes in <code>SHA256SUMS.txt</code> there; saved HTML pages are committed. Full per-estimate records are in the session notes.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>Where the number sits</th><th>File</th></tr></thead>
+    <tbody>
+      <tr><td>CBO letter to Arrington and Smith, Jun 24, 2024</td><td>pp. 3-6</td><td><code>cost_estimates/2024-06_60437_permanent_ePTC_extension_letter.pdf</code></td></tr>
+      <tr><td>CBO letter, Selected Health Coverage Policies, Sep 18, 2025</td><td>pp. 3-4; Tables 1-2, pp. 13-14</td><td><code>cost_estimates/2025-09_61734_selected_health_coverage_policies.pdf</code></td></tr>
+      <tr><td>CBO cost estimates, S. 3385 (Dec 10, 2025), H.R. 1834 (Jan 8, 2026)</td><td>pp. 1-2</td><td><code>cost_estimates/2025-12_s3385_…pdf</code>, <code>2026-01_hr1834_…pdf</code></td></tr>
+      <tr><td>CBO letter, Not Extending the Expanded Premium Tax Credits, Dec 5, 2024 (Shaheen Senate mirror)</td><td>p. 3</td><td><code>other_models/cbo_not_in_cost_estimates/2024-12-05_…MIRROR_shaheen_senate.pdf</code></td></tr>
+      <tr><td>CBO letter to Wyden, Pallone, Neal, Jun 4, 2025 (Hickenlooper Senate mirror)</td><td>Table 1, p. 3</td><td><code>other_models/cbo_not_in_cost_estimates/2025-06-04_…MIRROR_hickenlooper_senate.pdf</code></td></tr>
+      <tr><td>Urban: Buettgens, Simpson, Levitis, Hernandez-Lepe, Banthin, 4.8 Million People Will Lose Coverage in 2026, Sep 2025</td><td>Table 2, p. 6; premium text, p. 7</td><td><code>other_models/urban/2025-09_Urban_Buettgens_etal_4.8M_lose_coverage_ePTC.pdf</code></td></tr>
+      <tr><td>Urban: Banthin et al., Who Benefits From Enhanced Premium Tax Credits, Jun 2024</td><td>Table A2, p. 13</td><td><code>other_models/urban/2024-06_Urban_Banthin_etal_Who_benefits_enhanced_PTC.pdf</code></td></tr>
+      <tr><td>Urban: Banthin, Buettgens, Simpson, Wang, What if the American Rescue Plan's Enhanced Marketplace Subsidies Were Made Permanent? Apr 2021</td><td>Key findings; "Comparing Our Estimates with CBO's Estimates"</td><td><code>other_models/urban/2021-04_…NLM_copy.pdf</code></td></tr>
+      <tr><td>Urban: Holahan, O'Brien, Kennedy, Understanding the Extraordinary Increase in ACA Premiums in 2026, Dec 2025</td><td>pp. 1-2</td><td><code>other_models/urban/2025-12_Urban_Holahan_…pdf</code></td></tr>
+      <tr><td>ASPE/RAND COMPARE, HP-2022-10, Mar 23, 2022</td><td>Key points, p. 1</td><td><code>other_models/rand/aspe_RAND_COMPARE_2022_arp_ptc_sunset_impacts.pdf</code></td></tr>
+      <tr><td>KFF (Sep 19, Sep 30, Oct 28, 2025; May 19, Jun 29, Jul 28, Oct 14, 2026)</td><td>Methods and key findings</td><td><code>other_models/kff/</code></td></tr>
+      <tr><td>Wakely, Who Paid, and Who Stayed? (Apr 2026); Risk Pool Considerations (Jul 2026)</td><td>Apr: p. 4, Table 5 p. 14; Jul: p. 2</td><td><code>other_models/wakely/</code></td></tr>
+      <tr><td>CMS, Health Insurance Exchanges 2026 Open Enrollment Report (Mar 27, 2026)</td><td>Table 5, p. 14</td><td><code>other_models/cms/</code></td></tr>
+      <tr><td>CMS Office of the Actuary, NHE projections 2025-2034 (Jun 24, 2026)</td><td>Summary p. 1; slide 6</td><td><code>other_models/cms_oact/</code></td></tr>
+      <tr><td>HHS-ASPE, ACA Exchange Enrollment in 2026 (Jun 26, 2026)</td><td>Key points</td><td><code>other_models/hhs_aspe/</code></td></tr>
+      <tr><td>Milliman (Sep 18, 2025; Oct 29, 2026); Oliver Wyman (Oct 2025, Jan 2026); Brookings, CBPP, CRFB, CRS, AEI, Paragon, HMA, ACAP/Wakely</td><td>Per piece</td><td><code>other_models/&lt;publisher&gt;/</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var C = { cbo: "#1d6a85", cbo2: "#58a0b8", rep: "#b4691b", urb: "#6a4c93", oth: "#7b8791", obs: "#2f7d4f", ink: "#1a2026", mut: "#5a6570", grid: "#e3e7ea" };
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  function fmt(v, d, unit) { var s = (Math.abs(v) < 1e-9 ? 0 : v).toFixed(d == null ? 1 : d); if (v > 0 && unit !== "plain") s = "+" + s; return s + (unit && unit !== "plain" ? unit : ""); }
+
+  // Horizontal bars. rows: {label, v, v2 (optional range end), c, mute}. opts: min, max, ticks, unit, dec, w, labelW, signed
+  function hbar(id, rows, o) {
+    var host = document.getElementById(id); if (!host) return;
+    var w = o.w || 820, lw = o.labelW || 300, rh = o.rh || 30, top = 8, bot = 26, pw = w - lw - 70;
+    var h = top + rows.length * rh + bot, min = o.min, max = o.max;
+    function X(v) { return lw + (v - min) / (max - min) * pw; }
+    var svg = el("svg", { viewBox: "0 0 " + w + " " + h, role: "img", "aria-label": o.aria || "bar chart" });
+    (o.ticks || []).forEach(function (t) {
+      svg.appendChild(el("line", { x1: X(t), x2: X(t), y1: top, y2: h - bot, stroke: C.grid, "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: X(t), y: h - 8, "text-anchor": "middle", "font-size": 11, fill: C.mut }, fmt(t, o.dec == null ? 0 : o.dec, "plain")));
+    });
+    svg.appendChild(el("line", { x1: X(0), x2: X(0), y1: top, y2: h - bot, stroke: C.ink, "stroke-width": 1 }));
+    rows.forEach(function (r, i) {
+      var y = top + i * rh, bh = rh * 0.56, by = y + (rh - bh) / 2, col = C[r.c] || C.oth, op = r.mute ? 0.45 : 1;
+      var t = el("text", { x: lw - 10, y: y + rh / 2 + 4, "text-anchor": "end", "font-size": 12.5, fill: r.mute ? C.mut : C.ink }, r.label);
+      svg.appendChild(t);
+      var lo = r.v, hi = r.v2 != null ? r.v2 : r.v;
+      var x0 = X(0), xv = X(r.v), xe = X(hi);
+      if (r.v2 != null) {
+        // range: solid bar to the nearer end, lighter extension to the far end
+        var a = Math.min(xv, x0), b = Math.abs(xv - x0);
+        svg.appendChild(el("rect", { x: a, y: by, width: Math.max(b, 1), height: bh, fill: col, opacity: op, rx: 2 }));
+        var a2 = Math.min(xv, xe), b2 = Math.abs(xe - xv);
+        svg.appendChild(el("rect", { x: a2, y: by, width: Math.max(b2, 1), height: bh, fill: col, opacity: 0.4 * op, rx: 2 }));
+      } else {
+        svg.appendChild(el("rect", { x: Math.min(x0, xv), y: by, width: Math.max(Math.abs(xv - x0), 1), height: bh, fill: col, opacity: op, rx: 2 }));
+      }
+      var endV = r.v2 != null ? hi : r.v, endX = X(endV), pos = endV >= 0;
+      var lab = r.text || (o.dollars ? "$" + r.v.toFixed(Number.isInteger(r.v) ? 0 : 1) + "B" : null) || (r.v2 != null ? fmt(r.v, r.dec != null ? r.dec : o.dec, o.unit) + " to " + fmt(r.v2, r.dec != null ? r.dec : o.dec, o.unit) : fmt(r.v, r.dec != null ? r.dec : o.dec, o.unit));
+      svg.appendChild(el("text", { x: pos ? endX + 6 : endX - 6, y: y + rh / 2 + 4, "text-anchor": pos ? "start" : "end", "font-size": 12, "font-family": "IBM Plex Mono, monospace", fill: r.mute ? C.mut : C.ink }, lab));
+    });
+    host.appendChild(svg);
+  }
+
+  hbar("c-insured", [
+    { label: "CBO permanent, avg 2025-34", v: 3.4, c: "cbo" },
+    { label: "CBO permanent, 2035", v: 3.8, c: "cbo" },
+    { label: "CBO through 2028, 2028 peak", v: 4.0, c: "cbo" },
+    { label: "Replica permanent (fitted)", v: 3.40, c: "rep", dec: 2 },
+    { label: "Replica through 2028 (check)", v: 4.03, c: "rep" },
+    { label: "Urban, 2026 (extend vs expire)", v: 4.9, c: "urb" },
+    { label: "Urban, 2025 (2024 vintage)", v: 4.07, c: "urb" },
+    { label: "Urban, 2022 (permanent ARPA)", v: 4.2, c: "urb", mute: true }
+  ], { min: 0, max: 5.5, ticks: [0, 1, 2, 3, 4, 5], dec: 1, unit: "M", aria: "People insured under extension by source" });
+
+  var small = { w: 300, labelW: 84, rh: 30, dec: 1, unit: "M" };
+  function sm(extra) { var o = {}; for (var k in small) o[k] = small[k]; for (var k2 in extra) o[k2] = extra[k2]; return o; }
+  function triple(id, title, vals, o) {
+    var host = document.getElementById(id); var t = document.createElement("div"); t.style.cssText = "font:600 .85rem var(--f-body);margin:.2rem 0 .1rem"; t.textContent = title; host.appendChild(t);
+    var d = document.createElement("div"); d.id = id + "-s"; host.appendChild(d);
+    hbar(id + "-s", [{ label: "CBO", v: vals[0], c: "cbo" }, { label: "Replica", v: vals[1], c: "rep" }, { label: "Urban 2026", v: vals[2], c: "urb" }], o);
+  }
+  triple("c-mkt", "Marketplace (subsidized)", [6.9, 6.65, 7.3], sm({ min: 0, max: 9, ticks: [0, 3, 6, 9], dec: 2 }));
+  triple("c-emp", "Employer coverage", [-3.5, -3.51, -3.2], sm({ min: -8, max: 1, ticks: [-6, -3, 0], dec: 2 }));
+  triple("c-mcd", "Medicaid and CHIP", [0.5, 0.22, 0.4], sm({ min: 0, max: 0.9, ticks: [0, 0.3, 0.6, 0.9], dec: 2 }));
+
+  // Path chart
+  (function () {
+    var host = document.getElementById("c-path"); var w = 820, h = 300, L = 46, R = 70, T = 14, B = 34;
+    var years = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
+    function X(y) { return L + (y - 2026) / 9 * (w - L - R); } function Y(v) { return T + (5.5 - v) / 5.5 * (h - T - B); }
+    var svg = el("svg", { viewBox: "0 0 " + w + " " + h, role: "img", "aria-label": "CBO insured gain by year, permanent and through 2028, with replica and Urban markers" });
+    [0, 1, 2, 3, 4, 5].forEach(function (v) {
+      svg.appendChild(el("line", { x1: L, x2: w - R, y1: Y(v), y2: Y(v), stroke: C.grid }));
+      svg.appendChild(el("text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: C.mut }, v));
+    });
+    years.forEach(function (y) { svg.appendChild(el("text", { x: X(y), y: h - 12, "text-anchor": "middle", "font-size": 11, fill: C.mut }, y)); });
+    function line(vals, col, startYear, dash) {
+      var d = vals.map(function (v, i) { return (i ? "L" : "M") + X(startYear + i) + " " + Y(v); }).join(" ");
+      svg.appendChild(el("path", { d: d, fill: "none", stroke: col, "stroke-width": 2.5, "stroke-dasharray": dash || "" }));
+      vals.forEach(function (v, i) { svg.appendChild(el("circle", { cx: X(startYear + i), cy: Y(v), r: 3.5, fill: col })); });
+    }
+    var perm = [2.0, 3.5, 3.7, 3.6, 3.6, 3.5, 3.6, 3.7, 3.8, 3.8], three = [0.4, 3.0, 4.0, 1.1];
+    line(perm, C.cbo, 2026); line(three, C.cbo2, 2026);
+    // labels
+    svg.appendChild(el("text", { x: X(2035) + 8, y: Y(3.8) + 4, "font-size": 12, fill: C.cbo, "font-family": "IBM Plex Mono, monospace" }, "+3.8"));
+    svg.appendChild(el("text", { x: X(2028) - 12, y: Y(4.0) - 12, "text-anchor": "end", "font-size": 12, fill: "#2f7a93", "font-family": "IBM Plex Mono, monospace" }, "+4.0"));
+    svg.appendChild(el("text", { x: X(2029) + 8, y: Y(1.1) + 4, "font-size": 12, fill: "#2f7a93", "font-family": "IBM Plex Mono, monospace" }, "+1.1"));
+    svg.appendChild(el("text", { x: X(2026) + 8, y: Y(0.4) + 16, "font-size": 12, fill: "#2f7a93", "font-family": "IBM Plex Mono, monospace" }, "+0.4"));
+    // markers: Urban 2026 diamond, replica steady states as hollow squares at 2028 / dashed horizontal ref
+    function diamond(cx, cy, col) { svg.appendChild(el("path", { d: "M" + cx + " " + (cy - 7) + " L" + (cx + 7) + " " + cy + " L" + cx + " " + (cy + 7) + " L" + (cx - 7) + " " + cy + " Z", fill: col })); }
+    diamond(X(2026), Y(4.9), C.urb);
+    svg.appendChild(el("text", { x: X(2026) + 12, y: Y(4.9) + 4, "font-size": 12, fill: C.urb }, "Urban 2026: +4.9"));
+    svg.appendChild(el("line", { x1: X(2026), x2: X(2035), y1: Y(3.40), y2: Y(3.40), stroke: C.rep, "stroke-dasharray": "5 4", "stroke-width": 1.5 }));
+    svg.appendChild(el("text", { x: X(2031), y: Y(3.40) + 16, "text-anchor": "middle", "font-size": 12, fill: C.rep }, "Replica permanent (steady state): +3.40"));
+    svg.appendChild(el("rect", { x: X(2028) - 6, y: Y(4.03) - 6, width: 12, height: 12, fill: "#fff", stroke: C.rep, "stroke-width": 2.5 }));
+    svg.appendChild(el("text", { x: X(2028) + 14, y: Y(4.03) - 14, "font-size": 12, fill: C.rep }, "Replica through 2028: +4.03"));
+    host.appendChild(svg);
+  })();
+
+  hbar("c-prem", [
+    { label: "CBO permanent, avg 2026-35", v: -7.6, c: "cbo" },
+    { label: "CBO permanent, 2026 only", v: -2.4, c: "cbo" },
+    { label: "CBO through 2028, 2028 peak", v: -9.0, c: "cbo" },
+    { label: "Replica, household only", v: -5.1, c: "rep" },
+    { label: "Replica permanent, with offers", v: -3.9, c: "rep" },
+    { label: "Replica through 2028", v: -4.6, c: "rep" },
+    { label: "Urban, 2026 (my arithmetic)", v: -5.7, c: "urb" },
+    { label: "Urban, 2025", v: -5, c: "urb", dec: 0 }
+  ], { min: -10.5, max: 1, ticks: [-10, -8, -6, -4, -2, 0], dec: 1, unit: "%", aria: "Premium decline with credits extended" });
+
+  hbar("c-prem2", [
+    { label: "CBO expiration, 2026", v: 4.3, c: "cbo" },
+    { label: "CBO expiration, 2027", v: 7.7, c: "cbo" },
+    { label: "CBO expiration, avg 2026-34", v: 7.9, c: "cbo" },
+    { label: "Urban, 2026 total Marketplace", v: 6, c: "urb", dec: 0 },
+    { label: "Urban, Dec 2025 (range 4 to 6)", v: 4, v2: 6, c: "urb", dec: 0 },
+    { label: "KFF insurers' 2026 add-on", v: 4, c: "obs", text: "about +4 pts" }
+  ], { min: 0, max: 9.5, ticks: [0, 2, 4, 6, 8], dec: 1, unit: "%", aria: "Premium increase from expiration" });
+
+  hbar("c-unins", [
+    { label: "CBO, 2026", v: 2.2, c: "cbo" },
+    { label: "CBO, 2027", v: 3.7, c: "cbo" },
+    { label: "CBO, average 2026-34", v: 3.8, c: "cbo" },
+    { label: "CBO, 2034", v: 4.2, c: "cbo" },
+    { label: "Urban, 2025 (2024 vintage)", v: 3.97, c: "urb", dec: 2 },
+    { label: "Urban, 2026", v: 4.77, c: "urb", dec: 2 },
+    { label: "CMS actuary, 2026, all causes", v: 3.0, c: "oth", mute: true }
+  ], { min: 0, max: 5.5, ticks: [0, 1, 2, 3, 4, 5], dec: 1, unit: "M", aria: "Increase in uninsured if credits expire" });
+
+  hbar("c-cost", [
+    { label: "CBO/JCT permanent, FY2026-35", v: 349.8, c: "cbo" },
+    { label: "CBO/JCT permanent, FY2025-34", v: 335, c: "cbo" },
+    { label: "CRFB permanent (repeats CBO)", v: 350, c: "oth", mute: true },
+    { label: "Penn Wharton, 2025-34 (secondary)", v: 226, c: "oth", mute: true },
+    { label: "CBO/JCT S. 3385, through 2028", v: 82.9, c: "cbo" },
+    { label: "CBO/JCT H.R. 1834, through 2028", v: 80.6, c: "cbo" },
+    { label: "CRFB one year (repeats CBO)", v: 30, c: "oth", mute: true }
+  ], { min: 0, max: 420, ticks: [0, 100, 200, 300, 400], dec: 0, unit: "B", dollars: true, w: 820, aria: "Ten-year federal cost by source" });
+
+  hbar("c-real", [
+    { label: "CMS plan selections", v: -5, c: "obs", dec: 0 },
+    { label: "Effectuated, Feb 2026 (ASPE, KFF)", v: -12, c: "obs", dec: 0 },
+    { label: "Individual market, Jun 2026 (Farrah)", v: -18, c: "obs", dec: 0 },
+    { label: "Wakely full-year estimate", v: -17, v2: -26, c: "obs", dec: 0 },
+    { label: "KFF avg monthly (17.5M vs 22.3M)", v: -21.5, c: "obs", dec: 1, text: "-21.5% (about -4.8M)" },
+    { label: "CBO individual mkt (secondary)", v: -20, c: "oth", dec: 0, text: "about -20%", mute: true },
+    { label: "Urban modeled, subsidized only", v: -38, c: "urb", dec: 0, mute: true }
+  ], { min: -42, max: 4, ticks: [-40, -30, -20, -10, 0], dec: 0, unit: "%", aria: "Observed and modeled enrollment change in 2026" });
+})();
+</script>
+</body>
+</html>

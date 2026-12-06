@@ -1,0 +1,6 @@
+Source: KFF Employer Health Benefits Survey 2025
+Downloaded: 2026-11-25 18:45:15 EST
+URL: https://files.kff.org/attachment/Employer-Health-Benefits-Survey-2025-Annual-Survey.pdf
+  File: Employer-Health-Benefits-Survey-2025-Annual-Survey.pdf  Bytes: 47565507  SHA256: f7b0b7399e437b72ca552a9bda935bcaf76b826add4ecfc5f89c9a1bb9e18777  HTTP: 200
+URL: https://files.kff.org/attachment/Employer-Health-Benefits-Survey-2025-Annual-Survey-Summary-of-Findings.pdf
+  File: Employer-Health-Benefits-Survey-2025-Annual-Survey-Summary-of-Findings.pdf  Bytes: 1659930  SHA256: 0c859ea8aa8e59b1aa68a2a2883910f211adb755a87408a8d96482880698f1c1  HTTP: 200

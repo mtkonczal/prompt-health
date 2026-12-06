@@ -1,0 +1,12 @@
+pe_medicaid_group,pe_medicaid_category,people_m
+aca_expansion_adult,ADULT,18.89
+aged_disabled_ssi,SSI_RECIPIENT,3.92
+aged_disabled_ssi,WORKING_DISABLED_BUY_IN,0.38
+aged_disabled_ssi,SENIOR_OR_DISABLED,0.28
+child,OLDER_CHILD,17.88
+child,YOUNG_CHILD,6.53
+child,INFANT,1.42
+other,YOUNG_ADULT,0.29
+other,MEDICALLY_NEEDY,0.07
+other,HEALTHIER_MISSISSIPPI_WAIVER,0.02
+parent_caretaker,PARENT,4.3

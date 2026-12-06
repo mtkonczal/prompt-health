@@ -1,0 +1,192 @@
+# =============================================================================
+# 07_family_data.R
+# Multiperson HIU data for the family choice model, pass 1.
+#
+# Members held constant (CBO guide pp. 5-6), as for singles: age 65+,
+# Medicare, military/VA/other coverage, employer coverage from outside the
+# home, disability Medicaid, and adults with both Medicaid and employer
+# coverage. The rest are the HIU's modeled members; an HIU with none drops out.
+# Nondependent children (19-25) are their own HIUs in our base file and are
+# modeled as singles; their option of joining a parent's plan is pass 2.
+#
+# Offers: CBO's family alternatives come from the HIU heads' offers (ESI_F_1,
+# ESI_F_2). A head has an offer if they hold employer coverage or report
+# being eligible (NOW_OWNGRP = 1 or ESICOULD = 1). No HIU in the 2026 CPS has
+# more than two such heads. Policyholders are listed first.
+# =============================================================================
+
+fm_member_held_constant <- function(m) {
+  m$A_AGE > 64 | m$cov_medicare_adj == 1 | m$cov_other_adj == 1 | m$cov_esi_out == 1 |
+    m$pe_medicaid_category %in% disability_medicaid_categories |
+    (m$A_AGE >= 19 & m$cov_esi_adj == 1 & m$cov_medicaid_adj == 1)
+}
+
+# Sp (optional): a previously drawn member x draw spending matrix for the SAME member rows (same order) and seed, reused so
+# scenario states (R/16_scenario.R) skip the redraw; it is checked against the rows here. NULL = draw as always.
+# gain_pids (Phase 4 T2d): pids of family heads that are given an offer in the 'full-offer universe'; they take the first free slot after the existing
+# holders (existing holders keep their slots). NULL = as always.
+build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
+  p <- data.table::copy(p)
+  u_of <- if (!cm_esi_is_flat(prm)) cm_esi_u_of(p$pid, prm$esi_contrib_seed)   # T2b: ranks from the FULL person table
+  person_benchmark(p, prm$prem_scale)
+  m <- p[hiu_size >= 2]
+  m[, held_constant := fm_member_held_constant(m)]
+  hc <- m[held_constant == TRUE]
+  mem <- m[held_constant == FALSE]
+  data.table::setorder(mem, hiu_id, hiu_member_type, -A_AGE, pid)
+  mem[, h := match(hiu_id, unique(hiu_id))]
+
+  # ptc_barred (NewPath Phase 2, Switch B scope): person-level statutory bar on the credit; absent or FALSE = no bar (no effect).
+  if (!"ptc_barred" %in% names(mem)) mem[, ptc_barred := FALSE]
+  mem[, ptc_barred := ptc_barred %in% TRUE]
+  mem[, `:=`(pub = medicaid_chip_elig_hisim == TRUE, lawful = lawful_present == TRUE,
+             is_head = hiu_member_type %in% c(1L, 2L),
+             mtr = pmin(pmax(data.table::fcoalesce(pe_fed_payroll_mtr_wages, 0), 0), 0.5))]
+  if (is.null(gain_pids)) mem[, offer := is_head & A_AGE >= 19 & (NOW_OWNGRP == 1 | ESICOULD == 1)]
+  else mem[, offer := is_head & A_AGE >= 19 & (NOW_OWNGRP == 1 | ESICOULD == 1 | pid %in% gain_pids)]
+  mem[, policyholder := cov_esi_adj == 1 & NOW_OWNGRP == 1]
+  # Age rating: only the three oldest children under 21 are charged (45 CFR
+  # 147.102(c)(3)(iii)); ranked among children who would be on a nongroup plan.
+  mem[, kid_rank := NA_integer_]
+  mem[A_AGE < 21 & !pub, kid_rank := data.table::frank(-A_AGE, ties.method = "first"), by = h]
+  mem[, rate_w := data.table::fifelse(A_AGE < 21 & !pub & kid_rank > 3, 0, ac)]
+  mem[, `:=`(on_plan = lawful & !pub, off_plan = !pub)]
+
+  # ---- HIU table ----------------------------------------------------------------
+  head1 <- mem[!duplicated(h)]                     # first head (type 1, else oldest of couple)
+  hiu <- mem[, .(hiu_id = hiu_id[1], W = sum(wgt), n_mod = .N, n_pub = sum(pub), n_on = sum(on_plan), n_off = sum(off_plan),
+                 n_kids = sum(A_AGE < 19), any_lawful = any(lawful), any_reporter = any(NOW_MRKS == 1 & lawful),
+                 rate_on = sum(rate_w * on_plan), rate_off = sum(rate_w * off_plan),
+                 has_esi = any(cov_esi_adj == 1), has_mcd = any(cov_medicaid_adj == 1),
+                 has_mkt = any(cov_marketplace_adj == 1), has_off = any(cov_offmarket_adj == 1),
+                 any_pub_rules_only = all(pub == FALSE | medicaid_chip_elig_rules == TRUE)), by = h]
+  hiu[head1, on = "h", `:=`(head_age = i.A_AGE, fpl = i.pe_aca_magi_fpl_pct, magi = i.pe_aca_magi_2026,
+                            income = pmax(i.pe_disposable_income_hiu, 0), base21 = i.base21,
+                            tax_unit_size = i.tax_unit_size, GESTFIPS = i.GESTFIPS, head_wgt = i.wgt)]
+  if (isTRUE(prm$un_wealth)) cm_attach_wealth(hiu, prm$wealth_file)   # session 10: liq, networth (R/12_uninsured_wealth.R)
+
+  # Offers: up to two heads, policyholders first, then older.
+  offers <- if (is.null(gain_pids)) mem[offer == TRUE][order(h, -policyholder, -A_AGE)][, .(k = seq_len(.N), mtr, pid), by = h][k <= 2]
+            else mem[offer == TRUE][order(h, pid %in% gain_pids, -policyholder, -A_AGE)][, .(k = seq_len(.N), mtr, pid), by = h][k <= 2]   # T2d: gainers last
+  if (any(mem[offer == TRUE, .N, by = h]$N > 2)) warning("Some HIUs have more than two heads with offers; extras ignored.", call. = FALSE)
+  hiu[, `:=`(offer1 = FALSE, offer2 = FALSE, mtr1 = 0, mtr2 = 0, pid1 = NA_real_, pid2 = NA_real_)]
+  hiu[offers[k == 1], on = "h", `:=`(offer1 = TRUE, mtr1 = i.mtr, pid1 = i.pid)]
+  hiu[offers[k == 2], on = "h", `:=`(offer2 = TRUE, mtr2 = i.mtr, pid2 = i.pid)]
+  # Observed employer coverage with no head offer (e.g. a child's own job):
+  # give the HIU an imputed first offer at the first head's tax rate so the
+  # observed choice is in the choice set. Counted and reported.
+  hiu[, offer_imputed := has_esi & !offer1]
+  hiu[offer_imputed == TRUE, `:=`(offer1 = TRUE, mtr1 = head1$mtr[match(h, head1$h)], pid1 = head1$pid[match(h, head1$h)])]
+  # T2b (esi_contrib_mode != "flat"): per-offer worker and employer premium from each offer holder's own firm size, single and family tier.
+  if (!cm_esi_is_flat(prm)) cm_esi_attach_hiu(hiu, mem, prm, u_of)
+  # Which members hold offer 1 and offer 2 (they are the takers in CBO's
+  # single-coverage alternatives ESI_S / ESI_Spo).
+  mem[, `:=`(is_o1 = pid == hiu$pid1[h] & !is.na(hiu$pid1[h]), is_o2 = pid == hiu$pid2[h] & !is.na(hiu$pid2[h]))]
+  hiu[, `:=`(pub_not_o1 = mem[, any(pub & !is_o1), by = h]$V1, pub_not_o2 = mem[, any(pub & !is_o2), by = h]$V1,
+             pub_not_o12 = mem[, any(pub & !is_o1 & !is_o2), by = h]$V1, has_pubkid = mem[, any(pub & A_AGE < 19), by = h]$V1)]
+
+  # ---- Credit eligibility and projected income (as for singles) -----------------------
+  hiu[, `:=`(lawful_present = any_lawful, NOW_MRKS = data.table::fifelse(any_reporter, 1L, 2L))]
+  if ("fpl_proj_mkt" %in% names(mem)) {
+    # Base file v4: the HIU's CMS-calibrated projected income comes from its
+    # (lawful, under-65) marketplace enrollees; members are ordered heads first.
+    pj <- mem[!is.na(fpl_proj_mkt), .(fpl_proj_mkt = fpl_proj_mkt[1], mkt_sub_adj = any(mkt_sub_adj)), by = h]
+    hiu[, `:=`(fpl_proj_mkt = NA_real_, mkt_sub_adj = FALSE)]
+    hiu[pj, on = "h", `:=`(fpl_proj_mkt = i.fpl_proj_mkt, mkt_sub_adj = i.mkt_sub_adj)]
+  }
+  project_ptc_income(hiu, prm)
+  # Employer-offer firewall after the 2023 "family glitch" fix (26 CFR 1.36B-2(c)(3)(v)):
+  #  - family members are barred if the worker's contribution for FAMILY
+  #    coverage is affordable (<= 9.96% of household income);
+  #  - the worker is barred if their SELF-ONLY contribution is affordable.
+  # So a worker with affordable self-only but unaffordable family coverage is
+  # barred while the rest of the family can get the credit. (Pass 1 used the
+  # family test for everyone, which made workers eligible too.)
+  fm_ptc_eligibility(hiu, mem, prm)
+
+  # ---- Observed choice (modeled members, adjusted coverage) -------------------------------
+  hiu[, split_ok := n_pub > 0 & n_pub < n_mod]      # CBO split_decision_hiu: 0 < N_eligible < size
+  hiu[, obs := data.table::fcase(has_esi & has_mcd & split_ok, "ESIPO",
+                                 has_esi, "ESIF",
+                                 has_mkt & n_on > 0, "MKT",
+                                 has_mkt | has_off, "OFF",
+                                 has_mcd, "PUB",
+                                 default = "UN")]
+  # Member-level observed coverage type (priority employer, Medicaid, marketplace,
+  # outside, uninsured); children with employer coverage and Medicaid count as employer.
+  mem[, obs_type := data.table::fcase(cov_esi_adj == 1, "ESI", cov_medicaid_adj == 1, "MCD", cov_marketplace_adj == 1 & on_plan, "MKT",
+                                      cov_marketplace_adj == 1 | cov_offmarket_adj == 1, "OFF", default = "UN")]
+  hiu[, age_band := data.table::fcase(head_age <= 30, "a_le30", head_age <= 50, "a_31_50", default = "a_51p")]
+  # Cell income: projected income for marketplace enrollees when cells_on_proj_income
+  # (base file v4: CMS-measured income, as in CBO's targets), annual otherwise.
+  hiu[, fpl_cell := if (isTRUE(prm$cells_on_proj_income)) fpl_proj else fpl]
+  hiu[, fpl_band := data.table::fcase(fpl_cell < 100, "f_lt100", fpl_cell <= 138, "f_100_138", fpl_cell <= 250, "f_138_250",
+                                      fpl_cell <= 400, "f_250_400", default = "f_gt400")]
+
+  # ---- Spending draws: member x draw, common across alternatives ---------------------------
+  Pm <- as.matrix(mem[, paste0("hs_prob_", 1:16), with = FALSE])
+  Sm <- as.matrix(mem[, paste0("hs_spend_", 1:16), with = FALSE]) * prm$spend_scale
+  if (anyNA(Pm) || anyNA(Sm)) stop("Missing health spending for some modeled family members.", call. = FALSE)
+  cumP <- t(apply(Pm, 1, cumsum)); cumP[, 16] <- 1
+  R <- prm$family_draws
+  if (!is.null(Sp)) {
+    if (nrow(Sp) != nrow(mem) || ncol(Sp) != R) stop("build_families: the supplied Sp does not match the member rows or the number of draws.", call. = FALSE)
+  } else {
+    old <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
+    set.seed(prm$family_seed)
+    Sp <- matrix(0, nrow(mem), R)
+    for (r in seq_len(R)) {
+      u <- stats::runif(nrow(mem))
+      st <- pmin(rowSums(u > cumP) + 1L, 16L)
+      Sp[, r] <- Sm[cbind(seq_len(nrow(mem)), st)]
+    }
+    if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv())
+  }
+
+  list(mem = mem, hiu = hiu, Sp = Sp, held_constant = hc)
+}
+
+# Credit eligibility given the HIU's offers (moved out of build_families in
+# session 9 so the employer offer module, R/11_employer_offers.R, can recompute
+# it after a firm drops an offer; logic unchanged). Modifies hiu and mem by
+# reference. Needs offer1/offer2, magi_proj, fpl_proj, ptc_reporter on hiu and
+# on_plan, is_o1/is_o2, rate_w on mem.
+fm_ptc_eligibility <- function(hiu, mem, prm) {
+  cut <- prm$affordability_pct / 100 * pmax(hiu$magi_proj, 0)
+  if (cm_esi_is_flat(prm)) {
+    hiu[, `:=`(affordable_family = (offer1 | offer2) & prm$esi_ee_contrib_family <= cut,
+               self_aff1 = offer1 & prm$esi_ee_contrib_single <= cut,
+               self_aff2 = offer2 & prm$esi_ee_contrib_single <= cut)]
+  } else {
+    # T2b: each offer is tested on ITS holder's own firm-size contribution (offer 1 and offer 2 can be at different firms).
+    hiu[, `:=`(affordable_family = (offer1 & esi_ee_f1 <= cut) | (offer2 & esi_ee_f2 <= cut),
+               self_aff1 = offer1 & esi_ee_s1 <= cut,
+               self_aff2 = offer2 & esi_ee_s2 <= cut)]
+  }
+  # Session 15 (t3), switch HISIM_FAMILY_GLITCH (default "0" = off, the 2023 fix
+  # above). "1" or "2" = the pre-2023 "family glitch" rule (26 CFR 1.36B-2(c)(3)(v)
+  # before T.D. 9993): affordability of the offer for EVERY family member is tested
+  # on the worker's SELF-ONLY contribution, so if self-only is affordable the
+  # whole family is barred from the credit. "2" additionally lets the firewall
+  # bind families that report subsidized coverage (ptc_reporter) in the CPS; "1"
+  # keeps the reporter override (observed enrollees stay eligible).
+  if (isTRUE(prm$family_glitch %in% c("1", "2"))) hiu[, affordable_family := self_aff1 | self_aff2]
+  # Member-level eligibility: on a marketplace plan (lawful, not public-eligible)
+  # and not barred; or the family reports subsidized coverage (projected-income
+  # rule, as for singles), which overrides the firewall for all plan members.
+  rep_ok <- if (identical(prm$family_glitch, "2")) rep(FALSE, nrow(hiu)) else hiu$ptc_reporter
+  mem[, ptc_elig_m := on_plan & !ptc_barred & (rep_ok[h] |
+                                  (hiu$fpl_proj[h] >= 100 & !hiu$affordable_family[h] &
+                                     !(is_o1 & hiu$self_aff1[h]) & !(is_o2 & hiu$self_aff2[h])))]
+  hiu[, `:=`(n_ptc_elig = mem[, sum(ptc_elig_m), by = h]$V1, rate_elig = mem[, sum(rate_w * ptc_elig_m), by = h]$V1)]
+  hiu[, ptc_base_elig := n_ptc_elig > 0]
+  # For "worker on self-only ESI, rest of the family in the marketplace"
+  # (SMk): marketplace members, rating weights and credit-eligible weights
+  # excluding offer holder k.
+  ex <- mem[, .(n_on_x1 = sum(on_plan & !is_o1), n_on_x2 = sum(on_plan & !is_o2),
+                rate_on_x1 = sum(rate_w * on_plan * !is_o1), rate_on_x2 = sum(rate_w * on_plan * !is_o2),
+                rate_elig_x1 = sum(rate_w * ptc_elig_m * !is_o1), rate_elig_x2 = sum(rate_w * ptc_elig_m * !is_o2),
+                elig_x1 = any(ptc_elig_m & !is_o1), elig_x2 = any(ptc_elig_m & !is_o2)), by = h]
+  hiu[ex, on = "h", names(ex)[-1] := mget(paste0("i.", names(ex)[-1]))]
+  invisible(NULL)
+}

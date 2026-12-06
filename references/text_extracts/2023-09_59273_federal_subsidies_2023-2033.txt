@@ -1,0 +1,1192 @@
+# source: references/baselines/2023-09_59273_federal_subsidies_2023-2033.pdf | sha256: e2ff0fc6aa57dc09c1fe1fa8906a37aa316e06f4053cd674f6776e4cd3e42613 | cmd: pdftotext -layout references/baselines/2023-09_59273_federal_subsidies_2023-2033.pdf -
+                                       Federal Subsidies
+                                   for Health Insurance:
+                                          2023 to 2033
+
+
+
+
+© Piotr Pabijan/Shutterstock.com
+
+
+
+
+                                               SEPTEMBER | 2023
+At a Glance
+
+The federal government subsidizes health insurance for most Americans through various programs
+and tax provisions. The Congressional Budget Office and the staff of the Joint Committee on
+Taxation (JCT) regularly prepare baseline projections of the federal costs associated with each kind of
+subsidy and of the number of people with health insurance coverage through different sources. Those
+projections reflect the assumption that current laws governing taxes and spending generally remain
+unchanged. This report presents the latest of those projections, which, for the first time, reflect the
+entire population instead of only the civilian noninstitutionalized population younger than 65.
+
+Federal Subsidies. In 2023, federal subsidies for health insurance minus certain related payments
+made to the federal government are estimated to be $1.8 trillion, or 7.0 percent of gross domestic
+product (GDP). In CBO and JCT’s projections, those net subsidies grow substantially, reaching
+$3.3 trillion, or 8.3 percent of GDP, in 2033. Over the 2024–2033 period, the 10 years spanned by
+CBO’s current baseline projections, those subsidies total $25.0 trillion, distributed as follows:
+• Medicare—$11.7 trillion (47 percent),
+• Medicaid and the Children’s Health Insurance Program—$6.3 trillion (25 percent),
+• Employment-based coverage—$5.3 trillion (21 percent),
+• Coverage obtained through the marketplaces established by the Affordable Care Act or through
+   the Basic Health Program—$1.1 trillion (4 percent), and
+• Other federal subsidies—$0.6 trillion (2 percent).
+Health Insurance Coverage. Over the 2024–2033 period, an average of 315.5 million peo-
+ple (91.5 percent of the population) are projected to have health insurance in any given month.
+Employment-based coverage is the predominant source of health insurance coverage, followed by
+Medicaid and Medicare. In 2023, 24.3 million people (7.2 percent of the population) are estimated
+to be uninsured—a record low; roughly 60 percent of those people—15.2 million—are estimated to
+be eligible for subsidized coverage. In CBO’s projections, in 2033, the number of uninsured people
+rises to 29.6 million (8.4 percent of the population)—about 60 percent of whom (17.7 million) are
+eligible for subsidized coverage.
+
+
+
+
+                                                                      www.cbo.gov/publication/59273
+Contents
+
+
+Overview of Federal Subsidies for Health Insurance                                                    2
+
+Sources of Health Insurance                                                                           4
+
+Projected Health Insurance Coverage                                                                   5
+
+How Coverage for People Under Age 65 Varies Among Income Groups                                       6
+
+How Coverage Varies Among Racial and Ethnic Groups                                                    7
+
+Average Federal Subsidies for Health Insurance                                                        8
+
+Growth in Health Insurance Subsidies and Enrollment                                                   9
+
+Private Health Insurance Premiums                                                                     11
+
+Enrollment in and Spending for Medicaid and CHIP                                                      12
+
+Medicare Enrollment and Spending                                                                      13
+
+The Uninsured Population                                                                              15
+
+Appendix A: Details of CBO and JCT’s Projections of Health Insurance Coverage and Federal Subsidies   17
+
+Appendix B: Data and Methods Underlying CBO’s Projections of Health Insurance Coverage                21
+
+Appendix C: Related Publications                                                                      25
+
+About This Document                                                                                   26
+Notes
+
+The estimates presented in this report underlie the Congressional Budget Office’s May 2023 baseline
+projections. They incorporate the effects of legislation enacted through March 30, 2023, and are
+based on CBO’s February 2023 economic projections, which reflect economic developments through
+December 6, 2022.
+
+The population referred to in this report is the Social Security area population, which includes all res-
+idents of the 50 states and of the District of Columbia, as well as civilian residents of U.S. territories.
+It also includes federal civilian employees and members of the U.S. armed forces living abroad and
+their dependents, U.S. citizens living abroad, and noncitizens living abroad who are eligible for Social
+Security benefits.
+
+Estimates of health insurance coverage reflect average monthly enrollment during a calendar year and
+include spouses and dependents covered under family policies. Estimates for each source of health
+insurance exclude people with supplemental or partial coverage that, on its own, would not provide
+financial protection against major medical expenses.
+
+Federal subsidies for health insurance include both outlays (also referred to as spending in this report)
+and reductions in revenues incurred by the federal government to offset the costs of health insur-
+ance. Estimates do not include discretionary outlays (such as spending on veterans’ health programs)
+or outlays made by the federal government in its capacity as an employer (such as spending on the
+Federal Employees Health Benefits program and the military’s TRICARE health program).
+
+Unless this report indicates otherwise, all years referred to in describing estimates of federal spending
+and revenues are federal fiscal years, which run from October 1 to September 30 and are designated
+by the calendar year in which they end.
+
+Numbers may not add up to totals because of rounding.
+
+In most states, the federal poverty guidelines (commonly known as the federal poverty level) in
+2023 begin at $14,580 of income for a single person and increase by $5,140 for each additional
+person in a household. Those guidelines apply to modified adjusted gross income for the calendar
+year, which equals gross income plus untaxed Social Security benefits, foreign earned income that is
+excluded from adjusted gross income, tax-exempt interest, and the income of dependent filers.
+
+The data source of all figures related to enrollment, spending on Medicaid and the Children’s Health
+Insurance Program, and spending on Medicare may be cited as follows: Congressional Budget Office.
+For all other figures, the data sources may be cited this way: Congressional Budget Office; staff of the
+Joint Committee on Taxation.
+Federal Subsidies for Health Insurance:
+2023 to 2033
+
+Most Americans’ health insurance is subsidized by the federal government, either through a program, such as Medicare
+or Medicaid, or through tax provisions. In this report, the latest in a regular series, the Congressional Budget Office
+and the staff of the Joint Committee on Taxation (JCT) present projections of what health insurance coverage and the
+costs to the federal government of that coverage would look like over the next 10 years if current laws governing taxes
+and spending generally remain unchanged. Those projections, which reflect CBO’s economic and demographic projec-
+tions as well as data on health insurance enrollment and premiums, underlie CBO’s baseline budget projections.
+
+Net federal subsidies for health insurance (that is, subsidies minus certain payments, such as Medicare premiums,
+amounts paid to providers and later recovered, and penalty payments) are projected to total $1.8 trillion in 2023 and
+$3.3 trillion in 2033. Measured as a share of gross domestic product (GDP), those subsidies are estimated to amount
+to 7.0 percent and 8.3 percent, respectively.
+
+For the first time in a report in this series, CBO and JCT present projections that account for the entire population;
+in the agencies’ previous reports, the projections reflected only the civilian noninstitutionalized population under age
+65 residing in the 50 states or the District of Columbia. CBO has expanded the scope of the series in response to ques-
+tions from Members of Congress and their staff.
+2   FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033                                                                      September 2023
+
+
+
+
+    Overview of Federal Subsidies for Health Insurance
+    The federal government subsidizes health insurance coverage in four main ways (listed in
+    descending order by the number of people affected):
+
+    • By offering tax benefits for employment-based coverage to employers and employees—
+        namely, by excluding amounts paid for health insurance premiums from income and
+        payroll taxes;
+    • By providing about two-thirds of all funding for Medicaid and the Children’s Health
+        Insurance Program (CHIP), programs aimed at insuring people with low income and
+        people with disabilities;
+    • By paying for most of the cost of coverage through the Medicare program, which insures
+        people 65 or older and people younger than 65 who have certain disabilities or end-stage
+        renal disease; and
+    • By offering tax credits to eligible people who purchase nongroup coverage through the
+        health insurance marketplaces established under the Affordable Care Act (ACA), as well as
+        by covering much of the cost of coverage through a Basic Health Program, which states
+        can establish under that law.
+
+    Total Federal Subsidies for Health Insurance, 2023 and 2033
+    Billions of Dollars
+                                                                          1,572                          2023
+                                                                                                         2033
+                                                                                                                Total federal subsidies
+                                                                                                                for employment-based
+                                                           799   813
+                           686                                                                                  coverage and for Medicare
+                                           547
+             348                                                                                                nearly double from 2023
+                                                                                        92        122           to 2033 in CBO and JCT’s
+                                                                                                                projections.
+     Employment-Based
+         Employment-Based
+                      Coverage           Medicaid and CHIP          Medicare      Nongroup Coverage and the
+             Coverage                                                               Basic Health Program        Measured as a percentage
+                                                                                                                of GDP, federal subsidies
+                                                                                                                for employment-based
+                                                                                                                coverage and for Medicare
+    Percentage of Gross Domestic Product
+                                                                           4.00                                 are projected to rise over
+                                                                                                                the next decade, while
+                                                                 3.10
+                                                                                                                those for Medicaid and
+                                          2.09         2.03                                                     CHIP and for nongroup
+                          1.75
+            1.33                                                                                                coverage and the Basic
+                                                                                                                Health Program are
+                                                                                      0.35       0.31           projected to decrease.
+
+     Employment-Based
+         Employment-Based
+                      Coverage           Medicaid and CHIP          Medicare      Nongroup Coverage and the
+             Coverage                                                               Basic Health Program
+September 2023                                                                              FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033   3
+
+
+
+
+Distribution of Total Federal Subsidies for Health Insurance Over the 2024–2033 Period
+Trillions of Dollars
+                            Nongroup Coverage and the              Other:
+                       Basic Health Program: 1.1 (4.2%)            0.6 (2.3%)
+                                                                                                              CBO and JCT project
+                                                                                                              that federal subsidies for
+                                                                                                              health insurance will total
+                                                                                                              $25 trillion over the 2024–
+                                                                                                              2033 period, the 10 years
+                                   *RUQT^RJSYˍ                                                                spanned by CBO’s current
+                                      Based                                                                   baseline projections.
+                                    Coverage:                                                                 Although employment-
+                                       5.3                                      Medicare:
+                                                                                   11.7                       based coverage affects
+                                     (21.4%)              Total:
+                                                          25.0                   (47.0%)                      the most people, Medicare
+                                                                                                              accounts for nearly half of
+                                                                                                              total federal subsidies for
+                                                                                                              health insurance over that
+                                             Medicaid                                                         period. (For details of CBO
+                                             and CHIP:                                                        and JCT’s projections of
+                                                6.3
+                                              (25.1%)
+                                                                                                              federal subsidies for health
+                                                                                                              insurance, see Appendix A.)
+4   FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033                                                 September 2023
+
+
+
+
+    Sources of Health Insurance
+    People in the United States have health insurance coverage through the following sources:
+    • Employment-Based Coverage. Most full-time workers and their dependents are enrolled
+        in employment-based coverage; such workers are considerably more likely than part-time
+        and seasonal workers to have an offer of employment-based coverage. Workers employed
+        by large employers and workers with higher income are also more likely to have an offer
+        of employment-based coverage.
+    • Medicaid and CHIP. Eligibility for Medicaid varies by state, but generally, the program
+        covers low-income people and those with disabilities. Eligibility for CHIP also varies by
+        state. The program covers children younger than 19 in families whose income exceeds
+        their state’s Medicaid eligibility threshold but is still less than an upper limit, determined
+        by the state, that is generally between 200 percent and 400 percent of the federal poverty
+        guidelines (commonly known as the federal poverty level, or FPL). States may choose
+        to operate their CHIP program as an expansion of Medicaid, a separate program, or a
+        combination of those two approaches.
+    • Medicare. People typically become eligible for and enroll in Medicare at age 65. A small
+        portion of Medicare enrollees are people younger than 65 who receive benefits from the
+        Social Security Disability Insurance program or who have been diagnosed with end-stage
+        renal disease.
+    • Nongroup Coverage and the Basic Health Program. People can purchase nongroup
+        health insurance coverage in the marketplaces established under the ACA; some enrollees
+        qualify for subsidies toward the purchase of that coverage. In addition, under the ACA,
+        states have the option to establish a Basic Health Program intended primarily for people
+        with income between 138 percent and 200 percent of the FPL; the federal government
+        provides the state with funding equal to 95 percent of the marketplace subsidy for which
+        an enrollee in the program would otherwise have been eligible. Only Minnesota and
+        New York currently operate such a program.
+    • Other. Other sources of coverage include student health plans, correctional facilities, the
+        Indian Health Service, and foreign sources of coverage.
+September 2023                                                                                     FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033   5
+
+
+
+
+Projected Health Insurance Coverage
+To estimate the net federal cost of subsidies for health insurance, CBO projects the number
+of people with coverage through the different sources. Over the 2024–2033 period, an aver-
+age of 315.5 million people, or 91.5 percent of the population, will have health insurance in
+any given month, CBO estimates. (For details of CBO’s latest projections of health insurance
+coverage, see Appendix A.)
+
+CBO’s estimates for each source exclude people with supplemental or partial coverage that,
+on its own, would not provide financial protection against major medical expenses. In
+addition, to better align estimates with underlying data about coverage, the agency does not
+assign people reporting multiple sources of coverage to a primary source. As a result, the sum
+of enrollment in each source and the number of uninsured people exceeds the total popula-
+tion. The percentage of people 65 or older who are enrolled in coverage through multiple
+sources is greater than the percentage of people younger than 65 with multiple sources of
+coverage. For example, nearly all people age 65 or older who are enrolled in Medicaid are also
+enrolled in Medicare.
+
+Health Insurance Coverage, by Age Group, 2023 and 2033
+Millions of People
+
+                                                                                                                2023 The size of the population
+                                                                            All Ages                            2033
+                                                      (Total: 336 million in 2023; 352 million in 2033)               younger than 65 is
+                                                                                                                      expected to remain roughly
+                  Employment-Based Coverage
+                                                                                                                      the same from 2023 to
+                            Medicaid and CHIP
+                                                                                                                      2033. In CBO’s projections,
+                                      Medicare
+                                                                                                                      enrollment in Medicaid
+Nongroup Coverage and the Basic Health Program
+                                                                                                                      and nongroup coverage
+                                          Other
+                                     Uninsured
+                                                                                                                      among that population
+                                                                                                                      declines, and the number
+                                                                        Under Age 65                                  of people without insurance
+                                                      (Total: 277 million in 2023; 279 million in 2033)               increases, as temporary
+                  Employment-Based Coverage                                                                           policies related to the
+                            Medicaid and CHIP                                                                         coronavirus pandemic
+                                      Medicare                                                                        expire under current law.
+Nongroup Coverage and the Basic Health Program                                                                        The population age 65
+                                          Other                                                                       or older increases from
+                                     Uninsured                                                                        59 million people in 2023 to
+                                                                                                                      73 million in 2033 in CBO’s
+                                                                      Age 65 and Older
+                                                       (Total: 59 million in 2023; 73 million in 2033)                projections. Enrollment
+                                                                                                                      in Medicare among that
+                  Employment-Based Coverage
+                                                                                                                      population increases by
+                            Medicaid and CHIP
+                                                                                                                      a similar amount, and
+                                      Medicare
+                                                                                                                      the number of uninsured
+Nongroup Coverage and the Basic Health Program
+                                                                                                                      people remains small.
+                                          Other
+                                                                                                                      Those changes reflect that
+                                     Uninsured
+                                                                                                                      age group’s high rate of
+                                                  0      25      50      75     100     125     150       175         enrollment in Medicare.
+6   FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033                                                            September 2023
+
+
+
+
+    How Coverage for People Under
+    Age 65 Varies Among Income Groups
+    The source of health insurance coverage for people younger than 65 is highly correlated
+    with their income. Those with lower income are more likely to be uninsured than those
+    with higher income, and when they have insurance, it is often through Medicaid or CHIP.
+    Those with higher income are predominantly insured through employment-based coverage.
+    To focus on how people’s source of health insurance coverage varies by income, this figure
+    excludes people age 65 or older (nearly all of whom are covered by Medicare).
+
+    In the underlying data, some Medicaid and CHIP enrollees appear to have annual income
+    that exceeds the programs’ upper limits. That can occur in any year when, for example,
+    people’s income and enrollment status changed during the year and their income exceeded the
+    eligibility thresholds when they were not enrolled in one of those programs. Further, in 2023,
+    the number of Medicaid and CHIP enrollees with higher income is greater than normal
+    because the provisions requiring continuous eligibility for Medicaid and CHIP enacted in the
+    Families First Coronavirus Response Act (Public Law 116-127) kept people enrolled in those
+    programs regardless of changes in their eligibility, including changes in income.
+
+    Health Insurance Coverage for People Under Age 65, by Income, 2023
+    Millions of People
+
+                                                               Less Than 150% of the FPL             Of the 85 million people
+                                                                   (Total: 85 million)               younger than 65 with income
+                      Employment-Based Coverage                                                      below 150 percent of the
+                                Medicaid and CHIP                                                    federal poverty level in 2023,
+                                          Medicare                                                   an estimated 60 million are
+    Nongroup Coverage and the Basic Health Program                                                   enrolled in Medicaid or CHIP.
+                                              Other                                                  Coverage for the 93 million
+                                         Uninsured                                                   people with income between
+                                                                                                     150 percent and 400 percent
+                                                                                                     of the FPL is more varied
+                                                                150% to 400% of the FPL              because the thresholds
+                                                                   (Total: 93 million)               for eligibility for Medicaid,
+                      Employment-Based Coverage                                                      CHIP, and subsidized
+                                Medicaid and CHIP                                                    nongroup coverage fall
+                                          Medicare                                                   within that income range.
+    Nongroup Coverage and the Basic Health Program                                                   Of that total, more than half
+                                              Other                                                  have employment-based
+                                         Uninsured                                                   coverage, 22 million people
+                                                                                                     are enrolled in Medicaid
+                                                                                                     or CHIP, and 10 million
+                                                               More Than 400% of the FPL             have nongroup coverage
+                                                                  (Total: 100 million)               or coverage through the
+                      Employment-Based Coverage                                                      Basic Health Program, CBO
+                                Medicaid and CHIP                                                    estimates.
+                                          Medicare
+                                                                                                     Nearly all people with
+    Nongroup Coverage and the Basic Health Program
+                                                                                                     income above 400 percent
+                                              Other
+                                                                                                     of the FPL are enrolled
+                                         Uninsured
+                                                                                                     in employment-based
+                                                           0   25         50          75   100       coverage.
+September 2023                                                                       FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033   7
+
+
+
+
+How Coverage Varies Among Racial and Ethnic Groups
+Many factors drive variation in coverage among racial and ethnic groups; employment,
+income, and immigration status are especially important. For example, people who are
+employed full time or in certain industries, such as professional services, are more likely to
+have access to employment-based coverage, whereas eligibility for Medicaid, CHIP, and
+premium tax credits is determined, in part, by income. In general, people without legal status
+are not eligible for subsidized health insurance and are more likely to be uninsured.
+
+Distributions of coverage among broad racial and ethnic groups may mask considerable
+variation in coverage within the groups. The Asian population, for example, comprises several
+subgroups, such as people who identify as Asian Indian and people who identify as Korean,
+and those subgroups’ distributions of coverage may differ significantly from one another. (For
+additional details about CBO’s modeling of health insurance coverage by race and ethnicity,
+see Appendix B.)
+
+Health Insurance Coverage, by Race and Ethnicity, 2023
+Percent
+100
+                                                                        Uninsured                The White and Asian
+                                                                        Other                    populations exhibit similar
+                                                                        Nongroup Coverage and employment patterns,
+                                                                        the Basic Health Program which helps explain their
+ 80
+                                                                        Medicare                 high rates of employment-
+                                                                                                 based coverage. Larger
+                                                                                                 percentages of the other
+                                                                                                 groups—Black, Hispanic,
+ 60
+                                                                        Medicaid                 and some other race or
+                                                                        and CHIP
+                                                                                                 multiracial—have coverage
+                                                                                                 through Medicaid or CHIP,
+                                                                                                 consistent with their
+ 40
+                                                                                                 lower average income.
+                                                                                                 CBO estimates that about
+                                                                                                 15 percent of Hispanic
+                                                                        Employment-Based
+                                                                                                 people are uninsured—the
+ 20                                                                                              largest share among the
+                                                                        Coverage
+                                                                                                 groups—in part because
+                                                                                                 foreign-born people without
+                                                                                                 legal status make up a
+  0                                                                                              larger share of that group
+                       White                    Hispanic   Black Asian Some Other Race
+                 (195 million people)             (67)     (44)   (20)   or Multiracial          than any other.
+                                                                              (10)
+8   FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033                                                                       September 2023
+
+
+
+
+    Average Federal Subsidies for Health Insurance
+    Average federal subsidies for health insurance per subsidized enrollee vary among the sources
+    of health insurance and within the group of people enrolled in coverage through a given
+    source. Among the sources of coverage, federal subsidies vary because of differences in the
+    portion of the cost of coverage borne by the federal government and in the prices paid to
+    providers. Within the group of people who share a particular source of coverage, differences
+    in age, health status, income, and disability status may cause the average federal subsidy to
+    differ among subgroups. For example, the average subsidy per Medicare enrollee in 2023 is
+    $13,150 for people age 65 or older and $18,320 for people younger than 65 (who are
+    disabled or have been diagnosed with certain medical conditions).
+
+    Average Federal Subsidy per Subsidized Enrollee, by Source of Coverage, 2023 and 2033
+    Dollars
+
+                                                                         22,170                 Calendar Year   From 2023 to 2033, the
+                                                                                                   2023         average federal subsidy
+                                                                                                   2033         is projected to grow for
+                                                                                                                all sources of coverage.
+                                                                                                                The largest subsidies are
+                                                               13,730                                           for Medicare because it
+                                                                                                                covers populations that, on
+                                                      10,190                                                    average, use more health
+                                                                                                 9,520
+                                                                                                                care services than people
+                                          5,980                                       5,990                     with other sources of
+                         4,130                                                                                  coverage and because the
+                                                                                                                federal government pays
+              2,170
+                                                                                                                for a larger portion of the
+                                                                                                                costs of that coverage than
+     Employment-Based Coverage
+          Employment-Based               Medicaid and CHIP         Medicare       Nongroup Coverage and the     it does of coverage provided
+              Coverage                                                              Basic Health Program
+                                                                                                                through other sources.
+September 2023                                                                     FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033   9
+
+
+
+
+Growth in Health Insurance Subsidies and Enrollment
+Total federal subsidies for health insurance depend on the number of people enrolled in
+subsidized coverage and the average federal subsidy per enrollee. Differences in growth in
+subsidized enrollment among sources of coverage reflect differences among the groups of
+people who share each source of coverage. In CBO’s projections, the number of people 65 or
+older—nearly all of whom are covered by Medicare—grows significantly faster than the
+number of people younger than 65. The average subsidies for the sources of coverage grow
+at different rates, in part, because prices paid to providers by commercial plans tend to rise
+faster than those paid by public programs such as Medicare and Medicaid, whose prices are
+generally administratively determined.
+
+In addition to those underlying factors, two temporary pandemic-related policies are set to
+expire under current law, reducing subsidized enrollment in Medicaid and CHIP and in
+nongroup coverage and the Basic Health Program, and slowing growth in the subsidies for
+insurance from those sources.
+
+The Families First Coronavirus Response Act, enacted in March 2020, increased the federal
+medical assistance percentage (FMAP), the formula that determines the federal matching
+rates for Medicaid and CHIP, by 6.2 percentage points and 4.3 percentage points, respec-
+tively, for most enrollees in those programs for the duration of the public health emergency
+brought on by the pandemic. To receive the enhanced funding, states were required to
+provide continuous eligibility to enrollees in Medicaid and to children enrolled in CHIP
+through a program that is operated as an expansion of Medicaid, thereby allowing people to
+remain enrolled during the public health emergency regardless of changes in their eligibility.
+The Consolidated Appropriations Act, 2023 (P.L. 117-328), enacted in December 2022,
+ended the continuous eligibility provisions as of April 1, 2023, and phased down the
+enhanced FMAP through December 2023.
+
+The American Rescue Plan Act of 2021 (P.L. 117-2) increased the size of marketplace subsi-
+dies for those previously eligible for them and extended eligibility to people with income of
+more than 400 percent of the FPL in 2021 and 2022. Those enhancements were extended
+through 2025 by the 2022 reconciliation act (P.L. 117-169).
+10   FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033                                                                   September 2023
+
+
+
+
+     Average Annual Change in Health Insurance Subsidies and Enrollment, 2023 to 2033
+     Percent
+
+                                                                        Total Subsidies                      In CBO and JCT’s projections,
+                                                                                                             total subsidies for
+     Employment-Based Coverage                                                                               employment-­based coverage
+                                                                                                             and for Medicare grow by
+                Medicaid and CHIP                                                                            an average of 7 percent
+                                                                                                             per year over the 2023–­
+                          Medicare                                                                           2033 period. Growth in total
+      Nongroup Coverage and the
+                                                                                                             subsidies for employment-
+            Basic Health Program                                                                             based coverage is driven
+                                                                                                             primarily by increases in the
+                                       0                    2                 4                  6       8
+                                                                                                             average subsidy per person
+                                                                                                             that result from premium
+                                                                       Average Subsidy                       growth and scheduled
+                                                                                                             increases in tax rates.
+     Employment-Based Coverage                                                                               Growth in total Medicare
+                                                                                                             subsidies reflects average
+                Medicaid and CHIP                                                                            annual growth of 5 percent
+                                                                                                             in the average subsidy and
+                          Medicare                                                                           of 2 percent in enrollment.
+      Nongroup Coverage and the                                                                              Total subsidies for
+            Basic Health Program
+                                                                                                             Medicaid and CHIP and for
+                                       0                    2                 4                  6       8   nongroup coverage and the
+                                                                                                             Basic Health Program grow
+                                                                                                             much more slowly than those
+                                                                     Subsidized Enrollment
+                                                                                                             for other types of coverage
+                                                                                                             because enrollment in those
+     Employment-Based Coverage
+                                                                                                             sources declines following
+                                                                                                             the expiration, in 2023, of
+                Medicaid and CHIP
+                                                                                                             the provisions requiring
+                          Medicare                                                                           continuous eligibility in
+                                                                                                             Medicaid and the scheduled
+      Nongroup Coverage and the                                                                              expiration of the enhanced
+            Basic Health Program                                                                             marketplace subsidies at the
+                                       -3             -2        -1            0              1       2   3   end of 2025.
+September 2023                                                                        FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033   11
+
+
+
+
+Private Health Insurance Premiums
+Total federal subsidies for employment-based and nongroup coverage depend on the total
+amount of premiums in those markets. Premiums for employment-based coverage are typ-
+ically paid by both the employer and the employee. The employer’s portion is exempt from
+federal income and payroll taxes, and in most cases, the employee’s portion is as well. In gen-
+eral, people with higher income, and thus higher marginal tax rates, receive a larger federal
+subsidy for employment-based coverage.
+
+For nongroup coverage, federal subsidies come in the form of the premium tax credit—a tax
+credit that eligible people can use to lower the out-of-pocket cost of their monthly premiums for
+health insurance coverage purchased through the ACA marketplaces. The amount of the credit is
+the difference between the benchmark premium in the enrollee’s geographic area and the enroll-
+ee’s maximum contribution, which is equal to a specified percentage of that person’s income.
+
+CBO projects private health insurers’ spending on health care and administrative costs on the
+basis of trends in premium growth and of projected growth in personal income, which affects
+people’s ability to buy health insurance. From 2023 to 2033, spending per enrollee in private
+health insurance—the measure that private insurers use to set premiums for employment-­
+based and nongroup coverage—is projected to grow by an average of 5 percent per year.
+
+Annual Change in the Average Benchmark Premium and in Private Health Insuers’ Spending, 2023 to 2033
+Percent
+
+10                                                                                                   After 2025, healthier
+                                                                                                     enrollees who enrolled
+                                                                                                     in nongroup coverage
+                                                                                                     because of the enhanced
+                                                                                                     marketplace subsidies
+                                                                                                     are expected to exit the
+                                                  Average Benchmark Premium                          market, and insurers are
+                                                   for Marketplace Subsidies                         expected to respond by
+ 5
+                                                                                                     increasing premiums at a
+                                                                                                     faster-than-average rate in
+                                                    Private Health Insurers’
+                                                     Spending per Enrollee                           2026 and 2027. Thereafter,
+                                                                                                     the growth of the average
+                                                                                                     benchmark premium
+                                                                                                     is projected to roughly
+                                                                                                     follow the path of average
+ 0                                                                                                   spending per enrollee in
+     2023           2025              2027              2029                   2031             2033 private health insurance.
+12   FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033                                                                                       September 2023
+
+
+
+
+     Enrollment in and Spending for Medicaid and CHIP
+     Both Medicaid and CHIP are jointly financed by state governments and the federal govern-
+     ment. Before the enactment of the Affordable Care Act, which allowed states to expand
+     Medicaid eligibility to all nondisabled adults with income less than or equal to 138 percent
+     of the FPL, nondisabled adults could generally qualify for Medicaid only if their income was
+     low and they had dependent children. The federal share of the cost of medical services for
+     most Medicaid enrollees—those who would be eligible without the ACA—is specified by the
+     FMAP. That share varies widely by state: It is larger for states with lower per-person income.
+
+     On average, the federal government pays about 60 percent of the cost of Medicaid services for
+     Medicaid enrollees who are eligible under the pre-expansion guidelines. By contrast, the federal
+     government’s share of costs is 90 percent for enrollees who became eligible for Medicaid under
+     the ACA. For CHIP, the federal government pays for an average of roughly 70 percent of the
+     cost of covered services, though, as with Medicaid, that share varies among states.
+
+     Enrollment in and Spending for Medicaid and CHIP, by Eligibility Category, 2023
+     Percent
+
+                                                                       Medicaid
+                                                                                                                                  For some categories
+                                                                                                                                  of Medicaid and CHIP
+                                                                                         Adults
+                            People Blind and                                             Made              Adults                 enrollees, the share
+                            Age 65 Disabled                                             Eligible          Otherwise               of enrollment differs
+                            or Older People                 Children                   by the ACA          Eligible    CHIP
+                                                                                                                                  significantly from the share
+                                                                                                                                  of spending. For example, in
+                                                                                                                                  CBO’s estimates, people age
+                                                                                                                                  65 or older and people with
+              Enrollees                                                                                                           disabilities—whose average
+                                 7        9                   39                          19                 19         8
+       (90 million total)                                                                                                         health care spending is
+                                                                                                                                  higher—together account
+                                                                                                                                  for 15 percent of enrollment
+                                                                                                                                  and 47 percent of spending
+                                                                                                                                  in 2023. Children—whose
+                                                                                                                                  average health care
+                                                                                                                                  spending is lower—account
+                                                                                                                                  for 39 percent of Medicaid
+                                                                                                                                  enrollment but only
+              Spending
+                                     18                     29                    12            23                15        3     12 percent of spending.
+     ($547 billion total)
+                                                                                                                                  The share of spending
+                                                                                                                                  attributable to nondisabled
+                                                                                                                                  adults younger than 65
+                                                                                                                                  is about the same as that
+                                                                                                                                  group’s share of total
+                             0                      25                       50                      75                     100   enrollment.
+September 2023                                                                       FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033   13
+
+
+
+
+Medicare Enrollment and Spending
+Medicare is the federal health insurance program that provides coverage primarily for people
+who are 65 or older, though it also covers certain people under 65 with disabilities or end-
+stage renal disease. The program has three principal components: Part A (Hospital Insurance),
+Part B (Medical Insurance, which covers doctors’ services, outpatient care, and other medical
+services), and Part D (which covers outpatient prescription drugs). More than 90 percent of
+Medicare enrollees participate in both Part A and Part B. The remaining enrollees typically opt
+to receive only Part A coverage and often have an alternative source of primary coverage, such
+as an employment-based plan. Enrollment and spending estimates presented in this section
+include people enrolled in Medicare Part A, Part B, or both, whereas elsewhere in the report,
+estimates include only people who are enrolled in both Medicare Part A and Part B.
+
+Medicare Advantage (sometimes referred to as Part C) allows Medicare beneficiaries to enroll
+in private plans for their Medicare coverage instead of the traditional Medicare fee-for-service
+program. Medicare Advantage plans provide the benefits covered under Parts A and B; many
+plans also provide Part D benefits and offer supplemental benefits to their enrollees. Those
+supplemental benefits may have contributed to the rapid increase in the percentage of
+Medicare enrollees participating in Medicare Advantage in recent years. That share has risen
+by roughly 2 percentage points per year since 2016, when 30 percent of Medicare enrollees
+were enrolled in a Medicare Advantage plan. Meanwhile, per-enrollee federal spending on
+supplemental benefits has grown by about 14 percent per year since 2016.
+
+Enrollment in Medicare Advantage and the Fee-for-Service Program, 2016 to 2033
+Millions of People
+80                                      Projected
+                                                                                                        In CBO’s projections, the
+                                                                                                        percentage of Medicare
+                                                                                                        enrollees who opt for
+                                                                                                        Medicare Advantage
+60                                                                                                      continues to increase over
+                                                                                 Fee-for-Service
+                                                                                                        the next decade, though at a
+                                                                                                        slower pace—1 percentage
+                                                                                                        point per year. That share
+                                                                                                        rises from 47 percent in
+                                                                                                        2023 to 56 percent in 2033.
+40
+                                                                                                        At the end of 2025, half of
+                                                                                                        all Medicare enrollees are
+                                                                                                        projected to be enrolled
+                                                                                                        in a Medicare Advantage
+                                                                                                        plan. The share of people
+20                                                                                                      enrolled in both Part A and
+                                                                          Medicare Advantage
+                                                                                                        Part B who participate in
+                                                                                                        Medicare Advantage is
+                                                                                                        projected to exceed the
+                                                                                                        50 percent mark even
+ 0                                                                                                      sooner—at the end of 2023.
+     2016        2018                  2023                      2028                          2033
+14   FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033                                                             September 2023
+
+
+
+
+     Spending on Medicare Part A and Part B Services Through Medicare Advantage and the Fee-for-Service Program, 2016 to 2033
+     Trillions of Dollars
+     2.0                                                    Projected
+
+
+
+
+     1.5                                                                                                From 2023 to 2033,
+                                                                                                        Medicare Advantage
+                                                                                    Fee-for-Service
+                                                                                                        enrollees’ share of all
+     1.0                                                                                                Medicare spending on
+                                                                                                        Part A and Part B services
+                                                                                                        increases from 52 percent
+                                                                                                        to 61 percent in CBO’s
+     0.5                                                                       Medicare Advantage       projections.
+
+
+
+       0
+           2016        2018                                 2023        2028                     2033
+September 2023                                                                      FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033   15
+
+
+
+
+The Uninsured Population
+CBO considers people uninsured if they are not covered by an insurance plan or enrolled in a
+government program that provides financial protection against major medical expenses.
+
+Many uninsured people receive some health care and often are not required to pay the full
+cost of that care, but they have substantially less access to care and financial protection than
+do insured people. Uninsured people who are eligible for Medicaid have more financial
+protection than others because they can enroll throughout the year—in some cases, as they
+are seeking care in hospitals or other settings—and may receive coverage retroactively. In
+addition, CBO considers people who are enrolled only in Medicare Part A or Part B to be
+uninsured, but those people have some financial protection because they receive coverage for
+inpatient hospital services (if enrolled only in Part A) or nonhospital services, such as physi-
+cian services (if enrolled only in Part B).
+
+To describe the composition of the uninsured population, CBO classified people who lack
+insurance into mutually exclusive groups on the basis of the most heavily subsidized option
+available to them or the primary reason they were ineligible for subsidized coverage. Some
+uninsured people may be eligible for multiple sources of coverage.
+
+Percentage of the Total Population That Is Uninsured, 2023 to 2033
+Percent
+11
+                                                                                                       In 2023, 7.2 percent of the
+                                                                                                       population is estimated to
+                                                                                                       be uninsured—less than
+10                                                                                                     the estimated 10.0 percent
+                                                                                   2019: 10.0%
+                                                                                                       in 2019, the last year
+                                                                                                       before the pandemic and
+ 9                                                                                                     the federal policy changes
+                                                                                                       that were enacted in
+                                                                                                       response to it. Over the
+                                                                                                       2023–2027 period, the
+ 8                                                                                                     percentage of people
+                                                                                                       who do not have health
+                                                                                                       insurance is projected
+ 7                                                                                   2023: 7.2%        to increase as those
+                                                                                                       temporary policies expire.
+                                                                                                       In 2033, 8.4 percent of the
+                                                                                                       population is uninsured in
+ 0                                                                                                     CBO’s projections.
+     2023            2025              2027              2029             2031                 2033
+16   FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033                                                                                      September 2023
+
+
+
+
+     Composition of the Uninsured Population, 2023 and 2033
+     Millions of People
+
+                                      Eligible for Medicaid                                                                     In 2023, 15.2 million of the
+     15
+                                                                                                                                24.3 million people who
+                                                                                                                                are uninsured are eligible
+     10                                                                                                                         for subsidized coverage,
+                                                                                                                                CBO estimates. The source
+                                                                                                                                of subsidized coverage
+                                                                 5.0
+      5                       4.3                                                                                               for which the largest
+                                                                                       Made Eligible for
+                              1.7                               2.5                    Medicaid by the ACA                      number of those people
+                              2.6                               2.5                    Otherwise Eligible for                   are eligible is employment-
+                                                                                       Medicaid or CHIP
+      0                                                                                                                         based coverage. In CBO’s
+                                                                                                                                projections, the number of
+                   Eligible for Subsidized Coverage Other Than Medicaid                                                         uninsured people eligible
+     15                                                                                                                         for subsidized coverage
+                                                                12.7
+                                                                                       Eligible for Medicare Part B             increases to 17.7 million in
+                             10.8                               1.4
+                              1.1
+                                                                                                                                2033, in part because of
+     10
+                                                                                       Eligible for Premium Tax Credit With     the expiration of temporary
+                                                                5.5                    Dollar Value Greater Than Zero
+                              4.4                                                                                               policies.
+      5                                                                                                                         In 2023, CBO estimates,
+                                                                                       Eligible for Subsidized
+                              5.3                               5.7                    Employment-Based Coverage                9.1 million uninsured people
+                                                                                                                                are ineligible for subsidized
+      0
+                                                                                                                                coverage. Most of those
+                                                                                                                                people are without legal
+                             Not Eligible for Subsidized Coverage                                                               status and are not eligible
+     15
+                                                                                                                                for employment-based
+                                                                11.9                                                            coverage. In 2033, the
+                                                                                       Income Below the FPL and Living in a
+                                                                 2.2                   State That Has Not Expanded Medicaid     number of uninsured people
+     10                       9.1
+                              1.9                                                      Not Eligible for Premium Tax Credit      ineligible for subsidized
+                                                                4.2                    With Dollar Value Greater Than Zero
+                              2.0                                                                                               coverage increases to
+      5                                                                                                                         11.9 million, primarily
+                                                                5.6                    Without Legal Status, Not Eligible for   because the number of
+                              5.1                                                      Employment-Based Coverage
+                                                                                                                                uninsured people with
+      0
+                             2023                               2033                                                            income too high for
+                                                                                                                                marketplace subsidies rises
+                Total Uninsured: 24.3 Million         Total Uninsured: 29.6 Million
+               (7.2 percent of the population)       (8.4 percent of the population)                                            over the next decade.
+Appendix A: Details of CBO and JCT’s
+Projections of Health Insurance Coverage
+and Federal Subsidies
+
+The tables in this appendix show the Congressional           each year from 2023 to 2033. Those projections were
+Budget Office and the staff of the Joint Committee           produced in May 2023. For the projections of health
+on Taxation’s current projections of health insurance        insurance coverage, see Table A-1; for the projections of
+coverage and of federal subsidies for health insurance for   net federal subsidies for health insurance, see Table A-2.
+18   FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033                                                                                                 September 2023
+
+
+
+
+     Table A-1 .
+
+     CBO’s Projections of Health Insurance Coverage, by Source
+     Millions of People, by Calendar Year
+                                                            Actual,
+                                                            2022a 2023 2024 2025 2026 2027 2028 2029 2030 2031 2032 2033
+     Total Population                                        334.5 336.0 337.8 339.4 340.9 342.5 344.0 345.6 347.2 348.8 350.4 351.9
+        Insured people                                       309.2 311.8 310.7 311.2 311.6 312.3 314.0 315.6 317.5 319.2 320.8 322.3
+        Uninsured peopleb                                     25.4 24.3 27.1 28.2 29.4 30.2 30.0 30.0 29.7 29.6 29.6 29.6
+
+     Employment-Based Coveragec                       162.7 161.3 161.1 161.1 162.5 163.6 164.0 164.2 164.8 165.1 165.6 166.1
+     Medicaid and CHIPd
+       People age 65 or older in Medicaid               5.8   5.9   5.7   5.7   5.9   6.0   6.1   6.2   6.3   6.4   6.5   6.5
+       Blind and disabled people in Medicaid            8.1   7.9   7.7   7.6   7.7   7.8   7.9   7.9   7.9   8.0   8.0   8.1
+       Children in Medicaid                            35.5 35.3 32.3 31.1 30.9 30.6 30.4 30.4 30.3 30.4 31.0 31.9
+       Adults made eligible for Medicaid by the ACA    17.5 17.4 14.6 13.8 13.9 14.1 14.2 14.4 14.5 14.7 14.9 15.2
+       Adults otherwise eligible for Medicaid          17.1 17.0 14.0 13.0 13.1 13.1 13.1 13.1 13.2 13.2 13.3 13.3
+       CHIP                                             7.0   7.0   7.0   7.0   6.9   6.9   6.9   6.9   6.9   6.7   5.7   4.5
+             Subtotal                                  91.0 90.4 81.3 78.3 78.4 78.6 78.7 78.9 79.2 79.4 79.3 79.5
+     Medicaree                                         59.1 60.1 61.4 62.7 64.1 65.6 67.0 68.3 69.4 70.5 71.4 72.3
+     Nongroup Coveragef
+       Purchased through marketplaces
+          Subsidized                                   12.1 14.2 16.3 16.9 12.6 11.4 11.4 11.3 11.2 11.2 11.4 11.6
+          Unsubsidized                                  1.3   1.1   1.1   1.1   2.2   1.5   1.5   1.5   1.5   1.5   1.5   1.6
+             Subtotal, purchased through marketplaces 13.4 15.2 17.4 18.0 14.8 12.9 12.9 12.9 12.7 12.7 12.9 13.2
+       Purchased outside marketplaces                   3.6   3.6   3.8   4.5   5.3   5.2   5.2   5.2   5.2   5.3   5.3   5.4
+             Subtotal, nongroup coverage               17.0 18.9 21.3 22.4 20.1 18.2 18.2 18.1 17.9 18.0 18.2 18.6
+     Basic Health Programg                              1.1   1.2   1.1   1.0   1.0   1.0   1.0   1.0   1.0   1.0   1.0   1.0
+     Other Coverageh                                    6.0   6.3   6.5   6.5   6.6   6.6   6.7   6.7   6.7   6.7   6.7   6.8
+     Memorandum:
+     People With Multiple Sources of Coverage                 27.7     26.5     21.9      20.9     21.2     21.4     21.5     21.6      21.6     21.6     21.5     22.0
+     Uninsured People With Medicare Part A or
+     Part B Only                                               0.7       0.7      0.7      0.7       0.8     0.8       0.8      0.8      0.8      0.8      0.9       0.9
+     Share of the Population That Is
+     Uninsured (Percent)                                       7.6       7.2      8.0      8.3       8.6     8.8       8.7      8.7      8.6      8.5      8.4       8.4
+
+     Data source: Congressional Budget Office. See www.cbo.gov/publication/59273#data.
+     The table shows coverage for the Social Security area population. Estimates reflect average monthly enrollment over the course of a year and include spouses
+     and dependents covered under family policies. Estimates for each source of health insurance exclude people with supplemental or partial coverage that, on
+     its own, would not provide financial protection against major medical expenses and thus would not meet CBO’s definition of health insurance. For a fuller
+     discussion, see Appendix B. The components exceed the total population because some people report multiple sources of coverage and CBO did not assign
+     them to a primary source.
+     ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program.
+     a. Actual amounts are estimated on the basis of preliminary data and are subject to revision.
+     b. CBO considers people uninsured if they are not covered by an insurance plan or enrolled in a government program that provides financial protection from
+        major medical expenses. Estimates include people enrolled only in Medicare Part A or Part B, people receiving only partial Medicaid benefits, and people
+        enrolled in some short-term plans.
+     c. Does not include people with Medicare wraparound coverage provided through a former employer.
+     d.	Medicaid enrollment includes only enrollees with full program benefits. Estimates have been adjusted to account for people enrolled in more than one state.
+     e. Includes only people who are enrolled in both Medicare Part A and Part B.
+     f.	Many people can purchase subsidized health insurance coverage through the marketplaces established under the ACA, which are operated by the federal
+        government, state governments, or partnerships between the federal and state governments. Estimates do not include enrollees in supplemental Medigap plans.
+     g. Created under the ACA, the Basic Health Program allows states to establish a coverage program primarily for people with income between 138 percent and
+        200 percent of the federal poverty guidelines. The federal government provides states with funding equal to 95 percent of the subsidies for which those
+        people would otherwise have been eligible through a marketplace. Only Minnesota and New York currently operate such a program.
+     h. The other sources that cover the most people are student health plans (3 million) and correctional facilities (2 million). The Indian Health Service and foreign
+        sources of coverage account for most of the remaining people in this category.
+APPENDIX A                                                                                                      FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033   19
+
+
+
+Table A-2 .
+
+CBO and JCT’s Projections of Net Federal Subsidies for Health Insurance
+Billions of Dollars, by Fiscal Year
+                                                                                                                   Total,
+                                                      Actual,                                                      2024–
+                                                      2022a 2023 2024 2025 2026 2027 2028 2029 2030 2031 2032 2033 2033
+Employment-Based Coverage
+  Tax exclusion for employment-based coverageb,c        n.a.   345     365      391     451      495     523        550     578      608     641      676 5,277
+  Income tax deduction for self-employment
+  health insurance                                      n.a.      4       5        5       7        8       8         9        9      10       10      11        82
+  Small-employer tax creditsc                           n.a.      *       *        *       *        *       *         *        *       *        *       *         *
+  Gross collections of penalty payments from
+  employersd                                            n.a.    -1      -1       -1      -1       -1      -1         -1      -1       -1      -1       -1   -11
+     Subtotal                                           n.a.   348     369      395     457      501     530        558     586      616     650      686 5,348
+Medicaid and CHIPe
+  People age 65 or older in Medicaid                    103    100      95       97     105 113 119 126 134 141 149 156 1,236
+  Blind and disabled people in Medicaid                 172    160     147      151     160 170 179 189 199 211 224 236 1,866
+  Children in Medicaid                                   63     64      54       54      57    60    62    66    69    73    79    86    661
+  Adults made eligible for Medicaid by the ACA          118    126     116      111     120 129 138 149 159 171 184 198 1,474
+  Adults otherwise eligible for Medicaid                 76     81      69       65      70    74    79    84    89    95 101 108        833
+  CHIP                                                   17     17      17       18      18    19    20    20    21    22    20    15    189
+     Subtotal                                           548    547     497      495     530 566 597 633 671 713 756 799 6,258
+Medicaref                                               759    813     862      907     972 1,041 1,112 1,188 1,270 1,359 1,454 1,572 11,738
+Nongroup Coverage and the Basic Health Program
+  Outlays for premium tax credits and 1332 waiversg      69     71      85       92       71      71       74        78      81       84      90       96   821
+  Revenue reductions from premium tax credits           n.a.    11      13       17       19      11       11        11      12       12      12       13   131
+  Outlays for the Basic Health Program                   10     10      10       10        9      10       11        11      12       12      13       14   111
+  Collections for risk adjustment                         -8    -7      -8       -9      -10     -10      -10       -10     -10      -11     -11      -12 -100
+  Payments for risk adjustment                             7     7       7        8        9      10       10        10      10       11      12       12    98
+     Subtotal                                           n.a.    92     108      118       98      92       96       100     104      108     115      122 1,061
+Other Federal Subsidies Associated With
+Health Benefitsh                                        n.a.    43    41    42    47    51    55    58    63    67    72    78    575
+Net Subsidies                                           n.a. 1,844 1,878 1,957 2,104 2,252 2,390 2,537 2,694 2,864 3,048 3,257 24,980
+Memorandum:
+Net Subsidies as a Percentage of GDP                    n.a.    7.0     6.9      6.8     7.0     7.2      7.3       7.5      7.7      7.8     8.0      8.3     n.a.
+
+Data sources: Congressional Budget Office; staff of the Joint Committee on Taxation. See www.cbo.gov/publication/59273#data.
+The table shows federal subsidies for the Social Security area population. Estimates do not include discretionary outlays (such as spending on veterans’ health
+programs) or outlays made by the federal government in its capacity as an employer (such as spending on the Federal Employees Health Benefits program).
+Positive numbers indicate an increase in the deficit, and negative numbers indicate a decrease in the deficit.
+ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; GDP = gross domestic product; JCT = Joint Committee on Taxation; n.a. = not available or
+not applicable; * = less than $500 million.
+a. Actual amounts are estimated on the basis of preliminary data and are subject to revision.
+b. The estimates shown, produced by JCT, reflect the tax value of the exclusion of employment-based health insurance from federal income and payroll taxes, as
+   well as the penalty payments by employers, but not the tax value of the exclusion associated with Medicare wraparound coverage for former employees. The tax
+   value represents the change in tax revenues that would result if the exclusion from federal income and payroll taxes was repealed and the total compensation
+   paid by the employer (including the employer’s payroll taxes) remained constant through increases in wages. Those estimates differ from estimates of the tax
+   expenditure for the exclusion, which represent the change in tax revenues if the amount of excluded compensation was taxed and was larger than the tax value.
+c. Includes increases in outlays and reductions in revenues.
+d. Excludes the associated effects on revenues of changes in taxable compensation, which are included in the estimates of the tax exclusion for employment-
+   based insurance. If those effects were included, net revenues from penalty payments by employers would total $8 billion over the 10-year period.
+e. For Medicaid, estimates reflect spending for medical services only for those enrollees who have full Medicaid benefits.
+f. Spending for Medicare beneficiaries enrolled in both Part A and Part B. Estimates include Part D benefits, are calculated net of premiums and certain other
+   payments to the government, and have been adjusted to exclude the effects of shifts that occur in the timing of monthly payments when October 1 (the first
+   day of the fiscal year) falls on a weekend.
+g. Under section 1332 of the ACA, states may apply for waivers from some of the rules governing insurance markets or programs offering health insurance
+   established by the ACA. To obtain a waiver, a state’s proposal must be budget neutral and provide comparable levels of insurance coverage.
+h. Includes federal subsidies for people with supplemental or partial coverage that, on its own, would not provide financial protection against major medical
+   expenses and thus would not meet CBO’s definition of health insurance. Includes the tax value of the exclusion associated with Medicare wraparound
+   coverage provided to former employees, Medicare spending on enrollees who receive only Part A or Part B benefits, and Medicaid spending on enrollees
+   who receive partial benefits, such as beneficiaries who are also eligible for Medicare for whom Medicaid pays only Medicare premiums or cost sharing.
+Appendix B: Data and Methods
+Underlying CBO’s Projections of
+Health Insurance Coverage
+
+To prepare its projections of overall health insurance cov-           against major medical expenses.3 Specifically, the pro-
+erage and detailed breakdowns of such coverage by race                jections of Medicare enrollment do not include people
+and ethnicity and by income, the Congressional Budget                 enrolled in only Medicare Part A or only Medicare
+Office uses administrative and survey data from many                  Part B, the projections of nongroup enrollment exclude
+sources as inputs to several models that it has developed.            enrollees in supplemental Medigap plans, the projec-
+This appendix describes those data and the methods that               tions of enrollment in employment-based coverage do
+CBO uses to produce its projections.                                  not include people with Medicare wraparound coverage
+                                                                      provided through a former employer, and the projections
+Projections of Overall                                                of Medicaid enrollment exclude people who receive
+Health Insurance Coverage                                             partial Medicaid benefits (such as beneficiaries who are
+This report is the first publication by CBO and the Joint             also eligible for Medicare, for whom Medicaid pays only
+Committee on Taxation (JCT) that presents projections                 Medicare premiums or cost sharing).
+of health insurance coverage and federal subsidies for
+the entire population. The estimates are for the Social               CBO combines output from multiple models to produce
+Security area population, which is the population used                projections of health insurance coverage for the Social
+to project Social Security payroll taxes and benefits.1               Security area population. Those models are updated
+This analysis expands on previously published reports by              at least annually to incorporate the most recent survey
+including people 65 or older, residents of the U.S. terri-            and administrative data on enrollment, premiums, and
+tories, members of the armed forces on active duty, peo-              spending; the effects of recently enacted legislation,
+ple who reside in an institution (such as a correctional              judicial decisions, and regulatory changes; and CBO’s
+institution or a residential nursing or mental health care            most recent macroeconomic and demographic forecasts.4
+facility), federal civilian employees and other U.S. citi-            Projections of health insurance coverage for the Social
+zens living overseas, and noncitizens living abroad who               Security area population comprise projections for three
+are eligible for Social Security benefits.2                           smaller populations: the civilian noninstitutionalized
+                                                                      population younger than 65, the rest of the population
+CBO’s projections for each source of health insurance                 younger than 65, and people age 65 or older.
+exclude people with supplemental or partial coverage
+that, on its own, would not provide financial protection              The Civilian Noninstitutionalized Population
+                                                                      Younger Than 65
+                                                                      Over the 2023–2033 period, an average of 271 million
+1. CBO also uses the Social Security area population for its          civilian noninstitutionalized people younger than 65 will
+   demographic projections. For more information about those
+   projections, see Congressional Budget Office, The Demographic      3. For more information about how CBO defines health insurance
+   Outlook: 2023 to 2053 (January 2023), www.cbo.gov/                    coverage, see Congressional Budget Office, Health Insurance
+   publication/58612.                                                    Coverage for People Under Age 65: Definitions and Estimates for
+                                                                         2015 to 2018 (April 2019), www.cbo.gov/publication/55094.
+2. Previous projections were limited to the civilian
+   noninstitutionalized population younger than 65 residing in the    4. For CBO’s latest macroeconomic and demographic forecasts, see
+   50 states or Washington, D.C. For those past projections, see         Congressional Budget Office, The Budget and Economic Outlook:
+   Congressional Budget Office, “Details About Baseline Projections      2023 to 2033 (February 2023), www.cbo.gov/publication/58848,
+   for Selected Programs: Federal Subsidies for Health Insurance,”       and The Demographic Outlook: 2023 to 2053 (January 2023),
+   www.cbo.gov/publication/51298.                                        www.cbo.gov/publication/58612.
+22   FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033                                                                               September 2023
+
+
+
+
+     reside in the 50 states and Washington, D.C., CBO                          American Community Survey, the Centers for Medicare
+     estimates. To project that population’s health insur-                      & Medicaid Services’ Transformed Medicaid Statistical
+     ance coverage, the agency primarily relies on its health                   Information System, the Medicare Current Beneficiary
+     insurance simulation model, known as HISIM2.5 The                          Survey, the Medicare Beneficiary Summary File, and the
+     agency augments estimates from HISIM2 with estimates                       Health Coverage PortalTM by Mark Farrah Associates to
+     from other models, such as JCT’s tax models and its own                    estimate the distribution of health insurance coverage for
+     Medicaid and Medicare models.6                                             the remaining subpopulations.
+
+     The Rest of the Population Younger Than 65                                 People Age 65 or Older
+     CBO estimates that over the 2023–2033 period, an aver-                     Over the 2023–2033 period, CBO estimates, the Social
+     age of between 6 million and 7 million people younger                      Security area population will include an average of
+     than 65 will live in U.S. territories, serve on active duty in             66 million people who are age 65 or older. Most people
+     the armed forces, reside in correctional facilities or other               in that age group will be enrolled in Medicare, including
+     institutions, be federal civilian employees or other U.S.                  nearly all of those who are enrolled in Medicaid. CBO’s
+     citizens living overseas, or be noncitizens living overseas                projections of Medicare and Medicaid enrollment are
+     who are eligible for Social Security benefits. To produce                  based on administrative data. To project the number
+     that estimate, CBO subtracted its projections of the civil-                of people age 65 or older who have employment-based
+     ian noninstitutionalized population from its projections                   coverage, the agency uses HISIM2 and makes minor
+     of the Social Security area population younger than 65.                    adjustments to the model’s output to account for popula-
+                                                                                tions that the model does not simulate. The number of
+     The agency then used data from the Census Bureau,                          people with nongroup coverage is projected using the
+     the Centers for Disease Control and Prevention,                            Health Coverage Portal, the number of people with other
+     the Department of Defense, and the Social Security                         coverage is projected using HISIM2 and data from the
+     Administration to estimate the relative size of each                       Census Bureau and Social Security Administration, and
+     subpopulation. In some cases, CBO assigned one health                      the uninsured population is projected using data from
+     insurance coverage source to an entire subpopulation.                      the National Health Interview Survey conducted by the
+     Specifically, employment-based coverage was assigned                       National Center for Health Statistics, which is a part of
+     to members of the armed forces on active duty and to                       the Centers for Disease Control and Prevention.
+     federal civilian employees and their dependents living
+     overseas, and “other” coverage was assigned to other peo-                  The sum of the projections of enrollment in coverage
+     ple living overseas and to people residing in correctional                 through each source and the projections of the number
+     facilities.7 CBO used a combination of data from the                       of uninsured people exceeds the projections of the total
+                                                                                population. That overcount occurs because CBO does
+     5. For details about HISIM2, see Caroline Hanson and others,               not assign people with multiple sources of coverage to a
+        “Health Insurance for People Younger Than Age 65: Expiration            primary source. The agency’s approach better aligns the
+        of Temporary Policies Projected to Reshuffle Coverage,
+        2023–33,” Health Affairs, vol. 42, no. 6 (May 2023), Appendix,
+                                                                                projections with administrative and survey data and with
+        www.healthaffairs.org/doi/suppl/10.1377/hlthaff.2023.00325.             the federal budgetary effects reported in administrative
+                                                                                data than would assigning such people to a single category.
+     6. For more information, see Congressional Budget Office, How
+        CBO and JCT Analyze Major Proposals That Would Affect
+        Health Insurance Coverage (February 2018), www.cbo.gov/                 Detailed Projections of
+        publication/53571; and Joint Committee on Taxation, Estimating          Health Insurance Coverage by Race
+        Changes in the Federal Individual Income Tax: Description of the        and Ethnicity and by Income
+        Individual Tax Model, JCX-75-15 (April 23, 2015), www.jct.gov/          CBO has recently developed the capacity to project
+        publications/2015/jcx-75-15/.                                           health insurance coverage for different racial and eth-
+     7. Consistent with its definition of health insurance coverage, CBO        nic groups with HISIM2. To do so, the agency uses
+        determined how to classify the coverage of people residing in
+        correctional facilities by first considering the extent to which they
+        bear health care costs. In its analysis, CBO found that most of            rather than as being uninsured. For more information about
+        the cost of care is paid by state or local governments, contracted         the coverage of people in correctional facilities, see Kil Huh and
+        vendors, or a combination of the two, so incarcerated people               others, State Prisons and the Delivery of Hospital Care: How States
+        appear to be largely protected from the full cost of the care they         Set Up and Finance Off-Site Care for Incarcerated Individuals (Pew
+        receive. Thus, CBO classified them as having “other” coverage              Charitable Trusts, July 2018), https://tinyurl.com/ac3ffnvd.
+APPENDIX B                                                                           FEDERAL SUBSIDIES FOR HEALTH INSURANCE: 2023 TO 2033   23
+
+
+
+data about the civilian noninstitutionalized population       falls outside the scope of HISIM2) are derived from data
+younger than 65 from the Annual Social and Economic           from the Bureau of Justice Statistics.
+Supplement of the Current Population Survey; those
+data include race and ethnicity as reported by survey         Projections of health insurance coverage for different
+respondents. CBO groups people into categories on the         income groups in the population under 65 are, like
+basis of how they self-identify in that survey. People who    those for different racial and ethnic groups, calculated
+report Hispanic ethnicity are categorized as Hispanic,        largely by using the projected income distribution from
+and people who identify solely as Asian, Black, or White      HISIM2. That distribution is based on income reported
+are grouped into those categories. People who identify        by respondents to the Current Population Survey, with
+as some other race—American Indian, Alaska Native, or         adjustments to better match tax data. It is extended over
+Hawaiian/Pacific Islander, for example—or as multiracial      the projection period in a way that is consistent with
+are grouped together in a single category.                    CBO’s macroeconomic forecast. For subpopulations
+                                                              not covered by HISIM2, CBO considered whether the
+CBO compares the coverage statistics for racial and eth-      income distributions of people with different sources of
+nic groups that HISIM2 generates with the best available      coverage within those subpopulations would be distinct
+estimates from survey and administrative data (including      from HISIM2’s estimates of the distribution for the
+the American Community Survey and Medicaid claims             noninstitutionalized civilian population under age 65.
+data), investigates any significant discrepancies, and        For example, for people younger than 65 in correctional
+then modifies the model’s output to bring its cover-          facilities, CBO relied on research from the Brookings
+age estimates for racial and ethnic groups closer to the      Institution and the Prison Policy Initiative.8
+estimates from those other sources. HISIM2’s estimates
+are further augmented in two significant ways: Estimates      8. See Adam Looney and Nicholas Turner, Work and Opportunity
+of the racial and ethnic composition of the population           Before and After Incarceration (Brookings Institution, 2018),
+                                                                 https://tinyurl.com/4tp8mttz; and Bernadette Rabuy and
+age 65 or older are derived largely from the Medicare            Daniel Kopf, Detaining the Poor: How Money Bail Perpetuates an
+Current Beneficiary Survey, and corresponding estimates          Endless Cycle of Poverty and Jail Time (Prison Policy Initiative,
+for the population in correctional facilities (a group that      May 2016), www.prisonpolicy.org/reports/incomejails.html.
+Appendix C: Related Publications
+
+For details about the methods underlying the               For CBO’s estimates of federal spending on Medicaid,
+Congressional Budget Office’s projections of               see Congressional Budget Office, “Details About
+health insurance coverage, see Congressional               Baseline Projections for Selected Programs: Medicaid”
+Budget Office, “HISIM2: The Health Insurance               (May 2023), www.cbo.gov/publication/51301.
+Simulation Model Used in Preparing CBO’s
+July 2021 Baseline Budget Projections” (July 2021),        For a discussion of how prices under private health
+www.cbo.gov/publication/57205; and Jessica Banthin         insurance plans compare with those under Medicare, see
+and others, Sources and Preparation of Data Used in        Congressional Budget Office, The Prices That Commercial
+HISIM2—CBO’s Health Insurance Simulation Model,            Health Insurers and Medicare Pay for Hospitals’ and
+Working Paper 2019-04 (Congressional Budget Office,        Physicians’ Services (January 2022), www.cbo.gov/
+April 2019), www.cbo.gov/publication/55087.                publication/57422.
+
+For details about the coverage of the civilian             For a discussion of how CBO and JCT project health
+noninstitutionalized population under age 65, see          insurance premiums, see Congressional Budget
+Caroline Hanson and others, “Health Insurance for          Office, Private Health Insurance Premiums and Federal
+People Younger Than Age 65: Expiration of Temporary        Policy (February 2016), pp. 9–11, www.cbo.gov/
+Policies Projected to Reshuffle Coverage, 2023–33,”        publication/51130.
+Health Affairs, vol. 42, no. 6 (May 2023), pp. 742–752,
+https://doi.org/10.1377/hlthaff.2023.00325.                For a discussion of how CBO defines health insur-
+                                                           ance coverage and the uninsured population, see
+For CBO and the staff of the Joint Committee on            Congressional Budget Office, Health Insurance
+Taxation’s (JCT’s) projections of federal subsidies for    Coverage for People Under Age 65: Definitions and
+health insurance for the civilian noninstitutionalized     Estimates for 2015 to 2018 (April 2019), www.cbo.gov/
+population under age 65, see Congressional Budget          publication/55094.
+Office, “Details About Baseline Projections for Selected
+Programs: Federal Subsidies for Health Insurance”          For details about the uninsured population in 2019,
+(May 2023), www.cbo.gov/publication/51298.                 see Congressional Budget Office, Who Went Without
+                                                           Health Insurance in 2019, and Why? (September 2020),
+For CBO’s estimates of federal spending on Medicare,       www.cbo.gov/publication/56504.
+see Congressional Budget Office, “Details About
+Baseline Projections for Selected Programs: Medicare”
+(May 2023), www.cbo.gov/publication/51302.
+About This Document
+
+Each year, the Congressional Budget Office issues a series of publications describing its projections of
+the federal budget. This report provides background information that helps explain some of the pro-
+jections in the most recent of those publications and also provides updated estimates. In keeping with
+CBO’s mandate to provide objective, impartial analysis, the report makes no recommendations.
+
+Jessica Hale and Emily Vreeland prepared the report with guidance from Sarah Masi. Daniel Crown,
+Noelia Duchovny, Stuart Hammond (formerly of CBO), Caroline Hanson, Christian Henry
+(formerly of CBO), Nianyi Hong, Ben Hopkins, Claire Hou, Brian Klein-Qiu (formerly of
+CBO), Robert Lindsay, Sean Lyons, Eamon Molloy, Romain Parsad, Allison Percy, Asha Saavoss,
+Sarah Sajewski, Robert Stewart, Carolyn Ugolino, Joshua Varcie, Katie Zhang, Chris Zogby,
+Noah Zwiefel, and the staff of the Joint Committee on Taxation contributed to the analysis.
+Christina Hawley Anthony, Chad Chirico, Carrie H. Colla (formerly of CBO), Sean Dunbar,
+Tamara Hayford, Paul Masi (formerly of CBO), John McClelland, Alexandra Minicozzi,
+Shannon Mok, Emily Stern, Julie Topoleski, and Chapin White offered comments. Robert Lindsay,
+Julianna Mack, and Katie Zhang fact-checked the report.
+
+Jeffrey Kling and Robert Sunshine reviewed the report. Bo Peery edited it, and Casey Labrack and
+R. L. Rebach created the graphics. R. L. Rebach also designed the cover and prepared the text for
+publication. The report is available at www.cbo.gov/publication/59273.
+
+This report is dedicated to the memory of Kate Fritzsche-Peterson, a beloved former colleague.
+
+CBO seeks feedback to make its work as useful as possible. Please send comments to
+communications@cbo.gov.
+
+
+
+
+Phillip L. Swagel
+Director
+September 2023
+

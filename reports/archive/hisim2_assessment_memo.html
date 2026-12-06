@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assessment of the HISIM2 Microsimulation Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --wash: #f2f6f6;
+    --ink: #16191d;
+    --muted: #4e5c5e;
+    --rule: #d2dfe0;
+    --teal: #0f5c66;
+    --amber: #d55e00;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Libre Caslon Text", Georgia, serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .memo {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 28px 44px;
+  }
+
+  .memo-header {
+    border-top: 2px solid var(--ink);
+    padding-top: 14px;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600;
+    font-size: 25px;
+    line-height: 1.18;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 64px 1fr 56px 1fr;
+    row-gap: 3px;
+    column-gap: 10px;
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 12.5px;
+    line-height: 1.38;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .meta-label {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* Editorial tab bar */
+  .tab-nav {
+    display: flex;
+    gap: 24px;
+    border-bottom: 1px solid var(--rule);
+    margin: 0 0 18px;
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+  }
+
+  .tab-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 8px 0 9px;
+    margin-bottom: -1px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--ink);
+  }
+
+  .tab-btn:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+
+  .tab-btn[aria-selected="true"] {
+    color: var(--teal);
+    font-weight: 600;
+    border-bottom-color: var(--teal);
+  }
+
+  html.js .tab-panel {
+    display: none;
+  }
+
+  html.js .tab-panel.is-active {
+    display: block;
+  }
+
+  .noscript-divider {
+    margin: 32px 0 14px;
+    padding-top: 14px;
+    border-top: 2px solid var(--ink);
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--teal);
+  }
+
+  html.js .noscript-divider {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab-btn {
+      transition: none;
+    }
+  }
+
+  .verdict {
+    background: var(--wash);
+    border-left: 3px solid var(--teal);
+    padding: 12px 16px;
+    margin: 0 0 20px;
+  }
+
+  .verdict p {
+    margin: 0 0 7px;
+  }
+
+  .verdict p:last-child {
+    margin-bottom: 0;
+  }
+
+  h2 {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600;
+    font-size: 17.5px;
+    line-height: 1.24;
+    color: var(--ink);
+    margin: 20px 0 7px;
+  }
+
+  h3 {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--teal);
+    margin: 12px 0 4px;
+  }
+
+  p {
+    margin: 0 0 9px;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+    color: var(--ink);
+  }
+
+  .table-wrap {
+    margin: 14px 0 16px;
+    overflow-x: auto;
+  }
+
+  .table-caption {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 2px;
+  }
+
+  .table-sub {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 11.8px;
+    color: var(--muted);
+    margin: 0 0 7px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 12.2px;
+    font-variant-numeric: tabular-nums;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 5px 7px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: bottom;
+    white-space: nowrap;
+  }
+
+  th.num, td.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 4.5px 7px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr.group-row td {
+    background: var(--wash);
+    font-weight: 600;
+    color: var(--muted);
+    padding: 4px 7px;
+    font-size: 11.4px;
+  }
+
+  .flag-amber {
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  .flag-teal {
+    color: var(--teal);
+    font-weight: 600;
+  }
+
+  .table-note {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 11.2px;
+    color: var(--muted);
+    margin-top: 5px;
+    line-height: 1.38;
+  }
+
+  figure {
+    margin: 14px 0 14px;
+    padding: 10px 0 5px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  figcaption {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 11.2px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.36;
+  }
+
+  .fig-title {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600;
+    font-size: 14.5px;
+    color: var(--ink);
+    margin: 0 0 1px;
+  }
+
+  .fig-sub {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 11.6px;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+
+  .steps {
+    list-style: none;
+    padding-left: 0;
+    margin: 8px 0 12px;
+    counter-reset: step;
+  }
+
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 22px;
+    margin-bottom: 7px;
+  }
+
+  .steps li::before {
+    content: counter(step) ".";
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    color: var(--teal);
+  }
+
+  .decision-line {
+    background: var(--wash);
+    border-left: 3px solid var(--amber);
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 13.5px;
+  }
+
+  .decision-line p {
+    margin: 0;
+  }
+
+  /* Print rules tuned to fit cleanly on 2 Letter pages */
+  @page {
+    size: letter;
+    margin: 0.36in 0.5in;
+  }
+
+  @media print {
+    .tab-nav {
+      display: none !important;
+    }
+    html, body {
+      font-size: 8.7pt;
+      line-height: 1.32;
+    }
+    .memo {
+      max-width: none;
+      padding: 0;
+    }
+    .memo-header {
+      padding-top: 7pt;
+      margin-bottom: 9pt;
+    }
+    h1 {
+      font-size: 16.5pt;
+      margin-bottom: 6pt;
+    }
+    .meta-grid {
+      font-size: 8.3pt;
+      padding-bottom: 6pt;
+    }
+    .verdict {
+      padding: 6.5pt 10pt;
+      margin-bottom: 9pt;
+    }
+    h2 {
+      font-size: 11.5pt;
+      margin: 9pt 0 3.5pt;
+      break-after: avoid;
+    }
+    p {
+      margin: 0 0 4.8pt;
+    }
+    .table-wrap {
+      margin: 7pt 0 7pt;
+      break-inside: avoid;
+    }
+    .table-caption {
+      font-size: 8.8pt;
+    }
+    .table-sub {
+      font-size: 7.8pt;
+      margin-bottom: 3.5pt;
+    }
+    table {
+      font-size: 8pt;
+    }
+    th, td {
+      padding: 2.5pt 5pt;
+    }
+    tr.group-row td {
+      padding: 2.2pt 5pt;
+      font-size: 7.6pt;
+    }
+    .table-note {
+      font-size: 7.4pt;
+      margin-top: 3pt;
+    }
+    figure {
+      margin: 7pt 0 7pt;
+      padding: 5pt 0 3pt;
+      break-inside: avoid;
+    }
+    .fig-title {
+      font-size: 9.8pt;
+    }
+    .fig-sub {
+      font-size: 7.8pt;
+      margin-bottom: 2.5pt;
+    }
+    figure svg {
+      height: 82pt;
+    }
+    figcaption {
+      font-size: 7.4pt;
+    }
+    .steps {
+      margin: 5pt 0 7pt;
+    }
+    .steps li {
+      margin-bottom: 3.5pt;
+      padding-left: 15pt;
+    }
+    .decision-line {
+      padding: 6pt 10pt;
+      margin-top: 6pt;
+      font-size: 8.6pt;
+      break-inside: avoid;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .memo {
+      padding: 18px 14px 28px;
+    }
+    .meta-grid {
+      grid-template-columns: 60px 1fr;
+    }
+    table {
+      font-size: 10.5px;
+    }
+    th, td {
+      padding: 4px 3px;
+      white-space: normal;
+    }
+    th.num, td.num {
+      white-space: normal;
+    }
+  }
+</style>
+</head>
+<body>
+<article class="memo">
+
+  <header class="memo-header">
+    <h1>Assessment of the HISIM2 Microsimulation Project</h1>
+    <div class="meta-grid">
+      <div class="meta-label">To</div>
+      <div class="meta-value">Mike Konczal</div>
+      <div class="meta-label">Date</div>
+      <div class="meta-value">November 27, 2026</div>
+      <div class="meta-label">Subject</div>
+      <div class="meta-value">Codebase audit, CBO replication verdict, and next steps for 2027-2028 policy work</div>
+      <div class="meta-label">Scope</div>
+      <div class="meta-value">Sessions 1-15d (<code>cracking_HISIM2</code>, commit <code>aa74f84</code>)</div>
+    </div>
+  </header>
+
+  <nav class="tab-nav" role="tablist" aria-label="Memo reading level">
+    <button class="tab-btn" type="button" role="tab" id="tab-technical" aria-selected="true" aria-controls="panel-technical">Technical assessment</button>
+    <button class="tab-btn" type="button" role="tab" id="tab-plain" aria-selected="false" aria-controls="panel-plain" tabindex="-1">Plain-language brief</button>
+    <button class="tab-btn" type="button" role="tab" id="tab-roadmap" aria-selected="false" aria-controls="panel-roadmap" tabindex="-1">Roadmap</button>
+  </nav>
+
+  <div class="tab-panel is-active" id="panel-technical" role="tabpanel" aria-labelledby="tab-technical">
+
+  <section class="verdict">
+    <p><strong>Bottom line.</strong> You built a real, functioning national health insurance microsimulation in four days. The code runs cleanly, passes its unit tests, and handles the hard mechanics of ACA coverage modeling. Continuing the current reverse-engineering loop will <strong>not</strong> replicate CBO's HISIM2, and you are already hitting diminishing returns chasing its last few tenths of a million. You are, however, in a strong position to pivot this codebase into an independent, transparent microsimulation model that will carry your own analytical work over the next two years.</p>
+    <p><strong>Core recommendation.</strong> Stop patching to CBO's enhanced-subsidy letters. Reject Config A as a default, test the model in reverse on Medicaid coverage losses, add the missing employer tax-exclusion revenue offset, and clean up the switch sprawl into a reusable policy-scoring interface.</p>
+  </section>
+
+  <h2>What we have built</h2>
+  <p>Across 15 multi-AI sessions (~7,500 lines of modular <code>data.table</code> R), the repo has three distinct layers.</p>
+  <p>The <strong>exact replications</strong> are rock solid: CBO's Premium Growth Model (within 6.3e-6 relative error), its IPUMS CPS age/sex cost index (1.3e-8 across 6.8M records), its CPS tax-filing-unit builder (171 of 171 kinship cells matched to 7e-15 for tax years 2022-2024), and its published nested-logit and generalized nested-logit (GNL) choice math. All four unit-test suites in <code>choice_model/tests/</code> pass.</p>
+  <p>The <strong>base microdata file</strong> (<code>asec2026_persons_v4.rds</code>, 134,729 CPS ASEC 2026 records in 74,019 HIUs) is real infrastructure. It attaches PolicyEngine-US taxes, MAGI, SLCSP benchmarks, and Medicaid/CHIP rules; CBO's legal-status imputation; MEPS-to-NHEA 16-state health spending distributions; SCF 2022 wealth (side file); a Medicaid undercount adjustment; and CMS 2026 Open Enrollment calibration with real PY2026 Exchange PUF tier prices and plan designs. Without fitting to dollars, the base file hits CMS 2026 averages within 1% ($648 vs. $650 monthly credit; $737 vs. $741 gross premium).</p>
+  <p>The <strong>choice engine</strong> runs singles (9 options) and families (26 options, including post-2023 worker-ESI plus family-marketplace splits) through BLP-style calibration, an ACA single-risk-pool premium loop with silver-only CSR loading, a coworker-cell employer offer logit, and a 2026-2036 projection wrapper. A full policy run takes 2 to 5 minutes on a laptop.</p>
+
+  <div class="table-wrap">
+    <p class="table-caption">Model performance against CBO benchmarks</p>
+    <p class="table-sub">Enhanced PTC extension (permanent 60437 / through-2028 S.3385) and family-glitch fix (58313); millions of people unless noted</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Outcome</th>
+          <th class="num">Session 14 default</th>
+          <th class="num">Session 15d Config A</th>
+          <th class="num">CBO target</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-row"><td colspan="4">Fitted targets (4 free parameters: beta, theta, permanent kappa, temporary kappa)</td></tr>
+        <tr>
+          <td>Base loss ratio R0 (insurers 2024 URR: 1.03)</td>
+          <td class="num">1.035</td>
+          <td class="num">1.035</td>
+          <td class="num">1.035</td>
+        </tr>
+        <tr>
+          <td>Insured gain, permanent / employer loss (perm / temp)</td>
+          <td class="num">+3.41 / -3.50 / -2.10</td>
+          <td class="num">+3.40 / -3.50 / -2.10</td>
+          <td class="num">+3.4 / -3.5 / -2.1</td>
+        </tr>
+        <tr class="group-row"><td colspan="4">Held-out checks on the same subsidy policy and the 2022 family-glitch rule</td></tr>
+        <tr>
+          <td>Insured gain, through-2028 (S.3385)</td>
+          <td class="num flag-teal">+4.04</td>
+          <td class="num flag-teal">+4.04</td>
+          <td class="num">+4.0</td>
+        </tr>
+        <tr>
+          <td>Marketplace gain (perm / temp)</td>
+          <td class="num">+6.60 / +5.96</td>
+          <td class="num flag-amber">+6.34 / +5.72</td>
+          <td class="num">+6.9 / +6.2</td>
+        </tr>
+        <tr>
+          <td>Medicaid/CHIP gain (perm / temp; closed by code fix)</td>
+          <td class="num flag-teal">+0.50 / +0.41</td>
+          <td class="num">+0.49 / +0.39</td>
+          <td class="num">+0.5 / +0.4</td>
+        </tr>
+        <tr>
+          <td>Outside marketplace (perm / temp)</td>
+          <td class="num">-0.19 / -0.23</td>
+          <td class="num flag-amber">+0.07 / +0.02</td>
+          <td class="num">-0.5 / -0.5</td>
+        </tr>
+        <tr>
+          <td>Benchmark premium change (perm / temp)</td>
+          <td class="num">-4.9% / -5.6%</td>
+          <td class="num">-7.1% / -7.8%</td>
+          <td class="num">-7.6% / -9.0%</td>
+        </tr>
+        <tr>
+          <td>Annual PTC cost increase, 2026$ (60437, /9 divisor)</td>
+          <td class="num flag-amber">$49.8B</td>
+          <td class="num">$39.2B</td>
+          <td class="num">$38.0B ($34.2B /10)</td>
+        </tr>
+        <tr>
+          <td>New marketplace entrants: below 400% / 400%+ FPL</td>
+          <td class="num flag-amber">4.5 / 2.1</td>
+          <td class="num flag-amber">4.6 / 1.7</td>
+          <td class="num">3.4 / 3.5</td>
+        </tr>
+        <tr>
+          <td>Family glitch: uninsured / nongroup / cost ($B/yr)</td>
+          <td class="num flag-amber">-0.84 / +1.12 / $10.3B</td>
+          <td class="num">-0.29 / +0.93 / $5.1B</td>
+          <td class="num">-0.4 / +0.9 / $5.1B</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="table-note">Sources: <code>PROGRESS_PLAN.md</code>, <code>DeepSeek_second_round.md</code>, <code>session15d_t9_report.md</code>. Config A scales 2026 premiums and spending by 0.89 (2024 vintage proxy) and adds glitch-exposed family intercepts, raising theta from 0.030 to 0.0528 (+76%) and halving temporary kappa. Urban's HIPSM gets ~5-6% lower premiums; KFF insurer filings attribute ~4 points of 2026 rate hikes to expiration.</p>
+  </div>
+
+  <h2>Code quality and technical debt</h2>
+  <p>The engineering discipline for a four-day multi-AI sprint is unusually strong. Early slow loops were vectorized; every addition sits behind an opt-in switch checked bit-identically by <code>check_defaults_identity.R</code>; and the decision log (D1-D29) flags empirical-meaning shifts instead of burying them.</p>
+  <p>Still, the codebase is right at the point where more patching turns brittle. <code>00_params.R</code> reads ~20 environment variables. Session 15d's <code>t9_prelude.R</code> masks base R's <code>readRDS()</code> and <code>source()</code> globally to rescale premiums without touching core files, a reproducibility trap if kept. <code>proj_ptc()</code> in <code>13_projection.R</code> omits worker-ESI-plus-marketplace options and dropped-offer states (understating PTC outlays by 26%), while the corrected <code>proj_ptc_full()</code> sits behind a flag. Offers and projections hard-stop on the 2021 log-utility form, and >3 concurrent R workers swap a 16 GB machine. Before using this model for two years, it needs one cleanup pass.</p>
+
+  <h2>Fair assessment: why we should stop chasing exact CBO replication</h2>
+  <p>The core strength is structural: within-family affordability firewalls, 3:1 age curves, silver loading, CSRs, and risk-pool feedback interact endogenously. Even on Session 14's cleaner defaults, the model lands inside the serious-modeler band right next to Urban's HIPSM (~5-6% premiums, +4.1M to +4.9M insured) and KFF insurer filings (~4 points).</p>
+  <p>Where the loop breaks down is identification. Four free parameters (<code>beta</code>, <code>theta</code>, permanent and temporary <code>kappa</code>) are fitted almost entirely off one margin (enhanced PTCs). You cannot back out CBO's private internals from one experiment. Session 15d's Config A proves it: rescaling premiums by 0.89 and adding segment intercepts closed aggregate cost and premiums, but pushed <code>theta</code> up 76%, halved temporary offer losses (1.07M to 0.48M), flipped outside-marketplace to the wrong sign (+0.07M vs. -0.5M), cut marketplace by 0.5M, and made projection-year premiums overshoot (-9% to -11% vs. -7.6%). Worse, the $39.2B cost match rests on compensating errors across 400% FPL.</p>
+
+  <figure>
+    <p class="fig-title">Why the aggregate cost match cannot be trusted yet</p>
+    <p class="fig-sub">New marketplace entrants under permanent enhanced PTCs, by income band (millions, base year vs. CBO 60437)</p>
+    <svg viewBox="0 0 680 118" width="100%" height="118" role="img" aria-label="Grouped horizontal bar chart comparing new marketplace entrants below and at or above 400 percent FPL across CBO, Session 14 default, and Config A">
+      <line x1="184" y1="14" x2="184" y2="98" stroke="#16191d" stroke-width="1"/>
+      <line x1="272" y1="14" x2="272" y2="98" stroke="#e6eeee" stroke-width="1"/>
+      <line x1="360" y1="14" x2="360" y2="98" stroke="#e6eeee" stroke-width="1"/>
+      <line x1="448" y1="14" x2="448" y2="98" stroke="#e6eeee" stroke-width="1"/>
+      <line x1="536" y1="14" x2="536" y2="98" stroke="#e6eeee" stroke-width="1"/>
+      <line x1="624" y1="14" x2="624" y2="98" stroke="#e6eeee" stroke-width="1"/>
+
+      <rect x="372" y="0" width="9" height="9" fill="#0f5c66"/>
+      <text x="385" y="8.5" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">Below 400% FPL</text>
+      <rect x="496" y="0" width="9" height="9" fill="#d55e00"/>
+      <text x="509" y="8.5" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">400% FPL and above</text>
+
+      <text x="176" y="33" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">CBO 60437</text>
+      <rect x="184" y="18" width="299.2" height="10.5" fill="#0f5c66"/>
+      <text x="488" y="27" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#0f5c66" font-weight="600">3.4M</text>
+      <rect x="184" y="30.5" width="308.0" height="10.5" fill="#d55e00"/>
+      <text x="497" y="39.5" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#d55e00" font-weight="600">3.5M</text>
+
+      <text x="176" y="61" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Session 14 default</text>
+      <rect x="184" y="46" width="396.0" height="10.5" fill="#0f5c66"/>
+      <text x="585" y="55" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#0f5c66">4.5M</text>
+      <rect x="184" y="58.5" width="184.8" height="10.5" fill="#d55e00"/>
+      <text x="374" y="67.5" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#d55e00">2.1M</text>
+
+      <text x="176" y="89" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Session 15d Config A</text>
+      <rect x="184" y="74" width="404.8" height="10.5" fill="#0f5c66"/>
+      <text x="594" y="83" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#0f5c66">4.6M</text>
+      <rect x="184" y="86.5" width="149.6" height="10.5" fill="#d55e00"/>
+      <text x="339" y="95.5" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#d55e00">1.7M</text>
+
+      <text x="184" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">0</text>
+      <text x="272" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">1M</text>
+      <text x="360" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">2M</text>
+      <text x="448" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">3M</text>
+      <text x="536" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">4M</text>
+      <text x="624" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">5M</text>
+    </svg>
+    <figcaption>Config A gets within 3% of CBO's $38.0B total only because too many cheaper entrants below 400% FPL offset too few expensive ones above 400% (whose per-person credits run 1.7x CBO). Any bill targeting the 400% cliff will misfire until this mix is fixed.</figcaption>
+  </figure>
+
+  <p>Three hard walls also cap replication. CBO builds synthetic firms from restricted IRS/W-2 data, calibrates Medicaid on T-MSIS, and produces most of its biggest recent scores (P.L. 119-21's work requirements, redeterminations, SEP/verification rules, and immigrant take-up) in off-model modules outside HISIM2's choice logit. And your base file has a real economic asymmetry: marketplace enrollees get annual CPS incomes mapped sharply downward onto CMS's 100-150% FPL bulge (median drops from 260% to 135% FPL in non-expansion states), while uninsured non-enrollees stay at raw annual CPS income. That asymmetry feeds the entrant-mix distortion above.</p>
+
+  <h2>Recommended next steps</h2>
+  <p>Pivot from "crack CBO's black box" to "freeze and harden a clean, HISIM2-structured open microsimulation":</p>
+
+  <ol class="steps">
+    <li><strong>Keep Session 14 as default; reject Config A.</strong> Config A's 0.89 scale is a 2024 vintage patch, not a better picture of 2026 premiums. Keep Session 14 (<code>theta = 0.030</code>, right sign on outside-marketplace) and rescale only when benchmarking older CBO letters.</li>
+    <li><strong>Stress-test in reverse on Medicaid losses before another refit.</strong> Every solid match so far is a subsidy expansion. Test state expansion repeal or eligibility loss against CBO's published Medicaid-loss allocation rates (44-50% uninsured, 35-37% marketplace, 19-24% employer in CBO 61377 and <code>US-CBO/medicaid-labor-supply-model</code>). If the choice model holds going down, you can trust it on new bills.</li>
+    <li><strong>Fix the two economic gaps that matter for your own writing.</strong> Diagnose the entrant-mix split (asymmetric projected income for non-enrollees and offer losses above 400% FPL) so distributional tables hold up, and add the JCT-style <strong>ESI tax-exclusion revenue offset</strong> using the PolicyEngine marginal tax rates already in the base file ($101B in CBO 60437, nearly a quarter of gross PTC cost).</li>
+    <li><strong>Refactor into a clean v1.0 policy-scoring API.</strong> Replace the ~20 env flags and <code>t9_prelude.R</code>'s masked <code>readRDS()</code> with an explicit config object and one <code>score_policy(model, scenario)</code> entry point. Promote <code>proj_ptc_full()</code> and prune dead switches like non-converging <code>HISIM_FAM_MCDKEEP</code>.</li>
+    <li><strong>Publish ranges and build your 2027-2028 scenario library.</strong> Pair your CBO-calibrated baseline with an Urban-like sensitivity setting (higher price sensitivity, milder premium loop), then build the levers you expect to write about: Medicaid expansion and work requirements, ACA cliff/CSR redesigns, and ESI tax-exclusion or ICHRA proposals.</li>
+  </ol>
+
+  <div class="decision-line">
+    <p><strong>First decision to discuss:</strong> Do we freeze Session 14 as v1.0 and run the Medicaid-loss reverse test plus the ESI revenue offset next, or is there a specific 2027 bill you want this model ready to score first?</p>
+  </div>
+
+  </div><!-- /panel-technical -->
+
+  <div class="tab-panel" id="panel-plain" role="tabpanel" aria-labelledby="tab-plain">
+    <p class="noscript-divider">Plain-language brief for general readers</p>
+
+    <section class="verdict">
+      <p><strong>Bottom line.</strong> In four days of AI-assisted work, you built a real, working computer model of how Americans under age 65 get health insurance. It runs on a regular laptop, passes its automated checks, and already outperforms rough back-of-the-envelope spreadsheets. Continuing to tweak it in the current way will <strong>not</strong> produce an exact clone of the Congressional Budget Office's private model, and chasing those last few decimals is now causing more harm than good. You are, however, in a strong position to turn this project into a credible, independent policy tool for the next two years of research.</p>
+      <p><strong>Core recommendation.</strong> Stop trying to reverse-engineer CBO's closed code. Keep the cleaner, more stable version of the model as your baseline, test how it handles coverage cuts (not just coverage expansions), add a missing federal tax-revenue effect, and do one software cleanup pass so the tool is easy to run on new bills.</p>
+    </section>
+
+    <h2>What we actually built</h2>
+    <p>When Congress weighs a health bill, CBO estimates how many people gain or lose coverage and what it costs using an internal simulation called HISIM2. CBO keeps most of that model private. Over 15 working sessions, you rebuilt a national public-data version in three layers.</p>
+    <p>The first layer copies <strong>official pieces CBO has released publicly</strong>: its forecast of how insurance prices grow over time, its age-and-gender cost adjustments, its rules for grouping Census households into tax returns, and the core math households use to weigh insurance plans. Every one of these parts matches CBO's published numbers down to rounding error, and all automated code checks pass.</p>
+    <p>The second layer is a <strong>realistic national household database</strong> built from 134,729 federal Census records representing the under-65 U.S. population. It adds federal tax and Medicaid eligibility rules, typical medical-spending patterns from federal health surveys, household savings, and actual 2026 Affordable Care Act (ACA) plan prices. Without being tuned to federal budget numbers, the database matches actual 2026 marketplace averages within 1% ($648 vs. $650 in monthly subsidies; $737 vs. $741 in monthly sticker prices).</p>
+    <p>The third layer is the <strong>decision simulator</strong>. It models how single adults and families choose among job-based insurance, ACA marketplace plans, Medicaid, private off-exchange plans, or going uninsured. When subsidies change, insurers adjust prices based on how healthy the new enrollees are, and employers decide whether to keep offering coverage. A full national run takes 2 to 5 minutes on a laptop.</p>
+
+    <div class="table-wrap">
+      <p class="table-caption">How our model compares with CBO's published estimates</p>
+      <p class="table-sub">Extending enhanced ACA subsidies (permanent / through 2028) and the 2022 "family glitch" rule; millions of people unless noted</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Policy effect</th>
+            <th class="num">Stable version</th>
+            <th class="num">Latest experiment</th>
+            <th class="num">CBO estimate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group-row"><td colspan="4">Numbers the model was tuned to hit directly</td></tr>
+          <tr>
+            <td>Insurers' claims as a share of premiums (actual 2024: 1.03)</td>
+            <td class="num">1.035</td>
+            <td class="num">1.035</td>
+            <td class="num">1.035</td>
+          </tr>
+          <tr>
+            <td>More people insured (perm) / fewer on job plans (perm / temp)</td>
+            <td class="num">+3.41 / -3.50 / -2.10</td>
+            <td class="num">+3.40 / -3.50 / -2.10</td>
+            <td class="num">+3.4 / -3.5 / -2.1</td>
+          </tr>
+          <tr class="group-row"><td colspan="4">Independent checks (not used when tuning the model)</td></tr>
+          <tr>
+            <td>More people insured, extension through 2028</td>
+            <td class="num flag-teal">+4.04</td>
+            <td class="num flag-teal">+4.04</td>
+            <td class="num">+4.0</td>
+          </tr>
+          <tr>
+            <td>People gaining ACA marketplace plans (perm / temp)</td>
+            <td class="num">+6.60 / +5.96</td>
+            <td class="num flag-amber">+6.34 / +5.72</td>
+            <td class="num">+6.9 / +6.2</td>
+          </tr>
+          <tr>
+            <td>People gaining Medicaid or CHIP (perm / temp)</td>
+            <td class="num flag-teal">+0.50 / +0.41</td>
+            <td class="num">+0.49 / +0.39</td>
+            <td class="num">+0.5 / +0.4</td>
+          </tr>
+          <tr>
+            <td>Private plans bought outside the marketplace (perm / temp)</td>
+            <td class="num">-0.19 / -0.23</td>
+            <td class="num flag-amber">+0.07 / +0.02</td>
+            <td class="num">-0.5 / -0.5</td>
+          </tr>
+          <tr>
+            <td>Drop in benchmark marketplace prices (perm / temp)</td>
+            <td class="num">-4.9% / -5.6%</td>
+            <td class="num">-7.1% / -7.8%</td>
+            <td class="num">-7.6% / -9.0%</td>
+          </tr>
+          <tr>
+            <td>Annual federal subsidy cost, 2026 dollars (permanent)</td>
+            <td class="num flag-amber">$49.8B</td>
+            <td class="num">$39.2B</td>
+            <td class="num">$38.0B ($34.2B*)</td>
+          </tr>
+          <tr>
+            <td>New marketplace enrollees: lower/mid vs. higher income</td>
+            <td class="num flag-amber">4.5 / 2.1</td>
+            <td class="num flag-amber">4.6 / 1.7</td>
+            <td class="num">3.4 / 3.5</td>
+          </tr>
+          <tr>
+            <td>2022 "family glitch" fix: uninsured / marketplace / cost ($B/yr)</td>
+            <td class="num flag-amber">-0.84 / +1.12 / $10.3B</td>
+            <td class="num">-0.29 / +0.93 / $5.1B</td>
+            <td class="num">-0.4 / +0.9 / $5.1B</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-note">Income split uses 400% of the federal poverty line (roughly $63,000 for a single adult or $129,000 for a family of four). *CBO's ten-year average is $38.0B/yr if spread over the nine active years or $34.2B/yr over ten. For context, the Urban Institute's model estimates a 5-6% drop in marketplace prices, and insurers' own 2026 rate filings pointed to about 4 points.</p>
+    </div>
+
+    <h2>Does the software hold up</h2>
+    <p>For a four-day AI-assisted build, the underlying code is surprisingly clean. Early slow spots were sped up by roughly tenfold, every new feature was put behind an on/off switch tested to ensure it did not disturb prior results, and every judgment call was logged openly rather than hidden.</p>
+    <p>That said, the codebase has reached the point where stacking more quick fixes will make it fragile. The main settings file now reads about 20 separate switches. The latest experimental test uses a risky shortcut that intercepts how files are loaded so it can scale prices down without editing core code. An older budget-cost function still leaves out two groups of enrollees (understating subsidy spending by 26%), while the corrected version sits off to the side behind a flag. Running more than three scenarios at once maxes out a 16 GB laptop's memory. One disciplined software cleanup pass is needed before leaning on this tool for regular policy work.</p>
+
+    <h2>Fair assessment: why we should stop trying to clone CBO</h2>
+    <p>What makes this model genuinely valuable is its realistic plumbing. It tracks how family eligibility rules, age-based pricing, insurer risk pools, and employer plan offers interact at the same time. Even on the cleaner stable version, its results sit comfortably inside the mainstream research range, right next to the Urban Institute's health model (5-6% lower premiums, 4.1M to 4.9M more insured) and insurers' own 2026 filings (about 4 percentage points).</p>
+    <p>The problem with continuing the reverse-engineering loop is simple: we have four adjustable dials and almost all of our tuning rests on a single policy debate (extending enhanced ACA subsidies). When you push a model hard to match one target, it behaves like a waterbed. In the latest experimental round, scaling prices down to CBO's 2024 price level closed the total budget and premium gaps, but forced one key behavioral dial up 76%, cut temporary employer plan drops in half, predicted the wrong direction for off-exchange insurance, shrank marketplace sign-ups, and made future-year price drops overshoot CBO (-9% to -11% vs. -7.6%). Worse, the seemingly accurate $39.2B cost total comes from two large mistakes canceling each other out.</p>
+
+    <figure>
+      <p class="fig-title">Why the close total cost hides a real forecasting risk</p>
+      <p class="fig-sub">New marketplace enrollees under permanent enhanced subsidies, by household income (millions of people)</p>
+      <svg viewBox="0 0 680 118" width="100%" height="118" role="img" aria-label="Grouped horizontal bar chart showing new marketplace enrollees below and at or above 400 percent of the poverty line for CBO, the stable version, and the latest experiment">
+        <line x1="184" y1="14" x2="184" y2="98" stroke="#16191d" stroke-width="1"/>
+        <line x1="272" y1="14" x2="272" y2="98" stroke="#e6eeee" stroke-width="1"/>
+        <line x1="360" y1="14" x2="360" y2="98" stroke="#e6eeee" stroke-width="1"/>
+        <line x1="448" y1="14" x2="448" y2="98" stroke="#e6eeee" stroke-width="1"/>
+        <line x1="536" y1="14" x2="536" y2="98" stroke="#e6eeee" stroke-width="1"/>
+        <line x1="624" y1="14" x2="624" y2="98" stroke="#e6eeee" stroke-width="1"/>
+
+        <rect x="292" y="0" width="9" height="9" fill="#0f5c66"/>
+        <text x="305" y="8.5" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">Under ~$129k (family of 4)</text>
+        <rect x="468" y="0" width="9" height="9" fill="#d55e00"/>
+        <text x="481" y="8.5" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">$129k and above (400%+ poverty)</text>
+
+        <text x="176" y="33" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">CBO estimate</text>
+        <rect x="184" y="18" width="299.2" height="10.5" fill="#0f5c66"/>
+        <text x="488" y="27" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#0f5c66" font-weight="600">3.4M</text>
+        <rect x="184" y="30.5" width="308.0" height="10.5" fill="#d55e00"/>
+        <text x="497" y="39.5" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#d55e00" font-weight="600">3.5M</text>
+
+        <text x="176" y="61" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Stable version</text>
+        <rect x="184" y="46" width="396.0" height="10.5" fill="#0f5c66"/>
+        <text x="585" y="55" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#0f5c66">4.5M</text>
+        <rect x="184" y="58.5" width="184.8" height="10.5" fill="#d55e00"/>
+        <text x="374" y="67.5" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#d55e00">2.1M</text>
+
+        <text x="176" y="89" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Latest experiment</text>
+        <rect x="184" y="74" width="404.8" height="10.5" fill="#0f5c66"/>
+        <text x="594" y="83" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#0f5c66">4.6M</text>
+        <rect x="184" y="86.5" width="149.6" height="10.5" fill="#d55e00"/>
+        <text x="339" y="95.5" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#d55e00">1.7M</text>
+
+        <text x="184" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">0</text>
+        <text x="272" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">1M</text>
+        <text x="360" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">2M</text>
+        <text x="448" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">3M</text>
+        <text x="536" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">4M</text>
+        <text x="624" y="113" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">5M</text>
+      </svg>
+      <figcaption>The latest experiment lands near CBO's $38.0B annual cost only because too many lower-income sign-ups offset too few higher-income sign-ups (whose average credits run 70% above CBO's). Any bill that changes subsidies for just one income group will misfire until this mix is fixed.</figcaption>
+    </figure>
+
+    <p>Three real-world walls also put a ceiling on cloning CBO. CBO uses confidential IRS records to link coworkers at actual firms, calibrates Medicaid using restricted state enrollment files, and calculates many of its biggest recent numbers (like Medicaid work requirements and sign-up paperwork rules) outside this core model altogether. Meanwhile, our own database treats income unevenly: current marketplace enrollees have their incomes adjusted downward to match federal sign-up data, while uninsured households do not. That gap helps explain why the income mix of new enrollees is skewed.</p>
+
+    <h2>Recommended next steps</h2>
+    <p>Reframe the project from "reverse-engineer CBO" to "freeze and polish an independent, open health-policy model" built for your 2027-2028 agenda:</p>
+
+    <ol class="steps">
+      <li><strong>Keep the cleaner stable version as baseline; skip the latest experimental patch.</strong> The experimental price cut was a workaround to match a 2024 CBO letter, not a better reflection of 2026 insurance prices. Keep the stable settings and adjust price vintages only when checking older CBO reports.</li>
+      <li><strong>Stress-test the model in reverse on coverage cuts.</strong> Every successful check so far measures a subsidy expansion. Test a state Medicaid cut against CBO's published rates of where displaced enrollees go (roughly half uninsured, a third to marketplaces, a fifth to job-based plans). If the model holds up going down as well as up, it is ready for real legislative scoring.</li>
+      <li><strong>Close two blind spots that matter for public writing.</strong> First, fix the uneven income adjustment so enrollment counts above and below 400% of poverty hold up. Second, add the federal <strong>tax-revenue offset</strong>: when employers drop health coverage, more compensation shifts into taxable wages, recovering $101B over ten years in CBO's estimate (nearly a quarter of gross subsidy spending). Without it, net deficit numbers will systematically look too high.</li>
+      <li><strong>Do one software cleanup pass.</strong> Replace the 20 scattered switches and temporary file-loading shortcut with a single clean command for testing any bill, promote the complete cost calculator as the default, and remove dead experimental options.</li>
+      <li><strong>Publish honest ranges and build your 2027-2028 bill toolkit.</strong> Pair your CBO-style baseline with an Urban Institute-style alternative setting so every published estimate shows a credible range. Then add the policy levers you expect to write about: Medicaid expansion and work requirements, ACA subsidy-cap redesigns, and employer health-benefit tax rules.</li>
+    </ol>
+
+    <div class="decision-line">
+      <p><strong>First decision to discuss:</strong> Do we freeze the stable version as v1.0 and tackle the Medicaid coverage-loss test plus the tax-revenue offset next, or is there a specific 2027 health bill you want this model ready to analyze first?</p>
+    </div>
+  </div><!-- /panel-plain -->
+
+  <div class="tab-panel" id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap">
+    <p class="noscript-divider">Roadmap: verification, firm behavior, and 2027-2028 policy readiness</p>
+
+    <section class="verdict">
+      <p><strong>Roadmap bottom line.</strong> All five AIs on the review panel (Claude Opus 5.5 plus four Gemini models) converged on one verdict: keep building in-house, buy a few days of paid outside review rather than hiring outside modelers, and freeze Session 14 as the default. Within a few focused weeks you can produce credible, micro-founded coverage numbers on ACA marketplace subsidy bills. Expanding Medicaid to children up to 18 comes next (with crowd-out bracketed), Medicare buy-ins (55+) and public options are genuinely useful as conditional scenario grids, and universal youth coverage to 25 or major employer-side reforms require a second build phase before you promise public numbers.</p>
+    </section>
+
+    <h2>What the AI council agreed to do, and what we can independently verify</h2>
+    <p>After two rounds of independent code review and debate (full record in <code>panel_of_AI_signoff.html</code>), Claude Opus 5.5 and all four Gemini models converged on five ordered steps before public use:</p>
+    <ol class="steps">
+      <li><strong>Freeze <code>v0.9</code> on Session 14 and fix known accounting bugs.</strong> Promote <code>proj_ptc_full()</code> as default (closing a 26% understatement in the base-year credit change), replace <code>t9_prelude.R</code>'s global file-loading shortcut with explicit config parameters, refresh the stale 2027-2036 projections (using 1-homogeneous scaling in <code>13_projection.R</code> to cut runtime and RAM by ~70%), and keep the transition layer off until refit.</li>
+      <li><strong>Decouple family scenario construction from baseline setup.</strong> Right now <code>eval_both()</code> reuses baseline family Medicaid flags (<code>mem$pub</code>) baked into moments, claims, and shifters. Splitting baseline calibration from scenario building is required before scoring any Medicaid or eligibility bill validly.</li>
+      <li><strong>Run a blind, pre-registered Medicaid-loss reverse test.</strong> Test state expansion repeal against CBO 61377 and CBO's published Medicaid-loss transition rates by FPL band (44-50% uninsured, 35-37% marketplace, 19-24% employer), gating a fix for the mechanical <code>pub</code>-child ESI-to-Medicaid relabeling artifact in <code>07_family_data.R</code>.</li>
+      <li><strong>Fix the above-400% FPL entrant mix and complete the fiscal ledger.</strong> Diagnose how employer offer drops distribute by income, replace flat worker ESI contributions ($1,530 single / $7,260 family) with empirical dispersion, add employer premium shares plus dropped-offer wage pass-through into <code>magi_proj</code>, and report full federal budget tables (PTC outlay/revenue split, labeled ESI tax-exclusion offset, Medicaid FMAP outlays).</li>
+      <li><strong>Run a human statute audit, code review, and paid outside review.</strong> Have a person verify IRS/HHS/CMS constants and core credit/firewall formulas, then hire a CBO, Urban, or JCT alumnus or marketplace actuary for a few days of review before publishing estimates.</li>
+    </ol>
+
+    <h3>Can we back-test the 2025-2026 enhanced credit expiration, and how close will we get</h3>
+    <p>An honest caution up front: your base file (<code>asec2026_persons_v4.rds</code>) is already calibrated to 2026 Open Enrollment, which is the post-expiration world. A back-test therefore runs in reverse (restoring the enhanced credits and comparing against 2025). More importantly, realized 2025-to-2026 enrollment bundles four shocks no microsimulation can cleanly separate: the credit expiration itself, OBBBA provisions, the Integrity rule, and CMS/ASPE's removal of improper enrollment (ASPE estimates up to 5.6M at the 2025 peak), all muffled in year one by automatic re-enrollment inertia. CBO itself discounts year-one 2026 effects sharply (+2.0M insured and -2.4% premiums vs. +3.6M and -7.6% at steady state).</p>
+    <p>Even with that noise, five checks give real, independent validation, and one gives a true blind test against CBO:</p>
+
+    <div class="table-wrap">
+      <p class="table-caption">What we can verify independently and realistic accuracy after the consensus steps</p>
+      <p class="table-sub">Synthesized with Claude Opus 5.5 Round 3 review; separates mechanical checks, realized 2026 data, and CBO comparisons</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Check</th>
+            <th>Benchmark / data source</th>
+            <th class="num">Realistic accuracy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Mechanical credit engine</strong></td>
+            <td>KFF static net-premium jump ($888 to $1,904/yr) and CMS Table 5 net premiums (already within 1% at base year)</td>
+            <td class="num flag-teal">±5% (mechanical)</td>
+          </tr>
+          <tr>
+            <td><strong>2025-2026 disenrollment gradient</strong></td>
+            <td>CMS OEP public-use files by FPL and age (losses concentrated at 100-150% FPL where $0 plans vanish and older >400% FPL)</td>
+            <td class="num">Shape check (level noisy)</td>
+          </tr>
+          <tr>
+            <td><strong>Steady-state coverage vs. CBO</strong></td>
+            <td>CBO 60437 / S.3385 / 61377 (and a blind, timestamped pre-score of a 2027 bill published before CBO scores it)</td>
+            <td class="num flag-teal">±0.3-0.5M</td>
+          </tr>
+          <tr>
+            <td><strong>Single-year 2026 realized enrollment</strong></td>
+            <td>Effectuated enrollment (19.2M Feb 2026), NHIS early release / ACS 2026 uninsured (fall 2027)</td>
+            <td class="num">±1.0-1.5M (needs inertia)</td>
+          </tr>
+          <tr>
+            <td><strong>Benchmark premium response</strong></td>
+            <td>Model -4.9% to -5.6% vs. KFF insurer filings (~4 pts), Urban HIPSM (~4-6%), CBO (-7.6% to -9.0%)</td>
+            <td class="num">4-9% range (not a point)</td>
+          </tr>
+          <tr>
+            <td><strong>Aggregate federal PTC cost</strong></td>
+            <td>Monthly Treasury Statement PTC outlays (timely) and IRS reconciliation data (2027-2028)</td>
+            <td class="num flag-amber">±15-30% until Step 4</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-note">The only truly independent test against CBO is forward-looking: freeze the configuration after Steps 1-3, publish a timestamped pre-score on a 2027 bill before CBO releases its estimate, and track the record openly.</p>
+    </div>
+
+    <h2>How our firm decision model works (and what it leaves out)</h2>
+    <p>CBO's own employer module (<code>hisim2_spec/02_employer_offers.md</code>) relies on confidential IRS W-2, Form 941, and Form 1095-C filings plus proprietary HCCI claims data to cluster U.S. employers into 241 firm types and draw up to 300 synthetic coworkers per worker. Because outsiders cannot access IRS firm rosters, our module (<code>choice_model/R/11_employer_offers.R</code>) implements CBO's exact behavioral logic using public CPS coworker cells.</p>
+    <p>Here is the exact mechanism, in four steps:</p>
+    <ol class="steps">
+      <li><strong>Household willingness to pay (WTP) for an offer.</strong> For every worker who holds or is eligible for employer coverage, we solve their household choice model twice: once with the job offer and once with the offer removed. Removing the offer also lifts the ACA affordability firewall, unlocking marketplace subsidies. The dollar value of the offer is the difference in expected maximum utility (the GEV log-sum) divided by <code>beta</code>. When marketplace credits are generous, WTP can turn negative: low-wage workers would actually be better off if their firm stopped offering coverage.</li>
+      <li><strong>Coworker cells and wage-weighted averaging.</strong> We group CPS wage-and-salary workers (ages 19-64) into cells by firm size (under 100, 100-999, 1,000+), major industry, wage band (under $30k, $30-70k, $70k+), and state Medicaid expansion status (pooling cells under 30 offer holders). Within each cell, we compute the coworkers' average WTP change (<code>dWbar</code>) using CBO's exact wage-percentile weights (<code>1/3 + 1/3 * wage_percentile</code>), which gives the highest-paid workers twice the voice of the lowest-paid workers in the firm's decision.</li>
+      <li><strong>Logit offer-drop decision.</strong> Each cell starts at its observed CPS base offer rate <code>P0</code>. Under a policy change, the new offer probability moves to <code>P1 = logistic(logit(P0) + kappa * dWbar)</code>, and offer holders in that cell lose their offer with probability <code>d = max(0, 1 - P1 / P0)</code>. One slope parameter <code>kappa</code> applies across all firm sizes, calibrated to CBO's employer decline (<code>2.45e-4</code> for permanent -3.5M; <code>9.75e-5</code> for temporary -2.1M).</li>
+      <li><strong>Equilibrium mixture loop.</strong> Each household's predicted coverage is a probability-weighted mixture across kept-offer and dropped-offer states (two states for singles, four for dual-offer families). The nongroup premium loop runs on that mixture across two passes so employer-driven entrants feed back into marketplace risk pools and premiums.</li>
+    </ol>
+    <p><strong>Five honest limits to keep in mind:</strong> (1) <em>One-way drops only</em> (<code>d &gt;= 0</code>: firms drop offers when subsidies rise, but never add offers when Medicaid or credits are cut); (2) <em>No tier choice or group repricing</em> (firms cannot drop family coverage while keeping self-only plans, and employer premiums never reprice when older or younger workers leave the group pool); (3) <em>Flat national worker contributions</em> ($1,530 single / $7,260 family) and zero employer premium share data; (4) <em>No wage pass-through into <code>magi_proj</code></em> when offers drop, even though CBO/JCT assume fixed total compensation; and (5) <em>Tax exclusion and employer mandate frozen in the intercept</em>, so bills changing the ESI tax exclusion currently trigger zero firm response. That is why Claude Opus 5.5 warns against using the current firm module to score ICHRA or ESI tax-exclusion bills directly.</p>
+
+    <h2>Readiness for your 2027-2028 Democratic policy agenda</h2>
+    <p>Across the four core proposals likely to dominate Democratic policy debates over the next two years, readiness splits sharply by how much of the behavioral flow happens inside the existing marketplace engine versus inside unbuilt family, employer, or provider-price modules:</p>
+
+    <div class="table-wrap">
+      <p class="table-caption">Policy readiness roadmap for 2027-2028 Democratic healthcare proposals</p>
+      <p class="table-sub">Grounded in code inspection of <code>choice_model/R/</code> and Claude Opus 5.5 Round 3 review</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Proposal</th>
+            <th>Timeline to credible</th>
+            <th>What works now vs. what breaks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Restore enhanced PTCs (and cliff / CSR tweaks)</strong></td>
+            <td><span class="flag-teal">Weeks</span> (+ outside review; costs after Step 4)</td>
+            <td>Strongest margin. Net premiums, 400% cliff, silver loading, CSRs, family firewall, and risk-pool loop already run endogenously. Coverage credible first (±0.3-0.5M); dollar costs wait on Step 4's above-400% entrant fix.</td>
+          </tr>
+          <tr>
+            <td><strong>Universal Medicaid / CHIP for children to age 18</strong></td>
+            <td><span class="flag-teal">4-8 weeks</span> after Step 2 (crowd-out bracketed)</td>
+            <td>Needs Step 2 scenario decoupling plus a real "parent on ESI, kids on Medicaid" choice (replacing <code>08_family_utility.R</code>'s mechanical relabeling). Low-income Medicaid shifters cannot extrapolate to 200-600% FPL ESI families: crowd-out must be bracketed explicitly against CHIP literature (~25-60%, verify citations) rather than taken from the shifter. No Medicaid cost module yet; firms cannot drop only family tiers or reprice group premiums (small effect since kids are cheap).</td>
+          </tr>
+          <tr>
+            <td><strong>Universal Medicaid for young adults to age 25</strong></td>
+            <td><span class="flag-amber">2-3 months</span> (needs unbuilt Pass 2)</td>
+            <td><strong>Not credible yet.</strong> Nondependent young adults (19-25) on a parent's employer plan are currently held constant (<code>03_singles_data.R:6-16</code>, <code>11_employer_offers.R:53</code>) and cannot move. That is the single largest flow under a to-25 expansion. Needs Pass 2 (letting young adults choose between parent ESI, Medicaid, and marketplace), plus marketplace risk-pool effects as healthy young adults exit exchanges.</td>
+          </tr>
+          <tr>
+            <td><strong>Medicare buy-in for ages 55-64</strong></td>
+            <td><span class="flag-teal">2-3 months</span> (as conditional brackets)</td>
+            <td><strong>Pool mechanics are a real asset; pricing is exogenous.</strong> The 3:1 age curve (1.0 at 21 to 3.0 at 64) and age-specific claims feed the marketplace loop cleanly, and <code>01_plan_design.R</code> can model Part A/B cost-sharing (with/without an OOP cap). Needs new family alternatives for 55-64 couples, a second risk-pool loop if separate, and exogenous Medicare-vs.-commercial provider price ratios (MEPS/NHEA has no price-quantity split). Employer group repricing, Medicare-secondary-payer rules, and early retirement are outside the model.</td>
+          </tr>
+          <tr>
+            <td><strong>Public options (Medicare-rate buy-ins with varying subsidies)</strong></td>
+            <td><span class="flag-teal">2-3 months</span> (only as a scenario grid)</td>
+            <td><strong>Defensible only as a conditional grid</strong> over exogenous design levers (see section 4). The model nails the benchmark-SLCSP subsidy effect and eligibility/firewall rules mechanically, while provider payment rates, network preference, insurer exit, and firewall-off employer crowd-out must be explicit grid axes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>A concrete example of why microsimulation helps on a 55-64 Medicare buy-in:</strong> Casual commentary assumes pulling 55-64-year-olds (who cost roughly 4-5x a 21-year-old under a 3:1 ACA age cap) out of the exchanges will automatically slash marketplace premiums for younger families. Our model forces the real mechanics into the open. Subsidized 55-64 enrollees already pay income-capped net premiums, so they switch only if the buy-in carries PTC-equivalent subsidies. Without those, switchers are mainly unsubsidized enrollees above 400% FPL (facing ~$11,000 benchmarks) plus whoever selects in by health status. If sicker 55-64s leave, the ACA pool improves; if healthier ones leave, it can worsen. And much of any gross premium drop accrues to the Treasury as lower PTC outlays rather than lower net bills for subsidized buyers. Running the model lets you quantify all three channels instead of guessing.</p>
+
+    <h2>Public options: can we realistically get sensible, real numbers</h2>
+    <p><strong>Yes, provided you publish them as a conditional scenario grid rather than a single point forecast.</strong> That is actually how CBO itself frames public options in its April 2021 design report (<code>references/single_payer_public_option/57020_public_option_nongroup_design_2021-04.pdf</code>), which publishes no single score because the outcome hinges on statutory design choices no microdata can predict.</p>
+    <p>Where your model adds genuine, hard-to-fake analytical value is on the <strong>mechanical subsidy and composition interactions</strong> that political debates routinely miss:</p>
+    <ul>
+      <li><strong>The benchmark-SLCSP subsidy effect (CBO 57020's headline fiscal lever):</strong> If a lower-cost public option enters the marketplace and becomes (or lowers) the second-lowest-cost silver benchmark, federal PTCs shrink for everyone. Federal spending drops, while subsidized enrollees who prefer a private plan actually pay more out of pocket. Your credit engine computes that exact tradeoff household by household.</li>
+      <li><strong>Eligibility, subsidy design, and pool feedback:</strong> Given any assumed public-option price discount and consumer preference, the model computes who switches from uninsured, private marketplace, or off-exchange coverage, how the remaining private pool reprices, and what happens under different income-cap subsidy schedules.</li>
+    </ul>
+    <p>What <strong>cannot</strong> come out of our data and must be presented as explicit exogenous grid axes: (1) <strong>provider payment rates and network participation</strong> (Medicare rates vs. commercial rates set the gross premium gap; private insurers' strategic exit and commercial cost-shifting are unmodeled); (2) <strong>consumer preference for a public plan</strong> (an assumed shifter and nest parameter for a plan not yet observed in CPS data); (3) <strong>risk-pool rules</strong> (single risk pool with full risk adjustment vs. a separate public-option pool with its own adverse selection); and (4) <strong>employer firewall access</strong> (letting workers with job offers buy a subsidized public option removes the affordability firewall wholesale, pushing our single calibrated <code>kappa</code> far outside its fitted domain with no group-premium repricing or wage pass-through).</p>
+    <p><strong>The publishable format:</strong> Following Claude Opus 5.5's recommendation, run public-option proposals as a transparent 4-axis grid across <strong>premium discount</strong> (0% / 10% / 20% / 30% below private plans), <strong>public-plan preference</strong> (low / high), <strong>risk pool</strong> (single / separate), and <strong>employer access</strong> (firewall on / firewall off, bracketed). Report coverage and federal cost cell by cell and state plainly which levers are computed mechanics and which are design assumptions. No pundit or back-of-the-envelope sheet can match that level of clarity in a primary debate, and no health economist can accuse you of pretending your model estimated hospital bargaining power.</p>
+
+    <div class="decision-line">
+      <p><strong>Immediate starting point:</strong> Execute Step 1 (<code>v0.9</code> freeze on Session 14, <code>proj_ptc_full()</code> default, explicit config replacing <code>t9_prelude.R</code>, refreshed projections with 1-homogeneous scaling) and Step 2 (decoupling family scenario state), which unlocks both the blind Medicaid reverse test and the entire 2027-2028 agenda above.</p>
+    </div>
+  </div><!-- /panel-roadmap -->
+
+</article>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+
+  function activate(tab, setHash) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (p) {
+      p.classList.toggle('is-active', p.id === tab.getAttribute('aria-controls'));
+    });
+    if (setHash) {
+      var map = { 'tab-technical': '#technical', 'tab-plain': '#plain', 'tab-roadmap': '#roadmap' };
+      if (history.replaceState) history.replaceState(null, '', map[tab.id] || '#technical');
+    }
+  }
+
+  tabs.forEach(function (tab, idx) {
+    tab.addEventListener('click', function () { activate(tab, true); });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        activate(next, true);
+        next.focus();
+      }
+    });
+  });
+
+  var hashMap = { '#plain': 'tab-plain', '#roadmap': 'tab-roadmap', '#technical': 'tab-technical' };
+  if (hashMap[window.location.hash]) {
+    var initTab = document.getElementById(hashMap[window.location.hash]);
+    if (initTab) activate(initTab, false);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+# =============================================================================
+# 13_projection.R
+# Projection years 2027-2036 (session 12, step 5 of PROGRESS_PLAN.md s. 7).
+# Design and every flagged assumption: choice_model/README.md, "Projection
+# years 2027-2036". In short:
+#
+# The base year (2026) is calibrated once. Each projection year t re-weights
+# and re-prices the same people, keeps every shifter, and re-solves the
+# nongroup premium loop against the 2026 loading. Nothing is recalibrated.
+#
+# UNITS. The model runs in 2026 income-equivalent dollars: every dollar
+# amount of year t is divided by I_t, CBO's nominal per-capita disposable
+# income relative to 2026. So incomes stay at their 2026 values, and
+#   - health spending, premiums, deductibles, out-of-pocket maximums and
+#     workers' employer contributions are multiplied by r_t = H_t / I_t
+#     (H_t: CBO's premium growth model, age/sex-adjusted premium per enrollee;
+#     demographic change comes from the reweighting instead);
+#   - poverty guidelines are multiplied by Plag_t / I_t (PCE prices, two-year
+#     lag: coverage year t uses the guidelines of t-1, which index the CPI of
+#     t-2), so every FPL ratio is multiplied by k_t = I_t / Plag_t;
+#   - current-law applicable percentages and the affordability threshold are
+#     multiplied by a_t = r_{t-1} / r_2025 (statutory indexing: premium growth
+#     over income growth through the prior year); the enhanced (ARPA)
+#     schedule is fixed in statute and is not indexed.
+# beta, the shifters and the offer kappa are held fixed in these units. That
+# is the same as growing every dollar nominally with beta / I_t and shifters
+# times I_t, and it is what CBO's 2021 log utility does by construction
+# (homogeneous of degree zero in dollars). Holding the 2019 form's dollar
+# shifters fixed in NOMINAL dollars instead would make coverage decay as
+# nominal premiums grow, an artifact of the money unit.
+# =============================================================================
+
+proj_years <- 2026:2036
+
+# ---- Growth indices ---------------------------------------------------------------------------
+# I: nominal disposable income per capita (CBO macro forecast b251028i, the
+#    vintage behind the PGM's Winter 2026 baseline: inc / pop).
+# P: PCE price index (same file). H: PGM age/sex-adjusted premium per enrollee
+#    (pgm_r/output/baseline_2026/headline_premium_growth.csv, prem_demo_b2026).
+# All relative to 2026.
+proj_indices <- function(root = normalizePath("."), vintage = "b251028i") {
+  mf <- file.path(root, "references/code_releases/github/premium-growth-model/prepped_data/mad", vintage, "macro_forecast.csv")
+  m <- data.table::fread(mf)   # read only; never run R inside the clone
+  data.table::setnames(m, sub(paste0("_cy_", vintage), "", names(m)))
+  h <- data.table::fread(file.path(root, "pgm_r/output/baseline_2026/headline_premium_growth.csv"))
+  x <- merge(m[year >= 2023 & year <= 2036, .(year, ipc = inc / pop, pce = pc)],
+             h[, .(year, prem = level_b2026_dollars)], by = "year")
+  data.table::setorder(x, year)
+  b <- x[year == 2026]
+  x[, `:=`(I = ipc / b$ipc, P = pce / b$pce, H = prem / b$prem)]
+  x[, r := H / I]
+  x[, Plag2 := data.table::shift(pce, 2) / x[year == 2024, pce]]
+  x[, k := I / Plag2]
+  x[, a := data.table::shift(r, 1) / x[year == 2025, r]]
+  x <- x[year %in% proj_years]
+  stopifnot(nrow(x) == length(proj_years), !anyNA(x[, .(I, H, r, k, a)]),
+            isTRUE(all.equal(unlist(x[year == 2026, .(I, H, r, k, a)]), c(I = 1, H = 1, r = 1, k = 1, a = 1))))
+  x[]
+}
+
+# ---- Population: SS area population by 5-year age x sex, year t / 2026 ------------------------------
+proj_pop_ratios <- function(root = normalizePath(".")) {
+  proj <- Sys.glob(file.path(root, "data/raw/cbo_demographic_projections_2026-01_*/unzipped/57059-2026-01-Demographic-Projections"))[1]
+  ss <- data.table::fread(file.path(proj, "CSV Files/ssArea_pop_byYearAgeMaritalSex.csv"))
+  ss[, a := as.integer(sub("[^0-9].*$", "", age))]
+  tg <- ss[year %in% proj_years, .(pop = sum(number_of_people)), by = .(year, g = pmin(a %/% 5L, 17L), A_SEX = ifelse(sex == "male", 1L, 2L))]
+  tg[tg[year == 2026], on = c("g", "A_SEX"), ratio := pop / i.pop]
+  u65 <- ss[year %in% proj_years & a < 65, .(ss_pop_u65_m = sum(number_of_people) / 1e6), by = year]
+  list(ratio = tg[, .(year, g, A_SEX, ratio)], u65 = u65)
+}
+
+# ---- CBO employment path (HISIM_EMP_REWEIGHT): civilian employment, 16+, household survey, Census basis, relative to 2026
+# CBO February 2026 economic projections (51135), sheet "2. Calendar Year", row "Employment, civilian ... (household survey)".
+proj_emp_growth <- function(root = normalizePath(".")) {
+  x <- suppressMessages(readxl::read_excel(file.path(root, "references/baselines/2026-02_51135_economic_projections_data.xlsx"),
+                                           sheet = "2. Calendar Year", col_names = FALSE))
+  hdr <- which(x[[2]] == "Units")[1]; yrs <- as.integer(unlist(x[hdr, -(1:2)]))
+  r <- which(grepl("^Employment, civilian", x[[1]]))[1]
+  stopifnot(grepl("Census", x[[1]][r + 1]), x[[2]][r + 1] == "Millions")
+  v <- as.numeric(unlist(x[r + 1, -(1:2)]))
+  d <- data.table::data.table(year = yrs, emp = v)[year %in% proj_years]
+  d[, emp_rel := emp / d[year == 2026, emp]][]
+}
+
+# ---- Year-t inputs: person file, parameters, schedules ------------------------------------------
+# HISIM_PROJ_PARTS (decomposition of the drift; default "pop,price,income"):
+#   pop    - reweighting; price - r_t and a_t (health dollars and indexing);
+#   income - k_t (real income growth against the poverty guidelines).
+# A part left out keeps its 2026 value (factor 1).
+proj_inputs <- function(p26, prm26, sched26, ix, pop) {
+  parts <- strsplit(Sys.getenv("HISIM_PROJ_PARTS", "pop,price,income"), ",")[[1]]
+  stopifnot(all(parts %in% c("pop", "price", "income")))
+  ix <- data.table::copy(ix)
+  if (!"price" %in% parts) ix[, `:=`(r = 1, a = 1)]
+  if (!"income" %in% parts) ix[, k := 1]
+  if (!"pop" %in% parts) pop$ratio <- pop$ratio[, .(year, g, A_SEX, ratio = 1)]
+  yr <- ix$year
+  p <- data.table::copy(p26)
+  rt <- pop$ratio[year == yr]
+  p[, g_ := pmin(A_AGE %/% 5L, 17L)]
+  p[rt, on = c(g_ = "g", "A_SEX"), w_ratio_ := i.ratio]
+  if (anyNA(p$w_ratio_)) stop("Population ratio missing for some age-sex cells.", call. = FALSE)
+  p[, wgt := wgt * w_ratio_]
+  p[, c("g_", "w_ratio_") := NULL]
+  # HISIM_EMP_REWEIGHT=1 (session 15 t5; default OFF): after the age-sex reweighting, scale employed people (age 16-64, wages > 0)
+  # so that employment grows with CBO's household-survey employment (Feb 2026, Census basis) since 2026, and scale the other
+  # people 16-64 so the 16-64 total is unchanged (under-65 population stays at the CBO age-sex path). Flags empirical meaning: employment status is proxied by positive wages.
+  if (Sys.getenv("HISIM_EMP_REWEIGHT") == "1" && "pop" %in% parts) {
+    eg <- proj_emp_growth()[year == yr, emp_rel]
+    emp <- p$A_AGE >= 16 & p$A_AGE <= 64 & p$pe_wages > 0; adult <- p$A_AGE >= 16 & p$A_AGE <= 64
+    We26 <- sum(p26$wgt[p26$A_AGE >= 16 & p26$A_AGE <= 64 & p26$pe_wages > 0]); Wet <- sum(p$wgt[emp])
+    fe <- eg * We26 / Wet
+    fo <- (sum(p$wgt[adult]) - fe * Wet) / (sum(p$wgt[adult]) - Wet)
+    p[, wgt := ifelse(emp, wgt * fe, ifelse(adult, wgt * fo, wgt))]
+    attr(p, "emp_factors") <- c(fe = fe, fo = fo)
+  }
+  hs <- paste0("hs_spend_", 1:16)
+  p[, (hs) := lapply(.SD, function(z) z * ix$r), .SDcols = hs]
+  p[, pe_slcsp_tu := pe_slcsp_tu * ix$r]
+  p[, pe_aca_magi_fpl_pct := pe_aca_magi_fpl_pct * ix$k]
+  if ("fpl_proj_mkt" %in% names(p)) p[, fpl_proj_mkt := fpl_proj_mkt * ix$k]
+  prm <- prm26
+  prm$year <- as.integer(yr)
+  prm$tier_ded <- prm26$tier_ded * ix$r
+  prm$tier_moop <- prm26$tier_moop * ix$r
+  prm$esi_plan$D <- prm26$esi_plan$D * ix$r
+  prm$esi_plan$M <- prm26$esi_plan$M * ix$r
+  # HISIM_ESI_SHARE_G (session 15 t5; default 0 = OFF = share held at 2026): workers' share of the premium falls g a year
+  # (relative), contributions grow at H times (1-g)^(t-2026). KFF EHBS 2025: family contributions +37% vs premiums +53% over
+  # 10 years (-1.1%/yr); 5-year single -1.3%/yr, family -0.5%/yr. Changes empirical meaning when on.
+  sh_g <- as.numeric(Sys.getenv("HISIM_ESI_SHARE_G", "0"))
+  sh_f <- (1 - sh_g)^(as.integer(yr) - 2026L)
+  prm$esi_ee_contrib_single <- prm26$esi_ee_contrib_single * ix$r * sh_f   # worker share of premiums held at 2026 unless HISIM_ESI_SHARE_G
+  prm$esi_ee_contrib_family <- prm26$esi_ee_contrib_family * ix$r * sh_f
+  prm$affordability_pct <- prm26$affordability_pct * ix$a
+  cl <- sched26$current_law_2026
+  cl$pct <- cl$pct * ix$a; cl$below_pct <- cl$below_pct * ix$a
+  sched <- list(current_law = cl, enhanced = sched26$enhanced)
+  list(year = yr, ix = ix, p = p, prm = prm, sched = sched)
+}
+
+# ---- Year-t model objects with the 2026 calibration ------------------------------------------------
+# Rebuilds the singles and families data from the year-t person file and
+# attaches the 2026 shifters (per person / HIU; same rows, same order). The
+# benchmark is the 2026 benchmark times r_t (person_benchmark()'s weighted
+# state median would otherwise move with the reweighting).
+proj_build <- function(inp, S26, F26) {
+  if (!identical(inp$prm$utility_form, "2019")) stop("Projection years: 2019 utility form only.", call. = FALSE)
+  old <- options(hisim.pov_scale = 1 / inp$ix$k); on.exit(options(old))
+  prm <- inp$prm; r <- inp$ix$r
+  plans <- build_plan_designs(inp$p, prm)
+  sg <- build_singles(inp$p, prm); d <- sg$d
+  if (!identical(d$pid, S26$d$pid)) stop("Singles rows differ from 2026.", call. = FALSE)
+  d[, bench_own := S26$d$bench_own * r]
+  d[, bench_share := S26$d$bench_share]
+  S <- list(sg = sg, d = d, mom = cm_oop_moments(d, sg$P, sg$S, plans, prm), cal = S26$cal, cal0 = S26$cal, A0 = S26$A0)
+  fam <- build_families(inp$p, prm)
+  if (!identical(fam$mem$pid, F26$fam$mem$pid)) stop("Family members differ from 2026.", call. = FALSE)
+  fam$hiu[, base21 := F26$fam$hiu$base21 * r]
+  F <- list(fam = fam, mom = fm_all_moments(fam, plans, prm), tc = fm_type_counts(fam), oa = F26$oa, alpha = F26$alpha,
+            probs = F26$probs, cal = F26$cal, cal0 = F26$cal, A0 = F26$A0, ca = fm_claims_all(fam, plans, prm))
+  list(S = S, F = F, plans = plans)
+}
+
+# ---- Alignment constants (year-specific, by coverage group) ----------------------------------------
+# c: named vector (MCD, MKT, ESI, OFF), annual dollars in 2026 income units,
+# added to every shifter of that coverage group: singles' cell deltas and
+# families' member-level shifters (N members of the type under the alternative).
+proj_align <- function(S, F, c) {
+  S$cal <- S$cal0; F$cal <- F$cal0
+  for (g in names(c)) {
+    if (c[[g]] == 0) next
+    S$cal$delta[[g]] <- S$cal0$delta[[g]] + c[[g]]
+    F$cal$shift <- F$cal$shift + c[[g]] * F$tc$N[[g]]
+  }
+  list(S = S, F = F)
+}
+
+# ---- Totals: modeled (predicted) plus held-constant people under 65 ---------------------------------
+proj_held <- function(S, F) {
+  cols <- c("wgt", "cov_esi_adj", "cov_medicaid_adj", "cov_marketplace_adj", "cov_offmarket_adj", "cov_medicare_adj", "cov_other_adj")
+  h <- rbind(S$sg$held_constant[A_AGE <= 64, cols, with = FALSE], F$fam$held_constant[A_AGE <= 64, cols, with = FALSE])
+  M <- function(x) sum(h$wgt * x) / 1e6
+  un <- with(h, cov_esi_adj != 1 & cov_medicaid_adj != 1 & cov_marketplace_adj != 1 & cov_offmarket_adj != 1 &
+               cov_medicare_adj != 1 & cov_other_adj != 1)
+  c(ESI = M(h$cov_esi_adj == 1), MCD = M(h$cov_medicaid_adj == 1), MKT = M(h$cov_marketplace_adj == 1),
+    OFF = M(h$cov_offmarket_adj == 1), UN = M(un), POP = sum(h$wgt) / 1e6)
+}
+proj_modeled <- function(e) {
+  g <- c("ESI", "MCD", "MKT", "OFF", "UN")
+  sapply(g, function(k) sum(e$s_enr[group == k, predicted]) + sum(e$f_enr[group == k, predicted]))
+}
+
+# Premium tax credit outlays (billions, annual, 2026 income units): marketplace
+# choices' min(credit, gross premium), singles and families' own marketplace
+# alternatives (as in analysis/premium_coverage_check.R; SMk alternatives and,
+# with offers, the dropped-offer states' larger credits are left out).
+proj_ptc <- function(S, F, e, fac) {
+  mk <- c(B = "mB", S = "mS", G = "mG")
+  s <- sum(S$d$wgt * rowSums(sapply(names(mk), function(t) e$sP[, mk[[t]]] * pmin(e$sp$ptc, e$sp$gross[, t]))))
+  fw <- F$fam$hiu$W / F$fam$hiu$n_mod
+  fv <- tier_factor(fac)
+  g_on <- sweep(e$fp$gross1[, c("mB", "mS", "mG")], 2, unlist(fv[c("B", "S", "G")]), "*")
+  f <- sum(fw * rowSums(sapply(1:3, function(j) e$fP[, mk[[j]]] * pmin(e$fp$ptc, g_on[, j]))))
+  (s + f) / 1e9
+}
+
+# ---- Baseline premium loop of year t (current law), anchored to the 2026 loading ---------------------
+# Silver-only loading: b0 = silver_components() of the 2026 base evaluation.
+# In 2026 itself the baseline is the observed premiums (factor 1), exactly.
+proj_baseline <- function(yr, S, F, prm, sched_cl, R0, b0) {
+  if (yr == 2026L) {
+    e <- eval_both(S, F, prm, sched_cl, 1)
+    e$factors <- c(B = 1, S = 1, G = 1); e$phi <- 1; return(e)
+  }
+  e <- solve_premiums(S, F, prm, sched_cl, R0, verbose = FALSE, b0 = b0)
+  if (is.null(e$factors)) e$factors <- c(B = e$phi, S = e$phi, G = e$phi)
+  e
+}
+
+# ---- CBO's February 2026 baseline, under 65, by year (edition 62539) ---------------------------------
+# CBO publishes the annual table for all ages only (Table A-2) and under-65
+# figures for 2026 and 2036 (Figure 7). Under-65 = all ages minus 65+:
+#  - Medicaid/CHIP 65+ is published every year (medicaid_age65plus);
+#  - employment-based, nongroup + BHP, uninsured and other 65+ are linearly
+#    interpolated between Figure 7's 2026 and 2036 values (ASSUMPTION);
+#  - marketplace under 65 = 0.982 x all ages (CMS's under-65 share of 2026
+#    plan selections, as in base file v4); outside marketplace + BHP is the
+#    under-65 nongroup + BHP total minus that.
+# Model "OFF" is outside-marketplace nongroup including BHP (base file v4).
+proj_cbo_baseline <- function(tfile) {
+  d <- data.table::fread(tfile)[edition_pub == 62539 & preferred == TRUE]
+  aa <- d[age_group == "all_ages" & !is.na(year) & year %in% proj_years]
+  A <- function(cat) aa[category == cat][order(year), value]
+  f65 <- d[age_group == "age_65_plus"]
+  interp <- function(cat) { v <- f65[category == cat]; stats::approx(c(2026, 2036), c(v[period == "2026", value], v[period == "2036", value]), xout = proj_years)$y }
+  mkt <- 0.982 * A("marketplace_total")
+  ng <- A("nongroup_total") + A("basic_health_program") - interp("nongroup_and_bhp")
+  data.table::data.table(year = proj_years,
+                         ESI = A("employment_based") - interp("employment_based"),
+                         MCD = A("medicaid_chip") - A("medicaid_age65plus"),
+                         MKT = mkt, OFF = ng - mkt,
+                         UN = A("uninsured") - interp("uninsured"),
+                         POP = A("population_total") - interp("population_total"))
+}

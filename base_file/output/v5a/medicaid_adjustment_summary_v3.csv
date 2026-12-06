@@ -1,0 +1,11 @@
+age_group,category,cps_reported,target,expected_after,realized
+age_0_18,employment_based,42.5,38.38,38.38,38.23
+age_0_18,medicaid_chip,25.23,37.32,37.32,37.28
+age_0_18,nongroup_and_bhp,4.56,2.29,2.76,2.76
+age_0_18,other,2.48,0.96,1.64,1.64
+age_0_18,uninsured,5.17,4.79,4.39,4.43
+age_19_64,employment_based,128.75,123.83,123.83,123.92
+age_19_64,medicaid_chip,27.88,36.93,36.93,37.15
+age_19_64,nongroup_and_bhp,18.85,18.42,17.87,17.76
+age_19_64,other,7.32,5.94,6.69,6.69
+age_19_64,uninsured,24.54,23.84,23.29,23.18

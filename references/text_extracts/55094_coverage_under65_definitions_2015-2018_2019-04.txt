@@ -1,0 +1,597 @@
+# source: references/model_docs/55094_coverage_under65_definitions_2015-2018_2019-04.pdf | sha256: 05538021c50229cddd4ec90c61eee2a010e9340bdf05b728db57e184efafa621 | cmd: pdftotext -layout references/model_docs/55094_coverage_under65_definitions_2015-2018_2019-04.pdf -
+                                                                                                             APRIL 2019
+
+
+
+
+Health Insurance Coverage for People Under Age 65:
+     Definitions and Estimates for 2015 to 2018
+
+
+In the United States, most people under age 65 are            •• Compares preliminary estimates of historical
+covered by private health insurance that they or their           outcomes with CBO’s integrated estimates of
+family members obtain through their employers (referred          coverage (that are consistent with each other and that
+to as employment-based, or group, coverage). A smaller           sum to accurately depict the total population) for
+number of people buy private health insurance individ-           2015 to 2018.
+ually (through what is known as the nongroup market).
+Nongroup policies are available through the health            For a discussion of related work by CBO and other
+insurance marketplaces established under the Affordable       researchers, see the appendix.
+Care Act (ACA) or outside of them, through brokers or
+directly from insurers. Two of the major sources of public    How Does CBO Define
+insurance coverage for people under 65 are Medicaid and       Private Insurance Coverage?
+the Children’s Health Insurance Program (CHIP).               Health insurance policies vary widely, ranging from those
+                                                              that offer substantial coverage for a variety of health care
+The federal government subsidizes private and public          services to those that are limited in scope or offer a small
+insurance coverage through various tax preferences and        amount of coverage. Therefore, in preparing any estimate
+federal programs. Because those subsidies affect the          of the number of people covered by health insurance,
+federal budget in many ways, defining what constitutes        it is useful and important to identify where to draw the
+coverage and estimating health insurance coverage for         line when distinguishing between policies that provide
+people under 65 are important steps in the process of         comprehensive coverage and those that do not.
+preparing the Congressional Budget Office’s baseline
+budget projections. The most recent years for which his-      An important function of insurance is to provide finan-
+torical outcomes are available serve as the starting points   cial protection against high-cost, low-probability events
+for CBO’s projections of health insurance coverage.           (such as car accidents, fires, or floods). Consistent with
+This report provides details about those starting points.     that notion, in the context of health care costs, CBO
+Specifically, the report:                                     broadly defines private health insurance coverage as a
+                                                              policy that, at a minimum, covers high-cost medical
+•• Describes how CBO defines health insurance                 events and various services, including those provided by
+   coverage (private and public) for people under             physicians and hospitals. This type of coverage is often
+   65 who are not institutionalized and who are not           referred to as comprehensive major medical coverage.
+   members of the active-duty military;                       The agency grounds its coverage estimates on that
+                                                              widely accepted definition, which encompasses most
+•• Describes the individual data sources CBO uses to          private health insurance plans offered in the group and
+   compile preliminary estimates of historical outcomes,      nongroup markets.
+   and the limitations of those sources; and
+2 Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018                              APRIL 2019
+
+
+
+   CBO’s definition of private insurance coverage covers                   lawfully present in this country who receive only emer-
+   plans that must comply with the regulations governing                   gency services. In addition, the agency defines people as
+   the group and nongroup markets as well as coverage that                 publicly insured who are covered under the Basic Health
+   is exempt from such regulations but that nonetheless pro-               Program, which provides some federal funding for states
+   vides comprehensive major medical coverage. For exam-                   to establish an alternative to marketplace coverage,
+   ple, short-term, limited-duration policies are exempt                   primarily for people with income between 138 percent
+   from regulations governing the nongroup market, but                     and 200 percent of the federal poverty guidelines. CBO
+   some are included in CBO’s definition of private insur-                 also defines as publicly insured disabled adults under age
+   ance if they provide major medical coverage. The defini-                65 who are covered by Medicare.
+   tion may also include plans with very high deductibles.
+   The desirability or adequacy of such coverage will vary on              CBO considers people who use the Veterans Health
+   the basis of people’s preferences, income, and assets, but              Administration (VHA) and TRICARE policyholders and
+   that does not change CBO’s definition of coverage.                      their dependents to be publicly insured (although active-
+                                                                           duty military personnel are not included in the popu-
+   CBO’s definition of private insurance coverage excludes                 lation for which CBO estimates insurance coverage).
+   policies that do not provide comprehensive major med-                   Although they are publicly insured, the agency includes
+   ical coverage. Examples include the following: policies                 those people in the category of employment-based cover-
+   with limited insurance benefits (known as mini-med                      age because their employer is their source of coverage.
+   plans); some types of short-term, limited-duration poli-
+   cies; “dread disease” policies that cover only specific dis-            Additionally, CBO defines as publicly insured people
+   eases; supplemental plans that pay for medical expenses                 who use the Indian Health Service (IHS). The agency
+   that another policy does not cover; fixed-dollar indem-                 groups those people in a broad category of other miscel-
+   nity plans that pay a predetermined, lump-sum payment                   laneous sources of coverage. That category also includes
+   in the event of an illness or hospitalization; health care              people who are covered by student health plans and
+   sharing ministries that are not insurance but rather coop-              foreign sources.
+   eratives through which members pay one another’s bills;
+   and single-service plans, such as dental-only or vision-                What Data Sources Does CBO Use to
+   only policies.                                                          Estimate Historical Outcomes?
+                                                                           To estimate the number of people with and without
+   In its estimates of health insurance coverage, CBO                      health insurance coverage for the most recent years for
+   includes people with private insurance obtained in the                  which historical outcomes are available, CBO combines
+   large-group or small-group markets in the category of                   data from household and employer surveys with adminis-
+   employment-based coverage. People with nongroup                         trative data about government programs (when available).
+   coverage are placed in a separate category.                             CBO primarily uses survey data as the basis for estimat-
+                                                                           ing employment-based private insurance coverage. The
+   If the laws or regulations governing health insurance                   agency also uses survey data to estimate the number of
+   markets were amended, CBO would continue to use the                     people without coverage because no administrative data
+   same widely accepted definition of private health insur-                on the uninsured are available. By contrast, CBO relies
+   ance. Accordingly, the agency would continue to exclude                 primarily on data from administrative records to count
+   from its definition plans that did not provide the mini-                people with public insurance coverage through Medicaid,
+   mum benefits afforded by comprehensive major medical                    CHIP, and Medicare. Similarly, CBO relies on adminis-
+   coverage.                                                               trative data from the Centers for Medicare & Medicaid
+                                                                           Services (CMS) to estimate the number of people with
+   How Does CBO Define Public and                                          private insurance coverage in the health insurance mar-
+   Other Insurance Coverage?                                               ketplaces. (For additional details, see the information
+   CBO defines as publicly insured people who receive                      about individual data sources in the appendix.)
+   full Medicaid or CHIP benefits. The agency’s definition
+   of publicly insured does not include people who receive                 Certain administrative records, such as those that record
+   partial Medicaid benefits, such as women who receive                    program participation, are generally more accurate than
+   only family planning services or noncitizens who are not                reports from household surveys because they are based
+APRIL 2019                                 Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018   3
+
+
+
+on complete tabulations instead of a sample and pro-               Errors in the Reporting of Coverage Status
+gram funding is based on them. In addition, studies                and Different Reference Periods
+have shown that some survey respondents misreport                  The potential for respondents to err in reporting their
+their sources of coverage, and most surveys’ measure-              insurance coverage is always present in household sur-
+ments of coverage do not match administrative totals.              veys, but it can depend, in part, on the way the survey
+Survey data are necessary, however, to determine the               questions are structured. For example, some surveys ask
+demographic and income characteristics of Medicaid and             whether anyone in the household had coverage, whereas
+CHIP enrollees because that information is lacking in              others ask whether each person in the household (by
+administrative data. Survey data can thus fill in the gaps         name) had coverage.
+by providing estimates for types of coverage that are not
+included in administrative data or by showing how cov-             Data in the household surveys listed above substan-
+erage varies on the basis of demographic variables, such           tially undercount the number of people with coverage
+as income and age.                                                 through Medicaid and CHIP because of misreporting.
+                                                                   Research on survey methods suggests that one reason for
+To estimate the number of people with private insur-               the undercount is that some respondents confuse those
+ance coverage or without coverage, CBO uses data from              public insurance programs with other types of coverage,
+several household surveys: the National Health Interview           such as private insurance.
+Survey (NHIS); the Medical Expenditure Panel
+Survey—Household Component (MEPS-HC); and the                      The reference period often varies between surveys. Some
+Current Population Survey (CPS). In particular, CBO                surveys ask respondents about their coverage at a partic-
+uses the CPS for the base data in the new version of its           ular point in time, such as on the date of the interview
+health insurance simulation model, HISIM2. The agency              or during the previous few months. Other surveys ask
+also uses data from one employer survey, the Medical               respondents about their coverage at any time during the
+Expenditure Panel Survey—Insurance Component                       previous calendar year. The length of the reference period
+(MEPS-IC), and data from CMS’s Medical Loss Ratio                  and the length of time that has elapsed since that refer-
+reports and the National Association of Insurance                  ence period (the recall period) can affect the accuracy
+Commissioners.                                                     of respondents’ answers. The more time that has passed
+                                                                   since the reference period, the more difficult it is for
+What Are the Challenges in Using                                   respondents to correctly recall their coverage status.
+Survey Data to Estimate Coverage?
+The main challenge in using household survey data to               Furthermore, different reference periods affect estimates
+estimate the number of people with and without health              of the number of people with and without coverage. For
+insurance coverage involves measurement. Important                 example, the number of people who are uninsured at any
+aspects include the following:                                     time during the year is generally higher than the number
+                                                                   of people uninsured at a specific point during the year,
+•• Errors in the reporting of coverage status and                  which, in turn, is higher than the number of people
+    different reference periods (the time period for               uninsured for the entire year.
+    which statistical information is collected) in different
+    surveys, and                                                   A related issue is that different reference periods might
+                                                                   affect estimates of the number of people with specific
+•• A lack of information on the depth and extent of                types of coverage. In response to surveys that ask about
+    private insurance coverage.                                    coverage at any time during the year or over a certain
+                                                                   period, some respondents may report more than one
+In addition to those measurement challenges, there is              type of coverage (such as employment-based coverage
+often a delay between when survey data are collected               and Medicaid). That approach can generate higher
+and when they are made available. The delay can be even            estimates for specific coverage categories because many
+longer if respondents are asked to report on their insur-          people may have different sources of coverage or tempo-
+ance coverage for a time before the date of collection,            rary lapses in coverage throughout the year, such as when
+such as the previous year.                                         they are between jobs.
+4 Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018                            APRIL 2019
+
+
+
+    To correct for various measurement problems, CBO                       by each employment-based policy from the MEPS-HC.
+    uses administrative data to count enrollees in Medicaid,               In future years, CBO may incorporate administrative
+    CHIP, the marketplaces, the Basic Health Program, and                  data from tax form 1095, which counts the number of
+    Medicare.                                                              people with employment-based coverage.
+
+    Lack of Information on Private Insurance Coverage                      For the nongroup market, CBO combines data from
+    Another challenge with household survey data is that                   CMS’s Medical Loss Ratio reports and data from the
+    they provide very little information on the depth and                  National Association of Insurance Commissioners to
+    extent of private insurance coverage, in terms of the                  estimate the total number of people enrolled in the
+    scope of benefits, the amount and structure of cost                    nongroup market. The agency uses data from CMS’s
+    sharing, and the actuarial value of plans. Although                    effectuated marketplace enrollment reports to esti-
+    household-specific information is lacking, some overall                mate the number of nongroup enrollees who obtained
+    statistics on the depth and extent of private insurance                coverage through the health insurance marketplaces.
+    coverage in the employment-based market are avail-                     Nongroup enrollment outside of the marketplaces is esti-
+    able. The Agency for Healthcare Research and Quality                   mated as the difference between total nongroup enroll-
+    has begun to publish such data from the MEPS-IC (a                     ment and marketplace enrollment.
+    survey of private and state and local government employ-
+    ers). For policies in the health insurance marketplaces,               CBO estimates the number of people whose private
+    detailed information about the scope of benefits, the                  nongroup coverage meets CBO’s definition of coverage.
+    amount and structure of cost sharing, and the actuarial                That definition covers plans that must comply with the
+    value of plans is publicly available.                                  regulations governing the nongroup market as well as
+                                                                           coverage that is exempt from some of the regulations but
+    What Are the Challenges in Using                                       that nonetheless provides comprehensive major medical
+    Administrative Data to Estimate Coverage?                              coverage. Examples of nongroup plans that are exempt
+    Using administrative data to estimate the number of peo-               from regulations governing the nongroup market include
+    ple with health insurance coverage presents three main                 plans that were in effect before 2014, those purchased
+    challenges. The first is the delay between the measure-                by individuals through an association, and some types of
+    ment period and the date the data are made available.                  short-term, limited-duration policies.
+    The second is that most sources of administrative data
+    lack detailed information about a person’s demographic                 How Does CBO Estimate the Number of
+    characteristics, such as income and employment status.                 People With Public Insurance Coverage?
+    The third is that administrative data have the potential to            CBO uses data from two sources to estimate public
+    misreport or overstate coverage. For example, people who               insurance coverage provided through Medicaid and
+    have more than one insurance policy within a state or                  CHIP. To count enrollees in those programs, CBO uses
+    who sign up for coverage in more than one state during a               administrative data submitted by the states to CMS
+    given year may be counted twice.                                       (supplemented with additional data from California).
+                                                                           Those data provide the most accurate counts of public
+    How Does CBO Estimate the Number of                                    insurance coverage because people often misreport that
+    People With Private Insurance Coverage?                                coverage in household surveys. To determine the demo-
+    CBO uses data from the MEPS-IC as a benchmark to                       graphic and income characteristics of those Medicaid
+    estimate the number of employment-based private insur-                 and CHIP enrollees, CBO uses household survey data
+    ance policyholders. CBO then adjusts that benchmark                    from the CPS.
+    to incorporate federal employees’ health care coverage
+    (because data from the MEPS-IC do not include federal                  CBO then adjusts the administrative data to better
+    agencies). CBO uses the MEPS-IC because it is based on                 match its definition of public insurance coverage. For
+    employers’ responses rather than households’ responses,                example, CBO excludes people who receive only par-
+    and employers are more likely than households to accu-                 tial Medicaid benefits. But even though CBO does
+    rately report information about health insurance, in the               not count those enrollees as having insurance through
+    agency’s assessment. CBO supplements those data with                   Medicaid—because their limited benefits do not meet
+    an estimate of the average number of dependents covered                the agency’s definition of insurance—the agency counts
+APRIL 2019                               Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018   5
+
+
+
+them in its baseline projections for Medicaid because            most accurate measure of the average number of people
+they generate Medicaid spending.                                 uninsured over the course of the year. As a result, the
+                                                                 data more closely correspond to the concept of average
+Furthermore, CBO counts only people who are actually             enrollment that underlies CBO’s projections.
+enrolled in Medicaid and CHIP when estimating cov-
+erage through those programs. Some people argue that             Although CBO uses the NHIS as its primary bench-
+individuals who are eligible for, but not enrolled in, pub-      mark for the uninsured, the agency also compares that
+lic programs should be counted as insured because those          benchmark with estimates from the MEPS-HC and the
+people could enroll at any time. CBO does not count as           CPS, taking into account the strengths and weaknesses
+covered people who are eligible for, but not enrolled in,        of those surveys, to continually evaluate the accuracy of
+Medicaid and CHIP because they are not covered for the           the NHIS and better understand trends over time in the
+costs of medical services unless they enroll and, in many        number of uninsured.
+cases, they are unaware of their eligibility.
+                                                                 How Do CBO’s Estimates of Historical
+CBO uses administrative data from CMS and the Social             Outcomes From Individual Sources
+Security Administration to estimate the number of                Compare With Its Integrated Estimates?
+people under age 65 who have Medicare coverage. Those            Once CBO has compiled preliminary estimates of the
+data include counts of Medicare enrollees by age group           number of people under age 65 with different types of
+and eligibility category, which allows the agency to esti-       insurance using various data sources, it must adjust those
+mate the number of enrollees who are under age 65.               estimates slightly to develop integrated estimates that are
+                                                                 consistent with each other and that sum accurately to
+CBO’s estimates of the number of people enrolled in              depict the total population. The adjustments incorporate
+health insurance through the Basic Health Program are            results produced by HISIM2 and other models. Those
+based on information published by the state govern-              integrated estimates of historical outcomes are used as
+ments of Minnesota and New York, which are the only              inputs into CBO’s baseline projections of health insur-
+states that have used the program.                               ance coverage and federal subsidies.
+
+To estimate the number of people with coverage through           The preliminary estimates derive from individual data
+TRICARE or VHA, and not through another source                   sources that have used different measurement con-
+of employment-based health insurance, CBO uses data              ventions, so, without adjustment, those estimates will
+from the CPS. Data from that survey are also used to             not yield an accurate total. Numbers from surveys of
+estimate coverage through IHS and other miscellaneous            employers, for instance, count workers with two jobs
+sources. To assess the accuracy of those estimates, the          once for each job, so adding up the numbers would
+agency compares them with the NHIS and MEPS-HC.                  double count those workers.
+
+How Does CBO Estimate the Number of                              Consider a simplified example in which a total popula-
+People Without Health Insurance Coverage?                        tion is estimated to be 100 and people have two types of
+The only reliable information about the number of                health insurance coverage. Data about that population’s
+people without health insurance coverage comes from              insurance coverage come from three individual data
+federal surveys, and there is no single, definitive sur-         sources. As estimated from an employer survey, 66 peo-
+vey for measuring that population. For a variety of              ple have employment-based coverage. As estimated
+reasons, CBO uses data from the NHIS as its primary              from a household survey, 31 have public insurance and
+benchmark for estimates of the number of people who              11 are uninsured. As estimated from a second house-
+are uninsured. Those data are available more quickly             hold survey, 6 people have both types of coverage. To
+than data from some other surveys, and, because they             create an internally consistent set of numbers that sum
+are generated from a larger sample, they provide more            to the population total of 100, CBO might estimate
+reliable estimates of the uninsured. Also, because the           that 5 people have both types of coverage, 60 have only
+NHIS samples households continuously throughout                  employment-based coverage, 25 have only public cover-
+the year and includes a question about insurance status          age, and 10 are uninsured.
+on the day each household is surveyed, it produces the
+6   Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018                              APRIL 2019
+
+
+
+    CBO adjusts its preliminary estimates of the number                      (and thus not consistent with an increase of 1.9 million
+    of people covered by each type of insurance to varying                   in employment-based coverage). The agency constructed
+    degrees depending upon the reliability of the source.                    its integrated estimate of the number of people with
+    Examination of those adjustments allows the agency to                    employment-based health insurance to reflect an increase
+    assess how closely its integrated estimates for historical               of 1.3 million from 2016 to 2017—with increases in
+    outcomes are calibrated with preliminary estimates from                  population and in the number of people with multiple
+    individual data sources. That process of checking the                    sources of coverage accounting for the difference between
+    estimates against a large collection of external data helps              that number and 0.9 million. That 2017 adjustment may
+    validate CBO’s baseline projections.                                     reflect some measurement error in the individual data
+                                                                             sources. Although it was the largest adjustment CBO
+    For some categories of coverage—Medicaid and CHIP,                       made in absolute terms, it was small in percentage terms.
+    Medicare, and coverage purchased through market-
+    places and the Basic Health Program—CBO assesses the                     The number of uninsured people is difficult to measure,
+    administrative data to be of high quality because they are               in CBO’s assessment, because it is the largest category
+    based on actual enrollment figures. Therefore, there is lit-             for which the agency relies exclusively on information
+    tle variation between CBO’s estimate of actual outcomes                  from household surveys. In addition, respondents’
+    and the administrative totals for 2015 through 2018. For                 errors in the reporting of coverage status can make
+    example, Medicaid and CHIP enrollment was 69.4 mil-                      survey results inconsistent with information from other
+    lion in 2018, according to administrative data, and that                 sources. In most years, there is little variation between
+    same total is the estimated historical outcome used as                   CBO’s estimate of historical outcomes and the prelimi-
+    input into CBO’s spring 2019 baseline (see Table 1).                     nary survey-based estimate, but the agency’s integrated
+                                                                             estimate of the number of uninsured people in 2017
+    Estimates of employment-based coverage are not as clear-                 was 27.8 million, 0.4 million less than CBO’s prelimi-
+    cut. For example, in 2017, CBO’s preliminary estimate                    nary estimate from individual sources. That adjustment
+    of employment-based coverage among people under age                      for the uninsured was smaller than the adjustment that
+    65, which was derived from surveys, showed that such                     CBO made for employment-based coverage in 2017 in
+    coverage increased from its 2016 level by 1.9 million, to                absolute terms, but it was larger in percentage terms.
+    159.4 million. Much of that increase probably occurred
+    because people switched from nongroup coverage to                        CBO’s estimates of the number of people with mul-
+    employment-based coverage: The number of people who                      tiple sources of insurance ranged from 11 million to
+    purchased nongroup coverage fell by 1.5 million between                  12 million depending on the year. CBO does not report
+    those two years, according to CBO’s integrated estimates.                a comparison of that estimate with a preliminary num-
+    However, CBO’s estimate of the total decrease in the                     ber derived from individual data sources for each year
+    number of people who were either uninsured or enrolled                   because there are multiple sources of similar quality for
+    in coverage other than employment-based health insur-                    that information and those sources use incompatible
+    ance was only about 0.9 million over the same period                     definitions.
+APRIL 2019                                          Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018            7
+
+
+
+Table 1 .
+CBO’s Integrated Estimates of Health Insurance Coverage for People Under Age 65
+Compared With Preliminary Estimates from Individual Data Sources
+Millions of People
+                                                      2015 Estimates             2016 Estimates             2017 Estimates             2018 Estimates
+                                                 Preliminary Integrated Preliminary Integrated Preliminary Integrated Preliminary Integrated
+Employment-Based Coverage                            157.1        157.0         157.5        157.5         159.4        158.8            n.a.      159.7
+
+Medicaid and CHIPa
+ Made eligible for Medicaid by the ACA                 9.8          9.8          11.3          11.3         12.0          12.0          12.0         12.0
+ Otherwise eligible for Medicaid                      51.1         51.1          51.4          51.4         50.8          50.8          50.3         50.3
+ CHIP                                                  6.0          6.0           6.4           6.4          6.8           6.8           7.1          7.1
+   Subtotal                                           66.9         66.9          69.2          69.2         69.6          69.5          69.4         69.4
+
+Nongroup Coverage and Basic Health Program
+ Nongroup coverage purchased
+  through marketplacesb
+    Subsidized                                         7.9           7.9          8.4           8.3           8.2          8.3           8.4          8.4
+    Unsubsidized                                       1.5           1.5          1.6           1.6           1.5          1.5           1.3          1.3
+      Subtotal                                         9.4           9.4         10.0           9.9           9.8          9.8           9.7          9.7
+
+ Nongroup coverage purchased
+  outside of marketplaces                              8.2           8.0           7.4          7.4           6.0          6.0           4.9          4.9
+    Subtotal, Nongroup Coverage                       17.5         17.3          17.4          17.3         15.7          15.8          14.6         14.7
+
+ Coverage through the Basic Health Programc            0.3           0.3           0.6          0.6           0.8          0.8           0.8          0.8
+
+Medicared                                              8.6           8.6           8.5          8.5           8.4          8.4           8.3          8.3
+
+Other Coveragee                                        3.0           2.9           3.1          2.9           3.1          2.8           3.1          3.0
+
+Uninsuredf                                            28.3         28.3          27.5          27.5         28.3          27.8          28.9         28.9
+
+
+Source: Congressional Budget Office.
+Numbers may not add up to totals because of rounding.
+Estimates are for calendar years.
+Estimates include noninstitutionalized civilian residents of the 50 states and the District of Columbia who are younger than 65. CBO and the Joint
+Committee on Taxation estimate that in most years, 11 million to 12 million people (or about 5 percent of insured people) have multiple sources of
+coverage, such as employment-based coverage and Medicaid.
+Estimates reflect average monthly enrollment over the course of a year and include spouses and dependents covered under family policies.
+ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; n.a. = not available.
+a. Includes only noninstitutionalized enrollees with full Medicaid benefits. Estimates are adjusted to account for people enrolled in more than one state.
+b. Under the ACA, many people can purchase subsidized health insurance coverage through marketplaces, which are operated by the federal
+   government, state governments, or partnerships between the federal and state governments.
+c. The Basic Health Program, created under the ACA, allows states to establish a coverage program primarily for people with income between
+   138 percent and 200 percent of the federal poverty guidelines. To subsidize that coverage, the federal government provides states with funding
+   equal to 95 percent of the subsidies for which those people would otherwise have been eligible through a marketplace.
+d. Includes noninstitutionalized Medicare enrollees under age 65. Most Medicare-eligible people under age 65 qualify for Medicare because they
+   participate in the Social Security Disability Insurance program.
+e. Includes people with other kinds of insurance, such as student health plans, coverage provided by the Indian Health Service, and coverage from
+   foreign sources.
+f. Includes noncitizens who are not lawfully present in this country, who are ineligible either for marketplace subsidies or for most Medicaid benefits;
+   people who are ineligible for Medicaid because they live in a state that has not expanded coverage under the ACA; people who are eligible for
+   Medicaid but do not enroll; and people who do not purchase insurance through an employer, through the marketplaces, or directly from an insurer.
+                                        Appendix:
+                                  Sources of Information
+
+This report draws upon three types of information             Insurance Simulation Model Used in Preparing CBO’s
+sources:                                                      Spring 2019 Baseline” (April 2019), www.cbo.gov/pub-
+                                                              lication/55097; and How CBO and JCT Analyze Major
+•• Other work published by the Congressional Budget           Proposals That Would Affect Health Insurance Coverage
+   Office about estimates of health insurance coverage,       (February 2018), www.cbo.gov/publication/53571.
+
+•• Individual data sources (survey and administrative)        For a discussion of various aspects of the private health
+   about health insurance coverage, and                       insurance market, including the minimum value standard
+                                                              used to govern benefits in the large-group market, see
+•• Research studies that discuss issues in estimating         Congressional Budget Office, Private Health Insurance
+   insurance coverage.                                        Premiums and Federal Policy (February 2016), www.cbo.
+                                                              gov/publication/51130.
+This appendix provides citations to the specific sources of
+information.                                                  This report is an update to previous publications on
+                                                              this topic. See Congressional Budget Office, How
+CBO Publications                                              CBO Defines and Estimates Health Insurance Coverage
+For technical details about the input data underlying         for People Under Age 65 (May 2018), www.cbo.gov/
+CBO’s spring 2019 baseline projections of health insur-       publication/53822. For related earlier discussion, see
+ance coverage, see Jessica Banthin and others, Sources        Jared Maeda and Susan Yeh Beyer, “How Does CBO
+and Preparation of Data Used in HISIM2—CBO’s New              Define and Estimate Health Insurance Coverage for
+Health Insurance Simulation Model, Working Paper              People Under Age 65?” CBO Blog (December 20, 2016),
+2019-04 (Congressional Budget Office, April 2019),            www.cbo.gov/publication/52352; and Congressional
+www.cbo.publication/55087.                                    Budget Office, How Many People Lack Health Insurance
+                                                              and For How Long? (May 2003), www.cbo.gov/
+For CBO’s most recent projections of health insurance         publication/14426.
+coverage for people under age 65, see Congressional
+Budget Office, Federal Subsidies for Health Insurance         Information About Individual Data Sources
+Coverage for People Under Age 65: 2018 to 2028                CBO’s estimates for each coverage category of actual out-
+(May 2018), www.cbo.gov/publication/53826.                    comes from individual data sources draw upon surveys,
+Projections for 2019 to 2029 are scheduled to be pub-         administrative data, or both. The agency’s estimates are
+lished early in May 2019.                                     for the noninstitutionalized civilian population under age
+                                                              65.
+For a discussion of the ways in which CBO would
+estimate health insurance coverage under alterna-             Employment-Based Coverage. CBO’s estimates of the
+tive proposals, see Susan Yeh Beyer and Jared Maeda,          number of people enrolled in military and veterans’
+“Challenges in Estimating the Number of People With           health programs—and not enrolled in another type
+Nongroup Health Insurance Coverage Under Proposals            of employment-based health insurance—are based on
+for Refundable Tax Credits,” CBO Blog (December 20,           data from the Census Bureau’s Current Population
+2016), www.cbo.gov/publication/52351.                         Survey (CPS). CBO’s preliminary estimates of the
+                                                              number of other people covered by employment-based
+For more information about the methods that CBO uses          health insurance are constructed in two steps. First,
+to make its projections of health insurance coverage, see     CBO uses data from the Medical Expenditure Panel
+Congressional Budget Office, “HISIM2—The Health               Survey—Insurance Component and from the Office
+APPENDIX                                      Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018   9
+
+
+
+of Personnel Management on the Federal Employees                      enrollment through the marketplaces is based on CMS’s
+Health Benefits program to estimate the total number of               effectuated enrollment reports.7 Nongroup enrollment
+employment-based health insurance policies.1 Second, the              outside of the marketplaces is estimated from the differ-
+agency combines that estimate with the average number                 ence between total nongroup enrollment and marketplace
+of dependents per family policy according to the Medical              enrollment.
+Expenditure Panel Survey—Household Component
+to estimate the total number of people with employ-                   Basic Health Program. CBO’s estimates of the number of
+ment-based health insurance.2                                         people who enrolled in coverage through the Basic Health
+                                                                      Program are based on information published by the state
+Medicaid and CHIP. With one exception, estimated                      governments of Minnesota and New York, which are the
+enrollment in Medicaid is based on data regarding                     only states that have used the program.8
+monthly enrollment that is submitted by states to the
+Centers for Medicare & Medicaid Services (CMS) on                     Medicare. CBO uses administrative data from CMS and
+Form CMS-64.3 The exception is California: In that                    the Social Security Administration to estimate the num-
+state, CBO’s estimates of Medicaid enrollment among                   ber of people under age 65 who have Medicare coverage.
+people not made eligible by the Affordable Care Act are               Those data include counts of Medicare enrollees by age
+instead derived from data published by the California                 group and eligibility category, which allows the agency to
+Department of Health Care Services.4 CBO’s estimates                  estimate the number of enrollees who are under the age
+for Medicaid that use those data sources are adjusted to              of 65.9
+exclude enrollees with partial Medicaid benefits and those
+who are enrolled in more than one state. CBO’s estimates              Other Coverage. The estimated number of people with
+of the number of people covered by the Children’s Health              alternative sources of coverage (including the Indian
+Insurance Program (CHIP) are based on data from the                   Health Service, student health plans, and foreign sources)
+CHIP Statistical Enrollment Data System.5                             is based on data from the CPS.
+
+Nongroup Coverage. Estimated enrollment in the
+nongroup market is based on data from CMS’s Medical
+Loss Ratio reports and data from the National Association                  Services, “Medical Loss Ratio Data and System Resources”
+                                                                           (accessed March 26, 2019), https://go.usa.gov/xm3e9; and Mark
+of Insurance Commissioners.6 CBO’s estimates of actual                     Farrah Associates, “Health Coverage Portal,” http://tinyurl.com/
+                                                                           yxsd77qx.
+1. See Department of Health and Human Services, Agency for
+   Healthcare Research and Quality, Medical Expenditure Panel         7. See Centers for Medicare & Medicaid Services, “Total
+   Survey, “Insurance/Employer Component” (accessed March 26,            Effectuated Enrollment and Financial Assistance by State”
+   2019), https://go.usa.gov/xm3Md.                                      (accessed March 26, 2019), https://go.usa.gov/xR7jv;
+                                                                         “2017 Effectuated Enrollment Snapshot” (accessed March 26,
+2. See Department of Health and Human Services, Agency for               2019), https://go.usa.gov/xm3ep (PDF, 490 KB); “Early
+   Healthcare Research and Quality, Medical Expenditure Panel            2018 Effectuated Enrollment Snapshot” (accessed March 26,
+   Survey, “Household Component” (accessed March 26, 2019),              2019, https://go.usa.gov/xm3ed (PDF, 372 KB); and and “First
+   https://go.usa.gov/xm3MG.                                             Half of 2018 Average Effectuated Enrollment Data” (accessed
+                                                                         April 11, 2019), https://go.usa.gov/xm4Xd (PDF, 131 KB).
+3. See Centers for Medicare & Medicaid Services, “Medicaid
+   Enrollment Data Collected Through MBES” (accessed March 26,        8. See Minnesota Department of Human Services, “Managed
+   2019), https://go.usa.gov/xR7jy.                                      Care Enrollment Figures” (accessed March 26, 2019),
+                                                                         http://tinyurl.com/y53ub5de; and New York State Department
+4. See California Department of Health Care Services, “Medi-Cal
+                                                                         of Health, “Basic Health Program Annual Reports” (accessed
+   Certified Eligibles—Recent Trends” (accessed March 26, 2019)
+                                                                         March 26, 2019), https://go.usa.gov/xm3eG; and NY State
+   https://go.usa.gov/xm3MH.
+                                                                         of Health, “Enrollment Data” (accessed March 26, 2019),
+5. See Centers for Medicare & Medicaid Services, “Reports &              https://info.nystateofhealth.ny.gov/enrollmentdata.
+   Evaluations” (accessed March 26, 2019), www.medicaid.gov/
+                                                                      9. See Centers for Medicare & Medicaid Services, data provided to
+   chip/reports-and-evaluations/index.html.
+                                                                         CBO (March 12, 2019); Social Security Administration, “Annual
+6. CBO accessed data from the Centers for Medicare & Medicaid            Statistical Report on the Social Security Disability Insurance
+   Services and from the National Association of Insurance               Program” (various years), www.ssa.gov/policy/docs/statcomps/;
+   Commissioners via the Health Coverage Portal TM by                    and “Number of Beneficiaries by Age” (accessed March 2019),
+   Mark Farrah Associates. See Centers for Medicare & Medicaid           www.ssa.gov/OACT/ProgData/byage.html?type=da.
+10 Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018                              APRIL 2019
+
+
+
+     Uninsured. CBO’s estimates of the number of uninsured                  and Existing Evidence,” Health Services Research, vol. 43,
+     are based on the number of people that reported being                  no. 3 (June 2008), pp. 901–914, https://tinyurl.com/
+     uninsured in the National Health Interview Survey                      y9gqh43o.
+     (NHIS). For 2015 to 2017, CBO used the public-use
+     data release of that survey; for 2018, CBO used the early              Joel C. Cantor and others, “The Adequacy of
+     release covering January to September of that year, mak-               Household Survey Data for Evaluating the Nongroup
+     ing a small adjustment for the typical difference between              Health Insurance Market,” Health Services Research,
+     the preliminary and final data. In all cases, CBO adjusted             vol. 42, no. 4 (August 2007), pp. 1739–1757,
+     downward the number reported in the NHIS to exclude                    https://tinyurl.com/yb6mg6oe.
+     people with coverage through the Indian Health Service,
+                                                                            Gary Claxton and others, “Health Benefits in 2014:
+     which the agency considers to be health insurance.10
+                                                                            Stability in Premiums and Coverage for Employer-
+                                                                            Sponsored Plans,” Health Affairs, vol. 33, no. 10
+     Related Research
+                                                                            (October 2014), pp. 1851–1860, https://tinyurl.com/
+     The following studies discuss issues in using survey and
+                                                                            yawot5eh.
+     administrative data to estimate private and public insur-
+     ance coverage.                                                         Gary Claxton and others, Measuring Changes in Insurance
+                                                                            Coverage Under the Affordable Care Act, Data Note
+     Jean M. Abraham, Pinar Karaca-Mandic, and
+                                                                            (Henry J. Kaiser Family Foundation, April 2014),
+     Michel Boudreaux, “Sizing Up the Individual Market
+                                                                            http://tinyurl.com/z39wo6b.
+     for Health Insurance: A Comparison of Survey and
+     Administrative Data Sources,” Medical Care Research                    Gary Claxton and others, How Many People Have
+     and Review, vol. 70, no. 4 (August 2013), pp. 418–433,                 Nongroup Health Insurance? Issue Brief (Henry J. Kaiser
+     https://tinyurl.com/y7kea80g.                                          Family Foundation, December 2013), http://tinyurl.
+                                                                            com/jf7penx (PDF, 403 KB).
+     Fredric Blavin and others, “An Early Look at Changes
+     in Employer-Sponsored Insurance Under the Affordable                   Michael Davern and others, “An Examination of the
+     Care Act,” Health Affairs, vol. 34, no. 1 (January 2015),              Medicaid Undercount in the Current Population
+     pp. 170–177, https://tinyurl.com/yd57mbho.                             Survey: Preliminary Results From Record Linking,”
+                                                                            Health Services Research, vol. 44, no. 3 (June 2009),
+     Michel H. Boudreaux and others, “Measurement Error
+                                                                            pp. 965–987, https://tinyurl.com/yc6bgywl.
+     in Public Health Insurance Reporting in the American
+     Community Survey: Evidence From Record Linkage,”                       Michael Davern and others, “Validating Health
+     Health Services Research, vol. 50, no. 6 (December 2015),              Insurance Coverage Survey Estimates: A Comparison
+     pp. 1973–1995, https://tinyurl.com/ycntdo5p.                           of Self-Reported Coverage and Administrative Data
+                                                                            Records,” Public Opinion Quarterly, vol. 72, no. 2
+     Kathleen T. Call, “Validating Self-Reported Health
+                                                                            (Summer 2008), pp. 241–259, www.jstor.org/
+     Insurance Coverage: Preliminary Results on CPS and
+                                                                            stable/25167624.
+     ACS (Cross-Post),” Blog & News (State Health Access
+     Data Assistance Center, May 2016), http://tinyurl.com/                 Health Insurance Coverage Data Council Workgroup,
+     jsbbvbo.                                                               Data Council Workgroup Report on DHHS Health
+                                                                            Insurance Coverage Estimates: An Evaluation of Existing
+     Kathleen T. Call and others, “Medicaid Undercount
+                                                                            Capacity, Content, Comparability and Alignment (Agency
+     and Bias to Estimates of Uninsurance: New Estimates
+                                                                            for Healthcare Research and Quality working paper,
+                                                                            forthcoming).
+     10. See Emily P. Terlizzi, Robin A. Cohen, and Michael E. Martinez,
+         Health Insurance Coverage: Early Release of Estimates From the     Katherine Hempstead, Preliminary Look at Some
+         National Health Interview Survey, January–September 2018           Carrier Data on Enrollment in the Non-Group Market
+         (National Center for Health Statistics, February 2019), https://   (Robert Wood Johnson Foundation, June 2014),
+         go.usa.gov/xm3e7 (PDF, 594 KB); and National Center for
+         Health Statistics, “NHIS Data, Questionnaires and Related
+                                                                            https://tinyurl.com/y9qkkon9 (PDF, 417 KB).
+         Documentation” (accessed March 26, 2019), https://go.usa.gov/
+         xmrde.
+APPENDIX                                Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018   11
+
+
+
+Pinar Karaca-Mandic and Jean M. Abraham, Using Data             Social Measurement, vol. 36, no. 3 (2011), pp. 213–225,
+From the National Association of Insurance Commissioners        https://tinyurl.com/ya4aakmn.
+for Health Reform Evaluation, State Health Reform
+Assistance Network Issue Brief (Robert Wood Johnson             University of Minnesota State Health Access Center
+Foundation, July 2013), http://tinyurl.com/hukzr12              and others, Research Project to Understand the Medicaid
+(PDF, 275 KB).                                                  Undercount: Phase II Research Results—Examining
+                                                                Discrepancies Between the National Medicaid Statistical
+Pinar Karaca-Mandic and others, “Going Into the                 Information System (MSIS) and the Current Population
+Affordable Care Act: Measuring the Size, Structure,             Survey (CPS) Annual Social and Economic Supplement
+and Performance of the Individual and Small Group               (ASEC) (March 2008), http://go.usa.gov/x8RAY
+Markets for Health Insurance,” in Ana Aizcorbe and              (PDF, 4.3 MB).
+others, eds., Measuring and Modeling Health Care Costs
+(University of Chicago Press, 2018), pp. 419–456,               Marina Vornovitsky, “Measuring Health Insurance
+http://papers.nber.org/books/aizc13-1.                          Coverage With the Current Population Survey and
+                                                                the American Community Survey” (Census Bureau,
+Jacob A. Klerman and others, “Understanding the                 August 2015), http://go.usa.gov/x8RAm (PDF, 738 KB).
+Current Population Survey’s Insurance Estimates and
+the Medicaid ‘Undercount,’” Health Affairs, vol. 28,
+                                                                    This report was prepared to enhance the trans-
+no. 6 (November/December 2009), pp. w991–w1001,
+                                                                    parency of the work of the Congressional Budget
+https://tinyurl.com/y944zmoz.
+                                                                    Office. In keeping with CBO’s mandate to provide
+Jacob Klerman, Michael R. Plotzke, and Mike Davern,                 objective, impartial analysis, the document makes
+“CHIP Reporting in the CPS,” Medicare &                             no recommendations.
+Medicaid Research Review, vol. 2, no. 3 (Centers for
+Medicare & Medicaid Services, 2012), pp. E1–E14,                    This year’s version of the report was prepared by
+https://go.usa.gov/xQKsM.                                           Jeffrey Kling, Sarah Masi, and Eamon Molloy,
+                                                                    with contributions from the staff of the Joint
+Annie Mach and Brett O’Hara, Do People Really                       Committee on Taxation and with guidance
+Have Multiple Health Insurance Plans? Estimates                     from Jessica Banthin, Chad Chirico, and
+of Nongroup Health Insurance in the American                        Alexandra Minicozzi. Kate Fritzsche, Theresa Gullo,
+Community Survey, Social, Economic, and Housing                     Keren Hendel, Ben Hopkins, Geena Kim, Leo Lex,
+Statistics Division Working Paper 2011-28 (Census                   Jared Maeda, Allison Percy, Lisa Ramirez-Branum,
+Bureau, September 2011), http://go.usa.gov/x9cfw                    Robert Stewart, and David Weaver provided
+(PDF, 770 KB).                                                      comments.
+
+Joanne Pascale, Michel Boudreaux, and Ryan King,                    Mark Hadley and Robert Sunshine reviewed
+“Understanding the New Current Population Survey                    the report, Elizabeth Schwinn edited it, and
+Health Insurance Questions,” Health Services Research,              Robert Rebach prepared it for publication. An
+vol. 51, no. 1 (February 2016), pp. 240–261,                        electronic version is available on CBO’s website
+https://tinyurl.com/yc3u4xpp.                                       (www.cbo.gov/publication/55094).
+Joanne Pascale, Marc Roemer, and Dean Michael
+                                                                    CBO continually seeks feedback to make its work
+Resnick, “Medicaid Underreporting in the CPS: Results
+                                                                    as useful as possible. Please send any feedback to
+From a Record Check Study,” Public Opinion Quarterly,
+                                                                    communications@cbo.gov.
+vol. 73, no. 3 (Fall 2009), pp. 497–520, www.jstor.org/
+stable/40467615.
+
+Michael R. Plotzke, Jacob Alex Klerman, and
+Michael E. Davern, “How Similar Are Different Sources
+of CHIP Enrollment Data?” Journal of Economic and
+                                                                    Keith Hall
+                                                                    Director
+

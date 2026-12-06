@@ -1,0 +1,2 @@
+2026-11-24 21:09:07 EST https://ohss.dhs.gov/topics/immigration/lawful-permanent-residents/population-estimates/fy-25-lpr-pop-estimates -> lpr_population_estimates_2025.html (  141025 bytes)
+2026-11-24 21:09:08 EST https://ohss.dhs.gov/sites/default/files/2024-11/2024_1108_ohss_lawful_permenent_resident_population_estimate_2024_and_revised_2023.pdf -> lpr_population_estimate_2024_and_revised_2023.pdf (  600371 bytes)

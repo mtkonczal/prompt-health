@@ -1,0 +1,172 @@
+year,pass,married,status_on_tax_return,kinship_to_head,survey_obs_count,population_in_mln
+2023,base_assignment,No,head,self_head,34187,89.185
+2023,base_assignment,No,head,self_head,6592,14.059
+2023,base_assignment,No,qualifying child,child,10617,24.167
+2023,base_assignment,No,qualifying relative,child,371,1.123
+2023,base_assignment,No,head,self_head,2278,5.185
+2023,base_assignment,No,qualifying child,child,687,1.628
+2023,base_assignment,No,qualifying child,foster kid,34,0.083
+2023,base_assignment,No,qualifying child,grand child,537,1.2
+2023,base_assignment,No,qualifying child,sibling,374,0.946
+2023,base_assignment,No,qualifying child,other relative,389,0.901
+2023,base_assignment,No,qualifying child,non-relative with relatives,58,0.134
+2023,base_assignment,No,qualifying child,non-relative without relatives,65,0.157
+2023,base_assignment,No,qualifying relative,child,66,0.159
+2023,base_assignment,No,qualifying relative,foster kid,5,0.017
+2023,base_assignment,No,qualifying relative,grand child,61,0.163
+2023,base_assignment,No,qualifying relative,sibling,170,0.448
+2023,base_assignment,No,qualifying relative,unmarried partner,378,0.923
+2023,base_assignment,No,qualifying relative,parent,595,1.294
+2023,base_assignment,No,qualifying relative,other relative,161,0.42
+2023,base_assignment,No,qualifying relative,non-relative with relatives,8,0.021
+2023,base_assignment,Yes,head,self_head,14294,35.583
+2023,base_assignment,Yes,spouse,self_spouse,14294,35.583
+2023,base_assignment,Yes,head,self_head,13394,26.721
+2023,base_assignment,Yes,spouse,self_spouse,13394,26.721
+2023,base_assignment,Yes,qualifying child,child,25776,53.61
+2023,base_assignment,Yes,qualifying relative,child,509,1.446
+2023,base_assignment,Yes,head,self_head,1222,2.487
+2023,base_assignment,Yes,spouse,self_spouse,1222,2.487
+2023,base_assignment,Yes,qualifying child,child,935,2.087
+2023,base_assignment,Yes,qualifying child,foster kid,95,0.173
+2023,base_assignment,Yes,qualifying child,grand child,477,0.956
+2023,base_assignment,Yes,qualifying child,sibling,64,0.162
+2023,base_assignment,Yes,qualifying child,other relative,248,0.542
+2023,base_assignment,Yes,qualifying child,non-relative with relatives,15,0.025
+2023,base_assignment,Yes,qualifying child,non-relative without relatives,36,0.077
+2023,base_assignment,Yes,qualifying relative,child,47,0.122
+2023,base_assignment,Yes,qualifying relative,foster kid,1,0.004
+2023,base_assignment,Yes,qualifying relative,grand child,27,0.062
+2023,base_assignment,Yes,qualifying relative,sibling,33,0.086
+2023,base_assignment,Yes,qualifying relative,parent,435,0.923
+2023,base_assignment,Yes,qualifying relative,other relative,110,0.305
+2023,base_assignment,Yes,qualifying relative,non-relative with relatives,4,0.009
+2023,collapse_SFs,No,head,self_head,34032,88.887
+2023,collapse_SFs,No,head,self_head,6271,13.379
+2023,collapse_SFs,No,qualifying child,child,10156,23.148
+2023,collapse_SFs,No,qualifying relative,child,364,1.104
+2023,collapse_SFs,No,head,self_head,2499,5.623
+2023,collapse_SFs,No,qualifying child,child,806,1.906
+2023,collapse_SFs,No,qualifying child,foster kid,34,0.083
+2023,collapse_SFs,No,qualifying child,grand child,715,1.586
+2023,collapse_SFs,No,qualifying child,sibling,422,1.047
+2023,collapse_SFs,No,qualifying child,other relative,448,1.032
+2023,collapse_SFs,No,qualifying child,non-relative with relatives,58,0.134
+2023,collapse_SFs,No,qualifying child,non-relative without relatives,65,0.157
+2023,collapse_SFs,No,qualifying relative,child,142,0.325
+2023,collapse_SFs,No,qualifying relative,foster kid,5,0.017
+2023,collapse_SFs,No,qualifying relative,grand child,68,0.173
+2023,collapse_SFs,No,qualifying relative,sibling,187,0.489
+2023,collapse_SFs,No,qualifying relative,unmarried partner,378,0.923
+2023,collapse_SFs,No,qualifying relative,parent,779,1.683
+2023,collapse_SFs,No,qualifying relative,other relative,209,0.531
+2023,collapse_SFs,No,qualifying relative,non-relative with relatives,8,0.021
+2023,collapse_SFs,Yes,head,self_head,14014,34.976
+2023,collapse_SFs,Yes,spouse,self_spouse,14014,34.976
+2023,collapse_SFs,Yes,head,self_head,13299,26.511
+2023,collapse_SFs,Yes,spouse,self_spouse,13299,26.511
+2023,collapse_SFs,Yes,qualifying child,child,25607,53.187
+2023,collapse_SFs,Yes,qualifying relative,child,496,1.415
+2023,collapse_SFs,Yes,head,self_head,1384,2.831
+2023,collapse_SFs,Yes,spouse,self_spouse,1384,2.831
+2023,collapse_SFs,Yes,qualifying child,child,1119,2.544
+2023,collapse_SFs,Yes,qualifying child,foster kid,95,0.173
+2023,collapse_SFs,Yes,qualifying child,grand child,612,1.245
+2023,collapse_SFs,Yes,qualifying child,sibling,66,0.165
+2023,collapse_SFs,Yes,qualifying child,parent,9,0.013
+2023,collapse_SFs,Yes,qualifying child,other relative,280,0.611
+2023,collapse_SFs,Yes,qualifying child,non-relative with relatives,15,0.025
+2023,collapse_SFs,Yes,qualifying child,non-relative without relatives,36,0.077
+2023,collapse_SFs,Yes,qualifying relative,child,114,0.27
+2023,collapse_SFs,Yes,qualifying relative,foster kid,1,0.004
+2023,collapse_SFs,Yes,qualifying relative,grand child,28,0.064
+2023,collapse_SFs,Yes,qualifying relative,sibling,39,0.101
+2023,collapse_SFs,Yes,qualifying relative,parent,557,1.193
+2023,collapse_SFs,Yes,qualifying relative,other relative,147,0.402
+2023,collapse_SFs,Yes,qualifying relative,non-relative with relatives,4,0.009
+2023,swap_bw_families,No,head,self_head,33866,88.557
+2023,swap_bw_families,No,head,self_head,6261,13.365
+2023,swap_bw_families,No,qualifying child,child,9955,22.703
+2023,swap_bw_families,No,qualifying relative,child,362,1.101
+2023,swap_bw_families,No,head,self_head,2675,5.968
+2023,swap_bw_families,No,qualifying child,child,804,1.899
+2023,swap_bw_families,No,qualifying child,foster kid,34,0.083
+2023,swap_bw_families,No,qualifying child,grand child,822,1.849
+2023,swap_bw_families,No,qualifying child,sibling,475,1.153
+2023,swap_bw_families,No,qualifying child,other relative,478,1.103
+2023,swap_bw_families,No,qualifying child,non-relative with relatives,58,0.134
+2023,swap_bw_families,No,qualifying child,non-relative without relatives,65,0.157
+2023,swap_bw_families,No,qualifying relative,child,144,0.328
+2023,swap_bw_families,No,qualifying relative,foster kid,5,0.017
+2023,swap_bw_families,No,qualifying relative,grand child,68,0.173
+2023,swap_bw_families,No,qualifying relative,sibling,187,0.489
+2023,swap_bw_families,No,qualifying relative,unmarried partner,378,0.923
+2023,swap_bw_families,No,qualifying relative,parent,779,1.683
+2023,swap_bw_families,No,qualifying relative,other relative,209,0.531
+2023,swap_bw_families,No,qualifying relative,non-relative with relatives,8,0.021
+2023,swap_bw_families,Yes,head,self_head,13814,34.623
+2023,swap_bw_families,Yes,spouse,self_spouse,13814,34.623
+2023,swap_bw_families,Yes,head,self_head,13331,26.576
+2023,swap_bw_families,Yes,spouse,self_spouse,13331,26.576
+2023,swap_bw_families,Yes,qualifying child,child,25460,52.862
+2023,swap_bw_families,Yes,qualifying relative,child,492,1.407
+2023,swap_bw_families,Yes,head,self_head,1552,3.118
+2023,swap_bw_families,Yes,spouse,self_spouse,1552,3.118
+2023,swap_bw_families,Yes,qualifying child,child,1106,2.518
+2023,swap_bw_families,Yes,qualifying child,foster kid,95,0.173
+2023,swap_bw_families,Yes,qualifying child,grand child,774,1.589
+2023,swap_bw_families,Yes,qualifying child,sibling,65,0.162
+2023,swap_bw_families,Yes,qualifying child,parent,9,0.013
+2023,swap_bw_families,Yes,qualifying child,other relative,292,0.636
+2023,swap_bw_families,Yes,qualifying child,non-relative with relatives,15,0.025
+2023,swap_bw_families,Yes,qualifying child,non-relative without relatives,36,0.077
+2023,swap_bw_families,Yes,qualifying relative,child,118,0.278
+2023,swap_bw_families,Yes,qualifying relative,foster kid,1,0.004
+2023,swap_bw_families,Yes,qualifying relative,grand child,28,0.064
+2023,swap_bw_families,Yes,qualifying relative,sibling,39,0.101
+2023,swap_bw_families,Yes,qualifying relative,parent,557,1.193
+2023,swap_bw_families,Yes,qualifying relative,other relative,147,0.402
+2023,swap_bw_families,Yes,qualifying relative,non-relative with relatives,4,0.009
+2023,final_pass,No,head,self_head,33479,87.781
+2023,final_pass,No,head,self_head,6647,14.141
+2023,final_pass,No,qualifying child,child,9977,22.746
+2023,final_pass,No,qualifying relative,child,362,1.101
+2023,final_pass,No,head,self_head,2676,5.968
+2023,final_pass,No,qualifying child,child,783,1.86
+2023,final_pass,No,qualifying child,foster kid,34,0.083
+2023,final_pass,No,qualifying child,grand child,821,1.845
+2023,final_pass,No,qualifying child,sibling,475,1.153
+2023,final_pass,No,qualifying child,other relative,478,1.103
+2023,final_pass,No,qualifying child,non-relative with relatives,58,0.134
+2023,final_pass,No,qualifying child,non-relative without relatives,65,0.157
+2023,final_pass,No,qualifying relative,child,144,0.328
+2023,final_pass,No,qualifying relative,foster kid,5,0.017
+2023,final_pass,No,qualifying relative,grand child,68,0.173
+2023,final_pass,No,qualifying relative,sibling,187,0.489
+2023,final_pass,No,qualifying relative,unmarried partner,378,0.923
+2023,final_pass,No,qualifying relative,parent,779,1.683
+2023,final_pass,No,qualifying relative,other relative,209,0.531
+2023,final_pass,No,qualifying relative,non-relative with relatives,8,0.021
+2023,final_pass,Yes,head,self_head,13814,34.623
+2023,final_pass,Yes,spouse,self_spouse,13814,34.623
+2023,final_pass,Yes,head,self_head,13331,26.576
+2023,final_pass,Yes,spouse,self_spouse,13331,26.576
+2023,final_pass,Yes,qualifying child,child,25460,52.862
+2023,final_pass,Yes,qualifying relative,child,492,1.407
+2023,final_pass,Yes,head,self_head,1552,3.118
+2023,final_pass,Yes,spouse,self_spouse,1552,3.118
+2023,final_pass,Yes,qualifying child,child,1106,2.518
+2023,final_pass,Yes,qualifying child,foster kid,95,0.173
+2023,final_pass,Yes,qualifying child,grand child,774,1.589
+2023,final_pass,Yes,qualifying child,sibling,65,0.162
+2023,final_pass,Yes,qualifying child,parent,9,0.013
+2023,final_pass,Yes,qualifying child,other relative,292,0.636
+2023,final_pass,Yes,qualifying child,non-relative with relatives,15,0.025
+2023,final_pass,Yes,qualifying child,non-relative without relatives,36,0.077
+2023,final_pass,Yes,qualifying relative,child,118,0.278
+2023,final_pass,Yes,qualifying relative,foster kid,1,0.004
+2023,final_pass,Yes,qualifying relative,grand child,28,0.064
+2023,final_pass,Yes,qualifying relative,sibling,39,0.101
+2023,final_pass,Yes,qualifying relative,parent,557,1.193
+2023,final_pass,Yes,qualifying relative,other relative,147,0.402
+2023,final_pass,Yes,qualifying relative,non-relative with relatives,4,0.009

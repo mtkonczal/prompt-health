@@ -1,0 +1,1762 @@
+# source: references/baselines/2018-05_53826_federal_subsidies_2018-2028.pdf | sha256: a6a29db94d92cdbee9e7f6b479e6b9f93f71a6e56d6c5dfd6b166063c97e8fb1 | cmd: pdftotext -layout references/baselines/2018-05_53826_federal_subsidies_2018-2028.pdf -
+                      CONGRESS OF THE UNITED STATES
+                      CONGRESSIONAL BUDGET OFFICE
+
+
+
+
+                       Federal Subsidies
+                     for Health Insurance
+                      Coverage for People
+                         Under Age 65:
+                         2018 to 2028
+
+
+
+              Health Insurance Subsidies in 2018
+                   for People Under Age 65
+
+
+ Medicaid and Children’s
+Health Insurance Program
+
+
+            Support for
+ Work-Related Coverage
+
+
+              Medicare
+
+
+            Support for
+     Nongroup Coverage
+
+                           0    50     100     150     200    250   300
+                                        Billions of Dollars
+
+
+
+
+                               May 2018
+                           At a Glance
+The federal government subsidizes health insurance for most Americans
+through a variety of programs and tax provisions. This report updates CBO’s
+baseline, providing estimates for the 2018–2028 period of the number of
+noninstitutionalized people under age 65 with health insurance and the federal
+costs associated with each kind of subsidy.
+
+•• In an average month in 2018, about 244 million of those people will
+   have health insurance, and about 29 million will not. By 2028, about
+   243 million are projected to have health insurance and 35 million to lack it.
+
+•• Net federal subsidies for insured people in 2018 will total $685 billion.
+   That amount is projected to reach $1.2 trillion in 2028. Medicaid and the
+   Children’s Health Insurance Program account for about 40 percent of that
+   total, as do subsidies in the form of tax benefits for work-related insurance.
+   Medicare accounts for about 10 percent, as do subsidies for coverage
+   obtained through the marketplaces established by the Affordable Care Act
+   or through the Basic Health Program.
+
+•• The market for nongroup health insurance (that is, insurance bought
+   individually rather than through an employer) is expected to be stable in
+   most areas of the country over the decade. Premiums for benchmark plans,
+   which are the basis for determining subsidies in that market, are projected
+   to increase by about 15 percent from 2018 to 2019 and by about 7 percent
+   per year between 2019 and 2028.
+
+•• Since CBO’s most recent report comparable to this one was published in
+   September 2017, the projection of the number of people with subsidized
+   coverage through the marketplaces in 2027 has fallen by 3 million, and
+   the projection of the number of uninsured people in that year has risen by
+   5 million. Projected net federal subsidies for health insurance from 2018 to
+   2027 have fallen by 5 percent.
+
+
+
+
+                                                                    www.cbo.gov/publication/53826
+                                          Contents
+Summary                                                                                     1
+     How Many People Under Age 65 Are Projected to Have Health Insurance?                   1
+     How Large Are the Projected Federal Subsidies, Taxes, and Penalties Associated
+       With Health Insurance?                                                               1
+     How Stable Is the Nongroup Health Insurance Market Projected to Be?                    2
+     How Rapidly Are Premiums in the Nongroup Health Insurance Market Projected to Grow?    2
+     How Do These Projections Compare With Previous Ones?                                   3
+
+Projected Health Insurance Coverage                                                         3
+     Employment-Based Coverage                                                              3
+     Medicaid and CHIP                                                                      5
+     Nongroup Coverage and the Basic Health Program                                         5
+        BOX 1. COST-SHARING REDUCTIONS IN THE CONGRESSIONAL BUDGET OFFICE’S
+           SPRING 2018 BASELINE                                                             8
+        BOX 2. ASSOCIATION HEALTH PLANS AND SHORT-TERM, LIMITED-DURATION INSURANCE         10
+     Medicare and Other Coverage                                                           14
+     Uninsured                                                                             14
+
+Projected Subsidies for Health Insurance Coverage                                          16
+     Work-Related Coverage                                                                 16
+     Medicaid and CHIP                                                                     16
+     Nongroup Coverage and the Basic Health Program                                        16
+     Medicare                                                                              17
+     Taxes and Penalties                                                                   17
+
+Uncertainty Surrounding the Estimates                                                      19
+
+Changes in the Estimates of Insurance Coverage and Subsidies Since September 2017          20
+     Changes in the Estimates of Insurance Coverage                                        20
+     Changes in the Estimates of Subsidies, Penalties, and Taxes                           24
+
+Comparisons of CBO and JCT’s Projections With Actual Coverage and Subsidies                25
+     Nongroup Coverage and the Basic Health Program                                        25
+     Other Subsidies and Revenues                                                          26
+
+List of Tables and Figures                                                                 28
+
+About This Document                                                                        29
+                                       Notes
+As referred to in this report, the Affordable Care Act comprises the Patient Protection and
+Affordable Care Act (Public Law 111-148), the health care provisions of the Health Care
+and Education Reconciliation Act of 2010 (P.L. 111-152), and the effects of subsequent
+judicial decisions, statutory changes, and administrative actions.
+
+Numbers in the tables and figures may not add up to totals because of rounding.
+
+Unless the report indicates otherwise, all years referred to in describing estimates of
+spending and revenues are federal fiscal years, which run from October 1 to September 30
+and are designated by the calendar year in which they end.
+
+Estimates of health insurance coverage reflect average monthly enrollment during a
+calendar year and include spouses and dependents covered under family policies. Those
+estimates are for the noninstitutionalized civilian population under age 65.
+    Federal Subsidies for Health Insurance Coverage
+        for People Under Age 65: 2018 to 2028
+
+
+Summary                                                    JCT estimate (see Figure 1).1 Between 2018 and 2019, in
+The federal government subsidizes health insurance for     the agencies’ projections, the number of uninsured people
+most Americans through a variety of programs and tax       rises by 3 million, mainly because the penalty associated
+provisions. In 2018, net subsidies for noninstitution-     with the individual mandate will be eliminated and
+alized people under age 65 will total $685 billion, the    premiums in the nongroup market will be higher.2 The
+Congressional Budget Office and the staff of the Joint     elimination of the penalty was enacted as part of Public
+Committee on Taxation (JCT) estimate. That amount          Law 115-97 (originally called the Tax Cuts and Jobs Act
+includes the cost of preferential tax treatment for        and referred to as the 2017 tax act in this report).
+work-related insurance coverage, the cost of Medicaid
+and Medicare coverage for people under age 65, and gov-    From 2019 through 2028, the number of people with
+ernment payments for other kinds of health insurance       insurance coverage is projected to rise, from 241 million
+coverage—such as plans purchased through the market-       to 243 million, under current law. The number of unin-
+places established under the Affordable Care Act (ACA).    sured people is also projected to grow, from 32 million to
+                                                           35 million, increasing the share of the under-65 popula-
+This report describes the basis for CBO’s baseline pro-    tion without insurance to 13 percent.
+jections of the federal costs for those subsidies under
+current law for the 2018–2028 period. Those projec-        How Large Are the Projected Federal Subsidies, Taxes,
+tions of costs are built upon estimates of the number of   and Penalties Associated With Health Insurance?
+people with health insurance of various kinds. During      The estimated $685 billion in net federal subsidies in
+the coming year, CBO and JCT will use the projections      2018 for health insurance coverage for people under
+presented here as the benchmark for assessing proposed     age 65 (reflecting the combined effects of subsidies and
+legislation’s effects on the subsidies.                    taxes and penalties) would equal 3.4 percent of gross
+                                                           domestic product (GDP) (see Figure 2). That amount is
+How Many People Under Age 65 Are Projected to Have         projected to rise at an average annual rate of about 6 per-
+Health Insurance?                                          cent between 2018 and 2028, reaching $1.2 trillion, or
+According to CBO and JCT’s estimates, a monthly aver-      3.9 percent of GDP, in 2028. The estimates of subsidies
+age of about 244 million noninstitutionalized civilians    are intended to be in the middle of the distribution of
+under age 65 will have health insurance in 2018. About     potential outcomes but are uncertain.
+two-thirds of the insured population under 65 will have
+coverage through an employer, and roughly a quarter        For the 2019–2028 period, projected net subsidies
+will be enrolled in Medicaid or the Children’s Health      amount to $9.3 trillion. Two types of costs account for
+Insurance Program (CHIP). A smaller number will have       most of that total:
+nongroup coverage, coverage provided by Medicare, or
+coverage obtained from various other sources. For exam-
+                                                           1. See Congressional Budget Office, How CBO Defines and
+ple, about 4 percent, or 9 million people, are projected      Estimates Health Insurance Coverage for People Under Age 65
+to obtain coverage through the marketplaces.                  (May 2018), www.cbo.gov/publication/53822.
+                                                           2. The individual mandate is a provision of law that requires most
+On average throughout the year, about 29 million              U.S. citizens and noncitizens who lawfully reside in the country to
+people—11 percent of all noninstitutionalized civilians       have health insurance meeting specified standards and that imposes
+younger than 65—will be uninsured in 2018, CBO and            penalties on those without an exemption who do not comply.
+2 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                         May 2018
+
+
+
+    Figure 1 .                                                              and penalties collected from health insurance providers,
+    Health Insurance Coverage in 2018 for People                            employers, and uninsured people.
+    Under Age 65
+                                                                            How Stable Is the Nongroup Health Insurance Market
+                                                                            Projected to Be?
+    Employment-Based Coverage
+                                                                            The nongroup health insurance market is stable in most
+                  Medicaid and CHIP                                         areas of the country over the next decade in CBO and
+                                                                            JCT’s projections—but that stability may be fragile in
+                 Nongroup Coverage                                          some places. In 2018, insurers are offering coverage in all
+                                                                            areas, but about one-quarter of enrollees have access to
+                          Medicare                                          only one insurer’s plans. Stability would be threatened if
+                                                                            more insurers exited markets with limited participation
+                             Other                                          than entered them.
+                         Uninsured
+                                                                            Although premiums have been increasing, most sub-
+                                      0    40        80      120      160   sidized enrollees buying health insurance through the
+                                                                            marketplaces are insulated from those increases. Out-of-
+                                             Millions of People
+                                                                            pocket payments for premiums are based on a percentage
+    Sources: Congressional Budget Office; staff of the Joint Committee on
+                                                                            of subsidized enrollees’ income; the federal government
+    Taxation.                                                               pays the difference between that percentage and the
+    CHIP = Children’s Health Insurance Program.
+                                                                            premium for the benchmark plan used as the basis for
+                                                                            determining subsidies. Those subsidies are anticipated
+                                                                            to result in demand for insurance by enough people,
+   •• Federal spending for people under age 65 with full                    including people with low health care expenditures, for
+        Medicaid and CHIP benefits (excluding people who                    the number of insurers in the marketplaces to be stable
+        reside in a nursing home or another institution) is                 in most areas.
+        projected to amount to $4.0 trillion. That amount
+        includes $842 billion for people made eligible for                  How Rapidly Are Premiums in the Nongroup Health
+        Medicaid by the ACA and $143 billion for CHIP                       Insurance Market Projected to Grow?
+        enrollees.                                                          In 2018, the average premium for a benchmark plan—
+                                                                            the gross amount not including any premium tax credits
+   •• Federal subsidies for work-related coverage for                       —is about 34 percent higher than it was in 2017. By
+        people under age 65, which stem mainly from the                     CBO and JCT’s estimates, in addition to rising health
+        exclusion of most premiums for such coverage from                   care costs per person, the increase was caused by three
+        income and payroll taxes, are projected to amount to                primary factors: First, insurers are no longer reimbursed
+        $3.7 trillion.                                                      for the costs of cost-sharing reductions (CSRs) through
+                                                                            a direct payment; second, a larger percentage of the
+   Other subsidy costs are smaller:                                         population lives in areas with only one insurer in the
+                                                                            marketplace; and third, some insurers expected less
+   •• Medicare benefits for noninstitutionalized                            enforcement of the individual mandate in 2018 (which
+        beneficiaries under age 65 (net of their payments for               would probably induce some healthier enrollees to leave
+        premiums and other offsetting receipts) are projected               the market).
+        to amount to $1.0 trillion. Such spending is primarily
+        for people who are disabled.                                        CBO and JCT expect premiums for benchmark plans
+                                                                            to increase by about 15 percent from 2018 to 2019, an
+   •• Subsidies for coverage obtained through the                           increase that exceeds projected growth in overall spend-
+        marketplaces or through the Basic Health Program                    ing for private health insurance. (That outcome includes
+        are estimated to total about $0.8 trillion.                         the expected increase in nongroup premiums resulting
+                                                                            from healthier people being less likely to obtain insur-
+   In the agencies’ projections, the total cost of federal                  ance after the elimination of the penalty related to the
+   subsidies is offset to a small extent, $0.3 trillion, by taxes           individual mandate.) The agencies expect premiums
+May 2018                                                  Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028       3
+
+
+
+for benchmark plans to increase by an average of about                     Figure 2 .
+7 percent per year between 2019 and 2028.                                  Health Insurance Subsidies in 2018 for People
+                                                                           Under Age 65
+Many people who enroll in coverage through the market-
+places receive federal subsidies in the form of premium                    Net federal subsidies for the year total $685 billion.
+tax credits, and the premiums they pay net of those tax
+credits are often substantially lower than the gross premi-                     Medicaid and CHIP
+ums. The net premiums those people face are projected
+to decline or to grow more slowly than the premiums in                                Support for
+the nongroup market for people with higher income who                      Work-Related Coverage
+are ineligible for subsidies.
+                                                                                          Medicare
+How Do These Projections Compare With Previous
+Ones?
+                                                                                      Support for
+These projections update the preliminary projections
+                                                                               Nongroup Coverage
+of subsidies for insurance purchased through the mar-
+ketplaces established under the ACA as well as revenues                                               0      50    100     150      200   250   300
+related to health insurance coverage for people under
+age 65 that were published in The Budget and Economic                                                               Billions of Dollars
+Outlook last month.3 Compared with those prelimi-                          Sources: Congressional Budget Office; staff of the Joint Committee on
+nary estimates, federal spending for subsidizing health                    Taxation.
+insurance marketplaces is now projected to be $4 billion                   CHIP = Children’s Health Insurance Program.
+lower in 2018 and $6 billion lower over the 2019–2028
+period, and federal revenues associated with market-
+place subsidies, work-related coverage, the excise tax on                  for work-related coverage and a $202 billion decline in
+high-premium insurance plans, and penalties imposed                        projected spending for Medicaid and CHIP.
+on employers and uninsured people are projected to be
+$1 billion higher in 2018 and $24 billion higher over the                  Projected Health Insurance Coverage
+2019–2028 period, on net.                                                  CBO broadly defines private health insurance coverage
+                                                                           as a policy that, at a minimum, covers high-cost medical
+CBO’s most recent report comparable to this one was                        events and various services, including those provided by
+published in September 2017.4 For 2027 (the last year                      physicians and hospitals. Such coverage is often referred
+covered by that report and this one), CBO and JCT’s                        to as comprehensive major medical coverage.
+projection of the number of people obtaining subsidized
+coverage through the marketplaces is now 3 million                         CBO and JCT project that, on average during 2018,
+lower, and the projection of the number of uninsured                       89 percent of the noninstitutionalized civilian popu-
+people is now 5 million larger, than they were in that                     lation under age 65 will have health insurance, mostly
+earlier report. The projection of net federal subsidies                    from employment-based plans and Medicaid. Other
+for health insurance from 2018 to 2027 is $481 billion                     major sources of coverage include CHIP, nongroup
+(or 5 percent) lower. The largest contributors to that                     policies, and Medicare. Over the 2019–2028 period, a
+decrease are a $389 billion decline in projected subsidies                 slightly smaller percentage of that population is projected
+                                                                           to be insured. CBO and JCT's projections of insurance
+3. See Congressional Budget Office, The Budget and Economic
+                                                                           coverage are inherently uncertain and represent the agen-
+   Outlook: 2018 to 2028 (April 2018), www.cbo.gov/                        cies' central estimates.
+   publication/53651. The updated projections are incorporated in
+   the adjustments to CBO’s baseline budget projections that will          Employment-Based Coverage
+   be released later this week as part of the agency’s analysis of the     The most common source of health insurance for the
+   President’s budget. See Congressional Budget Office, An Analysis
+                                                                           noninstitutionalized civilian population under age 65
+   of the President's 2018 Budget (forthcoming).
+                                                                           is a current or former employer—either one’s own or a
+4. See Congressional Budget Office, Federal Subsidies for Health           family member’s. CBO and JCT estimate that in 2018,
+   Insurance Coverage for People Under Age 65: 2017 to 2027
+                                                                           a monthly average of about 158 million people (or about
+   (September 2017), www.cbo.gov/publication/53091.
+4 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                                              May 2018
+
+
+
+    Table 1 .
+    Health Insurance Coverage for People Under Age 65
+    Millions of People, by Calendar Year
+                                                                2018     2019     2020     2021    2022     2023     2024     2025    2026     2027     2028
+    Total Population Under Age 65                                 273      273      274     275      275      276      276     276      277      277        278
+    Employment-Based Coverage                                     158      159      159     157      156      155      154     154      154      154        154
+    Medicaid and CHIPa
+      Made eligible for Medicaid by the ACA                        12       12        12      12      13       13       13       14       14      14        14
+      Otherwise eligible for Medicaid                              49       48        48      49      49       49       50       50       50      50        50
+      CHIP                                                          6        6         6       6       6        6        6        6        6       6         6
+         Subtotal                                                  67       66        66      67      68       69       69       70       70      70        70
+    Nongroup Coverage and the Basic Health Program
+      Nongroup coverage purchased through marketplacesb
+        Subsidized                                                  8        7         7       7       7        7        7        7        6       6          6
+        Unsubsidized                                                2        2         2       2       2        2        2        2        2       2          2
+           Subtotal                                                 9        9         9       9       9        9        9        9        9       8          8
+      Nongroup coverage purchased outside marketplaces              5        4         4       4       4        4        4        4        4       4          4
+             Total, nongroup coverage                              15       12        12      12      13       13       13       13       12      12         12
+      Coverage through the Basic Health Programc                     1        1        1       1        1        1       1        1        1        1         1
+                d
+    Medicare                                                         8        8        8       8        8        8       8        8        9        9         9
+    Other Coveragee                                                  5        5        5       5        5        5       5        5        6        6         6
+    Uninsuredf                                                     29       32        34      35      35       35       35       35       35      35         35
+    Memorandum:
+    Number of Insured People                                      244      241      241     240      240      241      241     241      242      242        243
+    Insured as a Percentage of the Population
+       Including all U.S. residents                                89       88        88      87      87       87       87       87       87      87         87
+       Excluding unauthorized immigrants                           91       90        90      89      89       89       89       89       89      90         90
+
+    Sources: Congressional Budget Office; staff of the Joint Committee on Taxation.
+    Estimates include noninstitutionalized civilian residents of the 50 states and the District of Columbia who are younger than 65. The components do not
+    sum to the total population because some people report multiple sources of coverage. CBO and JCT estimate that in most years, 10 million people (or
+    4 percent of insured people) have multiple sources of coverage, such as employment-based coverage and Medicaid.
+    Estimates reflect average monthly enrollment over the course of a year and include spouses and dependents covered under family policies.
+    ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; JCT = Joint Committee on Taxation.
+    a. Includes noninstitutionalized enrollees with full Medicaid benefits. Estimates are adjusted to account for people enrolled in more than one state.
+    b. Under the ACA, many people can purchase subsidized health insurance coverage through marketplaces, which are operated by the federal
+       government, state governments, or partnerships between the federal and state governments.
+    c. The Basic Health Program, created under the ACA, allows states to establish a coverage program primarily for people with income between
+       138 percent and 200 percent of the federal poverty guidelines. To subsidize that coverage, the federal government provides states with funding
+       equal to 95 percent of the subsidies for which those people would otherwise have been eligible through a marketplace.
+    d. Includes noninstitutionalized Medicare enrollees under age 65. Most Medicare-eligible people under age 65 qualify for Medicare because they
+       participate in the Social Security Disability Insurance program.
+    e. Includes people with other kinds of insurance, such as student health plans, coverage provided by the Indian Health Service, and coverage from
+       foreign sources.
+    f. Includes unauthorized immigrants, who are ineligible either for marketplace subsidies or for most Medicaid benefits; people ineligible for Medicaid
+       because they live in a state that has not expanded coverage; people eligible for Medicaid who do not enroll; and people who do not purchase
+       insurance available through an employer, through the marketplaces, or directly from an insurer.
+May 2018                                               Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028    5
+
+
+
+58 percent of the population under age 65) will have                    more than 138 percent of the federal poverty guide-
+employment-based coverage (see Table 1 on page 4).                      lines (also known as the federal poverty level, or FPL).
+That number is projected to decline to 154 million, or                  The federal government pays a larger share of the costs
+about 55 percent of the population under age 65, in 2028.               for those people than it pays for those who are eligible
+                                                                        otherwise. Currently, about 55 percent of people who
+Roughly half of the projected reduction in employment-­                 meet the eligibility criteria established under the ACA
+based coverage over the next decade is attributable to the              live in states that expanded Medicaid. CBO anticipates
+elimination of the penalty associated with the individual               that share would increase annually at a rate based on the
+mandate, which CBO and JCT estimate will lead to                        historical pace of expansion since 2014. By 2028, about
+2 million fewer people enrolling in employment-based                    two-thirds of the people who meet the new eligibility
+coverage in most years after 2018. In addition, the agen-               criteria are projected to be in states that have expanded
+cies estimate that health insurance premiums that are                   Medicaid coverage.
+rising faster than wages will exert downward pressure on
+enrollment in employment-based coverage. However, an                    Nongroup Coverage and the Basic Health Program
+increase in employment over the next two years resulting                Nongroup insurance covers a much smaller share of
+from changes in the government’s fiscal policy is esti-                 the population under age 65 than employment-based
+mated to mitigate the negative effect of the growth in                  policies and Medicaid do. In 2018, a monthly average
+premiums in the near term.                                              of about 15 million people under age 65 are expected to
+                                                                        have such coverage, 9 million of whom will have pur-
+Medicaid and CHIP                                                       chased it through the marketplaces established under the
+The next-largest source of coverage among people under                  ACA.6 That number is a decline from 2017, when an
+age 65 is Medicaid. In 2018, CBO estimates, a monthly                   estimated monthly average of 10 million people pur-
+average of 61 million noninstitutionalized people will                  chased nongroup coverage through the marketplaces.
+receive full Medicaid benefits.5 By 2028, that number                   (Nongroup policies can be purchased either through the
+is projected to grow to 64 million people (14 million                   marketplaces—with or without government subsidies—
+made eligible through the ACA’s expansion of Medicaid                   or elsewhere.) An additional 1 million people are esti-
+coverage at states’ option, and 50 million eligible                     mated to be participating in the Basic Health Program,
+otherwise). CBO estimates that 6 million people, mostly                 which allows states to offer subsidized health coverage to
+children but also some pregnant women, will be enrolled                 certain low-income people outside the marketplaces.
+in CHIP in 2018, on average. Together, Medicaid and
+CHIP are projected to provide insurance coverage for                    Nongroup Coverage. Between 2018 and 2019, the
+one-quarter of the population under age 65 in 2028.                     number of people enrolled in health insurance through
+                                                                        the nongroup market is projected to fall by 3 million,
+CBO’s estimates of Medicaid enrollment over the next                    mainly because the penalty associated with the individ-
+decade reflect the agency’s expectation that, if current                ual mandate will be eliminated and premiums faced by
+federal laws remained in place, additional states would                 people who are ineligible for subsidies in the nongroup
+expand eligibility for the program and that more people                 market will be higher. Enrollment in the nongroup mar-
+would enroll in the program in states that have already                 ket is then projected to remain between 12 million and
+done so. Most of the increase in enrollment during                      13 million in each year between 2019 and 2028. The
+that period would stem from additional states expand-
+ing eligibility for the program, CBO estimates. Under                   6. A total of 12 million people selected plans through the
+the ACA, states are permitted to expand eligibility for                    marketplaces by the close of the open-enrollment period
+                                                                           established by the ACA. However, CBO and JCT estimate
+Medicaid to adults under age 65 whose income is no
+                                                                           that the average monthly enrollment during the year will be
+                                                                           lower than the total number of people who will have coverage
+5. Some enrollees receive only partial benefits from Medicaid.             at some point during the year because some people are covered
+   They include Medicare enrollees who receive only assistance             for only part of the year: Those who experience a qualifying life
+   from Medicaid with out-of-pocket payments and premiums for              event (such as a change in income or family size or the loss of
+   Medicare, people who receive only family planning services, and         employment-based insurance) are allowed to purchase coverage
+   unauthorized immigrants who receive only emergency services.            later in the year, and some people stop paying the premiums or
+   Spending for enrollees who receive partial benefits is excluded         leave their marketplace-based coverage as they become eligible for
+   from the estimates.                                                     insurance through other sources.
+6   Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                             May 2018
+
+
+
+    agencies estimate that between 6 million and 7 million                  so high that offering the insurance would be unprofitable
+    of those people will receive subsidies.                                 for insurers.
+
+    The stability in estimated enrollment over the 2019–                    In CBO and JCT’s projections, the marketplaces are
+    2028 period is the net result of offsetting effects. On the             stable in most areas in large part because most enrollees
+    one hand, CBO and JCT expect the following factors                      purchasing subsidized health insurance there are insu-
+    to put downward pressure on enrollment between 2019                     lated from increases in premiums. The subsidies—​
+    and 2028:                                                               combined with the rules requiring insurers to offer cov-
+                                                                            erage for preexisting medical conditions, the relative ease
+    •• Some additional people will forgo health insurance in                of comparison shopping in the marketplaces, and the
+       years after 2019 as the reaction to the elimination of               effects of other requirements—are anticipated to produce
+       the individual mandate penalty reaches its full effect,              sufficient demand for nongroup insurance, including
+       and                                                                  among people with low health care expenditures, to
+                                                                            attract at least one insurer almost everywhere.
+    •• More states are expected to expand eligibility for
+       Medicaid, reducing the number of people projected                    Moreover, data about insurers’ profitability in 2017
+       to obtain coverage through the marketplaces,                         provide some indication that the market is stable in most
+       because people who are eligible for Medicaid are                     areas of the country.7 Insurers’ profitability, as measured
+       not permitted to receive subsidies for marketplace                   by the share of premiums that goes toward their admin-
+       coverage.                                                            istrative costs and profits rather than paying for claims,
+                                                                            increased in 2017, moving close to pre-ACA levels. That
+    On the other hand, the agencies expect the following                    evidence suggests that the premium increases in 2017
+    effects to increase nongroup enrollment between 2019                    were sufficient to account for the underlying health risk
+    and 2028:                                                               of the nongroup population.
+
+    •• More people will purchase subsidized coverage                        Nevertheless, about 26 percent of the population lives
+       because they will be eligible for larger tax credits                 in counties with only one insurer in the marketplace
+       that cover a greater share of premiums for certain                   in 2018, up from 19 percent in 2017.8 Several factors
+       plans offered through the marketplaces. Those                        may have led insurers to withdraw from those markets,
+       higher tax credits are based on the higher premiums                  including low enrollment (both in the marketplaces and
+       brought about by the fact that insurers are no longer                outside them) in part because of increases in premiums
+       reimbursed for the costs of CSRs through a direct                    paid by people without subsidies; uncertainty about the
+       payment (see Box 1).                                                 enforcement of the individual mandate; and uncertainty
+                                                                            about the federal policies affecting the nongroup mar-
+    •• More uninsured people will purchase short-term,                      ket, including how preliminary regulations that would
+       limited-duration insurance (STLDI) offered in the                    allow a wider range of insurance products to be sold
+       nongroup market outside the marketplaces, reflecting                 might affect the nongroup market if they are final-
+       a probability that a proposed regulation expanding                   ized. Additional withdrawals are possible in 2019—in
+       such coverage takes effect (see Box 2 on page 10).                   response to lower anticipated enrollment stemming from
+                                                                            repeal of the penalty related to the individual mandate.
+    Stability in the Marketplaces. Decisions about offering                 Still, with steady demand for insurance in the market-
+    and purchasing health insurance depend on the stability                 places, CBO and JCT expect the number of insurers in
+    of the health insurance market—that is, on the propor-
+    tion of people who live in areas with participating insur-
+    ers and on the likelihood that premiums will not rise in                7. See Cynthia Cox, Ashley Semanskee, and Larry Levitt,
+                                                                               Individual Insurance Market Performance in 2017 (Kaiser Family
+    an unsustainable spiral. In the marketplaces, where pre-                   Foundation, May 2018), http://tinyurl.com/yd3z5tm9.
+    miums cannot be based on individual enrollees’ health
+    status, the market for insurance would be unstable if, for              8. Calculations based on data from Ashley Semanskee and others,
+                                                                               Insurer Participation on ACA Marketplaces, 2014–2018 (Kaiser
+    example, the people who wanted to buy coverage at any                      Family Foundation, November 10, 2017), https://tinyurl.com/
+    offered price would have average health care expenditures                  y75j4mn7.
+May 2018                                         Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028   7
+
+
+
+the marketplaces to stabilize thereafter in most areas of         The agencies expect insurers to raise premiums for
+the country.                                                      benchmark plans offered through the marketplaces
+                                                                  in 2019 by an average of roughly 15 percent over the
+Substantial uncertainty continues to exist about federal          premiums charged in 2018. Part of that increase is
+policies affecting the nongroup market and about the              projected to occur because plans are expected to have a
+effects of eliminating the penalty related to the individual      less healthy mix of enrollees after the penalty related to
+mandate. That uncertainty may affect insurers’ decisions          the individual mandate is no longer levied beginning on
+to participate in the nongroup market in future years,            January 1, 2019. In total, CBO and JCT expect, pre-
+and such withdrawals could threaten market stability in           miums for nongroup health insurance will be about 10
+some areas of the country.                                        percent higher in 2019 than they would have been if the
+                                                                  individual mandate penalty remained in place and was
+Gross Premiums for Benchmark Plans in the Marketplaces.           enforced. The lack of a direct payment for CSRs and the
+Premiums for benchmark silver plans in the market-                rising costs of health care per person are also anticipated
+places—which are key drivers of subsidy amounts—                  to contribute to the overall increase.
+increased by an average of 34 percent from 2017 to
+2018. That increase occurred for three main reasons:              After a few years, average premiums for benchmark plans
+                                                                  will rise largely with growth in health care spending
+•• CSRs. CBO and JCT estimate that gross premiums for             per person, CBO and JCT expect.9 As a result, average
+   silver plans offered through the marketplaces are, on          benchmark premiums in the marketplaces are projected
+   average, 10 percent higher in 2018 than they would             to increase by an average of close to 10 percent per year
+   have been without the announcement in October 2017             over the 2019–2023 period and then by an average of
+   that the Administration would no longer reimburse              roughly 5 percent per year over the 2024–2028 period,
+   insurers for the cost of CSRs through a direct payment         after the effects of the elimination of the individual man-
+   without an appropriation for that purpose. Because             date penalty and of the lack of a direct payment for CSRs
+   insurers are required to provide lower cost-sharing            are expected to be fully phased in. Overall, between 2018
+   for enrollees in silver plans purchased through the            and 2028, the average benchmark premium is projected
+   marketplaces even in the absence of a federal payment,         to grow by an average of about 7 percent per year. Those
+   most insurers increased gross premiums for those plans         growth rates are about 2 percentage points lower in real
+   to cover the costs of CSRs. CBO and JCT estimate               terms (after the effects of inflation are removed).
+   that the effects of the lack of a direct payment for
+   CSRs will continue to phase in over the next few years,        Gross Premiums by Tier and Age. In addition to the key
+   putting upward pressure on premiums for silver plans           role that gross premiums for benchmark silver plans play
+   offered through the marketplaces.                              in determining subsidies, gross premiums for all tiers of
+                                                                  plans—including bronze and gold, for example—reflect
+•• Limited Competition. The increase in the percentage            the amounts paid by people without subsidies. Gross
+   of the population that lives in a county with only             premiums, which differ by age, geographic area, and
+   one insurer in the marketplace between 2017 and                smoking status, affect the number of people with differ-
+   2018 probably contributed to the growth in national            ent types of health insurance coverage.
+   average benchmark premiums in 2018, because
+   areas where only one insurer offers coverage through           Although premiums for benchmark silver plans increased
+   the marketplace tend to have higher benchmark                  by an average of 34 percent from 2017 to 2018, the
+   premiums than areas where multiple insurers compete            premiums for the lowest-cost bronze and gold plans
+   against one another to offer coverage.                         increased by 17 percent and 18 percent, respectively.
+                                                                  Insurers’ increasing silver plan premiums to cover the
+•• Uncertainty. CBO and JCT also estimate that some               cost of CSRs contributed to that difference. Most
+   of the increase in benchmark premiums from 2017
+   to 2018 was related to insurers’ uncertainty about
+                                                                  9. For discussion of how CBO and JCT project premiums, see
+   whether the individual mandate would be enforced.                 Congressional Budget Office, Private Health Insurance Premiums
+   Such a reduction in enforcement would probably                    and Federal Policy (February 2016), pp. 9–11, www.cbo.gov/
+   cause some healthier enrollees to leave the market.               publication/51130.
+8 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                                                                    May 2018
+
+
+
+
+      Box 1.
+      Cost-Sharing Reductions in the Congressional Budget Office’s Spring 2018 Baseline
+
+      Background                                                                               such payments to insurers. Because insurers are still required
+      The Affordable Care Act (ACA), in section 1402, requires insur-                          to offer CSRs and to bear their costs even without a direct pay-
+      ers who participate in the marketplaces established under that                           ment from the government, most have covered those costs by
+      act to offer cost-sharing reductions (CSRs) to eligible people.                          explicitly increasing premiums for silver plans offered through
+      CSRs reduce deductibles and other out-of-pocket expenses                                 the marketplaces for the 2018 plan year, and CBO expects all
+      like copayments.                                                                         insurers to do so beginning in 2019.2 (For the most part, insur-
+                                                                                               ers did not increase premiums for other plans to cover the cost
+      To qualify for CSRs, people must generally purchase a silver
+                                                                                               of CSRs because the requirement for CSRs does not generally
+      plan through a marketplace and have income between 100
+                                                                                               apply to those plans.)
+      percent and 250 percent of the federal poverty guidelines
+      (also known as the federal poverty level, or FPL).1 The size of                          Budgetary Treatment
+      the subsidy varies with income. For example, in 2017, by the                             CBO and the staff of the Joint Committee on Taxation (JCT)
+      Congressional Budget Office’s estimates, the average deduct-                             have long viewed the requirement that the federal government
+      ible for a single policyholder (for medical and drug expenses                            compensate insurers for CSRs as a form of entitlement author-
+      combined) with a silver plan varied according to income in the                           ity. Section 257 of the Balanced Budget and Emergency Deficit
+      following way:                                                                           Control Act of 1985, which specifies rules for constructing
+                                                                                               CBO’s baseline, requires that the agency assume full funding
+           Income as a                                   Approximate                           of entitlement authority.3 On that basis, CBO included the
+           Percentage of the FPL                      Deductible (Dollars)
+                                                                                               CSR payments as direct spending (that is, spending that does
+           Above 250 (Without CSRs)                             3,600
+                                                                                               not require appropriation action) in the agency’s June 2017
+           Between 200 and 250                                  2,900
+                                                                                               baseline.
+           Between 150 and 200                                    800
+           Between 100 and 150                                    300                          For the spring 2018 baseline, CBO and JCT project that the
+                                                                                               entitlement for subsidies for CSRs is being funded through
+      Before October 12, 2017, the federal government reimbursed                               higher premiums and larger premium tax credit subsidies
+      insurers for the cost of CSRs through a direct payment. How-                             instead of a direct payment. The projection reflects the way
+      ever, on that date, the Administration announced that, without                           insurers are currently reimbursed for the cost of providing CSRs
+      an appropriation for that purpose, it would no longer make                               to eligible enrollees in light of the Administration’s change in
+                                                                                               policy in October 2017.
+
+      1.   In most marketplaces, people can choose among plans—such as bronze,
+           silver, and gold—for which the portion of covered medical expenses paid by          2.   In 2018, in a few states, insurers did not explicitly increase premiums
+           the insurer differs. The average percentage of covered expenses paid by the              for silver plans in the marketplaces to account for CSRs because state
+           insurer is called the actuarial value of the plan. Silver plans differ from other        regulators did not allow them to do so. Some insurers nevertheless
+           plans because they must provide CSRs to eligible enrollees. For people at                raised premiums substantially for reasons that were not fully specified; in
+           most income levels, the actuarial value of a silver plan is 70 percent. People           constructing its baseline, CBO attributed part of such increases to CSRs.
+           who qualify for CSRs are eligible for silver plans with higher actuarial                 Other insurers in those states did not raise premiums by much or at all,
+           values: 73 percent for people with income between 200 percent and                        but, on the basis of information provided by those insurers, CBO projected
+           250 percent of the FPL; 87 percent for people with income between                        that those premiums were sufficient to cover the cost of CSRs. Together,
+           150 percent and 200 percent of the FPL; and 94 percent for people                        those situations involved fewer than 3 percent of subsidized enrollees in
+           with income between 100 percent and 150 percent of the FPL. The                          2018, CBO estimates. For more information, see Sabrina Corlette, Kevin
+           actuarial values of bronze and gold plans are 60 percent and 80 percent,                 Lucia, and Maanasa Kona, States Step Up to Protect Consumers in Wake of
+           respectively.                                                                            Cuts to ACA Cost-Sharing Reduction Payments (The Commonwealth Fund,
+                                                                                                    October 2017), https://tinyurl.com/y728ro2y.
+           Individuals with income generally between 100 percent and 400 percent
+           of the FPL are also eligible for tax credits to help cover a portion of their       3.   2 U.S.C. §907(b)(1) (2012). Entitlement authority is the authority for federal
+           premiums. The size of those premium tax credits varies with income                       agencies to incur obligations to make payments to entities that meet the
+           and premiums.                                                                            eligibility criteria set in law.
+
+
+                                                                                                                                                                        Continued
+May 2018                                                Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028            9
+
+
+
+  Box 1.                                                                                                                                Continued
+  Cost-Sharing Reductions in the Congressional Budget Office's Spring 2018 Baseline
+
+  That approach complies with section 257 of the Deficit Control         Higher gross premiums for silver plans affect premiums for
+  Act because the CSR entitlement is assumed to be fully funded.         people who are not eligible for premium tax credits (most of
+  CBO adopted that revised baseline treatment of the financing           whom have income above 400 percent of the FPL). However,
+  of CSRs after consulting with the House and Senate Budget              many of those enrollees have options for purchasing other
+  Committees. On the basis of an analysis of insurers’ rate filings,     plans to avoid paying the premium increases resulting from
+  CBO and JCT estimate that gross premiums for silver plans              the October 2017 policy change regarding the government’s
+  offered through the marketplaces are, on average, about                payments for CSRs. Just as insurers in most states have not
+  10 percent higher in 2018 than they would have been if CSRs            appreciably increased premiums for plans other than silver
+  were funded through a direct payment. The agencies project             ones to cover the costs of CSRs, insurers in many states have
+  that the amount will grow to roughly 20 percent by 2021.               not increased the premiums of silver plans sold outside the
+                                                                         marketplaces to cover the costs of CSRs either. Therefore,
+  Effect on the Baseline
+                                                                         many people who are not eligible for subsidies are able to
+  The size of premium tax credits is linked to the premiums for
+                                                                         select a plan besides a silver one or a silver plan sold outside
+  the second-lowest-cost silver plans offered through the
+                                                                         the marketplaces and avoid paying the premium increases
+  marketplaces: Out-of-pocket payments for premiums for enroll-
+                                                                         stemming from the lack of a direct appropriation for CSRs.
+  ees who are eligible for subsidies are based on a percentage
+  of their income, and the government pays the difference                Future Cost Estimates
+  through the premium tax credits. As a result, in CBO’s pro-            In recent cost estimates for legislation that would appropriate
+  jections, higher gross premiums for silver plans increase the          funding for the payments to cover the costs of providing CSRs,
+  amount of tax credits paid by the federal government, thereby          CBO and JCT estimated that the appropriation would not affect
+  covering insurers’ costs for CSRs. Higher gross premiums for           direct spending or revenues because such payments were
+  silver plans do not significantly affect the out-of-pocket pay-        already incorporated in CBO’s baseline projections.4 After
+  ments that subsidized enrollees make for premiums for silver           consulting with the budget committees about the baseline
+  plans offered through the marketplaces because the structure           and about cost estimates relative to that baseline, CBO will
+  of the premium tax credit largely insulates them from those            continue that practice.
+  increases.
+                                                                         For legislation that would change the means of funding the
+  For plans besides silver ones, insurers in most states have not        CSR entitlement, CBO will estimate that enactment would not
+  increased gross premiums much, if at all, to cover the costs           affect the federal deficit—because the obligations stemming
+  of CSRs. Because the premium tax credits are primarily based           from the entitlement can be fully satisfied through a direct pay-
+  on the income of enrollees and not the nature of the plan they         ment or higher premiums and larger premium tax credit sub-
+  choose, enrollees could use those credits to cover a greater           sidies. However, if legislation was enacted that appropriated
+  share of premiums for plans other than silver ones in those            funds for direct payments for CSRs, the agency would update
+  states. For example, more people are able to use their higher          its baseline projections to incorporate those appropriations
+  premium tax credits to obtain bronze plans, which cover a              and to lower its projections of premium tax credits and other
+  smaller share of benefits than silver plans, for free or for very      effects—because insurers would no longer increase gross
+  low out-of-pocket payments for premiums. Also, some people             premiums for silver plans offered through the marketplaces to
+  with income between 200 percent and 400 percent of the                 cover the costs of providing CSRs.
+  FPL can purchase gold plans, which cover a greater share of
+  benefits than do silver plans, with similar or lower premiums
+  after tax credits. As a result of those changes, in most years,
+  between 2 million and 3 million more people are estimated              4.   See Congressional Budget Office, cost estimate for the Bipartisan
+  to purchase subsidized plans in the marketplaces than would                 Health Care Stabilization Act of 2018 (March 19, 2018), www.cbo.gov/
+                                                                              publication/53666, and letter to the Honorable Lamar Alexander on the
+  have if the federal government had directly reimbursed insur-
+                                                                              appropriation of cost-sharing reduction subsidies (March 19, 2018), www.
+  ers for the costs of CSRs.                                                  cbo.gov/publication/53664.
+10 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                                                          May 2018
+
+
+
+
+       Box 2.
+       Association Health Plans and Short-Term, Limited-Duration Insurance
+
+       The baseline presented in this report incorporates estimates                       be lower than those for insurance products that comply with
+       from the Congressional Budget Office and the staff of the                          the current rules governing the small-group and nongroup
+       Joint Committee on Taxation (JCT) of two recent regulations                        markets.
+       proposed by the Administration. The first regulation—published
+                                                                                          By CBO and JCT’s estimates, starting in 2023 (when the effects
+       on January 5, 2018—would make it easier for business asso-
+                                                                                          of both rules are estimated to be fully phased in), roughly 6 mil-
+       ciations and other entities to offer health insurance through
+                                                                                          lion additional people would enroll in either an AHP or STLDI
+       what are termed association health plans (AHPs) and multiple
+                                                                                          plan as a result of the proposed rules, with about 4 million
+       employer welfare associations, which are legal arrangements
+                                                                                          in AHPs and about 2 million in STLDI plans. (Of the 2 million
+       that allow business associations or unrelated employers to
+                                                                                          additional enrollees in STLDI plans, fewer than 500,000 would
+       jointly offer health insurance and other fringe benefits to their
+                                                                                          purchase products not providing comprehensive financial
+       members or employees. The second regulation—published on
+                                                                                          protection against high-cost, low-probability medical events.
+       February 21, 2018—would expand the maximum policy length
+                                                                                          CBO considers such people uninsured.)2 The agencies estimate
+       of short-term, limited-duration insurance (STLDI) plans from
+                                                                                          that the rules would decrease the number of uninsured people
+       3 months to 364 days. In accordance with CBO’s standard
+                                                                                          by roughly 1 million in 2023 and each year thereafter, with the
+       practice for incorporating the effects of proposed rules, the
+                                                                                          majority of the previously uninsured enrolling in STLDI plans.
+       baseline incorporates an assumption reflecting a 50 percent
+       chance that the final issued rules will be the same as the                         In 2023 and later years, about 90 percent of the 4 million
+       proposed ones and a 50 percent chance that no new rules like                       people purchasing AHPs and 65 percent of the 2 million pur-
+       the proposed ones will be issued.1 The effects described here                      chasing STLDI plans would have been insured in the absence
+       represent the agencies’ estimates if the rules were imple-                         of the proposed rules, CBO and JCT estimate. Because the
+       mented as proposed.                                                                people newly enrolled in AHPs or STLDI plans are projected to
+                                                                                          be healthier than those enrolled in small-group or nongroup
+       Estimated Effects of the Proposed Regulations
+                                                                                          plans that comply with the current regulations governing those
+       The agencies expect that the regulations would affect the
+                                                                                          markets, their departures would increase average premiums
+       small-group and nongroup insurance markets by allowing
+                                                                                          for those remaining in other small-group and nongroup plans.
+       the sale of insurance products that do not comply with many
+                                                                                          As a result, premiums are projected to be 2 percent to 3 per-
+       current insurance regulations governing those markets. For
+                                                                                          cent higher in those markets in most years.
+       example, insurers could offer plans that do not meet the min-
+       imum standards for benefits that insurers in the small-group
+                                                                                          2.   In developing those estimates, CBO and JCT consulted with numerous
+       and nongroup markets must provide, and insurers could also
+                                                                                               policy and legal experts, industry associations, insurers, and state
+       vary premiums on the basis of sex, occupation, and other per-                           insurance regulators. On the basis of those conversations, the agencies
+       sonal characteristics. Both employers with healthier workforces                         expect that if the proposed STLDI regulation was finalized, a range of
+       and individuals who are relatively healthy and have income                              new STLDI insurance products would be sold. A small percentage of
+       too high to qualify for premium tax credits for health insurance                        those plans would resemble current STLDI plans, which do not meet
+       would find such plans appealing because the premiums would                              CBO’s definition of health insurance coverage. In addition to those plans,
+                                                                                               insurers would, CBO expects, offer new types of short-term products
+                                                                                               resembling nongroup insurance products sold before the implementation
+       1.   See Congressional Budget Office, letter to the Honorable John M. Spratt Jr.        of the Affordable Care Act. Those new products would probably limit
+            about how CBO reflects anticipated administrative actions in its baseline          benefits, be priced on the basis of individuals’ health status, and impose
+            projections (May 2, 2007), www.cbo.gov/publication/18615. If final versions        lifetime and annual spending limits, and insurers could reject applicants
+            of the rules are promulgated, CBO and JCT will account for any changes             on the basis of their health and any preexisting conditions. The majority
+            from the regulations and will include estimates of the full effects of the         of those plans would probably meet CBO’s definition of private health
+            final rules in subsequent cost estimates and in future baseline projections        insurance because they would still provide financial protection against
+            of health insurance coverage and federal subsidies for it.                         high-cost, low-probability medical events.
+
+
+                                                                                                                                                                Continued
+May 2018                                                             Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                 11
+
+
+
+
+  Box 2.                                                                                                                                                 Continued
+  Association Health Plans and Short-Term, Limited-Duration Insurance
+
+  CBO and JCT estimate that the proposed rules would reduce                           For the STLDI regulation, different analyses have reported
+  the federal deficit by roughly $1 billion over the 2019–2028                        very different measures, but most have reported the number
+  period if implemented as proposed (and simultaneously, as                           of people leaving nongroup plans that comply with the current
+  assumed). On the basis of information obtained from stake-                          regulations governing that market. On that measure, CBO
+  holders, CBO and JCT project that the rule on AHPs would pri-                       and JCT’s estimate is significantly higher than the Adminis-
+  marily affect the small-group market and that the rule on STLDI                     tration’s estimate contained in the proposed rule but lower
+  plans would primarily affect the nongroup market. Over the                          than estimates in other published analyses.5 Specifically, the
+  2019–2028 period, outlays for marketplace subsidies would                           Administration estimates in the proposed rule that fewer than
+  increase on net by $2 billion, and revenues would increase by                       0.2 million people will leave the nongroup plans for STLDI
+  $3 billion. The net increase in marketplace subsidies reflects an                   plans, and other analyses show a range of 1.1 million to 2.2 mil-
+  increase in subsidies stemming from higher premiums, mostly                         lion—compared with the agencies’ estimate of almost 1 million
+  offset by a reduction in the number of people receiving those                       departures in most years for both AHPs and STLDI plans (most
+  subsidies.                                                                          of those for the latter).
+  Comparison With Other Estimates
+  CBO and JCT’s assessment of the effects of the AHP and STLDI
+  rules is in line with other published analyses, although compar-
+  ing results is difficult because the policy scenarios evaluated
+  are different. One outcome that is straightforward to compare
+  is the effect of the rules on premiums for the small-group
+  and nongroup plans that comply with the current regulations
+  governing those markets. For that measure, CBO’s estimate
+  of a 2 percent to 3 percent increase in premiums accords with
+  most other published estimates but is lower than the 6 percent
+  increase estimated by the Chief Actuary for the Centers for
+  Medicare & Medicaid Services (CMS).3 Similarly, CBO’s estimate
+  of 4 million enrollees in AHPs is similar to other estimates.4
+                                                                                      5.   For the estimate in the proposed rule, see Short-Term, Limited-Duration
+                                                                                           Insurance, 83 Fed. Reg. 7437, 7441 (proposed February 21, 2018), https://
+  3.   For an analysis of how both rules would affect premiums for small-group
+                                                                                           go.usa.gov/xQPY5. See also Centers for Medicare & Medicaid Services,
+       and nongroup plans that comply with the regulations governing those
+                                                                                           "Estimated Impact of STLD Proposed Rule (2018)" (April 6, 2018), https://
+       markets, see Covered California, Individual Markets Nationally Face
+                                                                                           go.usa.gov/xQPpj. For a summary of other assessments, see Christopher
+       High Premium Increases in Coming Years Absent Federal or State Action,
+                                                                                           Pope, “Evaluating Assessments of Short-Term Insurance Deregulation,”
+       With Wide Variation Among States (March 8, 2018), Table 1, https://tinyurl.
+                                                                                           Health Affairs Blog (blog entry, May 9, 2018) Exhibit 1, https://tinyurl.com/
+       com/yb5bpc2y. For an analysis of how AHPs would affect premiums
+                                                                                           y9xbps6k. One of the assessments cited assumes that the individual
+       for nongroup plans, see Sabrina Corlette, Josh Hammerquist, and Pete
+                                                                                           mandate remains in place, so comparing its estimates with those of other
+       Nakahata, "New Rules to Expand Association Health Plans,” The Actuary
+                                                                                           assessments is difficult. The more comparable assessments are Michael
+       Magazine (web exclusive, May 2018), https://tinyurl.com/yavdxagj. For
+                                                                                           Cohen, Michelle Anderson, and Ross Winkelman, “Effects of Short-
+       CMS's analysis of the STLDI rule, see Centers for Medicare & Medicaid
+                                                                                           Term Limited Duration Plans on the ACA-Compliant Individual Market”
+       Services, "Estimated Impact of STLD Proposed Rule (2018)" (April 6, 2018),
+                                                                                           (prepared by Wakely Consulting Group for the Association for Community
+       https://go.usa.gov/xQPpj.
+                                                                                           Affiliated Plans, 2018), Table 1, https://tinyurl.com/y7ccesj7; and Linda J.
+  4.   For an analysis of expected enrollment in AHPs, see Dan Mendelson,                  Blumberg, Matthew Buettgens, and Robin Wang, Updated: The Potential
+       Chris Sloan, and Chad Brooker, “Association Health Plans Projected to               Impact of Short-Term Limited Duration Policies on Insurance Coverage,
+       Enroll 3.2 Million Individuals,” Avalere (press release, February 28, 2018),        Premiums, and Federal Spending (Urban Institute, March 14, 2018), https://
+       Table 2, https://tinyurl.com/yb6plqdh.                                              tinyurl.com/yc37zx3o.
+12 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                                May 2018
+
+
+
+     insurers did not increase premiums for plans in other                  receiving subsidies paid the gross amount, net premiums
+     tiers to cover the cost of CSRs because the requirement                for subsidized people fell to an average of about $1,050
+     to offer CSRs does not generally apply to those plans.                 because average tax credits increased substantially.10
+                                                                            Average tax credits increased because the average pre-
+     After 2018, growth in gross premiums is projected to                   mium for a benchmark silver plan rose. Those tax credits
+     be slightly slower for bronze than for silver plans mainly             can be used to buy a plan in any tier. Because the tax
+     because premiums for silver plans are expected to absorb               credits grew so much more than premiums for bronze
+     more of the costs for CSRs during the next few years.                  and gold plans, enrollees receiving subsidies often saw
+     Such growth for gold plans is projected to be slower                   a significant reduction in their net premiums for those
+     than for silver or bronze plans mainly because the fast                plans from 2017 to 2018.
+     growth in premiums for silver plans in the marketplaces
+     is expected to cause some people to choose gold plans                  The net premiums faced by people eligible for subsidies
+     instead of silver plans and the health of those people is              in the nongroup market, whose income is less than
+     anticipated to reduce the average costs borne by gold                  400 percent of the FPL, vary substantially by income as
+     plans. The fast premium growth of silver plans is pro-                 well as by tier and by age. However, the general trends
+     jected to make those plans increasingly unattractive over              over time for such people can be illustrated by the premi-
+     time to people not eligible for subsidies. By the end of               ums for people with income at 225 percent of the FPL
+     the coming decade, gross premiums for gold plans are                   (see Figure 5).
+     projected to be lower than gross premiums for silver
+     plans, and the gold plans will provide more generous                   For silver plans, growth in net premiums for people with
+     benefits for people not eligible for CSRs.                             that amount of income—and for many other people
+                                                                            eligible for subsidies—is estimated to be about 5 percent
+     Increases in gross premiums for a particular tier are the              per year between 2018 and 2028 in nominal terms and
+     same across age groups in percentage terms, but gross                  3 percent in real terms. That growth is limited by several
+     premium amounts themselves differ substantially by age.                factors that apply equally across age groups. For example,
+     For people without subsidies, premiums are estimated                   net premiums are limited to be no more than a certain
+     to be slightly less than three times higher for a 64-year-             percentage of people’s income.
+     old than a 21-year-old, on average, after accounting for
+     regulations in different states. For example, CBO and                  For bronze and gold plans, growth in net premiums in
+     JCT estimate average premiums for a 21-year-old, a                     CBO’s projections is heavily influenced by premium
+     45-year-old, and a 64-year-old who buy the lowest-cost                 tax credit amounts, which are linked to the second-low-
+     gold plans through the marketplaces to be about $8,800,                est-cost silver plan in the marketplaces. Because the gross
+     $12,600, and $25,700, respectively, in 2028 (see Figure                premiums for those silver plans rose so much in 2018, the
+     3). Those estimates represent a national average of                    net premiums for bronze and gold plans for people eligi-
+     premiums excluding any premium tax credits, reflecting                 ble for tax credits in 2017 fell substantially in percentage
+     the geographic distribution of people who have coverage                terms between 2017 and 2018 for people with income at
+     through the marketplaces.                                              225 percent of the FPL and for many other people eligi-
+                                                                            ble for subsidies (if the 2017 net premiums were greater
+     Net Premiums for People Eligible for Subsidies. Because                than zero). Between 2018 and 2028, the projected nom-
+     many people who enroll in coverage through the market-                 inal growth in those premiums varies significantly by age
+     places receive federal subsidies in the form of premium                and tier as well as income. However, after the effects of
+     tax credits, the net premiums that enrollees pay are often             inflation are removed, net premiums for bronze and gold
+     substantially lower than the gross premiums discussed                  plans for many people eligible for subsidies are generally
+     above. In 2017, the average gross premium for subsidized               projected to decline over that period.
+     enrollees in all states that use the federally facilitated
+     marketplace platform healthcare.gov was about $5,850,
+                                                                            10. CBO’s calculations are based on data on plans selected during the
+     but the average net premium paid after subsidies was
+                                                                                open-enrollment period for each year. See Centers for Medicare
+     about $1,250 (see Figure 4). In 2018, gross premiums                       & Medicaid Services, “2017 Marketplace Open Enrollment
+     in those states grew substantially, to an average of about                 Period Public Use Files,” https://go.usa.gov/xQ5ba, and “2018
+     $7,650 for subsidized enrollees. Although people not                       Marketplace Open Enrollment Period Public Use Files,” https://
+                                                                                go.usa.gov/xQ5bC.
+May 2018                                                   Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028        13
+
+
+
+Figure 3 .
+Illustrative Examples, for Single Individuals, of Gross Premiums for Health Insurance Purchased Through
+the Marketplaces
+Thousands of Dollars
+
+30
+
+
+
+25
+
+
+
+20
+
+
+
+15
+
+
+
+10
+
+
+
+ 5
+
+
+
+ 0
+             2017        2018
+                          2018           2028
+                                           2028            2017            2018           2028               2017           2018            2028
+
+                    Lowest-Cost Bronze                          Second-Lowest-Cost Silver                             Lowest-Cost Gold
+
+                                                                                                      21-Year-Old       45-Year-Old       64-Year-Old
+
+Sources: Congressional Budget Office; staff of the Joint Committee on Taxation.
+Dollar amounts have been rounded to the nearest $50.
+CBO and the staff of the Joint Committee on Taxation projected the average national gross premiums for a 21-year-old, a 45-year-old, and a 64-year-
+old in the nongroup health insurance market, taking into account the different age-rating methodology used in each state. The benchmark premium is
+the premium for the second-lowest-cost silver plan available in the marketplace in the area in which a person resides. For bronze and gold plans, the
+premiums displayed in the figure are for the lowest-cost plan available in the marketplace in the area in which a person resides.
+The actuarial value of a plan—the percentage of costs for covered services that the plan pays on average—differs by income. Bronze plans and gold
+plans have actuarial values of 60 percent and 80 percent, respectively. For people whose income is greater than 250 percent of the FPL, a silver plan
+has a standard 70 percent actuarial value.
+FPL = federal poverty level.
+
+
+
+Basic Health Program. Under the ACA, states have the                          payments than coverage in the marketplaces does.11
+option to establish a Basic Health Program, which is                          So far, Minnesota and New York have created a Basic
+primarily for people whose income is between 138 per-                         Health Program. In total, about 1 million people are
+cent and 200 percent of the FPL. To subsidize that                            projected to be enrolled in such a plan in each year from
+coverage, the federal government provides states with                         2018 through 2028.
+funding equal to 95 percent of the subsidies for which
+those people would have been eligible through a market-
+                                                                              11. For more information about the Basic Health Program, see
+place. States can use those funds, in addition to funds
+                                                                                  Centers for Medicare & Medicaid Services, “Basic Health
+from other sources, to offer health insurance that covers                         Program” (accessed May 1, 2017), www.medicaid.gov/basic-
+a broader set of benefits or requires smaller out-of-pocket                       health-program/index.html.
+14 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                                      May 2018
+
+
+
+     Figure 4 .                                                                  The number of uninsured people is projected to rise by
+     Gross and Net Premiums for Subsidized Enrollees                             3 million in 2019, mainly because of the elimination of
+                                                                                 the penalty associated with the individual mandate and
+     in States Using Healthcare.gov
+                                                                                 the higher premiums resulting from that change. That
+     Dollars                                                                     number rises by another 3 million over the following two
+     8,000                                        7,650      Gross               years, on net, as more people adjust to the fact that they
+                                                                                 no longer face the mandate penalty. The effects of the
+                                                                                 penalty’s elimination more than offset downward pres-
+     6,000              5,850
+                                                                                 sure on the number of uninsured people, which strength-
+                                                             Premium             ens from 2019 to 2021. That pressure stems from higher
+                                                  6,600      Tax Credit          premium tax credits caused by the lack of a direct appro-
+     4,000
+                        4,600                                                    priation for CSRs and from proposed regulations that
+                                                                                 would expand the use of association health plans (AHPs)
+     2,000                                                                       and STLDI plans.
+                        1,250                     1,050      Net                 In most years over the next decade, and at the end of
+          0
+                        2017                       2018                          that period, about 13 percent of people under age 65
+                                                                                 are projected to be uninsured, leaving about 35 million
+     Source: Congressional Budget Office, using data from the Centers for        people uninsured in 2028.12 In that year, according to
+     Medicare & Medicaid Services.                                               CBO and JCT’s estimates, about 20 percent of those
+     Data are for enrollees receiving advanced payments of premium tax           uninsured people would be unauthorized immigrants
+     credits in states that use the federally facilitated marketplace platform   and thus ineligible for subsidies through a marketplace
+     healthcare.gov. The data are based on the plans selected during the
+                                                                                 or for most Medicaid benefits; about 10 percent would
+     open-enrollment period for each year.
+                                                                                 be ineligible for Medicaid because they live in a state
+                                                                                 that had not expanded coverage; about 20 percent would
+     Medicare and Other Coverage                                                 be eligible for Medicaid but would not enroll; and the
+     Although Medicare is best known for providing coverage                      remaining 50 percent would not purchase insurance to
+     for people age 65 or older, it also covers some people                      which they had access through an employer, through the
+     who are under age 65. Many of those younger enrollees                       marketplaces, or directly from insurers.
+     receive that coverage because they have qualified for ben-
+     efits from the Social Security Disability Insurance pro-
+     gram. (In general, people become eligible for Medicare
+     two years after they qualify for disability insurance.)
+     Between 8 million and 9 million people under age 65 are
+     projected to be covered by Medicare in 2018 and in each
+                                                                                 12. The sum of the estimates of the number of people enrolled
+     year over the 2019–2028 period.
+                                                                                     in health insurance plans and the number of people who
+                                                                                     are uninsured exceeds CBO and JCT’s estimate of the total
+     Other miscellaneous sources of coverage account for                             population under age 65 by 10 million in most years, because
+     5 million to 6 million people each year from 2018 to                            some people will have multiple sources of coverage. A common
+     2028. Those sources include student health plans, the                           example is people who report having both employment-based
+     Indian Health Service, and foreign sources.                                     coverage and Medicaid. To arrive at the estimates given here,
+                                                                                     CBO and JCT did not assign a primary source of coverage to
+                                                                                     people who reported multiple sources; the resulting amounts
+     Uninsured                                                                       align better with estimates of spending as well as with
+     An average of 29 million people under age 65 are pro-                           information about health insurance coverage from household
+     jected to be uninsured in 2018. (In this report, CBO and                        surveys. (By contrast, when CBO and JCT have estimated
+     JCT consider people uninsured if they are not covered by                        changes in the sources of insurance coverage stemming from
+                                                                                     proposed legislation, the agencies have used only people’s primary
+     a plan or are not enrolled in a government program that
+                                                                                     source of coverage to count them, an approach that has generally
+     provides financial protection from major medical risks.)                        proved more useful for that purpose.)
+May 2018                                                     Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028           15
+
+
+
+Figure 5 .
+Illustrative Examples, for Single Individuals With Income at 225 Percent of the FPL, of Net Premiums for
+Health Insurance Purchased Through the Marketplaces
+Thousands of Dollars
+
+5
+
+
+
+
+4
+
+
+
+
+3
+
+
+
+
+2
+
+
+
+
+1
+
+
+
+
+0
+           2017
+            2017        2018
+                         2018           2028
+                                          2028              2017            2018            2028               2017            2018            2028
+
+                   Lowest-Cost Bronze                            Second-Lowest-Cost Silver                              Lowest-Cost Gold
+
+                                                                                                        21-Year-Old       45-Year-Old        64-Year-Old
+
+Sources: Congressional Budget Office; staff of the Joint Committee on Taxation.
+Dollar amounts have been rounded to the nearest $50.
+CBO and the staff of the Joint Committee on Taxation projected the average national gross premiums for a 21-year-old, a 45-year-old, and a 64-year-
+old in the nongroup health insurance market, taking into account the different age-rating methodology used in each state. Net premiums equal gross
+premiums minus the projected premium tax credits for which a person is eligible. Premium tax credits are calculated as the difference between the
+benchmark premium and a specified percentage of income for a person with income at a given percentage of the FPL. That specified percentage
+generally grows over time. For the purpose of determining the premium tax credits, eligibility is based on the most recently published FPL as of the first
+day of the annual open-enrollment period for coverage for that year. The benchmark premium is the premium for the second-lowest-cost silver plan
+available in the marketplace in the area in which a person resides. For bronze and gold plans, the premiums displayed in the figure are for the lowest-
+cost plan available in the marketplace in the area in which a person resides.
+The actuarial value of a plan—the percentage of costs for covered services that the plan pays on average—differs by income. Bronze plans and gold
+plans have actuarial values of 60 percent and 80 percent, respectively. For people whose income is greater than 250 percent of the FPL, a silver
+plan has a standard 70 percent actuarial value. The cost-sharing amounts (out-of-pocket payments required under insurance policies) are reduced
+for covered people whose income is generally between 100 percent and 250 percent of the FPL. Those cost-sharing reductions generally have the
+effect of increasing the actuarial value of a typical silver plan from 70 percent to 94 percent for people whose income is at least 100 percent of the
+FPL and not more than 150 percent; to 87 percent for people with income greater than 150 percent of the FPL and not more than 200 percent; and to
+73 percent for people with income greater than 200 percent of the FPL and not more than 250 percent.
+Income levels reflect modified adjusted gross income, which equals adjusted gross income plus untaxed Social Security benefits, foreign earned
+income that is excluded from adjusted gross income, tax-exempt interest, and income of dependent filers. A modified adjusted gross income at
+225 percent of the FPL equaled $27,150 in 2017 and $27,300 in 2018; the amount is projected to be $34,550 in 2028.
+FPL = federal poverty level.
+16 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                               May 2018
+
+
+
+     Projected Subsidies for Health Insurance                               health insurance premiums that can be used by self-­
+     Coverage                                                               employed people, including sole proprietors and workers
+     The federal government encourages people to obtain                     in partnerships (who may purchase insurance individ-
+     health insurance by making it less expensive than it                   ually or as part of a group). In addition, some small
+     would be otherwise. For people under age 65, the                       employers that provide health insurance to their employ-
+     government subsidizes health insurance coverage in four                ees are eligible to receive a tax credit of up to 50 percent
+     main ways:                                                             of the cost of that insurance.
+
+     •• Giving tax benefits for work-related coverage,                      JCT estimates that subsidies for work-related coverage
+                                                                            for people under age 65 will total about $272 bil-
+     •• Providing roughly three-fifths of all funding for                   lion in 2018.13 That amount is estimated to grow to
+        Medicaid (while requiring states to provide the                     $489 billion in 2028 and to total $3.7 trillion over the
+        remainder),                                                         2019–2028 period. The amount of the tax subsidy for
+                                                                            work-related coverage is very large because the number
+     •• Offering tax credits to eligible people who purchase                of people with such coverage is large. (It is important to
+        coverage through the health insurance marketplaces,                 note that the estimated subsidies are not equal to the tax
+        and                                                                 revenues that would be collected if those subsidies were
+                                                                            eliminated, because in that event, many people would
+     •• Providing coverage through the Medicare program                     adjust their behavior to reduce the tax liability created by
+        to people under age 65 who receive benefits from the                the change.)
+        Social Security Disability Insurance program or who
+        meet certain other criteria.                                        Medicaid and CHIP
+                                                                            Outlays for all noninstitutionalized Medicaid and CHIP
+     The costs of those subsidies are partly offset by related              enrollees under age 65 who receive full benefits are
+     taxes and penalties that the federal government collects.              estimated to amount to $296 billion in 2018. Over the
+     They include excise taxes on providers of health insur-                2019–2028 period, estimated outlays total $4 trillion:
+     ance and penalty payments from large employers that do                 $842 billion (or 21 percent of the total) for people made
+     not offer health insurance that meets certain standards.               eligible for Medicaid by the ACA and $3.2 trillion (or
+                                                                            79 percent) for people eligible for Medicaid or CHIP
+     If current laws did not change, the net federal subsidy for            otherwise. Medicaid spending for the noninstitution-
+     health insurance coverage for people under age 65—that                 alized population under age 65 accounts for roughly
+     is, the cost of all the subsidies minus the taxes and                  80 percent of total projected Medicaid spending for
+     penalties—would be about $685 billion in 2018 and                      medical services over the 2019–2028 period.
+     would total $9.3 trillion over the 2019–2028 period,
+     CBO and JCT estimate (see Table 2). Those sums reflect                 Nongroup Coverage and the Basic Health Program
+     projections by the agencies about choices that people                  In 2018, subsidies for nongroup coverage obtained
+     would make about obtaining health insurance and are                    through the marketplaces, related spending and reve-
+     subject to considerable uncertainty.                                   nues (that is, premium tax credits, net spending and
+                                                                            revenues related to risk adjustment and reinsurance,
+     Work-Related Coverage                                                  and grants to states), and payments for the Basic Health
+     Health insurance that people receive from employers                    Program will total $55 billion, CBO and JCT estimate.
+     is the most common source of subsidized coverage for                   Over the 2019–2028 period, such costs are projected to
+     people under age 65. Employers’ payments for work-                     total $760 billion and to consist of the following main
+     ers’ health insurance coverage are a form of compen-                   components:
+     sation, but unlike cash compensation, those payments
+     are excluded from income and payroll taxes. In most
+                                                                            13. That estimate excludes federal spending on medical benefits
+     cases, the amounts paid by workers themselves for their                    provided by the Department of Veterans Affairs and on
+     share of the cost of employment-based coverage are                         the Defense Department’s TRICARE program. For more
+     also excluded from income and payroll taxes. Another                       information about those programs, see Congressional Budget
+     work-related subsidy is the income tax deduction for                       Office, “Military and Veterans’ Health Care,” www.cbo.gov/
+                                                                                topics/health-care/military-and-veterans-health-care.
+May 2018                                                 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028   17
+
+
+
+•• Outlays of $624 billion and a reduction in revenues                    Health Program are projected to average $6,300 per
+    of $79 billion for premium tax credits, totaling                      subsidized enrollee in calendar year 2018 and to rise to
+    $703 billion (those tax credits cover a portion                       about $12,440 in 2028.
+    of eligible people’s health insurance premiums
+    and, because they are refundable, they can reduce                     Medicare
+    individuals’ tax liability below zero, resulting in                   Net outlays for Medicare coverage for noninstitutional-
+    outlays);                                                             ized people under age 65 are projected to be $82 billion
+                                                                          in 2018 and to total $1 trillion over the 2019–2028
+•• Outlays of $57 billion for the Basic Health Program;                   period. That amount is about one-eighth of total pro-
+    and                                                                   jected net spending for the Medicare program.
+
+•• Outlays of $70 billion and revenues of roughly the                     Taxes and Penalties
+    same amount related to payments and collections for                   Taxes and penalties related to health insurance cover-
+    risk adjustment and reinsurance.                                      age are expected to reduce the total amount of federal
+                                                                          subsidies for such coverage by $21 billion in 2018.
+The third component of those subsidies is projected                       Under current law, those taxes and penalties would total
+to have no net costs over time. The risk-adjustment                       $313 billion over the 2019–2028 period, CBO and JCT
+and reinsurance programs were established under the                       estimate—mostly from a tax on health insurance pro-
+ACA to stabilize premiums in the nongroup and small-                      viders and from penalties imposed on some employers
+group insurance markets by reducing the likelihood                        for not offering to their employees health insurance that
+that particular insurers with a disproportionate share of                 meets specified standards.
+less healthy enrollees would bear especially high costs.14
+The programs, which were implemented in 2014, make                        Excise Tax on High-Premium Insurance Plans. An
+payments to insurers with less healthy enrollees; those                   excise tax on certain high-cost employment-based cover-
+payments are financed by collecting funds from insurers                   age is scheduled to be imposed beginning in 2022. The
+with healthier enrollees in the case of risk adjustment                   tax was originally supposed to take effect in 2018, but
+and by an assessment on a broad range of insurers in                      lawmakers have delayed its implementation until 2022.15
+the case of reinsurance. The payments under the risk-­                    In CBO and JCT’s projections, collections of that tax
+adjustment and reinsurance programs are recorded in                       total $47 billion over the 2019–2028 period.
+the budget as mandatory outlays, and the collections
+are recorded as revenues. In CBO’s projections for the                    The excise tax is expected to cause some employers and
+2019–2028 period, risk-adjustment and reinsurance pay-                    workers to shift to health plans with lower premiums in
+ments and collections total about $70 billion; almost all                 order to entirely avoid paying the tax or to reduce their
+of that amount is for risk adjustment, as the last claims                 tax liability. Those shifts will generally increase income
+eligible for the reinsurance program are from plan year                   tax revenues, CBO and JCT estimate, because affected
+2016. (Collections and payments ultimately offset each                    workers will receive less of their income in nontaxable
+other exactly, but because of differences in the timing of                health benefits and more in taxable wages. Including
+collections and payments, slight discrepancies between                    those increases in income tax revenues, JCT estimates
+the two will occur in any given period.)                                  receipts stemming from the imposition of the excise tax
+                                                                          to total $168 billion over the coming decade.16
+Subsidies for insurance obtained through the market-
+places and outlays for the Basic Health Program depend                    15. See section 101 of Div. P of the Consolidated Appropriations
+on the number of people who purchase such coverage;                           Act, 2016, P.L. 114-113, 129 Stat. 2242, 3037, and section
+                                                                              4002 of an act making further continuing appropriations for the
+the premiums for benchmark plans; and certain charac-
+                                                                              fiscal year ending September 30, 2018, and for other purposes,
+teristics of enrollees, such as age, family size, and income.                 P.L. 115-120, 132 Stat. 28, 29.
+Combined, those subsidies and outlays for the Basic
+                                                                          16. That amount is shown as a memorandum item in Table 2.
+                                                                              If workers’ wages were instead held constant, their total
+14. The small-group insurance market is for health insurance                  compensation would be reduced by the amount of the change in
+    generally purchased by or through employers with up to 50                 premiums. Their employers would have smaller deductions for
+    employees; starting in 2016, states could expand the definition to        compensation costs and hence more taxable income—and the
+    include employers with up to 100 employees.                               resulting total revenues would be similar.
+18 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                                       May 2018
+
+
+
+     Table 2 .
+     Net Federal Subsidies Associated With Health Insurance Coverage for People Under Age 65
+     Billions of Dollars, by Fiscal Year
+                                                                                                                                             Total,
+                                                                                                                                            2019–
+                                                   2018   2019   2020   2021    2022       2023   2024     2025     2026     2027      2028 2028
+     Work-Related Coverage
+       Tax exclusion for employment-based
+        coveragea,b                                 266    276    293    310      326       343     361      380      426      458      480      3,653
+       Income tax deduction for self-
+        employment health insurancec                  5      5      5      5        6         6       7        7        7        8        8         64
+       Small-employer tax creditsb                    1      1      1      1        1         1       1        1        1        1        1          8
+           Subtotal                                 272    282    299    316      332       350     368      387      434      466      489      3,725
+     Medicaid and CHIPd
+       Made eligible for Medicaid by the ACA         59     62     63     68       74        80      87       93       99      105      111        842
+       Otherwise eligible for Medicaid              221    233    245    260      276       293     311      329      348      368      388      3,049
+       CHIP                                          16     16     14     13       13        13      14       14       15       15       16        143
+          Subtotal                                  296    310    323    340      363       386     411      436      462      488      514      4,034
+     Nongroup Coverage and the Basic Health
+     Program
+       Premium tax credit outlays                    43     47     51     57       64        66      67       68       67        68       70        624
+       Premium tax credit revenue reductions          6      6      6      6        7         7       8        8       10        11       11         79
+           Subtotal, premium tax credits             49     53     57     63       71        73      74       75       76        78       81        703
+       Cost-sharing outlays                           0      0      0      0        0         0       0        0        0         0        0          0
+       Outlays for the Basic Health Program           4      4      4      5        5         6       6        6        7         7        8         57
+       Collections for risk adjustment and
+        reinsurance                                  -5     -5     -6      -6      -7        -7       -7       -8       -8       -8       -9         -71
+       Payments for risk adjustment and
+        reinsurance                                   7      5      6      6        6         7       7        8        8         8        9         70
+       Marketplace grants to states                   *      0      0      0        0         0       0        0        0         0        0          0
+           Subtotal                                  55     57     61     68       76        79      80       82       83        85       89        760
+     Medicaree                                       82     84     88     93       97       102     106      111      116      122      129      1,049
+     Taxes and Penalties Related to Coverage
+       Gross collections of excise tax on high-
+        premium insurance plansf                      0      0      0      0       -1        -5       -5       -6       -8      -11      -12         -47
+       Penalty payments by uninsured people          -4     -3      0      0        0         0        0        0        0        0        0          -3
+       Net receipts from tax on health insurance
+        providersg                                  -13      0    -14    -15      -16       -17     -18       -19      -20      -21      -22        -161
+       Gross collections of employer penaltiesf      -4     -8    -10    -11       -8        -9     -10       -10      -11      -12      -12        -101
+           Subtotal                                 -21    -11    -24    -26      -26       -31     -33       -35      -38      -43      -45        -313
+     Net Subsidies                                 685    723    747     791     843       886     933       981 1,057 1,118 1,176 9,255
+
+                                                                                                                                          Continued
+
+
+     Tax on Health Insurance Providers. Health insurers are                 providers, are fully or partly exempt from the tax.17 Net
+     subject to an excise tax (though legislation eliminated                revenues from the tax will be $13 billion in 2018 and
+     it for calendar year 2019). The law specifies the total                under current law would increase to about $22 billion by
+     amount of tax to be assessed, and that total is divided                2028, for a total of $161 billion over the decade, CBO
+     among insurers according to their share of total appli-                and JCT estimate.
+     cable premiums charged in the previous year. Some
+     health insurers, such as firms operating self-insured plans
+                                                                            17. A self-insured firm essentially acts as its own insurer and bears
+     and certain state government entities and tax-exempt                       much of the financial risk of providing coverage to its workers.
+May 2018                                                       Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028            19
+
+
+
+Table 2.                                                                                                                                        Continued
+Net Federal Subsidies Associated With Health Insurance Coverage for People Under Age 65
+Billions of Dollars, by Fiscal Year
+                                                                                                                                                   Total,
+                                                                                                                                                  2019–
+                                                2018     2019      2020     2021     2022     2023      2024     2025       2026    2027     2028 2028
+Memorandum:
+Average Subsidy per Subsidized
+Marketplace or Basic Health Program
+Enrollee (Dollars)                             6,300     7,210     8,010    9,330    9,970 10,200 10,740 11,050 11,440 11,940 12,440                     n.a.
+Collections of Excise Tax on High-Premium
+Insurance Plans, Including the Associated
+Effects on Revenues of Changes in Taxable
+Compensation                                        0          0       0        0        -8      -16      -20       -24      -28      -34       -39     -168
+
+Sources: Congressional Budget Office; staff of the Joint Committee on Taxation.
+Positive numbers indicate an increase in the deficit, and negative numbers indicate a decrease in the deficit.
+This table excludes outlays made by the federal government in its capacity as an employer.
+ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; JCT = Joint Committee on Taxation; n.a. = not applicable; * = between zero and
+$500 million.
+a. Includes the effect on tax revenues of the exclusion of premiums for people under age 65 with employment-based insurance from federal income
+   and payroll taxes and includes the effects on taxable wages of the excise tax on high-cost plans and penalty payments by employers. JCT made this
+   projection; it differs from JCT’s estimate of the tax expenditure for the exclusion of employer-paid health insurance because effects stemming from
+   the exclusion for people over age 65 are excluded here and because the Federal Insurance Contributions Act tax exclusion for employer-paid health
+   insurance is included here.
+b. Includes increases in outlays and reductions in revenues.
+c. JCT made this projection; it does not include effects stemming from the deduction for people over age 65.
+d. For Medicaid, the outlays reflect only medical services for noninstitutionalized enrollees under age 65 who have full Medicaid benefits. Also, the
+   federal government covers a larger share of costs for Medicaid enrollees whom the ACA made eligible for the program than for people otherwise
+   eligible for Medicaid; the government therefore tracks those groups separately.
+e. For Medicare, the outlays are for benefits net of offsetting receipts for noninstitutionalized Medicare beneficiaries under age 65.
+f. The excise tax is scheduled to go into effect in 2022. Excludes the associated effects on revenues of changes in taxable compensation, which are included
+   in the estimate of the tax exclusion for employment-based insurance. If those effects were included, net revenues stemming from the excise tax would total
+   $168 billion over the 2019–2028 period, and revenues from penalty payments by employers would total $79 billion over that 10-year period.
+g. Net receipts include effects of the excise tax on individual and corporate tax receipts. The tax is suspended in 2019.
+
+
+Penalties on Employers. Some large employers that do                             employers that pay the penalties are projected to reduce
+not offer health insurance coverage that meets certain                           other revenues by $22 billion, because employers would
+standards under the ACA will owe a penalty if they have                          generally be expected to shift the costs of the penalties
+any full-time employees who receive a subsidy through                            to workers by lowering taxable wages. Once that shift
+a health insurance marketplace.18 The requirement                                is taken into account, the net reduction in the deficit is
+generally applies to employers with at least 50 full-time-­                      $79 billion.
+equivalent employees. In CBO and JCT’s projections,
+payments of those penalties total $101 billion over the                          Uncertainty Surrounding the Estimates
+2019–2028 period. However, the increased costs for                               The ways in which federal agencies, states, insurers,
+                                                                                 employers, individuals, doctors, hospitals, and other par-
+                                                                                 ties will behave in the future are all difficult to predict, so
+18. To meet the standards, the cost to employees for self-only coverage
+    must not exceed a specified share of their income (which is
+                                                                                 the estimates in this report are uncertain. CBO and JCT
+    9.56 percent in 2018 and is scheduled to grow over time), and the            have endeavored to develop budgetary estimates that are
+    plan must pay at least 60 percent of the cost of covered benefits.           in the middle of the distribution of potential outcomes.
+20 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                                May 2018
+
+
+
+     The actual distribution of health insurance coverage in                •• The number of uninsured people is higher;
+     future years could differ from the projections presented
+     in this report for a variety of reasons. If national eco-              •• Enrollment in subsidized and unsubsidized nongroup
+     nomic trends diverge from CBO’s economic forecast, for                     coverage is lower;
+     example, that would alter the number of people offered
+     insurance by their employers, as well as the number of                 •• Enrollment in Medicaid is lower; and
+     people eligible for Medicaid or coverage through the
+     marketplaces. Additionally, changes in laws or regula-                 •• Enrollment in employment-based coverage is higher.
+     tions would affect health insurance markets. For exam-
+     ple, if proposed regulations take effect, AHPs and STLDI               Uninsured. In CBO and JCT’s current projections,
+     plans may have smaller or larger effects on enrollment                 an average of 3 million more people are uninsured
+     and premiums in the small-group and nongroup insur-                    between 2018 and 2027 than the agencies estimated
+     ance markets than projected in this report. Depending                  last September. However, the change in the number of
+     on how state insurance commissioners regulate those                    uninsured people varies significantly over that 10-year
+     plans, those markets may expand, shrink, or, in some                   period: In 2018, 1 million fewer people are projected to
+     areas of the country, become unstable. Furthermore,                    be uninsured, and in 2027, 5 million more people are
+     such economic and regulatory factors may interact with                 projected to be uninsured.
+     one another in a variety of ways to bring about outcomes
+     that differ from the projections presented here.                       Effects of Eliminating the Individual Mandate Penalty. The
+                                                                            primary reason for the increase in the projected number
+     Many other factors will also affect federal subsidies for              of uninsured people in most years is the elimination of
+     health care. One important factor is the extent to which               the penalty related to the individual mandate beginning
+     the emergence and adoption of health care technology                   in 2019. Without a penalty for not having insurance,
+     will raise or lower costs. New and less expensive medical              fewer people are projected to enroll in health insurance
+     procedures or treatments could prove effective in helping              because some people would have enrolled to avoid
+     patients, which could lower costs. But other beneficial                paying the penalty and because some people are expected
+     procedures and treatments might be more expensive.                     to forgo insurance in response to the resulting higher
+     Other factors that could affect health care costs are                  premiums in the nongroup market.
+     changes in the structure of payment systems and inno-
+     vations in the delivery of health care. Those changes                  The projections explained in this report incorporate
+     could encourage providers to supply more cost-effective                revised methods for estimating the effects of eliminating
+     treatments and reduce costs per enrollee. Other changes                the penalty. Using those updated methods, CBO and
+     could reach previously underserved populations and raise               JCT estimate the reduction in health insurance coverage
+     costs per enrollee.                                                    is about one-third smaller than the agencies previously
+                                                                            estimated.19
+     Changes in the Estimates of Insurance
+     Coverage and Subsidies Since September                                 The update was prompted by a reassessment of the
+     2017                                                                   decline in the number of uninsured people since
+     In CBO and JCT’s current projections for the 2018–                     2012 and the reasons for it. CBO and JCT have long
+     2027 period (the span covered by both last year’s projec-              attributed only part of the decline to financial factors
+     tions and the current ones), about 3 million more people               that reduced the cost of obtaining coverage or increased
+     are uninsured, on average, than the agencies estimated                 the cost of being uninsured: the expansion of pub-
+     in September 2017. The agencies have decreased their                   licly financed coverage by Medicaid, the availability of
+     estimate of the net federal subsidies associated with                  subsidies for insurance obtained through the market-
+     health insurance coverage for people under age 65 from                 places, and the financial effect of the individual mandate
+     $9.2 trillion to $8.8 trillion for that period (see Table 3).          penalty. The agencies have attributed the remainder to
+                                                                            nonfinancial factors that lowered barriers to obtaining
+     Changes in the Estimates of Insurance Coverage
+     In most years of the 2018–2027 period, CBO and JCT                     19. For information on the agencies’ prior estimate, see
+     have changed their projections in the following ways:                      Congressional Budget Office, Repealing the Individual Health
+                                                                                Insurance Mandate: An Updated Estimate (November 2017),
+                                                                                www.cbo.gov/publication/53300.
+May 2018                                                  Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028     21
+
+
+
+coverage, including simplified procedures for participat-                  available source each year and provides more reliable
+ing in Medicaid, the existence of the marketplaces, out-                   estimates derived from a larger sample.22 The revisions
+reach and advertising, and market rules having the effect                  also took into account information from analysts at other
+of broadening coverage.20 Other nonfinancial factors                       organizations.23
+are related to the individual mandate, including people’s
+tendency to comply with laws, widespread and growing                       Effects of Other Factors. Partially offsetting those changes
+expectations that most people should have coverage,                        to methods are some changes that would, all else being
+and people’s greater responsiveness to penalties than to                   equal, tend to lower the estimated number of uninsured
+subsidies.21                                                               people:
+
+In CBO and JCT’s current projections, compared with                        •• CBO and JCT have updated their projections of
+earlier ones:                                                                  premiums in the nongroup market to account for
+                                                                               how insurers and state insurance commissioners
+•• The total effect of all nonfinancial factors is smaller;                    reacted to the lack of a direct appropriation for CSRs.
+                                                                               As a result of that change in funding, about 2 million
+•• The nonfinancial factors associated with the mandate                        more people are estimated to purchase coverage
+    explain a smaller share of the total effect of all                         through the nongroup market in most years than
+    nonfinancial factors; and                                                  would have if the federal government had continued
+                                                                               to directly reimburse insurers for the cost of CSRs;
+•• The mandate has been in place for an additional                             some of those people would otherwise have been
+    year (five years in total), and people’s expectations                      uninsured.
+    about whether one should have coverage are more
+    established and, in CBO’s current judgment, less                       •• CBO and JCT have incorporated the effects of two
+    sensitive to repealing the legal mandate.                                  proposed regulations that would expand AHPs and
+                                                                               STLDI plans. In particular, following the usual
+Each of those revisions reduced the agencies’ estimates                        procedures for incorporating the effects of proposed
+of the effects of eliminating the mandate penalty, which                       rules, the agencies have incorporated a 50 percent
+include eliminating the effects of the financial penalty                       chance that the final issued rules will be the same
+and almost all of the nonfinancial effects of the individ-                     as the proposed ones and a 50 percent chance that
+ual mandate.                                                                   no new rules like the proposed ones will be issued.
+                                                                               Accordingly, the number of uninsured people in
+Those revisions were based in part on CBO’s analysis of                        the baseline is projected to be between 500,000 and
+data from the National Health Interview Survey (NHIS)                          1 million lower in most years than it would otherwise
+to discern changes over time in the number of uninsured                        have been.
+people. Whereas CBO and JCT previously relied more
+heavily on estimates from the Medical Expenditure Panel                    22. For a discussion of the data that CBO and JCT use, see
+Survey—Household Component, the agencies now use                               Congressional Budget Office, How CBO Defines and Estimates
+the NHIS as their primary benchmark for information on                         Health Insurance Coverage for People Under Age 65 (May 2018),
+the number of uninsured people because it is the earliest                      www.cbo.gov/publication/53822.
+                                                                           23. See Ashley Kirzinger and others, Kaiser Health Tracking Poll—
+                                                                               March 2018: Non-Group Enrollees (April 3, 2018), https://
+20. Those market rules include prohibiting insurers from denying
+                                                                               tinyurl.com/y9osz5pm; John Hsu and others, “Eliminating the
+    coverage or varying premiums because of an enrollee’s health
+                                                                               Individual Mandate Penalty in California: Harmful but Non-
+    status, or limiting coverage because of preexisting medical
+                                                                               Fatal Changes in Enrollment and Premiums,” Health Affairs Blog
+    conditions; they allow insurers to vary premiums only on the
+                                                                               (blog entry, March 1, 2018), https://tinyurl.com/ybmbbob9;
+    basis of age, tobacco use, and geographic location. In addition,
+                                                                               S&P Global Ratings, “U.S. Tax Reform: Repeal of the Health
+    the market rules require that nongroup plans cover certain
+                                                                               Insurance Mandate Will Save Less Than Expected, and Will Not
+    categories of benefits defined as essential.
+                                                                               Support the Current Insurance Market” (November 16, 2017);
+21. For additional information, see Alexandra Minicozzi, Unit                  Paul Spitalnic, Estimated Financial Effect of the “American Health
+    Chief, Health Insurance Modeling Unit, Congressional Budget                Care Act of 2017” (Centers for Medicare & Medicaid Services,
+    Office, Modeling the Effect of the Individual Mandate on Health            Office of the Actuary, June 13, 2017), https://go.usa.gov/xQDfG;
+    Insurance Coverage (presentation to CBO’s Panel of Health                  and Linda J. Blumberg, Matthew Buettgens, and John Holahan,
+    Advisers, Washington, D.C., September 15, 2017), www.cbo.                  Implications of Partial Repeal of the ACA Through Reconciliation
+    gov/publication/53105.                                                     (Urban Institute, December 2016), https://tinyurl.com/y6vkugs4.
+22 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                                     May 2018
+
+
+
+     Table 3 .
+     Comparison of Current and Previous Projections of Health Insurance Coverage and Net Federal Subsidies
+     for People Under Age 65
+
+                                                                           2018                                          2018–2027
+                                                           September     Spring 2018                        September     Spring 2018
+                                                         2017 Projection Projectiona     Difference       2017 Projection Projectiona     Difference
+                                                                                                      b
+                                                            Insurance Coverage During the Year            Average Insurance Coverage Over the Periodb
+                                                                    (Millions of people)                              (Millions of people)
+     Total Population                                         273              273          *                  275                275            *
+     Employment-Based Coverage                                157              158          1                  153                156           3
+     Medicaid and CHIPc
+        Made eligible for Medicaid by the ACA                 13                12            *                 15               13             -2
+        Otherwise eligible for Medicaid or CHIP               56                55           -1                 55               55              *
+            Total                                             68                67           -1                 70               68             -1
+     Nongroup Coverage and the Basic Health Program
+        Subsidized nongroup                                    9                 8           -2                 10                7             -3
+        Unsubsidized nongroup                                  6                 7            1                  7                6             -2
+            Total                                             16                15           -1                 18               13             -5
+        Coverage through the Basic Health Programd             1                 1            *                  1                1              *
+     Medicaree                                                 8                   8             *                9                8             *
+     Other Coveragef                                           5                   5             *                5                5             *
+                 g
+     Uninsured                                                30                29           -1                 31               34              3
+
+                                                               Effects on the Federal Deficith             Effects on the Cumulative Federal Deficit
+                                                                     (Billions of dollars)                    Over the Periodh (Billions of dollars)
+     Work-Related Coverage
+       Tax exclusion for employment-based coveragei,j        297               266          -31              3,796            3,439           -357
+       Income tax deduction for self-employment health
+        insurancek                                             7                 5           -2                 91               61            -30
+       Small-employer tax creditsj                             1                 8            7                 10                8             -2
+           Subtotal                                          306               279          -26              3,897            3,508           -389
+     Medicaid and CHIPl
+       Made eligible for Medicaid by the ACA                  76                59          -17              1,036              791           -245
+       Otherwise eligible for Medicaid or CHIP               238               237           -2              2,981            3,025             44
+          Subtotal                                           315               296          -19              4,017            3,815           -202
+     Nongroup Coverage and the Basic Health Program
+       Premium tax credits                                    47                49            2                605              671             66
+       Cost-sharing outlays                                    9                 0           -9                 99                0            -99
+       Outlays for the Basic Health Program                    5                 4           -1                 69               54            -15
+          Subtotal                                            62                55           -7                773              725            -48
+     Medicarem                                                81                82               2           1,011            1,003             -8
+     Taxes and Penalties Related to Coverage
+       Gross collections of excise tax on high-premium
+        insurance plansn                                        0              0                 0              -29              -36            -7
+       Penalty payments by uninsured people                    -4             -4                 **             -51               -7            44
+       Net receipts from tax on health insurance
+        providerso                                            -13            -13                 0             -166            -152            13
+       Gross collections of employer penaltiesn               -12             -4                 7             -207             -93           114
+          Subtotal                                            -28            -21                 7             -453            -289           165
+     Net Subsidieso                                          735            685             -50              9,245            8,764          -481
+
+
+                                                                                                                                          Continued
+May 2018                                                     Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028       23
+
+
+
+Sources: Congressional Budget Office; staff of the Joint Committee on Taxation.
+Estimates of insurance coverage apply to calendar years, and estimates of the effect on the federal deficit apply to fiscal years.
+ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; JCT = Joint Committee on Taxation; * = between -500,000 and 500,000;
+** = between zero and $500 million.
+a. Estimates are from CBO's adjusted April 2018 baseline. The adjustment reflects updates to the preliminary projections (contained in The Budget and
+   Economic Outlook: 2018 to 2028, released on April 9, 2018) for subsidies for insurance purchased through the marketplaces established under the
+   ACA as well as for revenues related to health care.
+b. Estimates include noninstitutionalized civilian residents of the 50 states and the District of Columbia who are younger than 65. The components
+   do not sum to the total population because some people report multiple sources of coverage. CBO and JCT estimate that in most years, 10 million
+   people (or 4 percent of insured people) have multiple sources of coverage, such as employment-based coverage and Medicaid. Estimates reflect
+   average monthly enrollment over the course of a year and include spouses and dependents covered under family policies.
+c. Includes noninstitutionalized enrollees with full Medicaid benefits. Estimates are adjusted to account for people enrolled in more than one state.
+d. The Basic Health Program, created under the ACA, allows states to establish a coverage program primarily for people with income between
+   138 percent and 200 percent of the federal poverty guidelines. To subsidize that coverage, the federal government provides states with funding
+   equal to 95 percent of the subsidies for which those people would otherwise have been eligible through a marketplace.
+e. Includes noninstitutionalized Medicare enrollees under age 65. Most Medicare-eligible people under age 65 qualify for Medicare because they
+   participate in the Social Security Disability Insurance program.
+f. Includes people with other kinds of insurance, such as student health plans, coverage provided by the Indian Health Service, and coverage from
+   foreign sources.
+g. Includes unauthorized immigrants, who are ineligible either for marketplace subsidies or for most Medicaid benefits; people ineligible for Medicaid
+   because they live in a state that has not expanded coverage; people eligible for Medicaid who do not enroll; and people who do not purchase
+   insurance available through an employer, through the marketplaces, or directly from an insurer.
+h. Positive numbers indicate an increase in the deficit, and negative numbers indicate a decrease in the deficit.
+i. Includes the effect on tax revenues of the exclusion of premiums for people under age 65 with employment-based insurance from federal income
+   and payroll taxes and includes the effects on taxable wages of the excise tax on high-cost plans and penalty payments by employers. JCT made this
+   projection; it differs from JCT’s estimate of the tax expenditure for the exclusion of employer-paid health insurance because effects stemming from
+   the exclusion for people over age 65 are excluded here and because the Federal Insurance Contributions Act tax exclusion for employer-paid health
+   insurance is included here.
+j. Includes increases in outlays and reductions in revenues.
+k. JCT made this projection; it does not include effects stemming from the deduction for people over age 65.
+l. For Medicaid, the outlays reflect only medical services for noninstitutionalized enrollees under age 65 who have full Medicaid benefits. Also, the
+   federal government covers a larger share of costs for Medicaid enrollees whom the ACA made eligible for the program than for people otherwise
+   eligible for Medicaid; the government therefore tracks those groups separately.
+m. For Medicare, the outlays are for benefits net of offsetting receipts for noninstitutionalized Medicare beneficiaries under age 65.
+n. Excludes the associated effects on revenues of changes in taxable compensation, which are included in the estimate of the tax exclusion for
+   employment-based insurance.
+o. Net receipts include the effects of the excise tax on individual and corporate tax receipts. The tax is suspended in 2019.
+
+
+•• CBO and JCT have updated their estimates to                                  10-year period, subsidized enrollment is lower by 3 mil-
+    include the recently enacted extension of funding                           lion people, and unsubsidized enrollment is lower by
+    for CHIP from 2018 to 2027. Because some people                             2 million. Projections of enrollment in the Basic Health
+    who will gain coverage through CHIP would                                   Program are not noticeably different.
+    otherwise have gone uninsured, its extension reduces
+    projections of the number of uninsured people by                            The 2017 tax act’s elimination of the individual mandate
+    fewer than 500,000 in each year.                                            penalty accounts for most of the reduction in the projec-
+                                                                                tions of nongroup enrollment: Fewer people are expected
+Nongroup Coverage and the Basic Health Program.                                 to enroll in coverage through the nongroup market
+Average monthly enrollment in the nongroup market                               as a consequence. In addition, the extension of CHIP
+is now projected to be 1 million lower in 2018 and                              funding from 2018 through 2027 reduced estimates of
+5 million lower, on average, between 2018 and 2027                              enrollment in the nongroup market because some people
+than estimated in September 2017. On average, over the
+24 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                       May 2018
+
+
+
+     who will gain coverage through CHIP would otherwise                    enrollment in employment-based coverage. Finally,
+     have obtained nongroup coverage.                                       partly on the basis of actual premiums for 2018, the
+                                                                            agencies increased their projections of gross premiums
+     Those reductions in nongroup coverage are somewhat                     for plans offered through the nongroup market, thereby
+     offset by the lack of direct federal funding for CSR                   increasing projected enrollment in employment-based
+     payments. As discussed above, CBO and JCT estimate                     coverage. (Because alternative sources of coverage would
+     that funding CSRs through higher gross premiums and                    be more expensive, more employers are expected to offer
+     therefore higher premium tax credits will result in about              insurance to their employees.)
+     2 million more people purchasing coverage through the
+     nongroup market in most years than would have if the                   Partially offsetting those factors increasing employment-­
+     federal government had continued to directly reimburse                 based coverage is the elimination of the individual
+     insurers for the cost of CSRs. In addition, CBO and JCT                mandate penalty beginning in 2019. That factor has led
+     estimate that the proposed regulations that would expand               CBO and JCT to lower their estimates of the number
+     STLDI plans would increase the number of people                        of people with employment-based coverage by 2 million
+     enrolled in nongroup coverage by fewer than 500,000                    in most years after 2018, relative to the September 2017
+     people. (That estimate reflects a 50 percent probability               projections.
+     that the regulations will be finalized as proposed.)
+                                                                            Changes in the Estimates of Subsidies, Penalties, and
+     Medicaid and CHIP. Relative to the September 2017                      Taxes
+     estimates, current estimates of enrollment in Medicaid                 In CBO and JCT’s current projections, the net cost to
+     and CHIP are 1 million lower for most years over the                   the federal government of subsidizing health insurance
+     2018–2027 period. The elimination of the individual                    coverage is $50 billion lower in 2018 and $481 billion
+     mandate penalty was the largest factor reducing pro-                   (or about 5 percent) lower over the 2018–2027 period
+     jected enrollment. In CBO’s estimation, the penalty for                than it was in the agencies’ September 2017 projections.
+     not having insurance encouraged more people to enroll                  Reduced estimates of the net cost of the tax exclusion for
+     in Medicaid than would otherwise have been the case.                   employment-based coverage and of Medicaid spending
+     For example, some people applied for coverage in the                   explain most of that decrease.
+     marketplaces as a result of the penalty and turned out
+     to be eligible for Medicaid, and some Medicaid-eligible                Tax Exclusion for Employment-Based Coverage.
+     adults and children would have had to pay a penalty                    Estimates of the net cost of the tax exclusion for
+     if they did not obtain insurance. As a result, when the                employment-­based coverage are now $31 billion lower
+     penalty is eliminated, beginning in 2019, fewer people                 in 2018 and $357 billion lower over the 2018–2027
+     will enroll in Medicaid, CBO expects.                                  period. The cost of the exclusion depends on the
+                                                                            number of people with employment-based coverage,
+     Partially offsetting that effect is additional estimated               the marginal tax rates of people enrolled in that cov-
+     enrollment in CHIP stemming from the extension of                      erage, and premiums for employment-based coverage.
+     funding for that program from 2018 through 2027.                       Although total enrollment in employment-based cov-
+                                                                            erage is now projected to be higher than the September
+     Employment-Based Coverage. CBO and JCT increased                       estimate, two other changes more than offset that effect:
+     last year’s projections of enrollment in employment-­                  As a result of changes enacted in the 2017 tax act, mar-
+     based insurance coverage by 1 million people in 2018                   ginal tax rates are estimated to be lower through 2025,
+     and by an average of 3 million people between 2018 and                 and on the basis of new information available from the
+     2027. Those net increases are the result of three main                 Internal Revenue Service about premiums in 2015,
+     factors. First, the upward revision reflects an updated                average premiums for employment-based coverage are,
+     assessment of administrative data and data from house-                 on net, estimated to be lower.
+     hold and employer surveys, which has led CBO and JCT
+     to increase their estimate of the total number of people               Medicaid and CHIP. CBO has reduced its projections
+     with employment-based coverage before 2018. Second,                    of outlays for Medicaid and CHIP by $19 billion in
+     in its latest economic forecast, CBO projects that more                2018 and by $202 billion over the 2018–2027 period.
+     people will be employed in most years over the coming                  Lower spending for Medicaid accounts for $280 billion
+     decade than previously estimated, which boosts projected               of that net reduction, mostly because the elimination
+May 2018                                       Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028   25
+
+
+
+of the individual mandate penalty is expected to lower          penalties will be collected from people who are
+enrollment in the program. In addition, the extension of        uninsured in 2019 or later years.
+funding for CHIP from 2018 through 2027 is estimated
+to generate savings for Medicaid because CBO had                In addition, CBO and JCT have reduced their estimate
+expected that, in the absence of extended funding for           of collections of penalty payments from employers that
+CHIP, states would switch some children who had been            do not offer coverage meeting the ACA’s standards by
+enrolled in CHIP to Medicaid.                                   $7 billion in 2018 and by $114 billion over the 2018–
+                                                                2027 period as a result of new data from the Treasury
+CBO also has made technical revisions that have reduced         Department showing less reported penalty liability than
+its projections of Medicaid spending over the next              previously projected.
+decade. That reduction stems largely from lower-­than-
+anticipated per capita costs in 2017 for people made eli-       Comparisons of CBO and JCT’s Projections
+gible for Medicaid under the ACA and lower projections          With Actual Coverage and Subsidies
+of cost growth for those enrollees.                             In order to improve CBO and JCT’s baseline projec-
+                                                                tions, the agencies compare their projections of health
+As a result of the extension of funding for CHIP, CBO’s         insurance coverage and federal subsidies for people under
+current projection of outlays for the program over              age 65 with actual enrollment and costs reported by the
+the 2018–2027 period is $78 billion higher than the             Administration, state governments, and surveys when-
+September 2017 estimate.                                        ever possible. This report compares projections for 2017
+                                                                published in March 2016 and September 2017 with
+Subsidies for Nongroup Coverage and the Basic Health            actual amounts for 2017 (see Table 4).
+Program. CBO and JCT’s estimates of the net cost of
+subsidies for coverage through the marketplaces, along          Nongroup Coverage and the Basic Health Program
+with estimates of related spending and revenues, are            CBO and JCT’s March 2016 projection of subsidies
+now $7 billion lower for 2018 and $48 billion lower for         for nongroup coverage obtained through the market-
+the 2018–2027 period. That net reduction results from           places, related spending and revenues, and payments
+the agencies’ lower projections of subsidized enrollment        for the Basic Health Program accounted for the largest
+through the marketplaces, partly offset by an increase in       estimating error for 2017. The agency estimated that
+the estimated per-person cost of that coverage. The elimi-      those subsidies would total $55 billion in 2017—about
+nation of the individual mandate penalty accounts for           $11 billion, or about 25 percent, more than the actual
+most of the reduction in nongroup enrollment.                   amount reported by the Administration for 2017.
+
+The estimated per-person cost of subsidized nongroup            CBO and JCT overestimated costs to the federal govern-
+coverage is higher in the current projections for two           ment because they overestimated the number of people
+main reasons. The lack of direct funding for CSRs               who would enroll through the marketplaces, and receive
+increased average gross premiums for benchmark plans,           subsidies, in 2017. In March 2016, CBO and JCT esti-
+which results in higher average subsidies. In addition,         mated that 12 million people would enroll in subsidized
+the elimination of the individual mandate penalty is            coverage through the marketplaces—about 4 million,
+expected to result in a less healthy mix of enrollees,          or 50 percent, more than the actual number. At the
+thereby increasing projected average gross premiums and,        time, CBO and JCT expected enrollment to grow from
+therefore, subsidies.                                           2016 to 2017 as more people gained experience with
+                                                                the marketplaces and more employers responded to the
+Penalties and Taxes Related to Coverage. CBO and JCT            availability of subsidies by declining to offer insurance
+have lowered their estimates of collections of penalty          to their employees. However, enrollment through the
+payments by individuals who do not purchase health              marketplaces changed little in 2017. As a result, in their
+insurance coverage meeting the ACA’s standards by less          September 2017 projections, CBO and JCT significantly
+than $500,000 in 2018 and by $44 billion over the               reduced their estimates of enrollment through the mar-
+2018–2027 period. That reduction stems almost entirely          ketplaces in 2017 and later years.
+from the 2017 tax act and its elimination of the penalty
+associated with the individual mandate beginning in             The effect on subsidies of overestimating enrollment
+2019. As a result, CBO and JCT expect that no such              in the March 2016 projection was partially offset by
+26 Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2018 to 2028                                                    May 2018
+
+
+
+     Table 4 .
+     Selected Estimates of Health Insurance Coverage and Net Federal Subsidies for People Under Age 65 in
+     CBO’s March 2016 and September 2017 Projections Compared With Actual Coverage and Subsidies in 2017
+
+                                                                                                                      Difference,     Difference,
+                                                                     March 2016   September                          March 2016–      September
+                                                                      Baseline  2017 Projection         Actual          Actual       2017–Actual
+                                                                             Selected Categories of Health Insurance Coverage for People
+                                                                                Under Age 65 (Millions of people, calendar year 2017)
+     Nongroup Coverage Purchased Through the Health Insurance
+     Marketplacesa
+       Subsidized                                                           12              8               8                4               *
+       Unsubsidized                                                          3              2               2                1               *
+          Total                                                             15             10              10                5               *
+     Basic Health Programb                                                  1               1                1               *               *
+                 c
+     Uninsured                                                              26             28              28               -2               *
+
+                                                                    Selected Categories of Net Federal Subsidies Associated With Health Insurance
+                                                                        Coverage for People Under Age 65 (Billions of dollars, fiscal year 2017)
+     Medicaid and CHIPd
+       Medicaide                                                           279            280             276                3               5
+       CHIP                                                                 13             16              16               -3              -1
+          Total                                                            292            296             292               -1               4
+     Nongroup Coverage and the Basic Health Program
+       Premium tax creditsf                                                 43             34               35               8              -1
+       Cost-sharing outlaysf                                                 9              7                6               3               1
+       Outlays for the Basic Health Programf                                 4              5                4              -1              **
+       Collections for risk adjustment and reinsuranceg                    -11             -9              -10              -1               1
+       Payments for risk adjustment and reinsuranceg                        10              9                9               2              **
+           Total                                                            55             45               45              11               1
+
+                                                                                                                                         Continued
+
+
+     underestimating the average costs per subsidized enroll-                    Other Subsidies and Revenues
+     ee.24 In March 2016, CBO and JCT's estimate of average                      For all other categories of subsidies, taxes, and penalties
+     costs per subsidized marketplace or Basic Health Program                    related to coverage for people under age 65 for which
+     enrollee was too low—by about 10 percent. Using                             actual information for 2017 is available, CBO and JCT’s
+     information from the beginning of 2017, CBO and JCT                         March 2016 and September 2017 projections for 2017
+     increased their estimates of average costs in that year and                 differed by less than 5 percent from the actual amounts.
+     later years in their September 2017 projection. All told,                   For example, CBO estimated in March 2016 that outlays
+     the agencies’ September 2017 projection of subsidies for                    for noninstitutionalized Medicaid and CHIP enrollees
+     nongroup coverage obtained through the marketplaces,                        under age 65 who receive full benefits would be $292
+     related spending and revenues, and Basic Health Program                     billion and in September 2017, $296 billion. Actual
+     payments for 2017 turned out to be $1 billion higher                        spending in 2017 was $292 billion.
+     than the actual amount for that fiscal year.25
+                                                                                    projection of enrollment by its projection of average costs is
+                                                                                    substantially larger than the overestimate for total spending in
+     24. See Congressional Budget Office, Federal Subsidies for Health              fiscal year 2017 mostly because the Administration stopped the
+         Insurance Coverage for People Under Age 65: 2016 to 2016 (March            payment of CSRs in October 2017 and those payments had been
+         2016), www.cbo.gov/publication/51385.                                      projected to continue in CBO’s baseline.
+     25. For calendar year 2017, the overestimate of total spending that
+         could be calculated by multiplying CBO’s September 2017
+May 2018                                                                                                                                                  ﻿   27
+
+
+
+Table 4.                                                                                                                                      Continued
+Selected Estimates of Health Insurance Coverage and Net Federal Subsidies for People Under Age 65 in
+CBO’s March 2016 and September 2017 Projections Compared With Actual Coverage and Subsidies in 2017
+
+                                                                                                                          Difference,      Difference,
+                                                                    March 2016   September                               March 2016–       September
+                                                                     Baseline  2017 Projection             Actual           Actual        2017–Actual
+
+                                                                   Selected Categories of Net Federal Subsidies Associated With Health Insurance
+                                                                       Coverage for People Under Age 65 (Billions of dollars, fiscal year 2017)
+
+Medicared,h                                                                81                80               82                 -1               -2
+Penalty Payments by Uninsured Peoplei                                      -3                -3                -3                **                **
+Memorandum:
+Average Subsidy per Subsidized Marketplace or Basic Health
+Program Enrollee (Dollars, calendar year 2017)j                         4,550            5,550             5,010              -460              540
+
+Sources: Congressional Budget Office; staff of the Joint Committee on Taxation; and additional sources listed below.
+Comparisons are shown only for categories of health insurance and net federal subsidies associated with people under age 65 for which actual values
+are publicly available for at least part of 2017.
+CHIP = Children’s Health Insurance Program; JCT = Joint Committee on Taxation; * = between -500,000 and 500,000; ** = between -$500 million and
+$500 million.
+a. Actual value based on data published by the Centers for Medicare & Medicaid Services. See Centers for Medicare & Medicaid Services, “2017
+   Effectuated Enrollment Snapshot” (accessed April 25, 2018), https://go.usa.gov/xR7j7 (PDF, 489 KB) and “First Half of 2017 Average Effectuated
+   Enrollment Report” (accessed April 25, 2018), https://go.usa.gov/xQmaM.
+b. Actual value based on information published by the state governments of Minnesota and New York, which are the only states that have used the
+   program. See Randall Chun, MinnesotaCare (Minnesota House of Representatives, House Research Department, updated December 2017)
+   www.house.leg.state.mn.us/hrd/pubs/mncare.pdf (104 KB); and New York State Department of Health, “2017 Open Enrollment Report,”
+   https://go.usa.gov/xQm9U.
+c. Actual value reflects the number of uninsured people reported by the National Health Interview Survey adjusted downward to exclude people with
+   Indian Health Service coverage, which CBO and JCT consider to be health insurance coverage. See Robin A. Cohen, Emily P. Zammitti, and Michael
+   E. Martinez, Health Insurance Coverage: Early Release of Estimates From the National Health Interview Survey, 2017 (National Center for Health
+   Statistics, May 2018), https://go.usa.gov/xQmKM (PDF, 530 KB).
+d. See Department of the Treasury, “Final Monthly Treasury Statement of Receipts and Outlays of the United States Government for Fiscal Year 2017
+   Through September 30, 2017, and Other Periods” (October 2017), https://go.usa.gov/xQmsd.
+e. Actual value reported by the Department of the Treasury adjusted to reflect only medical services for noninstitutionalized enrollees under age 65
+   who have full Medicaid benefits.
+f. Office of Management and Budget, Budget of the U.S. Government: Appendix, “Detailed Budget Estimates by Agency: Department of the Treasury”
+   (February 2018), p. 956, https://go.usa.gov/xR7Dc.
+g. Office of Management and Budget, Budget of the U.S. Government: Appendix, “Detailed Budget Estimates by Agency: Department of Health and
+   Human Services” (February 2018), pp. 449–450, https://go.usa.gov/xR7Dc.
+h. Actual value reported by the Department of the Treasury adjusted to reflect benefits net of offsetting receipts for noninstitutionalized Medicare
+   beneficiaries under age 65.
+i. Actual value based on preliminary data from the Internal Revenue Service. See Internal Revenue Service, “SOI Tax Stats—Individual Income Tax
+   Returns,” Preliminary Data, Statistical Tables, Table 1—Individual Income Tax Returns: Selected Income and Tax Items (accessed April 19, 2018),
+   https://go.usa.gov/xQm9k.
+j. Estimates of actual costs per person are the ratios of costs to subsidized enrollment through the health insurance marketplaces or the Basic Health
+   Program in a calendar year.
+                     List of Tables and Figures
+Tables
+     1.   Health Insurance Coverage for People Under Age 65                              4
+     2.   Net Federal Subsidies Associated With Health Insurance Coverage for
+            People Under Age 65                                                          18
+     3.   Comparison of Current and Previous Projections of Health Insurance
+            Coverage and Net Federal Subsidies for People Under Age 65                   22
+     4.   Selected Estimates of Health Insurance Coverage and Net Federal
+            Subsidies for People Under Age 65 in CBO’s March 2016 and
+            September 2017 Projections Compared With Actual Coverage and
+            Subsidies in 2017                                                            26
+
+Figures
+     1. Health Insurance Coverage in 2018 for People Under Age 65                        2
+     2. Health Insurance Subsidies in 2018 for People Under Age 65                       3
+     3. Illustrative Examples, for Single Individuals, of Gross Premiums for
+           Health Insurance Purchased Through the Marketplaces                           13
+     4. Gross and Net Premiums for Subsidized Enrollees in States Using Healthcare.gov   14
+     5. Illustrative Examples, for Single Individuals With Income at 225 Percent
+           of the FPL, of Net Premiums for Health Insurance Purchased
+           Through the Marketplaces                                                     15
+                      About This Document
+
+
+Each year, the Congressional Budget Office issues a series of publications describing its
+projections of the federal budget. This report provides background information that helps explain
+some of the projections in the most recent of those publications and also provides updated
+estimates. In keeping with CBO’s mandate to provide objective, impartial analysis, this report
+makes no recommendations.
+
+Kate Fritzsche and Kevin McNellis prepared the report with contributions from Sarah Masi.
+Susan Yeh Beyer, Alice Burns, Philippa Haven, Ben Hopkins, Sean Lyons, Eamon Molloy,
+Romain Parsad, Allison Percy, Ezra Porter, Lisa Ramirez-Branum, Robert Stewart, Chris Zogby,
+and the staff of the Joint Committee on Taxation contributed to the analysis. Jessica Banthin,
+Chad Chirico, Theresa Gullo, Leo Lex, Alexandra Minicozzi, and David Weaver provided
+guidance and helpful comments.
+
+Mark Hadley, Jeffrey Kling, and Robert Sunshine reviewed the report; John Skeen edited it;
+and Casey Labrack prepared it for publication. The report is available on the agency’s website
+(www.cbo.gov/publication/53826).
+
+
+
+
+Keith Hall
+Director
+May 2018
+

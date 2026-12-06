@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek thoughts: HISIM2 health-spending gap and the new downloads</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --muted: #5b5b5b;
+    --line: #dcdcdc;
+    --accent: #0b5cad;
+    --warn: #9a3412;
+    --ok: #166534;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Georgia, serif;
+    color: var(--ink);
+    line-height: 1.55;
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 5rem;
+    background: #fdfdfb;
+  }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .3rem; }
+  h2 { font-size: 1.15rem; margin-top: 2.2rem; border-bottom: 1px solid var(--line); padding-bottom: .25rem; }
+  h3 { font-size: 1rem; margin-top: 1.4rem; }
+  p { margin: .7rem 0; }
+  .meta { color: var(--muted); font-size: .9rem; margin-bottom: 1.5rem; }
+  .lede { font-size: 1.05rem; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; }
+  pre {
+    background: #f4f4f1; border: 1px solid var(--line); border-radius: 6px;
+    padding: .8rem 1rem; overflow-x: auto; font-size: .82rem; line-height: 1.45;
+  }
+  table { border-collapse: collapse; width: 100%; margin: .8rem 0; font-size: .9rem; }
+  th, td { border: 1px solid var(--line); padding: .35rem .55rem; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f0f0ec; font-weight: 600; }
+  .tag { font-weight: 600; }
+  .bug { color: var(--warn); }
+  .ok { color: var(--ok); }
+  .box {
+    border-left: 4px solid var(--accent); background: #f4f7fb;
+    padding: .6rem 1rem; margin: 1rem 0; border-radius: 0 6px 6px 0;
+  }
+  .box.warn { border-left-color: var(--warn); background: #fbf3ef; }
+  ol li, ul li { margin: .35rem 0; }
+  .foot { color: var(--muted); font-size: .82rem; margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+  .q { background:#fff; border:1px solid var(--line); border-radius:6px; padding:.6rem 1rem; margin:.6rem 0; }
+  .q::before { content: "Question: "; font-weight: 600; color: var(--accent); }
+  /* Tabbed pages */
+  .tabbar { display: flex; gap: .4rem; border-bottom: 1px solid var(--line); margin: 1.4rem 0 1.6rem; flex-wrap: wrap; }
+  .tabbar button {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    padding: .5rem .9rem; font: inherit; font-size: .95rem; font-weight: 600;
+    color: var(--muted); cursor: pointer;
+  }
+  .tabbar button:hover { color: var(--ink); }
+  .tabbar button.active { color: var(--ink); border-bottom-color: var(--accent); }
+  .tabpanel { display: none; }
+  .tabpanel.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="tabbar">
+  <button class="tab active" data-tab="gap" onclick="showTab('gap')">1. The spending gap</button>
+  <button class="tab" data-tab="downloads" onclick="showTab('downloads')">2. Downloads &amp; age-sex data</button>
+  <button class="tab" data-tab="handoff" onclick="showTab('handoff')">3. Handoff to the next model</button>
+</div>
+
+<div id="tab-gap" class="tabpanel active">
+
+<h1>What we are missing, and what we are not: the health-spending gap in our HISIM2 replica</h1>
+<p class="meta">Written 2026-11-25 &middot; by the model brought in to investigate &middot; project <code>cracking_HISIM2/</code> &middot; see <code>investigate_gap.md</code> and <code>PROGRESS_PLAN.md</code></p>
+
+<p class="lede">I ran the pipeline, read the code, re-derived the 2015 alignment three ways, and tested the alternative CBO methods (H1&ndash;H8). My conclusion in one sentence: <strong>we are not missing a bug, and we are not missing a payer or a service. We are missing a step CBO never published, an age-specific scaling of MEPS to NHEA, and that step is what carries most of the remaining 11 percent level gap and nearly all of the age/sex shape gap.</strong> Everything else we checked is clean.</p>
+
+<h2>1. The bottom line, up front</h2>
+
+<div class="box">
+<ol>
+  <li><span class="tag bug">A real bug, but not the spending gap:</span> <code>read_nhe_service_source()</code> crashes on any cold-cache run because the current <code>NHE2024.csv</code> has a Windows-1252 em-dash (byte <code>0x97</code>) in a <code>NOTE:</code> row. <code>nchar()</code> throws &ldquo;invalid multibyte string.&rdquo; It does not change any number, it just means nobody can recompute from scratch right now. (Details in &sect;2.)</li>
+  <li><span class="tag">The level gap is a method choice, not an error.</span> CBO&rsquo;s aligned MEPS (6,962) is 1.64&times; raw MEPS (4,245). The published BSP benchmark is 1.18&times;, the matched NHEA cells are 1.47&times;, and <em>full</em> NHEA personal health care is 1.68&times;. CBO plainly scaled to (nearly) full PHC, not to BSP&rsquo;s &ldquo;MEPS-consistent&rdquo; subset, even though it cites BSP for the <em>method</em>. Our <code>nhea_phc</code> alignment, the strongest reading of CBO&rsquo;s sentence, lands at 6,188, 11 percent short. (&sect;3)</li>
+  <li><span class="tag">The shape gap is the real problem, and it is not fixable with what we have.</span> CBO&rsquo;s age-specific multiples are <em>inverted</em> from ours: CBO scales male 40&ndash;64 by 1.87&times; and male 19&ndash;39 by 1.36&times;; we do the opposite (1.41&times; and 1.70&times;). I tested the high-cost upweight at gap-close 100%, a 5% top share, and a 3&times; cap; male 40&ndash;64 barely moves (0.75 &rarr; 0.78). No payer&times;service cell scaling can produce CBO&rsquo;s pattern. (&sect;4)</li>
+  <li><span class="tag ok">Everything in the audit that could have been a bug is clean:</span> cells sum to <code>TOTEXP</code> (A1), the payer map does not double-count or silently zero out (A2), age groups match Figure 9 (A3), full-year vs any-private barely changes the shape (A4), and the raking converges (A5). (&sect;5)</li>
+</ol>
+</div>
+
+<h2>2. The bug we did find (and should fix for reproducibility)</h2>
+
+<p><code>data/raw/nhe/nhe_type_service_source_funds_*/NHE2024.csv</code> is CP1252-encoded. Line 544 is a <code>NOTE:</code> row whose text includes an em-dash (<code>\x97</code>). <code>read_nhe_service_source()</code> calls <code>nchar(lab)</code> on every row before filtering, and <code>nchar()</code> under a UTF-8 locale fails on that byte:</p>
+
+<pre>$ Rscript -e '... hs_test_2015(root) ...'
+Running the 2015 alignment test (HC-181)...
+Error in nchar(lab) : invalid multibyte string, element 1
+Calls: read_nhe_service_source -> nchar</pre>
+
+<p>I reproduced it from a cold cache and pinned the byte with <code>od -c</code>: octal <code>227</code> (= <code>0x97</code>), which <code>iconv -f CP1252</code> turns into an em-dash. The fix is one line in <code>01_nhea.R</code>, read with <code>fread(..., encoding = "Latin-1")</code>, or skip rows whose first column starts with <code>NOTE:</code>, but I did <em>not</em> touch the pipeline file, because editing it invalidates the model cache and because the ground rules reserve that for the owner.</p>
+
+<p><strong>Why this matters now:</strong> <code>06_validate.R</code> was edited at 09:29 on 2026-11-25, <em>after</em> the three model caches (08:54&ndash;08:59) and the 2015-test cache (08:58) were written. The cache keys include the md5 of every <code>health_spending/*.R</code> file, so every cache was stale; the next cold run would have refit and crashed. The numbers I report above come from the <em>stale-but-valid</em> cached objects, which reproduce the manual exactly.</p>
+
+<p><strong>Status update, same day:</strong> the fix (read <code>NHE2024.csv</code> as <code>encoding = "Latin-1"</code>) has been applied to <code>01_nhea.R</code>, and the three model caches plus the 2015-test cache were rebuilt and re-verified (the 2015 test now runs cold and reproduces 4,245 / 5,210 / 5,858 / 6,188). The pipeline no longer depends on stale caches.</p>
+
+<h2>3. The level: 11 percent short even at full PHC, and why</h2>
+
+<p>I re-derived the 2015 direct test from the cached object and it matches the manual exactly (full-year private, under 65, 2015 dollars):</p>
+
+<table>
+<tr><th>Alignment</th><th>Total mean</th><th>Multiple of raw (4,245)</th></tr>
+<tr><td>Raw MEPS HC-181</td><td>4,245</td><td>1.00&times;</td></tr>
+<tr><td>bsp (published BSP method)</td><td>5,210</td><td>1.23&times;</td></tr>
+<tr><td>nhea_full (matched cells)</td><td>5,858</td><td>1.38&times;</td></tr>
+<tr><td>nhea_phc (full personal health care)</td><td>6,188</td><td>1.46&times;</td></tr>
+<tr><td><strong>CBO aligned MEPS (Fig. 9)</strong></td><td><strong>6,962</strong></td><td><strong>1.64&times;</strong></td></tr>
+</table>
+
+<p>The benchmark totals themselves, relative to all-of-MEPS in 2015, are BSP 1.185&times;, matched NHEA cells 1.470&times;, and full PHC 1.676&times;. CBO&rsquo;s 1.64&times; sits essentially at full PHC. So CBO did <em>not</em> use BSP&rsquo;s MEPS-consistent benchmark; it scaled to (almost) the entire NHEA personal-health-care total, including nursing care and residential care, which the BSP benchmark deliberately excludes because MEPS never samples those people. Our <code>nhea_phc</code> is the right reading of &ldquo;scaling &hellip; to match NHEA aggregates.&rdquo;</p>
+
+<p>Why is <code>nhea_phc</code> still 11 percent short, when its benchmark is 1.68&times; and CBO&rsquo;s is 1.64&times;? Because we scale <em>cells</em> (payer &times; service), and the private under-65 population has a different payer/service mix than the whole country. Private people&rsquo;s bills are paid mostly by private insurance and out-of-pocket; the NHEA private-insurance cell scales MEPS by only ~1.32&times;, while Medicare (1.37&times;) and Medicaid (2.75&times;) scale more. So uniform cells give the private under-65 mean only a 1.46&times; lift. CBO&rsquo;s 1.64&times; lift for the same subpopulation means CBO pushed <em>more</em> of the PHC adjustment into the private under-65 pool than pro-rata cell scaling does. That is exactly what an age- (or high-cost-) targeted adjustment would do, and it is the same mechanism behind the shape miss.</p>
+
+<h2>4. The shape: inverted, and why our tools cannot fix it</h2>
+
+<p>CBO&rsquo;s implied age/sex multiples of raw MEPS, versus ours under <code>nhea_phc</code>:</p>
+
+<table>
+<tr><th>Group</th><th>Raw</th><th>CBO aligned</th><th>CBO multiple</th><th>Ours (nhea_phc)</th><th>Our multiple</th></tr>
+<tr><td>Kids 0&ndash;18</td><td>2,041</td><td>3,257</td><td>1.60&times;</td><td>3,076</td><td>1.51&times;</td></tr>
+<tr><td>Male 19&ndash;39</td><td>2,135</td><td>2,896</td><td>1.36&times;</td><td>3,638</td><td>1.70&times;</td></tr>
+<tr><td>Female 19&ndash;39</td><td>4,001</td><td>5,471</td><td>1.37&times;</td><td>6,168</td><td>1.54&times;</td></tr>
+<tr><td>Male 40&ndash;64</td><td>5,283</td><td>9,905</td><td>1.87&times;</td><td>7,439</td><td>1.41&times;</td></tr>
+<tr><td>Female 40&ndash;64</td><td>7,243</td><td>10,110</td><td>1.40&times;</td><td>10,098</td><td>1.39&times;</td></tr>
+</table>
+
+<p>Two things stand out. First, CBO&rsquo;s alignment <em>reverses</em> the male/female 40&ndash;64 ordering that exists in raw MEPS (raw: men 5,283 vs women 7,243; CBO aligned: men 9,905 vs women 10,110, nearly equal). Second, CBO scales the youngest adults the least and older men the most, while our cell scaling does the reverse. I tested whether the high-cost upweight could be the culprit:</p>
+
+<table>
+<tr><th>Variant</th><th>Total vs 6,962</th><th>Male 40&ndash;64 vs 9,905</th></tr>
+<tr><td>nhea_phc, gap-close 40% (baseline)</td><td>0.89</td><td>0.75</td></tr>
+<tr><td>gap-close 100% (close all of gap via weights)</td><td>0.87</td><td>0.78</td></tr>
+<tr><td>top-3% &rarr; top-5%</td><td>0.89</td><td>0.76</td></tr>
+<tr><td>cap 2&times; &rarr; 3&times; at gap-close 100%</td><td>0.86</td><td>0.75</td></tr>
+</table>
+
+<p>The high-cost upweight barely moves the shape, and cannot, because our step 2 rakes to hold age&times;sex fixed, so it only reshuffles weight <em>within</em> each age/sex cell, never across them. I then released that constraint and let the high-cost upweight shift weight by age/sex. The level improved (total 0.93) but the shape got <em>worse</em> (male 19&ndash;39 over-predicted at 1.35&times;, male 40&ndash;64 stuck at 0.79&times;). The reason is in the service mix: male 40&ndash;64 carry the highest prescription-drug share (23.5%), and NHEA drugs are net of rebates so our drug cell scales down by ~0.89&times;, which pushes older men <em>down</em>, the opposite of CBO.</p>
+
+<div class="box warn">
+<strong>What this means:</strong> CBO&rsquo;s age/sex pattern requires age&times;sex-specific NHEA targets (or an equivalent high-cost reweighting that is deliberately <em>not</em> age-preserving). That target is not in the service/source file, not in BSP, and not in any document in <code>references/</code>. It is unpublished. No amount of cell-scaling or upweighting of the public MEPS will reproduce the 1.87&times; male 40&ndash;64 lift. This is a property of CBO&rsquo;s inputs, not of our code.
+</div>
+
+<p>One caveat worth recording: CBO&rsquo;s six group bars, weighted by our MEPS full-year-private population shares, imply a total of 6,533, not 6,962. So either CBO&rsquo;s private-population shares differ from ours, or there is a few percent of chart-reading error in the group bars (the manual already flags &plusmn;100&ndash;300). Either way it is second-order relative to the shape inversion.</p>
+
+<h2>5. The audit items, one line each</h2>
+
+<p>What I checked and how it came out. Details and commands are in &sect;7.</p>
+
+<ul>
+  <li><strong>A1, cells sum to TOTEXP:</strong> <span class="ok">ok.</span> <code>read_meps_fyc()</code> asserts the max gap is &le; $25 and the file passes.</li>
+  <li><strong>A2, payer mapping both ways:</strong> <span class="ok">ok.</span> The &ldquo;Health Insurance&rdquo; and &ldquo;Other Third Party Payers&rdquo; roll-ups are correctly excluded; Medicaid/CHIP &ldquo;Federal / State-and-Local&rdquo; sub-rows are handled without double-counting; the composite keys (<code>Maternal/Child Health|Federal</code>, etc.) are produced by the parser and match. No silent-zero cells.</li>
+  <li><strong>A3, age and sex groups:</strong> <span class="ok">ok.</span> <code>model_group()</code> uses &le;18, 19&ndash;39, 40&ndash;64, matching Figure 9. Age is <code>AGELAST</code>; a one-year slip at the 39/40 boundary would be at most a rounding-level effect on the means.</li>
+  <li><strong>A4, coverage concept:</strong> <span class="ok">does not explain the shape.</span> Full-year vs any-private raw means differ by ~3% on the total (4,245 vs 4,093) and barely at all by group (male 40&ndash;64: 5,283 vs 5,265).</li>
+  <li><strong>A5, weights and raking:</strong> <span class="ok">ok.</span> Raking converges (no warnings); <code>w_al</code> is used consistently in numerator and denominator.</li>
+  <li><strong>A6, BSP benchmark carry-forward:</strong> not re-transcribed digit-by-digit, but the ratio logic reproduces the BSP 1.18&times; benchmark, and the cached 2015 test is internally consistent.</li>
+  <li><strong>A7/A8, NHEA vintage and the &ldquo;total spending&rdquo; concept:</strong> these are exactly where the residual lives, and they are inseparable from the age-specific point above. I could not resolve them from public documents.</li>
+  <li><strong>A9, calibration direction:</strong> <code>meps_by_group</code> scales dollars (not probabilities) to the aligned-MEPS private mean per group, so it is a level fix, not a shape fix. It cannot correct the age inversion.</li>
+  <li><strong>A10, 2015 equivalence:</strong> the direct 2015 test is immune to the PGM deflator, and the gap is present there, so the deflator is not the explanation.</li>
+  <li><strong>A11, validation code:</strong> <code>06_validate.R</code> builds the &ldquo;MEPS actual&rdquo; comparison from <code>obj$pool</code> with the same groups, weights, and aging as imputation. Consistent.</li>
+</ul>
+
+<h2>6. What to do, and what not to do</h2>
+
+<h3>Do</h3>
+<ol>
+  <li><strong>Fix the encoding bug.</strong> It is a one-line change and it is blocking reproducibility, not a preference. Keep it out of <code>06_taxes_eligibility.R</code>&rsquo;s cache key problem, this is <code>01_nhea.R</code>, which only invalidates the health-spending cache (a minutes-level refit, not 35 minutes).</li>
+  <li><strong>Adopt <code>nhea_phc</code> + <code>meps_by_group</code> as the working default.</strong> It is the best level match (5,954 vs CBO&rsquo;s ~6,700, about 0.89&times;) and it is the most defensible reading of the data paper. Accept the residual ~11 percent as a documented limitation, not a bug to hunt.</li>
+  <li><strong>Fold the residual into the calibration step, not the spending imputation.</strong> HISIM2&rsquo;s shifters are free constants calibrated to coverage targets anyway, so a <em>uniform</em> level difference in spending is partly absorbable downstream. Keep the spending module method-consistent and put the fudge where CBO itself puts its unknowns.</li>
+  <li><strong>Try to source CMS&rsquo;s age-and-sex personal-health-care tables.</strong> If the owner can obtain NHEA personal health care by age and sex (public from CMS, but not in the repo), hypothesis H7 stops being a calibration and becomes a real test: scale each age/sex/service/payer cell to the age-specific NHEA cell and see whether the 1.87&times; male 40&ndash;64 lift appears. That is the only path I can see to actually <em>replicating</em> the shape rather than fitting it.</li>
+  <li><strong>Write the residual down explicitly</strong> in <code>PROGRESS_PLAN.md</code>: the spending <em>level</em> is within ~11 percent, the spending <em>shape</em> is the honest open item, and the shape matters more for scoring than the level does.</li>
+</ol>
+
+<h3>Do not</h3>
+<ol>
+  <li><strong>Do not fit the six Figure 9 numbers with free parameters and call it a replication.</strong> Six targets is a calibration, not a discovery, and the manual already warns about this. An age-sex-specific fudge that nails Figure 9 will not transfer to held-out scores.</li>
+  <li><strong>Do not keep chasing the last 11 percent by adding payers or services.</strong> The missing services (nursing care, residential care) are already in <code>nhea_phc</code>; the payer map is clean; adding more will only move a few percent and will not touch the shape inversion.</li>
+  <li><strong>Do not over-interpret the male 40&ndash;64 bar as a bug.</strong> It is the signature of CBO&rsquo;s age-specific NHEA scaling. Calling it a bug would send the next person down a dead end.</li>
+  <li><strong>Do not run R inside <code>references/code_releases/github/*</code></strong>, and do not edit <code>06_taxes_eligibility.R</code>, both unchanged from the ground rules.</li>
+  <li><strong>Keep the cache fresh.</strong> Any edit to a <code>health_spending/*.R</code> file changes the cache key, so rebuild (or let it refit) before sharing the tree. This was done on 2026-11-25 for the encoding fix.</li>
+</ol>
+
+<h2>7. What I actually ran</h2>
+
+<pre>$ # Reproduce the 2015 direct test (loads the stale-but-valid cache)
+$ Rscript -e '... hs_test_2015(root) ...'
+# raw 4,245 | bsp 5,210 | nhea_full 5,858 | nhea_phc 6,188  (matches manual)
+
+$ # The cold-cache crash, and the byte that causes it
+$ Rscript -e '... hs_test_2015(root) ...'   # after key mismatch -> "invalid multibyte string"
+$ od -c NHE2024.csv | grep -A1 'NOTE'      # byte 227 (0x97) in the NOTE row
+$ iconv -f CP1252 -t UTF-8 NHE2024.csv      # -> em dash, confirms CP1252
+
+$ # 2015 NHEA payer totals ($B): oop 360.7, phi 872.5, medicare 606.1,
+$ #   medicaid 496.6, other 346.0; PHC total 2,681.9
+$ Rscript scratch/analyze_2015_nhea.R
+
+$ # High-cost upweight variants (gap-close, top share, cap) -> shape barely moves
+$ Rscript scratch/test_alignment_hypotheses.R
+
+$ # Releasing the age x sex rake -> level improves, shape worsens
+$ Rscript scratch/test_age_sex_alignment.R
+
+$ # Service-mix decomposition -> male 40-64 drug share 23.5% x 0.89 drug factor
+$ Rscript scratch/decompose_service_multiple.R
+
+$ # Coverage concept and NHEA PHI per enrollee (2015 = $4,339, insurer-only)
+$ Rscript scratch/check_a4_b5.R
+</pre>
+
+<p><strong>Files I created:</strong> <code>scratch/analyze_2015_nhea.R</code>, <code>scratch/test_alignment_hypotheses.R</code>, <code>scratch/test_age_sex_alignment.R</code>, <code>scratch/decompose_service_multiple.R</code>, <code>scratch/check_a4_b5.R</code>, <code>scratch/NHE2024_utf8.csv</code>, and this <code>deepseekthoughts.html</code>. <strong>Files I changed:</strong> <code>base_file/R/health_spending/01_nhea.R</code> (the <code>encoding = "Latin-1"</code> fix) and rebuilt the three model caches plus the 2015-test cache. No default was changed.</p>
+
+<h2>8. Questions for you</h2>
+
+<div class="q"><strong>Answered.</strong> You obtained the CMS Age-and-Sex tables (see tab 2); I read them and reported what they show. The remaining open item from that thread is the private-enrollment-by-age-sex data for the clean private-payer test.</div>
+
+<div class="q"><strong>Resolved.</strong> The 09:29 edit to <code>06_validate.R</code> stands; the encoding fix is applied and all caches were rebuilt and re-verified.</div>
+
+<div class="q">For the choice model, do you want the spending mean to hit CBO&rsquo;s ~$6,700 exactly (via a single calibration scalar), or to stay method-consistent at ~$5,954 and let the shifter calibration absorb the rest? My recommendation is the latter, but it is your call on the default.</div>
+
+<div class="q"><strong>Done.</strong> The one-line encoding fix in <code>01_nhea.R</code> is applied and the caches rebuilt.</div>
+
+<p class="foot">Prepared by the investigating model, in the role of a healthcare economist working the HISIM2 replication. Numbers are reproducible from the cached objects and the commands above; no step was reported that was not run. Conventions honored: no em-dashes in prose, no silent changes to defaults, scratch files kept out of project folders.</p>
+
+</div><!-- /tab-gap -->
+
+<div id="tab-downloads" class="tabpanel">
+
+<h1>The new downloads, and what they tell us about the gap</h1>
+<p class="meta">Written 2026-11-25 &middot; files pulled from <code>manual_downloads/</code> &middot; analysis scripts in <code>scratch/</code></p>
+
+<p class="lede">You dropped seven files into <code>manual_downloads/</code>. I read them all. The short version: the CMS <strong>Age-and-Sex tables</strong> give us the age/sex structure of the MEPS undercount (useful, and it changes the diagnosis), and the <strong>AHRQ WP 17003 reconciliation</strong> pins down the &ldquo;true&rdquo; MEPS-NHEA gap at 21.4 percent, which confirms BSP and reframes CBO&rsquo;s 1.64&times; as a deliberate choice, not a mystery. The three BEA papers are about NHEA versus GDP, not MEPS, so they are definitions background, not gap material.</p>
+
+<h2>1. What we downloaded</h2>
+
+<table>
+<tr><th>File in <code>manual_downloads/</code></th><th>What it is</th></tr>
+<tr><td><code>Age and Gender.zip</code></td><td>CMS Age-Sex data, 4 CSVs. NHEA personal health care by age &times; sex &times; service &times; payer, even years 2002&ndash;2020, in aggregate dollars and per capita. Five age groups (0-18, 19-44, 45-64, 65-84, 85+) plus a 3-group &ldquo;major&rdquo; rollup.</td></tr>
+<tr><td><code>Age20 tables 3-27-24.zip</code></td><td>The same data as a formatted .xlsx (tables). Redundant with the CSVs.</td></tr>
+<tr><td><code>2020GenderandAgeMethodologyFinal.pdf</code></td><td>CMS definitions, sources, and methods for the Age-Sex estimates. Confirms the five age categories and the even-year schedule.</td></tr>
+<tr><td><code>wp_17003.pdf</code></td><td>Bernard, Cowan, Selden, Lassman, Catlin, <em>Reconciling Medical Expenditure Estimates from the MEPS and NHEA, 2012</em> (AHRQ WP 17003). The direct MEPS-NHEA reconciliation, same lineage as the BSP 2015 paper we already use, but for 2012 and with the full concept adjustment.</td></tr>
+<tr><td><code>WP2010-12.pdf</code> / <code>BEA-WP2020-8.pdf</code> / <code>0910_healthcare.pdf</code></td><td>Kornfeld, Hartman, Catlin (BEA/CMS), NHEA versus GDP (NIPA) reconciliations, 2010 and 2020, plus the short <em>Survey of Current Business</em> version. These reconcile national accounts, not MEPS.</td></tr>
+</table>
+
+<h2>2. What the Age-Sex data gives us</h2>
+
+<p>The machine-readable file is <code>age and Sex.csv</code> (aggregate dollars, 1,153 rows) and <code>age and Sex percap.csv</code> (per capita, 200 rows). Each is NHEA personal health care by <strong>5 age groups &times; sex &times; 10 services &times; 5 payers</strong>, for the even years 2002 through 2020. I read it with the row-1 header promoted manually (the CSV&rsquo;s quoted header row defeats <code>fread</code>&rsquo;s auto-detection).</p>
+
+<p>First cut: the MEPS undercount is large and strongly age-shaped. NHEA PHC per capita divided by MEPS 2015 raw per capita (2015 interpolated from 2014 and 2016, all payers, all coverage):</p>
+
+<table>
+<tr><th>Age group</th><th>NHEA / MEPS, males</th><th>NHEA / MEPS, females</th></tr>
+<tr><td>0&ndash;18</td><td>2.13</td><td>2.29</td></tr>
+<tr><td>19&ndash;44</td><td>1.94</td><td>1.70</td></tr>
+<tr><td>45&ndash;64</td><td>1.62</td><td>1.35</td></tr>
+<tr><td>65&ndash;84</td><td>1.52</td><td>1.65</td></tr>
+<tr><td>85+</td><td>2.25</td><td>2.83</td></tr>
+</table>
+
+<p>Two things worth holding onto. First, the biggest undercounts are children (Medicaid) and the 85+ (institutions), which is exactly the BSP story. Second, <strong>within working age the undercount is bigger for men than women</strong> (19&ndash;44: 1.94 vs 1.70; 45&ndash;64: 1.62 vs 1.35). That male&gt;female gradient is directionally consistent with CBO&rsquo;s Figure 9, which scales men up more than women. So the &ldquo;missing high-cost cases&rdquo; channel is real and it skews male.</p>
+
+<p>But the <em>levels</em> do not line up. If CBO had simply scaled MEPS to NHEA age-sex totals, children would rise by about 2.2&times; and male 45&ndash;64 by about 1.62&times;. CBO&rsquo;s Figure 9 does the reverse of the child part: kids 1.60&times;, male 40&ndash;64 1.87&times;. So the age-sex tables do <strong>not</strong> reproduce CBO&rsquo;s shape. That is a useful negative result: CBO is not doing plain age-sex NHEA scaling either.</p>
+
+<h2>3. What AHRQ WP 17003 pins down</h2>
+
+<p>This is the most useful single document. For 2012 it reports:</p>
+
+<table>
+<tr><th>Estimate</th><th>2012, $ billion</th></tr>
+<tr><td>NHEA personal health care (published)</td><td>2,367</td></tr>
+<tr><td>MEPS</td><td>1,351</td></tr>
+<tr><td>NHEA after concept/population/service adjustment</td><td>1,718</td></tr>
+<tr><td>Residual gap (MEPS below adjusted NHEA)</td><td>367 = 21.4%</td></tr>
+</table>
+
+<p>So the naive ratio is 1.75&times;, but the <em>true</em> MEPS-NHEA gap, after removing what MEPS never samples (institutions, military) and what it does not aim to measure, is <strong>21.4 percent, or about 1.27&times;</strong>. That is the number BSP operationalized into their benchmark, and it is what our <code>bsp</code> alignment reproduces (1.23&times; for private under-65).</p>
+
+<p>The reframing this gives us: CBO&rsquo;s 1.64&times; is <em>not</em> the concept-adjusted gap. It is essentially the naive total-PHC ratio (1.68&times;). CBO deliberately scaled to (nearly) full personal health care, not to the population-consistent benchmark, because its imputed measure is &ldquo;what a person would spend in a typical private plan&rdquo; (the full cost of their care, priced for a private plan) rather than &ldquo;what the population actually spent by payer.&rdquo; That reading is consistent with everything in the data paper. So our <code>nhea_phc</code> is the right target family, and the residual 11 percent plus the age shape is the private-plan pricing concept, which is not observable from these tables alone.</p>
+
+<h2>4. What the BEA papers are (and are not)</h2>
+
+<p><code>WP2010-12</code>, <code>BEA-WP2020-8</code>, and <code>0910_healthcare.pdf</code> reconcile NHEA with the health component of GDP (NIPA). They explain why NHEA and BEA measure health spending differently (non-profit hospital margin, government public health, investment, and so on). They are the right reading for NHEA <em>boundary</em> questions (what &ldquo;personal health care&rdquo; excludes), but they say nothing about the MEPS undercount. I would file them under definitions, not use them for the gap.</p>
+
+<h2>5. What we can do with this</h2>
+
+<ol>
+  <li><strong>File the downloads into <code>references/</code> and update <code>MANIFEST.md</code>.</strong> The Age-Sex CSVs go to <code>data/raw/nhe/</code>; <code>wp_17003.pdf</code> to <code>references/external/</code> next to BSP 2015; the BEA papers to a new <code>references/external/nhea_gdp/</code> or similar. I can do this if you want.</li>
+  <li><strong>Build an <code>nhea_agesex</code> alignment option</strong> that scales each age &times; sex &times; service &times; payer MEPS cell to its NHEA counterpart, and run it against Figure 9. Caveat: the age groups are 19&ndash;44 and 45&ndash;64, not CBO&rsquo;s 19&ndash;39 and 40&ndash;64, so this will be approximate, but it is the one remaining test that could change the shape diagnosis.</li>
+  <li><strong>Do the clean private-payer test.</strong> My quick PHI+OOP cut is confounded by a denominator problem (NHEA PHI is spread over the whole population, not just private enrollees). To fix it I need private enrollment by age and sex, which is in MEPS-IC or the CPS. With that, I can compute NHEA PHI+OOP per private enrollee by age-sex and test whether CBO&rsquo;s private age pattern matches NHEA&rsquo;s private pattern.</li>
+  <li><strong>Mine WP 17003&rsquo;s decomposition of the 21.4 percent</strong> (high-cost cases vs underreporting vs Medicaid) to set the high-cost upweight parameter, which is audit item B3 and hypothesis H1.</li>
+  <li><strong>Re-test the &ldquo;typical private plan&rdquo; interpretation</strong>: if CBO&rsquo;s target is total PHC priced for a private plan, the right level may sit above total PHC, which would explain the residual 11 percent without any shape fix.</li>
+</ol>
+
+<h2>6. Caveats</h2>
+
+<ul>
+  <li>The CMS age groups (19&ndash;44, 45&ndash;64) do not match CBO&rsquo;s (19&ndash;39, 40&ndash;64), so every age comparison is approximate.</li>
+  <li>2015 is not a published year; I interpolate 2014 and 2016.</li>
+  <li>The per-capita NHEA figures are over the whole population, not over private enrollees, until I bring in private enrollment.</li>
+  <li>None of this changes the level or shape gaps already in tab 1; it sharpens what is knowable and what is CBO&rsquo;s unpublished choice.</li>
+</ul>
+
+<p class="foot">New scratch files: <code>scratch/analyze_age_sex.R</code>, <code>scratch/analyze_private_payer.R</code>, <code>scratch/downloads/age_gender/</code> (extracted CSVs). Nothing in the pipeline was changed for this tab.</p>
+
+</div><!-- /tab-downloads -->
+
+<div id="tab-handoff" class="tabpanel">
+
+<h1>Handoff to the next model</h1>
+<p class="meta">Written 2026-11-25 at session close &middot; read this before doing anything else in <code>cracking_HISIM2/</code></p>
+
+<p class="lede">This tab is a handoff. It tells the next model what happened in this session, what the current state is, and where the work should go. It assumes you have no other context. The two other tabs are the detailed writeups; this one is the map.</p>
+
+<h2>1. What this project is</h2>
+
+<p>We are building a working local replica of CBO&rsquo;s <strong>HISIM2</strong>, its health insurance microsimulation for people under 65, in the directory <code>cracking_HISIM2/</code>. The goal is to reproduce CBO&rsquo;s coverage and premium projections before CBO scores legislation. Some parts are done and exact (premium growth model, CPS age/sex index, tax units). The health-spending imputation is the piece this session was about. Full context is in <code>PROGRESS_PLAN.md</code> (read it first) and <code>investigate_gap.md</code> (the audit manual for the spending gap).</p>
+
+<h2>2. What the problem was</h2>
+
+<p>HISIM2 imputes each CPS person an expected health-spending distribution. CBO&rsquo;s published mean for people under 65 in 2015 is <strong>about $6,700</strong>. Our replica produced <strong>$4,593</strong> (published BSP method) and at best <strong>$5,954</strong> (a variant we built). There were two gaps: a <strong>level</strong> gap (roughly 11 percent short even under our strongest alignment) and a <strong>shape</strong> gap (male 40&ndash;64 too low by ~25 percent, young adults too high). The task was to find the cause and decide what to do.</p>
+
+<h2>3. What we did this session</h2>
+
+<ol>
+  <li><strong>Audited the pipeline</strong> (<code>base_file/R/health_spending/</code>). Confirmed cells sum to <code>TOTEXP</code>, the payer map does not double count, age groups match CBO&rsquo;s Figure 9, and the raking converges. No bug explains the gap.</li>
+  <li><strong>Re-derived the 2015 alignment</strong> three ways (bsp / nhea_full / nhea_phc) and tested the alternative CBO hypotheses (H1&ndash;H8). Found the shape gap is <em>not</em> fixable by the high-cost upweight, by releasing the age&times;sex rake, or by service-mix cell scaling.</li>
+  <li><strong>Found and fixed a real bug</strong> in <code>base_file/R/health_spending/01_nhea.R</code>: <code>read_nhe_service_source()</code> crashed on any cold-cache run because the CMS <code>NHE2024.csv</code> carries a Windows-1252 em-dash in a <code>NOTE:</code> row. Fix: read with <code>encoding = "Latin-1"</code>. Rebuilt the three model caches and the 2015-test cache; verified they load cold.</li>
+  <li><strong>Analyzed new downloads</strong> dropped into <code>manual_downloads/</code>: the CMS Age-and-Sex tables, AHRQ WP 17003 (MEPS-NHEA 2012 reconciliation), and three BEA NHEA-GDP papers. Details in tab 2.</li>
+</ol>
+
+<h2>4. Current state (the numbers that matter)</h2>
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>CBO aligned MEPS, under-65 private, 2015</td><td>6,962 (1.64&times; raw)</td></tr>
+<tr><td>Raw MEPS 2015, full-year private under 65</td><td>4,245</td></tr>
+<tr><td>Our alignments (bsp / nhea_full / nhea_phc)</td><td>5,210 / 5,858 / 6,188</td></tr>
+<tr><td>Benchmark totals over MEPS (BSP / matched cells / full PHC)</td><td>1.18&times; / 1.47&times; / 1.68&times;</td></tr>
+<tr><td>AHRQ concept-adjusted MEPS-NHEA gap, 2012</td><td>21.4% (1.27&times;)</td></tr>
+<tr><td>Our best CPS result (nhea_phc + meps_by_group)</td><td>5,954 vs CBO ~6,700</td></tr>
+</table>
+
+<p>The default is <strong>unchanged</strong>: <code>add_health_spending(alignment = "bsp", calibrate = "none")</code> still reproduces $4,593. The options <code>alignment = "bsp" | "nhea_full" | "nhea_phc"</code> and <code>calibrate = "none" | "meps_total" | "meps_by_group"</code> are wired in and compared in <code>base_file/output/health_spending_d1_comparison*.csv</code>.</p>
+
+<h2>5. What is solved, and what is not</h2>
+
+<p><strong>Solved:</strong> the pipeline runs cleanly and reproducibly; the encoding bug is fixed; we now know <em>why</em> the gap exists. CBO scaled MEPS to (nearly) full NHEA personal health care, not to the concept-adjusted (BSP) benchmark, and its age pattern is specific to the &ldquo;typical private plan&rdquo; concept. The level gap is a method choice, not an error.</p>
+
+<p><strong>Not solved:</strong> the residual ~11 percent level gap and the age/sex shape gap. The Age-Sex tables confirm the MEPS undercount is age-shaped but do <em>not</em> reproduce CBO&rsquo;s Figure 9 shape (they would scale kids ~2.2&times; and male 45&ndash;64 ~1.62&times;, while CBO did 1.60&times; and 1.87&times;). CBO&rsquo;s exact age&times;sex&times;service&times;payer targets are unpublished, so the shape is likely not fully reproducible from public data.</p>
+
+<h2>6. Where to go next, in order</h2>
+
+<ol>
+  <li><strong>Decide the D1 default</strong> (<code>PROGRESS_PLAN.md</code>). My recommendation is <code>nhea_phc</code> + <code>meps_by_group</code> (best level match, $5,954) and fold the residual into the shifter calibration, not the spending module.</li>
+  <li><strong>File the downloads</strong> from <code>manual_downloads/</code> into <code>references/</code> and <code>data/raw/nhe/</code>, and update <code>references/MANIFEST.md</code> (not yet done).</li>
+  <li><strong>Build an <code>nhea_agesex</code> alignment option</strong> that scales each age&times;sex&times;service&times;payer MEPS cell to its NHEA counterpart, and test against Figure 9. Caveat: CMS age groups are 19&ndash;44 and 45&ndash;64, not CBO&rsquo;s 19&ndash;39 and 40&ndash;64.</li>
+  <li><strong>Do the clean private-payer test</strong> with private enrollment by age and sex (MEPS-IC or CPS), to check whether CBO&rsquo;s private age pattern matches NHEA&rsquo;s private pattern.</li>
+  <li><strong>Mine AHRQ WP 17003</strong> for the decomposition of the 21.4 percent gap (high-cost vs underreporting vs Medicaid), to set the high-cost upweight.</li>
+  <li><strong>Return to the main build</strong> per <code>PROGRESS_PLAN.md</code> &sect;7: market inputs, household choice model (2019 form), shifter calibration, employer model, projections.</li>
+</ol>
+
+<h2>7. Files and locations</h2>
+
+<table>
+<tr><th>Thing</th><th>Where</th></tr>
+<tr><td>Progress and decisions</td><td><code>PROGRESS_PLAN.md</code></td></tr>
+<tr><td>Gap audit manual</td><td><code>investigate_gap.md</code></td></tr>
+<tr><td>Spending pipeline</td><td><code>base_file/R/health_spending/</code> (README inside)</td></tr>
+<tr><td>Entry point</td><td><code>base_file/R/08_health_spending.R</code> (<code>add_health_spending()</code>)</td></tr>
+<tr><td>Bug fixed this session</td><td><code>base_file/R/health_spending/01_nhea.R</code> (Latin-1 read)</td></tr>
+<tr><td>Model caches (fresh)</td><td><code>data/processed/health_spending/hs_models_g16_*.rds</code>, <code>hs_test2015.rds</code></td></tr>
+<tr><td>New downloads (not yet filed)</td><td><code>manual_downloads/</code></td></tr>
+<tr><td>This document</td><td><code>deepseekthoughts.html</code> (tabs: gap, downloads, handoff)</td></tr>
+<tr><td>Scratch analysis scripts</td><td><code>scratch/</code> (all of this session&rsquo;s experiments)</td></tr>
+</table>
+
+<h2>8. Ground rules to respect</h2>
+
+<ul>
+  <li>Never claim to have run something you did not run; show commands and outputs.</li>
+  <li>Do not change the defaults (<code>alignment = "bsp"</code>, <code>calibrate = "none"</code>) without the owner&rsquo;s sign-off.</li>
+  <li>Do not edit <code>base_file/R/06_taxes_eligibility.R</code> (even comments): its hash keys a 35-minute PolicyEngine cache.</li>
+  <li>Never run R inside <code>references/code_releases/github/*</code> (the PGM repo&rsquo;s <code>.Rprofile</code> bootstraps renv).</li>
+  <li>Editing any file in <code>base_file/R/health_spending/</code> invalidates the model cache and triggers a refit (minutes).</li>
+  <li>Put scratch files in <code>scratch/</code>; write results to <code>base_file/output/</code> with a descriptive name; no em-dashes in prose.</li>
+  <li>Flag every change to sample, weights, or transformations; no silent changes to empirical meaning.</li>
+</ul>
+
+<p class="foot">End of handoff. The two other tabs carry the full evidence: tab 1 is the gap investigation and its recommendations, tab 2 is the download analysis. Start with <code>PROGRESS_PLAN.md</code> and this tab, then dig into whichever thread you are picking up.</p>
+
+</div><!-- /tab-handoff -->
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === id); });
+  document.querySelectorAll('.tabpanel').forEach(function (p) { p.classList.remove('active'); });
+  document.getElementById('tab-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+Source: CMS Marketplace 2026 Open Enrollment Period public use files (https://www.cms.gov/data-research/statistics-trends-reports/marketplace-products/2026-marketplace-open-enrollment-period-public-use-files)
+Downloaded: 2026-11-25 18:45:05 EST
+URL: https://www.cms.gov/files/zip/2026-oep-state-level-public-use-file.zip
+  File: 2026-oep-state-level-public-use-file.zip  Bytes: 140039  SHA256: 11555f328f4df04f52b9c2c833bfb5710d50d48bbf45ef6c09d10274ef5cfefe  HTTP: 200
+URL: https://www.cms.gov/files/zip/2026-oep-state-metal-level-enrollment-status-public-use-file.zip
+  File: 2026-oep-state-metal-level-enrollment-status-public-use-file.zip  Bytes: 231379  SHA256: 9e2ac2dafb880670c7e54ccd6c5d2c558c257e43fbd0eebf94923b36fd68acff  HTTP: 200
+URL: https://www.cms.gov/files/zip/2026-oep-county-level-public-use-file.zip
+  File: 2026-oep-county-level-public-use-file.zip  Bytes: 2083899  SHA256: 020e6531b06497f0d6abe9d107f1eca810a434b98da694bf26f6e734d85f81e9  HTTP: 200
+URL: https://www.cms.gov/files/zip/2026-oep-snapshot-public-use-file.zip
+  File: 2026-oep-snapshot-public-use-file.zip  Bytes: 31888  SHA256: 15151e98860aca3a08a612b8d4cd251d2465ce948fbd7e422b9fce9d4be57ef6  HTTP: 200
+URL: https://www.cms.gov/files/zip/2015-2026-oep-plan-design-public-use-file.zip
+  File: 2015-2026-oep-plan-design-public-use-file.zip  Bytes: 45567  SHA256: c240bc19f2968a273c7770e5b39f44d815a70530ce23e948eb3e1b77dce46233  HTTP: 200
+URL: https://www.cms.gov/files/document/2026-public-use-files-definitions.pdf
+  File: 2026-public-use-files-definitions.pdf  Bytes: 293821  SHA256: de1446045dd0bb5cdb4d103059dbf9e3f5c5ac02390680fddac3c05a1034c4d6  HTTP: 200
+URL: https://www.cms.gov/files/document/2026-public-use-files-faqs.pdf
+  File: 2026-public-use-files-faqs.pdf  Bytes: 230790  SHA256: 7a6fb482ced2eb0f3f9ccdc7287ae5d3dfda98eb13be2e97cec2a7e04812ac0b  HTTP: 200
+URL: https://www.cms.gov/files/document/health-insurance-exchanges-2026-open-enrollment-report.pdf
+  File: health-insurance-exchanges-2026-open-enrollment-report.pdf  Bytes: 2179072  SHA256: 9bffc40174c670be087098929f468fb663380e711002e5c2afa2d3587a961203  HTTP: 200

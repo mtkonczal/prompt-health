@@ -1,0 +1,42 @@
+US-CBO/medicaid-labor-supply-model, files fetched 2026-11-28 (NewPath Phase 3; reviewer instruction)
+
+Method: HTTP GET (curl) of raw.githubusercontent.com URLs pinned to commit b363943; nothing cloned, nothing run.
+Commit: b363943 (read on GitHub 2026-11-26 and recorded in references/MANIFEST.md as "b363943, 2026-07-27"). The raw URLs
+pinned to this short SHA returned HTTP 200; the commit date 2026-07-27 is as recorded in the MANIFEST (raw.githubusercontent.com does not return it).
+
+Files (URL base https://raw.githubusercontent.com/US-CBO/medicaid-labor-supply-model/b363943/):
+- alternate_coverage_rates.yml   <- parameters/alternate_coverage_rates.yml  (1,507 bytes)
+- README.md                      <- README.md                                (8,327 bytes)
+- installation.md                <- docs/installation.md                     (3,167 bytes; the only doc the README links)
+- alternate_coverage_rates_values.csv   my extraction of the yml values (full precision) and the implied uninsured share (1 minus the two shares)
+SHA256: see SHA256SUMS.txt.
+
+What the files say (and do not say):
+- The yml has a `fields` schema (marketplace_ee, esi_ee, marketplace_wr, esi_wr: "Share gaining Marketplace / employer-sponsored insurance coverage after
+  losing Medicaid due to eligibility ending (ee) / failing a work requirement (wr)"; units "percent (decimal)", permitted values [0, 1]) and `params` by
+  band labelled "0-50% FPL", "50-100% FPL", "100-138% FPL", "138-200% FPL", "50-200% FPL", "200+% FPL". There is NO uninsured field (the uninsured share
+  in the inventory is 1 minus the two shares, which silently assumes no other coverage), and no vintage, population, year, or source in the file.
+- The README (its "Parameter Files" list) describes the file only as "Probability of gaining alternate health insurance coverage after Medicaid loss".
+  It says the model estimates the labor-supply (earnings) response to Medicaid policy, that the counterfactual is Medicaid policy in the first half of calendar year 2025, and that
+  microdata are a subsample of IPUMS CPS (version 13.0). It lists "FPL thresholds" as parameters of `parameters/specification_params.yml` and says `tools/medicaid_eligibility.py`
+  determines eligibility from "income relative to FPL". It does NOT define the income concept of the yml's FPL bands (annual vs projected, family vs tax-unit, earnings vs total
+  income) and does NOT say where the alternate-coverage rates come from.
+- docs/installation.md is installation instructions only; no definitions.
+- Not fetched (outside the reviewer's scope): parameters/specification_params.yml, scripts/tools/medicaid_eligibility.py, scripts/tools/income_calculator.py, which are the files
+  that would show how the bands are used.
+
+SECOND FETCH, 2026-11-28 (reviewer: files that define the income concept of the yml's FPL bands; same rules: raw URLs pinned to b363943, no clone, nothing run):
+- specification_params.yml   <- parameters/specification_params.yml   (9,013 bytes)
+- medicaid_eligibility.py    <- scripts/tools/medicaid_eligibility.py (1,896 bytes). (The README's "tools/medicaid_eligibility.py" is relative to scripts/;
+                                 the first URL tried, tools/medicaid_eligibility.py, returned 404.)
+- constants.py               <- scripts/tools/constants.py            (2,098 bytes; import 1 of medicaid_eligibility.py)
+- income_calculator.py       <- scripts/tools/income_calculator.py    (24,078 bytes; import 2: it imports mdcd_calc and holds get_alt_coverage_rate, the function that assigns the bands)
+Not fetched (limit of two further imports): the modules that build hhinc from the microdata (work_response.py, elasticity_adjustments.py, readin_parameters.py) and inputs/microdata.csv.
+
+What these files show (file:line; details in choice_model/output/p3_comparators.md section (c)):
+- Band assignment: income_calculator.py:99-131 get_alt_coverage_rate(monthly_earnings, monthly_fpl_threshold, ...): earnings < 0.5 x threshold -> "0-50% FPL"; < 2 x threshold -> the pooled
+  "50-200% FPL" row; otherwise "200+% FPL". The finer rows (50-100, 100-138, 138-200) are NOT used by this function.
+- Income: income_calculator.py:512 monthly_earnings = hhinc * WEEKS_PER_MONTH, constants.py:4 WEEKS_PER_MONTH = 4; hhinc is "Combined weekly income of all adults" (income_calculator.py:479-480;
+  medicaid_eligibility.py:19-20 "Combined weekly household income of all adults"). Threshold: income_calculator.py:511 family_size = adults + kids; :545 calculate_annual_fpl(family_size, fpl_dict) / MONTHS_PER_YEAR (12).
+- Guidelines: specification_params.yml:192-193 fpl_firstperson 15650, fpl_additionalperson 5500 ("HHS poverty guidelines", lines 64 and 70; the year is not stated in the file).
+

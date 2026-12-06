@@ -1,0 +1,507 @@
+# =============================================================================
+# 18_ledger.R   (Phase 4, stage T1: the federal budget ledger; design: choice_model/output/p4_design.md section 2)
+# ACCOUNTING ONLY. Nothing here changes a coverage number: every function reads the model objects and never modifies them (no `:=`, no
+# `set*` on S, F or the evaluations, no random draws). score_policy() attaches the result as $ledger.
+#
+#   ledger_fiscal(cy_t, cy_prev)              (d) calendar-to-fiscal converter, 0.75 CY_t + 0.25 CY_{t-1}
+#   ledger_ptc_split(...)                     (a) gross PTC split into refundable outlays and revenue reductions
+#   ledger_medicaid(...)                      (b) federal Medicaid/CHIP outlays by eligibility group
+#   ledger_esi_offset(...)                    (c) JCT-style ESI tax-exclusion offset, a SEPARATELY LABELED line
+#   ledger_compute(...)                       all of the above for a scored scenario and its base
+#   ledger_print(ledger)                      the table (PTC outlay and revenue, Medicaid, labeled ESI offset, net; CY and FY)
+# Units: billions of dollars per year; deficit-increasing numbers are positive. Persons in millions.
+#
+# CONSTANTS AND SOURCES (every number below is in a local file; paths are relative to the repository root. The PDFs under references/ are
+# git-ignored, so the text extracts are cited; PDF page numbers are those of the original document):
+#   LEDGER_A1  CBO 62539 Table A-1 (references/text_extracts/2026-07_62539_federal_subsidies_2026-2036.txt, "Table A-1", printed p. 20):
+#              FY2026 federal outlays by Medicaid/CHIP group, $B. Note c: medical services for full-benefit enrollees only.
+#   LEDGER_A2  CBO 62539 Table A-2 (same file, printed p. 22, PDF p. 26): average monthly enrollment, millions, CY2025 and CY2026. Note d: full-benefit
+#              enrollees only, people enrolled in two states counted once. SAME population definition as Table A-1 (A-1 note c), which is
+#              why the pair is used: federal outlays per enrollee = A-1 outlays / A-2 enrollment, nothing mixed from another source.
+#   LEDGER_FMAP  CBO 62539 p. 12 text (same file, "Enrollment and Federal Spending, by Eligibility Category"): federal share fixed at 90
+#              percent for adults made eligible by the ACA; "about 60 percent" on average for other Medicaid; CHIP "roughly 70 percent".
+#              STATE-SPECIFIC regular FMAPs are NOT in references/ or data/raw/ (no source), so none are used: A-1 outlays are already
+#              federal dollars, so the per-enrollee federal figure needs no FMAP. The FMAPs here only back out total (federal + state)
+#              spending as a memo. A state-targeted scenario (Switch A) is therefore costed at the NATIONAL average federal outlay per
+#              enrollee of its group (flagged).
+#   LEDGER_KFF KFF Employer Health Benefits Survey 2025, Summary of Findings (references/external/kff_ehbs_2025/
+#              Employer-Health-Benefits-Survey-2025-Annual-Survey-Summary-of-Findings.pdf): p. 2 average annual premium, single $9,325 and
+#              family $26,993; p. 4 average worker contribution, single $1,440 and family $6,850. Employer-paid = total - worker.
+#   LEDGER_FICA  employer FICA 7.65 percent (the brief's rate; no local text in references/ states the statutory employer rate). In-repo
+#              evidence for the EMPLOYEE side, which the employer side equals by statute: data/processed/base_file/asec2026_persons_v4.rds
+#              pe_employee_payroll_tax_person / pe_wages = 0.0765 for earners under the Social Security wage cap (checked in
+#              choice_model/tests/test_ledger.R). The taxable-wage cap is NOT modeled for the employer side (flagged).
+#   PTC split rule: CBO 53826 p. 17 (references/text_extracts/2018-05_53826_federal_subsidies_2018-2028.txt, "Outlays of $624 billion and a
+#              reduction in revenues of $79 billion for premium tax credits ... because they are refundable, they can reduce individuals' tax
+#              liability below zero, resulting in outlays") and CBO 60437 p. 4 ("some of the increased premium tax credit would offset
+#              enrollees' tax liabilities", a $164 billion revenue decrease against $250 billion in outlays). RULE USED: for each tax unit the
+#              credit first offsets income tax liability (a REVENUE reduction) and only the excess over liability is an OUTLAY. Liability =
+#              pe_fed_income_tax_before_refundable (PolicyEngine, after nonrefundable credits, before EITC / refundable CTC / PTC).
+#              ORDERING CAVEAT: the PTC is given first claim on the whole liability; where the EITC or refundable CTC is ordered ahead of
+#              it the true revenue share is lower (not modeled; the person file has no credit ordering). Flagged.
+# =============================================================================
+
+LEDGER_A1 <- data.frame(
+  group = c("aca_adult", "adult_other", "child", "disabled", "aged65", "chip"),
+  label = c("Adults made eligible by the ACA", "Adults otherwise eligible", "Children in Medicaid", "Blind and disabled people", "Adults 65 or older", "CHIP"),
+  fed_outlay_fy2026_B = c(153, 73, 88, 197, 131, 25),            # CBO 62539 Table A-1, FY2026 column (subtotal printed 668; the six rows sum to 667, rounding)
+  enroll_cy2025_m = c(15.5, 14.0, 30.2, 7.5, 6.0, 7.3),           # CBO 62539 Table A-2, CY2025 column
+  enroll_cy2026_m = c(15.3, 14.3, 29.9, 7.6, 6.2, 7.3),           # CBO 62539 Table A-2, CY2026 column
+  fmap = c(0.90, 0.60, 0.60, 0.60, 0.60, 0.70),                   # CBO 62539 p. 12: 90 / about 60 / roughly 70
+  stringsAsFactors = FALSE)
+LEDGER_A1_SUBTOTAL_B <- 668                                        # printed subtotal, Table A-1 FY2026
+LEDGER_KFF <- list(single_total = 9325, family_total = 26993, single_worker = 1440, family_worker = 6850)
+LEDGER_ESI_GROWTH_2026 <- 1.06  # matches cm_params()$esi_prem_growth_2026 (2025 KFF EHBS -> 2026 dollars)
+LEDGER_FICA_RATE <- 0.0765
+LEDGER_OASDI_RATE <- 0.062      # Social Security (off-budget) payroll tax rate, each side
+LEDGER_HI_RATE <- 0.0145        # Medicare Hospital Insurance (on-budget) payroll tax rate, each side
+LEDGER_OASDI_CAP_2026 <- 184500 # 2026 OASDI taxable maximum (SSA projection / 2025 $176,100 indexed)
+LEDGER_MTR_CLIP <- c(0, 0.5)    # the model's own clip of pe_fed_payroll_mtr_wages (R/03_singles_data.R:115, R/07_family_data.R:41)
+# Empirical MEPS-calibrated hs_mean ratio (ages 19-25 $7,863 / ages 19-64 $14,464) in asec2026_persons_v4.rds.
+# Used when prm$ledger_age_19_25_ratio is set (default NA_real_ = OFF, bit-identical).
+LEDGER_AGE_19_25_RATIO_MEPS <- 0.5437
+# State CHIP separate-program share by state FIPS (used only when chip_reading = "state"):
+#   0.00 = Medicaid-expansion CHIP only (AK 2, DC 11, HI 15, MD 24, MN 27, NE 31, NH 33, NM 35, OH 39, OK 40, RI 44, SC 45, SD 46, VT 50, WI 55)
+#   1.00 = Separate CHIP only (CT 9, WA 53)
+#   0.45 = Combination states (remaining 34 states; national combination-state separate-CHIP enrollment share proxy, MACPAC/CMS)
+LEDGER_CHIP_SEP_SHARE <- stats::setNames(rep(0.45, 51L), c(
+  "1","2","4","5","6","8","9","10","11","12","13","15","16","17","18","19","20","21","22","23",
+  "24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","44",
+  "45","46","47","48","49","50","51","53","54","55","56"))
+LEDGER_CHIP_SEP_SHARE[c("2","11","15","24","27","31","33","35","39","40","44","45","46","50","55")] <- 0
+LEDGER_CHIP_SEP_SHARE[c("9","53")] <- 1
+
+# ---- (d) calendar to fiscal --------------------------------------------------------------------------------------
+# FY(t) runs October t-1 to September t: three months of calendar year t-1 and nine months of calendar year t.
+# cy_t, cy_prev: numbers (or vectors of equal length) in the same units. A policy that starts on 1 January of year t has cy_prev = 0.
+ledger_fiscal <- function(cy_t, cy_prev) {
+  if (length(cy_t) != length(cy_prev)) stop("ledger_fiscal: cy_t and cy_prev must have the same length.", call. = FALSE)
+  0.75 * cy_t + 0.25 * cy_prev
+}
+
+# ---- (a) PTC split -----------------------------------------------------------------------------------------------
+# Revenue part of a credit: the credit up to the unit's income tax liability. Elementwise; credit and liability recycle like pmin().
+ledger_rev_part <- function(cred, liab) pmin(cred, pmax(liab, 0))
+
+# The two pieces of proj_ptc_full() (R/14_ptc_full.R) re-run with a liability argument. They are the SAME arithmetic, so that
+# total = proj_ptc_full()$B to rounding, and the revenue part is the same sum with each alternative's credit capped at liability.
+# Returns c(total, rev) in dollars, annual.
+ledger_ptcf_s <- function(S, ev, wt, liab) {
+  d <- S$d; sp <- ev$sp; mk <- c("mB", "mS", "mG"); tn <- c("B", "S", "G")
+  cred <- sapply(tn, function(t) pmin(sp$ptc, sp$gross[, t]))
+  crev <- ledger_rev_part(cred, liab)
+  c(total = sum(wt * d$wgt * rowSums(ev$P[, mk] * cred)), rev = sum(wt * d$wgt * rowSums(ev$P[, mk] * crev)))
+}
+
+ledger_ptcf_f <- function(ev, fam, fac, wt, sched, liab) {
+  mk <- c("mB", "mS", "mG"); tn <- c("B", "S", "G")
+  fv <- tier_factor(fac); fw <- fam$hiu$W / fam$hiu$n_mod; fp <- ev$fp; hu <- fam$hiu
+  g_elig <- sweep(fp$gross1_elig[, mk], 2, unlist(fv[tn]), "*")
+  fk <- ev$fk                                       # mBk (stage B): NULL = as always
+  PM <- if (is.null(fk)) ev$P else ev$P * (1 - fk$Pi)
+  tot <- 0; rev <- 0
+  for (j in 1:3) { cr <- pmin(fp$ptc, g_elig[, j]); w <- wt * fw * PM[, mk[j]]
+    tot <- tot + w * cr; rev <- rev + w * ledger_rev_part(cr, liab) }
+  for (k in 1:2) {
+    el_k <- hu[[paste0("elig_x", k)]] & hu$fpl_proj <= sched$max_fpl
+    ptc_k <- ptc_amount(el_k, hu$fpl_proj, hu$magi_proj, hu$base21 * fv[["S"]] * hu[[paste0("rate_elig_x", k)]], 1, sched)
+    for (j in 1:3) { cr <- pmin(ptc_k, fp$gross1_elig[, paste0("SM", k, tn[j])] * fv[[tn[j]]]); w <- wt * fw * PM[, paste0("SM", k, tn[j])]
+      tot <- tot + w * cr; rev <- rev + w * ledger_rev_part(cr, liab) }
+  }
+  totk <- 0; revk <- 0
+  if (!is.null(fk)) {                               # credit of children on the family nongroup plan; revenue part capped at the HIU's liability
+    kk <- fk$kk; wk <- if (length(wt) > 1) wt[kk] else wt; g_k <- sweep(fk$fp$gross1_elig[, mk], 2, unlist(fv[tn]), "*")
+    for (j in 1:3) { cr <- pmin(fk$fp$ptc, g_k[, j]); w <- wk * fw[kk] * fk$Pk[, mk[j]]
+      totk <- totk + sum(w * cr); revk <- revk + sum(w * ledger_rev_part(cr, liab[kk])) }
+  }
+  c(total = sum(tot) + totk, rev = sum(rev) + revk)
+}
+
+# liab_s: income tax liability of each row of S$d; liab_h: of each HIU row of F$fam$hiu (dollars). Same structure as proj_ptc_full().
+ledger_ptc_split <- function(S, F, prm, V0, sched, fac, dv = NULL, liab_s, liab_h) {
+  ds <- if (is.null(dv)) 0 * S$d$wgt else dv$ds
+  d1 <- if (is.null(dv)) numeric(nrow(F$fam$hiu)) else dv$d1
+  d2 <- if (is.null(dv)) numeric(nrow(F$fam$hiu)) else dv$d2
+  s <- ledger_ptcf_s(S, eo_s_eval(S, S$d, prm, sched, fac, FALSE), 1 - ds, liab_s)
+  if (any(ds > 0)) s <- s + ledger_ptcf_s(S, eo_s_eval(S, V0$d0, prm, sched, fac, TRUE), ds, liab_s)
+  states <- list(list(f = F$fam, k = character(0), w = (1 - d1) * (1 - d2)), list(f = V0$f01, k = "1", w = d1 * (1 - d2)),
+                 list(f = V0$f10, k = "2", w = (1 - d1) * d2), list(f = V0$f00, k = c("1", "2"), w = d1 * d2))
+  f <- c(total = 0, rev = 0)
+  for (st in states) {
+    if (!any(st$w > 0)) next
+    f <- f + ledger_ptcf_f(eo_f_eval(F, st$f, prm, sched, fac, st$k), st$f, fac, st$w, sched, liab_h)
+  }
+  tot <- (s[["total"]] + f[["total"]]) / 1e9; rev <- (s[["rev"]] + f[["rev"]]) / 1e9
+  list(total_B = tot, revenue_B = rev, outlay_B = tot - rev, revenue_share = if (tot > 0) rev / tot else NA_real_)
+}
+
+# Income tax liability per unit, from the person rows of the unit (columns of the person file): singles by their own tax unit; HIUs by the
+# SUM over the distinct tax units (tu_id) of their members (a HIU can hold more than one filing unit; the model's credit is at HIU level).
+# Missing liability = 0 (counted). Does not modify its inputs.
+ledger_liability <- function(S, F) {
+  need <- c("pe_fed_income_tax_before_refundable", "tu_id")
+  if (!all(need %in% names(S$d)) || !all(need %in% names(F$fam$mem))) stop("ledger_liability: person-file columns missing: ", paste(need, collapse = ", "), call. = FALSE)
+  ls <- S$d$pe_fed_income_tax_before_refundable
+  m <- F$fam$mem
+  u <- !duplicated(data.frame(h = m$h, tu = m$tu_id))
+  lh <- numeric(nrow(F$fam$hiu)); agg <- rowsum(m$pe_fed_income_tax_before_refundable[u], m$h[u], na.rm = TRUE)
+  lh[as.integer(rownames(agg))] <- agg[, 1]
+  list(s = pmax(ifelse(is.na(ls), 0, ls), 0), h = pmax(lh, 0), n_na_s = sum(is.na(ls)), n_na_member = sum(is.na(m$pe_fed_income_tax_before_refundable)))
+}
+
+# ---- (b) Medicaid / CHIP ----------------------------------------------------------------------------------------
+# Federal outlay per enrollee by group. Numerator: Table A-1 FY2026 federal outlays. Denominator: Table A-2 average monthly enrollment on the
+# SAME fiscal-year basis, i.e. ledger_fiscal(CY2026, CY2025) = 0.75 CY2026 + 0.25 CY2025. Dollars per person per year, 2026 fiscal-year dollars.
+ledger_medicaid_per_enrollee <- function(a = LEDGER_A1) {
+  enr <- ledger_fiscal(a$enroll_cy2026_m, a$enroll_cy2025_m)
+  data.frame(group = a$group, label = a$label, fed_outlay_fy2026_B = a$fed_outlay_fy2026_B, enroll_fy2026_m = enr,
+             per_enrollee_fed = a$fed_outlay_fy2026_B * 1e9 / (enr * 1e6), fmap = a$fmap,
+             per_enrollee_total_memo = a$fed_outlay_fy2026_B * 1e9 / (enr * 1e6) / a$fmap, stringsAsFactors = FALSE)
+}
+
+# Eligibility group of a person (rows of the person file): age, pe_medicaid_group, pe_chip_eligible. Rule, in order:
+#   age < 19: CHIP if pe_chip_eligible, else Children in Medicaid;
+#   age >= 65: Adults 65 or older (any Medicaid group, since CBO's 65+ line holds all aged Medicaid adults);
+#   pe_medicaid_group aged_disabled_ssi: Blind and disabled; aca_expansion_adult: ACA adults; anything else: Adults otherwise eligible.
+# Medicaid enrollees whom PolicyEngine marks not_eligible (annual-income or reporting mismatch) fall in "adult_other" or "child" by age.
+ledger_member_group <- function(age, grp, chip) {
+  g <- ifelse(age < 19, ifelse(chip %in% TRUE, "chip", "child"),
+       ifelse(age >= 65, "aged65", ifelse(grp %in% "aged_disabled_ssi", "disabled", ifelse(grp %in% "aca_expansion_adult", "aca_adult", "adult_other"))))
+  factor(g, levels = LEDGER_A1$group)
+}
+
+# Probability that each family member is in the MCD type under the HIU choice distribution fP (= p3_member_prob() of the blind-run script).
+# fk (mBk, stage B): NULL = as always. With fk, fP is the COMPOSITE probability: the M-variant part is fP * (1 - Pi) and the k-variant part is fk$Pk, whose members are those of F$k$fam$mem
+# (rows of the k-eligible HIUs, in order), typed with the k variant's covers (a child on the plan is MKT or OFF, not MCD).
+ledger_member_prob <- function(F, fP, type, fk = NULL) {
+  mem <- F$fam$mem; acc <- numeric(nrow(mem))
+  fPM <- if (is.null(fk)) fP else fP * (1 - fk$Pi)
+  for (a in fm_alts) { ty <- fm_member_type(a, fm_member_cover(mem, a)); acc <- acc + fPM[mem$h, a] * (ty == type) }
+  if (!is.null(fk)) {
+    km <- F$k$fam$mem; im <- which(mem$h %in% F$k$kk)
+    stopifnot(identical(km$pid, mem$pid[im]))       # the k-variant member rows ARE the scenario members of the k-eligible HIUs, in order
+    for (a in FM_ALTS_K) { ty <- fm_member_type(a, fm_member_cover(km, a)); acc[im] <- acc[im] + fk$Pk[km$h, a] * (ty == type) }
+  }
+  acc
+}
+
+# Medicaid/CHIP persons (millions) by group at one evaluation e of the modeled population PLUS the held-constant Medicaid enrollees at their
+# observed status (held-constant persons never move: disabled, Medicare or other coverage). Modeled MCD = the esi_priority MCD type; the
+# modeled DUAL_ESI_MCD memo persons are NOT costed (flagged; the any_source count adds them to coverage tables).
+ledger_medicaid_persons <- function(S, F, e) {
+  need <- c("A_AGE", "pe_medicaid_group", "pe_chip_eligible")
+  if (!all(need %in% names(S$d)) || !all(need %in% names(F$fam$mem))) stop("ledger_medicaid_persons: person-file columns missing: ", paste(need, collapse = ", "), call. = FALSE)
+  gs <- ledger_member_group(S$d$A_AGE, S$d$pe_medicaid_group, S$d$pe_chip_eligible)
+  m <- F$fam$mem
+  gf <- ledger_member_group(m$A_AGE, m$pe_medicaid_group, m$pe_chip_eligible)
+  pf <- ledger_member_prob(F, e$fP, "MCD", e$fk)
+  hs <- S$sg$held_constant; hf <- F$fam$held_constant
+  hh <- rbind(data.frame(w = hs$wgt, mcd = hs$cov_medicaid_adj == 1, g = ledger_member_group(hs$A_AGE, hs$pe_medicaid_group, hs$pe_chip_eligible)),
+              data.frame(w = hf$wgt, mcd = hf$cov_medicaid_adj == 1, g = ledger_member_group(hf$A_AGE, hf$pe_medicaid_group, hf$pe_chip_eligible)))
+  sum_by <- function(w, g) { r <- tapply(w, g, sum); r[is.na(r)] <- 0; as.numeric(r[LEDGER_A1$group]) / 1e6 }
+  modeled <- sum_by(c(S$d$wgt * e$sP[, "MCD"], m$wgt * pf), factor(c(as.character(gs), as.character(gf)), levels = LEDGER_A1$group))
+  held <- sum_by(hh$w * hh$mcd, hh$g)
+  list(modeled_m = stats::setNames(modeled, LEDGER_A1$group), held_m = stats::setNames(held, LEDGER_A1$group))
+}
+
+# Family member probability of dual ESI+Medicaid (cover "D": ECD1/ECD2). Used only when dual_cost_share > 0.
+ledger_member_dual_prob <- function(F, fP, fk = NULL) {
+  mem <- F$fam$mem; acc <- numeric(nrow(mem))
+  fPM <- if (is.null(fk)) fP else fP * (1 - fk$Pi)
+  for (a in c("ECD1", "ECD2")) {
+    if (a %in% colnames(fPM)) acc <- acc + fPM[mem$h, a] * (fm_member_cover(mem, a) == "D")
+  }
+  acc
+}
+
+# Per-person Medicaid cost multiplier for MediKids Phase A 19-25 age adjustment.
+# Returns 1 everywhere when age_19_25_ratio is NA (default OFF).
+ledger_age_mult <- function(age, grp, age_19_25_ratio = NA_real_) {
+  if (is.na(age_19_25_ratio)) return(rep(1, length(age)))
+  ifelse(!is.na(age) & age >= 19 & age <= 25 & as.character(grp) %in% c("adult_other", "aca_adult"), age_19_25_ratio, 1)
+}
+
+# Federal Medicaid/CHIP outlay ($B per year) at an evaluation: persons by group x per-enrollee federal outlay.
+# Default-OFF Phase A extensions:
+#   age_19_25_ratio: NA_real_ (OFF, bit-identical) or numeric scaling 19-25 adult_other / aca_adult outlay.
+#   dual_cost_share: 0 (OFF, bit-identical) or share in [0, 1] pricing family dual (cover D) children at dual_cost_share x per_enrollee_fed.
+# Headcounts (persons_m, modeled_m, held_m) stay exact esi_priority MCD counts in every mode.
+ledger_medicaid <- function(S, F, e, per = ledger_medicaid_per_enrollee(), age_19_25_ratio = NA_real_, dual_cost_share = 0) {
+  pp <- ledger_medicaid_persons(S, F, e)
+  persons <- pp$modeled_m + pp$held_m
+  if (is.na(age_19_25_ratio) && identical(as.numeric(dual_cost_share), 0)) {
+    return(list(persons_m = persons, modeled_m = pp$modeled_m, held_m = pp$held_m,
+                fed_B = persons * per$per_enrollee_fed / 1e3, total_B = sum(persons * per$per_enrollee_fed / 1e3)))
+  }
+  sum_by <- function(w, g) { r <- tapply(w, g, sum); r[is.na(r)] <- 0; as.numeric(r[LEDGER_A1$group]) / 1e6 }
+  gs <- ledger_member_group(S$d$A_AGE, S$d$pe_medicaid_group, S$d$pe_chip_eligible)
+  m <- F$fam$mem; gf <- ledger_member_group(m$A_AGE, m$pe_medicaid_group, m$pe_chip_eligible)
+  pf <- ledger_member_prob(F, e$fP, "MCD", e$fk)
+  ms <- ledger_age_mult(S$d$A_AGE, gs, age_19_25_ratio); mf <- ledger_age_mult(m$A_AGE, gf, age_19_25_ratio)
+  hs <- S$sg$held_constant; hf <- F$fam$held_constant
+  hh <- rbind(data.frame(w = hs$wgt, mcd = hs$cov_medicaid_adj == 1, age = hs$A_AGE, g = ledger_member_group(hs$A_AGE, hs$pe_medicaid_group, hs$pe_chip_eligible)),
+              data.frame(w = hf$wgt, mcd = hf$cov_medicaid_adj == 1, age = hf$A_AGE, g = ledger_member_group(hf$A_AGE, hf$pe_medicaid_group, hf$pe_chip_eligible)))
+  mh <- ledger_age_mult(hh$age, hh$g, age_19_25_ratio)
+  eff_mod <- sum_by(c(S$d$wgt * e$sP[, "MCD"] * ms, m$wgt * pf * mf), factor(c(as.character(gs), as.character(gf)), levels = LEDGER_A1$group))
+  eff_held <- sum_by(hh$w * hh$mcd * mh, hh$g)
+  fed_B <- (eff_mod + eff_held) * per$per_enrollee_fed / 1e3
+  dual_m <- stats::setNames(rep(0, nrow(per)), LEDGER_A1$group)
+  dual_fed_B <- stats::setNames(rep(0, nrow(per)), LEDGER_A1$group)
+  if (dual_cost_share > 0) {
+    pd <- ledger_member_dual_prob(F, e$fP, e$fk)
+    dual_m <- stats::setNames(sum_by(m$wgt * pd, gf), LEDGER_A1$group)
+    dual_fed_B <- dual_m * dual_cost_share * per$per_enrollee_fed / 1e3
+    fed_B <- fed_B + dual_fed_B
+  }
+  list(persons_m = persons, modeled_m = pp$modeled_m, held_m = pp$held_m, fed_B = fed_B, total_B = sum(fed_B),
+       dual_m = dual_m, dual_fed_B = dual_fed_B, dual_total_fed_B = sum(dual_fed_B),
+       age_19_25_ratio = age_19_25_ratio, dual_cost_share = dual_cost_share)
+}
+
+# ---- (c) ESI tax-exclusion offset --------------------------------------------------------------------------------
+# JCT convention (CBO 62539 Table A-1 note d; CBO 53571 p. 9 per SYNTHESIS item 5): when employment-based insurance is dropped the employer
+# keeps total compensation unchanged, so the premium reappears as taxable wages. Stated assumption of this line: FULL WAGE PASS-THROUGH, in
+# BOTH directions (a person who gains ESI loses the wage). Base per ESI policy = employer-paid premium + worker (Sec. 125) contribution =
+# the total premium, KFF 2025: $9,325 for a policy covering one person, $26,993 for one covering two or more (the survey has only these two).
+# Tax per dollar moved = federal income + employee FICA marginal rate (the policyholder's pe_fed_payroll_mtr_wages, clipped to [0, 0.5] as the
+# model does everywhere) + employer FICA 7.65 percent. EXPLICIT HANDLING of the two known gaps in base_file/policyengine/run_pe.py:307: (i) the
+# MTR file has NO employer FICA, so 0.0765 is added here; (ii) dependent workers have MTR NA, which is replaced by 0.0765 (employee FICA only,
+# no federal income tax) and counted. Total compensation is held constant exactly (W = P / 1.0765, see ledger_tax_rate). Simplifications flagged:
+# no Social Security wage cap on the employer side; the marginal rate is applied to the whole move. KFF 2025 premiums are inflated by
+# growth = LEDGER_ESI_GROWTH_2026 (1.06, matching cm_params()$esi_prem_growth_2026) so the ESI offset is in 2026 dollars like PTC and Medicaid. Self-only alternatives (S1, S2, S12, SPO1, SPO2,
+# SPO12 and the SM* alternatives, fm_member_cover 08_family_utility.R:45-53) put each taker on his or her OWN self-only plan, so S12 and SPO12 are two
+# self-only plans (2 x $9,325 x 1.06), not one family plan; E* alternatives (EF, EPO, ECD) are one plan covering all ESI members (single if one, family if more).
+ledger_esi_base <- function(n_esi, kff = LEDGER_KFF, growth = LEDGER_ESI_GROWTH_2026) ifelse(n_esi <= 0, 0, ifelse(n_esi == 1, kff$single_total, kff$family_total)) * growth
+# Tax per dollar of PREMIUM P moved (R1, exact total-compensation-constant JCT algebra): the employer's total cost P = W (1 + 0.0765), so the wage that
+# replaces the premium is W = P / 1.0765, and tax = (marginal fed + employee FICA rate + employer FICA 0.0765) x W = (mtr + 0.0765) / 1.0765 x P.
+# P is the employer-paid premium AND the Sec. 125 employee part (both leave the exclusion). NA mtr (dependent worker) = employee FICA only.
+ledger_tax_rate <- function(mtr) (ifelse(is.na(mtr), LEDGER_FICA_RATE, pmin(pmax(mtr, LEDGER_MTR_CLIP[1]), LEDGER_MTR_CLIP[2])) + LEDGER_FICA_RATE) / (1 + LEDGER_FICA_RATE)
+
+# MediKids Phase A: JCT-style on-budget (federal income + Medicare HI) vs off-budget (OASDI capped at LEDGER_OASDI_CAP_2026)
+# tax rate per dollar of ESI premium moved, holding total compensation constant.
+# Under the OASDI cap with mtr >= 0.0765, on_budget + off_budget equals ledger_tax_rate(mtr) identically.
+ledger_tax_rate_split <- function(mtr, wages = NULL) {
+  n <- length(mtr)
+  oasdi_on <- if (is.null(wages)) rep(1, n) else ifelse(is.na(wages) | wages < LEDGER_OASDI_CAP_2026, 1, 0)
+  ee_oasdi <- oasdi_on * LEDGER_OASDI_RATE; er_oasdi <- oasdi_on * LEDGER_OASDI_RATE
+  ee_fica <- ee_oasdi + LEDGER_HI_RATE; er_fica <- er_oasdi + LEDGER_HI_RATE
+  mtr_c <- pmin(pmax(mtr, LEDGER_MTR_CLIP[1]), LEDGER_MTR_CLIP[2])
+  fed_inc <- ifelse(is.na(mtr), 0, pmax(mtr_c - ee_fica, 0))
+  denom <- 1 + er_fica
+  on_b <- (fed_inc + LEDGER_HI_RATE + LEDGER_HI_RATE) / denom
+  off_b <- (ee_oasdi + er_oasdi) / denom
+  list(on_budget = on_b, off_budget = off_b, total = on_b + off_b)
+}
+
+# Policyholder wages per unit (matching ledger_mtr policyholder lookup), for OASDI wage-base cap when budget_split is TRUE.
+ledger_wages <- function(S, F) {
+  has_s <- "pe_wages" %in% names(S$d); has_f <- "pe_wages" %in% names(F$fam$mem)
+  ws <- if (has_s) S$d$pe_wages else rep(NA_real_, nrow(S$d))
+  if (!has_f) return(list(s = ws, h = rep(NA_real_, nrow(F$fam$hiu))))
+  m <- F$fam$mem; hu <- F$fam$hiu
+  first <- m[!duplicated(m$h), c("h", "pid", "pe_wages")]
+  pid_h <- ifelse(is.na(hu$pid1), first$pid[match(seq_len(nrow(hu)), first$h)], hu$pid1)
+  list(s = ws, h = m$pe_wages[match(pid_h, m$pid)])
+}
+
+# Expected ESI tax base ($B of premium) and tax ($B) of the modeled population at one evaluation e. Singles: P(ESI) x single premium.
+# HIUs: sum over alternatives a of P_a x base(number of members whose type under a is ESI), unit weight W / n_mod (as ptcf_f_state).
+ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2026, budget_split = FALSE, wages_s = NULL, wages_h = NULL) {
+  ps <- e$sP[, "ESI"]; ws <- S$d$wgt
+  base_s <- ws * ps * ledger_esi_base(1, growth = growth)
+  mem <- F$fam$mem; hu <- F$fam$hiu; fw <- hu$W / hu$n_mod; nh <- nrow(hu)
+  base_f <- numeric(nh); n_exp <- numeric(nh)
+  for (a in fm_alts) {
+    ty <- fm_member_type(a, fm_member_cover(mem, a)); n_a <- numeric(nh)
+    agg <- rowsum(as.numeric(ty == "ESI"), mem$h); n_a[as.integer(rownames(agg))] <- agg[, 1]
+    base_f <- base_f + e$fP[, a] * (if (substr(a, 1, 1) == "S") n_a * ledger_esi_base(1, growth = growth) else ledger_esi_base(n_a, growth = growth)); n_exp <- n_exp + e$fP[, a] * n_a
+  }
+  base_h <- fw * base_f
+  if (!isTRUE(budget_split)) {
+    tax_s <- base_s * ledger_tax_rate(mtr_s); tax_h <- base_h * ledger_tax_rate(mtr_h)
+    return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = (sum(tax_s) + sum(tax_h)) / 1e9,
+                esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
+  }
+  rs <- ledger_tax_rate_split(mtr_s, wages_s); rh <- ledger_tax_rate_split(mtr_h, wages_h)
+  on_B <- (sum(base_s * rs$on_budget) + sum(base_h * rh$on_budget)) / 1e9
+  off_B <- (sum(base_s * rs$off_budget) + sum(base_h * rh$off_budget)) / 1e9
+  list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = on_B + off_B,
+       tax_on_budget_B = on_B, tax_off_budget_B = off_B,
+       esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6)
+}
+
+# Policyholder marginal rate per unit: singles their own; HIUs the first offer holder's (hiu$pid1), else the first member. Person-file columns
+# of the member rows; NA stays NA (ledger_tax_rate handles it). Returns the raw pe_fed_payroll_mtr_wages.
+ledger_mtr <- function(S, F) {
+  if (!"pe_fed_payroll_mtr_wages" %in% names(S$d) || !"pe_fed_payroll_mtr_wages" %in% names(F$fam$mem)) stop("ledger_mtr: pe_fed_payroll_mtr_wages missing.", call. = FALSE)
+  m <- F$fam$mem; hu <- F$fam$hiu
+  first <- m[!duplicated(m$h), c("h", "pid", "pe_fed_payroll_mtr_wages")]
+  pid_h <- ifelse(is.na(hu$pid1), first$pid[match(seq_len(nrow(hu)), first$h)], hu$pid1)
+  list(s = S$d$pe_fed_payroll_mtr_wages, h = m$pe_fed_payroll_mtr_wages[match(pid_h, m$pid)])
+}
+
+# ---- all lines for a scored scenario ----------------------------------------------------------------------------
+# base_cal, ss (scenario state), e (scenario evaluation), fac (scenario premium factors), dv (offer drop vectors or NULL), sched_scen.
+# ptc_full_scen: proj_ptc_full() result of the scenario (for the add-back check). Returns the $ledger list.
+# THE ledger line (reviewer items; followup): "100% FMAP adjustment, newly eligible" = flagged MCD mass x (total per-enrollee cost - federal per-enrollee outlay), over singles AND
+# family members, added to net_B (P2 headline = mk_fmap100_hisim; P1 = mk_fmap100_rules and P3 = mk_fmap100_p3 as labeled sensitivities). Available to EVERY scenario whose
+# persons carry the wrapper flags (Stage 1 with sg_par OFF as well as Stage 2), so Stage 2 minus Stage 1 does not book the 0-18 adjustment as a Stage 2 effect: the headline is split
+# by AGE (0-18, 19-25, 26+) x UNIT (singles, families) and adj_0_18_B / adj_19_25_B are returned separately; the label states the age range the line covers (0-25 when age_lt = 26).
+# The ordinary Medicaid change line already costs the scenario MCD persons at the federal per-enrollee outlay, so the adjustment is the EXTRA federal cost of the 100 percent share.
+#   new enrollment   = (MCD_scen - MCD_base) x (total - fed) on flagged persons  (P2: all of it)
+#   reclassification = MCD_base x (total - fed) on flagged persons (zero under P2 by construction, material under P1)
+# Group: each person's own ledger group (ledger_member_group); both groups' per-enrollee costs are printed beside, with two uniform-group sensitivities. Group-average pricing likely
+# OVERSTATES the cost of 19-25 year olds (19-25 spend below the 19-64 average; not verified here).
+ledger_fmap100 <- function(base_cal, ss, e, per = ledger_medicaid_per_enrollee(), flags = c(P2 = "mk_fmap100_hisim", P1 = "mk_fmap100_rules", P3 = "mk_fmap100_p3"), chip_reading = c("a", "b", "state"), age_19_25_ratio = NA_real_, dual_cost_share = 0) {
+  chip_reading <- match.arg(chip_reading)
+  S <- ss$S; F <- ss$F; Sb <- base_cal$S; Fb <- base_cal$F; m <- F$fam$mem; mb <- Fb$fam$mem
+  if (!flags[["P2"]] %in% names(S$d) || !flags[["P2"]] %in% names(m)) stop("ledger_fmap100: the wrapper flag columns are missing on singles or family members.", call. = FALSE)
+  if (chip_reading %in% c("b", "state") && !("mk_fmap100_chip" %in% names(m) && "mk_fmap100_chip" %in% names(S$d))) stop("ledger_fmap100: chip_reading = \"", chip_reading, "\" needs the mk_fmap100_chip column (p5_medikids).", call. = FALSE)
+  grp <- function(dd) as.character(ledger_member_group(dd$A_AGE, dd$pe_medicaid_group, dd$pe_chip_eligible))
+  tot_of <- function(g) per$per_enrollee_total_memo[match(g, per$group)]; fed_of <- function(g) per$per_enrollee_fed[match(g, per$group)]
+  agegrp <- function(a) ifelse(a <= 18, "0-18", ifelse(a <= 25, "19-25", "26+"))
+  # MCD persons per row: singles by weight x P(MCD); family members by weight x member probability (the model's esi_priority MCD type)
+  s1 <- S$d$wgt * e$sP[, "MCD"]; s0 <- Sb$d$wgt * base_cal$base_eval$sP[, "MCD"]
+  f1 <- m$wgt * ledger_member_prob(F, e$fP, "MCD", e$fk); f0 <- mb$wgt * ledger_member_prob(Fb, base_cal$base_eval$fP, "MCD")
+  # Dual (cover D) child mass for Phase A wraparound pricing (0 when dual_cost_share == 0)
+  d1 <- if (dual_cost_share > 0) m$wgt * ledger_member_dual_prob(F, e$fP, e$fk) else NULL
+  d0 <- if (dual_cost_share > 0) mb$wgt * ledger_member_dual_prob(Fb, base_cal$base_eval$fP) else NULL
+  # base MCD mass per scenario row: split singles rows (sg_par) carry their share of the base person's mass; unsplit tables (Stage 1, sg_par OFF) have no wgt0 and ratio 1
+  w0 <- if (is.null(S$d$wgt0)) S$d$wgt else S$d$wgt0
+  s0_row <- s0[match(S$d$pid, Sb$d$pid)] * (S$d$wgt / ifelse(w0 > 0, w0, 1))
+  gs <- grp(S$d); gf <- grp(m); as_ <- agegrp(S$d$A_AGE); af <- agegrp(m$A_AGE)
+  chip_w <- function(dd) {
+    if (chip_reading == "a") return(rep(0, nrow(dd)))
+    if (chip_reading == "b") return(as.numeric(dd[["mk_fmap100_chip"]] %in% TRUE))
+    sh <- if ("GESTFIPS" %in% names(dd)) unname(LEDGER_CHIP_SEP_SHARE[as.character(dd$GESTFIPS)]) else rep(0.45, nrow(dd))
+    sh[is.na(sh)] <- 0.45
+    ifelse(dd[["mk_fmap100_chip"]] %in% TRUE, sh, 0)
+  }
+  cws <- chip_w(S$d); cwf <- chip_w(m)
+  one <- function(flag, gs_over = NULL, gf_over = NULL) {
+    ws_f <- pmax(as.numeric(S$d[[flag]] %in% TRUE), cws)
+    wf_f <- pmax(as.numeric(m[[flag]] %in% TRUE), cwf)
+    g_s <- if (is.null(gs_over)) gs else rep(gs_over, length(gs)); g_f <- if (is.null(gf_over)) gf else rep(gf_over, length(gf))
+    ms_a <- ledger_age_mult(S$d$A_AGE, g_s, age_19_25_ratio)
+    mf_a <- ledger_age_mult(m$A_AGE, g_f, age_19_25_ratio)
+    cell <- function(x1, x0, wf, g, a, ag, am, dd1 = NULL, dd0 = NULL) {
+      i <- wf > 0 & a == ag
+      gap <- (tot_of(g) - fed_of(g)) * am
+      nw <- sum((x1 - x0)[i] * wf[i] * gap[i], na.rm = TRUE)
+      rc <- sum(x0[i] * wf[i] * gap[i], na.rm = TRUE)
+      if (!is.null(dd1) && dual_cost_share > 0) {
+        nw <- nw + sum((dd1 - dd0)[i] * wf[i] * dual_cost_share * gap[i], na.rm = TRUE)
+        rc <- rc + sum(dd0[i] * wf[i] * dual_cost_share * gap[i], na.rm = TRUE)
+      }
+      c(new = nw, reclass = rc, mcd = sum(x1[i] * wf[i]))
+    }
+    rows <- do.call(rbind, lapply(c("0-18", "19-25", "26+"), function(ag) {
+      cs <- cell(s1, s0_row, ws_f, g_s, as_, ag, ms_a)
+      cf <- cell(f1, f0, wf_f, g_f, af, ag, mf_a, d1, d0)
+      data.frame(age = ag, unit = c("singles", "families"), new_B = c(cs[["new"]], cf[["new"]]) / 1e9, reclass_B = c(cs[["reclass"]], cf[["reclass"]]) / 1e9,
+                 flagged_mcd_m = c(cs[["mcd"]], cf[["mcd"]]) / 1e6, stringsAsFactors = FALSE) }))
+    rows$total_B <- rows$new_B + rows$reclass_B
+    list(new_B = sum(rows$new_B), reclass_B = sum(rows$reclass_B), total_B = sum(rows$total_B), flagged_mcd_m = sum(rows$flagged_mcd_m), by_age_unit = rows,
+         singles_total_B = sum(rows$total_B[rows$unit == "singles"]), families_total_B = sum(rows$total_B[rows$unit == "families"]),
+         adj_0_18_B = sum(rows$total_B[rows$age == "0-18"]), adj_19_25_B = sum(rows$total_B[rows$age == "19-25"]), adj_26p_B = sum(rows$total_B[rows$age == "26+"]))
+  }
+  head <- one(flags[["P2"]])
+  fl_age <- c(S$d$A_AGE[S$d[[flags[["P2"]]]] %in% TRUE], m$A_AGE[m[[flags[["P2"]]]] %in% TRUE]); rng <- if (length(fl_age)) range(fl_age) else c(NA_integer_, NA_integer_)
+  ne <- function(dd, x, f, g) { i <- f & dd$A_AGE >= 19 & dd$A_AGE <= 25; tapply(x[i], factor(g[i], levels = per$group), sum) / 1e6 }
+  byg <- ne(S$d, s1, S$d[[flags[["P2"]]]] %in% TRUE, gs) + ne(m, f1, m[[flags[["P2"]]]] %in% TRUE, gf); byg[is.na(byg)] <- 0
+  has <- function(fl) fl %in% names(S$d) && fl %in% names(m)
+  list(adj_total_B = head$total_B, adj_0_18_B = head$adj_0_18_B, adj_19_25_B = head$adj_19_25_B, adj_26p_B = head$adj_26p_B, headline = head, flag = flags[["P2"]], flagged_age_range = rng,
+       sens = list(P1 = if (has(flags[["P1"]])) one(flags[["P1"]]) else NULL, P3 = if (has(flags[["P3"]])) one(flags[["P3"]]) else NULL,
+                   uniform_aca_adult = one(flags[["P2"]], "aca_adult", "aca_adult"), uniform_adult_other = one(flags[["P2"]], "adult_other", "adult_other")),
+       newly_eligible_19_25_mcd_by_group_m = byg,
+       per_enrollee_cost = per[per$group %in% c("aca_adult", "adult_other"), c("group", "per_enrollee_fed", "per_enrollee_total_memo", "fmap")],
+       headline_group_rule = "each person's own ledger group (ledger_member_group); newly eligible adults without the ACA-expansion PolicyEngine group fall in adult_other; uniform-group arms beside",
+       cy_label = sprintf("100%% FMAP adjustment, newly eligible (P2 headline; covers ages %s-%s)", rng[1], rng[2]),
+       label = sprintf("100%% FMAP adjustment, newly eligible: the line covers ages %s-%s of the flagged rows (%s when age_lt = 26: Stage 2 minus Stage 1 must subtract adj_0_18_B); P2 headline, P1/P3 sensitivities; group-average pricing likely overstates 19-25 cost (not verified)", rng[1], rng[2], "0-25"))
+}
+
+ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen = NULL) {
+  prm <- base_cal$prm; S <- ss$S; F <- ss$F; V0 <- ss$V0
+  Sb <- base_cal$S; Fb <- base_cal$F
+  notes <- character(0)
+  # (a)
+  ptc <- NULL
+  if (!is.null(V0) && !is.null(base_cal$V0)) {
+    ls <- ledger_liability(S, F); lb <- ledger_liability(Sb, Fb)
+    scen <- ledger_ptc_split(S, F, prm, V0, sched_scen, fac, dv, ls$s, ls$h)
+    base <- ledger_ptc_split(Sb, Fb, prm, base_cal$V0, base_cal$sched_base, base_cal$factors_base, NULL, lb$s, lb$h)
+    chk <- c(scen = if (is.null(ptc_full_scen)) NA_real_ else scen$total_B - ptc_full_scen$B, base = base$total_B - base_cal$base_ptc_full$B)
+    ptc <- list(base = base, scen = scen, change = list(total_B = scen$total_B - base$total_B, revenue_B = scen$revenue_B - base$revenue_B, outlay_B = scen$outlay_B - base$outlay_B),
+                addback_diff_B = chk, n_missing_liability_member_rows = ls$n_na_member)
+    ptc$change$revenue_share <- if (ptc$change$total_B != 0) ptc$change$revenue_B / ptc$change$total_B else NA_real_
+  } else notes <- c(notes, "PTC split needs the 2019 utility form (V0); not available, PTC lines omitted.")
+  # (b)
+  per <- ledger_medicaid_per_enrollee()
+  age_r <- if (!is.null(prm$ledger_age_19_25_ratio)) prm$ledger_age_19_25_ratio else NA_real_
+  dual_s <- if (!is.null(prm$ledger_dual_cost_share)) prm$ledger_dual_cost_share else 0
+  chip_r <- if (!is.null(prm$ledger_chip_reading)) prm$ledger_chip_reading else "a"
+  bsplit <- isTRUE(prm$ledger_esi_budget_split)
+  mb <- ledger_medicaid(Sb, Fb, base_cal$base_eval, per, age_19_25_ratio = age_r, dual_cost_share = dual_s)
+  ms <- ledger_medicaid(S, F, e, per, age_19_25_ratio = age_r, dual_cost_share = dual_s)
+  medicaid <- list(per_enrollee = per, base = mb, scen = ms, change_B = ms$total_B - mb$total_B,
+                   by_group = data.frame(group = per$group, label = per$label, per_enrollee_fed = per$per_enrollee_fed, base_m = mb$persons_m, scen_m = ms$persons_m,
+                                         change_m = ms$persons_m - mb$persons_m, base_B = mb$fed_B, scen_B = ms$fed_B, change_B = ms$fed_B - mb$fed_B, stringsAsFactors = FALSE))
+  # (c)
+  mt_b <- ledger_mtr(Sb, Fb); mt_s <- ledger_mtr(S, F)
+  wg_b <- if (bsplit) ledger_wages(Sb, Fb) else list(s = NULL, h = NULL)
+  wg_s <- if (bsplit) ledger_wages(S, F) else list(s = NULL, h = NULL)
+  esi_g <- if (!is.null(prm$esi_prem_growth_2026)) prm$esi_prem_growth_2026 else LEDGER_ESI_GROWTH_2026
+  eb <- ledger_esi_state(Sb, Fb, base_cal$base_eval, mt_b$s, mt_b$h, growth = esi_g, budget_split = bsplit, wages_s = wg_b$s, wages_h = wg_b$h)
+  es <- ledger_esi_state(S, F, e, mt_s$s, mt_s$h, growth = esi_g, budget_split = bsplit, wages_s = wg_s$s, wages_h = wg_s$h)
+  esi <- list(base = eb, scen = es, d_base_B = es$base_B - eb$base_B, d_persons_m = es$esi_persons_m - eb$esi_persons_m,
+              revenue_gain_B = -(es$tax_B - eb$tax_B),
+              n_na_mtr_units = sum(is.na(mt_s$s)) + sum(is.na(mt_s$h)),
+              label = "ESI tax-exclusion offset (JCT-style, FULL wage pass-through, both directions); revenue GAIN is positive and lowers the net cost",
+              note = if (!is.null(dv)) "offer response is on: ESI persons here are those of the evaluation e; offer-drop persons enter only as the evaluation carries them" else "no offer response in this scenario: only choice shifts out of or into ESI move the line")
+  if (bsplit) {
+    esi$on_budget_gain_B <- -(es$tax_on_budget_B - eb$tax_on_budget_B)
+    esi$off_budget_gain_B <- -(es$tax_off_budget_B - eb$tax_off_budget_B)
+  }
+  # net (deficit-increasing positive): PTC gross change + Medicaid/CHIP change - ESI revenue gain
+  net_B <- (if (is.null(ptc)) NA_real_ else ptc$change$total_B) + medicaid$change_B - esi$revenue_gain_B
+  fm100 <- if ("mk_fmap100_hisim" %in% names(S$d)) ledger_fmap100(base_cal, ss, e, per = per, chip_reading = chip_r, age_19_25_ratio = age_r, dual_cost_share = dual_s) else NULL
+  if (!is.null(fm100)) net_B <- net_B + fm100$adj_total_B
+  cy <- data.frame(line = c("PTC outlays", "PTC revenue reductions", "PTC gross", "Medicaid/CHIP federal", "ESI exclusion offset (labeled; revenue gain shown negative)", "Net federal cost"),
+                   base_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$base$outlay_B, ptc$base$revenue_B, ptc$base$total_B), NA_real_, NA_real_, NA_real_),
+                   scen_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$scen$outlay_B, ptc$scen$revenue_B, ptc$scen$total_B), NA_real_, NA_real_, NA_real_),
+                   change_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$change$outlay_B, ptc$change$revenue_B, ptc$change$total_B), medicaid$change_B, -esi$revenue_gain_B, net_B),
+                   stringsAsFactors = FALSE)
+  if (!is.null(fm100)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ], data.frame(line = fm100$cy_label, base_B = NA_real_, scen_B = NA_real_, change_B = fm100$adj_total_B, stringsAsFactors = FALSE), cy[nrow(cy), ])
+  fy <- data.frame(line = cy$line, cy_change_B = cy$change_B,
+                   fy_first_year_B = ledger_fiscal(cy$change_B, 0 * cy$change_B),     # policy starts 1 January of the model year: CY(t-1) effect 0
+                   fy_steady_state_B = ledger_fiscal(cy$change_B, cy$change_B),       # CY(t-1) effect equal to CY(t): flat path
+                   stringsAsFactors = FALSE)
+  # R3: Medicaid/CHIP and the ESI offset are CHANGE-ONLY lines in $cy (levels NA). The Medicaid levels live in $medicaid$by_group and are NOT comparable to
+  # CBO Table A-1 (the base file drops single-HIU 65+ people at R/03_singles_data.R:100 and has 4.3M disabled against CBO's 7.6M); a zero ESI base would
+  # wrongly imply no baseline exclusion. Duals: esi_priority child/CHIP Medicaid changes cost dual-child ECD1 exits at the FULL per-enrollee outlay
+  # (CBO's per-enrollee figure averages all enrollees, a dual child's Medicaid cost is lower): treat the Medicaid change as an upper bound until D37.
+  led_out <- list(cy = cy, fy = fy, ptc = ptc, medicaid = medicaid, esi = esi, net_change_B = net_B, notes = notes,
+       conventions = "billions of dollars per year; deficit-increasing positive; change = scenario minus base (current law 2026); Medicaid/CHIP change moves with the modeled MCD persons only; ESI offset is a separately labeled line, not folded into PTC or Medicaid")
+  if (bsplit) led_out$on_budget_net_change_B <- net_B + esi$off_budget_gain_B
+  if (!is.null(fm100)) led_out$fmap100 <- fm100
+  led_out
+}
+
+# ---- printing ----------------------------------------------------------------------------------------------------
+ledger_print <- function(ledger, digits = 2) {
+  cat("FEDERAL LEDGER (billions of dollars per year; deficit increases positive; change = scenario - base)\n")
+  x <- ledger$cy; f <- ledger$fy
+  tab <- data.frame(line = x$line, base = round(x$base_B, digits), scenario = round(x$scen_B, digits), CY_change = round(x$change_B, digits),
+                    FY_first_year = round(f$fy_first_year_B, digits), FY_steady = round(f$fy_steady_state_B, digits))
+  print(tab, row.names = FALSE, right = FALSE)
+  if (!is.null(ledger$ptc)) cat(sprintf("PTC revenue share: base %.1f%%, scenario %.1f%%, of the change %.1f%%; add-back vs proj_ptc_full(): scen %.2e, base %.2e ($B)\n",
+      100 * ledger$ptc$base$revenue_share, 100 * ledger$ptc$scen$revenue_share, 100 * ledger$ptc$change$revenue_share, ledger$ptc$addback_diff_B[["scen"]], ledger$ptc$addback_diff_B[["base"]]))
+  cat("Medicaid/CHIP federal outlays by group (persons in millions; per-enrollee dollars; $B). LEVELS NOT COMPARABLE TO CBO A-1 (read the change columns); child/CHIP changes are an upper bound (dual-child exits at full outlay):\n")
+  g <- ledger$medicaid$by_group
+  print(data.frame(group = g$label, per_enrollee = round(g$per_enrollee_fed), base_m = round(g$base_m, 3), scen_m = round(g$scen_m, 3), change_m = round(g$change_m, 3),
+                   base_B = round(g$base_B, 2), scen_B = round(g$scen_B, 2), change_B = round(g$change_B, digits)), row.names = FALSE, right = FALSE)
+  cat(sprintf("ESI exclusion offset (labeled): %s; delta ESI persons %+.3f M, delta premium base %+.2f $B, revenue gain %+.2f $B (units with NA marginal rate: %d)\n",
+      ledger$esi$label, ledger$esi$d_persons_m, ledger$esi$d_base_B, ledger$esi$revenue_gain_B, ledger$esi$n_na_mtr_units))
+  cat("Notes:", ledger$esi$note, if (length(ledger$notes)) ledger$notes, "\n")
+  invisible(ledger)
+}

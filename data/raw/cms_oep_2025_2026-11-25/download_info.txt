@@ -1,0 +1,14 @@
+Source: CMS Marketplace 2025 Open Enrollment Period public use files (https://www.cms.gov/data-research/statistics-trends-reports/marketplace-products/2025-marketplace-open-enrollment-period-public-use-files)
+Downloaded: 2026-11-25 18:45:08 EST
+URL: https://www.cms.gov/files/zip/2025-oep-state-level-public-use-file.zip
+  File: 2025-oep-state-level-public-use-file.zip  Bytes: 99029  SHA256: 4538f7f8797b1957fe50fa8834fc5eb5c6816ea5ea5d0acf74e84bdbf563c5c3  HTTP: 200
+URL: https://www.cms.gov/files/zip/2025-oep-state-metal-level-and-enrollment-status-public-use-file.zip
+  File: 2025-oep-state-metal-level-and-enrollment-status-public-use-file.zip  Bytes: 153300  SHA256: 36cfcdc601f1d573a3e02a1884c271f8ef14748352e10f3eab04d3a0dcc49f1c  HTTP: 200
+URL: https://www.cms.gov/files/zip/2025-oep-county-level-public-use-file.zip
+  File: 2025-oep-county-level-public-use-file.zip  Bytes: 1668688  SHA256: adb076c62020ddf1bdf56d5008de3da3aa4220e4098988cee66c36618ed87ff9  HTTP: 200
+URL: https://www.cms.gov/files/zip/2025-oep-snapshot-public-use-file.zip
+  File: 2025-oep-snapshot-public-use-file.zip  Bytes: 24056  SHA256: 175d89433e2d0db2e3cda0eacab9b97142462f224f275baa1500197916685ec2  HTTP: 200
+URL: https://www.cms.gov/files/document/2025-public-use-files-definitions.pdf
+  File: 2025-public-use-files-definitions.pdf  Bytes: 285018  SHA256: 33896316fe5f1b376f8a113b41d3f2889835f18eae02663640911b5977eda73c  HTTP: 200
+URL: https://www.cms.gov/files/document/2025-public-use-files-faqs.pdf
+  File: 2025-public-use-files-faqs.pdf  Bytes: 172293  SHA256: 4a282d3cef02d3faf161fb078621852ef23ff2e931e61fea3c821b960f538684  HTTP: 200

@@ -1,0 +1,164 @@
+year,pass,married,status_on_tax_return,kinship_to_head,survey_obs_count,population_in_mln
+2025,base_assignment,No,head,self_head,31835,89.386
+2025,base_assignment,No,head,self_head,6102,14.184
+2025,base_assignment,No,qualifying child,child,9831,24.611
+2025,base_assignment,No,qualifying relative,child,387,1.095
+2025,base_assignment,No,head,self_head,2116,5.458
+2025,base_assignment,No,qualifying child,child,626,1.638
+2025,base_assignment,No,qualifying child,foster kid,26,0.062
+2025,base_assignment,No,qualifying child,grand child,538,1.391
+2025,base_assignment,No,qualifying child,sibling,339,0.847
+2025,base_assignment,No,qualifying child,other relative,320,0.811
+2025,base_assignment,No,qualifying child,non-relative with relatives,34,0.075
+2025,base_assignment,No,qualifying child,non-relative without relatives,34,0.094
+2025,base_assignment,No,qualifying relative,child,67,0.207
+2025,base_assignment,No,qualifying relative,grand child,46,0.124
+2025,base_assignment,No,qualifying relative,sibling,181,0.535
+2025,base_assignment,No,qualifying relative,unmarried partner,331,0.909
+2025,base_assignment,No,qualifying relative,parent,580,1.357
+2025,base_assignment,No,qualifying relative,other relative,146,0.393
+2025,base_assignment,No,qualifying relative,non-relative with relatives,3,0.005
+2025,base_assignment,Yes,head,self_head,14003,37.307
+2025,base_assignment,Yes,spouse,self_spouse,14003,37.307
+2025,base_assignment,Yes,head,self_head,12337,27.424
+2025,base_assignment,Yes,spouse,self_spouse,12337,27.424
+2025,base_assignment,Yes,qualifying child,child,23560,53.94
+2025,base_assignment,Yes,qualifying relative,child,588,1.813
+2025,base_assignment,Yes,head,self_head,1092,2.505
+2025,base_assignment,Yes,spouse,self_spouse,1092,2.505
+2025,base_assignment,Yes,qualifying child,child,793,1.949
+2025,base_assignment,Yes,qualifying child,foster kid,64,0.134
+2025,base_assignment,Yes,qualifying child,grand child,393,0.884
+2025,base_assignment,Yes,qualifying child,sibling,51,0.111
+2025,base_assignment,Yes,qualifying child,other relative,207,0.498
+2025,base_assignment,Yes,qualifying child,non-relative with relatives,7,0.01
+2025,base_assignment,Yes,qualifying child,non-relative without relatives,36,0.107
+2025,base_assignment,Yes,qualifying relative,child,43,0.123
+2025,base_assignment,Yes,qualifying relative,grand child,39,0.126
+2025,base_assignment,Yes,qualifying relative,sibling,29,0.082
+2025,base_assignment,Yes,qualifying relative,parent,416,0.896
+2025,base_assignment,Yes,qualifying relative,other relative,96,0.228
+2025,base_assignment,Yes,qualifying relative,non-relative with relatives,1,0.001
+2025,collapse_SFs,No,head,self_head,31683,89.035
+2025,collapse_SFs,No,head,self_head,5792,13.447
+2025,collapse_SFs,No,qualifying child,child,9378,23.425
+2025,collapse_SFs,No,qualifying relative,child,386,1.093
+2025,collapse_SFs,No,head,self_head,2329,5.931
+2025,collapse_SFs,No,qualifying child,child,718,1.865
+2025,collapse_SFs,No,qualifying child,foster kid,26,0.062
+2025,collapse_SFs,No,qualifying child,grand child,683,1.747
+2025,collapse_SFs,No,qualifying child,sibling,404,0.999
+2025,collapse_SFs,No,qualifying child,other relative,383,0.996
+2025,collapse_SFs,No,qualifying child,non-relative with relatives,34,0.075
+2025,collapse_SFs,No,qualifying child,non-relative without relatives,34,0.094
+2025,collapse_SFs,No,qualifying relative,child,132,0.346
+2025,collapse_SFs,No,qualifying relative,grand child,54,0.148
+2025,collapse_SFs,No,qualifying relative,sibling,196,0.574
+2025,collapse_SFs,No,qualifying relative,unmarried partner,331,0.909
+2025,collapse_SFs,No,qualifying relative,parent,779,1.806
+2025,collapse_SFs,No,qualifying relative,other relative,199,0.499
+2025,collapse_SFs,No,qualifying relative,non-relative with relatives,3,0.005
+2025,collapse_SFs,Yes,head,self_head,13705,36.641
+2025,collapse_SFs,Yes,spouse,self_spouse,13705,36.641
+2025,collapse_SFs,Yes,head,self_head,12218,27.147
+2025,collapse_SFs,Yes,spouse,self_spouse,12218,27.147
+2025,collapse_SFs,Yes,qualifying child,child,23359,53.481
+2025,collapse_SFs,Yes,qualifying relative,child,578,1.785
+2025,collapse_SFs,Yes,head,self_head,1280,2.94
+2025,collapse_SFs,Yes,spouse,self_spouse,1280,2.94
+2025,collapse_SFs,Yes,qualifying child,child,999,2.451
+2025,collapse_SFs,Yes,qualifying child,foster kid,64,0.134
+2025,collapse_SFs,Yes,qualifying child,grand child,557,1.295
+2025,collapse_SFs,Yes,qualifying child,sibling,58,0.128
+2025,collapse_SFs,Yes,qualifying child,parent,13,0.034
+2025,collapse_SFs,Yes,qualifying child,other relative,228,0.546
+2025,collapse_SFs,Yes,qualifying child,non-relative with relatives,7,0.01
+2025,collapse_SFs,Yes,qualifying child,non-relative without relatives,36,0.107
+2025,collapse_SFs,Yes,qualifying relative,child,117,0.315
+2025,collapse_SFs,Yes,qualifying relative,grand child,44,0.132
+2025,collapse_SFs,Yes,qualifying relative,sibling,30,0.082
+2025,collapse_SFs,Yes,qualifying relative,parent,565,1.244
+2025,collapse_SFs,Yes,qualifying relative,other relative,123,0.298
+2025,collapse_SFs,Yes,qualifying relative,non-relative with relatives,1,0.001
+2025,swap_bw_families,No,head,self_head,31560,88.764
+2025,swap_bw_families,No,head,self_head,5788,13.435
+2025,swap_bw_families,No,qualifying child,child,9211,22.996
+2025,swap_bw_families,No,qualifying relative,child,383,1.085
+2025,swap_bw_families,No,head,self_head,2456,6.214
+2025,swap_bw_families,No,qualifying child,child,713,1.854
+2025,swap_bw_families,No,qualifying child,foster kid,26,0.062
+2025,swap_bw_families,No,qualifying child,grand child,756,1.95
+2025,swap_bw_families,No,qualifying child,sibling,448,1.106
+2025,swap_bw_families,No,qualifying child,other relative,405,1.038
+2025,swap_bw_families,No,qualifying child,non-relative with relatives,34,0.075
+2025,swap_bw_families,No,qualifying child,non-relative without relatives,34,0.094
+2025,swap_bw_families,No,qualifying relative,child,135,0.355
+2025,swap_bw_families,No,qualifying relative,grand child,54,0.148
+2025,swap_bw_families,No,qualifying relative,sibling,196,0.574
+2025,swap_bw_families,No,qualifying relative,unmarried partner,331,0.909
+2025,swap_bw_families,No,qualifying relative,parent,779,1.806
+2025,swap_bw_families,No,qualifying relative,other relative,199,0.499
+2025,swap_bw_families,No,qualifying relative,non-relative with relatives,3,0.005
+2025,swap_bw_families,Yes,head,self_head,13540,36.303
+2025,swap_bw_families,Yes,spouse,self_spouse,13540,36.303
+2025,swap_bw_families,Yes,head,self_head,12236,27.202
+2025,swap_bw_families,Yes,spouse,self_spouse,12236,27.202
+2025,swap_bw_families,Yes,qualifying child,child,23241,53.224
+2025,swap_bw_families,Yes,qualifying relative,child,576,1.782
+2025,swap_bw_families,Yes,head,self_head,1427,3.224
+2025,swap_bw_families,Yes,spouse,self_spouse,1427,3.224
+2025,swap_bw_families,Yes,qualifying child,child,996,2.442
+2025,swap_bw_families,Yes,qualifying child,foster kid,64,0.134
+2025,swap_bw_families,Yes,qualifying child,grand child,696,1.606
+2025,swap_bw_families,Yes,qualifying child,sibling,59,0.13
+2025,swap_bw_families,Yes,qualifying child,parent,13,0.034
+2025,swap_bw_families,Yes,qualifying child,other relative,242,0.586
+2025,swap_bw_families,Yes,qualifying child,non-relative with relatives,7,0.01
+2025,swap_bw_families,Yes,qualifying child,non-relative without relatives,36,0.107
+2025,swap_bw_families,Yes,qualifying relative,child,119,0.318
+2025,swap_bw_families,Yes,qualifying relative,grand child,44,0.132
+2025,swap_bw_families,Yes,qualifying relative,sibling,30,0.082
+2025,swap_bw_families,Yes,qualifying relative,parent,565,1.244
+2025,swap_bw_families,Yes,qualifying relative,other relative,123,0.298
+2025,swap_bw_families,Yes,qualifying relative,non-relative with relatives,1,0.001
+2025,final_pass,No,head,self_head,31222,88.001
+2025,final_pass,No,head,self_head,6125,14.196
+2025,final_pass,No,qualifying child,child,9240,23.063
+2025,final_pass,No,qualifying relative,child,383,1.085
+2025,final_pass,No,head,self_head,2457,6.217
+2025,final_pass,No,qualifying child,child,685,1.789
+2025,final_pass,No,qualifying child,foster kid,26,0.062
+2025,final_pass,No,qualifying child,grand child,755,1.948
+2025,final_pass,No,qualifying child,sibling,448,1.106
+2025,final_pass,No,qualifying child,other relative,405,1.038
+2025,final_pass,No,qualifying child,non-relative with relatives,34,0.075
+2025,final_pass,No,qualifying child,non-relative without relatives,34,0.094
+2025,final_pass,No,qualifying relative,child,135,0.355
+2025,final_pass,No,qualifying relative,grand child,54,0.148
+2025,final_pass,No,qualifying relative,sibling,196,0.574
+2025,final_pass,No,qualifying relative,unmarried partner,331,0.909
+2025,final_pass,No,qualifying relative,parent,779,1.806
+2025,final_pass,No,qualifying relative,other relative,199,0.499
+2025,final_pass,No,qualifying relative,non-relative with relatives,3,0.005
+2025,final_pass,Yes,head,self_head,13540,36.303
+2025,final_pass,Yes,spouse,self_spouse,13540,36.303
+2025,final_pass,Yes,head,self_head,12236,27.202
+2025,final_pass,Yes,spouse,self_spouse,12236,27.202
+2025,final_pass,Yes,qualifying child,child,23241,53.224
+2025,final_pass,Yes,qualifying relative,child,576,1.782
+2025,final_pass,Yes,head,self_head,1427,3.224
+2025,final_pass,Yes,spouse,self_spouse,1427,3.224
+2025,final_pass,Yes,qualifying child,child,996,2.442
+2025,final_pass,Yes,qualifying child,foster kid,64,0.134
+2025,final_pass,Yes,qualifying child,grand child,696,1.606
+2025,final_pass,Yes,qualifying child,sibling,59,0.13
+2025,final_pass,Yes,qualifying child,parent,13,0.034
+2025,final_pass,Yes,qualifying child,other relative,242,0.586
+2025,final_pass,Yes,qualifying child,non-relative with relatives,7,0.01
+2025,final_pass,Yes,qualifying child,non-relative without relatives,36,0.107
+2025,final_pass,Yes,qualifying relative,child,119,0.318
+2025,final_pass,Yes,qualifying relative,grand child,44,0.132
+2025,final_pass,Yes,qualifying relative,sibling,30,0.082
+2025,final_pass,Yes,qualifying relative,parent,565,1.244
+2025,final_pass,Yes,qualifying relative,other relative,123,0.298
+2025,final_pass,Yes,qualifying relative,non-relative with relatives,1,0.001

@@ -1,0 +1,741 @@
+---
+title: "VHIM: Vibe-coded Health Insurance Model"
+subtitle: "An Experimental Under-65 U.S. Health Insurance Microsimulation Based on CBO's Published HISIM2 Docs (Version 1)"
+author: "Mike Konczal · Working Methodology Deck (Living Document)"
+date: last-modified
+date-format: "MMM D, YYYY"
+format:
+  revealjs:
+    theme: [default, slides_assets/healthcare_slides.scss]
+    slide-number: true
+    footer: "VHIM (Vibe-coded Health Insurance Model) · Version 1 (Experimental Prototype)"
+    embed-resources: true
+    transition: fade
+    width: 1280
+    height: 720
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## [Overview]{.kicker} Why build VHIM from CBO's published HISIM2 docs? {#why}
+
+::: {.lead-box}
+When Congress considers major health legislation—extending ACA tax credits, adding Medicaid work requirements, or creating a public option—the **Congressional Budget Office (CBO)** scores coverage, premiums, and federal costs using **HISIM2** (Health Insurance Simulation Model 2).
+:::
+
+CBO publishes methodological decks and a few standalone modules, but does not release the full HISIM2 model or the confidential IRS and claims data behind it.
+
+- **Our goal:** Build **VHIM** (Vibe-coded Health Insurance Model), an experimental, transparent, open-data R microsimulation of the under-65 U.S. population (283.4M people in 2026) grounded in CBO's documented structure, so we can score proposals independently and see *why* CBO's numbers land where they do.
+- **Two standards of evaluation:** *Exact replication* where CBO publishes code (premium growth, tax units, legal status), and *out-of-sample validation* against published CBO scores where parameters must be calibrated.
+- **Living Version 1:** This deck documents what works today, where the model still diverges from CBO, and what we are upgrading next.
+
+## [Architecture]{.kicker} How the model works in five stages {#pipeline}
+
+Adapted from CBO's own HISIM2 workflow (CBO 55097 & 57205), the model starts with individual survey records and builds up to market equilibrium and federal budget totals.
+
+```{=html}
+<div class="svg-wrap">
+<svg viewBox="0 0 1160 232" role="img" aria-label="Five-stage microsimulation pipeline from CPS survey data to market equilibrium and federal budget ledger">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f5c66"/>
+    </marker>
+  </defs>
+  <rect x="8" y="14" width="206" height="202" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.6"/>
+  <rect x="8" y="14" width="206" height="36" fill="#0f5c66"/>
+  <text x="20" y="38" fill="#ffffff" font-size="15" font-weight="600">1. Base Population</text>
+  <text x="20" y="72" fill="#16191d" font-size="14" font-weight="600">CPS ASEC 2026</text>
+  <text x="20" y="96" fill="#4e5c5e" font-size="13">Reweight ~135k people</text>
+  <text x="20" y="115" fill="#4e5c5e" font-size="13">to 283.4M under-65;</text>
+  <text x="20" y="134" fill="#4e5c5e" font-size="13">repair Medicaid under-</text>
+  <text x="20" y="153" fill="#4e5c5e" font-size="13">count &amp; impute legal</text>
+  <text x="20" y="172" fill="#4e5c5e" font-size="13">status and wealth.</text>
+  <line x1="214" y1="115" x2="240" y2="115" stroke="#0f5c66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="244" y="14" width="206" height="202" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.6"/>
+  <rect x="244" y="14" width="206" height="36" fill="#0f5c66"/>
+  <text x="256" y="38" fill="#ffffff" font-size="15" font-weight="600">2. Units &amp; Spending</text>
+  <text x="256" y="72" fill="#16191d" font-size="14" font-weight="600">Taxes, Rules, Health</text>
+  <text x="256" y="96" fill="#4e5c5e" font-size="13">Group into 4 unit types;</text>
+  <text x="256" y="115" fill="#4e5c5e" font-size="13">compute taxes, MAGI &amp;</text>
+  <text x="256" y="134" fill="#4e5c5e" font-size="13">eligibility (PolicyEngine);</text>
+  <text x="256" y="153" fill="#4e5c5e" font-size="13">assign 16-state medical</text>
+  <text x="256" y="172" fill="#4e5c5e" font-size="13">spending (MEPS/NHEA).</text>
+  <line x1="450" y1="115" x2="476" y2="115" stroke="#0f5c66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="480" y="14" width="206" height="202" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.6"/>
+  <rect x="480" y="14" width="206" height="36" fill="#0f5c66"/>
+  <text x="492" y="38" fill="#ffffff" font-size="15" font-weight="600">3. Household Choice</text>
+  <text x="492" y="72" fill="#16191d" font-size="14" font-weight="600">Nested / GNL Logit</text>
+  <text x="492" y="96" fill="#4e5c5e" font-size="13">Each HIU weighs net</text>
+  <text x="492" y="115" fill="#4e5c5e" font-size="13">premiums, expected</text>
+  <text x="492" y="134" fill="#4e5c5e" font-size="13">OOP, financial risk &amp;</text>
+  <text x="492" y="153" fill="#4e5c5e" font-size="13">calibrated preferences</text>
+  <text x="492" y="172" fill="#4e5c5e" font-size="13">across 5 coverage nests.</text>
+  <line x1="686" y1="115" x2="712" y2="115" stroke="#0f5c66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="716" y="14" width="206" height="202" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.6"/>
+  <rect x="716" y="14" width="206" height="36" fill="#0f5c66"/>
+  <text x="728" y="38" fill="#ffffff" font-size="15" font-weight="600">4. Employer Offers</text>
+  <text x="728" y="72" fill="#16191d" font-size="14" font-weight="600">Firm Offer Margin</text>
+  <text x="728" y="96" fill="#4e5c5e" font-size="13">Coworker cells weigh</text>
+  <text x="728" y="115" fill="#4e5c5e" font-size="13">workers' willingness to</text>
+  <text x="728" y="134" fill="#4e5c5e" font-size="13">pay for ESI against</text>
+  <text x="728" y="153" fill="#4e5c5e" font-size="13">outside subsidies; opt-in</text>
+  <text x="728" y="172" fill="#4e5c5e" font-size="13">wage pass-through.</text>
+  <line x1="922" y1="115" x2="948" y2="115" stroke="#0f5c66" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="952" y="14" width="200" height="202" fill="#e3f0f1" stroke="#0f5c66" stroke-width="1.6"/>
+  <rect x="952" y="14" width="200" height="36" fill="#d55e00"/>
+  <text x="964" y="38" fill="#ffffff" font-size="15" font-weight="600">5. Market &amp; Ledger</text>
+  <text x="964" y="72" fill="#16191d" font-size="14" font-weight="600">Equilibrium &amp; Score</text>
+  <text x="964" y="96" fill="#4e5c5e" font-size="13">Insurer claims clear the</text>
+  <text x="964" y="115" fill="#4e5c5e" font-size="13">risk pool (silver loading);</text>
+  <text x="964" y="134" fill="#4e5c5e" font-size="13">ledger tallies PTCs,</text>
+  <text x="964" y="153" fill="#4e5c5e" font-size="13">Medicaid, and JCT-style</text>
+  <text x="964" y="172" fill="#4e5c5e" font-size="13">payroll/income taxes.</text>
+</svg>
+</div>
+```
+
+::: {.chart-note}
+Each stage runs on individual survey records before aggregating up—preserving exact household eligibility rules, risk-pool selection, and tax interactions (next slide).
+:::
+
+## [Architecture]{.kicker} Why a microsimulation instead of aggregate elasticities? {#why-microsim}
+
+A quick elasticity—*"if premiums fall 10%, enrollment rises 5%"*—can approximate a small, uniform price cut. It breaks down on real health legislation for three reasons:
+
+::: {.grid-3}
+::: {.card-col}
+[1. Sharp Policy Cliffs & Family Rules]{.card-title}
+
+Eligibility is full of kinks. An employer offer's affordability test can disqualify an entire family from ACA credits; a child's CHIP eligibility changes whether parents buy a family plan; crossing 400% FPL used to drop a $10,000 credit to $0 overnight. Averages smooth over the exact people sitting on the cliff.
+:::
+
+::: {.card-col .amber-top}
+[2. Who Moves Changes the Price]{.card-title}
+
+In health insurance, demand feeds back into supply. If a subsidy brings in **young, healthy** uninsured adults, average insurer claims fall and gross premiums drop for everyone in the pool. If a policy pushes out healthy workers, premiums spiral up. You have to know *whose* probabilities moved, not just how many.
+:::
+
+::: {.card-col .gold-top}
+[3. Cross-Program Fiscal Spillovers]{.card-title}
+
+One household's switch ripples across multiple budget lines. When a worker leaves employer coverage for the marketplace, the government pays a **premium tax credit** *and* collects extra **income and payroll taxes** as employer health spending shifts into taxable cash wages.
+:::
+:::
+
+::: {.callout-tray}
+**The payoff:** Modeling 135,000 individual records lets us trace who is on the margin, how their health risk reprices the pool, and how coverage shifts land across Medicaid, marketplace credits, and federal taxes simultaneously.
+:::
+
+## [Data]{.kicker} Building the 2026 base file: repairing survey undercounts {#base-file}
+
+Raw Census CPS ASEC data undercount Medicaid by **22.9 million** people under 65. Like CBO, we adjust survey coverage and reweight to CBO's 2026 baseline before running any behavioral model.
+
+```{=html}
+<div class="svg-wrap">
+<svg viewBox="0 0 1120 315" role="img" aria-label="2026 under-65 coverage in millions: raw CPS reported versus adjusted base file versus CBO baseline">
+  <rect x="500" y="6" width="14" height="14" fill="#8b95a0"/>
+  <text x="520" y="18" font-size="13.5" fill="#16191d">Raw CPS ASEC reported</text>
+  <rect x="705" y="6" width="14" height="14" fill="#0f5c66"/>
+  <text x="725" y="18" font-size="13.5" font-weight="600" fill="#16191d">Adjusted Base File</text>
+  <rect x="895" y="6" width="14" height="14" fill="#d55e00"/>
+  <text x="915" y="18" font-size="13.5" font-weight="600" fill="#16191d">CBO 2026 Baseline</text>
+
+  <line x1="230" y1="36" x2="230" y2="278" stroke="#16191d" stroke-width="1.3"/>
+  <line x1="455" y1="36" x2="455" y2="278" stroke="#e6eeee" stroke-width="1"/>
+  <line x1="680" y1="36" x2="680" y2="278" stroke="#e6eeee" stroke-width="1"/>
+  <line x1="905" y1="36" x2="905" y2="278" stroke="#e6eeee" stroke-width="1"/>
+  <line x1="1040" y1="36" x2="1040" y2="278" stroke="#e6eeee" stroke-width="1"/>
+
+  <text x="216" y="72" text-anchor="end" font-size="14" font-weight="600" fill="#16191d">Employment-based</text>
+  <rect x="230" y="44" width="743.0" height="14" fill="#8b95a0"/>
+  <text x="980" y="56" font-size="12.5" fill="#4e5c5e">165.1M</text>
+  <rect x="230" y="61" width="727.0" height="14" fill="#0f5c66"/>
+  <text x="964" y="73" font-size="12.5" font-weight="600" fill="#0f5c66">161.6M</text>
+  <rect x="230" y="78" width="730.0" height="14" fill="#d55e00"/>
+  <text x="967" y="90" font-size="12.5" font-weight="600" fill="#d55e00">162.2M</text>
+
+  <text x="216" y="134" text-anchor="end" font-size="14" font-weight="600" fill="#16191d">Medicaid &amp; CHIP</text>
+  <rect x="230" y="106" width="231.8" height="14" fill="#8b95a0"/>
+  <text x="469" y="118" font-size="12.5" fill="#4e5c5e">51.5M (−22.9M survey undercount)</text>
+  <rect x="230" y="123" width="327.7" height="14" fill="#0f5c66"/>
+  <text x="565" y="135" font-size="12.5" font-weight="600" fill="#0f5c66">72.8M</text>
+  <rect x="230" y="140" width="334.7" height="14" fill="#d55e00"/>
+  <text x="572" y="152" font-size="12.5" font-weight="600" fill="#d55e00">74.4M</text>
+
+  <text x="216" y="196" text-anchor="end" font-size="14" font-weight="600" fill="#16191d">Nongroup &amp; BHP</text>
+  <rect x="230" y="168" width="101.9" height="14" fill="#8b95a0"/>
+  <text x="339" y="180" font-size="12.5" fill="#4e5c5e">22.7M</text>
+  <rect x="230" y="185" width="88.9" height="14" fill="#0f5c66"/>
+  <text x="326" y="197" font-size="12.5" font-weight="600" fill="#0f5c66">19.8M</text>
+  <rect x="230" y="202" width="93.2" height="14" fill="#d55e00"/>
+  <text x="330" y="214" font-size="12.5" font-weight="600" fill="#d55e00">20.7M</text>
+
+  <text x="216" y="258" text-anchor="end" font-size="14" font-weight="600" fill="#16191d">Uninsured</text>
+  <rect x="230" y="230" width="128.1" height="14" fill="#8b95a0"/>
+  <text x="365" y="242" font-size="12.5" fill="#4e5c5e">28.5M</text>
+  <rect x="230" y="247" width="117.1" height="14" fill="#0f5c66"/>
+  <text x="354" y="259" font-size="12.5" font-weight="600" fill="#0f5c66">26.0M (before reweighting to 283.4M)</text>
+  <rect x="230" y="264" width="128.8" height="14" fill="#d55e00"/>
+  <text x="366" y="276" font-size="12.5" font-weight="600" fill="#d55e00">28.6M</text>
+
+  <text x="230" y="298" text-anchor="middle" font-size="12" fill="#4e5c5e">0M</text>
+  <text x="455" y="298" text-anchor="middle" font-size="12" fill="#4e5c5e">50M</text>
+  <text x="680" y="298" text-anchor="middle" font-size="12" fill="#4e5c5e">100M</text>
+  <text x="905" y="298" text-anchor="middle" font-size="12" fill="#4e5c5e">150M</text>
+  <text x="1040" y="298" text-anchor="middle" font-size="12" fill="#4e5c5e">180M</text>
+</svg>
+</div>
+```
+
+::: {.chart-note}
+Source: `base_file/output/coverage_vs_cbo_2026.csv` vs. CBO pub. 62539 (2026 under-65 baseline). Base-file adjustment repairs Medicaid underreporting and CMS marketplace reporting; final reweighting scales to 283.4M Social Security-area residents, landing within ~1M of CBO per coverage group.
+:::
+
+## [Data]{.kicker} CBO's building blocks: four units and 16 health states {#units-health}
+
+Following CBO's 2021 presentation (CBO 57205), every CPS household is partitioned into **four overlapping programmatic units**, and every person receives a probabilistic medical-spending distribution.
+
+::: {.grid-2}
+::: {.card-col}
+[Four Units per Household]{.card-title}
+
+1. **Tax-filing unit** — computes federal/state income taxes, marginal tax rates, and ACA MAGI (exact R translation of CBO's `CPS-tax-filing-units`).
+2. **Marketplace unit** — determines ACA premium tax credit eligibility and poverty-level percentage.
+3. **Medicaid / CHIP unit** — applies state-specific 2026 income rules via PolicyEngine-US.
+4. **Health Insurance Unit (HIU)** — the **decision-making unit**: everyone who could share a single employer family plan (an adult, spouse, and eligible dependents).
+:::
+
+::: {.card-col .amber-top}
+[16-State Medical Spending Distribution]{.card-title}
+
+- Imputed from the **Medical Expenditure Panel Survey (MEPS-HC)** aligned to National Health Expenditure Accounts (**NHEA**), adjusted for state price levels.
+- Each person gets probabilities across **16 annual spending states**—from $0 to catastrophic inpatient bills—capturing the right tail of medical risk.
+- **Fixed across plans (matches CBO 2021):** Underlying medical spending does not vary by insurance tier inside the choice model; only *financial exposure* (deductibles, out-of-pocket caps, charity care) changes.
+:::
+:::
+
+## [Choice Model]{.kicker} Five coverage nests: how options substitute {#nests}
+
+Like CBO's HISIM2 decks (CBO 55097 & 57205), we organize coverage choices into **five nests**. Options inside the same nest are closer substitutes—switching from Bronze to Silver is easier than dropping insurance altogether.
+
+```{=html}
+<div class="svg-wrap">
+<svg viewBox="0 0 1140 310" role="img" aria-label="Five coverage nests in HISIM2 nested logit and generalized nested logit choice model">
+  <rect x="430" y="8" width="280" height="44" rx="4" fill="#0f5c66"/>
+  <text x="570" y="35" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="600">Health Insurance Unit (HIU)</text>
+
+  <line x1="570" y1="52" x2="570" y2="80" stroke="#16191d" stroke-width="1.5"/>
+  <line x1="112" y1="80" x2="1028" y2="80" stroke="#16191d" stroke-width="1.5"/>
+  <line x1="112" y1="80" x2="112" y2="104" stroke="#16191d" stroke-width="1.5"/>
+  <line x1="341" y1="80" x2="341" y2="104" stroke="#16191d" stroke-width="1.5"/>
+  <line x1="570" y1="80" x2="570" y2="104" stroke="#16191d" stroke-width="1.5"/>
+  <line x1="799" y1="80" x2="799" y2="104" stroke="#16191d" stroke-width="1.5"/>
+  <line x1="1028" y1="80" x2="1028" y2="104" stroke="#16191d" stroke-width="1.5"/>
+
+  <rect x="14" y="104" width="196" height="190" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.6"/>
+  <rect x="14" y="104" width="196" height="34" fill="#0f5c66"/>
+  <text x="112" y="126" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">1. Employment-Based</text>
+  <text x="26" y="162" fill="#16191d" font-size="13">• Single or family ESI</text>
+  <text x="26" y="184" fill="#16191d" font-size="13">• Up to 2 offers/family</text>
+  <text x="26" y="206" fill="#16191d" font-size="13">• Split ESI + Marketplace</text>
+  <text x="34" y="224" fill="#4e5c5e" font-size="12">(2023 family-glitch fix)</text>
+  <text x="26" y="248" fill="#16191d" font-size="13">• Dual ESI + Medicaid</text>
+  <text x="34" y="266" fill="#4e5c5e" font-size="12">(eligible children)</text>
+
+  <rect x="243" y="104" width="196" height="190" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.6"/>
+  <rect x="243" y="104" width="196" height="34" fill="#2f7eb2"/>
+  <text x="341" y="126" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">2. ACA Marketplace</text>
+  <text x="255" y="162" fill="#16191d" font-size="13">• Bronze (60% AV)</text>
+  <text x="255" y="186" fill="#16191d" font-size="13">• Silver (70% + CSRs)</text>
+  <text x="255" y="210" fill="#16191d" font-size="13">• Gold (80% AV)</text>
+  <text x="255" y="242" fill="#4e5c5e" font-size="12.5">Subsidized via PTCs</text>
+  <text x="255" y="260" fill="#4e5c5e" font-size="12.5">if eligible &amp; lawful.</text>
+
+  <rect x="472" y="104" width="196" height="190" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.6"/>
+  <rect x="472" y="104" width="196" height="34" fill="#2f7eb2"/>
+  <text x="570" y="126" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">3. Off-Marketplace</text>
+  <text x="484" y="162" fill="#16191d" font-size="13">• Bronze (60% AV)</text>
+  <text x="484" y="186" fill="#16191d" font-size="13">• Silver (70% AV)</text>
+  <text x="484" y="210" fill="#16191d" font-size="13">• Gold (80% AV)</text>
+  <text x="484" y="242" fill="#4e5c5e" font-size="12.5">No PTCs; avoids Silver</text>
+  <text x="484" y="260" fill="#4e5c5e" font-size="12.5">CSR loading for unsub.</text>
+
+  <rect x="701" y="104" width="196" height="190" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.6"/>
+  <rect x="701" y="104" width="196" height="34" fill="#e0a81e"/>
+  <text x="799" y="126" text-anchor="middle" fill="#16191d" font-size="14" font-weight="600">4. Public Coverage</text>
+  <text x="713" y="162" fill="#16191d" font-size="13">• Medicaid / CHIP</text>
+  <text x="713" y="186" fill="#16191d" font-size="13">• Medicare (&lt;65 disabled,</text>
+  <text x="721" y="204" fill="#4e5c5e" font-size="12">held constant)</text>
+  <text x="713" y="242" fill="#4e5c5e" font-size="12.5">Available only when</text>
+  <text x="713" y="260" fill="#4e5c5e" font-size="12.5">eligible under state rules.</text>
+
+  <rect x="930" y="104" width="196" height="190" fill="#fdf6f1" stroke="#d55e00" stroke-width="1.6"/>
+  <rect x="930" y="104" width="196" height="34" fill="#d55e00"/>
+  <text x="1028" y="126" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">5. Uninsured</text>
+  <text x="942" y="162" fill="#16191d" font-size="13">• $0 premium</text>
+  <text x="942" y="186" fill="#16191d" font-size="13">• Partial OOP (charity</text>
+  <text x="950" y="204" fill="#4e5c5e" font-size="12">care scaling)</text>
+  <text x="942" y="228" fill="#16191d" font-size="13">• Unpaid medical debt</text>
+  <text x="950" y="246" fill="#4e5c5e" font-size="12">&amp; bankruptcy risk</text>
+</svg>
+</div>
+```
+
+::: {.chart-note}
+Single-person HIUs choose from **9 alternatives** via a nested logit; multiperson families choose from up to **26 alternatives** via a Wen-Koppelman **Generalized Nested Logit (GNL)** because a single family choice can span multiple nests (e.g., parents on ESI, child on CHIP).
+:::
+
+## [Choice Model]{.kicker} How a family chooses: CBO's worked examples {#worked-example}
+
+Two concrete examples from CBO's own HISIM2 presentations (CBO 55097, slides 23–27) show how micro-level probabilities become national coverage numbers.
+
+::: {.grid-2}
+::: {.card-col}
+[Example 1: A 3-Person Family Choice Set]{.card-title}
+
+Suppose a lawfully present family has **one worker with an ESI offer**, a spouse, and a **CHIP-eligible child**. Under each alternative, members sort by eligibility:
+
+- **All on ESI** (single nest: ESI)
+- **Parents on ESI + Child on CHIP** (spans ESI & Public nests)
+- **Worker on self-only ESI + Spouse/Child on Marketplace** (6 split "family glitch" options across Bronze/Silver/Gold)
+- **Parents uninsured + Child on CHIP** (spans Uninsured & Public)
+- **All on Marketplace (B/S/G)** or **All uninsured**
+
+*Because choices cross nests, HISIM2 uses a Generalized Nested Logit (GNL) where each mixed option gets fractional nest allocations.*
+:::
+
+::: {.card-col .gold-top}
+[Example 2: From Probabilities to National Totals]{.card-title}
+
+Rather than flipping a coin to assign each person one plan, HISIM2 computes **choice probabilities** and multiplies by survey weights:
+
+- Suppose a person represents **100 people** (survey weight = 100).
+- Under baseline law, the model predicts **75% ESI** and **25% Uninsured** → contributes **75** to ESI, **25** to Uninsured.
+- Under a subsidy expansion, probabilities shift to **70% ESI**, **10% Marketplace**, **20% Uninsured** → net change: **−5 ESI, +10 Marketplace, −5 Uninsured**.
+
+*Result: smooth, deterministic policy responses without Monte Carlo simulation noise in the choice step.*
+:::
+:::
+
+## [Choice Model]{.kicker} How three household types shift in probability space {#household-shifts}
+
+When enhanced ACA tax credits take effect, households don't jump deterministically from one box to another—each group's **probability mix** shifts according to its own income, age, and employer offers *(actual 2026 model cell averages)*.
+
+```{=html}
+<div class="svg-wrap">
+<svg viewBox="0 0 1140 370" role="img" aria-label="Actual 2026 VHIM probability shifts for three household archetypes before and after enhanced ACA tax credits">
+  <!-- Legend -->
+  <rect x="330" y="4" width="14" height="14" fill="#0f5c66"/>
+  <text x="350" y="16" font-size="13" font-weight="600" fill="#16191d">Employer / Public</text>
+  <rect x="505" y="4" width="14" height="14" fill="#2f7eb2"/>
+  <text x="525" y="16" font-size="13" font-weight="600" fill="#16191d">ACA Marketplace</text>
+  <rect x="675" y="4" width="14" height="14" fill="#e0a81e"/>
+  <text x="695" y="16" font-size="13" font-weight="600" fill="#16191d">Off-Marketplace</text>
+  <rect x="835" y="4" width="14" height="14" fill="#d55e00"/>
+  <text x="855" y="16" font-size="13" font-weight="600" fill="#16191d">Uninsured</text>
+
+  <!-- Scale for bars: x=330 to 930 (600px = 100%, 6px per 1%) -->
+
+  <!-- ROW 1: MAYA (Single, age 25-32, 200-250% FPL, no ESI, lawful/non-MCD; n=117 HIUs) -->
+  <circle cx="34" cy="70" r="14" fill="#e3f0f1" stroke="#0f5c66" stroke-width="1.5"/>
+  <circle cx="34" cy="65" r="4.5" fill="#0f5c66"/>
+  <path d="M 25 79 C 25 72, 43 72, 43 79" fill="#0f5c66"/>
+  <text x="60" y="62" font-size="15" font-weight="600" fill="#16191d">Maya (single, age 25–32)</text>
+  <text x="60" y="80" font-size="12.5" fill="#4e5c5e">200–250% FPL · no ESI offer</text>
+  <text x="60" y="97" font-size="12" fill="#4e5c5e">Subsidy-eligible · n = 117 HIUs</text>
+
+  <!-- Maya Baseline: 34% Mkt (204), 66% UN (396) -->
+  <text x="318" y="61" text-anchor="end" font-size="12" fill="#4e5c5e">Baseline</text>
+  <rect x="330" y="46" width="204" height="22" fill="#2f7eb2"/>
+  <text x="432" y="61" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">34% Marketplace</text>
+  <rect x="534" y="46" width="396" height="22" fill="#d55e00"/>
+  <text x="732" y="61" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">66% Uninsured</text>
+
+  <!-- Maya Policy: 51% Mkt (306), 49% UN (294) -->
+  <text x="318" y="96" text-anchor="end" font-size="12" font-weight="600" fill="#0f5c66">+ Credits</text>
+  <rect x="330" y="80" width="306" height="22" fill="#2f7eb2"/>
+  <text x="483" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">51% Marketplace</text>
+  <rect x="636" y="80" width="294" height="22" fill="#d55e00"/>
+  <text x="783" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">49% Uninsured</text>
+
+  <text x="948" y="69" font-size="13" font-weight="600" fill="#2f7eb2">+17 pp Marketplace</text>
+  <text x="948" y="88" font-size="12" fill="#4e5c5e">−17 pp Uninsured</text>
+
+  <line x1="18" y1="126" x2="1120" y2="126" stroke="#d2dfe0" stroke-width="1"/>
+
+  <!-- ROW 2: RIVERAS (Family of 3 w/ child, 200-350% FPL, 1 unaffordable ESI offer; n=134 HIUs) -->
+  <circle cx="28" cy="184" r="12" fill="#e3f0f1" stroke="#0f5c66" stroke-width="1.5"/>
+  <circle cx="28" cy="180" r="3.8" fill="#0f5c66"/>
+  <path d="M 21 192 C 21 186, 35 186, 35 192" fill="#0f5c66"/>
+  <circle cx="46" cy="187" r="9.5" fill="#e3f0f1" stroke="#0f5c66" stroke-width="1.5"/>
+  <circle cx="46" cy="184" r="3" fill="#0f5c66"/>
+  <path d="M 40 194 C 40 189, 52 189, 52 194" fill="#0f5c66"/>
+  <text x="64" y="176" font-size="15" font-weight="600" fill="#16191d">The Riveras (family of 3)</text>
+  <text x="64" y="194" font-size="12.5" fill="#4e5c5e">200–350% FPL · 1 unaffordable ESI</text>
+  <text x="64" y="211" font-size="12" fill="#4e5c5e">Family-glitch split · n = 134 HIUs</text>
+
+  <!-- Riveras Baseline: 69% ESI/Pub (414), 6% Mkt (36), 25% UN (150) -->
+  <text x="318" y="175" text-anchor="end" font-size="12" fill="#4e5c5e">Baseline</text>
+  <rect x="330" y="160" width="414" height="22" fill="#0f5c66"/>
+  <text x="537" y="175" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">69% Employer / Public</text>
+  <rect x="744" y="160" width="36" height="22" fill="#2f7eb2"/>
+  <text x="762" y="175" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">6%</text>
+  <rect x="780" y="160" width="150" height="22" fill="#d55e00"/>
+  <text x="855" y="175" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">25% Uninsured</text>
+
+  <!-- Riveras Policy: 65% ESI/Pub (390), 16% Mkt (96), 19% UN (114) -->
+  <text x="318" y="210" text-anchor="end" font-size="12" font-weight="600" fill="#0f5c66">+ Credits</text>
+  <rect x="330" y="194" width="390" height="22" fill="#0f5c66"/>
+  <text x="525" y="209" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">65% Employer / Public</text>
+  <rect x="720" y="194" width="96" height="22" fill="#2f7eb2"/>
+  <text x="768" y="209" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">16% Mkt</text>
+  <rect x="816" y="194" width="114" height="22" fill="#d55e00"/>
+  <text x="873" y="209" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">19%</text>
+
+  <text x="948" y="183" font-size="13" font-weight="600" fill="#2f7eb2">+10 pp Marketplace</text>
+  <text x="948" y="202" font-size="12" fill="#4e5c5e">−4 pp ESI/Pub; −6 pp UN</text>
+
+  <line x1="18" y1="240" x2="1120" y2="240" stroke="#d2dfe0" stroke-width="1"/>
+
+  <!-- ROW 3: DAVID (Single, age 50-64, 400-550% FPL, no ESI, above cliff; n=87 HIUs) -->
+  <circle cx="34" cy="298" r="14" fill="#e3f0f1" stroke="#0f5c66" stroke-width="1.5"/>
+  <circle cx="34" cy="293" r="4.5" fill="#0f5c66"/>
+  <path d="M 25 307 C 25 300, 43 300, 43 307" fill="#0f5c66"/>
+  <text x="60" y="290" font-size="15" font-weight="600" fill="#16191d">David (single, age 50–64)</text>
+  <text x="60" y="308" font-size="12.5" fill="#4e5c5e">400–550% FPL · no ESI offer</text>
+  <text x="60" y="325" font-size="12" fill="#4e5c5e">Above 400% cliff · n = 87 HIUs</text>
+
+  <!-- David Baseline: 13% Mkt (78), 12% Off (72), 75% UN (450) -->
+  <text x="318" y="289" text-anchor="end" font-size="12" fill="#4e5c5e">Baseline</text>
+  <rect x="330" y="274" width="78" height="22" fill="#2f7eb2"/>
+  <text x="369" y="289" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">13%</text>
+  <rect x="408" y="274" width="72" height="22" fill="#e0a81e"/>
+  <text x="444" y="289" text-anchor="middle" font-size="11.5" font-weight="600" fill="#16191d">12%</text>
+  <rect x="480" y="274" width="450" height="22" fill="#d55e00"/>
+  <text x="705" y="289" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">75% Uninsured</text>
+
+  <!-- David Policy: 85% Mkt (510), 2% Off (12), 13% UN (78) -->
+  <text x="318" y="324" text-anchor="end" font-size="12" font-weight="600" fill="#0f5c66">+ Credits</text>
+  <rect x="330" y="308" width="510" height="22" fill="#2f7eb2"/>
+  <text x="585" y="323" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">85% Subsidized Marketplace</text>
+  <rect x="840" y="308" width="12" height="22" fill="#e0a81e"/>
+  <rect x="852" y="308" width="78" height="22" fill="#d55e00"/>
+  <text x="891" y="323" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">13%</text>
+
+  <text x="948" y="297" font-size="13" font-weight="600" fill="#2f7eb2">+72 pp Marketplace</text>
+  <text x="948" y="316" font-size="12" fill="#4e5c5e">−10 pp Off-mkt; −62 pp UN</text>
+
+  <!-- X-axis -->
+  <text x="330" y="356" text-anchor="middle" font-size="11.5" fill="#4e5c5e">0%</text>
+  <text x="480" y="356" text-anchor="middle" font-size="11.5" fill="#4e5c5e">25%</text>
+  <text x="630" y="356" text-anchor="middle" font-size="11.5" fill="#4e5c5e">50%</text>
+  <text x="780" y="356" text-anchor="middle" font-size="11.5" fill="#4e5c5e">75%</text>
+  <text x="930" y="356" text-anchor="middle" font-size="11.5" fill="#4e5c5e">100%</text>
+</svg>
+</div>
+```
+
+::: {.chart-note}
+**Source:** Actual survey-weighted cell averages from VHIM's 2026 equilibrium ePTC run (`s15_t7a_units`, static employer offers, $\phi = 0.951$). Family row reports person-weighted coverage shares (Marketplace includes members splitting off unaffordable family ESI). Multiplying each HIU's shift by its weight and summing across 135,000 records produces the national score.
+:::
+
+## [Choice Model]{.kicker} What drives a household's insurance choice? {#utility}
+
+Modeled on CBO's utility slide (CBO 55097 slide 19 / 57205 slide 23), each HIU evaluates every eligible option $n$ in dollar-equivalent terms:
+
+```{=html}
+<div class="lead-box" style="text-align: center; padding: 14px 18px;">
+  <div style="font-family: 'Newsreader', Georgia, serif; font-size: 1.16em; color: #16191d; margin-bottom: 8px;">
+    <em>V<sub>in</sub></em> &nbsp;=&nbsp; Income<sub><em>i</em></sub> &nbsp;&minus;&nbsp; <strong style="color:#0f5c66;">Net Premium<sub><em>in</em></sub></strong> &nbsp;&minus;&nbsp; <strong style="color:#0f5c66;">E[OOP<sub><em>in</em></sub>]</strong> &nbsp;&minus;&nbsp; <strong style="color:#d55e00;">&frac12;&rho;<sub><em>n</em></sub> Var(OOP<sub><em>in</em></sub>)</strong> &nbsp;+&nbsp; <strong style="color:#4e5c5e;">&delta;<sub><em>in</em></sub>(age, income)</strong>
+  </div>
+  <div style="font-size: 0.78em; color: #4e5c5e;">
+    <strong style="color:#0f5c66;">Net Premium</strong>: after PTCs &amp; tax exclusion &nbsp;&middot;&nbsp;
+    <strong style="color:#0f5c66;">E[OOP]</strong>: expected medical bills &nbsp;&middot;&nbsp;
+    <strong style="color:#d55e00;">&frac12;&rho; Var(OOP)</strong>: financial risk &nbsp;&middot;&nbsp;
+    <strong style="color:#4e5c5e;">&delta;</strong>: calibrated preference shifter
+  </div>
+</div>
+```
+
+::: {.grid-2}
+::: {.card-col}
+[Why Uninsured People Don't Pay Full Bills]{.card-title}
+
+- Empirically, uninsured patients pay only a fraction of billed medical costs due to **hospital charity care** and **bankruptcy protections** (Finkelstein, Hendren & Luttmer 2019; Dobkin et al. 2018; Mahoney 2015).
+- Our model scales uninsured OOP down by income and adds a bad-debt disutility term ($\theta \times \text{debt}$), which governs **adverse selection** into the marketplace.
+- *Known departure from CBO 2021:* Our default uses CBO's 2019 linear risk-aversion form (with 2021 expected log utility + SCF wealth built as an opt-in switch).
+:::
+
+::: {.card-col .amber-top}
+[What Preference Shifters ($\delta$) Really Are]{.card-title}
+
+- Shifters capture everything outside the dollar math: **network breadth, inertia, stigma, enrollment hassle, and survey misreporting**.
+- We solve for them via contraction mapping so baseline enrollment matches CBO and CMS 2026 targets by age and income.
+- **Strength & hazard:** Shifters make baseline shares exact, *but* extrapolating a shifter calibrated on <138% FPL households to high-income families out of sample can produce wild swings—a key lesson from our MediKids runs.
+:::
+:::
+
+## [Firms & Markets]{.kicker} Employer offers and risk-pool repricing {#firms-markets}
+
+Household choices feed back into two market equilibrium loops: whether employers keep offering coverage, and what insurers charge in the individual market.
+
+::: {.grid-2}
+::: {.card-col}
+[1. Employer Offer Margin (CBO 56303 vs. Us)]{.card-title}
+
+- **Why firms offer ESI:** Tax exclusion makes health benefits cheaper than cash wages, especially for higher-bracket workers. Firms weigh employees' **willingness to pay** (tilted toward higher-wage workers) against outside subsidies.
+- **How CBO does it:** Builds confidential IRS-linked **synthetic firms** (W-2, 1095-C) with explicit tax-benefit terms, employer-mandate penalties, and switching costs.
+- **How our open model does it:** Groups workers into **coworker cells** (firm size × industry × wage × state) and updates offer probabilities via a cell-level logit, with opt-in fixed-compensation **wage pass-through** (dropped ESI premiums become taxable wages).
+:::
+
+::: {.card-col .amber-top}
+[2. Marketplace Risk Pool & Silver Loading]{.card-title}
+
+- **Single national risk pool:** Marketplace and off-marketplace enrollees share one pool where total insurer claims must balance premium revenue ($\phi = R(\phi)/R_0$).
+- **Silver-only CSR loading:** Because Congress stopped funding Cost-Sharing Reductions directly, insurers load the entire cost onto **Silver plans**—raising the Silver benchmark and inflating tax credits for Bronze and Gold plans ("silver loading").
+- **Selection feedback:** When subsidies draw younger, healthier enrollees into the marketplace, average claims fall and gross benchmark premiums drop **4.9% to 7.1%** (CBO: −7.6% to −9.0%).
+:::
+:::
+
+## [Validation]{.kicker} Exact replication where CBO published code {#exact-rep}
+
+Where CBO has released standalone open-source modules, our R implementations match CBO's published outputs virtually to machine precision.
+
+| CBO Published Component | Our Implementation | Verification Result | Alignment |
+|---|---|---|---|
+| **Premium Growth Model (PGM)** | `pgm_r/` (full R translation) | Matches CBO projected premium growth to **0.00002 pp** | [Exact]{.rating-hi} |
+| **CPS Age/Sex Index** | `pgm_r/R/01a_age_sex_index.R` | Matches CBO published index to **$1.3 \times 10^{-8}$** | [Exact]{.rating-hi} |
+| **CPS Tax-Filing Units** | `tax_units/R/` & `base_file/R/05_tax_units.R` | Matches CBO across all **171 kinship cells** (2022–2024) | [Exact]{.rating-hi} |
+| **Legal Status Model (WP 2021-02)** | `base_file/R/07_legal_status.R` | Direct translation of tagging + DHS/OHSS raking | [High]{.rating-hi} |
+| **2026 Under-65 Baseline Coverage** | `base_file/` + `choice_model/` | Within **~1M per coverage group** of CBO pub. 62539 | [Calibrated]{.rating-hi} |
+| **Choice Formulas vs. 2020 SAS Release** | `choice_model/tests/` (32 unit tests) | Exact match on nested logit / GNL formulas; bit-identical switch gates | [Verified]{.rating-hi} |
+
+::: {.callout-tray}
+**Governance discipline:** Every experimental module is merged behind a **default-OFF switch** with automated identity checks (`run_gates.sh`) verifying bit-identical baseline reproduction before and after code changes.
+:::
+
+## [Validation]{.kicker} Where the behavioral model matches CBO {#val-hits}
+
+The real test of a policy model is predicting legislation it was **not** fitted to hit. On aggregate coverage gains for enhanced ACA tax credits and a blind Medicaid work-requirement test, the model tracks CBO closely.
+
+```{=html}
+<div class="svg-wrap">
+<svg viewBox="0 0 1140 358" role="img" aria-label="Benchmark chart comparing Our Model against CBO HISIM2 and Urban HIPSM on enhanced tax credits and blind Medicaid tests">
+  <rect x="650" y="6" width="14" height="14" fill="#0f5c66"/>
+  <text x="670" y="18" font-size="13.5" font-weight="600" fill="#16191d">Our Model</text>
+  <rect x="780" y="6" width="14" height="14" fill="#d55e00"/>
+  <text x="800" y="18" font-size="13.5" font-weight="600" fill="#16191d">CBO HISIM2</text>
+  <rect x="920" y="6" width="14" height="14" fill="#e0a81e"/>
+  <text x="940" y="18" font-size="13.5" font-weight="600" fill="#16191d">Urban HIPSM</text>
+
+  <text x="15" y="46" font-size="14" font-weight="600" fill="#16191d">A. Newly Insured Under Enhanced Tax Credits (Millions)</text>
+  <line x1="250" y1="60" x2="250" y2="312" stroke="#16191d" stroke-width="1.3"/>
+  <line x1="400" y1="60" x2="400" y2="312" stroke="#e6eeee" stroke-width="1"/>
+  <line x1="550" y1="60" x2="550" y2="312" stroke="#e6eeee" stroke-width="1"/>
+  <line x1="625" y1="60" x2="625" y2="312" stroke="#e6eeee" stroke-width="1"/>
+
+  <text x="236" y="90" text-anchor="end" font-size="14" font-weight="600" fill="#16191d">Temporary Extension</text>
+  <text x="236" y="108" text-anchor="end" font-size="12" fill="#4e5c5e">S. 3385 (2028, held-out)</text>
+  <rect x="250" y="73" width="303.0" height="18" fill="#0f5c66"/>
+  <text x="560" y="87" font-size="13" font-weight="600" fill="#0f5c66">+4.04M</text>
+  <rect x="250" y="95" width="300.0" height="18" fill="#d55e00"/>
+  <text x="557" y="109" font-size="13" font-weight="600" fill="#d55e00">+4.00M</text>
+
+  <text x="236" y="173" text-anchor="end" font-size="14" font-weight="600" fill="#16191d">Permanent Extension</text>
+  <text x="236" y="191" text-anchor="end" font-size="12" fill="#4e5c5e">CBO 61734 (2027–35, held-out)</text>
+  <rect x="250" y="156" width="273.0" height="18" fill="#0f5c66"/>
+  <text x="530" y="170" font-size="13" font-weight="600" fill="#0f5c66">+3.64M</text>
+  <rect x="250" y="178" width="273.0" height="18" fill="#d55e00"/>
+  <text x="530" y="192" font-size="13" font-weight="600" fill="#d55e00">+3.64M</text>
+
+  <text x="236" y="254" text-anchor="end" font-size="14" font-weight="600" fill="#16191d">Permanent (2024 Base)</text>
+  <text x="236" y="272" text-anchor="end" font-size="12" fill="#4e5c5e">CBO 60437 (fitted) / Urban 2025</text>
+  <rect x="250" y="232" width="255.8" height="17" fill="#0f5c66"/>
+  <text x="513" y="245" font-size="13" font-weight="600" fill="#0f5c66">+3.41M</text>
+  <rect x="250" y="253" width="255.0" height="17" fill="#d55e00"/>
+  <text x="512" y="266" font-size="13" font-weight="600" fill="#d55e00">+3.40M</text>
+  <rect x="250" y="274" width="305.3" height="17" fill="#e0a81e"/>
+  <text x="562" y="287" font-size="13" font-weight="600" fill="#8a6100">+4.07M</text>
+
+  <text x="250" y="334" text-anchor="middle" font-size="12" fill="#4e5c5e">0M</text>
+  <text x="400" y="334" text-anchor="middle" font-size="12" fill="#4e5c5e">2M</text>
+  <text x="550" y="334" text-anchor="middle" font-size="12" fill="#4e5c5e">4M</text>
+  <text x="625" y="334" text-anchor="middle" font-size="12" fill="#4e5c5e">5M</text>
+
+  <text x="710" y="46" font-size="14" font-weight="600" fill="#16191d">B. Blind Medicaid-Loss Tests (% Uninsured)</text>
+  <line x1="710" y1="60" x2="710" y2="312" stroke="#16191d" stroke-width="1.3"/>
+  <line x1="890" y1="60" x2="890" y2="312" stroke="#e6eeee" stroke-width="1"/>
+  <line x1="1070" y1="60" x2="1070" y2="312" stroke="#e6eeee" stroke-width="1"/>
+
+  <text x="716" y="82" font-size="13.5" font-weight="600" fill="#0f5c66">Work Requirement §71119 (PASS)</text>
+  <rect x="710" y="93" width="316.8" height="19" fill="#0f5c66"/>
+  <text x="1034" y="107" font-size="13" font-weight="600" fill="#0f5c66">88.0%</text>
+  <rect x="710" y="116" width="333.0" height="19" fill="#d55e00"/>
+  <text x="1050" y="130" font-size="13" font-weight="600" fill="#d55e00">92.5%</text>
+  <text x="716" y="152" font-size="11.5" fill="#4e5c5e">CBO range: 92%–93% (denied subsidized marketplace)</text>
+
+  <text x="716" y="203" font-size="13.5" font-weight="600" fill="#d55e00">ACA Expansion Repeal (Model High)</text>
+  <rect x="710" y="214" width="228.2" height="19" fill="#0f5c66"/>
+  <text x="945" y="228" font-size="13" font-weight="600" fill="#0f5c66">63.4%</text>
+  <rect x="710" y="237" width="169.2" height="19" fill="#d55e00"/>
+  <text x="886" y="251" font-size="13" font-weight="600" fill="#d55e00">47.0%</text>
+  <text x="716" y="274" font-size="11.5" fill="#4e5c5e">CBO range: 44%–50%; with income-runrate lift: 58.6%</text>
+
+  <text x="710" y="334" text-anchor="middle" font-size="12" fill="#4e5c5e">0%</text>
+  <text x="890" y="334" text-anchor="middle" font-size="12" fill="#4e5c5e">50%</text>
+  <text x="1070" y="334" text-anchor="middle" font-size="12" fill="#4e5c5e">100%</text>
+</svg>
+</div>
+```
+
+::: {.chart-note}
+Source: VHIM benchmark runs vs. CBO 60437, 61734, 61837, S. 3385, and Urban HIPSM (2025). On ACA expansion repeal, annual Census incomes understate mid-year earnings that let some displaced 50–100% FPL adults qualify for marketplace credits.
+:::
+
+## [Validation]{.kicker} Where the model diverges: the above-400% FPL cost miss {#val-misses}
+
+Even though aggregate enrollment matches CBO within 1%–4%, our model draws **too many lower-income entrants** (who receive large credits) and **too few above-400% FPL entrants** (who receive smaller credits).
+
+```{=html}
+<div class="svg-wrap">
+<svg viewBox="0 0 1120 240" role="img" aria-label="New marketplace enrollees under permanent enhanced tax credits split at 400 percent FPL: Our Model vs CBO">
+  <rect x="650" y="6" width="14" height="14" fill="#0f5c66"/>
+  <text x="670" y="18" font-size="13.5" font-weight="600" fill="#16191d">Our Model (6.6M total)</text>
+  <rect x="870" y="6" width="14" height="14" fill="#d55e00"/>
+  <text x="890" y="18" font-size="13.5" font-weight="600" fill="#16191d">CBO HISIM2 (6.9M total)</text>
+
+  <line x1="260" y1="34" x2="260" y2="202" stroke="#16191d" stroke-width="1.3"/>
+  <line x1="410" y1="34" x2="410" y2="202" stroke="#e6eeee" stroke-width="1"/>
+  <line x1="560" y1="34" x2="560" y2="202" stroke="#e6eeee" stroke-width="1"/>
+  <line x1="710" y1="34" x2="710" y2="202" stroke="#e6eeee" stroke-width="1"/>
+  <line x1="860" y1="34" x2="860" y2="202" stroke="#e6eeee" stroke-width="1"/>
+  <line x1="1010" y1="34" x2="1010" y2="202" stroke="#e6eeee" stroke-width="1"/>
+
+  <text x="244" y="70" text-anchor="end" font-size="14.5" font-weight="600" fill="#16191d">Below 400% FPL</text>
+  <text x="244" y="89" text-anchor="end" font-size="12" fill="#4e5c5e">Larger credit per person</text>
+  <rect x="260" y="50" width="675" height="22" fill="#0f5c66"/>
+  <text x="944" y="66" font-size="13.5" font-weight="600" fill="#0f5c66">4.5M (68%)</text>
+  <rect x="260" y="77" width="510" height="22" fill="#d55e00"/>
+  <text x="779" y="93" font-size="13.5" font-weight="600" fill="#d55e00">3.4M (49%)</text>
+
+  <text x="244" y="154" text-anchor="end" font-size="14.5" font-weight="600" fill="#16191d">Above 400% FPL</text>
+  <text x="244" y="173" text-anchor="end" font-size="12" fill="#4e5c5e">Smaller credit per person</text>
+  <rect x="260" y="134" width="315" height="22" fill="#0f5c66"/>
+  <text x="584" y="150" font-size="13.5" font-weight="600" fill="#0f5c66">2.1M (32%)</text>
+  <rect x="260" y="161" width="525" height="22" fill="#d55e00"/>
+  <text x="794" y="177" font-size="13.5" font-weight="600" fill="#d55e00">3.5M (51%)</text>
+
+  <text x="260" y="224" text-anchor="middle" font-size="12" fill="#4e5c5e">0M</text>
+  <text x="410" y="224" text-anchor="middle" font-size="12" fill="#4e5c5e">1M</text>
+  <text x="560" y="224" text-anchor="middle" font-size="12" fill="#4e5c5e">2M</text>
+  <text x="710" y="224" text-anchor="middle" font-size="12" fill="#4e5c5e">3M</text>
+  <text x="860" y="224" text-anchor="middle" font-size="12" fill="#4e5c5e">4M</text>
+  <text x="1010" y="224" text-anchor="middle" font-size="12" fill="#4e5c5e">5M</text>
+</svg>
+</div>
+```
+
+::: {.callout-amber}
+**Budget consequence (Release Gate D34):** Because our model concentrates entrants below 400% FPL, annual gross PTC outlays on permanent enhanced credits run **$49.8B/yr vs. CBO's $34.2B–$38.0B/yr (+31% to +45%)**. Until we add firm-level worker contribution dispersion and resolve the above-400% entrant mix, we treat **coverage totals and percentage savings** as credible—and keep raw federal dollar tables on enhanced credits **unpublishable**.
+:::
+
+## [Honest Audit]{.kicker} Module-by-module scorecard against CBO HISIM2 {#scorecard}
+
+| Module | Alignment | What Works Well | Key Remaining Gap |
+|---|---|---|---|
+| **1. Base File & Reweighting** | [High]{.rating-hi} | Exact CBO demographic factors; SCF wealth imputed | Scales behavioral loop to ~6–7M non-CPS residents (`v5` fix) |
+| **2. Tax, Subsidy & MAGI** | [High]{.rating-hi} | Exact 171-cell tax units; PolicyEngine + JCT ledger | No IRS SOI capital gains; OASDI cap wired in Wave 3 |
+| **3. Legal Status** | [High]{.rating-hi} | Direct translation of CBO WP 2021-02 tagging/raking | No LPR vs. refugee/TPS sub-status split |
+| **4. Health Spending (MEPS)** | [Moderate-High]{.rating-hi} | 16-state NHEA-aligned distributions; fixed across plans | Relies on ad-hoc `spend_scale` (−11.1%) to hit loss ratio |
+| **5. Marketplace & Silver Load** | [Moderate-High]{.rating-hi} | Real 2026 CMS plans; endogenous CSR silver loading | Single national risk pool; OEP 100–150% FPL bulge |
+| **6. Household Discrete Choice** | [Moderate]{.rating-med} | Full 9-alt nested logit & 26-alt GNL + split family glitch | 2019 CARA default (2021 log utility opt-in); single $\beta$ |
+| **7. Multi-Year Projections** | [Moderate]{.rating-med} | Exact PGM growth; fast 2026–2036 projection loop | Unaligned uninsured drifts (+10.5M vs. CBO +6.8M) |
+| **8. Employer Offer Dynamics** | [Low-Moderate]{.rating-lo} | Coworker logit + Phase 4 wage pass-through built | Flat default contributions; no confidential IRS firms |
+| **9. Medicaid & Dual Coverage** | [Low-Moderate]{.rating-lo} | Blind work-req PASS (88%); Phase B dual calibration | Blind repeal MISS (63% vs 47%); out-of-sample taste spread |
+
+## [Honest Audit]{.kicker} Three weakest points (external referee stress-test) {#weakest}
+
+If a CBO health analyst, Urban HIPSM modeler, or *Journal of Health Economics* referee audits this model today, three critiques land hardest:
+
+::: {.grid-3}
+::: {.card-col .amber-top}
+[1. Out-of-Sample Shifter Extrapolation]{.card-title}
+
+Calibrated preference shifters ($\delta$) absorb unobserved taste and survey error *inside* the base year. Extrapolating Medicaid shifters calibrated on <138% FPL households to high-income families initially produced a **5x cost spread** on MediKids ($44B to $215B), and the uncalibrated dual-child channel caused a 4.7x Medicaid overshoot on the family-glitch test.
+:::
+
+::: {.card-col .amber-top}
+[2. Employer-Side Compression]{.card-title}
+
+Flat national worker contributions ($1,530 single / $7,260 family) firewall-bar 100% of employer-insured workers above 400% FPL unless their firm drops coverage, driving our **32% vs. 51%** above-400% entrant miss. Without explicit firm tax-benefit and mandate terms, the model cannot score ICHRA or ESI tax-exclusion caps.
+:::
+
+::: {.card-col .gold-top}
+[3. Functional-Form Shortcuts & Drift]{.card-title}
+
+Our default uses CBO's 2019 linear risk-aversion form (which mutes income effects in wage pass-through), a hybrid uninsured bad-debt formula, a uniform −11% `spend_scale` haircut on medical spending, and a single national risk pool. Over 2026–2036, unaligned groups drift without exogenous alignment wedges.
+:::
+:::
+
+## [Applications]{.kicker} Model in action: active policy laboratories (Version 1) {#policy-labs}
+
+Even while dollar-table upgrades are underway, the model already lets us test structural mechanisms and bracket major health proposals (all results preliminary CY2026 steady state unless noted):
+
+::: {.grid-3}
+::: {.card-col}
+[ACA Enhanced Credits]{.card-title}
+<div class="stat-big">+3.64M insured</div>
+
+- Matches CBO 61734 (+3.64M, 2027–35 avg) and S. 3385 (+4.04M vs. +4.00M).
+- Gross silver premiums fall **4.9% to 7.1%** as healthier enrollees join.
+- *Best used for:* coverage counts, risk-pool pricing, and percentage savings.
+:::
+
+::: {.card-col}
+[MediKids (S. 5037)]{.card-title}
+<div class="stat-big">$40B / $65B net</div>
+
+- **Stage 1 (0–18):** $40.2B/yr net, −1.75M uninsured. **Full Bill (0–25):** $65.0B/yr net, −4.23M uninsured (Wave 4 MEPS-IC EE+1 tiers).
+- Anchoring high-income preferences + calibrating dual wraparound collapsed the initial **5x spread** into a tight bracket.
+:::
+
+::: {.card-col .gold-top}
+[Public Option & Buy-In]{.card-title}
+<div class="stat-big">−31% to −41% PTCs</div>
+
+- **Structural Public Option (Mahoney):** cuts marketplace PTCs 31%–41% (−$57B to −$79B/yr net vs. ePTC-only) with modest ESI exit (−1.4M to −2.7M).
+- **Medicare Buy-In at 55:** 2.53M enrollees, −1.76M uninsured, +$3.2B/yr net—highly sensitive to credit-peg rules.
+:::
+:::
+
+## [Roadmap]{.kicker} Living model: what we are upgrading next {#roadmap-next}
+
+This deck describes **Version 1** of **VHIM**, an active experimental codebase. Drawing lessons from CBO HISIM2, **Urban HIPSM**, and **RAND COMPARE**, six targeted upgrades govern Version 2:
+
+::: {.grid-2}
+::: {.card-col}
+[Tier 1: Near-Term Credibility Unlocks]{.card-title}
+
+1. **Base File `v5`:** Isolate the ~6–7M non-CPS Social Security-area residents in a fixed block, align TRICARE/VA and IHS labels to CBO, adopt household-coherent dual draws, and trim the 100–150% FPL OEP bulge.
+2. **Unified Phase 4 Employer Preset:** Turn on fixed-compensation wage pass-through, coworker earnings mixing, and two-way offer gains together across projection years.
+3. **Literature-Anchored Take-Up Brackets (Urban HIPSM lesson):** Anchor newly eligible Medicaid/CHIP take-up and crowd-out to quasi-experimental benchmarks rather than out-of-sample cell shifters.
+:::
+
+::: {.card-col .amber-top}
+[Tier 2: Unlocking Publishable Dollar Tables]{.card-title}
+
+4. **CBO-Literal 2021 Log Utility + Wealth Cap:** Switch default utility from linear CARA to expected log utility with wealth-dependent uninsured caps and separate singles/family $\beta$, testing whether diminishing marginal utility closes the above-400% FPL entrant and PTC cost miss.
+5. **Payer Price Ratios (RAND COMPARE lesson):** Replace the ad-hoc −11% `spend_scale` with explicit Medicare / Medicaid / commercial provider payment ratios—essential for public-option and Medicare buy-in scoring.
+6. **10-Year State-FMAP Ledger & External Review:** Wire state FMAPs, age-specific Medicaid costs, and a formal outside audit before public budget release.
+:::
+:::
+
+::: {.callout-tray}
+**Bottom line:** The open model already reproduces CBO's published modules exactly and matches CBO's headline coverage responses on ACA tax credits and Medicaid work requirements. Closing the employer contribution dispersion and 2021 log-utility gaps is the bridge from a strong coverage simulator to publishable 10-year federal budget scores.
+:::

@@ -1,0 +1,538 @@
+# source: references/model_docs/2018-02_53571_how_cbo_jct_analyze_coverage_proposals.pdf | sha256: f73e59cde79617e2643c719afe4236ce5258a8f7869ad9e0799cf9c563df8a84 | cmd: pdftotext -layout references/model_docs/2018-02_53571_how_cbo_jct_analyze_coverage_proposals.pdf -
+                                                                                                            February 2018
+
+
+
+
+          How CBO and JCT Analyze Major Proposals
+         That Would Affect Health Insurance Coverage
+
+
+Summary                                                           The process for analyzing health care legislation has
+The Congressional Budget Office and the staff of the              much in common with that used to analyze other types
+Joint Committee on Taxation (JCT) estimate the bud-               of major proposals. It includes the following steps:
+getary effects of most types of major legislative proposals
+that would affect both spending and revenues using a              • Develop an analytic strategy. Analysts from the
+process that involves many steps and many analysts.1                 two agencies first review the proposal and identify
+This report focuses on the process that the agencies use             the key effects it would have. They then examine
+to analyze proposals affecting health insurance coverage             implementation issues and assess the potential timing
+for people under age 65, such as legislation that would              of effects. As part of the process of developing an
+make major changes to the Affordable Care Act (ACA).                 analytic strategy, the agencies consult with outside
+                                                                     experts and review existing evidence.
+The undertaking is a joint effort: CBO takes the lead
+in estimating the changes in coverage, premiums, and              • Model the effects of the proposal. The agencies use
+federal spending, and JCT takes the lead in estimating               several models—including CBO’s health insurance
+the tax-­related budgetary effects, including those related          simulation model (HISIM), models of Medicaid
+to changes in the exclusion for employment-­based                    enrollment and costs, and JCT’s individual tax
+insurance and premium tax credits provided for coverage              model—to analyze the proposal’s effects on health
+obtained in the health insurance marketplaces established            insurance coverage and the federal budget. CBO
+under the ACA. (This report does not discuss how the                 and JCT translate the features of the proposal
+agencies project a proposal’s macroeconomic effects and              into changes, relative to current law, in the price
+their budgetary impact.)2                                            and generosity of health plans and in other factors
+                                                                     affecting decisions of all parties involved—states,
+                                                                     employers, insurers, individuals, and others—to
+                                                                     model the proposal’s effects on health insurance
+                                                                     coverage and premiums. The agencies then use the
+                                                                     results from those models as building blocks to
+                                                                     project the proposal’s budgetary effects—including
+1. For information about the agencies’ general processes for         those on the costs of the Medicaid program and on
+   producing estimates, see Congressional Budget Office, How         receipts of individual income taxes.
+   CBO Prepares Cost Estimates (February 2018), www.cbo.gov/
+   publication/53519; and Joint Committee on Taxation, Revenue
+   Estimating Process (January 2017), www.jct.gov/publications.   • Review and write about the estimate. When an
+   html?func=startdown&id=4969.                                      estimate of the proposal’s total budgetary effect is
+2. For information about such estimates, see Congressional
+                                                                     nearly complete, CBO and JCT thoroughly review
+   Budget Office, “Dynamic Analysis,” www.cbo.gov/topics/            it and write up the results, along with a detailed
+   dynamic-­analysis.                                                explanation of how the agencies arrived at them.
+2 How CBO and JCT Analyze Major Proposals That Would Affect Health Insurance Coverage                                      February 2018
+
+
+
+   Develop an Analytic Strategy                                        understanding of the legislative intent, CBO and JCT
+   Although CBO and JCT do not finish developing an                    estimate the effects of the legislative language (taking
+   analytic strategy for a major proposal until Congressional          extra time to do so if needed) because that is what could
+   staff have provided the specifications of the proposal, an          eventually become law.
+   official request has been made to analyze it, and com-
+   peting demands on the agencies’ time allow them to                  Identify the Key Effects That the Proposal
+   begin work on it, they typically begin thinking about               Would Mostly Likely Have
+   how they might analyze it well before that point. The               The agencies’ analysts consider how a proposal might
+   agencies often provide informal technical assistance to             change the decisions about health insurance made by
+   Congressional staff while the staff is still drafting the           state governments, affect employers and insurance mar-
+   proposal. For example, they might review a draft, query             kets, and change people’s incentives to choose a particu-
+   staff about the proposal’s intent, identify ambiguities in          lar type of coverage. CBO and JCT’s models are, by their
+   the legislative language, or answer technical questions.            nature, simplifications that are intended to focus on the
+   CBO and JCT might also identify possible obstacles to               main ways in which a proposal would affect health insur-
+   implementing the proposal or unintended consequences                ance coverage and the federal budget. In developing an
+   it might have. Such discussions are usually confidential            analytic strategy, analysts identify the changes in policy
+   because they typically occur before a proposal has been             that are most likely to have key effects on coverage or
+   made public. In keeping with their mandates to provide              cost; those are the changes that CBO and JCT model.
+   objective, impartial analysis, neither agency makes any
+   policy recommendations.                                             Sometimes that process is straightforward, such as when
+                                                                       a proposal would change the eligibility requirements for
+   Review the Proposal to Understand                                   a tax credit. But sometimes a proposal involves more
+   Its Specifications and Intent                                       complex outcomes—such as when it specifies that states
+   CBO and JCT usually start by analyzing the policy spec-             would have discretion in how to implement a policy.
+   ifications that Congressional staff provide. The agencies           In those cases, analysts identify different ways in which
+   generally ask the staff clarifying questions to confirm             states might respond to the proposal. For example, when
+   that they have understood the authors’ intent, including            analyzing the American Health Care Act of 2017, which
+   the intended timing for implementing the proposal.                  would have allowed states to obtain waivers exempting
+   Sometimes the details of the proposal’s specifications do           them from complying with certain provisions of the
+   not exactly match the authors’ intentions, so answering             ACA, CBO and JCT focused on three different ways in
+   such questions may lead Congressional staff to refine the           which states might respond: Some states would choose
+   specifications to better align them with those intentions.          not to obtain waivers, others would obtain waivers that
+                                                                       would allow insurers to provide fewer benefits, and still
+   CBO and JCT study the proposal to identify the specific             others would obtain waivers that would also allow premi-
+   aspects of current law that would be modified. The agen-            ums in a substantial portion of the nongroup market to
+   cies’ attorneys assess how the proposal would interact              be set on the basis of an individual’s health status. In the
+   with provisions of current law that would be kept in                latter two cases, the effects of the proposal would differ
+   place. They might, for example, identify where the pro-             in important ways from those in the first case.3
+   posed legislation would override state laws. The agencies’
+   analysts also examine how the proposal differs from any             Assess the Timing of the Proposal’s Effects
+   earlier versions that they have previously reviewed.                CBO and JCT identify the types of regulations and
+                                                                       other administrative infrastructure that would be needed
+   Once they receive the legislative language, which some-             to implement key provisions of the legislation and how
+   times occurs late in the estimating process, CBO and                long it would take to put them in place. Whether a pro-
+   JCT carefully read the text and study the proposal to               posal would build on a current system or require a new
+   verify that the legislative language is consistent with the
+   intent that the committee staff expressed in its previous
+                                                                       3. See Congressional Budget Office, cost estimate for
+   conversations with the agencies and in summaries of                    H.R. 1628, the American Health Care Act of 2017, as
+   the proposal’s specifications. If there are any discrepan-             passed by the House of Representatives (May 24, 2017),
+   cies between the legislative language and the agencies’                www.cbo.gov/publication/52752.
+February 2018                                       How CBO and JCT Analyze Major Proposals That Would Affect Health Insurance Coverage   3
+
+
+
+one affects CBO and JCT’s estimation of how quickly                   executive agencies might respond to such a proposal and
+the legislation could realistically be implemented, even              how the proposal would interact with current law. CBO
+in cases in which the proposal specifies a date by which              and JCT carefully consider all of the information that
+the policy changes must be implemented. If the agencies               they obtain from those outside experts, but they ulti-
+conclude that new administrative infrastructure—such as               mately rely on their own independent analyses.
+eligibility verification systems—would be needed, then
+they estimate how long it would take for that change to               In addition, the agencies review the empirical evidence
+become operational on the basis of information about                  from existing research studies for information about the
+other times that infrastructure of a similar complexity               anticipated behavioral responses to the proposal. For
+has been developed.                                                   example, the agencies recently reviewed the economic
+                                                                      literature on the nongroup market that existed before
+The agencies also estimate how quickly states, employers,             the enactment of the ACA, including data on premiums,
+insurers, and individuals would respond to legislation—               coverage, competition, and the effects of the insurance
+namely, how long it would take states to make institu-                reforms enacted by several states in the mid-­1990s. CBO
+tional changes, employers to adjust their compensation                and JCT also considered the markets in states that did
+plans, insurers to revise their insurance offerings, and              not attempt such reforms. That information was used to
+individuals to change their insurance coverage. The agen-             help inform the agencies’ projections of how states might
+cies then consider how those behavioral responses would               waive certain rules imposed by the ACA, such as those
+change over time and when the effects of the legislation              that would not allow premiums in the nongroup market
+would reach a relatively steady state in which enrollment             to be set on the basis of an individual’s health status.
+and premiums stabilized. To help inform their assess-                 Throughout the estimating process, CBO and JCT also
+ment, CBO and JCT look to cases when similar large-­                  track and review any estimates by other organizations of
+scale programs were implemented in the past, such as                  the proposal’s effects on cost and coverage.
+states’ expansions of Medicaid and the establishment of
+the Children’s Health Insurance Program and of certain                Model the Effects of the Proposal
+tax credits, including subsidies provided through the                 CBO and JCT rely on several models of the health
+marketplaces.                                                         insurance system to analyze behavioral responses to
+                                                                      proposals. The most important of those models—CBO’s
+Consult With Outside Experts and                                      health insurance simulation model, models of Medicaid
+Review Existing Evidence                                              enrollment and costs, and JCT’s individual tax model—
+To help inform their understanding of states’, employers’,            are built to optimize use of the following types of data:
+and insurers’ behavior and of the institutional factors               information about the health insurance coverage of all
+that people would face under the legislation, CBO and                 people under age 65, records of enrollment and expendi-
+JCT talk to people in government and industry, such as                tures in Medicaid, and tax returns with detailed informa-
+state insurance commissioners, insurers, actuaries, and               tion on income.
+employers, as well as to academics and other outside
+experts, to the extent that they are able to do so without            For provisions of a proposal affecting the nongroup mar-
+revealing confidential information about the proposal. (If            ket or employment-­based insurance, the effects on health
+the proposal is confidential, the agencies ask for permis-            insurance coverage and premiums are typically estimated
+sion from Congressional staff before discussing it outside            using HISIM, which is designed to model individuals’
+of CBO and JCT.) The agencies may also consult with                   and employers’ coverage choices on the basis of projected
+members of CBO’s Panel of Health Advisers, a group of                 market conditions. For provisions that would primar-
+widely recognized experts on health policy and the health             ily affect funding available to states—such as limiting
+care sector.4 In addition, CBO and JCT may consult                    Medicaid spending to a specified amount per enrollee
+with executive branch agencies, such as the Centers                   or supplying funds that would have been provided to
+for Medicare & Medicaid Services and the Treasury                     pay for coverage for states’ residents in the absence of a
+Department. Those discussions revolve around how the                  waiver (known as pass-­through funds)—the amount of
+                                                                      funding provided is estimated, and then the effects on
+4. For a list of current members of the panel, see the “Panel of      insurance coverage and on the budget stemming from
+   Health Advisers” page on CBO’s website (www.cbo.gov/about/         that funding are modeled. For proposals that require
+   processes/panel-­health-­advisers).
+4 How CBO and JCT Analyze Major Proposals That Would Affect Health Insurance Coverage                                February 2018
+
+
+
+   modeling multiple scenarios, such as sets of states’                would be eligible to receive and whether funding would
+   responses, the agencies estimate both the proportion of             be contingent on states’ meeting certain requirements.
+   the population that would be affected by each scenario
+   and the budgetary effects it would have.                            Using that analysis, CBO and JCT project the approx-
+                                                                       imate shares of the population residing in states that
+   For a proposal that would affect many different com-                would fall into different broad categories of responses
+   ponents of the health care system, modeling of several              to a proposal. Because of uncertainty regarding states’
+   factors—responses of states, employers, insurers, and               responses, CBO and JCT’s estimates reflect an assess-
+   individuals—is done using a multitrack approach. For                ment of the probabilities of different outcomes (with-
+   example, the agencies relied on such an approach to ana-            out any explicit prediction of which states make which
+   lyze the effects of the Better Care Reconciliation Act of           choices) with the goal of being in the middle of the
+   2017, which included provisions that would have made                distribution of possible outcomes. And because some
+   major changes to Medicaid and to tax credits and would              groups of states would be in a position to respond more
+   have made it easier for states to obtain waivers allowing           quickly than others, the agencies use information on
+   them to change the minimum standards of coverage that               past actions by states to assess the timing of the states’
+   insurers in the nongroup and small group markets must               responses to new policies and develop projections of how
+   meet.5                                                              those shares of the population would change over time.
+
+   CBO and JCT use information about the behavior of                   Projections of Employers’ Behavior
+   states, employers, and insurers to make initial projections         CBO and JCT use HISIM to estimate changes in the
+   of certain aspects of their responses that HISIM cannot             number of employers who would offer insurance to their
+   project. The agencies incorporate those initial projections         employees on the basis of changes in the availability and
+   as inputs to HISIM, which accounts for interactions                 price of alternative coverage options under a proposal.
+   between those responses and the responses of individuals.           But certain aspects of employers’ responses have to be
+   The estimated budgetary effects—including those on                  assessed separately.
+   Medicaid spending and on revenues—are derived from
+   those estimates (see Figure 1).                                     HISIM was developed, in part, to estimate employers’
+                                                                       behavior, and it incorporates research literature esti-
+   Projections of Potential Actions by States                          mating the responsiveness of employers to changes in
+   States’ responses may be an important part of the esti-             the price of insurance options by the size of the firm
+   mates of the budgetary effects of a proposal if, for exam-          and other characteristics. When modeling employers’
+   ple, the proposal would give states flexibility in spending         decisions about the insurance that they would offer
+   federal funds related to health insurance coverage or               to employees, CBO and JCT account for employers’
+   allow them to modify rules governing the nongroup                   perceptions of their employees’ preferences for receiv-
+   market. In such cases, CBO and JCT analyze and project              ing compensation in the form of insurance or wages.
+   states’ behavior. The agencies collect information on               Those preferences depend on the relative attractiveness
+   states’ past actions that are relevant to the legislation,          of employment-­based plans and other alternatives, such
+   such as previous expansions of Medicaid coverage,                   as Medicaid and subsidized insurance in the nongroup
+   past regulation of the nongroup insurance market, and               market, which vary depending on the income, age, and
+   previous instances of states’ using federal grants. Those           health characteristics of employees.
+   historical tendencies—not information about the current
+   political dynamics within states—form the basis for the             The employer decisionmaking framework is derived
+   projections. CBO and JCT also consider how any fund-                from labor market research that indicates that employers
+   ing made available under the proposal would be allocated            structure their compensation packages to attract the best
+   to states, including the amount of funding each state               employees at the lowest cost. Certain provisions—the tax
+                                                                       exclusion for employment-­based coverage, for exam-
+                                                                       ple—can play a big role in that calculation. For analysis
+   5. See Congressional Budget Office, cost estimate for H.R. 1628,    of certain proposals, the framework built into HISIM
+      the Better Care Reconciliation Act of 2017, an amendment
+      in the nature of a substitute (June 26, 2017), www.cbo.gov/
+                                                                       is augmented to account for the fact that employers are
+      publication/52849.                                               more likely to offer coverage when the scope of benefits
+February 2018                                            How CBO and JCT Analyze Major Proposals That Would Affect Health Insurance Coverage   5
+
+
+
+Figure 1 .
+An Example of CBO and JCT’s Process: Analysis of the Better Care Reconciliation Act of 2017
+
+                                                                                                    Initial projections of
+                                      Proposal’s
+                                                                                              certain aspects of responses by
+                                     specifications
+                                                                                              states, employers, and insurers
+
+
+
+
+                                                                    Health insurance
+                                                                    simulation model
+
+
+
+
+                                                                                                 Estimates of changes
+                                                                                                  in health insurance
+                                                                                                       coverage
+
+
+                      Estimates of nongroup premiums
+                   and of changes in the number of people
+                   who work for employers that are subject
+                            to employer penalties
+                                                                                                  Models of Medicaid
+                                                                                                 enrollment and costs
+
+
+
+
+                                                                  Model of individual
+                                                                    income taxes
+
+
+
+
+                                                    Preliminary estimates of budgetary effects,
+                                                          review of those estimates, and
+                                                       characterization of their uncertainty
+
+
+
+
+                                                               Completed cost estimate
+
+
+
+Source: Congressional Budget Office and the staff of the Joint Committee on Taxation (JCT).
+6   How CBO and JCT Analyze Major Proposals That Would Affect Health Insurance Coverage                                     February 2018
+
+
+
+    and actuarial value of alternative sources of coverage                 The agencies also consider market stability and uncer-
+    differ significantly from typical employment-­based insur-             tainties surrounding the nongroup market. For example,
+    ance or when the availability and affordability of such                if HISIM’s results showed that premiums for certain
+    alternatives in the future are unclear.6                               groups would enter into an unsustainable spiral in which
+                                                                           average costs continued to rise as an increasing num-
+    However, HISIM does not account for the fact that it                   ber of healthier people left the market, CBO and JCT
+    takes time for employers and individuals to learn about                would anticipate that insurers would leave the market
+    changes in laws or policies and respond to them and that               until eventually none were willing to participate and
+    employers’ responses to alternative coverage options may               that people who previously had coverage through the
+    therefore change gradually over time. Employers do not                 nongroup market would either obtain coverage through
+    typically make abrupt decisions about offering coverage                other sources or be uninsured. Sometimes a proposal
+    from year to year. Those who have offered insurance in                 includes changes that would increase the uncertainties
+    the past are more likely to continue offering insurance to             surrounding the stability of the marketplaces, such as
+    their employees, and CBO and JCT take that tendency                    to what extent certain people with poor health would
+    into account.                                                          be more likely than healthier people to purchase health
+                                                                           insurance. CBO and JCT incorporate that information
+    In addition, if a proposal would affect a particular sub-              into their projections of premiums and of the attractive-
+    group of employees—if, for example, it would signifi-                  ness of marketplace plans under the proposal.
+    cantly change the eligibility for premium tax credits in
+    the marketplaces—CBO and JCT would seek evidence                       Projections of Plan Offerings and
+    from the research literature or information from industry              Individuals’ Responses
+    experts and then incorporate information relevant to that              In CBO and JCT’s analysis, the number of individuals
+    subgroup into their analysis.                                          who would enroll in different insurance options under a
+                                                                           proposal depends on the price of the options for which
+    Projections of Insurers’ Participation                                 they would be eligible, their eligibility for Medicaid, and
+    and Market Stability                                                   certain additional factors (such as how easily individuals
+    CBO and JCT use economic theory, historical evidence,                  and employers could obtain details about the price and
+    and feedback from outside experts to evaluate the like-                availability of coverage options offered in the nongroup
+    lihood that insurers would participate in the nongroup                 market). The agencies calculate values for such factors on
+    market under the proposal. For example, some insurers                  the basis of the proposal’s specifications, historical experi-
+    who participate in the nongroup market under current                   ence, and data from the insurance industry. Furthermore,
+    law might choose to exit that market under a proposal,                 CBO and JCT account for the attractiveness of plans on
+    thereby reducing competition among insurers and                        the basis of such characteristics as the size of the insur-
+    potentially increasing average premiums, which would                   er’s provider network, the amount of the deductible,
+    affect individuals’ and employers’ decisions about health              the insurance company’s marketing, and any perceived
+    insurance coverage. Conversely, some insurers who do                   stigma associated with the marketplaces or Medicaid.
+    not participate in the nongroup market under current                   Those values are then used in HISIM to model individu-
+    law might choose to enter the market under a proposal,                 als’ responses.
+    depending on the specifications of the policy. Insurers’
+    participation is not modeled in HISIM, so this assess-                 The agencies group people by income and by health
+    ment is done outside that model.                                       insurance needs and then model separate responses for
+                                                                           those different groups. For example, if a proposal would
+                                                                           significantly increase deductibles in the nongroup market
+                                                                           (that is, if beneficiaries would be required to pay large
+                                                                           amounts for covered health care services out of pocket
+                                                                           before the insurer began to pay), some people—espe-
+    6. For further discussion of how employers’ behavior is modeled        cially those with low incomes—would, CBO and JCT
+       in HISIM, see Congressional Budget Office, CBO and JCT’s            estimate, remain uninsured or obtain coverage through
+       Estimates of the Effects of the Affordable Care Act on the Number
+       of People Obtaining Employment-­Based Health Insurance
+                                                                           sources outside that market, such as employment-­based
+       (March 2012), www.cbo.gov/publication/43082.                        coverage.
+February 2018                                        How CBO and JCT Analyze Major Proposals That Would Affect Health Insurance Coverage    7
+
+
+
+Projections of Interactions of Effects on                              coverage and the methods used to prepare those pro-
+Coverage and Premiums                                                  jections—including detailed discussion of how HISIM
+CBO and JCT use HISIM to simultaneously estimate                       works.8 Those formal presentations are complemented by
+individuals’, families’, and employers’ responses to new               more frequent informal discussions with experts about
+health insurance coverage options. They also use the                   various modeling issues. Feedback from those interac-
+model to make baseline projections of insurance cover-                 tions, along with reviews of research and availability of
+age for the entire population under age 65. In addition,               new data, informs updates to the model.
+the agencies use HISIM to simulate premiums, which
+are a key input into estimates of the subsidies available              CBO also has a dedicated section of its website with
+through the marketplaces. CBO and JCT periodically                     additional information about the methods it uses to
+update the model to incorporate feedback from outside                  analyze health insurance coverage.9 Information available
+analysts as well as new research and data.                             there includes an overview of the model, a detailed dis-
+                                                                       cussion of data sources used to measure health insurance
+CBO’s Health Insurance Simulation Model. HISIM                         coverage underlying HISIM, and a technical description
+captures how individuals’ and employers’ choices about                 of the model itself.10
+insurance coverage might change on the basis of the rela-
+tive price and generosity of the different health insurance            Projections of Medicaid Enrollment and Costs
+options available, including employment-­based insurance,              For proposals that would broadly change the sources of
+insurance purchased through the marketplaces, Medicaid,                insurance coverage for people under age 65, CBO and
+Medicare, or being uninsured. In the model, individu-                  JCT generally use estimates from HISIM of the number
+als are assigned to employers, and offers of insurance by              of people who would be enrolled in Medicaid as inputs
+employers depend on the characteristics of the employees               to a more detailed Medicaid model to estimate the cost
+assigned to them. The model also incorporates informa-
+tion from the research literature about the responsiveness
+of individuals to changes in eligibility for public coverage.          8. For example, see Jessica Banthin, Deputy Assistant Director,
+                                                                          Health, Retirement, and Long-­Term Analysis Division,
+Using that detailed information, HISIM simulates the
+                                                                          Congressional Budget Office, “An Overview of CBO’s Estimates
+different decisions about health insurance that individuals               of Federal Subsidies for Health Insurance for People Under Age
+in its sample population would make under a proposal on                   65: 2017 to 2027” (presentation at a Congressional Research
+the basis of their income, family size, health status, and                Service seminar, Washington, D.C., January 10, 2018), www.
+the insurance options available to them.                                  cbo.gov/publication/53447; Sarah Masi, Principal Analyst,
+                                                                          Congressional Budget Office, “Estimating the Costs of Proposals
+                                                                          Affecting Health Insurance Coverage” (presentation at a
+HISIM incorporates a wide range of data obtained                          Congressional Research Service seminar, Washington, D.C.,
+through the Census Bureau’s Survey of Income and                          January 10, 2018), www.cbo.gov/publication/53448; and
+Program Participation, a survey of a representative                       Alexandra Minicozzi, Unit Chief, Health Insurance Modeling
+sample of individuals and families that includes detailed                 Unit, Congressional Budget Office, “Modeling the Effects of the
+information on respondents’ demographic character-                        Individual Mandate on Health Insurance Coverage” (presentation
+                                                                          at a meeting of CBO’s Panel of Health Advisers, Washington,
+istics, income, employment, health status, and health
+                                                                          D.C., September 15, 2017), www.cbo.gov/publication/53105.
+insurance coverage. The coverage projections produced                     Other presentations are available at www.cbo.gov/taxonomy/
+by the model are calibrated using current survey data and                 term/1634/latest?type=5.
+administrative data on participation in the marketplaces
+                                                                       9. See Congressional Budget Office, “Methods for Analyzing
+and in Medicaid.7                                                         Health Insurance Coverage,” www.cbo.gov/topics/health-­care/
+                                                                          methods-­analyzing-­health-­insurance-­coverage.
+How Information About HISIM Is Provided and
+                                                                       10. See Congressional Budget Office, “The Health Insurance
+Feedback Is Obtained. CBO and JCT regularly make                           Simulation Model Used in Preparing CBO’s 2018 Baseline”
+presentations about projections of health insurance                        (February 2018), www.cbo.gov/publication/53592; Jared Maeda
+                                                                           and Susan Yeh Beyer, “How Does CBO Define and Estimate
+                                                                           Health Insurance Coverage for People Under Age 65,” CBO Blog
+7. The surveys used for that calibration are the National Health           (December 20, 2016), www.cbo.gov/publication/52352; and
+   Interview Survey, the Household and Insurance Components                Congressional Budget Office, CBO’s Health Insurance Simulation
+   of the Medical Expenditure Panel Survey, and the Current                Model: A Technical Description (October 2007), www.cbo.gov/
+   Population Survey.                                                      publication/19224.
+8 How CBO and JCT Analyze Major Proposals That Would Affect Health Insurance Coverage                                    February 2018
+
+
+
+   of that program to the federal government under the                 implemented through the Internal Revenue Code. The
+   proposal. That model first divides Medicaid enrollees               three largest tax subsidies most often affected by legislative
+   into eligibility groups, such as disabled children or               proposals related to health insurance coverage are these:
+   nondisabled children, because each group has a different
+   average per capita cost based on the underlying health              • The exclusion from taxation of contributions that
+   risk of the group and the share of the program’s costs for              employers make to their employees’ health care
+   those enrollees that is paid by the federal government.                 benefits,
+   The agencies use analysis of historical spending to apply
+   per capita costs to each group and project those costs              • The refundable tax credit for the purchase of
+   over the next 10 years.                                                 insurance through the marketplaces that people who
+                                                                           meet certain income and other requirements are
+   Proposals that would make large-­scale changes to                       eligible for, and
+   Medicaid involve additional modeling. If, for exam-
+   ple, a proposal would place caps on per capita costs of             • The tax deduction for the cost of purchasing
+   Medicaid enrollees, CBO and JCT would estimate the                      insurance that self-­employed individuals (who are not
+   federal savings that would result from those caps by                    eligible for the tax exclusion for employment-­based
+   calculating the difference between the per capita cost                  coverage) can take.
+   growth projected under current law and the growth
+   projected under the proposal. Furthermore, if federal               JCT is typically responsible for estimating the revenue
+   caps on Medicaid spending limited it to amounts lower               effects of proposals that would change tax liability.
+   than those projected under current law, states would, in
+   the agencies’ estimation, respond to the cost pressures by          JCT’s Individual Tax Model. Because proposals affecting
+   lowering payment rates to providers, limiting optional              health insurance coverage are generally expected to affect
+   services, or reducing enrollment, either by restricting             tax liability, estimates of changes in coverage and pre-
+   Medicaid eligibility or by changing enrollment policies             miums produced by HISIM and other models are used
+   and procedures in ways that would make enrollment in                as inputs to JCT’s individual tax model, which is used
+   the program more difficult.                                         to calculate the budgetary effects of those coverage and
+                                                                       premium changes. The specific inputs to the individual
+   The agencies use other models as needed to examine                  tax model include the following:
+   the specific factors involved in a proposal. If a proposal
+   would impose work requirements on Medicaid enrollees,               • The changes in the number of people who would
+   CBO and JCT would consider several factors to assess its                receive employment-­based coverage;
+   effects on Medicaid enrollment and spending. Examples
+   of such factors include the degree of flexibility that states       • The changes in the number of people who
+   would be given to implement that requirement (in terms                  would purchase nongroup coverage through the
+   of timing or whether states would have the option of not                marketplaces;
+   implementing it at all), whether the requirement would
+   apply to all Medicaid enrollees or if certain eligibility           • The changes in the number of self-­employed
+   groups would be exempted from working, and the type                     individuals who would purchase nongroup coverage;
+   of work that would satisfy the requirement. Similarly,
+   if a proposal would change the number of Medicaid                   • The changes in the number of people who would
+   enrollees or uninsured people, CBO and JCT would                        work for employers that would be subject to employer
+   analyze how the proposal would affect the allotments                    penalties; and
+   from Medicare that states receive to help cover the costs
+   of uncompensated care in certain hospitals.                         • The change in average premiums in the marketplaces.
+   Projections of Changes in Individual Income Taxes                   Those changes in health insurance coverage and pre-
+   Many of the subsidies for individuals to purchase health            miums are estimated separately for individuals and for
+   insurance and the penalties for employers who fail to               families in different income groups.
+   provide health insurance coverage to their employees are
+February 2018                                         How CBO and JCT Analyze Major Proposals That Would Affect Health Insurance Coverage   9
+
+
+
+JCT’s individual tax model is used to determine how                     employees could take advantage of those subsidies. The
+those changes in coverage and premiums would affect                     agencies estimated that market forces would cause those
+the tax liability of individuals. That model simulates the              employers to maintain the total compensation they paid
+effects of legislative proposals on federal income tax and              to their employees by increasing their wages, which are
+payroll (or social insurance) tax liabilities for a repre-              taxable. That wage increase would, in turn, lead to an
+sentative sample of over 350,000 individuals (including                 increase in income and payroll taxes. Self-­employed
+nonfilers, for whom it imputes returns). The model                      individuals who decided to purchase health insurance
+contains data on sources of income and on deductions,                   coverage would be able to deduct the cost of that cov-
+exemptions, and credits claimed by each taxpayer. It also               erage from their taxable income from self-­employment,
+includes imputed values for each individual’s type of                   reducing federal income tax revenues. The agencies used
+health insurance coverage, if any, along with the cost of               JCT’s individual tax model to estimate those effects of
+that coverage.11 The agencies use the model to estimate                 the ACA. For analysis of proposals that would alter the
+the overall change in federal tax liability that would                  ACA’s provisions, they use the model in a similar man-
+result from employers’ offering different health insurance              ner to project aggregate changes in federal income and
+plans to their employees than those they would offer                    payroll taxes that would result from changes in the mix
+under current law.                                                      of compensation.
+
+How Changes in Coverage Affect Revenues. Changes                        JCT’s individual tax model is also used to estimate the
+in insurance coverage often affect federal tax revenues                 cost of the federal subsidies available to taxpayers who
+because they affect how much of employees’ total com-                   purchase health insurance through the marketplaces.
+pensation is taxable (wages, for example) and how much                  That model’s databases contain the information needed
+is exempt from taxation (such as employers’ contribu-                   to calculate taxpayers’ modified adjusted gross income,
+tions to their employees’ health insurance). The total                  which is used to determine whether they are eligible
+compensation that employers pay their employees is                      to receive the subsidies. In addition, the agencies use
+determined by the labor market, and that labor market                   historical data on tax administration to assess the antici-
+outcome is largely shaped by the value that employees                   pated effects on coverage and cost of any administrative
+contribute to firms’ ability to generate income. CBO and                considerations or factors affecting compliance (such as
+JCT estimate that there is a trade-­off within total com-               the availability of information that would help detect
+pensation between wages and other benefits like health                  erroneous claims on tax returns).
+insurance—that is, if employers offered more nonwage
+compensation, they would pay correspondingly lower                      Review and Write About the Estimate
+wages (and if they provided less nonwage compensation,                  Analysts and managers review the results of the anal-
+they would increase wages). Over time, employers make                   ysis several times throughout the estimating process
+adjustments to the mix of wages and benefits that they                  for objectivity and analytical soundness. That rigorous
+provide in response to changes in subsidies for health                  process involves multiple people at different levels in
+insurance because of that trade-­off.                                   CBO and JCT. Because simulating a proposal’s effects
+                                                                        on health insurance coverage with HISIM requires a
+For example, one way that the ACA affected employ-                      substantial amount of computing time, a group of a
+ers’ decisions to provide their employees with health                   dozen or more analysts from CBO and JCT review the
+insurance was by establishing subsidies to help indi-                   results for one or more representative years in the 10-­year
+viduals who do not have access to employment-­based                     projection period early on in the process to evaluate the
+coverage purchase health insurance through the mar-                     separate components of the proposal and confirm that
+ketplaces. When the ACA was enacted, CBO and JCT                        those components were incorporated into the analysis
+anticipated that some employers would choose not to                     as intended. If, for example, the agencies conclude that
+provide health insurance to their employees so that the                 the analysis has not captured the effect on premiums
+                                                                        of decreased competition among insurers, they may
+11. For more information, see Joint Committee on Taxation,              make adjustments to better account for those effects
+    Estimating Changes in the Federal Individual Income                 and restart the modeling process. If a proposal could
+    Tax: Description of the Individual Tax Model, JCX-­75-­15
+    (April 23, 2015), pp. 17–18, www.jct.gov/publications.
+                                                                        be implemented in more than one way by states, ana-
+    html?func=startdown&id=4776.                                        lysts would compare the coverage and cost changes that
+10 How CBO and JCT Analyze Major Proposals That Would Affect Health Insurance Coverage                                     February 2018
+
+
+
+    resulted from modeling each approach with the others to
+    ensure that all of the results produced by the model were              This report is part of the Congressional Budget Office’s
+    plausible.                                                             continuing effort to make its work transparent. In
+                                                                           keeping with CBO’s mandate to provide objective,
+                                                                           impartial analysis, the document makes no
+    After reviewing one or more years in the projection
+                                                                           recommendations.
+    period, CBO and JCT assess results for the entire 10-­
+    year projection period with the aim of having the final                Jared Maeda prepared the document with contributions
+    point estimates represent the middle of the distribu-                  from the staff of the Joint Committee on Taxation and
+    tion of possible outcomes. As part of that process, the                with guidance from Jessica Banthin. Chad Chirico,
+    agencies pay particular attention to changes in health                 Kate Fritzsche, Theresa Gullo, Holly Harvey (formerly
+    insurance coverage and premiums in the first few years                 of CBO), Leo Lex, Sarah Masi, Alexandra Minicozzi,
+    following the effective date of the proposal to ensure that            Allison Percy, Lisa Ramirez-Branum, Robert Stewart, and
+    the analysis has captured the pace at which people and                 David Weaver provided comments.
+    employers would respond to changes under the proposal.
+    They compare the results with those from their previous                Mark Hadley, Jeffrey Kling, and Robert Sunshine
+    analyses of similar proposals to be sure that the differ-              reviewed the document; Bo Peery edited it; and Jorge
+    ences in projected outcomes logically reflect differences              Salazar prepared it for publication. An electronic
+    in the specifications of the proposals or differences in               version is available on CBO’s website (www.cbo.gov/
+                                                                           publication/53571).
+    the baseline projections used in modeling the proposal.
+    The agencies also check for programming errors in their
+    models or unexplained results. Finally, to help character-
+    ize the main sources of uncertainty, CBO and JCT assess
+    how much the overall results would change if key inputs
+    differed.
+                                                                           Keith Hall
+                                                                           Director
+    In their formal written estimate, the agencies explain
+    their estimate of the proposal’s net budgetary effect and
+    the changes in coverage and premiums that form the
+    basis of that estimate, and they discuss the ways that
+    elements of the proposal would generate those changes.
+    Before sending the completed estimate to the Congress
+    and posting it on CBO’s website, a group of analysts,
+    senior staff, and managers from CBO and JCT carefully
+    reviews it for quality and clarity.
+

@@ -1,0 +1,8 @@
+Source: MEPS-HC public use file h256 (meps.ahrq.gov)
+URL: https://meps.ahrq.gov/data_files/pufs/h256/h256dta.zip
+  File: h256dta.zip  Bytes: 5793875  SHA256: 81a14caebc57fe3eb71b0e47bea7c113091d756e09c4c1b95c74e309da78aca5
+URL: https://meps.ahrq.gov/data_stats/download_data/pufs/h256/h256doc.pdf
+  File: h256doc.pdf  Bytes: 2067271  SHA256: 7b141ea743c6543c049cc814791f98910a9a478ed9ee47e5ff3dcdcad9e88b7c
+URL: https://meps.ahrq.gov/data_stats/download_data/pufs/h256/h256cb.pdf
+  File: h256cb.pdf  Bytes: 3910666  SHA256: 59fb023d88b2ac0b31f13203c341febe02e5fa1874dc85cd5e36ba2166145cc1
+Downloaded: 2026-11-24 21:07:25 EST

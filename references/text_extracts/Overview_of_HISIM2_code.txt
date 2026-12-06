@@ -1,0 +1,175 @@
+# source: references/code_releases/extracted/2020-05/docs/Overview_of_HISIM2_code.pdf | sha256: fad2611665d007907d8f21d7c6ce34c7b80f57110dbb4b3a94ed9671ec250d1d | cmd: pdftotext -layout references/code_releases/extracted/2020-05/docs/Overview_of_HISIM2_code.pdf -
+                 Congressional Budget Office
+                     Washington, D.C.
+
+
+
+
+How Code Segments Published in May 2020 Are Used in
+ HISIM2—CBO’s Health Insurance Simulation Model
+
+
+
+
+                         May 2020
+The Congressional Budget Office has published new segments of computer code from its health
+insurance simulation model, HISIM2. The segments show how CBO models firms’ decisions about
+whether to offer employment-based insurance and which type of plans to offer among the alternatives in
+their choice set. Specifically, the segments of code show how firms make decisions by maximizing an
+objective function that depends on their employees’ average willingness to pay (WTP) for health
+insurance, the tax benefits of offering employment-based insurance, the switching costs incurred by
+altering decisions from the previous year, and unobserved firm preferences.
+
+CBO uses HISIM2 to model firms’ decisions to offer employment-based insurance, as well as
+households’ decisions to enroll in health insurance. In April 2019, CBO published segments of
+HISIM2’s computer code showing how the agency calculates the probabilities of choices among the
+available coverage options for households.1 This document explains how CBO uses the code segments
+for firms’ decisions in HISIM2.
+
+CBO selected those segments for several reasons. They illustrate important aspects of the way HISIM2
+models firms’ decisions about offering employment-based insurance, which is the most common source
+of health insurance for the noninstitutionalized civilian population under age 65, so they help make
+HISIM2 more transparent.2 The segments also complement other HISIM2 documentation by showing
+details about how CBO calculates key variables affecting firms’ offer decisions, how it specifies the
+firms’ objective function, and so on.3 However, the amount of code CBO prepared for publication was
+limited by the availability of resources and the need to address other priorities.
+
+The Code Structure Used in Modeling Firms’ Behavior in HISIM2
+HISIM2’s code performs four operations in modeling firms’ behaviors:
+
+■ Preparation of data,
+
+■ Calibration of the model,
+
+■ Simulation using the model, and
+
+■ Output of statistics.
+
+In the preparation routine, CBO constructs a synthetic firm—a decision-making unit used to model
+employers’ offer decisions—for every wage and salary worker identified in the 2018 Current Population
+
+
+1
+ For the code segments used to model households’ decisions, see Congressional Budget Office, “HISIM2 Code Segments,
+April 2019” (April 2019), www.cbo.gov/publication/55097.
+2
+ For details about the projected health insurance coverage, see Congressional Budget Office, Federal Subsidies for Health
+Insurance Coverage for People Under Age 65: 2019 to 2029 (May 2019), www.cbo.gov/publication/55085.
+3
+ See Congressional Budget Office, How CBO Models Firms’ Behavior in HISIM2 in Its Baseline Budget Projections as of
+March 6, 2020 (April 2020), www.cbo.gov/publication/56303.
+
+
+                                                             2
+Survey (CPS; earnings and age data are from calendar year 2017). CBO assigns a set of coworkers to the
+synthetic firm with probabilities that depend on the worker’s age, earnings, and state of residency and on
+the firm’s size and whether it offers insurance. To estimate the probabilities, CBO uses 2017 tax data
+from forms 941, 1095-B, 1095-C, and W-2. CBO also imputes the employer’s and employee’s shares of
+premiums and the cost-sharing characteristics for three types of plans that a firm might offer: high-
+deductible health plans, health maintenance organizations, and preferred provider organizations.
+Synthetic firms with 50 or more employees are allowed to offer any combination of those three types of
+plans, but they may offer only one plan per type; firms with fewer than 50 employees may offer only
+one plan.
+
+In the calibration routine, CBO uses base-year data, which is 2017 for the 2020 baseline projections, and
+estimates values for the intercepts of firms’ objective function so that firms’ offer rates in the base year
+align with the offer rates from the 2018 CPS and the Medical Expenditure Panel Survey—Insurance
+Component.4 The alternative-specific intercepts represent firms’ average unobserved preferences for
+different alternatives, capturing concepts like human resources costs and efforts to retain workers by
+offering insurance.
+
+In the simulation routine, CBO calculates the value of the firms’ objective function for each available
+alternative and simulates firms’ offer decisions by choosing the alternative that maximizes the firms’
+objective function. Those calculations are done for each year through the end of the budget projection
+period, which is 2030 for the 2020 baseline projections.
+
+In the output routine, CBO calculates total enrollment of individuals by health insurance coverage type
+and by individual characteristics. CBO and the Joint Committee on Taxation use that information in
+other models to estimate net federal subsidies for health insurance.
+
+The Published Code Segments
+All of the newly published segments of computer code are used in the simulation routine, in which CBO
+simulates firms’ decisions about whether to offer employment-based insurance and, if so, the type of
+plans to offer. CBO has published six segments:
+
+■ run_employer_behavior.sas
+
+■ calc_employer_wtp_taxbenefit.sas
+
+■ list_vars_decision_maker.sas
+
+■ keep_ind_vars_about_wtp.sas
+
+
+
+4
+ For details on the firms’ objective function, see Congressional Budget Office, How CBO Models Firms’ Behavior in
+HISIM2 in Its Baseline Budget Projections as of March 6, 2020 (April 2020), www.cbo.gov/publication/56303.
+
+
+                                                           3
+■ list_vars_synthetic_firm.sas
+
+■ sim_employer_offers.sas
+
+The first segment serves as the shell program, which calls other programs that execute the data
+preparation, calibration, and simulation routines related to firms’ behavior. The second segment
+calculates the values of the inputs of the firms’ objective function, including employees’ weighted
+average willingness to pay for employment-based insurance and firms’ tax benefits of offering
+insurance. The third, fourth, and fifth segments are subprograms used in the second segment. The sixth
+segment calculates firms’ objective function values, which vary by available alternative, and simulates
+the alternative that maximizes the firms’ objective function.
+
+The program run_employer_behavior.sas is used to call necessary programs to assign plans to the
+synthetic firms in the data preparation routine, to calibrate the firm-type and alternative-specific
+intercepts in the calibration routine, and to simulate firms’ behavior in the simulation routine. The
+program calls the other two main programs, calc_employer_wtp_taxbenefit.sas and
+sim_employer_offers.sas, to execute the simulation routine.
+
+The program calc_employer_wtp_taxbenefit.sas is used to calculate employees’ wage-weighted average
+WTP for employment-based insurance, firms’ average tax benefits of offering insurance, and other firm-
+level variables related to firms’ offer decisions. The program is used in both the calibration and the
+simulation routine. In the calibration routine, the above-mentioned variables are calculated to calibrate
+the firms’ unobserved preferences. In the simulation routine, the calculated variables and the calibrated
+unobserved preferences are used to simulate each firm’s offer decision. To calculate each firm’s average
+WTP for its employees, CBO first calculates each employee’s household utility. An employee’s WTP
+for an alternative is estimated as the difference between that employee’s expected maximum household
+utilities under choice sets with and without the firm’s insurance offer divided by the employee’s
+marginal utility of income. A subprogram of calc_employer_wtp_taxbenefit.sas called sim_er_pp.sas
+calculates the household utility and WTP for employment-based insurance of each coworker of each
+firm for each available alternative in order to calculate each firm’s average WTP for its coworkers.
+Because those utility calculations are complex and numerous, the subprogram splits the data into
+multiple pieces and executes parallel processing.5 The calc_employer_wtp_taxbenefit.sas program also
+calculates each firm’s tax benefit—that is, the average tax benefit of all of its employees—of offering
+health insurance and the effective penalty payments from firms with 50 or more full-time-equivalent
+workers that do not offer health insurance that meets certain standards.
+
+
+
+
+5
+  The released code segments do not include the details of the sim_er_pp.sas subprogram because of its complexity and
+length. However, main variables produced by the sim_er_pp.sas subprogram are listed in the code segment called
+list_vars_synthetic_firm.sas.
+
+
+                                                             4
+The program list_vars_decision_maker.sas, a subprogram called in calc_employer_wtp_taxbenefit.sas,
+lists household-level variables used in parallel processing.
+
+The program keep_ind_vars_about_wtp.sas is a subprogram called in calc_employer_wtp_taxbenefit.sas
+in the calibration routine used to keep individual-level variables related to willingness to pay and
+marginal utility in order to produce diagnostic statistics in the output routine.
+
+The program list_vars_synthetic_firm.sas, a subprogram called in keep_ind_vars_about_wtp.sas, lists
+the above-mentioned individual-level variables related to willingness to pay and marginal utility.
+
+The program sim_employer_offers.sas is used to simulate firms’ decisions about whether to offer
+employment-based insurance and, if so, the type of plans to offer. This module is used only in the
+simulation routine.
+
+
+
+
+                                                    5
+

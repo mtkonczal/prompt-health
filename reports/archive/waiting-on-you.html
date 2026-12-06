@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting on You</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column with a tab bar; each tab is a self-contained brief. Policy-memo register, status chips for state. */
+:root {
+  --bg: #ffffff;
+  color-scheme: light;
+  --surface: #ffffff;
+  --fg: #17202b;
+  --muted: #566273;
+  --rule: #d9dee5;
+  --accent: #1f5f8b;
+  --accent-soft: #e3eef6;
+  --ok: #2e7d4f; --ok-soft: #e2f2e8;
+  --warn: #a5650b; --warn-soft: #fbefd9;
+  --ask: #8a2f4a; --ask-soft: #f7e4ea;
+  --code-bg: #eef1f5;
+  --display: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+/* Single light theme by request: white page in every viewer theme. */
+.jump { display: grid; gap: .6rem; border: 2px solid var(--ask); background: var(--ask-soft); border-radius: 8px; padding: 1rem 1.25rem; }
+.jump a.btn { justify-self: start; display: inline-block; background: var(--ask); color: #ffffff; text-decoration: none; font-weight: 700; padding: .5rem 1rem; border-radius: 6px; }
+.jump a.btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2rem 4rem; }
+header.top { display: grid; gap: .35rem; margin-bottom: 1.25rem; }
+.eyebrow { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 62ch; }
+nav.tabs { display: flex; gap: .25rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule); margin: 1.5rem 0 2rem; position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; padding-top: .5rem; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+nav.tabs a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: .95rem; padding: .6rem .9rem; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+nav.tabs a:hover { color: var(--fg); }
+nav.tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+nav.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tabnum { font-family: var(--mono); font-weight: 500; margin-right: .35rem; }
+section.panel { display: grid; gap: 1.75rem; }
+h2 { font-family: var(--display); font-size: 1.35rem; font-weight: 700; margin: 0; line-height: 1.25; text-wrap: balance; }
+h3 { font-family: var(--display); font-size: 1.05rem; font-weight: 700; margin: 0; }
+p { margin: 0; max-width: 66ch; }
+.block { display: grid; gap: .75rem; }
+ul, ol { margin: 0; padding-left: 1.25rem; display: grid; gap: .4rem; max-width: 66ch; }
+code, .mono { font-family: var(--mono); font-size: .86em; background: var(--code-bg); padding: .05em .3em; border-radius: 3px; overflow-wrap: anywhere; }
+.chip { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: .15rem .5rem; border-radius: 999px; white-space: nowrap; }
+.chip.ok { color: var(--ok); background: var(--ok-soft); }
+.chip.warn { color: var(--warn); background: var(--warn-soft); }
+.chip.ask { color: var(--ask); background: var(--ask-soft); }
+.chip.idle { color: var(--muted); background: var(--code-bg); }
+.phases { display: grid; gap: 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.phase { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .75rem; align-items: start; padding: .8rem 1rem; border-top: 1px solid var(--rule); }
+.phase:first-child { border-top: 0; }
+.phase .n { font-family: var(--mono); color: var(--muted); font-weight: 500; }
+.phase .t { min-width: 0; }
+.phase .t strong { display: block; }
+.phase .t span { color: var(--muted); font-size: .92rem; }
+.phase.here { background: var(--accent-soft); }
+.callout { border-left: 3px solid var(--accent); padding: .25rem 0 .25rem 1rem; display: grid; gap: .5rem; }
+.ask-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1.25rem; display: grid; gap: .85rem; }
+.ask-card .head { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+.kv { display: grid; grid-template-columns: 9.5rem 1fr; gap: .45rem 1rem; }
+.kv dt { color: var(--muted); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding-top: .15rem; }
+.kv dd { margin: 0; min-width: 0; }
+.consensus { display: grid; gap: .9rem; }
+.cons { display: grid; grid-template-columns: 1.6rem 1fr; gap: .6rem; }
+.cons .n { font-family: var(--mono); color: var(--accent); font-weight: 500; }
+.cons div { min-width: 0; display: grid; gap: .2rem; }
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .5rem .75rem; border-top: 1px solid var(--rule); vertical-align: top; }
+thead th { border-top: 0; color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: right; }
+tr.flag td { background: var(--warn-soft); }
+.formula { font-family: var(--mono); font-size: .86rem; background: var(--code-bg); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; white-space: pre; }
+.kv dt.nv { color: var(--accent); }
+.kv dd.nv { border-left: 2px solid var(--accent); padding-left: .75rem; display: grid; gap: .35rem; }
+.foot { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.verdict { display: grid; gap: 1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1.25rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.two > div { min-width: 0; display: grid; gap: .5rem; align-content: start; }
+@media (max-width: 620px) {
+  .kv { grid-template-columns: 1fr; gap: .15rem; }
+  .kv dd { margin-bottom: .5rem; }
+  .two { grid-template-columns: 1fr; }
+  .phase { grid-template-columns: 1.8rem 1fr; }
+  .phase .chip { grid-column: 2; justify-self: start; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.tl { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border-left: 2px solid var(--rule); max-width: none; }
+.tl li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding: .6rem 0 .6rem 1rem; position: relative; }
+.tl li::before { content: ""; position: absolute; left: -7px; top: 1rem; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.tl li.tl-next::before { background: var(--surface); border: 2px solid var(--accent); width: 8px; height: 8px; }
+.tl-date { font-family: var(--mono); font-size: .85rem; color: var(--muted); padding-top: .15rem; }
+.tl li > div { min-width: 0; }
+.chart { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; padding: .5rem; background: var(--surface); }
+.legend-row { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .85rem; color: var(--muted); }
+.legend-row span { display: inline-flex; gap: .35rem; align-items: center; }
+.small { font-size: .85rem; color: var(--muted); }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: .5rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem; }
+.cap { border: 1px solid var(--rule); border-radius: 8px; padding: .9rem 1rem; display: grid; gap: .4rem; align-content: start; background: var(--surface); min-width: 0; }
+.cap h3 { font-size: 1rem; }
+.cap p { font-size: .92rem; }
+.steps-h { margin-top: 1rem; }
+.steps { list-style: none; padding: 0; display: grid; gap: .6rem; max-width: none; }
+.steps li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .8rem; align-items: start; border: 1px solid var(--rule); border-radius: 8px; padding: .7rem .9rem; }
+.steps li.now { border-color: var(--warn); }
+.steps li > div { min-width: 0; }
+@media (max-width: 720px) { .grid3, .grid2 { grid-template-columns: 1fr; } .tl li, .steps li { grid-template-columns: 1fr; gap: .3rem; } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">cracking_HISIM2 · status as of 29 Nov 2026</div>
+    <h1>Waiting on you</h1>
+    <p class="sub">Three decisions were holding up the next stage of the health-policy model. Start with tab 0 if you haven't been following along.</p>
+    <p class="sub"><span class="chip ok">Decided 28 Nov</span> Mike adopted Neon's recommendation on each: rule A as headline (1), pre-register the 50-100% gap (2), employer reforms out of scope (3a), and no public release before Phases 3 and 4 (3b). Recorded as D30-D34 in PROGRESS_PLAN.md.</p>
+    <p class="sub"><span class="chip ask">New, needs approval</span> A fact behind decision 2 turned out to be wrong. See tab 3.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#start" data-tab="start"><span class="tabnum">0</span>Where we are</a>
+    <a href="#decisions" data-tab="decisions"><span class="tabnum">1</span>The three decisions</a>
+    <a href="#technical" data-tab="technical"><span class="tabnum">2</span>Technical detail</a>
+    <a href="#amend" data-tab="amend"><span class="tabnum">3</span>New: test rules</a>
+    <a href="#built" data-tab="built"><span class="tabnum">4</span>What we've built</a>
+    <a href="#prereg" data-tab="prereg"><span class="tabnum">5</span>Sign off: blind test</a>
+    <a href="#results" data-tab="results"><span class="tabnum">6</span>Blind test results</a>
+    <a href="#phase4" data-tab="phase4"><span class="tabnum">7</span>Phase 4: defaults</a>
+  </nav>
+
+  <!-- ===================== TAB 0 ===================== -->
+  <section class="panel" id="panel-start" data-panel="start">
+    <div class="jump">
+      <span><span class="chip ask">New, needs your approval</span></span>
+      <p><strong>How the Medicaid-loss test gets scored.</strong> A CBO file behind decision 2 turned out to use only three income bands, from a source nobody has documented. Claude and Neon recommend scoring pass/fail only on CBO's published letters and using that file as an ungraded check.</p>
+      <a class="btn" href="#amend" data-goto="amend">Read and approve: tab 3</a>
+    </div>
+    <div class="block">
+      <h2>What we're building</h2>
+      <p>A microsimulation of U.S. health coverage, built to work like CBO's model (HISIM2), that your team can run in-house to score health proposals coming in 2027-2028: restoring the enhanced ACA subsidies, fixing the 400% cliff, Medicaid for all kids, a Medicare buy-in at 55, public options.</p>
+      <p>On 27 Nov a five-AI review panel agreed to stop trying to reproduce CBO's exact numbers by tuning parameters. The new goal is a transparent model whose results we can defend. CBO's published scores become independent checks that we don't fit to.</p>
+    </div>
+
+    <div class="block">
+      <h2>The plan, and where we are in it</h2>
+      <div class="phases" role="list">
+        <div class="phase" role="listitem"><span class="n">1</span><div class="t"><strong>Clean up and freeze the model</strong><span>Explicit settings instead of hidden switches, correct tax-credit total, 6x faster projections, 2027-2036 projections re-run. Tagged v0.9.</span></div><span class="chip ok">Done</span></div>
+        <div class="phase" role="listitem"><span class="n">2</span><div class="t"><strong>Let scenarios change who is eligible for Medicaid</strong><span>Built, tested and merged. The model can now score policies that change Medicaid eligibility.</span></div><span class="chip ok">Done</span></div>
+        <div class="phase here" role="listitem"><span class="n">3</span><div class="t"><strong>Blind test: people losing Medicaid</strong><span>Predict where people go when Medicaid ends, compare to CBO, without tuning to match. Needs your sign-off before it runs.</span></div><span class="chip ask">Waiting on you</span></div>
+        <div class="phase" role="listitem"><span class="n">4</span><div class="t"><strong>Fix the employer side and add federal costs</strong><span>Needed before any dollar figures are published.</span></div><span class="chip ask">Waiting on you</span></div>
+        <div class="phase" role="listitem"><span class="n">5</span><div class="t"><strong>Human audit, outside review, then policy modules</strong><span>The gate before anything goes public.</span></div><span class="chip idle">Later</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>Why the Phase 3 test matters</h2>
+      <p>Every check the model has passed so far is a subsidy <em>increase</em>. A model can do well on those and still be wrong about how people move between coverage types. Running a Medicaid <em>loss</em> and comparing to CBO's estimates tests the same machinery in reverse. It only counts if we write down the rules before we look at the answer, which is why two of the decisions have to be made now.</p>
+    </div>
+
+    <div class="block">
+      <h2>What the decisions mean</h2>
+      <div class="callout">
+        <p><strong>Decisions 1 and 2</strong> set how the blind test is run and scored. They're narrow and technical, but once the test runs they can't be changed without disclosing it.</p>
+        <p><strong>Decision 3</strong> is strategic: what's in scope and what the first public release looks like. It's needed before Phase 4 starts, not this week.</p>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>The five Phase 2 design questions, and where Claude and Neon landed</h2>
+      <p>Before building Phase 2, Claude (the reviewer) asked Gemini 4 Neon for its own view on five questions without sharing Claude's first. On four of them Neon's view matched Claude's going in, and on the fifth Neon went further. Neon then agreed to the combined proposal with one addition.</p>
+      <div class="consensus">
+        <div class="cons"><span class="n">1</span><div><strong>What preference someone carries after losing Medicaid</strong><span>Keep the preference for marketplace coverage estimated for their original income and age group ("rule A"). Test two alternatives as bounds. Only marketplace preferences change, never employer coverage. <span class="chip ask">You confirm: decision 1</span></span></div></div>
+        <div class="cons"><span class="n">2</span><div><strong>How people substitute between coverage types</strong><span>Keep the base-year pattern fixed in every scenario, as CBO does. Recomputing it would shift choices for people the policy doesn't touch.</span></div></div>
+        <div class="cons"><span class="n">3</span><div><strong>Which income measure to use for the CBO comparison</strong><span>Annual income, matching CBO's data. A known gap at 50-100% of poverty is reported, not patched. <span class="chip ask">You confirm: decision 2</span></span></div></div>
+        <div class="cons"><span class="n">4</span><div><strong>What the new Medicaid work requirement takes away</strong><span>Only the ACA tax credit. People can still buy coverage at full price. A human needs to check the statute before anything is published. <strong>Correction, later on 28 Nov:</strong> CBO supports only the credit bar. The CBO letter Neon cited for full-price purchase doesn't cover this provision, so full-price purchase is now labeled an assumption.</span></div></div>
+        <div class="cons"><span class="n">5</span><div><strong>A flaw that would have made the test meaningless</strong><span>The model always kept each person's observed coverage open, so someone observed on Medicaid kept Medicaid even after a scenario took it away. Fix: keep it open only if they're still eligible. Neon also found a related bug in the employer-offer code. Both are confirmed in the code and assigned.</span></div></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>How Neon did</h2>
+      <div class="verdict">
+        <div class="two">
+          <div>
+            <h3>Catching problems: strong</h3>
+            <ul>
+              <li>Found two real bugs Claude and the programmer both missed. Claude checked both in the code. One: the employer-offer module would measure "before" using data that had already lost Medicaid, so it never saw the loss.</li>
+              <li>Corrected the alternatives so they don't change employer-coverage preferences, which would have created a fake jump.</li>
+              <li>Pointed out that the "zero preference" alternative might raise marketplace take-up rather than lower it, depending on the calibrated values.</li>
+              <li>Found the mechanical reason the model will miss at 50-100% of poverty, sharper than the note already in our files.</li>
+              <li>Read CBO's released code and cited it by line. Claude has not yet checked those citations independently.</li>
+              <li><strong>One citation error, found later:</strong> it cited CBO 61506 p. 4 as saying people barred by the work requirement can still buy unsubsidized coverage. A programmer re-read the PDF and found 61506 never mentions the work requirement. Check its citations before relying on them.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Interacting: good, with friction</h3>
+            <ul>
+              <li>Concise, cited specific lines, flagged what it couldn't verify (the statute text, an uncloned CBO repo).</li>
+              <li>Each shell command and each file outside its folder needed a manual approval: six prompts in one review. That slows a back-and-forth.</li>
+              <li>The second round was a quick "agree" plus one useful addition. When asked about your decisions without seeing Claude's view (3a, 3b), it disagreed on 3b with a strong argument: our coverage total was fitted to CBO, not tested against it. That changed Claude's recommendation. It also caught Claude overstating that figure as "held-out" on this page.</li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>Bottom line:</strong> worth using as a second reviewer on design and empirical choices. It found more real problems per minute than a second Claude pass usually does here. Next time, start it with read access to the worktrees to cut the approvals.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 1 ===================== -->
+  <section class="panel" id="panel-decisions" data-panel="decisions" hidden>
+    <div class="block">
+      <h2>The three decisions</h2>
+      <p>Each one: what you're deciding, the recommendation, and what changes either way. Two to three minutes of reading.</p>
+    </div>
+
+    <article class="ask-card">
+      <div class="head"><span class="chip ask">Decision 1</span><h3>How do we treat people who lose Medicaid in the test?</h3></div>
+      <dl class="kv">
+        <dt>The question</dt><dd>The model gives each group of people a calibrated "preference" for each coverage type, fitted so the model reproduces who has what today. Nobody in today's data has just lost Medicaid, so we have to assume what preference they'd have for marketplace coverage.</dd>
+        <dt>Recommendation</dt><dd><strong>Give them the marketplace preference of their own income and age group</strong> (rule A). Report two alternatives next to it as bounds: borrow the preference from a slightly higher-income group, or set it to zero.</dd>
+        <dt>Why</dt><dd>It adds no new judgment calls, it's how CBO's code assigns these preferences, and it's the only option that leaves today's results untouched. Claude and Neon agree.</dd>
+        <dt>If you say no</dt><dd>One of the alternatives becomes the headline. That's defensible but more of a judgment call, which matters when the result is scrutinized.</dd>
+        <dt class="nv">Neon's view</dt><dd class="nv"><span><strong>Agrees: rule A as headline, B and C as bounds.</strong> <span class="chip ok">High confidence</span></span><span>Best case against: under A, people at 100-138% inherit a marketplace preference shaped by the 2026 surge in 100-150% enrollment (including income overstatement CBO flagged), so borrowing from the cleaner 138-250% group (rule B) would avoid building a known data distortion into the headline. Neon's answer: choosing a donor group right before a blind test is its own judgment call, and running A with B beside it shows whether that distortion matters.</span></dd>
+      </dl>
+    </article>
+
+    <article class="ask-card">
+      <div class="head"><span class="chip ask">Decision 2</span><h3>Do we accept one known miss rather than fix it first?</h3></div>
+      <dl class="kv">
+        <dt>The question</dt><dd>For people at 50-100% of the poverty line who lose Medicaid, CBO's numbers show about 37% moving to the marketplace. Our model will show close to zero, for a mechanical reason: it measures their income as too low to qualify for the tax credit. That income measure is defensible on its own; the miss comes from it, not from people's behavior.</dd>
+        <dt>Recommendation</dt><dd><strong>Run the test as is and write the miss into the rules beforehand.</strong> Score the test on the other income bands. Report 50-100% with the reason. Report the overall uninsured share both with and without that band.</dd>
+        <dt>Why</dt><dd>Changing the model just before a blind test and then showing it passes is exactly what the pre-registration rule exists to prevent. The fix can come later as a separately labeled version.</dd>
+        <dt>If you say no</dt><dd>We fix the income measure for these people first. That delays Phase 3 by a few days and the test is no longer blind on this point.</dd>
+        <dt class="nv">Neon's view</dt><dd class="nv"><span><strong>Agrees: pre-register the gap, fix it later as a labeled sensitivity.</strong> <span class="chip ok">High confidence</span></span><span>Best case against: 50-100% is a big share of expansion adults, so a known 0% marketplace there pushes our overall uninsured share above CBO's 44-50% almost by construction. Neon's answer: designing an income rule while looking at CBO's 37% target would break the blind-test discipline and mix a data choice into a test of the choice model.</span></dd>
+      </dl>
+    </article>
+
+    <article class="ask-card">
+      <div class="head"><span class="chip ask">Decision 3</span><h3>Two scope calls before Phase 4</h3></div>
+      <dl class="kv">
+        <dt>3a. Employer reforms</dt><dd>Should we model reforms aimed at employer insurance, such as individual coverage accounts (ICHRA) or capping the tax exclusion for job-based coverage? The model's employer side has no data on actual firms, so it can't say much about these today.</dd>
+        <dt>Recommendation</dt><dd><strong>Keep them out of scope for now and cite outside estimates.</strong> Revisit after Phase 4 improves the employer side. The original panel split on this, with the other Claude for leaving them out and two Gemini models for building them.</dd>
+        <dt class="nv">Neon's view</dt><dd class="nv"><span><strong>Agrees: keep ICHRA and exclusion caps out, but still do Phase 4's employer upgrades.</strong> <span class="chip ok">High confidence</span></span><span>Even after Phase 4 the module has no firm data, only an offer-or-drop choice (an exclusion cap mostly works by firms moving to cheaper plans), and one response parameter fitted to marketplace subsidies. CBO's own firm module uses confidential IRS data. Best case against: once Phase 4 lands, a bracketed estimate is modest extra code, and it would keep you from going silent if a 2027 bill uses an exclusion cap as a pay-for.</span></dd>
+        <dt>Employer effects we still need</dt><dd>This decision is only about reforms aimed at employers. Employer reactions to Medicaid expansions stay in plan. For Medicaid to 18, most of the reaction is families moving kids off the parent's plan, which the model handles after Phases 2-3. Phase 4 adds realistic premium shares, offers that can be added as well as dropped, and wage pass-through: roughly 2-4 weeks of programmer time plus review (Claude's estimate). How firms reprice dependent coverage is the part with no data, so child crowd-out gets bracketed against the CHIP literature. Medicaid to 25 is a multi-month build, because young adults on a parent's plan are currently held fixed.</dd>
+        <dt>3b. First release</dt><dd>Publish a coverage-only estimate (how many people gain or lose coverage) once Phases 1-2 and a human audit are done, or wait for Phase 4 so the first release also has federal costs?</dd>
+        <dt>Recommendation</dt><dd><strong>Revised after Neon's review: wait at least for the Phase 3 test before any public coverage number.</strong> If the policy calendar requires it, release coverage after Phase 3 with costs to follow. Otherwise wait for Phase 4. Claude first recommended coverage first, right after Phase 2. Neon pointed out that the aggregate coverage response was fitted to the same CBO letters we would compare against, so it isn't independent evidence yet. Phase 3 supplies the first independent check.</dd>
+        <dt class="nv">Neon's view</dt><dd class="nv"><span><strong>Disagrees with coverage first: wait for Phases 3 and 4 so the first release has full federal costs.</strong> <span class="chip warn">Medium confidence</span></span><span>Three reasons. The coverage total is largely a fitted target, not out-of-sample. The over-400% miss distorts coverage too: 68% of new enrollees fall below 400% of poverty vs. CBO's 50%, so you couldn't show an income breakdown. And you get one first impression, and one paid outside review is better spent on the finished architecture. If an enhanced-subsidy vote forces the issue, publish a narrowly labeled preliminary methods note, not a launch. Best case against: the subsidy fight is live now, and Phase 4 could take months. Neon says only you can weigh that timing.</span></dd>
+      </dl>
+    </article>
+
+    <div class="foot">Reply in the terminal with "1 yes, 2 yes, 3a yes, 3b yes" or name what you'd change. Nothing in Phase 3 runs until decisions 1 and 2 are made.</div>
+  </section>
+
+  <!-- ===================== TAB 2 ===================== -->
+  <section class="panel" id="panel-technical" data-panel="technical" hidden>
+    <div class="block">
+      <h2>Decision 1: shifter rule for displaced members</h2>
+      <p>Family utilities carry member-level cell shifters calibrated to reproduce observed coverage by type. In a scenario the family shifter matrix is rebuilt from scenario type counts:</p>
+      <div class="formula">shift[h, a] = Σ_t  N_t(h, a) · δ_t[ cell_t(h) ]   (t ∈ ESI, MCD, MKT, OFF; UN = 0)
+            + τ[tier(a)]  + segment term (if fam_segment)</div>
+      <p>When a member loses Medicaid, their cover code under marketplace alternatives changes from <code>M</code> (type MCD) to <code>F</code> (MKT, if lawfully present) or <code>U</code> (UN, shifter 0). The question is which δ<sub>MKT</sub> they carry. In the base year, δ<sub>MKT</sub> is identified only from people who were never Medicaid-eligible, because of the M4 bar (<code>03_singles_data.R:124</code>) and <code>on_plan = lawful &amp; !pub</code> (<code>07_family_data.R:44</code>).</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Rule</th><th>Displaced member's δ<sub>MKT</sub>, δ<sub>OFF</sub></th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>A <code>base_cell</code></td><td>Their HIU's base cell (head age band × FPL band)</td><td><span class="chip ok">Headline</span></td></tr>
+          <tr><td>B <code>donor_cell</code></td><td>Nearest band with enough never-eligible marketplace choosers (e.g. 138-250%)</td><td>Bound</td></tr>
+          <tr><td>C <code>neutral</code></td><td>0 (marketplace taste = uninsured taste)</td><td>Bound</td></tr>
+          <tr><td>D finer types</td><td>Separately calibrated by base Medicaid status</td><td>Rejected: not identified</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li><strong>For A:</strong> bit-identical when nothing changes. It matches the singles precedent: cell keys are kept even for unavailable groups (<code>05_calibrate.R:31-33</code>). Neon cites CBO keying nongroup shifters to demographic and income cells, not prior Medicaid status (<code>calc_U_nongroup_hiu1.sas:459-504</code>, <code>calc_U_ESI_Fpo_hiu2p.sas:538-545</code>; not yet re-read by Claude).</li>
+        <li><strong>Neon's correction, adopted:</strong> B and C touch δ<sub>MKT</sub> and δ<sub>OFF</sub> only, never δ<sub>ESI</sub>. Medicaid-eligible workers already face ESI alternatives in the base year (EF1/EF2 put <code>pub</code> members on <code>F</code>), so δ<sub>ESI</sub> is identified on the right population. Zeroing it would create a spurious jump in ESI utility.</li>
+        <li><strong>C is not presumed a lower bound.</strong> If calibrated δ<sub>MKT</sub> is negative (absorbing hassle or awareness costs), setting it to 0 <em>raises</em> marketplace take-up. Calibrated deltas by cell are being printed to <code>choice_model/output/p2_deltas.csv</code> before pre-registration. That reveals nothing about the test outcome.</li>
+        <li><strong>Watch-out:</strong> in <code>f_lt100</code> and <code>f_100_138</code>, observed MKT counts come disproportionately from CMS-income-mapped enrollees (the v4 100-150% bulge), so δ<sub>MKT</sub> there may reflect that mapping. A vs. B isolates this.</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Decision 2: the 50-100% FPL gap</h2>
+      <p>Comparator: <code>alternate_coverage_rates.yml</code> from <code>US-CBO/medicaid-labor-supply-model</code>, transcribed in <code>references/score_matching_inventory.md:83-90</code>. Its provenance is unconfirmed. The rates look like HISIM2 output.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>FPL band</th><th class="num">Elig. ends: marketplace</th><th class="num">employer</th><th class="num">uninsured</th><th class="num">Work req.: marketplace</th><th class="num">uninsured</th></tr></thead>
+        <tbody>
+          <tr><td>0-50%</td><td class="num">0</td><td class="num">0.066</td><td class="num">0.934</td><td class="num">0</td><td class="num">0.983</td></tr>
+          <tr class="flag"><td>50-100%</td><td class="num">0.368</td><td class="num">0.186</td><td class="num">0.447</td><td class="num">0</td><td class="num">0.919</td></tr>
+          <tr><td>100-138%</td><td class="num">0.368</td><td class="num">0.237</td><td class="num">0.395</td><td class="num">0</td><td class="num">0.856</td></tr>
+          <tr><td>138-200%</td><td class="num">0.353</td><td class="num">0.243</td><td class="num">0.404</td><td class="num">0</td><td class="num">0.955</td></tr>
+          <tr><td>200%+</td><td class="num">0.233</td><td class="num">0.274</td><td class="num">0.493</td><td class="num">0</td><td class="num">0.956</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li><strong>Mechanism:</strong> credit eligibility requires <code>fpl_proj ≥ 100</code> (<code>03_singles_data.R:118</code>, <code>07_family_data.R:~156</code>). Projected income comes from the CMS mapping (<code>fpl_proj_mkt</code>) only for base-year marketplace enrollees. For base-year Medicaid enrollees it is <code>NA</code>, so <code>fpl_proj = fpl</code> (annual). Displaced Medicaid enrollees at 50-100% annual FPL therefore get no PTC. CBO's 37% presumably reflects projected income at application exceeding 100%.</li>
+        <li><strong>Band variable:</strong> primary tables on annual MAGI FPL (<code>pe_aca_magi_fpl_pct</code>), because <code>fpl_cell</code> mixes CMS-mapped and annual income across coverage groups. <code>fpl_cell</code> is reported as a secondary table along with the count of losers whose two measures differ.</li>
+        <li><strong>Proposed pre-registered scoring:</strong> thresholds judged on 0-50, 100-138, 138-200 and 200%+. 50-100% is reported with the mechanism. The aggregate uninsured share vs. CBO 61377 (44-50%) is reported both all-bands and excluding 50-100%. Numeric thresholds get drafted after you sign off on the structure.</li>
+        <li><strong>Later sensitivity:</strong> impute projected income for displaced Medicaid enrollees, labeled separately.</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Decision 3: why the employer side limits scope and release</h2>
+      <ul>
+        <li><strong>Employer offers today</strong> (<code>11_employer_offers.R</code>): worker contributions are flat at $1,530 single and $7,260 family (<code>00_params.R</code>). Offer changes are one-way: <code>d = pmax(0, 1 - P1/P0)</code> at line 198 allows drops but never gains. Wages don't rise when an employer drops coverage, so there is no fixed-total-compensation pass-through. There are no firm-level premium data. ICHRA and exclusion caps act directly on these channels, so the current module would mostly report its own assumptions.</li>
+        <li><strong>Cost accuracy today:</strong> aggregate federal cost runs 30-45% above CBO under Session 14 defaults. Below 400% FPL the model has 4.6M entrants vs. CBO's 3.4M. Above 400% it has 1.7M vs. 3.5M, with credits per head 1.7-2.1x too high. The diagnosed cause is structural: the flat-contribution firewall bars essentially all of the 92M people with employer coverage above 400% FPL, and offer drops supply only 0.49M of the 2.12M entrants above 400% (<code>session15b_t7a_report.md</code>).</li>
+        <li><strong>What a coverage-only release would rest on:</strong> the enhanced-subsidy coverage response, within about ±0.3-0.5M of CBO (NewPath §7). As Neon noted, that aggregate is largely in-sample: <code>beta</code> and the offer <code>kappa</code> were fitted to CBO 60437 and S.3385. Phase 3 would be the first out-of-sample check. The income mix of new enrollees also misses: 68% fall below 400% FPL vs. CBO's 50% (<code>session15b_t7a_report.md:20-26</code>, per Neon). The refreshed headline credit change is $49.8B for the base year, in 2026 dollars, with the full calculator now the default (it was $37.0B under the old partial measure). That figure is not publishable until Phase 4.</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Phase 2 bugs adopted from the review</h2>
+      <ul>
+        <li>Forcing ignores eligibility: <code>04_utility.R:166-172</code> (singles), <code>10_premium_loop.R:103</code> and <code>11_employer_offers.R:136</code> (families). Fix: force the base observed alternative only if reachable under scenario eligibility. Never re-run <code>fm_observed_alt()</code> in scenarios. Log forced-over-budget counts. <span class="chip ok">verified</span></li>
+        <li><code>eo_scenario()</code> computes <code>w_base</code> from the state it is passed (<code>11_employer_offers.R:253</code>), so in a scenario state the Medicaid loss is already in the baseline WTP. Fix: take <code>w_base</code> from <code>base_cal</code>. <span class="chip ok">verified</span></li>
+        <li><code>eo_singles_no_offer()</code> recomputes PTC eligibility without <code>ptc_barred</code>. Fix: one shared eligibility helper.</li>
+        <li>Asserts on scenario modifiers: <code>_rules</code> never TRUE where <code>_hisim</code> is FALSE; row order and held-constant membership unchanged.</li>
+        <li>Coverage output split into directly changed units vs. premium-loop spillovers, with held-constant Medicaid counts.</li>
+      </ul>
+      <p>Full record: <code>choice_model/output/p2_consensus_2026-11-28.md</code>. Design note: <code>choice_model/output/p2_design.md</code> on branch <code>p2-scenario</code>.</p>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 3 ===================== -->
+  <section class="panel" id="panel-amend" data-panel="amend" hidden>
+    <div class="block">
+      <div class="head"><span class="chip ask">Awaiting your approval</span></div>
+      <h2>How the Medicaid-loss test gets scored</h2>
+      <p>This changes decision 2 (D31) before the test is written down or run. Nothing has been run, so changing the rules now keeps the test blind.</p>
+    </div>
+
+    <div class="block">
+      <h2>What happened</h2>
+      <ul>
+        <li><strong>Decision 2 rested on a CBO file we hadn't fully read.</strong> We planned to score the test against CBO's rates for where Medicaid losers go, in five income bands. A programmer downloaded the CBO code that uses those rates. Claude checked it: the code only looks up <strong>three</strong> bands (0-50%, 50-200% pooled, 200%+). Its 50-200% figure is exactly the average of the three middle rows.</li>
+        <li><strong>The five bands are real CBO numbers, but nobody has documented where they come from.</strong> They use the ACA cutoffs at 100% and 138% of poverty, so CBO built them somewhere upstream. Nothing published says from what data, for what year, or with what income measure.</li>
+        <li><strong>The code that uses them measures income differently from us:</strong> earnings of all adults in the household, on a 48-week year, rather than ACA income for the tax unit.</li>
+        <li><strong>Our explanation of the 50-100% gap no longer holds.</strong> We said CBO's 37% marketplace share there reflected people projecting income above 100% of poverty. That row is never used by CBO's code, so the explanation was a guess.</li>
+      </ul>
+    </div>
+
+    <article class="ask-card">
+      <div class="head"><span class="chip ok">Approved, conditional</span><h3>Score the test on CBO's published letters, and use the rate file only as a check</h3></div>
+      <p><strong>Decision (28 Nov):</strong> Mike approved Neon's proposal with Claude's net-totals change. It takes effect after Reader's Wave 1, provided Wave 1 changes nothing for how the test is scored. Recorded as D31a. <strong>Now in effect:</strong> Wave 1 changed nothing for scoring and added one corroborating CBO number (the House bill's work requirement: 0.92 of losers uninsured).</p>
+      <dl class="kv">
+        <dt>Pass/fail</dt><dd><strong>Only numbers CBO published in its cost estimate letters.</strong>
+          <ul>
+            <li><em>Ending ACA expansion eligibility:</em> the share of Medicaid losers who end up uninsured. CBO's letters give 0.44-0.50 (61377, options 1-4) and 0.46 (61837 §71115). Pass at 0.38-0.56, partial at 0.32-0.38 or 0.56-0.62, fail beyond. The wider range allows for CBO's rounding and for our simpler 2026 repeal versus CBO's 2034 policy bundle.</li>
+            <li><em>Work requirement (§71119):</em> subsidized marketplace take-up exactly 0%, unsubsidized purchase at most 3%, and at least 80% uninsured. CBO says most become uninsured and a few take employer coverage.</li>
+          </ul></dd>
+        <dt>Diagnostic only</dt><dd>CBO's five-band rate file, labeled as undocumented: checks that marketplace take-up is near zero below 50% of poverty and higher at 100-200% than above 200%, and that employer take-up rises with income; level checks within ±12-15 points. The 50-100% and pooled 50-200% bands are shown but not graded, because they contain our known gap.</dd>
+        <dt>Income measure</dt><dd>Keep annual ACA income as the main measure. Don't build a copy of CBO's household-earnings measure: it belongs to code that only consumes the rates, not to whatever produced them.</dd>
+        <dt>Who counts</dt><dd>Judge on the <strong>net</strong> change in uninsured versus the net drop in Medicaid, as CBO's ratios are. Report the directly affected people beside it.</dd>
+        <dt>Still to pin down</dt><dd>Exactly who the work requirement covers (age, exemptions, dependents). If the switch hits all expansion adults rather than those who fail the requirement, employer take-up comes out too high. This goes in the protocol before anything runs.</dd>
+        <dt class="nv">Who proposed it</dt><dd class="nv"><span>Neon drafted the two-tier structure and the thresholds. Claude made one change: Neon wanted to judge only on the directly affected; Claude switched that to net totals because that is what CBO's ratios measure. <span class="chip ok">Both recommend</span></span></dd>
+        <dt>If you say no</dt><dd>We keep D31 as approved and grade the 100-138% and 138-200% bands. That means grading the model against numbers whose source CBO hasn't documented.</dd>
+      </dl>
+    </article>
+
+    <article class="ask-card">
+      <div class="head"><span class="chip ok">Approved 28 Nov</span><h3>Should we read the CBO documents more thoroughly before writing the test rules?</h3></div>
+      <p><strong>Decision:</strong> Mike approved all waves and widened them to every CBO document except the single-payer papers (46 documents). An Opus reader in the "Expert Reader" pane is working through them now, Wave 1 first. Reruns are acceptable if the reading calls for them.</p>
+      <dl class="kv">
+        <dt>Where we are</dt><dd>The project folder holds 49 CBO documents, about 1,240 pages. 16 of them (530 pages) are never cited anywhere in our notes or code. Many of the cited ones were opened for a single number rather than read closely.</dd>
+        <dt>Never cited</dt><dd>The ones that matter: <em>How CBO and JCT analyze coverage proposals</em> (10 pages), <em>How CBO defines coverage under 65</em> (8 pages), and two CBO letters on letting the enhanced subsidies expire (June 2025, 13 pages; Dec 2024, 4 pages). The rest are mostly 2016-2020 baselines and 265 pages of single-payer papers.</dd>
+        <dt>Case for</dt><dd>Today's three biggest corrections all came from documents we already had but hadn't read closely: CBO counts people with both employer coverage and Medicaid in both totals; CBO's code uses only three income bands; and a CBO letter Neon cited doesn't cover the work requirement. Under the pre-registration rule, finding a new CBO comparison or counting rule after the test runs means a messy disclosed amendment. Finding it before costs a few hours.</dd>
+        <dt>Case against</dt><dd>More than half the pages don't bear on the next two phases: old baselines, single-payer papers, demographic decks, and the 2007 predecessor model. Reading everything delays Phase 3 with no guarantee of anything new. And the biggest unknowns, CBO's actual parameter values and unreleased code, aren't in any PDF.</dd>
+        <dt class="nv">Neon's view</dt><dd class="nv"><span><strong>Targeted, in two waves. Not exhaustive.</strong></span>
+          <span><em>Wave 1, before the test rules are written (about 60 pages):</em> the June 2025 CBO letter on Medicaid and the work requirement; the text and boxes of CBO's July 2026 baseline (how it models the 2025 law's Medicaid losses and multiple coverage); and <em>How CBO and JCT analyze coverage proposals</em>.</span>
+          <span><em>Wave 2, before Phase 4, not blocking:</em> the Dec 2024 subsidy-expiry letter; CBO's data-sources paper (how it imputes Medicaid for children with employer coverage, and employer premium shares); and the firm and AEI papers on worker contributions and wage pass-through.</span>
+          <span><em>Skip for now:</em> single-payer papers, 2016-2020 baselines, demographic and economic decks, the 2007 model description.</span>
+          <span>Every reader records verbatim quotes with page numbers, numbers with their vintage, an explicit list of what the document does <em>not</em> say, and any conflict with our plan or code. That format is meant to prevent the kind of citation error Neon itself made.</span></dd>
+        <dt>Claude's view</dt><dd><strong>Agree with Neon's two waves, with two changes.</strong> First, add <em>How CBO defines coverage under 65</em> to Wave 1. It is 8 pages and probably states the counting rule we just pieced together from a footnote. Neon says it read it during the counting review, but that reading isn't recorded anywhere, so it should be read and written up. Second, Wave 1 shouldn't actually delay anything: the test rules also wait on the design note for the two policy switches, which is still being written. A programmer who is free now can do Wave 1 in parallel, in roughly an hour or two. Should we have done this earlier? Partly. The methodology documents should have been read in the first week. The old baselines and single-payer papers were reasonably left for later.</dd>
+        <dt>If you approve</dt><dd>Wave 1 starts now with the free programmer; the test rules get written after it and the switch design are both in. Wave 2 is scheduled before Phase 4.</dd>
+      </dl>
+    </article>
+
+    <div class="block">
+      <h2>Also since your last decisions</h2>
+      <ul>
+        <li><strong>The Session 14 Medicaid result is unvalidated (D36, revised).</strong> CBO counts baseline totals in every source but counts changes from legislation by primary source. On that count the model's Medicaid gain from the enhanced subsidies equals CBO's (+0.5M), but the same count gives a 4.7x miss on the family glitch, so the match rests on offsetting errors. It is neither a pass nor a fail until the double-coverage fix in Phase 4.</li>
+        <li><strong>Headline coverage counts now follow CBO's rule (D35).</strong> Counted this way, the model's base-year children match CBO almost exactly.</li>
+        <li><strong>One of Neon's citations was wrong.</strong> It cited a CBO letter that never mentions the work requirement. Full-price purchase under the work requirement is now labeled an assumption.</li>
+        <li><strong>Phase 2 is merged.</strong> The model can now score policies that change Medicaid eligibility. A bug Neon found in the speedup's cache is fixed.</li>
+      </ul>
+    </div>
+
+    <div class="foot">Both items on this tab are decided. The scoring change takes effect once Reader's Wave 1 confirms it changes nothing.</div>
+  </section>
+  <!-- ===================== TAB 4 ===================== -->
+  <section class="panel" id="panel-built" data-panel="built" hidden>
+    <div class="block">
+      <h2>What we have built</h2>
+      <p>In six days the project went from CBO's published code and papers to a working coverage model that scores subsidy changes, can change who is eligible for Medicaid, has been tested blind against CBO's Medicaid-loss scores, and now has a federal cost ledger and a rebuilt employer side. Every new piece is a switch that is off by default and was checked to leave the old numbers unchanged. This tab walks through what exists, how well it predicts, and what it would take to score a bill putting everyone 25 and under on Medicaid. Last updated Nov 29, afternoon.</p>
+    </div>
+
+    <div class="block">
+      <h2>Timeline</h2>
+      <ol class="tl">
+        <li><span class="tl-date">Nov 24-25</span><div><strong>Foundations.</strong> CBO's premium growth model, tax filing units and population index reproduced exactly. A 2026 base file built from the Census CPS: everyone's taxes and Medicaid and subsidy eligibility (from PolicyEngine), legal status, health spending, and coverage adjusted to CBO's totals.</div></li>
+        <li><span class="tl-date">Nov 25</span><div><strong>The choice model.</strong> Every single adult and every family chooses among employer coverage, Medicaid, marketplace plans by metal tier, off-exchange plans or going uninsured, using CBO's published utility structure. Insurers then reprice the marketplace based on who enrolls. Marketplace calibrated to CMS enrollment data; subsidies per enrollee came within 1% of CMS.</div></li>
+        <li><span class="tl-date">Nov 26</span><div><strong>Employers and real plans.</strong> Employers can drop coverage when subsidies make the marketplace more attractive. Real 2026 plan prices and designs from CMS. Projections for 2027-2036. Fixes to how single adults on Medicaid and off-exchange buyers are handled.</div></li>
+        <li><span class="tl-date">Nov 27</span><div><strong>Testing against CBO.</strong> Cost, the family glitch fix, a premium-index rule, multi-year paths and a joint refit under written rules. A five-AI panel then reset the goal: a transparent model checked against CBO, not tuned to it.</div></li>
+        <li><span class="tl-date">Nov 28</span><div><strong>Cleanup and the scenario engine.</strong> Settings made explicit, subsidy cost measured in full, projections 6x faster (tagged v0.9). The model can now score policies that change Medicaid eligibility, which it could not before. CBO counting rules adopted. 46 CBO documents read, which corrected several of our assumptions.</div></li>
+        <li><span class="tl-date">Nov 29</span><div><strong>The blind test.</strong> Run once under rules written beforehand and never re-fit. Repealing the ACA Medicaid expansion: the model puts 63% of the people who lose Medicaid into the uninsured, against a passing range of 38-56%, so it fails (it overshoots, largely because people at 50-100% of poverty get no premium credit in the model and because Medicaid adults who report only their coverage cannot be identified as expansion enrollees). The work-requirement scenario passes (88% uninsured against a floor of 80%, no subsidized marketplace coverage for the people denied).</div></li>
+        <li><span class="tl-date">Nov 29</span><div><strong>Federal cost ledger.</strong> The model now reports credit outlays and the tax-revenue part of the credit separately, the change in federal Medicaid spending (changes only, not levels), a labeled employer-coverage tax offset, and converts calendar to fiscal years.</div></li>
+        <li><span class="tl-date">Nov 29</span><div><strong>Employer rebuild, four pieces merged, each off by default and tested for no change to the old numbers.</strong> (1) Worker premiums that vary by firm size, from KFF's 2025 survey. (2) When an employer drops coverage, the premium it stops paying becomes wages, which counts as income for the credit; this lowered offers lost by about a fifth (2.7M to 2.1M) and the cost of the 60437 extension by about 6.6%. (3) Coworker mixing in the style of CBO's synthetic firms; the first attempt made offers lost go up, not down (2.1M to 2.7M), because my prediction about who is affected was wrong, and it was reported that way. (4) Two-way offers, so a firm can start offering when coverage becomes more valuable; for the Medicaid-repeal test it moves the uninsured share only from 0.639 to 0.636.</div></li>
+        <li class="tl-next"><span class="tl-date">Now</span><div><strong>Projected income for people who lose Medicaid at 50-100% of poverty</strong> (the main reason the repeal test overshoots) is built and in review, with two labeled upper-bound rules. After that: decisions on which of the new switches should become defaults, and whether the employer-response strength should be re-fit under the new structure.</div></li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <h2>What it does today</h2>
+      <p>Give it a policy and it returns, for 2026 through 2036: how many people end up with each kind of coverage, by income; marketplace premiums by metal tier; how many workers lose an employer offer; and federal subsidy spending. Policies it can express now: any change to the ACA subsidy schedule or cost-sharing, and changes to who is eligible for Medicaid. It now also produces a federal ledger: credit outlays and revenue effects, the change in federal Medicaid spending, a labeled employer-coverage tax offset, and fiscal-year conversion. Medicaid spending is reported as a change only, state costs are not modeled, and dollar tables are not yet publishable until the employer entrant mix is fixed.</p>
+    </div>
+
+    <div class="block">
+      <h2>How close it gets to CBO</h2>
+      <p>Each dot is the model's answer divided by CBO's for one published CBO score. A dot at 1x means the model and CBO agree. Hollow gray dots are numbers the model was tuned to hit, so they show nothing about accuracy. Filled dots are tests the model was not tuned to. Hover over a dot for the numbers.</p>
+      <div class="legend-row">
+        <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--ok)"/></svg> Held out, within 20%</span>
+        <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--warn)"/></svg> Held out, 20-50% off</span>
+        <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--ask)"/></svg> Held out, more than 50% off</span>
+        <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--muted)" stroke-width="2"/></svg> Fitted (tuned to match)</span>
+        <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--warn)" stroke-width="2"/></svg> Unvalidated</span>
+      </div>
+      <div class="chart"><svg viewBox="0 0 780 584" role="img" aria-labelledby="sc-title" style="width:100%;height:auto;min-width:640px">
+<title id="sc-title">Model result divided by CBO result, by test</title>
+<rect x="489.5" y="26" width="61.0" height="512" fill="var(--ok-soft)"/>
+<line x1="330.5" y1="26" x2="330.5" y2="538" stroke="var(--rule)" stroke-width="1"/>
+<text x="330.5" y="554" text-anchor="middle" font-size="11" fill="var(--muted)">0.25x</text>
+<line x1="425.3" y1="26" x2="425.3" y2="538" stroke="var(--rule)" stroke-width="1"/>
+<text x="425.3" y="554" text-anchor="middle" font-size="11" fill="var(--muted)">0.5x</text>
+<line x1="520.0" y1="26" x2="520.0" y2="538" stroke="var(--rule)" stroke-width="1.5"/>
+<text x="520.0" y="554" text-anchor="middle" font-size="11" fill="var(--muted)">1x (equal)</text>
+<line x1="614.7" y1="26" x2="614.7" y2="538" stroke="var(--rule)" stroke-width="1"/>
+<text x="614.7" y="554" text-anchor="middle" font-size="11" fill="var(--muted)">2x</text>
+<line x1="709.5" y1="26" x2="709.5" y2="538" stroke="var(--rule)" stroke-width="1"/>
+<text x="709.5" y="554" text-anchor="middle" font-size="11" fill="var(--muted)">4x</text>
+<text x="485.5" y="20" text-anchor="end" font-size="11" fill="var(--muted)">model too small</text>
+<text x="554.5" y="20" font-size="11" fill="var(--muted)">model too large</text>
+<text x="520.0" y="20" text-anchor="middle" font-size="11" fill="var(--ok)">within 20%</text>
+<text x="288" y="48.0" text-anchor="end" font-size="12" fill="var(--fg)">Permanent subsidies: insured (60437)</text>
+<line x1="520.0" y1="44.0" x2="520.0" y2="44.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Permanent subsidies: insured (60437): model +3.40M, CBO +3.40M; ratio 1.00 (fitted)</title><circle cx="520.0" cy="44.0" r="6" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/><circle cx="520.0" cy="44.0" r="12" fill="transparent"/></g>
+<text x="530.0" y="48.0" font-size="11" fill="var(--muted)">1.00x</text>
+<text x="288" y="76.0" text-anchor="end" font-size="12" fill="var(--fg)">Permanent subsidies: employer (60437)</text>
+<line x1="520.0" y1="72.0" x2="520.0" y2="72.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Permanent subsidies: employer (60437): model -3.50M, CBO -3.50M; ratio 1.00 (fitted)</title><circle cx="520.0" cy="72.0" r="6" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/><circle cx="520.0" cy="72.0" r="12" fill="transparent"/></g>
+<text x="530.0" y="76.0" font-size="11" fill="var(--muted)">1.00x</text>
+<text x="288" y="104.0" text-anchor="end" font-size="12" fill="var(--fg)">Temporary subsidies: employer (S.3385)</text>
+<line x1="520.0" y1="100.0" x2="520.0" y2="100.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Temporary subsidies: employer (S.3385): model -2.10M, CBO -2.10M; ratio 1.00 (fitted)</title><circle cx="520.0" cy="100.0" r="6" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/><circle cx="520.0" cy="100.0" r="12" fill="transparent"/></g>
+<text x="530.0" y="104.0" font-size="11" fill="var(--muted)">1.00x</text>
+<text x="288" y="132.0" text-anchor="end" font-size="12" fill="var(--fg)">Temporary subsidies: insured, 2028 (S.3385)</text>
+<line x1="520.0" y1="128.0" x2="521.4" y2="128.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Temporary subsidies: insured, 2028 (S.3385): model +4.04M, CBO +4.00M; ratio 1.01 (held out, close)</title><circle cx="521.4" cy="128.0" r="6" fill="var(--ok)" stroke="var(--surface)" stroke-width="2"/><circle cx="521.4" cy="128.0" r="12" fill="transparent"/></g>
+<text x="531.4" y="132.0" font-size="11" fill="var(--muted)">1.01x</text>
+<text x="288" y="160.0" text-anchor="end" font-size="12" fill="var(--fg)">Permanent subsidies: marketplace (60437)</text>
+<line x1="520.0" y1="156.0" x2="513.9" y2="156.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Permanent subsidies: marketplace (60437): model +6.60M, CBO +6.90M; ratio 0.96 (held out, close)</title><circle cx="513.9" cy="156.0" r="6" fill="var(--ok)" stroke="var(--surface)" stroke-width="2"/><circle cx="513.9" cy="156.0" r="12" fill="transparent"/></g>
+<text x="523.9" y="160.0" font-size="11" fill="var(--muted)">0.96x</text>
+<text x="288" y="188.0" text-anchor="end" font-size="12" fill="var(--fg)">Permanent path, 2027-35 average (61734)</text>
+<line x1="520.0" y1="184.0" x2="519.6" y2="184.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Permanent path, 2027-35 average (61734): model +3.64M, CBO +3.65M; ratio 1.00 (held out, close)</title><circle cx="519.6" cy="184.0" r="6" fill="var(--ok)" stroke="var(--surface)" stroke-width="2"/><circle cx="519.6" cy="184.0" r="12" fill="transparent"/></g>
+<text x="529.6" y="188.0" font-size="11" fill="var(--muted)">1.00x</text>
+<text x="288" y="216.0" text-anchor="end" font-size="12" fill="var(--fg)">Premium-index rule: insured (61734)</text>
+<line x1="520.0" y1="212.0" x2="561.0" y2="212.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Premium-index rule: insured (61734): model +0.27M, CBO +0.20M; ratio 1.35 (held out, off)</title><circle cx="561.0" cy="212.0" r="6" fill="var(--warn)" stroke="var(--surface)" stroke-width="2"/><circle cx="561.0" cy="212.0" r="12" fill="transparent"/></g>
+<text x="571.0" y="216.0" font-size="11" fill="var(--muted)">1.35x</text>
+<text x="288" y="244.0" text-anchor="end" font-size="12" fill="var(--fg)">Family glitch fix: marketplace (58313)</text>
+<line x1="520.0" y1="240.0" x2="549.9" y2="240.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Family glitch fix: marketplace (58313): model +1.12M, CBO +0.90M; ratio 1.24 (held out, close)</title><circle cx="549.9" cy="240.0" r="6" fill="var(--ok)" stroke="var(--surface)" stroke-width="2"/><circle cx="549.9" cy="240.0" r="12" fill="transparent"/></g>
+<text x="559.9" y="244.0" font-size="11" fill="var(--muted)">1.24x</text>
+<text x="288" y="272.0" text-anchor="end" font-size="12" fill="var(--fg)">Family glitch fix: employer (58313)</text>
+<line x1="520.0" y1="268.0" x2="554.1" y2="268.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Family glitch fix: employer (58313): model -0.77M, CBO -0.60M; ratio 1.28 (held out, off)</title><circle cx="554.1" cy="268.0" r="6" fill="var(--warn)" stroke="var(--surface)" stroke-width="2"/><circle cx="554.1" cy="268.0" r="12" fill="transparent"/></g>
+<text x="564.1" y="272.0" font-size="11" fill="var(--muted)">1.28x</text>
+<text x="288" y="300.0" text-anchor="end" font-size="12" fill="var(--fg)">Family glitch fix: uninsured (58313)</text>
+<line x1="520.0" y1="296.0" x2="621.4" y2="296.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Family glitch fix: uninsured (58313): model -0.84M, CBO -0.40M; ratio 2.10 (held out, miss)</title><circle cx="621.4" cy="296.0" r="6" fill="var(--ask)" stroke="var(--surface)" stroke-width="2"/><circle cx="621.4" cy="296.0" r="12" fill="transparent"/></g>
+<text x="631.4" y="300.0" font-size="11" fill="var(--muted)">2.10x</text>
+<text x="288" y="328.0" text-anchor="end" font-size="12" fill="var(--fg)">Family glitch fix: Medicaid (58313)</text>
+<line x1="520.0" y1="324.0" x2="731.5" y2="324.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Family glitch fix: Medicaid (58313): model +0.47M, CBO +0.10M; ratio 4.70 (held out, miss)</title><circle cx="731.5" cy="324.0" r="6" fill="var(--ask)" stroke="var(--surface)" stroke-width="2"/><circle cx="731.5" cy="324.0" r="12" fill="transparent"/></g>
+<text x="741.5" y="328.0" font-size="11" fill="var(--muted)">4.70x</text>
+<text x="288" y="356.0" text-anchor="end" font-size="12" fill="var(--fg)">Family glitch fix: cost per year (58313)</text>
+<line x1="520.0" y1="352.0" x2="639.4" y2="352.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Family glitch fix: cost per year (58313): model 10.3 $B, CBO 4.3 $B; ratio 2.40 (held out, miss)</title><circle cx="639.4" cy="352.0" r="6" fill="var(--ask)" stroke="var(--surface)" stroke-width="2"/><circle cx="639.4" cy="352.0" r="12" fill="transparent"/></g>
+<text x="649.4" y="356.0" font-size="11" fill="var(--muted)">2.40x</text>
+<text x="288" y="384.0" text-anchor="end" font-size="12" fill="var(--fg)">Base-year subsidy cost (60437)</text>
+<line x1="520.0" y1="380.0" x2="557.0" y2="380.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Base-year subsidy cost (60437): model 49.8 $B, CBO 38.0 $B; ratio 1.31 (held out, off)</title><circle cx="557.0" cy="380.0" r="6" fill="var(--warn)" stroke="var(--surface)" stroke-width="2"/><circle cx="557.0" cy="380.0" r="12" fill="transparent"/></g>
+<text x="567.0" y="384.0" font-size="11" fill="var(--muted)">1.31x</text>
+<text x="288" y="412.0" text-anchor="end" font-size="12" fill="var(--fg)">Benchmark premium response (60437)</text>
+<line x1="520.0" y1="408.0" x2="459.2" y2="408.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Benchmark premium response (60437): model -4.9%, CBO -7.6%; ratio 0.64 (held out, miss)</title><circle cx="459.2" cy="408.0" r="6" fill="var(--ask)" stroke="var(--surface)" stroke-width="2"/><circle cx="459.2" cy="408.0" r="12" fill="transparent"/></g>
+<text x="469.2" y="412.0" font-size="11" fill="var(--muted)">0.64x</text>
+<text x="288" y="440.0" text-anchor="end" font-size="12" fill="var(--fg)">Off-exchange coverage (60437)</text>
+<line x1="520.0" y1="436.0" x2="387.7" y2="436.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Off-exchange coverage (60437): model -0.19M, CBO -0.50M; ratio 0.38 (held out, miss)</title><circle cx="387.7" cy="436.0" r="6" fill="var(--ask)" stroke="var(--surface)" stroke-width="2"/><circle cx="387.7" cy="436.0" r="12" fill="transparent"/></g>
+<text x="397.7" y="440.0" font-size="11" fill="var(--muted)">0.38x</text>
+<text x="288" y="468.0" text-anchor="end" font-size="12" fill="var(--fg)">New enrollees below 400% FPL (60437)</text>
+<line x1="520.0" y1="464.0" x2="558.0" y2="464.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>New enrollees below 400% FPL (60437): model +4.49M, CBO +3.40M; ratio 1.32 (held out, off)</title><circle cx="558.0" cy="464.0" r="6" fill="var(--warn)" stroke="var(--surface)" stroke-width="2"/><circle cx="558.0" cy="464.0" r="12" fill="transparent"/></g>
+<text x="568.0" y="468.0" font-size="11" fill="var(--muted)">1.32x</text>
+<text x="288" y="496.0" text-anchor="end" font-size="12" fill="var(--fg)">New enrollees above 400% FPL (60437)</text>
+<line x1="520.0" y1="492.0" x2="451.5" y2="492.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>New enrollees above 400% FPL (60437): model +2.12M, CBO +3.50M; ratio 0.61 (held out, miss)</title><circle cx="451.5" cy="492.0" r="6" fill="var(--ask)" stroke="var(--surface)" stroke-width="2"/><circle cx="451.5" cy="492.0" r="12" fill="transparent"/></g>
+<text x="461.5" y="496.0" font-size="11" fill="var(--muted)">0.61x</text>
+<text x="288" y="524.0" text-anchor="end" font-size="12" fill="var(--fg)">Permanent subsidies: Medicaid (60437)</text>
+<line x1="520.0" y1="520.0" x2="520.0" y2="520.0" stroke="var(--rule)" stroke-width="2"/>
+<g><title>Permanent subsidies: Medicaid (60437): model +0.50M, CBO +0.50M; ratio 1.00 (unvalidated)</title><circle cx="520.0" cy="520.0" r="6" fill="var(--surface)" stroke="var(--warn)" stroke-width="2"/><circle cx="520.0" cy="520.0" r="12" fill="transparent"/></g>
+<text x="530.0" y="524.0" font-size="11" fill="var(--muted)">1.00x</text>
+</svg></div>
+      <details><summary>Table view</summary><div class="tbl"><table><thead><tr><th>Test</th><th class="num">Model</th><th class="num">CBO</th><th class="num">Ratio</th><th>Type</th></tr></thead><tbody><tr><td>Permanent subsidies: insured (60437)</td><td class='num'>+3.40</td><td class='num'>+3.40</td><td class='num'>1.00</td><td>Fitted</td></tr><tr><td>Permanent subsidies: employer (60437)</td><td class='num'>-3.50</td><td class='num'>-3.50</td><td class='num'>1.00</td><td>Fitted</td></tr><tr><td>Temporary subsidies: employer (S.3385)</td><td class='num'>-2.10</td><td class='num'>-2.10</td><td class='num'>1.00</td><td>Fitted</td></tr><tr><td>Temporary subsidies: insured, 2028 (S.3385)</td><td class='num'>+4.04</td><td class='num'>+4.00</td><td class='num'>1.01</td><td>Held out</td></tr><tr><td>Permanent subsidies: marketplace (60437)</td><td class='num'>+6.60</td><td class='num'>+6.90</td><td class='num'>0.96</td><td>Held out</td></tr><tr><td>Permanent path, 2027-35 average (61734)</td><td class='num'>+3.64</td><td class='num'>+3.65</td><td class='num'>1.00</td><td>Held out</td></tr><tr><td>Premium-index rule: insured (61734)</td><td class='num'>+0.27</td><td class='num'>+0.20</td><td class='num'>1.35</td><td>Held out</td></tr><tr><td>Family glitch fix: marketplace (58313)</td><td class='num'>+1.12</td><td class='num'>+0.90</td><td class='num'>1.24</td><td>Held out</td></tr><tr><td>Family glitch fix: employer (58313)</td><td class='num'>-0.77</td><td class='num'>-0.60</td><td class='num'>1.28</td><td>Held out</td></tr><tr><td>Family glitch fix: uninsured (58313)</td><td class='num'>-0.84</td><td class='num'>-0.40</td><td class='num'>2.10</td><td>Held out</td></tr><tr><td>Family glitch fix: Medicaid (58313)</td><td class='num'>+0.47</td><td class='num'>+0.10</td><td class='num'>4.70</td><td>Held out</td></tr><tr><td>Family glitch fix: cost per year (58313)</td><td class='num'>+10.30</td><td class='num'>+4.30</td><td class='num'>2.40</td><td>Held out</td></tr><tr><td>Base-year subsidy cost (60437)</td><td class='num'>+49.80</td><td class='num'>+38.00</td><td class='num'>1.31</td><td>Held out</td></tr><tr><td>Benchmark premium response (60437)</td><td class='num'>-4.87</td><td class='num'>-7.60</td><td class='num'>0.64</td><td>Held out</td></tr><tr><td>Off-exchange coverage (60437)</td><td class='num'>-0.19</td><td class='num'>-0.50</td><td class='num'>0.38</td><td>Held out</td></tr><tr><td>New enrollees below 400% FPL (60437)</td><td class='num'>+4.49</td><td class='num'>+3.40</td><td class='num'>1.32</td><td>Held out</td></tr><tr><td>New enrollees above 400% FPL (60437)</td><td class='num'>+2.12</td><td class='num'>+3.50</td><td class='num'>0.61</td><td>Held out</td></tr><tr><td>Permanent subsidies: Medicaid (60437)</td><td class='num'>+0.50</td><td class='num'>+0.50</td><td class='num'>1.00</td><td>Unvalidated</td></tr></tbody></table></div>
+      <p class="small">Units: millions of people, except cost ($ billions a year, 2026 dollars) and the premium response (percent). Glitch-fix cost: CBO about $4-4.6B a year, shown at $4.3B. Medicaid on CBO's primary-source count; unvalidated under D36r because the same count misses the glitch test 4.7x.</p></details>
+    </div>
+
+    <div class="block">
+      <h2>Strong and weak, in one view</h2>
+      <div class="grid3">
+        <div class="cap"><span class="chip ok">Strong</span><h3>Who gains coverage when subsidies change</h3><p>Total insured gains for temporary and permanent subsidy extensions, and the year-by-year path, land within a few percent of CBO on tests it was not tuned to.</p></div>
+        <div class="cap"><span class="chip ok">Strong</span><h3>The machinery</h3><p>2026 baseline matches CBO's coverage totals; projections to 2036; insurers repricing in response to who enrolls; a scenario engine for eligibility changes, with bit-identity tests at every step.</p></div>
+        <div class="cap"><span class="chip warn">Partial</span><h3>Employer responses</h3><p>The total drop in employer coverage is tuned to CBO, but who loses it is still off: about a third of new enrollees are above 400% of poverty, against about half in CBO's score. Firm-size premiums, wage pass-through, coworker mixing and two-way offers now exist as switches; none of them fixes the mix yet, and each moves the totals away from the tuned fit.</p></div>
+        <div class="cap"><span class="chip warn">Partial</span><h3>Dollars</h3><p>Subsidy cost about 20-30% above CBO depending on which switches are on (the wage pass-through brings it from 31% to 22%), and premium responses about two thirds of CBO's. Part of the gap is that CBO's scores used older prices.</p></div>
+        <div class="cap"><span class="chip ask">Weak</span><h3>Medicaid and children</h3><p>Children with both employer coverage and Medicaid are handled badly, so the family glitch test overshoots Medicaid 4.7x. Medicaid take-up is assumed complete.</p></div>
+        <div class="cap"><span class="chip idle">Missing</span><h3>Young adults, Medicaid costs, taxes</h3><p>Young adults on a parent's plan are held fixed. No Medicaid spending, no state costs, no tax revenue effects yet.</p></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>The path to scoring "Medicaid for everyone 25 and under"</h2>
+      <p>This bill sets off reactions across families, young adults, employers, insurers and governments at once. The model has to represent each one well enough to defend the number. Here is who reacts, and how ready the model is for each.</p>
+      <div class="grid2">
+        <div class="cap"><span class="chip warn">Partial</span><h3>Children 0-18 newly eligible</h3><p>Mostly middle- and higher-income kids now on a parent's employer plan or a marketplace plan. Some move to Medicaid (crowd-out), some stay. The scenario engine can make them eligible, but the double-coverage flaw distorts exactly this choice.</p></div>
+        <div class="cap"><span class="chip idle">Missing</span><h3>Parents' own coverage tier</h3><p>If kids leave the family plan, parents drop to employee-only or employee-plus-spouse coverage and pay less. The model only knows "single" and "family" with one flat worker price each.</p></div>
+        <div class="cap"><span class="chip idle">Missing</span><h3>Young adults 19-25</h3><p>They are spread across a parent's employer plan, their own job's plan, the marketplace, Medicaid and no coverage, and many are not in their parents' tax unit. The model holds young adults on a parent's plan fixed today, so it cannot score this group at all yet.</p></div>
+        <div class="cap"><span class="chip ask">Weak</span><h3>Employers</h3><p>They may change what dependents cost, stop offering family coverage, or pay higher wages instead. CBO models firms as mixes of coworkers; ours groups workers by their own wage and industry and can only drop offers.</p></div>
+        <div class="cap"><span class="chip ok">Ready</span><h3>Marketplace premiums</h3><p>Young, healthy enrollees leaving the marketplace raise premiums for everyone else, which raises subsidy costs. The premium loop already handles this.</p></div>
+        <div class="cap"><span class="chip idle">Missing</span><h3>Medicaid take-up and cost</h3><p>Not every newly eligible person enrolls, and enrollment phases in. Spending per enrollee differs by age; the federal and state split depends on how the bill sets matching rates.</p></div>
+        <div class="cap"><span class="chip idle">Missing</span><h3>Federal budget and taxes</h3><p>Medicaid outlays up; marketplace subsidies down; if employers turn dependent premiums into wages, taxable income rises (a revenue offset scored JCT-style).</p></div>
+        <div class="cap"><span class="chip warn">Partial</span><h3>Eligibility rules by status</h3><p>Who qualifies by immigration status. A legal-status imputation exists; the bill's rules would need to be written in.</p></div>
+      </div>
+
+      <h3 class="steps-h">How we get there, in order</h3>
+      <ol class="steps">
+        <li class="done"><span class="chip ok">Done</span><div><strong>Scenario engine and counting rules.</strong> The model can change who is eligible for Medicaid and reports coverage the way CBO does.</div></li>
+        <li class="done"><span class="chip ok">Done</span><div><strong>Blind Medicaid-loss test (Phase 3).</strong> Run once: the work-requirement scenario passes, the expansion repeal fails (63% uninsured against a 38-56% pass range). The failure is largely the missing credit at 50-100% of poverty and the unidentified reporters-only adults; the first is being addressed now; no refit.</div></li>
+        <li><span class="chip idle">To build</span><div><strong>Fix double coverage and the base file.</strong> Give children with both employer coverage and Medicaid their own calibrated choice, matched to CBO's dual-coverage target; review how the base file assigns them; align the population and coverage labels with CBO (D37, D39).</div></li>
+        <li class="now"><span class="chip warn">In progress</span><div><strong>Rebuild the employer side (Phase 4).</strong> Done as off-by-default switches: worker premiums by firm size, coworker mixing, employers able to add as well as drop coverage, and wages rising when employers spend less on coverage. Still to build: the coverage tiers (employee, employee plus children, family), which this bill requires, and the choice of which switches become defaults.</div></li>
+        <li class="done"><span class="chip ok">Partly done</span><div><strong>Federal cost ledger (Phase 4).</strong> Built: credit outlays and revenue effects, change in federal Medicaid spending, the labeled tax offset and fiscal years. Still missing: Medicaid levels and state costs, and a check that the wage pass-through and the tax offset are not counted twice.</div></li>
+        <li><span class="chip idle">To build</span><div><strong>Children to 18 first (Module B).</strong> Score Medicaid for all kids through 18, reporting crowd-out as a range checked against the CHIP expansion research rather than one number.</div></li>
+        <li><span class="chip idle">To build</span><div><strong>Young adults 19-25 as decision makers ("Pass 2").</strong> Identify who is on a parent's plan, let them choose among the parent's plan, their own job's plan, Medicaid, the marketplace and nothing, and reprice the parent's tier when they leave. Check against what happened when the ACA let young adults stay on parents' plans to 26. This is the largest single piece.</div></li>
+        <li><span class="chip idle">To build</span><div><strong>Take-up and timing.</strong> Enrollment below 100% using CBO's published take-up rates (for example, children about 90% and expansion adults 59-71% in 2015, per CBO's AEI deck), phased in over several years as CBO does.</div></li>
+        <li><span class="chip idle">Before release</span><div><strong>Score with ranges and review.</strong> Run under the standard parameter ranges, show the nearest CBO analog beside it, then a human audit of the rules and an outside expert review (Phase 5).</div></li>
+      </ol>
+      <div class="callout">
+        <p><strong>What we could say before all of that is done:</strong> a coverage range for children through 18, once steps 2-4 are in. Young adults and dollar costs need steps 5 and 7. Claude's rough guess is a few months of build and review, with the young-adult piece the longest; it is a judgment, not a measured estimate.</p>
+      </div>
+    </div>
+  </section>
+  <section class="panel" id="panel-prereg" data-panel="prereg" hidden>
+    <div class="block">
+      <div class="head"><span class="chip ok">Signed off under your condition: Claude and Neon agree</span></div>
+      <h2>The blind Medicaid-loss test, written down before it runs</h2>
+      <p>Nothing has been run. The full protocol is <code>choice_model/output/p3_preregistration.md</code> (draft v2). Gemini 4 Neon reviewed it independently; its six required fixes are in, and all of its CBO page checks agreed with ours. You said to go ahead if Claude and Neon agree. Neon approved the final version, so a programmer now writes the runner, we review it, and then it runs exactly as written. You can still overrule.</p>
+    </div>
+
+    <div class="block">
+      <h2>What the test asks</h2>
+      <p>If we take away Medicaid from people in the model, without tuning anything, do they end up uninsured at about the rate CBO says? Two repeals:</p>
+      <ul>
+        <li><strong>Switch A: ACA expansion repeal</strong> in 41 jurisdictions (40 states plus DC; Wisconsin excluded). About 19.2M expansion adults lose eligibility.</li>
+        <li><strong>Switch B: the 2025 work requirement (sec. 71119).</strong> Main run: the adults the file shows failing the 80-hour test (5.0M) plus an equal number of randomly drawn people who lose coverage on paperwork, as CBO describes (2.9M and 2.8M). They also lose the premium tax credit.</li>
+      </ul>
+      <p>The model is the Session 14 version, with the 2026 current-law credit schedule and no employer-offer changes (those wait for Phase 4).</p>
+    </div>
+
+    <div class="block">
+      <h2>How it is graded (only these count)</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Test</th><th>CBO comparison</th><th>Pass rule</th></tr></thead>
+        <tbody>
+          <tr><td>A: share of Medicaid losers who end up uninsured</td><td>0.44 to 0.50 (CBO 61377, options 1-4); 0.46 (61837 sec. 71115)</td><td>Pass 0.38 to 0.56. Partial 0.32 to 0.38 or 0.56 to 0.62. Fail beyond.</td></tr>
+          <tr><td>B: premium credit for people denied Medicaid</td><td>CBO 61837 p. 6: none eligible</td><td>Exactly zero (a code check, not evidence)</td></tr>
+          <tr><td>B: unsubsidized marketplace share</td><td>"A few" (our threshold)</td><td>At most 3% of losers</td></tr>
+          <tr><td>B: uninsured share</td><td>0.93 derived from CBO (5.3M of 5.7M)</td><td>At least 0.80</td></tr>
+        </tbody>
+      </table></div>
+      <p>We grade shares, not headcounts: our repeal is a clean one and CBO's 61377 options are a mix of state responses. Counts use the primary-source convention CBO uses for legislative changes, with the any-source count printed beside.</p>
+    </div>
+
+    <div class="block">
+      <h2>The sensitivity bracket (reported, never graded)</h2>
+      <ul>
+        <li>S1 and S2: the two alternative rules for how displaced people's choices are set (decision D30 bounds B and C).</li>
+        <li>S3: premium prices held fixed instead of re-solved.</li>
+        <li>S4: the "Config A" parameter set, as one end of the range, never a default.</li>
+        <li>Extras: a 35% subset of expansion states, expansion plus reporters-only adults, a screen-only version of Switch B, and CBO's yml band rates as a check on pattern, not level.</li>
+      </ul>
+      <p>The headline grade comes from the main run only. A pass is labeled robust if S1 to S4 also pass, fragile if any fails. A fail stays a fail.</p>
+    </div>
+
+    <div class="block">
+      <h2>Biases we are admitting in advance</h2>
+      <ul>
+        <li>No two-way employer offers yet, reporters-only Medicaid adults untouched, and several work-requirement exemptions unmodeled. All three push the uninsured share <strong>up</strong>, so a high Switch A number is weaker evidence than a low one.</li>
+        <li>The 50-100% poverty band has a known credit gap (D31); it is reported with and without that band.</li>
+        <li>That unsubsidized marketplace purchase stays open to people the work requirement bars is our assumption. CBO states only the credit bar. The statute needs a human check before anything is published.</li>
+        <li>CBO's "without health insurance" is not defined in its letters; we read it as no source.</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Rules once you sign</h2>
+      <ul>
+        <li>The runner script is written and reviewed before it runs; counts must match the logged ones (Switch A 41 jurisdictions and 7,353 rows; Switch B 42 and 1,770 plus 1,938) or the run is void.</li>
+        <li>No refit and no code change to move a score. A re-run is allowed only for a crash, and both results are shown.</li>
+        <li>A miss is reported as a miss, with the diagnostics.</li>
+      </ul>
+      <p class="jump"><strong>Your call:</strong> sign off as written, or tell me what to change (the thresholds, the headline statistic and the Switch B composition are the three judgments worth your eye; Neon agreed with all three).</p>
+    </div>
+  </section>
+  <section class="panel" id="panel-results" data-panel="results" hidden>
+    <div class="block">
+      <div class="head"><span class="chip warn">Run 2026-11-29, nothing refit</span></div>
+      <h2>Blind Medicaid-loss test: A fails, B passes</h2>
+      <p>The runs followed the signed protocol exactly. Every gate passed and no run was voided or repeated.</p>
+    </div>
+    <div class="block">
+      <h2>Headline grades</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Switch</th><th>Result</th><th>Rule</th><th>Grade</th></tr></thead>
+        <tbody>
+          <tr><td>A: expansion repeal, 41 jurisdictions</td><td>63.4% of Medicaid losers end up uninsured (9.5M of 14.9M); 26% marketplace, 11% employer</td><td>CBO 44 to 50%. Pass 38 to 56%, partial up to 62%</td><td><strong>FAIL</strong></td></tr>
+          <tr><td>B: work requirement, main run</td><td>88.0% uninsured (7.1M of 8.1M); 1.35% unsubsidized marketplace; no subsidized marketplace for the denied</td><td>At least 80% uninsured; at most 3% unsubsidized; no credit</td><td><strong>PASS</strong></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="block">
+      <h2>How sensitive is it? (reported, not graded)</h2>
+      <ul>
+        <li><strong>A:</strong> alternative shifter rules give 61.6% (partial) and 80.2%. Fixed premiums give 62.7%. The Config A parameters give 63.4%. A 35% subset of states gives 63.7%. Adding the reporters-only adults gives 56.9%. Label: FAIL.</li>
+        <li><strong>B:</strong> two of four bracket runs match the headline closely. The donor-cell rule puts unsubsidized marketplace at 4.4%, over the 3% limit, so the label is PASS but fragile. The screen-only version gives 96.4% uninsured.</li>
+        <li><strong>By income, Switch A:</strong> uninsured share is 93% under 50% of poverty, 80% at 50 to 100%, only 15% at 100 to 138%, 29% at 138 to 200% and 81% above 200%. CBO's file implies roughly 40 to 49% in the last three groups, so we are 12 to 32 points off there. Ungraded.</li>
+      </ul>
+    </div>
+    <div class="block">
+      <h2>What to make of it</h2>
+      <ul>
+        <li>Switch B behaves like CBO's description. Switch A sends too many losers to uninsured, in the direction we said in advance our missing channels would push it: no two-way employer offers, and reporters-only Medicaid adults left untouched. Including the reporters-only adults alone moves it to 57%.</li>
+        <li>The miss does not come from premium repricing or parameter scale. It does depend on the shifter rule, which is a modeling choice.</li>
+        <li>The Config A run matching the headline so closely is not a bug: Config A did reach the model (different premium loop and base split), and the recalibrated base absorbs its parameter changes. Neon checked the code and I checked the logs.</li>
+        <li>Neon's read, which I verified against the band data: the biggest drivers are the known 50 to 100% poverty credit gap (30% of the losers, 80% uninsured; without that band the share is 56.5%) and the reporters-only adults. Two-way employer offers explain only a small part, so they will not close the gap by themselves. These are after-the-fact diagnoses, not a re-grade.</li><li>Per the protocol nothing is refit. The FAIL stands.</li>
+      </ul>
+      <p>Full numbers: <code>choice_model/output/p3_blind_*_20261129_*.md</code> and PROGRESS_PLAN D45.</p>
+    </div>
+  </section>
+  <!-- ===================== TAB 7 ===================== -->
+  <section class="panel" id="panel-phase4" data-panel="phase4" hidden>
+    <div class="block">
+      <div class="head"><span class="chip ask">Decision, not urgent</span></div>
+      <h2>Phase 4: the employer rebuild is built, and none of it is switched on</h2>
+      <p>Four pieces are merged into main. Each is off by default, and with everything off the model reproduces Session 14 exactly (identity checks pass on merged main). Because nothing is on, no published number has changed.</p>
+    </div>
+    <div class="block">
+      <h2>What was built</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Piece</th><th>What it does</th><th>What it did on the 60437 test (enhanced credits)</th></tr></thead>
+        <tbody>
+          <tr><td>T1 federal ledger</td><td>Adds a federal budget table to every scored policy. Changes no coverage number.</td><td>Net cost +$38.1B a year vs CBO about $32 to 34B. Medicaid and the employer tax offset are shown as changes only, because the survey file's Medicaid level is not comparable to CBO's.</td></tr>
+          <tr><td>T2b contribution by firm size</td><td>Replaces the flat worker contribution with KFF 2025 values by firm size.</td><td>Surprises: more families above 400% of poverty enter, and the 58313 cost falls. Mostly a calibration side effect, not a bug.</td></tr>
+          <tr><td>T2a wage pass-through</td><td>When an employer offer drops, the employer's premium becomes taxable wages.</td><td>Offers lost 2.70M to 2.14M. Cost $49.8B to $46.5B. Does not fix the entrant mix.</td></tr>
+          <tr><td>T2c firm-average mixing</td><td>Workers' offer decisions pool across firms of the same size, industry and state group, as CBO describes.</td><td>Offers lost 2.14M to 2.66M. Employer change lands on CBO (-3.50M). Insured +3.17M vs CBO 3.41M.</td></tr>
+          <tr><td>T2d two-way offers</td><td>Lets employers also add offers when a policy makes coverage more valuable.</td><td>No effect in the standard runs. On the repeal test it moves the uninsured share from 63.9% to 63.6%, a small effect.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="block">
+      <h2>What did not improve</h2>
+      <ul>
+        <li>The mix of entrants by income is still wrong: about 2.0M above 400% of poverty against CBO's 3.4M, and about 4.2M below against 3.5M. No option fixes it. Dollar tables therefore stay unpublishable.</li>
+        <li>The repeal test (Switch A) still fails in every variant, between 63.3% and 64.0% against a pass band of 38 to 56%. That re-test was not blind and was not re-graded. The larger known gaps are the 50 to 100% of poverty credit gap and the reporters-only Medicaid adults, which are the next stage (T3).</li>
+      </ul>
+    </div>
+    <div class="block">
+      <h2>The decision (later, after the T3 stage)</h2>
+      <p>Whether any of T2a, T2b and T2c should become a default. Three options:</p>
+      <ul>
+        <li><strong>Keep everything off.</strong> Session 14 stays the model. Simplest, and nothing moves.</li>
+        <li><strong>Adopt a new <code>p4</code> default without refitting.</strong> Candidates: T2a plus firm-average mixing. The employer anchors then land near CBO, but insured is 0.2 to 0.3M below. This changes empirical meaning and the Session 14 anchors drift.</li>
+        <li><strong>Adopt and refit the offer-response parameter under it.</strong> This is a refit, so it needs your explicit sign-off under the D28 rule.</li>
+      </ul>
+      <p><strong>My recommendation: keep everything off for now.</strong> No option fixes the entrant mix, and the unverified items (payroll-tax wage base, state tax, how the tax rate phases in) would be carried into a default. Finish the T3 stage first, then pre-register one candidate <code>p4</code> default and test it once against held-out CBO numbers.</p>
+      <p class="small">Review note: Neon was paused, so these four stages were reviewed by an independent Opus reviewer, not Neon. They are off by default and easy to back out. Tell me if you want any of them re-reviewed.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var tabs = ["start", "decisions", "technical", "amend", "built", "prereg", "results", "phase4"];
+  function show() {
+    var h = (location.hash || "").replace("#", "");
+    if (tabs.indexOf(h) < 0) h = "start";
+    tabs.forEach(function (t) {
+      var p = document.querySelector('[data-panel="' + t + '"]');
+      var a = document.querySelector('[data-tab="' + t + '"]');
+      if (p) p.hidden = (t !== h);
+      if (a) { if (t === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+    });
+  }
+  window.addEventListener("hashchange", function () { show(); window.scrollTo(0, 0); });
+  // Click handling that works even if the viewer does not pass hash changes through.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-tab], a[data-goto]");
+    if (!a) return;
+    var t = a.getAttribute("data-tab") || a.getAttribute("data-goto");
+    e.preventDefault();
+    try { if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t); } catch (err) {}
+    tabs.forEach(function (x) {
+      var p = document.querySelector('[data-panel="' + x + '"]');
+      var l = document.querySelector('[data-tab="' + x + '"]');
+      if (p) p.hidden = (x !== t);
+      if (l) { if (x === t) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current"); }
+    });
+    window.scrollTo(0, 0);
+  });
+  show();
+})();
+</script>
+
+</body>
+</html>

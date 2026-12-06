@@ -1,0 +1,1634 @@
+# source: references/code_releases/extracted/2020-05/docs/HISIM2_variable_descriptions.pdf | sha256: d6852a79095c470b567365209e5012b85f38623c166526a2f6752dbc071b9797 | cmd: pdftotext -layout references/code_releases/extracted/2020-05/docs/HISIM2_variable_descriptions.pdf -
+keep_vars_decision_maker.sas
+
+Variable Name                  Description
+h_seq                          Household ID in simulation routine
+old_h_seq                      Household ID from preparation routine
+hiu_id                         Health Insurance Unit (HIU) ID
+disp_inc                       Disposable income for the HIU
+joint_filer                    Indicator of tax unit filing jointly
+n_esi_f_offer                  Number of ESI offers in an HIU
+pid_&dim.                      Person ID of HIU member &dim.
+age_&dim.                      Age of HIU member &dim.
+fwgt_&dim.                     Observation weight without splitting the weight for non-
+                               dependent children of HIU member &dim.
+undoc_&dim.                    Indicator of unlawful presence of HIU member &dim.
+citizen_&dim.                  Indicator of U.S. citizen of HIU member &dim.
+hiu_member_type_&dim.          Member type in an HIU (=1: unmarried, =2: one of the couple,
+                               or =3: dependent child) of HIU member &dim.
+worker_choice_&dim.            Indicator of whether HIU member &dim. is employed by a
+                               firm
+lf_hrswk_&dim.                 Employment hours per week of HIU member &dim.
+mtr_inc_&dim.                  Marginal income tax rate of HIU member &dim.
+mtr_fic_ee_&dim.               Employee's marginal FICA tax rate of HIU member &dim.
+mtr_fic_er_&dim.               Employer's marginal FICA tax rate of HIU member &dim.
+tx_exch_unit_id_&dim.          Exchange unit ID of HIU member &dim.
+magipov_&dim.                  MAGI as a share of FPL of HIU member &dim.
+magipov_&base_year._&dim.      MAGI as a share of FPL in the base year of HIU member &dim.
+agipov_&dim.                   AGI as a share of FPL of HIU member &dim.
+magi_inc_&dim.                 MAGI of HIU member &dim.
+agi_inc_&dim.                  AGI of HIU member &dim.
+caidpov_&dim.                  Medicaid eligibility income as a share of FPL of HIU member
+                               &dim.
+schip_elig_&dim.               Indicator of SCHIP eligibility of HIU member &dim.
+pub_elig_pe_kid_&dim.          Indicator of Medicaid eligibility (previously eligible kid) of HIU
+                               member &dim.
+pub_elig_pe_adult_&dim.        Indicator of Medicaid eligibility (previously eligible adult) of
+                               HIU member &dim.
+pub_elig_ne_&dim.              Indicator of Medicaid eligibility (newly eligible) of HIU
+                               member &dim.
+mcd_elig_disabled_&dim.        Indicator of Medicaid eligibility (disabled) of HIU member
+                               &dim.
+prem_convelig_inc_&dim.        Indicator of whether the health insurance premium of HIU
+                               member &dim is income tax deductible
+prem_convelig_fic_&dim.        Indicator of whether the health insurance premium of HIU
+                               member &dim is FICA tax deductible
+offer_single2_&dim.              Indicator of whether HIU member &dim has any single ESI
+                                 offer in simulation
+offer_family2_&dim.              Indicator of whether HIU member &dim has any family ESI
+                                 offer in simulation
+offer_ppo_&dim.                  Indicator of whether HIU member &dim. has a PPO offer
+offer_hmo_&dim.                  Indicator of whether HIU member &dim. has an HMO offer
+offer_hdhp_&dim.                 Indicator of whether HIU member &dim. has an HDHP offer
+prem_max_se_ins_deduct_&dim.     Individual premium cap on the self-employment deduction
+                                 for the self-employed of HIU member &dim.
+prem_esi_hdhp_s_&dim.            Premium for a single HDHP plan of HIU member &dim.
+prem_esi_hdhp_f_&dim.            Premium for a family HDHP plan of HIU member &dim.
+prem_esi_hmo_s_&dim.             Premium for a single HMO plan for HIU member &dim.
+prem_esi_hmo_f_&dim.             Premium for a family HMO plan of HIU member &dim.
+prem_esi_ppo_s_&dim.             Premium for a single PPO plan of HIU member &dim.
+prem_esi_ppo_f_&dim.             Premium for a family PPO plan of HIU member &dim.
+prem_ee_esi_hdhp_s_&dim.         Employee Share of premium of a single HDHP plan of HIU
+                                 member &dim.
+prem_ee_esi_hdhp_f_&dim.         Employee Share of premium of a family HDHP plan of HIU
+                                 member &dim.
+prem_ee_esi_hmo_s_&dim.          Employee Share of premium of a single HMO plan of HIU
+                                 member &dim.
+prem_ee_esi_hmo_f_&dim.          Employee Share of premium of a family HMO plan of HIU
+                                 member &dim.
+prem_ee_esi_ppo_s_&dim.          Employee Share of premium of a single PPO plan of HIU
+                                 member &dim.
+prem_ee_esi_ppo_f_&dim.          Employee Share of premium of a family PPO plan of HIU
+                                 member &dim.
+prem_er_esi_hdhp_s_&dim.         Employer Share of premium of a single HDHP plan of HIU
+                                 member &dim.
+prem_er_esi_hdhp_f_&dim.         Employer Share of premium of a family HDHP plan of HIU
+                                 member &dim.
+prem_er_esi_hmo_s_&dim.          Employer Share of premium of a single HMO plan of HIU
+                                 member &dim.
+prem_er_esi_hmo_f_&dim.          Employer Share of premium of a family HMO plan of HIU
+                                 member &dim.
+prem_er_esi_ppo_s_&dim.          Employer Share of premium of a single PPO plan of HIU
+                                 member &dim.
+prem_er_esi_ppo_f_&dim.          Employer Share of premium of a family PPO plan of HIU
+                                 member &dim.
+prem_deduct_esi_ppo_s_&dim.      Deductible of a single PPO plan of HIU member &dim.
+prem_coinspre_esi_ppo_s_&dim.    Pre-deductible coinsurance rate of a single PPO plan of HIU
+                                 member &dim.
+prem_coinspost_esi_ppo_s_&dim.   Post-deductible coinsurance rate coinsurance of a single PPO
+                                 plan of HIU member &dim.
+prem_oopmax_esi_ppo_s_&dim.      Out-of-pocket maximum of a single PPO plan of HIU member
+                                 &dim.
+prem_deduct_esi_ppo_f_&dim.       Deductible of a family PPO plan of HIU member &dim.
+prem_coinspre_esi_ppo_f_&dim.     Pre-deductible coinsurance rate of a family PPO plan of HIU
+                                  member &dim.
+prem_coinspost_esi_ppo_f_&dim.    Post-deductible coinsurance rate of a family PPO plan of HIU
+                                  member &dim.
+prem_oopmax_esi_ppo_f_&dim.       Out-of-pocket maximum of a family PPO plan of HIU member
+                                  &dim.
+prem_deduct_esi_hmo_s_&dim.       Deductible of a single HMO plan of HIU member &dim.
+prem_coinspre_esi_hmo_s_&dim.     Pre-deductible coinsurance rate of a single HMO plan of HIU
+                                  member &dim.
+prem_coinspost_esi_hmo_s_&dim.    Post-deductible coinsurance rate of a single HMO plan of HIU
+                                  member &dim.
+prem_oopmax_esi_hmo_s_&dim.       Out-of-pocket maximum of a single HMO plan of HIU member
+                                  &dim.
+prem_deduct_esi_hmo_f_&dim.       Deductible of a family HMO plan of HIU member &dim.
+prem_coinspre_esi_hmo_f_&dim.     Pre-deductible coinsurance rate of a family HMO plan of HIU
+                                  member &dim.
+prem_coinspost_esi_hmo_f_&dim.    Post-deductible coinsurance rate of a family HMO plan of HIU
+                                  member &dim.
+prem_oopmax_esi_hmo_f_&dim.       Out-of-pocket maximum of a family HMO plan of HIU
+                                  member &dim.
+prem_deduct_esi_hdhp_s_&dim.      Deductible of a single HDHP plan of HIU member &dim.
+prem_coinspre_esi_hdhp_s_&dim.    Pre-deductible coinsurance rate of a single HDHP plan of HIU
+                                  member &dim.
+prem_coinspost_esi_hdhp_s_&dim.   Post-deductible coinsurance rate of a single HDHP plan of HIU
+                                  member &dim.
+prem_oopmax_esi_hdhp_s_&dim.      Out-of-pocket maximum of a single HDHP plan of HIU
+                                  member &dim.
+prem_deduct_esi_hdhp_f_&dim.      Deductible of a family HDHP plan of HIU member &dim.
+prem_coinspre_esi_hdhp_f_&dim.    Pre-deductible coinsurance rate of a family HDHP plan of HIU
+                                  member &dim.
+prem_coinspost_esi_hdhp_f_&dim.   Post-deductible coinsurance rate of a family HDHP plan of
+                                  HIU member &dim.
+prem_oopmax_esi_hdhp_f_&dim.      Out-of-pocket maximum of a family HDHP plan of HIU
+                                  member &dim.
+prem_hsa_esi_hdhp_s_&dim.         Employer's Health Savings Account contribution to a single
+                                  HDHP plan of HIU member &dim.
+prem_hsa_esi_hdhp_f_&dim.         Employer's Health Savings Account contribution to a family
+                                  HDHP plan of HIU member &dim.
+coworker_pid                      Coworker's person ID
+prem_convelig_inc                 Indicator of whether ESI plan is eligible for premium
+                                  conversion - Income Tax
+prem_convelig_fic                 Indicator of whether ESI plan is eligible for premium
+                                  conversion - FICA Tax
+calc_employer_wtp_taxbenefit.sas
+
+Variable Name                      Description
+weight_wtp                         Wage weight used to calculate the wage weighted
+                                   willingness-to-pay
+wage_pctile                        Wage percentile in CPS
+num_coworkers                      Coworker number
+offerppo                           An indicator of having an PPO offer
+offerhmo                           An indicator of having an HMO offer
+offerhdhp                          An indicator of having an HDHP offer
+exp_taxsav_&alt.                   Expected tax savings of offering plan &alt.
+penalty_unafford_&alt.             Employer mandate penalty because the offered plan &alt. is
+                                   unaffordable
+p_f_ppo_&alt.                      Probability of taking up a PPO family plan given offered plan
+                                   &alt.
+p_f_hmo_&alt.                      Probability of taking up a HMO family plan given offered plan
+                                   &alt.
+p_f_hdhp_&alt                      Probability of taking up a HDHP family plan given offered plan
+                                   &alt.
+p_s_ppo_&alt.                      Probability of taking up a PPO single plan given offered plan
+                                   &alt.
+p_s_hmo_&alt.                      Probability of taking up a HMO single plan given offered plan
+                                   &alt.
+p_s_hdhp_&alt                      Probability of taking up a HDHP single plan given offered plan
+                                   &alt.
+wtp_&alt._hiu1                     Willingness-to-pay in a single-person HIU given offered plan
+                                   &alt.
+wtp_&alt._hiu2                     Willingness-to-pay in a two-people HIU given offered plan
+                                   &alt.
+wtp_&alt._hiu3                     Willingness-to-pay in a three-people HIU given offered plan
+                                   &alt.
+neg_wtp                            Indicator of negative willingness-to-pay for all offered ESI
+                                   plans
+neg_wtp_fpl                        HIU's FPL if the willingness-to-pay for all offered plans are
+                                   negative
+neg_wtp_ercont_ppos                Ratio of employer's share of ESI premium over total ESI
+                                   premium if the willingness-to-pay for the offered PPO plan is
+                                   negative
+neg_wtp_ercont_hmos                Ratio of employer's share of ESI premium over total ESI
+                                   premium if the willingness-to-pay for the offered HMO plan is
+                                   negative
+eg_wtp_ercont_hdhps                Ratio of employer's share of ESI premium over total ESI
+                                   premium if the willingness-to-pay for the offered HDHP plan
+                                   is negative
+n_workers                          Total number of workers in a firm
+gestfip                            State fips code
+rand_apply_ermand              A random variable generated in the data preparation routine
+                               indicating the probability of a firm seeing the employer
+                               mandate penalty
+taxbenefit                     Array of Firm's tax benefit of offering the &alt. plan(s)
+exp_taxsav                     Array of Tax saving of offering the &alt. plan(s)
+penalty_unafford               Array of Employer mandate penalty because the offered plan
+                               &alt. is unaffordable
+er_mandate                     Array of Employer mandate penalty if applicable
+perceived_er_mandate           Array of Perceived employer mandate penalty
+fulltime_employees             Total number of fulltime employees
+subj_to_ermandate              Indicator of being subject to employer mandate penalty
+er_mandate_no                  Employer mandate penalty because no ESI plan is offered
+
+
+keep_vars_synthetic_firm.sas
+Variable Name                  Description
+fpl                            MAGI as a share of Federal Poverty Level in the simulation
+fpl2017                        MAGI as a share of Federal Poverty Level in 2017
+hiu_size_full                  Total number of HIU members
+lf_firmsize                    Firm size
+exp_spend                      HIU's expected health spending
+wtp_hiu_all3                   HIU's willingness-to-pay: HDHP/HMO/PPO
+wtp_hiu_ppohmo                 HIU's willingness-to-pay: HMO/PPO
+wtp_hiu_ppohdhp                HIU's willingness-to-pay: HDHP/PPO
+wtp_hiu_hmohdhp                HIU's willingness-to-pay: HDHP/HMO
+wtp_hiu_ppo                    HIU's willingness-to-pay: PPO
+wtp_hiu_hmo                    HIU's willingness-to-pay: HMO
+wtp_hiu_hdhp                   HIU's willingness-to-pay: HDHP
+prem_esi_S_ppo_hiu1            Single-person HIU's premium: PPO
+prem_esi_S_hmo_hiu1            Single-person HIU's premium: PHMO
+prem_esi_S_hdhp_hiu1           Single-person HIU's premium: HDHP
+es_esi_S_ppo_hiu1              Single-person HIU's expected health spending: PPO
+es_esi_S_hmo_hiu1              Single-person HIU's expected health spending: HMO
+es_esi_S_hdhp_hiu1             Single-person HIU's expected health spending: HDHP
+prem_exb_hiu1_all3_o           Single-person HIU's premium: Bronze plan in marketplace
+                               with offers of PPO/HMO/HDHP
+prem_exb_hiu1_ppohmo_o         Single-person HIU's premium: Bronze plan in marketplace
+                               with offers of PPO/HMO
+prem_exb_hiu1_ppohdhp_o        Single-person HIU's premium: Bronze plan in marketplace
+                               with offers of PPO/HDHP
+prem_exb_hiu1_hmohdhp_o        Single-person HIU's premium: Bronze plan in marketplace
+                               with offers of HMO/HDHP
+prem_exb_hiu1_ppo_o            Single-person HIU's premium: Bronze plan in marketplace
+                               with an offer of PPO
+prem_exb_hiu1_hmo_o       Single-person HIU's premium: Bronze plan in marketplace
+                          with an offer of HMO
+prem_exb_hiu1_hdhp_o      Single-person HIU's premium: Bronze plan in marketplace
+                          with an offer of HDHP
+prem_exb_hiu1_no          Single-person HIU's premium: Bronze plan in marketplace
+                          without ESI offer
+prem_exs_hiu1_all3_o      Single-person HIU's premium: Silver plan in marketplace with
+                          offers of PPO/HMO/HDHP
+prem_exs_hiu1_ppohmo_o    Single-person HIU's premium: Silver plan in marketplace with
+                          offers of PPO/HMO
+prem_exs_hiu1_ppohdhp_o   Single-person HIU's premium: Silver plan in marketplace with
+                          offers of PPO/HDHP
+prem_exs_hiu1_hmohdhp_o   Single-person HIU's premium: Silver plan in marketplace with
+                          offers of HMO/HDHP
+prem_exs_hiu1_ppo_o       Single-person HIU's premium: Silver plan in marketplace with
+                          an offer of PPO
+prem_exs_hiu1_hmo_o       Single-person HIU's premium: Silver plan in marketplace with
+                          an offer of HMO
+prem_exs_hiu1_hdhp_o      Single-person HIU's premium: Silver plan in marketplace with
+                          an offer of HDHP
+prem_exs_hiu1_no          Single-person HIU's premium: Silver plan in marketplace
+                          without ESI offer
+prem_exg_hiu1_all3_o      Single-person HIU's premium: Gold plan in marketplace with
+                          offers of PPO/HMO/HDHP
+prem_exg_hiu1_ppohmo_o    Single-person HIU's premium: Gold plan in marketplace with
+                          offers of PPO/HMO
+prem_exg_hiu1_ppohdhp_o   Single-person HIU's premium: Gold plan in marketplace with
+                          offers of PPO/HDHP
+prem_exg_hiu1_hmohdhp_o   Single-person HIU's premium: Gold plan in marketplace with
+                          offers of HMO/HDHP
+prem_exg_hiu1_ppo_o       Single-person HIU's premium: Gold plan in marketplace with
+                          an offer of PPO
+prem_exg_hiu1_hmo_o       Single-person HIU's premium: Gold plan in marketplace with
+                          an offer of HMO
+prem_exg_hiu1_hdhp_o      Single-person HIU's premium: Gold plan in marketplace with
+                          an offer of HDHP
+prem_exg_hiu1_no          Single-person HIU's premium: Gold plan in marketplace
+                          without ESI offer
+es_exb_hiu1_all3_o        Single-person HIU's expected health spending: Bronze plan in
+                          marketplace with offers of PPO/HMO/HDHP
+es_exb_hiu1_ppohmo_o      Single-person HIU's expected health spending: Bronze plan in
+                          marketplace with offers of PPO/HMO
+es_exb_hiu1_ppohdhp_o     Single-person HIU's expected health spending: Bronze plan in
+                          marketplace with offers of PPO/HDHP
+es_exb_hiu1_hmohdhp_o     Single-person HIU's expected health spending: Bronze plan in
+                          marketplace with offers of HMO/HDHP
+es_exb_hiu1_ppo_o        Single-person HIU's expected health spending: Bronze plan in
+                         marketplace with an offer of PPO
+es_exb_hiu1_hmo_o        Single-person HIU's expected health spending: Bronze plan in
+                         marketplace with an offer of HMO
+ es_exb_hiu1_hdhp_o      Single-person HIU's expected health spending: Bronze plan in
+                         marketplace with an offer of HDHP
+es_exb_hiu1_no           Single-person HIU's expected health spending: Bronze plan in
+                         marketplace without ESI offer
+es_exs_hiu1_all3_o       Single-person HIU's expected health spending: Silver plan in
+                         marketplace with offers of PPO/HMO/HDHP
+es_exs_hiu1_ppohmo_o     Single-person HIU's expected health spending: Silver plan in
+                         marketplace with offers of PPO/HMO
+es_exs_hiu1_ppohdhp_o    Single-person HIU's expected health spending: Silver plan in
+                         marketplace with offers of PPO/HDHP
+es_exs_hiu1_hmohdhp_o    Single-person HIU's expected health spending: Silver plan in
+                         marketplace with offers of HMO/HDHP
+es_exs_hiu1_ppo_o        Single-person HIU's expected health spending: Silver plan in
+                         marketplace with an offer of PPO
+es_exs_hiu1_hmo_o        Single-person HIU's expected health spending: Silver plan in
+                         marketplace with an offer of HMO
+es_exs_hiu1_hdhp_o       Single-person HIU's expected health spending: Silver plan in
+                         marketplace with an offer of HDHP
+es_exs_hiu1_no           Single-person HIU's expected health spending: Silver plan in
+                         marketplace without ESI offer
+es_exg_hiu1_all3_o       Single-person HIU's expected health spending: Gold plan in
+                         marketplace with offers of PPO/HMO/HDHP
+es_exg_hiu1_ppohmo_o     Single-person HIU's expected health spending: Gold plan in
+                         marketplace with offers of PPO/HMO
+es_exg_hiu1_ppohdhp_o    Single-person HIU's expected health spending: Gold plan in
+                         marketplace with offers of PPO/HDHP
+es_exg_hiu1_hmohdhp_o    Single-person HIU's expected health spending: Gold plan in
+                         marketplace with offers of HMO/HDHP
+es_exg_hiu1_ppo_o        Single-person HIU's expected health spending: Gold plan in
+                         marketplace with an offer of PPO
+es_exg_hiu1_hmo_o        Single-person HIU's expected health spending: Gold plan in
+                         marketplace with an offer of HMO
+es_exg_hiu1_hdhp_o       Single-person HIU's expected health spending: Gold plan in
+                         marketplace with an offer of HDHP
+es_exg_hiu1_no           Single-person HIU's expected health spending: Gold plan in
+                         marketplace without ESI offer
+prem_pub_hiu1            Single-person HIU's premium: Medicaid
+es_pub_hiu1              Single-person HIU's expected health spending: Medicaid
+prem_ngb_hiu1_all3_o     Single-person HIU's premium: Bronze plan outside
+                         marketplace with offers of PPO/HMO/HDHP
+prem_ngb_hiu1_ppohmo_o   Single-person HIU's premium: Bronze plan outside
+                         marketplace with offers of PPO/HMO
+prem_ngb_hiu1_ppohdhp_o   Single-person HIU's premium: Bronze plan outside
+                          marketplace with offers of PPO/HDHP
+prem_ngb_hiu1_hmohdhp_o   Single-person HIU's premium: Bronze plan outside
+                          marketplace with offers of HMO/HDHP
+prem_ngb_hiu1_ppo_o       Single-person HIU's premium: Bronze plan outside
+                          marketplace with an offer of PPO
+prem_ngb_hiu1_hmo_o       Single-person HIU's premium: Bronze plan outside
+                          marketplace with an offer of HMO
+prem_ngb_hiu1_hdhp_o      Single-person HIU's premium: Bronze plan outside
+                          marketplace with an offer of HDHP
+prem_ngb_hiu1_no          Single-person HIU's premium: Bronze plan outside
+                          marketplace without ESI offer
+prem_ngs_hiu1_all3_o      Single-person HIU's premium: Silver plan outside marketplace
+                          with offers of PPO/HMO/HDHP
+prem_ngs_hiu1_ppohmo_o    Single-person HIU's premium: Silver plan outside marketplace
+                          with offers of PPO/HMO
+prem_ngs_hiu1_ppohdhp_o   Single-person HIU's premium: Silver plan outside marketplace
+                          with offers of PPO/HDHP
+prem_ngs_hiu1_hmohdhp_o   Single-person HIU's premium: Silver plan outside marketplace
+                          with offers of HMO/HDHP
+prem_ngs_hiu1_ppo_o       Single-person HIU's premium: Silver plan outside marketplace
+                          with an offer of PPO
+prem_ngs_hiu1_hmo_o       Single-person HIU's premium: Silver plan outside marketplace
+                          with an offer of HMO
+prem_ngs_hiu1_hdhp_o      Single-person HIU's premium: Silver plan outside marketplace
+                          with an offer of HDHP
+prem_ngs_hiu1_no          Single-person HIU's premium: Silver plan outside marketplace
+                          without ESI offer
+prem_ngg_hiu1_all3_o      Single-person HIU's premium: Gold plan outside marketplace
+                          with offers of PPO/HMO/HDHP
+prem_ngg_hiu1_ppohmo_o    Single-person HIU's premium: Gold plan outside marketplace
+                          with offers of PPO/HMO
+prem_ngg_hiu1_ppohdhp_o   Single-person HIU's premium: Gold plan outside marketplace
+                          with offers of PPO/HDHP
+prem_ngg_hiu1_hmohdhp_o   Single-person HIU's premium: Gold plan outside marketplace
+                          with offers of HMO/HDHP
+prem_ngg_hiu1_ppo_o       Single-person HIU's premium: Gold plan outside marketplace
+                          with an offer of PPO
+prem_ngg_hiu1_hmo_o       Single-person HIU's premium: Gold plan outside marketplace
+                          with an offer of HMO
+prem_ngg_hiu1_hdhp_o      Single-person HIU's premium: Gold plan outside marketplace
+                          with an offer of HDHP
+prem_ngg_hiu1_no          Single-person HIU's premium: Gold plan outside marketplace
+                          without ESI offer
+es_ngb_hiu1_all3_o        Single-person HIU's expected health spending: Bronze plan
+                          outside marketplace with offers of PPO/HMO/HDHP
+es_ngb_hiu1_ppohmo_o    Single-person HIU's expected health spending: Bronze plan
+                        outside marketplace with offers of PPO/HMO
+es_ngb_hiu1_ppohdhp_o   Single-person HIU's expected health spending: Bronze plan
+                        outside marketplace with offers of PPO/HDHP
+es_ngb_hiu1_hmohdhp_o   Single-person HIU's expected health spending: Bronze plan
+                        outside marketplace with offers of HMO/HDHP
+es_ngb_hiu1_ppo_o       Single-person HIU's expected health spending: Bronze plan
+                        outside marketplace with an offer of PPO
+es_ngb_hiu1_hmo_o       Single-person HIU's expected health spending: Bronze plan
+                        outside marketplace with an offer of HMO
+es_ngb_hiu1_hdhp_o      Single-person HIU's expected health spending: Bronze plan
+                        outside marketplace with an offer of HDHP
+es_ngb_hiu1_no          Single-person HIU's expected health spending: Bronze plan
+                        outside marketplace without ESI offer
+es_ngs_hiu1_all3_o      Single-person HIU's expected health spending: Silver plan
+                        outside marketplace with offers of PPO/HMO/HDHP
+es_ngs_hiu1_ppohmo_o    Single-person HIU's expected health spending: Silver plan
+                        outside marketplace with offers of PPO/HMO
+es_ngs_hiu1_ppohdhp_o   Single-person HIU's expected health spending: Silver plan
+                        outside marketplace with offers of PPO/HDHP
+es_ngs_hiu1_hmohdhp_o   Single-person HIU's expected health spending: Silver plan
+                        outside marketplace with offers of HMO/HDHP
+es_ngs_hiu1_ppo_o       Single-person HIU's expected health spending: Silver plan
+                        outside marketplace with an offer of PPO
+es_ngs_hiu1_hmo_o       Single-person HIU's expected health spending: Silver plan
+                        outside marketplace with an offer of HMO
+es_ngs_hiu1_hdhp_o      Single-person HIU's expected health spending: Silver plan
+                        outside marketplace with an offer of HDHP
+es_ngs_hiu1_no          Single-person HIU's expected health spending: Silver plan
+                        outside marketplace without ESI offer
+es_ngg_hiu1_all3_o      Single-person HIU's expected health spending: Gold plan
+                        outside marketplace with offers of PPO/HMO/HDHP
+es_ngg_hiu1_ppohmo_o    Single-person HIU's expected health spending: Gold plan
+                        outside marketplace with offers of PPO/HMO
+es_ngg_hiu1_ppohdhp_o   Single-person HIU's expected health spending: Gold plan
+                        outside marketplace with offers of PPO/HDHP
+es_ngg_hiu1_hmohdhp_o   Single-person HIU's expected health spending: Gold plan
+                        outside marketplace with offers of HMO/HDHP
+es_ngg_hiu1_ppo_o       Single-person HIU's expected health spending: Gold plan
+                        outside marketplace with an offer of PPO
+es_ngg_hiu1_hmo_o       Single-person HIU's expected health spending: Gold plan
+                        outside marketplace with an offer of HMO
+es_ngg_hiu1_hdhp_o      Single-person HIU's expected health spending: Gold plan
+                        outside marketplace with an offer of HDHP
+es_ngg_hiu1_no          Single-person HIU's expected health spending: Gold plan
+                        outside marketplace without ESI offer
+prem_un_hiu1           Single-person HIU's individual mandate penalty if applied
+                       when uninsured
+es_un_hiu1             Single-person HIU's expected health spending: uninsured
+                       when uninsured
+prem_esi_F_ppo_1       Multi-person HIU's premium: 1st head of HIU takes up PPO
+                       family plan
+prem_esi_F_hmo_1       Multi-person HIU's premium: 1st head of HIU takes up HMO
+                       family plan
+prem_esi_F_hdhp_1      Multi-person HIU's premium: 1st head of HIU takes up HDHP
+                       family plan
+prem_esi_F_ppo_2       Multi-person HIU's premium: 2nd head of HIU takes up PPO
+                       family plan
+prem_esi_F_hmo_2       Multi-person HIU's premium: 2nd head of HIU takes up HMO
+                       family plan
+prem_esi_F_hdhp_2      Multi-person HIU's premium: 2nd head of HIU takes up HDHP
+                       family plan
+es_esi_F_ppo_1         Multi-person HIU's expected health spending: 1st head of HIU
+                       takes up PPO family plan
+es_esi_F_hmo_1         Multi-person HIU's expected health spending: 1st head of HIU
+                       takes up HMO family plan
+es_esi_F_hdhp_1        Multi-person HIU's expected health spending: 1st head of HIU
+                       takes up HDHP family plan
+es_esi_F_ppo_2         Multi-person HIU's expected health spending: 2nd head of
+                       HIU takes up PPO family plan
+es_esi_F_hmo_2         Multi-person HIU's expected health spending: 2nd head of
+                       HIU takes up HMO family plan
+es_esi_F_hdhp_2        Multi-person HIU's expected health spending: 2nd head of
+                       HIU takes up HDHP family plan
+prem_esi_fdbl_ppo_1    Multi-person HIU's premium: 1st head of HIU takes up PPO
+                       family plan and Medicaid eligible members take up Medicaid
+prem_esi_fdbl_hmo_1    Multi-person HIU's premium: 1st head of HIU takes up HMO
+                       family plan and Medicaid eligible members take up Medicaid
+prem_esi_fdbl_hdhp_1   Multi-person HIU's premium: 1st head of HIU takes up HDHP
+                       family plan and Medicaid eligible members take up Medicaid
+prem_esi_fdbl_ppo_2    Multi-person HIU's premium: 2nd head of HIU takes up PPO
+                       family plan and Medicaid eligible members take up Medicaid
+prem_esi_fdbl_hmo_2    Multi-person HIU's premium: 2nd head of HIU takes up HMO
+                       family plan and Medicaid eligible members take up Medicaid
+prem_esi_fdbl_hdhp_2   Multi-person HIU's premium: 2nd head of HIU takes up HDHP
+                       family plan and Medicaid eligible members take up Medicaid
+es_esi_fdbl_ppo_1      Multi-person HIU's expected health spending: 1st head of HIU
+                       takes up PPO family plan and Medicaid eligible members take
+                       up Medicaid
+es_esi_fdbl_hmo_1      Multi-person HIU's expected health spending: 1st head of HIU
+                       takes up HMO family plan and Medicaid eligible members
+                       take up Medicaid
+es_esi_fdbl_hdhp_1    Multi-person HIU's expected health spending: 1st head of HIU
+                      takes up HDHP family plan and Medicaid eligible members
+                      take up Medicaid
+es_esi_fdbl_ppo_2     Multi-person HIU's expected health spending: 2nd head of
+                      HIU takes up PPO family plan and Medicaid eligible members
+                      take up Medicaid
+es_esi_fdbl_hmo_2     Multi-person HIU's expected health spending: 2nd head of
+                      HIU takes up HMO family plan and Medicaid eligible
+                      members take up Medicaid
+es_esi_fdbl_hdhp_2    Multi-person HIU's expected health spending: 2nd head of
+                      HIU takes up HDHP family plan and Medicaid eligible
+                      members take up Medicaid
+prem_esi_S_ppo_1_1    Multi-person HIU's premium: the head of HIU takes up PPO
+                      single plan when there is only one ESI offer
+prem_esi_S_hmo_1_1    Multi-person HIU's premium: the head of HIU takes up HMO
+                      single plan when there is only one ESI offer
+prem_esi_S_hdhp_1_1   Multi-person HIU's premium: the head of HIU takes up HDHP
+                      single plan when there is only one ESI offer
+es_esi_S_ppo_1_1      Multi-person HIU's expected health spending: the head of
+                      HIU takes up PPO single plan when there is only one ESI offer
+es_esi_S_hmo_1_1      Multi-person HIU's expected health spending: the head of
+                      HIU takes up HMO single plan when there is only one ESI
+                      offer
+es_esi_S_hdhp_1_1     Multi-person HIU's expected health spending: the head of
+                      HIU takes up HDHP single plan when there is only one ESI
+                      offer
+prem_esi_S_ppo_2_1    Multi-person HIU's premium: the 1st head of HIU takes up
+                      PPO single plan when there are two ESI offers
+prem_esi_S_hmo_2_1    Multi-person HIU's premium: the 1st head of HIU takes up
+                      HMO single plan when there are two ESI offers
+prem_esi_S_hdhp_2_1   Multi-person HIU's premium: the 1st head of HIU takes up
+                      HDHP single plan when there are two ESI offers
+es_esi_S_ppo_2_1      Multi-person HIU's expected health spending: the 1st head of
+                      HIU takes up PPO single plan when there are two ESI offers
+es_esi_S_hmo_2_1      Multi-person HIU's expected health spending: the 1st head of
+                      HIU takes up HMO single plan when there are two ESI offers
+es_esi_S_hdhp_2_1     Multi-person HIU's expected health spending: the 1st head of
+                      HIU takes up HDHP single plan when there are two ESI offers
+prem_esi_S_ppo_2_2    Multi-person HIU's premium: the 2nd head of HIU takes up
+                      PPO single plan when there are two ESI offers
+prem_esi_S_hmo_2_2    Multi-person HIU's premium: the 2nd head of HIU takes up
+                      HMO single plan when there are two ESI offers
+prem_esi_S_hdhp_2_2   Multi-person HIU's premium: the 2nd head of HIU takes up
+                      HDHP single plan when there are two ESI offers
+es_esi_S_ppo_2_2      Multi-person HIU's expected health spending: the 2nd head
+                      of HIU takes up PPO single plan when there are two ESI offers
+es_esi_S_hmo_2_2           Multi-person HIU's expected health spending: the 2nd head
+                           of HIU takes up HMO single plan when there are two ESI
+                           offers
+es_esi_S_hdhp_2_2          Multi-person HIU's expected health spending: the 2nd head
+                           of HIU takes up HDHP single plan when there are two ESI
+                           offers
+prem_esi_S_ppoppo_2_12     Multi-person HIU's premium: the 1st head of HIU takes up
+                           the PPO single plan and 2nd head takes up the PPO single
+                           plan
+prem_esi_S_ppohmo_2_12     Multi-person HIU's premium: the 1st head of HIU takes up
+                           the PPO single plan and 2nd head takes up the HMO single
+                           plan
+prem_esi_S_ppohdhp_2_12    Multi-person HIU's premium: the 1st head of HIU takes up
+                           the PPO single plan and 2nd head takes up the HDHP single
+                           plan
+prem_esi_S_hmoppo_2_12     Multi-person HIU's premium: the 1st head of HIU takes up
+                           the HMO single plan and 2nd head takes up the PPO single
+                           plan
+prem_esi_S_hmohmo_2_12     Multi-person HIU's premium: the 1st head of HIU takes up
+                           the HMO single plan and 2nd head takes up the HMO single
+                           plan
+prem_esi_S_hmohdhp_2_12    Multi-person HIU's premium: the 1st head of HIU takes up
+                           the HMO single plan and 2nd head takes up the HDHP single
+                           plan
+prem_esi_S_hdhpppo_2_12    Multi-person HIU's premium: the 1st head of HIU takes up
+                           the HDHP single plan and 2nd head takes up the PPO single
+                           plan
+prem_esi_S_hdhphmo_2_12    Multi-person HIU's premium: the 1st head of HIU takes up
+                           the HDHP single plan and 2nd head takes up the HMO single
+                           plan
+prem_esi_S_hdhphdhp_2_12   Multi-person HIU's premium: the 1st head of HIU takes up
+                           the HDHP single plan and 2nd head takes up the HDHP single
+                           plan
+es_esi_S_ppoppo_2_12       Multi-person HIU's expected health spending: the 1st head of
+                           HIU takes up the PPO single plan and 2nd head takes up the
+                           PPO single plan
+es_esi_S_ppohmo_2_12       Multi-person HIU's expected health spending: the 1st head of
+                           HIU takes up the PPO single plan and 2nd head takes up the
+                           HMO single plan
+es_esi_S_ppohdhp_2_12      Multi-person HIU's expected health spending: the 1st head of
+                           HIU takes up the PPO single plan and 2nd head takes up the
+                           HDHP single plan
+es_esi_S_hmoppo_2_12       Multi-person HIU's expected health spending: the 1st head of
+                           HIU takes up the HMO single plan and 2nd head takes up the
+                           PPO single plan
+es_esi_S_hmohmo_2_12     Multi-person HIU's expected health spending: the 1st head of
+                         HIU takes up the HMO single plan and 2nd head takes up the
+                         HMO single plan
+es_esi_S_hmohdhp_2_12    Multi-person HIU's expected health spending: the 1st head of
+                         HIU takes up the HMO single plan and 2nd head takes up the
+                         HDHP single plan
+es_esi_S_hdhpppo_2_12    Multi-person HIU's expected health spending: the 1st head of
+                         HIU takes up the HDHP single plan and 2nd head takes up the
+                         PPO single plan
+es_esi_S_hdhphmo_2_12    Multi-person HIU's expected health spending: the 1st head of
+                         HIU takes up the HDHP single plan and 2nd head takes up the
+                         HMO single plan
+es_esi_S_hdhphdhp_2_12   Multi-person HIU's expected health spending: the 1st head of
+                         HIU takes up the HDHP single plan and 2nd head takes up the
+                         HDHP single plan
+prem_esi_sdbl_ppo_1_1    Multi-person HIU's premium: the head of HIU takes up PPO
+                         single plan when there is only one ESI offer and other HIU
+                         members go uninsured or take up public insurance if
+                         applicable
+prem_esi_sdbl_hmo_1_1    Multi-person HIU's premium: the head of HIU takes up HMO
+                         single plan when there is only one ESI offer and other HIU
+                         members go uninsured or take up public insurance if
+                         applicable
+prem_esi_sdbl_hdhp_1_1   Multi-person HIU's premium: the head of HIU takes up HDHP
+                         single plan when there is only one ESI offer and other HIU
+                         members go uninsured or take up public insurance if
+                         applicable
+es_esi_sdbl_ppo_1_1      Multi-person HIU's expected health spending: the head of
+                         HIU takes up PPO single plan when there is only one ESI offer
+                         and other HIU members go uninsured or take up public
+                         insurance if applicable
+es_esi_sdbl_hmo_1_1      Multi-person HIU's expected health spending: the head of
+                         HIU takes up HMO single plan when there is only one ESI
+                         offer and other HIU members go uninsured or take up public
+                         insurance if applicable
+es_esi_sdbl_hdhp_1_1     Multi-person HIU's expected health spending: the head of
+                         HIU takes up HDHP single plan when there is only one ESI
+                         offer and other HIU members go uninsured or take up public
+                         insurance if applicable
+prem_esi_sdbl_ppo_2_1    Multi-person HIU's premium: the 1st head of HIU takes up
+                         PPO single plan when there are two ESI offers and other HIU
+                         members go uninsured or take up public insurance if
+                         applicable
+prem_esi_sdbl_hmo_2_1    Multi-person HIU's premium: the 1st head of HIU takes up
+                         HMO single plan when there are two ESI offers and other HIU
+                         members go uninsured or take up public insurance if
+                         applicable
+prem_esi_sdbl_hdhp_2_1      Multi-person HIU's premium: the 1st head of HIU takes up
+                            HDHP single plan when there are two ESI offers and other HIU
+                            members go uninsured or take up public insurance if
+                            applicable
+es_esi_sdbl_ppo_2_1         Multi-person HIU's expected health spending: the 1st head of
+                            HIU takes up PPO single plan when there are two ESI offers
+                            and other HIU members go uninsured or take up public
+                            insurance if applicable
+es_esi_sdbl_hmo_2_1         Multi-person HIU's expected health spending: the 1st head of
+                            HIU takes up HMO single plan when there are two ESI offers
+                            and other HIU members go uninsured or take up public
+                            insurance if applicable
+es_esi_sdbl_hdhp_2_1        Multi-person HIU's expected health spending: the 1st head of
+                            HIU takes up HDHP single plan when there are two ESI offers
+                            and other HIU members go uninsured or take up public
+                            insurance if applicable
+prem_esi_sdbl_ppo_2_2       Multi-person HIU's premium: the 2nd head of HIU takes up
+                            PPO single plan when there are two ESI offers and other HIU
+                            members go uninsured or take up public insurance if
+                            applicable
+prem_esi_sdbl_hmo_2_2       Multi-person HIU's premium: the 2nd head of HIU takes up
+                            HMO single plan when there are two ESI offers and other HIU
+                            members go uninsured or take up public insurance if
+                            applicable
+prem_esi_sdbl_hdhp_2_2      Multi-person HIU's premium: the 2nd head of HIU takes up
+                            HDHP single plan when there are two ESI offers and other HIU
+                            members go uninsured or take up public insurance if
+                            applicable
+es_esi_sdbl_ppo_2_2         Multi-person HIU's expected health spending: the 2nd head
+                            of HIU takes up PPO single plan when there are two ESI offers
+                            and other HIU members go uninsured or take up public
+                            insurance if applicable
+es_esi_sdbl_hmo_2_2         Multi-person HIU's expected health spending: the 2nd head
+                            of HIU takes up HMO single plan when there are two ESI
+                            offers and other HIU members go uninsured or take up public
+                            insurance if applicable
+es_esi_sdbl_hdhp_2_2        Multi-person HIU's expected health spending: the 2nd head
+                            of HIU takes up HDHP single plan when there are two ESI
+                            offers and other HIU members go uninsured or take up public
+                            insurance if applicable
+prem_esi_sdbl_ppoppo_2_12   Multi-person HIU's premium: the 1st head of HIU takes up
+                            the PPO single plan and 2nd head takes up the PPO single
+                            plan and other HIU members go uninsured or take up public
+                            insurance if applicable
+prem_esi_sdbl_ppohmo_2_12   Multi-person HIU's premium: the 1st head of HIU takes up
+                            the PPO single plan and 2nd head takes up the HMO single
+                              plan and other HIU members go uninsured or take up public
+                              insurance if applicable
+prem_esi_sdbl_ppohdhp_2_12    Multi-person HIU's premium: the 1st head of HIU takes up
+                              the PPO single plan and 2nd head takes up the HDHP single
+                              plan and other HIU members go uninsured or take up public
+                              insurance if applicable
+prem_esi_sdbl_hmoppo_2_12     Multi-person HIU's premium: the 1st head of HIU takes up
+                              the HMO single plan and 2nd head takes up the PPO single
+                              plan and other HIU members go uninsured or take up public
+                              insurance if applicable
+prem_esi_sdbl_hmohmo_2_12     Multi-person HIU's premium: the 1st head of HIU takes up
+                              the HMO single plan and 2nd head takes up the HMO single
+                              plan and other HIU members go uninsured or take up public
+                              insurance if applicable
+prem_esi_sdbl_hmohdhp_2_12    Multi-person HIU's premium: the 1st head of HIU takes up
+                              the HMO single plan and 2nd head takes up the HDHP single
+                              plan and other HIU members go uninsured or take up public
+                              insurance if applicable
+prem_esi_sdbl_hdhpppo_2_12    Multi-person HIU's premium: the 1st head of HIU takes up
+                              the HDHP single plan and 2nd head takes up the PPO single
+                              plan and other HIU members go uninsured or take up public
+                              insurance if applicable
+prem_esi_sdbl_hdhphmo_2_12    Multi-person HIU's premium: the 1st head of HIU takes up
+                              the HDHP single plan and 2nd head takes up the HMO single
+                              plan and other HIU members go uninsured or take up public
+                              insurance if applicable
+prem_esi_sdbl_hdhphdhp_2_12   Multi-person HIU's premium: the 1st head of HIU takes up
+                              the HDHP single plan and 2nd head takes up the HDHP single
+                              plan and other HIU members go uninsured or take up public
+                              insurance if applicable
+es_esi_sdbl_ppoppo_2_12       Multi-person HIU's expected health spending: the 1st head of
+                              HIU takes up the PPO single plan and 2nd head takes up the
+                              PPO single plan and other HIU members go uninsured or take
+                              up public insurance if applicable
+es_esi_sdbl_ppohmo_2_12       Multi-person HIU's expected health spending: the 1st head of
+                              HIU takes up the PPO single plan and 2nd head takes up the
+                              HMO single plan and other HIU members go uninsured or
+                              take up public insurance if applicable
+es_esi_sdbl_ppohdhp_2_12      Multi-person HIU's expected health spending: the 1st head of
+                              HIU takes up the PPO single plan and 2nd head takes up the
+                              HDHP single plan and other HIU members go uninsured or
+                              take up public insurance if applicable
+es_esi_sdbl_hmoppo_2_12       Multi-person HIU's expected health spending: the 1st head of
+                              HIU takes up the HMO single plan and 2nd head takes up the
+                              PPO single plan and other HIU members go uninsured or take
+                              up public insurance if applicable
+es_esi_sdbl_hmohmo_2_12     Multi-person HIU's expected health spending: the 1st head of
+                            HIU takes up the HMO single plan and 2nd head takes up the
+                            HMO single plan and other HIU members go uninsured or
+                            take up public insurance if applicable
+es_esi_sdbl_hmohdhp_2_12    Multi-person HIU's expected health spending: the 1st head of
+                            HIU takes up the HMO single plan and 2nd head takes up the
+                            HDHP single plan and other HIU members go uninsured or
+                            take up public insurance if applicable
+es_esi_sdbl_hdhpppo_2_12    Multi-person HIU's expected health spending: the 1st head of
+                            HIU takes up the HDHP single plan and 2nd head takes up the
+                            PPO single plan and other HIU members go uninsured or take
+                            up public insurance if applicable
+es_esi_sdbl_hdhphmo_2_12    Multi-person HIU's expected health spending: the 1st head of
+                            HIU takes up the HDHP single plan and 2nd head takes up the
+                            HMO single plan and other HIU members go uninsured or
+                            take up public insurance if applicable
+es_esi_sdbl_hdhphdhp_2_12   Multi-person HIU's expected health spending: the 1st head of
+                            HIU takes up the HDHP single plan and 2nd head takes up the
+                            HDHP single plan and other HIU members go uninsured or
+                            take up public insurance if applicable
+prem_exb_hiu1p_all3_o       Multi-person HIU's premium: Bronze family plan in
+                            marketplace when a family member has an ESI offer of
+                            PPO/HMO/HDHP plans
+prem_exb_hiu1p_ppohmo_o     Multi-person HIU's premium: Bronze family plan in
+                            marketplace when a family member has an ESI offer of
+                            PPO/HMO plans
+prem_exb_hiu1p_ppohdhp_o    Multi-person HIU's premium: Bronze family plan in
+                            marketplace when a family member has an ESI offer of
+                            PPO/HDHP plans
+prem_exb_hiu1p_hmohdhp_o    Multi-person HIU's premium: Bronze family plan in
+                            marketplace when a family member has an ESI offer of
+                            HMO/HDHP plans
+prem_exb_hiu1p_ppo_o        Multi-person HIU's premium: Bronze family plan in
+                            marketplace when a family member has an ESI offer of PPO
+                            plan
+prem_exb_hiu1p_hmo_o        Multi-person HIU's premium: Bronze family plan in
+                            marketplace when a family member has an ESI offer of HMO
+                            plan
+prem_exb_hiu1p_hdhp_o       Multi-person HIU's premium: Bronze family plan in
+                            marketplace when a family member has an ESI offer of HDHP
+                            plan
+prem_exb_hiu1p_no           Multi-person HIU's premium: Bronze family plan in
+                            marketplace when family members have no ESI offers
+prem_exs_hiu1p_all3_o       Multi-person HIU's premium: Silver family plan in
+                            marketplace when a family member has an ESI offer of
+                            PPO/HMO/HDHP plans
+prem_exs_hiu1p_ppohmo_o    Multi-person HIU's premium: Silver family plan in
+                           marketplace when a family member has an ESI offer of
+                           PPO/HMO plans
+prem_exs_hiu1p_ppohdhp_o   Multi-person HIU's premium: Silver family plan in
+                           marketplace when a family member has an ESI offer of
+                           PPO/HDHP plans
+prem_exs_hiu1p_hmohdhp_o   Multi-person HIU's premium: Silver family plan in
+                           marketplace when a family member has an ESI offer of
+                           HMO/HDHP plans
+prem_exs_hiu1p_ppo_o       Multi-person HIU's premium: Silver family plan in
+                           marketplace when a family member has an ESI offer of PPO
+                           plan
+prem_exs_hiu1p_hmo_o       Multi-person HIU's premium: Silver family plan in
+                           marketplace when a family member has an ESI offer of HMO
+                           plan
+prem_exs_hiu1p_hdhp_o      Multi-person HIU's premium: Silver family plan in
+                           marketplace when a family member has an ESI offer of HDHP
+                           plan
+prem_exs_hiu1p_no          Multi-person HIU's premium: Silver family plan in
+                           marketplace when family members have no ESI offers
+prem_exg_hiu1p_all3_o      Multi-person HIU's premium: Gold family plan in marketplace
+                           when a family member has an ESI offer of PPO/HMO/HDHP
+                           plans
+prem_exg_hiu1p_ppohmo_o    Multi-person HIU's premium: Gold family plan in marketplace
+                           when a family member has an ESI offer of PPO/HMO plans
+prem_exg_hiu1p_ppohdhp_o   Multi-person HIU's premium: Gold family plan in marketplace
+                           when a family member has an ESI offer of PPO/HDHP plans
+prem_exg_hiu1p_hmohdhp_o   Multi-person HIU's premium: Gold family plan in marketplace
+                           when a family member has an ESI offer of HMO/HDHP plans
+prem_exg_hiu1p_ppo_o       Multi-person HIU's premium: Gold family plan in marketplace
+                           when a family member has an ESI offer of PPO plan
+prem_exg_hiu1p_hmo_o       Multi-person HIU's premium: Gold family plan in marketplace
+                           when a family member has an ESI offer of HMO plan
+prem_exg_hiu1p_hdhp_o      Multi-person HIU's premium: Gold family plan in marketplace
+                           when a family member has an ESI offer of HDHP plan
+prem_exg_hiu1p_no          Multi-person HIU's premium: Gold family plan in marketplace
+                           when family members have no ESI offers
+es_exb_hiu1p_all3_o        Multi-person HIU's expected health spending: Bronze family
+                           plan in marketplace when a family member has an ESI offer of
+                           PPO/HMO/HDHP plans
+es_exb_hiu1p_ppohmo_o      Multi-person HIU's expected health spending: Bronze family
+                           plan in marketplace when a family member has an ESI offer of
+                           PPO/HMO plans
+es_exb_hiu1p_ppohdhp_o     Multi-person HIU's expected health spending: Bronze family
+                           plan in marketplace when a family member has an ESI offer of
+                           PPO/HDHP plans
+es_exb_hiu1p_hmohdhp_o   Multi-person HIU's expected health spending: Bronze family
+                         plan in marketplace when a family member has an ESI offer of
+                         HMO/HDHP plans
+es_exb_hiu1p_ppo_o       Multi-person HIU's expected health spending: Bronze family
+                         plan in marketplace when a family member has an ESI offer of
+                         PPO plan
+es_exb_hiu1p_hmo_o       Multi-person HIU's expected health spending: Bronze family
+                         plan in marketplace when a family member has an ESI offer of
+                         HMO plan
+es_exb_hiu1p_hdhp_o      Multi-person HIU's expected health spending: Bronze family
+                         plan in marketplace when a family member has an ESI offer of
+                         HDHP plan
+es_exb_hiu1p_no          Multi-person HIU's expected health spending: Bronze family
+                         plan in marketplace when family members have no ESI offers
+es_exs_hiu1p_all3_o      Multi-person HIU's expected health spending: Silver family
+                         plan in marketplace when a family member has an ESI offer of
+                         PPO/HMO/HDHP plans
+es_exs_hiu1p_ppohmo_o    Multi-person HIU's expected health spending: Silver family
+                         plan in marketplace when a family member has an ESI offer of
+                         PPO/HMO plans
+es_exs_hiu1p_ppohdhp_o   Multi-person HIU's expected health spending: Silver family
+                         plan in marketplace when a family member has an ESI offer of
+                         PPO/HDHP plans
+es_exs_hiu1p_hmohdhp_o   Multi-person HIU's expected health spending: Silver family
+                         plan in marketplace when a family member has an ESI offer of
+                         HMO/HDHP plans
+es_exs_hiu1p_ppo_o       Multi-person HIU's expected health spending: Silver family
+                         plan in marketplace when a family member has an ESI offer of
+                         PPO plan
+es_exs_hiu1p_hmo_o       Multi-person HIU's expected health spending: Silver family
+                         plan in marketplace when a family member has an ESI offer of
+                         HMO plan
+es_exs_hiu1p_hdhp_o      Multi-person HIU's expected health spending: Silver family
+                         plan in marketplace when a family member has an ESI offer of
+                         HDHP plan
+es_exs_hiu1p_no          Multi-person HIU's expected health spending: Silver family
+                         plan in marketplace when family members have no ESI offers
+es_exg_hiu1p_all3_o      Multi-person HIU's expected health spending: Gold family
+                         plan in marketplace when a family member has an ESI offer of
+                         PPO/HMO/HDHP plans
+es_exg_hiu1p_ppohmo_o    Multi-person HIU's expected health spending: Gold family
+                         plan in marketplace when a family member has an ESI offer of
+                         PPO/HMO plans
+es_exg_hiu1p_ppohdhp_o   Multi-person HIU's expected health spending: Gold family
+                         plan in marketplace when a family member has an ESI offer of
+                         PPO/HDHP plans
+es_exg_hiu1p_hmohdhp_o     Multi-person HIU's expected health spending: Gold family
+                           plan in marketplace when a family member has an ESI offer of
+                           HMO/HDHP plans
+es_exg_hiu1p_ppo_o         Multi-person HIU's expected health spending: Gold family
+                           plan in marketplace when a family member has an ESI offer of
+                           PPO plan
+es_exg_hiu1p_hmo_o         Multi-person HIU's expected health spending: Gold family
+                           plan in marketplace when a family member has an ESI offer of
+                           HMO plan
+es_exg_hiu1p_hdhp_o        Multi-person HIU's expected health spending: Gold family
+                           plan in marketplace when a family member has an ESI offer of
+                           HDHP plan
+es_exg_hiu1p_no            Multi-person HIU's expected health spending: Gold family
+                           plan in marketplace when family members have no ESI offers
+prem_pub_hiu1p             Multi-person HIU's premium: Medicaid
+es_pub_hiu1p               Multi-person HIU's expected health spending: Medicaid
+prem_ngb_hiu1p_all3_o      Multi-person HIU's premium: Bronze family plan outside
+                           marketplace when a family member has an ESI offer of
+                           PPO/HMO/HDHP plans
+prem_ngb_hiu1p_ppohmo_o    Multi-person HIU's premium: Bronze family plan outside
+                           marketplace when a family member has an ESI offer of
+                           PPO/HMO plans
+prem_ngb_hiu1p_ppohdhp_o   Multi-person HIU's premium: Bronze family plan outside
+                           marketplace when a family member has an ESI offer of
+                           PPO/HDHP plans
+prem_ngb_hiu1p_hmohdhp_o   Multi-person HIU's premium: Bronze family plan outside
+                           marketplace when a family member has an ESI offer of
+                           HMO/HDHP plans
+prem_ngb_hiu1p_ppo_o       Multi-person HIU's premium: Bronze family plan outside
+                           marketplace when a family member has an ESI offer of PPO
+                           plan
+prem_ngb_hiu1p_hmo_o       Multi-person HIU's premium: Bronze family plan outside
+                           marketplace when a family member has an ESI offer of HMO
+                           plan
+prem_ngb_hiu1p_hdhp_o      Multi-person HIU's premium: Bronze family plan outside
+                           marketplace when a family member has an ESI offer of HDHP
+                           plan
+prem_ngb_hiu1p_no          Multi-person HIU's premium: Bronze family plan outside
+                           marketplace when family members have no ESI offers
+prem_ngs_hiu1p_all3_o      Multi-person HIU's premium: Silver family plan outside
+                           marketplace when a family member has an ESI offer of
+                           PPO/HMO/HDHP plans
+prem_ngs_hiu1p_ppohmo_o    Multi-person HIU's premium: Silver family plan outside
+                           marketplace when a family member has an ESI offer of
+                           PPO/HMO plans
+prem_ngs_hiu1p_ppohdhp_o   Multi-person HIU's premium: Silver family plan outside
+                           marketplace when a family member has an ESI offer of
+                           PPO/HDHP plans
+prem_ngs_hiu1p_hmohdhp_o   Multi-person HIU's premium: Silver family plan outside
+                           marketplace when a family member has an ESI offer of
+                           HMO/HDHP plans
+prem_ngs_hiu1p_ppo_o       Multi-person HIU's premium: Silver family plan outside
+                           marketplace when a family member has an ESI offer of PPO
+                           plan
+prem_ngs_hiu1p_hmo_o       Multi-person HIU's premium: Silver family plan outside
+                           marketplace when a family member has an ESI offer of HMO
+                           plan
+prem_ngs_hiu1p_hdhp_o      Multi-person HIU's premium: Silver family plan outside
+                           marketplace when a family member has an ESI offer of HDHP
+                           plan
+prem_ngs_hiu1p_no          Multi-person HIU's premium: Silver family plan outside
+                           marketplace when family members have no ESI offers
+prem_ngg_hiu1p_all3_o      Multi-person HIU's premium: Gold family plan outside
+                           marketplace when a family member has an ESI offer of
+                           PPO/HMO/HDHP plans
+prem_ngg_hiu1p_ppohmo_o    Multi-person HIU's premium: Gold family plan outside
+                           marketplace when a family member has an ESI offer of
+                           PPO/HMO plans
+prem_ngg_hiu1p_ppohdhp_o   Multi-person HIU's premium: Gold family plan outside
+                           marketplace when a family member has an ESI offer of
+                           PPO/HDHP plans
+prem_ngg_hiu1p_hmohdhp_o   Multi-person HIU's premium: Gold family plan outside
+                           marketplace when a family member has an ESI offer of
+                           HMO/HDHP plans
+prem_ngg_hiu1p_ppo_o       Multi-person HIU's premium: Gold family plan outside
+                           marketplace when a family member has an ESI offer of PPO
+                           plan
+prem_ngg_hiu1p_hmo_o       Multi-person HIU's premium: Gold family plan outside
+                           marketplace when a family member has an ESI offer of HMO
+                           plan
+prem_ngg_hiu1p_hdhp_o      Multi-person HIU's premium: Gold family plan outside
+                           marketplace when a family member has an ESI offer of HDHP
+                           plan
+prem_ngg_hiu1p_no          Multi-person HIU's premium: Gold family plan outside
+                           marketplace when family members have no ESI offers
+es_ngb_hiu1p_all3_o        Multi-person HIU's expected health spending: Bronze family
+                           plan outside marketplace when a family member has an ESI
+                           offer of PPO/HMO/HDHP plans
+es_ngb_hiu1p_ppohmo_o      Multi-person HIU's expected health spending: Bronze family
+                           plan outside marketplace when a family member has an ESI
+                           offer of PPO/HMO plans
+es_ngb_hiu1p_ppohdhp_o   Multi-person HIU's expected health spending: Bronze family
+                         plan outside marketplace when a family member has an ESI
+                         offer of PPO/HDHP plans
+es_ngb_hiu1p_hmohdhp_o   Multi-person HIU's expected health spending: Bronze family
+                         plan outside marketplace when a family member has an ESI
+                         offer of HMO/HDHP plans
+es_ngb_hiu1p_ppo_o       Multi-person HIU's expected health spending: Bronze family
+                         plan outside marketplace when a family member has an ESI
+                         offer of PPO plan
+es_ngb_hiu1p_hmo_o       Multi-person HIU's expected health spending: Bronze family
+                         plan outside marketplace when a family member has an ESI
+                         offer of HMO plan
+es_ngb_hiu1p_hdhp_o      Multi-person HIU's expected health spending: Bronze family
+                         plan outside marketplace when a family member has an ESI
+                         offer of HDHP plan
+es_ngb_hiu1p_no          Multi-person HIU's expected health spending: Bronze family
+                         plan outside marketplace when family members have no ESI
+                         offers
+es_ngs_hiu1p_all3_o      Multi-person HIU's expected health spending: Silver family
+                         plan outside marketplace when a family member has an ESI
+                         offer of PPO/HMO/HDHP plans
+es_ngs_hiu1p_ppohmo_o    Multi-person HIU's expected health spending: Silver family
+                         plan outside marketplace when a family member has an ESI
+                         offer of PPO/HMO plans
+es_ngs_hiu1p_ppohdhp_o   Multi-person HIU's expected health spending: Silver family
+                         plan outside marketplace when a family member has an ESI
+                         offer of PPO/HDHP plans
+es_ngs_hiu1p_hmohdhp_o   Multi-person HIU's expected health spending: Silver family
+                         plan outside marketplace when a family member has an ESI
+                         offer of HMO/HDHP plans
+es_ngs_hiu1p_ppo_o       Multi-person HIU's expected health spending: Silver family
+                         plan outside marketplace when a family member has an ESI
+                         offer of PPO plan
+es_ngs_hiu1p_hmo_o       Multi-person HIU's expected health spending: Silver family
+                         plan outside marketplace when a family member has an ESI
+                         offer of HMO plan
+es_ngs_hiu1p_hdhp_o      Multi-person HIU's expected health spending: Silver family
+                         plan outside marketplace when a family member has an ESI
+                         offer of HDHP plan
+es_ngs_hiu1p_no          Multi-person HIU's expected health spending: Silver family
+                         plan outside marketplace when family members have no ESI
+                         offers
+es_ngg_hiu1p_all3_o      Multi-person HIU's expected health spending: Gold family
+                         plan outside marketplace when a family member has an ESI
+                         offer of PPO/HMO/HDHP plans
+es_ngg_hiu1p_ppohmo_o    Multi-person HIU's expected health spending: Gold family
+                         plan outside marketplace when a family member has an ESI
+                         offer of PPO/HMO plans
+es_ngg_hiu1p_ppohdhp_o   Multi-person HIU's expected health spending: Gold family
+                         plan outside marketplace when a family member has an ESI
+                         offer of PPO/HDHP plans
+es_ngg_hiu1p_hmohdhp_o   Multi-person HIU's expected health spending: Gold family
+                         plan outside marketplace when a family member has an ESI
+                         offer of HMO/HDHP plans
+es_ngg_hiu1p_ppo_o       Multi-person HIU's expected health spending: Gold family
+                         plan outside marketplace when a family member has an ESI
+                         offer of PPO plan
+es_ngg_hiu1p_hmo_o       Multi-person HIU's expected health spending: Gold family
+                         plan outside marketplace when a family member has an ESI
+                         offer of HMO plan
+es_ngg_hiu1p_hdhp_o      Multi-person HIU's expected health spending: Gold family
+                         plan outside marketplace when a family member has an ESI
+                         offer of HDHP plan
+es_ngg_hiu1p_no          Multi-person HIU's expected health spending: Gold family
+                         plan outside marketplace when family members have no ESI
+                         offers
+prem_un_hiu1p            Multi-person HIU's individual mandate penalty if applied
+                         when uninsured
+es_un_hiu1p              Multi-person HIU's expected health spending: uninsured
+                         when uninsured
+marginal_utility         Marginal utility
+denom_s_all3             A component used to calculate HIU-level willingness-to-pay:
+                         Single-person HIU when the person has an ESI offer of
+                         PPO/HMO/HDHP plans
+denom_s_ppohmo           A component used to calculate HIU-level willingness-to-pay:
+                         Single-person HIU when the person has an ESI offer of
+                         PPO/HMO plans
+denom_s_ppohdhp          A component used to calculate HIU-level willingness-to-pay:
+                         Single-person HIU when the person has an ESI offer of
+                         PPO/HDHP plans
+denom_s_hmohdhp          A component used to calculate HIU-level willingness-to-pay:
+                         Single-person HIU when the person has an ESI offer of
+                         HMO/HDHP plans
+denom_s_ppo              A component used to calculate HIU-level willingness-to-pay:
+                         Single-person HIU when the person has an ESI offer of PPO
+                         plan
+denom_s_hmo              A component used to calculate HIU-level willingness-to-pay:
+                         Single-person HIU when the person has an ESI offer of HMO
+                         plans
+denom_s_hdhp             A component used to calculate HIU-level willingness-to-pay:
+                         Single-person HIU when the person has an ESI offer of HDHP
+                         plans
+denom_s_no                 A component used to calculate HIU-level willingness-to-pay:
+                           Single-person HIU when the person has no ESI offer
+denom_f_all3               A component used to calculate HIU-level willingness-to-pay:
+                           Multi-person HIU when the HIU has an ESI offer of
+                           PPO/HMO/HDHP plans
+denom_f_ppohmo             A component used to calculate HIU-level willingness-to-pay:
+                           Multi-person HIU when the HIU has an ESI offer of PPO/HMO
+                           plans
+denom_f_ppohdhp            A component used to calculate HIU-level willingness-to-pay:
+                           Multi-person HIU when the HIU has an ESI offer of PPO/HDHP
+                           plans
+denom_f_hmohdhp            A component used to calculate HIU-level willingness-to-pay:
+                           Multi-person HIU when the HIU has an ESI offer of
+                           HMO/HDHP plans
+denom_f_ppo                A component used to calculate HIU-level willingness-to-pay:
+                           Multi-person HIU when the HIU has an ESI offer of PPO plan
+denom_f_hmo                A component used to calculate HIU-level willingness-to-pay:
+                           Multi-person HIU when the HIU has an ESI offer of HMO plans
+denom_f_hdhp               A component used to calculate HIU-level willingness-to-pay:
+                           Multi-person HIU when the HIU has an ESI offer of HDHP
+                           plans
+denom_f_no                 A component used to calculate HIU-level willingness-to-pay:
+                           Multi-person HIU when the HIU has no ESI offer
+p_f_ppo_all3_from_er       Multi-person HIU's probability of taking up the PPO family
+                           plan when there is an ESI offer of PPO/HMO/HDHP plans
+p_f_hmo_all3_from_er       Multi-person HIU's probability of taking up the HMO family
+                           plan when there is an ESI offer of PPO/HMO/HDHP plans
+p_f_hdhp_all3_from_er      Multi-person HIU's probability of taking up the HDHP family
+                           plan when there is an ESI offer of PPO/HMO/HDHP plans
+p_f_ppo_ppohmo_from_er     Multi-person HIU's probability of taking up the PPO family
+                           plan when there is an ESI offer of PPO/HMO plans
+p_f_hmo_ppohmo_from_er     Multi-person HIU's probability of taking up the HMO family
+                           plan when there is an ESI offer of PPO/HMO plans
+p_f_ppo_ppohdhp_from_er    Multi-person HIU's probability of taking up the PPO family
+                           plan when there is an ESI offer of PPO/HDHP plans
+p_f_hdhp_ppohdhp_from_er   Multi-person HIU's probability of taking up the HDHP family
+                           plan when there is an ESI offer of PPO/HDHP plans
+p_f_hmo_hmohdhp_from_er    Multi-person HIU's probability of taking up the HMO family
+                           plan when there is an ESI offer of HMO/HDHP plans
+p_f_hdhp_hmohdhp_from_er   Multi-person HIU's probability of taking up the HDHP family
+                           plan when there is an ESI offer of HMO/HDHP plans
+p_f_ppo_ppo_from_er        Multi-person HIU's probability of taking up the PPO family
+                           plan when there is an ESI offer of PPO plan
+p_f_hmo_hmo_from_er        Multi-person HIU's probability of taking up the HMO family
+                           plan when there is an ESI offer of HMO plan
+p_f_hdhp_hdhp_from_er      Multi-person HIU's probability of taking up the HDHP family
+                           plan when there is an ESI offer of HDHP plan
+p_s_ppo_all3_from_er       Single-person HIU's probability of taking up the PPO single
+                           plan when there is an ESI offer of PPO/HMO/HDHP plans
+p_s_hmo_all3_from_er       Single-person HIU's probability of taking up the HMO single
+                           plan when there is an ESI offer of PPO/HMO/HDHP plans
+p_s_hdhp_all3_from_er      Single-person HIU's probability of taking up the HDHP single
+                           plan when there is an ESI offer of PPO/HMO/HDHP plans
+p_s_ppo_ppohmo_from_er     Single-person HIU's probability of taking up the PPO single
+                           plan when there is an ESI offer of PPO/HMO plans
+p_s_hmo_ppohmo_from_er     Single-person HIU's probability of taking up the HMO single
+                           plan when there is an ESI offer of PPO/HMO plans
+p_s_ppo_ppohdhp_from_er    Single-person HIU's probability of taking up the PPO single
+                           plan when there is an ESI offer of PPO/HDHP plans
+p_s_hdhp_ppohdhp_from_er   Single-person HIU's probability of taking up the HDHP single
+                           plan when there is an ESI offer of PPO/HDHP plans
+p_s_hmo_hmohdhp_from_er    Single-person HIU's probability of taking up the HMO single
+                           plan when there is an ESI offer of HMO/HDHP plans
+p_s_hdhp_hmohdhp_from_er   Single-person HIU's probability of taking up the HDHP single
+                           plan when there is an ESI offer of HMO/HDHP plans
+p_s_ppo_ppo_from_er        Single-person HIU's probability of taking up the PPO single
+                           plan when there is an ESI offer of PPO plan
+p_s_hmo_hmo_from_er        Single-person HIU's probability of taking up the HMO single
+                           plan when there is an ESI offer of HMO plan
+p_s_hdhp_hdhp_from_er      Single-person HIU's probability of taking up the HDHP single
+                           plan when there is an ESI offer of HDHP plan
+prem_esi_hdhp_f            HIU-level premium of a HDHP family plan
+prem_esi_hmo_f             HIU-level premium of a HMO family plan
+prem_esi_ppo_f             HIU-level premium of a PPO family plan
+prem_ee_esi_hdhp_f         HIU-level employee's share of a HDHP family plan
+prem_ee_esi_hmo_f          HIU-level employee's share of a HMO family plan
+prem_ee_esi_ppo_f          HIU-level employee's share of a PPO family plan
+prem_er_esi_hdhp_f         HIU-level employer's share of a HDHP family plan
+prem_er_esi_hmo_f          HIU-level employer's share of a HMO family plan
+prem_er_esi_ppo_f          HIU-level employer's share of a PPO family plan
+prem_esi_hdhp_s            HIU-level premium of a HDHP single plan
+prem_esi_hmo_s             HIU-level premium of a HMO single plan
+prem_esi_ppo_s             HIU-level premium of a PPO single plan
+prem_ee_esi_hdhp_s         HIU-level employee's share of a HDHP single plan
+prem_ee_esi_hmo_s          HIU-level employee's share of a HMO single plan
+prem_ee_esi_ppo_s          HIU-level employee's share of a PPO single plan
+prem_er_esi_hdhp_s         HIU-level employer's share of a HDHP single plan
+prem_er_esi_hmo_s          HIU-level employer's share of a HMO single plan
+prem_er_esi_ppo_s          HIU-level employer's share of a PPO single plan
+prem_hsa_esi_hdhp_s        Employer's HSA contribution to a single HDHP plan
+prem_hsa_esi_hdhp_f        Employer's HSA contribution to a family HDHP plan
+exch_subsidy_all3_o      HIU-level premium tax credits through marketplace when
+                         there is an ESI offer of PPO/HMO/HDHP plans
+exch_subsidy_ppohmo_o    HIU-level premium tax credits through marketplace when
+                         there is an ESI offer of PPO/HMO plans
+exch_subsidy_ppohdhp_o   HIU-level premium tax credits through marketplace when
+                         there is an ESI offer of PPO/HDHP plans
+exch_subsidy_hmohdhp_o   HIU-level premium tax credits through marketplace when
+                         there is an ESI offer of HMO/HDHP plans
+exch_subsidy_ppo_o       HIU-level premium tax credits through marketplace when
+                         there is an ESI offer of PPO plan
+exch_subsidy_hmo_o       HIU-level premium tax credits through marketplace when
+                         there is an ESI offer of HMO plan
+exch_subsidy_hdhp_o      HIU-level premium tax credits through marketplace when
+                         there is an ESI offer of HDHP plan
+exch_subsidy_no          HIU-level premium tax credits through marketplace when
+                         there is no ESI offer
+U_exb_hiu1_all3_o        Single-person HIU utility: Bronze single plan in marketplace
+                         when there is an ESI offer of PPO/HMO/HDHP plans
+U_exs_hiu1_all3_o        Single-person HIU utility: Silver single plan in marketplace
+                         when there is an ESI offer of PPO/HMO/HDHP plans
+U_exg_hiu1_all3_o        Single-person HIU utility: Gold single plan in marketplace
+                         when there is an ESI offer of PPO/HMO/HDHP plans
+U_exb_hiu1_ppohmo_o      Single-person HIU utility: Bronze single plan in marketplace
+                         when there is an ESI offer of PPO/HMO plans
+U_exs_hiu1_ppohmo_o      Single-person HIU utility: Silver single plan in marketplace
+                         when there is an ESI offer of PPO/HMO plans
+U_exg_hiu1_ppohmo_o      Single-person HIU utility: Gold single plan in marketplace
+                         when there is an ESI offer of PPO/HMO plans
+U_exb_hiu1_ppohdhp_o     Single-person HIU utility: Bronze single plan in marketplace
+                         when there is an ESI offer of PPO/HDHP plans
+U_exs_hiu1_ppohdhp_o     Single-person HIU utility: Silver single plan in marketplace
+                         when there is an ESI offer of PPO/HDHP plans
+U_exg_hiu1_ppohdhp_o     Single-person HIU utility: Gold single plan in marketplace
+                         when there is an ESI offer of PPO/HDHP plans
+U_exb_hiu1_hmohdhp_o     Single-person HIU utility: Bronze single plan in marketplace
+                         when there is an ESI offer of HMO/HDHP plans
+U_exs_hiu1_hmohdhp_o     Single-person HIU utility: Silver single plan in marketplace
+                         when there is an ESI offer of HMO/HDHP plans
+U_exg_hiu1_hmohdhp_o     Single-person HIU utility: Gold single plan in marketplace
+                         when there is an ESI offer of HMO/HDHP plans
+U_exb_hiu1_ppo_o         Single-person HIU utility: Bronze single plan in marketplace
+                         when there is an ESI offer of PPO plans
+U_exs_hiu1_ppo_o         Single-person HIU utility: Silver single plan in marketplace
+                         when there is an ESI offer of PPO plans
+U_exg_hiu1_ppo_o         Single-person HIU utility: Gold single plan in marketplace
+                         when there is an ESI offer of PPO plans
+U_exb_hiu1_hmo_o       Single-person HIU utility: Bronze single plan in marketplace
+                       when there is an ESI offer of HMO plans
+U_exs_hiu1_hmo_o       Single-person HIU utility: Silver single plan in marketplace
+                       when there is an ESI offer of HMO plans
+U_exg_hiu1_hmo_o       Single-person HIU utility: Gold single plan in marketplace
+                       when there is an ESI offer of HMO plans
+U_exb_hiu1_hdhp_o      Single-person HIU utility: Bronze single plan in marketplace
+                       when there is an ESI offer of HDHP plans
+U_exs_hiu1_hdhp_o      Single-person HIU utility: Silver single plan in marketplace
+                       when there is an ESI offer of HDHP plans
+U_exg_hiu1_hdhp_o      Single-person HIU utility: Gold single plan in marketplace
+                       when there is an ESI offer of HDHP plans
+U_exb_hiu1_no          Single-person HIU utility: Bronze single plan in marketplace
+                       when there is no ESI offer
+U_exs_hiu1_no          Single-person HIU utility: Silver single plan in marketplace
+                       when there is no ESI offer
+U_exg_hiu1_no          Single-person HIU utility: Gold single plan in marketplace
+                       when there is no ESI offer
+U_ngb_hiu1_all3_o      Single-person HIU utility: Bronze single plan outside
+                       marketplace when there is an ESI offer of PPO/HMO/HDHP
+                       plans
+U_ngs_hiu1_all3_o      Single-person HIU utility: Silver single plan outside
+                       marketplace when there is an ESI offer of PPO/HMO/HDHP
+                       plans
+U_ngg_hiu1_all3_o      Single-person HIU utility: Gold single plan outside
+                       marketplace when there is an ESI offer of PPO/HMO/HDHP
+                       plans
+U_ngb_hiu1_ppohmo_o    Single-person HIU utility: Bronze single plan outside
+                       marketplace when there is an ESI offer of PPO/HMO plans
+U_ngs_hiu1_ppohmo_o    Single-person HIU utility: Silver single plan outside
+                       marketplace when there is an ESI offer of PPO/HMO plans
+U_ngg_hiu1_ppohmo_o    Single-person HIU utility: Gold single plan outside
+                       marketplace when there is an ESI offer of PPO/HMO plans
+U_ngb_hiu1_ppohdhp_o   Single-person HIU utility: Bronze single plan outside
+                       marketplace when there is an ESI offer of PPO/HDHP plans
+U_ngs_hiu1_ppohdhp_o   Single-person HIU utility: Silver single plan outside
+                       marketplace when there is an ESI offer of PPO/HDHP plans
+U_ngg_hiu1_ppohdhp_o   Single-person HIU utility: Gold single plan outside
+                       marketplace when there is an ESI offer of PPO/HDHP plans
+U_ngb_hiu1_hmohdhp_o   Single-person HIU utility: Bronze single plan outside
+                       marketplace when there is an ESI offer of HMO/HDHP plans
+U_ngs_hiu1_hmohdhp_o   Single-person HIU utility: Silver single plan outside
+                       marketplace when there is an ESI offer of HMO/HDHP plans
+U_ngg_hiu1_hmohdhp_o   Single-person HIU utility: Gold single plan outside
+                       marketplace when there is an ESI offer of HMO/HDHP plans
+U_ngb_hiu1_ppo_o       Single-person HIU utility: Bronze single plan outside
+                       marketplace when there is an ESI offer of PPO plans
+U_ngs_hiu1_ppo_o        Single-person HIU utility: Silver single plan outside
+                        marketplace when there is an ESI offer of PPO plans
+U_ngg_hiu1_ppo_o        Single-person HIU utility: Gold single plan outside
+                        marketplace when there is an ESI offer of PPO plans
+U_ngb_hiu1_hmo_o        Single-person HIU utility: Bronze single plan outside
+                        marketplace when there is an ESI offer of HMO plans
+U_ngs_hiu1_hmo_o        Single-person HIU utility: Silver single plan outside
+                        marketplace when there is an ESI offer of HMO plans
+U_ngg_hiu1_hmo_o        Single-person HIU utility: Gold single plan outside
+                        marketplace when there is an ESI offer of HMO plans
+U_ngb_hiu1_hdhp_o       Single-person HIU utility: Bronze single plan outside
+                        marketplace when there is an ESI offer of HDHP plans
+U_ngs_hiu1_hdhp_o       Single-person HIU utility: Silver single plan outside
+                        marketplace when there is an ESI offer of HDHP plans
+U_ngg_hiu1_hdhp_o       Single-person HIU utility: Gold single plan outside
+                        marketplace when there is an ESI offer of HDHP plans
+U_ngb_hiu1_no           Single-person HIU utility: Bronze single plan outside
+                        marketplace when there is no ESI offer
+U_ngs_hiu1_no           Single-person HIU utility: Silver single plan outside
+                        marketplace when there is no ESI offer
+U_ngg_hiu1_no           Single-person HIU utility: Gold single plan outside
+                        marketplace when there is no ESI offer
+U_esi_S_ppo_hiu1        Single-person HIU utility: PPO
+U_esi_S_hmo_hiu1        Single-person HIU utility: HMO
+U_esi_S_hdhp_hiu1       Single-person HIU utility: HDHP
+U_pub_hiu1              Single-person HIU utility: Medicaid
+U_un_hiu1               Single-person HIU utility: uninsured
+U_exb_hiu1p_all3_o      Multi-person HIU utility: Bronze family plan in marketplace
+                        when there is an ESI offer of PPO/HMO/HDHP plans
+U_exs_hiu1p_all3_o      Multi-person HIU utility: Silver family plan in marketplace
+                        when there is an ESI offer of PPO/HMO/HDHP plans
+U_exg_hiu1p_all3_o      Multi-person HIU utility: Gold family plan in marketplace
+                        when there is an ESI offer of PPO/HMO/HDHP plans
+U_exb_hiu1p_ppohmo_o    Multi-person HIU utility: Bronze family plan in marketplace
+                        when there is an ESI offer of PPO/HMO plans
+U_exs_hiu1p_ppohmo_o    Multi-person HIU utility: Silver family plan in marketplace
+                        when there is an ESI offer of PPO/HMO plans
+U_exg_hiu1p_ppohmo_o    Multi-person HIU utility: Gold family plan in marketplace
+                        when there is an ESI offer of PPO/HMO plans
+U_exb_hiu1p_ppohdhp_o   Multi-person HIU utility: Bronze family plan in marketplace
+                        when there is an ESI offer of PPO/HDHP plans
+U_exs_hiu1p_ppohdhp_o   Multi-person HIU utility: Silver family plan in marketplace
+                        when there is an ESI offer of PPO/HDHP plans
+U_exg_hiu1p_ppohdhp_o   Multi-person HIU utility: Gold family plan in marketplace
+                        when there is an ESI offer of PPO/HDHP plans
+U_exb_hiu1p_hmohdhp_o   Multi-person HIU utility: Bronze family plan in marketplace
+                        when there is an ESI offer of HMO/HDHP plans
+U_exs_hiu1p_hmohdhp_o   Multi-person HIU utility: Silver family plan in marketplace
+                        when there is an ESI offer of HMO/HDHP plans
+U_exg_hiu1p_hmohdhp_o   Multi-person HIU utility: Gold family plan in marketplace
+                        when there is an ESI offer of HMO/HDHP plans
+U_exb_hiu1p_ppo_o       Multi-person HIU utility: Bronze family plan in marketplace
+                        when there is an ESI offer of PPO plans
+U_exs_hiu1p_ppo_o       Multi-person HIU utility: Silver family plan in marketplace
+                        when there is an ESI offer of PPO plans
+U_exg_hiu1p_ppo_o       Multi-person HIU utility: Gold family plan in marketplace
+                        when there is an ESI offer of PPO plans
+U_exb_hiu1p_hmo_o       Multi-person HIU utility: Bronze family plan in marketplace
+                        when there is an ESI offer of HMO plans
+U_exs_hiu1p_hmo_o       Multi-person HIU utility: Silver family plan in marketplace
+                        when there is an ESI offer of HMO plans
+U_exg_hiu1p_hmo_o       Multi-person HIU utility: Gold family plan in marketplace
+                        when there is an ESI offer of HMO plans
+U_exb_hiu1p_hdhp_o      Multi-person HIU utility: Bronze family plan in marketplace
+                        when there is an ESI offer of HDHP plans
+U_exs_hiu1p_hdhp_o      Multi-person HIU utility: Silver family plan in marketplace
+                        when there is an ESI offer of HDHP plans
+U_exg_hiu1p_hdhp_o      Multi-person HIU utility: Gold family plan in marketplace
+                        when there is an ESI offer of HDHP plans
+U_exb_hiu1p_no          Multi-person HIU utility: Bronze family plan in marketplace
+                        when there is no ESI offer
+U_exs_hiu1p_no          Multi-person HIU utility: Silver family plan in marketplace
+                        when there is no ESI offer
+U_exg_hiu1p_no          Multi-person HIU utility: Gold family plan in marketplace
+                        when there is no ESI offer
+U_ngb_hiu1p_all3_o      Multi-person HIU utility: Bronze family plan outside
+                        marketplace when there is an ESI offer of PPO/HMO/HDHP
+                        plans
+U_ngs_hiu1p_all3_o      Multi-person HIU utility: Silver family plan outside
+                        marketplace when there is an ESI offer of PPO/HMO/HDHP
+                        plans
+U_ngg_hiu1p_all3_o      Multi-person HIU utility: Gold family plan outside
+                        marketplace when there is an ESI offer of PPO/HMO/HDHP
+                        plans
+U_ngb_hiu1p_ppohmo_o    Multi-person HIU utility: Bronze family plan outside
+                        marketplace when there is an ESI offer of PPO/HMO plans
+U_ngs_hiu1p_ppohmo_o    Multi-person HIU utility: Silver family plan outside
+                        marketplace when there is an ESI offer of PPO/HMO plans
+U_ngg_hiu1p_ppohmo_o    Multi-person HIU utility: Gold family plan outside
+                        marketplace when there is an ESI offer of PPO/HMO plans
+U_ngb_hiu1p_ppohdhp_o   Multi-person HIU utility: Bronze family plan outside
+                        marketplace when there is an ESI offer of PPO/HDHP plans
+U_ngs_hiu1p_ppohdhp_o   Multi-person HIU utility: Silver family plan outside
+                        marketplace when there is an ESI offer of PPO/HDHP plans
+U_ngg_hiu1p_ppohdhp_o   Multi-person HIU utility: Gold family plan outside
+                        marketplace when there is an ESI offer of PPO/HDHP plans
+U_ngb_hiu1p_hmohdhp_o   Multi-person HIU utility: Bronze family plan outside
+                        marketplace when there is an ESI offer of HMO/HDHP plans
+U_ngs_hiu1p_hmohdhp_o   Multi-person HIU utility: Silver family plan outside
+                        marketplace when there is an ESI offer of HMO/HDHP plans
+U_ngg_hiu1p_hmohdhp_o   Multi-person HIU utility: Gold family plan outside
+                        marketplace when there is an ESI offer of HMO/HDHP plans
+U_ngb_hiu1p_ppo_o       Multi-person HIU utility: Bronze family plan outside
+                        marketplace when there is an ESI offer of PPO plans
+U_ngs_hiu1p_ppo_o       Multi-person HIU utility: Silver family plan outside
+                        marketplace when there is an ESI offer of PPO plans
+U_ngg_hiu1p_ppo_o       Multi-person HIU utility: Gold family plan outside
+                        marketplace when there is an ESI offer of PPO plans
+U_ngb_hiu1p_hmo_o       Multi-person HIU utility: Bronze family plan outside
+                        marketplace when there is an ESI offer of HMO plans
+U_ngs_hiu1p_hmo_o       Multi-person HIU utility: Silver family plan outside
+                        marketplace when there is an ESI offer of HMO plans
+U_ngg_hiu1p_hmo_o       Multi-person HIU utility: Gold family plan outside
+                        marketplace when there is an ESI offer of HMO plans
+U_ngb_hiu1p_hdhp_o      Multi-person HIU utility: Bronze family plan outside
+                        marketplace when there is an ESI offer of HDHP plans
+U_ngs_hiu1p_hdhp_o      Multi-person HIU utility: Silver family plan outside
+                        marketplace when there is an ESI offer of HDHP plans
+U_ngg_hiu1p_hdhp_o      Multi-person HIU utility: Gold family plan outside
+                        marketplace when there is an ESI offer of HDHP plans
+U_ngb_hiu1p_no          Multi-person HIU utility: Bronze family plan outside
+                        marketplace when there is no ESI offer
+U_ngs_hiu1p_no          Multi-person HIU utility: Silver family plan outside
+                        marketplace when there is no ESI offer
+U_ngg_hiu1p_no          Multi-person HIU utility: Gold family plan outside
+                        marketplace when there is no ESI offer
+U_esi_F_ppo_1           Multi-person HIU utility: take up 1st head of HIU's PPO family
+                        plan
+U_esi_F_ppo_2           Multi-person HIU utility: take up 2nd head of HIU's PPO
+                        family plan
+U_esi_F_ppo_1_ofm       Multi-person HIU utility: take up 1st head of HIU's PPO family
+                        plan (other family member)
+U_esi_F_ppo_2_ofm       Multi-person HIU utility: take up 2nd head of HIU's PPO
+                        family plan (other family member)
+U_esi_F_hmo_1           Multi-person HIU utility: take up 1st head of HIU's HMO
+                        family plan
+U_esi_F_hmo_2           Multi-person HIU utility: take up 2nd head of HIU's HMO
+                        family plan
+U_esi_F_hmo_1_ofm       Multi-person HIU utility: take up 1st head of HIU's HMO
+                        family plan (other family member)
+U_esi_F_hmo_2_ofm       Multi-person HIU utility: take up 2nd head of HIU's HMO
+                        family plan (other family member)
+U_esi_F_hdhp_1          Multi-person HIU utility: take up 1st head of HIU's HDHP
+                        family plan
+U_esi_F_hdhp_2          Multi-person HIU utility: take up 2nd head of HIU's HDHP
+                        family plan
+U_esi_F_hdhp_1_ofm      Multi-person HIU utility: take up 1st head of HIU's HDHP
+                        family plan (other family member)
+U_esi_F_hdhp_2_ofm      Multi-person HIU utility: take up 2nd head of HIU's HDHP
+                        family plan (other family member)
+U_esi_fdbl_ppo_1        Multi-person HIU utility: take up 1st head of HIU's PPO family
+                        plan and members enroll in Medicaid if eligible
+U_esi_fdbl_ppo_2        Multi-person HIU utility: take up 2nd head of HIU's PPO
+                        family plan and members enroll in Medicaid if eligible
+U_esi_fdbl_ppo_1_ofm    Multi-person HIU utility: take up 1st head of HIU's PPO family
+                        plan (other family member) and members enroll in Medicaid
+                        if eligible
+U_esi_fdbl_ppo_2_ofm    Multi-person HIU utility: take up 2nd head of HIU's PPO
+                        family plan (other family member) and members enroll in
+                        Medicaid if eligible
+U_esi_fdbl_hmo_1        Multi-person HIU utility: take up 1st head of HIU's HMO
+                        family plan and members enroll in Medicaid if eligible
+U_esi_fdbl_hmo_2        Multi-person HIU utility: take up 2nd head of HIU's HMO
+                        family plan and members enroll in Medicaid if eligible
+U_esi_fdbl_hmo_1_ofm    Multi-person HIU utility: take up 1st head of HIU's HMO
+                        family plan (other family member) and members enroll in
+                        Medicaid if eligible
+U_esi_fdbl_hmo_2_ofm    Multi-person HIU utility: take up 2nd head of HIU's HMO
+                        family plan (other family member) and members enroll in
+                        Medicaid if eligible
+U_esi_fdbl_hdhp_1       Multi-person HIU utility: take up 1st head of HIU's HDHP
+                        family plan and members enroll in Medicaid if eligible
+U_esi_fdbl_hdhp_2       Multi-person HIU utility: take up 2nd head of HIU's HDHP
+                        family plan and members enroll in Medicaid if eligible
+U_esi_fdbl_hdhp_1_ofm   Multi-person HIU utility: take up 1st head of HIU's HDHP
+                        family plan (other family member) and members enroll in
+                        Medicaid if eligible
+U_esi_fdbl_hdhp_2_ofm   Multi-person HIU utility: take up 2nd head of HIU's HDHP
+                        family plan (other family member) and members enroll in
+                        Medicaid if eligible
+U_esi_S_ppo_1_1         Multi-person HIU utility: a head of HIU takes up a PPO single
+                        plan and other people go uninsured
+U_esi_S_hmo_1_1         Multi-person HIU utility: a head of HIU takes up a HMO single
+                        plan and other people go uninsured
+U_esi_S_hdhp_1_1       Multi-person HIU utility: a head of HIU takes up a HDHP single
+                       plan and other people go uninsured
+U_esi_S_ppo_1_1_ofm    Multi-person HIU utility: a head of HIU takes up a PPO single
+                       plan (other family member) and other people go uninsured
+U_esi_S_hmo_1_1_ofm    Multi-person HIU utility: a head of HIU takes up a HMO single
+                       plan (other family member) and other people go uninsured
+U_esi_S_hdhp_1_1_ofm   Multi-person HIU utility: a head of HIU takes up a HDHP single
+                       plan (other family member) and other people go uninsured
+U_esi_S_ppo_2_1        Multi-person HIU utility: 1st head of HIU takes up a PPO
+                       single plan when there are two offers and other people go
+                       uninsured
+U_esi_S_hmo_2_1        Multi-person HIU utility: 1st head of HIU takes up a HMO
+                       single plan when there are two offers and other people go
+                       uninsured
+U_esi_S_hdhp_2_1       Multi-person HIU utility: 1st head of HIU takes up a HDHP
+                       single plan when there are two offers and other people go
+                       uninsured
+U_esi_S_ppo_2_1_ofm    Multi-person HIU utility: 1st head of HIU takes up a PPO
+                       single plan (other family member) when there are two offers
+                       and other people go uninsured
+U_esi_S_hmo_2_1_ofm    Multi-person HIU utility: 1st head of HIU takes up a HMO
+                       single plan (other family member) when there are two offers
+                       and other people go uninsured
+U_esi_S_hdhp_2_1_ofm   Multi-person HIU utility: 1st head of HIU takes up a HDHP
+                       single plan (other family member) when there are two offers
+                       and other people go uninsured
+U_esi_S_ppo_2_2        Multi-person HIU utility: 2nd head of HIU takes up a PPO
+                       single plan when there are two offers and other people go
+                       uninsured
+U_esi_S_hmo_2_2        Multi-person HIU utility: 2nd head of HIU takes up a HMO
+                       single plan when there are two offers and other people go
+                       uninsured
+U_esi_S_hdhp_2_2       Multi-person HIU utility: 2nd head of HIU takes up a HDHP
+                       single plan when there are two offers and other people go
+                       uninsured
+U_esi_S_ppo_2_2_ofm    Multi-person HIU utility: 2nd head of HIU takes up a PPO
+                       single plan (other family member) when there are two offers
+                       and other people go uninsured
+U_esi_S_hmo_2_2_ofm    Multi-person HIU utility: 2nd head of HIU takes up a HMO
+                       single plan (other family member) when there are two offers
+                       and other people go uninsured
+U_esi_S_hdhp_2_2_ofm   Multi-person HIU utility: 2nd head of HIU takes up a HDHP
+                       single plan (other family member) when there are two offers
+                       and other people go uninsured
+U_esi_S_ppoppo_2_12    Multi-person HIU utility: 1st head of HIU takes up a PPO
+                       single plan and 2nd takes up a PPO single plan
+U_esi_S_ppohmo_2_12       Multi-person HIU utility: 1st head of HIU takes up a PPO
+                          single plan and 2nd takes up a HMO single plan
+U_esi_S_ppohdhp_2_12      Multi-person HIU utility: 1st head of HIU takes up a PPO
+                          single plan and 2nd takes up a HDHP single plan
+U_esi_S_hmoppo_2_12       Multi-person HIU utility: 1st head of HIU takes up a HMO
+                          single plan and 2nd takes up a PPO single plan
+U_esi_S_hmohmo_2_12       Multi-person HIU utility: 1st head of HIU takes up a HMO
+                          single plan and 2nd takes up a HMO single plan
+U_esi_S_hmohdhp_2_12      Multi-person HIU utility: 1st head of HIU takes up a HMO
+                          single plan and 2nd takes up a HDHP single plan
+U_esi_S_hdhpppo_2_12      Multi-person HIU utility: 1st head of HIU takes up a HDHP
+                          single plan and 2nd takes up a PPO single plan
+U_esi_S_hdhphmo_2_12      Multi-person HIU utility: 1st head of HIU takes up a HDHP
+                          single plan and 2nd takes up a HMO single plan
+U_esi_S_hdhphdhp_2_12     Multi-person HIU utility: 1st head of HIU takes up a HDHP
+                          single plan and 2nd takes up a HDHP single plan
+U_esi_sdbl_ppo_1_1        Multi-person HIU utility: a head of HIU takes up a PPO single
+                          plan and other people go uninsured and enroll in Medicaid if
+                          eligible
+U_esi_sdbl_hmo_1_1        Multi-person HIU utility: a head of HIU takes up a HMO single
+                          plan and other people go uninsured and enroll in Medicaid if
+                          eligible
+U_esi_sdbl_hdhp_1_1       Multi-person HIU utility: a head of HIU takes up a HDHP single
+                          plan and other people go uninsured and enroll in Medicaid if
+                          eligible
+U_esi_sdbl_ppo_1_1_ofm    Multi-person HIU utility: a head of HIU takes up a PPO single
+                          plan (other family member) and other people go uninsured
+                          and enroll in Medicaid if eligible
+U_esi_sdbl_hmo_1_1_ofm    Multi-person HIU utility: a head of HIU takes up a HMO single
+                          plan (other family member) and other people go uninsured
+                          and enroll in Medicaid if eligible
+U_esi_sdbl_hdhp_1_1_ofm   Multi-person HIU utility: a head of HIU takes up a HDHP single
+                          plan (other family member) and other people go uninsured
+                          and enroll in Medicaid if eligible
+U_esi_sdbl_ppo_2_1        Multi-person HIU utility: 1st head of HIU takes up a PPO
+                          single plan when there are two offers and other people go
+                          uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_hmo_2_1        Multi-person HIU utility: 1st head of HIU takes up a HMO
+                          single plan when there are two offers and other people go
+                          uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_hdhp_2_1       Multi-person HIU utility: 1st head of HIU takes up a HDHP
+                          single plan when there are two offers and other people go
+                          uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_ppo_2_1_ofm    Multi-person HIU utility: 1st head of HIU takes up a PPO
+                          single plan (other family member) when there are two offers
+                          and other people go uninsured and enroll in Medicaid if
+                          eligible
+U_esi_sdbl_hmo_2_1_ofm    Multi-person HIU utility: 1st head of HIU takes up a HMO
+                          single plan (other family member) when there are two offers
+                          and other people go uninsured and enroll in Medicaid if
+                          eligible
+U_esi_sdbl_hdhp_2_1_ofm   Multi-person HIU utility: 1st head of HIU takes up a HDHP
+                          single plan (other family member) when there are two offers
+                          and other people go uninsured and enroll in Medicaid if
+                          eligible
+U_esi_sdbl_ppo_2_2        Multi-person HIU utility: 2nd head of HIU takes up a PPO
+                          single plan when there are two offers and other people go
+                          uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_hmo_2_2        Multi-person HIU utility: 2nd head of HIU takes up a HMO
+                          single plan when there are two offers and other people go
+                          uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_hdhp_2_2       Multi-person HIU utility: 2nd head of HIU takes up a HDHP
+                          single plan when there are two offers and other people go
+                          uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_ppo_2_2_ofm    Multi-person HIU utility: 2nd head of HIU takes up a PPO
+                          single plan (other family member) when there are two offers
+                          and other people go uninsured and enroll in Medicaid if
+                          eligible
+U_esi_sdbl_hmo_2_2_ofm    Multi-person HIU utility: 2nd head of HIU takes up a HMO
+                          single plan (other family member) when there are two offers
+                          and other people go uninsured and enroll in Medicaid if
+                          eligible
+U_esi_sdbl_hdhp_2_2_ofm   Multi-person HIU utility: 2nd head of HIU takes up a HDHP
+                          single plan (other family member) when there are two offers
+                          and other people go uninsured and enroll in Medicaid if
+                          eligible
+U_esi_sdbl_ppoppo_2_12    Multi-person HIU utility: 1st head of HIU takes up a PPO
+                          single plan, 2nd takes up a PPO single plan, other people go
+                          uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_ppohmo_2_12    Multi-person HIU utility: 1st head of HIU takes up a PPO
+                          single plan, other people go uninsured and enroll in Medicaid
+                          if eligible , 2nd takes up a HMO single plan, other people go
+                          uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_ppohdhp_2_12   Multi-person HIU utility: 1st head of HIU takes up a PPO
+                          single plan, other people go uninsured and enroll in Medicaid
+                          if eligible , 2nd takes up a HDHP single plan, other people go
+                          uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_hmoppo_2_12    Multi-person HIU utility: 1st head of HIU takes up a HMO
+                          single plan, other people go uninsured and enroll in Medicaid
+                          if eligible , 2nd takes up a PPO single plan, other people go
+                          uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_hmohmo_2_12    Multi-person HIU utility: 1st head of HIU takes up a HMO
+                          single plan, other people go uninsured and enroll in Medicaid
+                           if eligible , 2nd takes up a HMO single plan, other people go
+                           uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_hmohdhp_2_12    Multi-person HIU utility: 1st head of HIU takes up a HMO
+                           single plan, other people go uninsured and enroll in Medicaid
+                           if eligible , 2nd takes up a HDHP single plan, other people go
+                           uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_hdhpppo_2_12    Multi-person HIU utility: 1st head of HIU takes up a HDHP
+                           single plan, other people go uninsured and enroll in Medicaid
+                           if eligible , 2nd takes up a PPO single plan, other people go
+                           uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_hdhphmo_2_12    Multi-person HIU utility: 1st head of HIU takes up a HDHP
+                           single plan, other people go uninsured and enroll in Medicaid
+                           if eligible , 2nd takes up a HMO single plan, other people go
+                           uninsured and enroll in Medicaid if eligible
+U_esi_sdbl_hdhphdhp_2_12   Multi-person HIU utility: 1st head of HIU takes up a HDHP
+                           single plan, other people go uninsured and enroll in Medicaid
+                           if eligible , 2nd takes up a HDHP single plan, other people go
+                           uninsured and enroll in Medicaid if eligible
+U_pub_hiu1p                Multi-person HIU utility: Medicaid
+U_un_hiu1p                 Multi-person HIU utility: uninsured
+afford_offer_ppo           An indicator of having an affordable PPO offer
+afford_offer_hmo           An indicator of having an affordable HMO offer
+afford_offer_hdhp          An indicator of having an affordable HDHP offer
+afford_offer_infam         An indicator of an affordable offer from another family
+                           member
+
+
+sim_employer_offers.sas
+Variable Name              Description
+pid                        Unique Personal ID
+offer_sim                  Offer alternative chosen in current year: 0 means no offer. 1-
+                           7 means an offer of a plan or a combination of plans
+offer_sim_lastyear         Offer alternative chosen in previous year: 0 means no offer.
+                           1-7 means an offer of a plan or a plan combination
+h_esi_firmoffers           An indicator showing whether any employment-based
+                           insurance is offered in current year
+offer_hdhp_sim             An indicator showing whether HDHP Plan is offered in current
+                           year
+offer_hmo_sim              An indicator showing whether HMO Plan is offered in current
+                           year
+offer_ppo_sim              An indicator showing whether PPO Plan is offered in current
+                           year
+wtp_1                      Firm-level average willingness to pay measured in dollars per
+                           employee: HDHP; a shorthand for wtp_hdhp
+wtp_2                      Firm-level average willingness to pay measured in dollars per
+                           employee: HMO; a shorthand for wtp_hmo
+wtp_3                    Firm-level average willingness to pay measured in dollars per
+                         employee: PPO; a shorthand for wtp_ppo
+wtp_12                   Firm-level average willingness to pay measured in dollars per
+                         employee: HDHP/HMO; a shorthand for wtp_hmohdhp
+wtp_13                   Firm-level average willingness to pay measured in dollars per
+                         employee: HDHP/PPO; a shorthand for wtp_ppohdhp
+wtp_23                   Firm-level average willingness to pay measured in dollars per
+                         employee: HMO/PPO measured in dollars per employee; a
+                         shorthand for wtp_ppohmo
+wtp_123                  Firm-level average willingness to pay measured in dollars per
+                         employee: HDHP/HMO/PPO measured in dollars per
+                         employee; a shorthand for wtp_all3
+taxbenefit_1             Firm-level tax benefit measured in dollars per employee:
+                         HDHP; a shorthand for taxbenefit_hdhp
+taxbenefit_2             Firm-level tax benefit measured in dollars per employee:
+                         HMO measured in dollars per employee; a shorthand for
+                         taxbenefit_hmo
+taxbenefit_3             Firm-level tax benefit measured in dollars per employee: PPO;
+                         a shorthand for taxbenefit_ppo
+taxbenefit_12            Firm-level tax benefit measured in dollars per employee:
+                         HDHP/HMO; a shorthand for taxbenefit_hmohdhp
+taxbenefit_13            Firm-level tax benefit measured in dollars per employee:
+                         HDHP/PPO; a shorthand for taxbenefit_ppohdhp
+taxbenefit_23            Firm-level tax benefit measured in dollars per employee:
+                         HMO/PPO; a shorthand for taxbenefit_ppohmo
+taxbenefit_123           Firm-level tax benefit measured in dollars per employee:
+                         HDHP/HMO/PPO; a shorthand for taxbenefit_all3
+obj_function_value_1     Obj. function value incl. disturbance: HDHP
+obj_function_value_2     Obj. function value incl. disturbance: HMO
+obj_function_value_3     Obj. function value incl. disturbance: PPO
+obj_function_value_12    Obj. function value incl. disturbance: HDHP/HMO
+obj_function_value_13    Obj. function value incl. disturbance: HDHP/PPO
+obj_function_value_23    Obj. function value incl. disturbance: HMO/PPO
+obj_function_value_123   Obj. function value incl. disturbance: HDHP/HMO/PPO
+switch_cost_1            Switching cost for offering an alternative other than the one
+                         they offered in the previous year: HDHP
+switch_cost_2            Switching cost for offering an alternative other than the one
+                         they offered in the previous year: HMO
+switch_cost_3            Switching cost for offering an alternative other than the one
+                         they offered in the previous year: PPO
+switch_cost_12           Switching cost for offering an alternative other than the one
+                         they offered in the previous year: HDHP/HMO
+switch_cost_13           Switching cost for offering an alternative other than the one
+                         they offered in the previous year: HDHP/PPO
+switch_cost_23           Switching cost for offering an alternative other than the one
+                         they offered in the previous year: HMO/PPO
+switch_cost_123            Switching cost: HDHP/HMO/PPO
+er_mandate_no              Statutory employer mandate penalty: No offer
+er_mandate_hdhp            Statutory employer mandate penalty: HDHP
+er_mandate_hmo             Statutory employer mandate penalty: HMO
+er_mandate_ppo             Statutory employer mandate penalty: PPO
+er_mandate_hmohdhp         Statutory employer mandate penalty: HDHP/HMO
+er_mandate_ppohdhp         Statutory employer mandate penalty: HDHP/PPO
+er_mandate_ppohmo          Statutory employer mandate penalty: HMO/PPO
+er_mandate_all3            Statutory employer mandate penalty: HDHP/HMO/PPO
+intercept_offer            Intercept common to all firms that offer
+intercept_offer_size       Intercept that depends on the size of the firms that offer
+intercept_offer_industry   Intercept that depends on the industry the firms that offer
+                           service
+lf_firmage                 Firm age: 1 indicates a firm that has existed for less than 2
+                           years, 2 indicates a firm that has existed for 2 years or longer
+lf_firmsize                Number of total employees in a firm
+wtp                        Array of alternative-specific variables showing the firm-level
+                           average willingness to pay
+taxbenefit                 Array of alternative-specific variables showing the firm-level
+                           tax benefit
+intercept_plan             Array of alternative-specific variables showing the intercept
+                           for that alternative
+switch_cost                Array of alternative-specific variables showing the switching
+                           cost for that alternative
+employer_disturbance       Array of alternative-specific variables showing the employer
+                           disturbance for that alternative
+obj_function_value         Array of alternative-specific variables showing the value of
+                           employer objective function for that alternative
+

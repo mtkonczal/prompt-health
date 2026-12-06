@@ -1,0 +1,10 @@
+Source: Federal Reserve Board, 2022 Survey of Consumer Finances, Summary Extract Public Data (Stata format)
+Landing page: https://www.federalreserve.gov/econres/scfindex.htm
+Downloaded: 2026-11-26 09:52:00 EST
+URL: https://www.federalreserve.gov/econres/files/scfp2022s.zip
+  File: scfp2022s.zip  Bytes: 3668441  SHA256: 474753142e74a474a93a46de2a3ffa3c11ba716fef6467006fe2413f31d23e79  HTTP: 200
+  Contents: rscfp2022.dta (34,487,960 bytes; archive timestamp 2026-11-17, i.e. the Fed's current posting of the extract)
+Public data, no account or license. Five implicates per household (Y1 = implicate id, YY1 = household id); WGT is the
+household weight per implicate (sum over all implicates = 5 x households), so divide by 5 when pooling implicates.
+Dollar values are 2022 dollars (the extract's own convention); INCOME is the calendar-2021 income of the primary economic unit.
+Used by: base_file/R/12_wealth.R (wealth imputation onto the CPS base file), session 10.

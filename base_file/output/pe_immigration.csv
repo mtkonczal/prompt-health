@@ -1,0 +1,4 @@
+pe_immigration_source,pe_immigration_status,people_m
+legal_status,CITIZEN,313.12
+legal_status,LEGAL_PERMANENT_RESIDENT,15.44
+legal_status,UNDOCUMENTED,10

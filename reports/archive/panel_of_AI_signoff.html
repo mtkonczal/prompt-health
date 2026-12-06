@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Panel Sign-Off: HISIM2 Fork in the Road</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --wash: #f2f6f6;
+    --tint: #e3f0f1;
+    --ink: #16191d;
+    --muted: #4e5c5e;
+    --rule: #d2dfe0;
+    --teal: #0f5c66;
+    --amber: #d55e00;
+    --gold: #9a6e00;
+    --steel: #2f7eb2;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Libre Caslon Text", Georgia, serif;
+    font-size: 14.5px;
+    line-height: 1.54;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 36px 28px 60px;
+  }
+
+  .measure {
+    max-width: 720px;
+  }
+
+  /* Header */
+  .doc-header {
+    border-top: 2px solid var(--ink);
+    padding-top: 16px;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.16;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 74px 1fr 78px 1fr;
+    row-gap: 4px;
+    column-gap: 12px;
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .meta-label {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* Primary navigation tabs (editorial underline, no pills) */
+  .tab-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 26px;
+    border-bottom: 1px solid var(--rule);
+    margin: 0 0 24px;
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+  }
+
+  .tab-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 8px 0 10px;
+    margin-bottom: -1px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--ink);
+  }
+
+  .tab-btn:focus-visible,
+  .filter-btn:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+
+  .tab-btn[aria-selected="true"] {
+    color: var(--teal);
+    font-weight: 600;
+    border-bottom-color: var(--teal);
+  }
+
+  html.js .tab-panel {
+    display: none;
+  }
+
+  html.js .tab-panel.is-active {
+    display: block;
+  }
+
+  .noscript-heading {
+    margin: 34px 0 12px;
+    padding-top: 14px;
+    border-top: 2px solid var(--ink);
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--teal);
+  }
+
+  html.js .noscript-heading {
+    display: none;
+  }
+
+  /* Summary callout */
+  .verdict-box {
+    background: var(--wash);
+    border-left: 3px solid var(--teal);
+    padding: 14px 18px;
+    margin: 0 0 24px;
+    max-width: 780px;
+  }
+
+  .verdict-box p {
+    margin: 0 0 8px;
+  }
+
+  .verdict-box p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Headings & text */
+  h2 {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.24;
+    color: var(--ink);
+    margin: 28px 0 9px;
+  }
+
+  h3 {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.3;
+    color: var(--teal);
+    margin: 18px 0 5px;
+  }
+
+  p {
+    margin: 0 0 10px;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.87em;
+    color: var(--ink);
+  }
+
+  ul {
+    margin: 6px 0 14px;
+    padding-left: 20px;
+  }
+
+  li {
+    margin-bottom: 7px;
+  }
+
+  /* Filter bar for the sign-off matrix */
+  .table-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin: 18px 0 8px;
+  }
+
+  .table-title-block {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+  }
+
+  .table-caption {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 2px;
+  }
+
+  .table-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 14px;
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+  }
+
+  html:not(.js) .filter-group {
+    display: none;
+  }
+
+  .filter-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 3px 0 4px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .filter-btn:hover {
+    color: var(--ink);
+  }
+
+  .filter-btn[aria-pressed="true"] {
+    color: var(--teal);
+    font-weight: 600;
+    border-bottom-color: var(--teal);
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 20px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: bottom;
+  }
+
+  th .model-role {
+    display: block;
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    line-height: 1.38;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr.section-row td {
+    background: var(--wash);
+    font-weight: 600;
+    font-size: 11.8px;
+    color: var(--muted);
+    padding: 5px 8px;
+  }
+
+  tr.is-hidden {
+    display: none;
+  }
+
+  .vote-concur {
+    color: var(--teal);
+    font-weight: 600;
+  }
+
+  .vote-modify {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .vote-dissent {
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  .vote-note {
+    display: block;
+    font-size: 11.4px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .table-footnote {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* Fault-line comparison blocks (open editorial rows, no bordered cards) */
+  .fault-line {
+    padding: 14px 0 12px;
+    border-top: 1px solid var(--rule);
+    max-width: 820px;
+  }
+
+  .fault-line:first-of-type {
+    border-top: 2px solid var(--ink);
+  }
+
+  .fault-title {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600;
+    font-size: 16.5px;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+
+  .fault-sides {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 6px;
+  }
+
+  .side-label {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+
+  .side-teal {
+    color: var(--teal);
+  }
+
+  .side-amber {
+    color: var(--amber);
+  }
+
+  /* Ordered consensus steps */
+  .steps {
+    list-style: none;
+    padding-left: 0;
+    margin: 10px 0 18px;
+    counter-reset: step;
+    max-width: 780px;
+  }
+
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 26px;
+    margin-bottom: 11px;
+  }
+
+  .steps li::before {
+    content: counter(step) ".";
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    color: var(--teal);
+  }
+
+  .owner-decisions {
+    background: var(--wash);
+    border-left: 3px solid var(--amber);
+    padding: 14px 18px;
+    margin-top: 20px;
+    max-width: 780px;
+  }
+
+  .owner-decisions h3 {
+    color: var(--amber);
+    margin-top: 0;
+  }
+
+  .owner-decisions ol {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+
+  .owner-decisions li {
+    margin-bottom: 6px;
+  }
+
+  /* Reviewer dossier blocks */
+  .dossier {
+    padding: 18px 0 16px;
+    border-top: 2px solid var(--ink);
+    margin-bottom: 22px;
+    max-width: 780px;
+  }
+
+  .dossier-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .dossier-name {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600;
+    font-size: 19px;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .dossier-meta {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 12.2px;
+    color: var(--muted);
+  }
+
+  .dossier-grid {
+    display: grid;
+    grid-template-columns: 165px 1fr;
+    row-gap: 7px;
+    column-gap: 14px;
+    margin-top: 10px;
+  }
+
+  .d-key {
+    font-family: "Jost", Helvetica, Arial, sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    padding-top: 1px;
+  }
+
+  .d-val {
+    font-size: 14px;
+  }
+
+  .d-val p {
+    margin: 0 0 6px;
+  }
+
+  .d-val p:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab-btn, .filter-btn {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .page {
+      padding: 20px 14px 36px;
+    }
+    .meta-grid {
+      grid-template-columns: 68px 1fr;
+    }
+    .fault-sides {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .dossier-grid {
+      grid-template-columns: 1fr;
+      row-gap: 4px;
+    }
+    .d-key {
+      margin-top: 8px;
+    }
+  }
+
+  @media print {
+    .tab-nav, .filter-group {
+      display: none !important;
+    }
+    .page {
+      max-width: none;
+      padding: 0;
+    }
+    html, body {
+      font-size: 9.5pt;
+      line-height: 1.4;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="doc-header">
+    <h1>AI Panel Sign-Off on the HISIM2 Fork in the Road</h1>
+    <div class="meta-grid">
+      <div class="meta-label">For</div>
+      <div>Mike Konczal</div>
+      <div class="meta-label">Date</div>
+      <div>November 27, 2026</div>
+      <div class="meta-label">Panelists</div>
+      <div>Claude Opus 5.5 (Herdr reviewer pane), Gemini 4 Neon, Hydrogen, Carbon, and Argon</div>
+      <div class="meta-label">Reviewed</div>
+      <div><code>hisim2_assessment_memo.html</code> and repository commit <code>aa74f84</code></div>
+    </div>
+  </header>
+
+  <nav class="tab-nav" role="tablist" aria-label="Panel report views">
+    <button class="tab-btn" type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview">Agreements and disagreements</button>
+    <button class="tab-btn" type="button" role="tab" id="tab-dossiers" aria-selected="false" aria-controls="panel-dossiers" tabindex="-1">Individual AI verdicts</button>
+    <button class="tab-btn" type="button" role="tab" id="tab-plain" aria-selected="false" aria-controls="panel-plain" tabindex="-1">Plain-language summary</button>
+  </nav>
+
+  <!-- ==================== TAB 1: OVERVIEW & MATRIX ==================== -->
+  <section class="tab-panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+
+    <div class="verdict-box">
+      <p><strong>Updated panel verdict after Round 2 (5 of 5 unanimous): Keep building, buy review rather than modeling, and freeze Session 14 as the default.</strong> Once Mike clarified that the think-tank goal is an in-house 2027-2028 policy simulator rather than an exact CBO clone, and after Claude Opus 5.5 verified the Gemini panel's two code findings, Opus 5.5 moved onto the consensus path. All five models now agree on <strong>Session 14 as default</strong>, on <strong>cleaning up and decoupling scenario construction first</strong>, on <strong>running a blind Medicaid-loss test next</strong>, and on <strong>fixing the above-400% employer-offer mix before publishing dollar costs</strong>.</p>
+      <p><strong>What still differs (two practical scoping choices):</strong> (1) Whether to invest in upgrading the employer module to score ESI tax-exclusion and ICHRA bills in-house (Gemini Carbon and Hydrogen) or declare employer-side reforms permanently out of scope and cite outside estimates (Claude Opus 5.5); and (2) how much weight to give CBO analogs vs. Urban-style elasticity bounds in published ranges.</p>
+    </div>
+
+    <div class="table-controls">
+      <div class="table-title-block">
+        <p class="table-caption">Decision-by-decision sign-off matrix (updated after Round 2)</p>
+        <p class="table-sub">Shows each model's current position after Round 2 clarification; Opus 5.5 shifts noted explicitly</p>
+      </div>
+      <div class="filter-group" role="group" aria-label="Filter decision rows">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All decisions (10)</button>
+        <button class="filter-btn" type="button" data-filter="agree" aria-pressed="false">Consensus (7)</button>
+        <button class="filter-btn" type="button" data-filter="split" aria-pressed="false">Open debates (3)</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="signoff-table">
+        <thead>
+          <tr>
+            <th style="width: 20%;">Decision</th>
+            <th style="width: 16%;">Gemini 4 Neon<span class="model-role">Memo author / lead</span></th>
+            <th style="width: 16%;">Claude Opus 5.5<span class="model-role">Health economist (Herdr, R2)</span></th>
+            <th style="width: 16%;">Gemini 4 Hydrogen<span class="model-role">Econometrics (Swarm)</span></th>
+            <th style="width: 16%;">Gemini 4 Carbon<span class="model-role">Public finance (Swarm)</span></th>
+            <th style="width: 16%;">Gemini 4 Argon<span class="model-role">Software arch (Swarm)</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="section-row" data-kind="meta"><td colspan="6">Core strategic verdict</td></tr>
+          <tr data-kind="agree">
+            <td><strong>Build in-house vs. hire outside</strong></td>
+            <td><span class="vote-concur">Keep building</span><span class="vote-note">Strong structural base</span></td>
+            <td><span class="vote-concur">Keep building</span><span class="vote-note">Buy review, not modeling</span></td>
+            <td><span class="vote-concur">Keep building</span><span class="vote-note">Fix key offer bugs first</span></td>
+            <td><span class="vote-concur">Keep building</span><span class="vote-note">Add full fiscal ledger</span></td>
+            <td><span class="vote-concur">Keep building</span><span class="vote-note">Clean API makes it durable</span></td>
+          </tr>
+          <tr data-kind="agree">
+            <td><strong>Stop ePTC refit loop</strong></td>
+            <td><span class="vote-concur">Agree</span><span class="vote-note">4 params off 1 margin</span></td>
+            <td><span class="vote-concur">Agree (R2: now)</span><span class="vote-note">Use CBO as held-out checks</span></td>
+            <td><span class="vote-concur">Agree</span><span class="vote-note">Waterbed distortion</span></td>
+            <td><span class="vote-concur">Agree</span><span class="vote-note">Cannot recover IRS/T-MSIS</span></td>
+            <td><span class="vote-concur">Agree</span><span class="vote-note">Degrading codebase</span></td>
+          </tr>
+          <tr data-kind="agree">
+            <td><strong>Session 14 vs. Config A default</strong></td>
+            <td><span class="vote-concur">Session 14</span><span class="vote-note">Reject Config A as default</span></td>
+            <td><span class="vote-concur">Session 14 (moved R2)</span><span class="vote-note">A cuts all medical spend 11%</span></td>
+            <td><span class="vote-concur">Session 14</span><span class="vote-note">A breaks 2027+ premiums</span></td>
+            <td><span class="vote-concur">Session 14</span><span class="vote-note">2026 prices are real law</span></td>
+            <td><span class="vote-concur">Session 14</span><span class="vote-note">0.89 dimensionally broken</span></td>
+          </tr>
+
+          <tr class="section-row" data-kind="meta"><td colspan="6">Sequencing and core fixes</td></tr>
+          <tr data-kind="agree">
+            <td><strong>Freeze v0.9 + promote proj_ptc_full &amp; drop t9 mask</strong></td>
+            <td><span class="vote-concur">Step 1</span><span class="vote-note">Fixes 26% change error</span></td>
+            <td><span class="vote-concur">Step 1 (moved R2)</span><span class="vote-note">Refresh projections too</span></td>
+            <td><span class="vote-concur">Step 1</span><span class="vote-note">Explicit config struct</span></td>
+            <td><span class="vote-concur">Step 1</span><span class="vote-note">Stops $12.8B/yr omission</span></td>
+            <td><span class="vote-concur">Step 1</span><span class="vote-note">Sole PTC calculator</span></td>
+          </tr>
+          <tr data-kind="agree">
+            <td><strong>Decouple family scenario state before Medicaid test</strong></td>
+            <td><span class="vote-concur">Step 1-2</span><span class="vote-note">Convinced by Argon</span></td>
+            <td><span class="vote-concur">Step 2 (moved R2)</span><span class="vote-note">Verified R/07 &amp; R/10 code</span></td>
+            <td><span class="vote-concur">Step 1-2</span><span class="vote-note">Gate pub-child fix cleanly</span></td>
+            <td><span class="vote-concur">Step 1-2</span><span class="vote-note">Split elig vs. work-req bar</span></td>
+            <td><span class="vote-concur">Step 1 (originator)</span><span class="vote-note">eval_both bakes mem$pub</span></td>
+          </tr>
+          <tr data-kind="agree">
+            <td><strong>Blind Medicaid-loss reverse test</strong></td>
+            <td><span class="vote-concur">Step 2-3</span><span class="vote-note">First test going down</span></td>
+            <td><span class="vote-concur">Step 3</span><span class="vote-note">Pre-registered by FPL band</span></td>
+            <td><span class="vote-concur">Step 2-3</span><span class="vote-note">Plus 2-way offer rebound</span></td>
+            <td><span class="vote-concur">Step 2-3</span><span class="vote-note">Check CBO 61377 matrix</span></td>
+            <td><span class="vote-concur">Step 2-3</span><span class="vote-note">Runs on new state builder</span></td>
+          </tr>
+          <tr data-kind="agree">
+            <td><strong>Fix 400%+ entrant mix via employer channel</strong></td>
+            <td><span class="vote-concur">Step 3-4</span><span class="vote-note">Revised from memo</span></td>
+            <td><span class="vote-concur">Step 4</span><span class="vote-note">Gate for publishable costs</span></td>
+            <td><span class="vote-concur">Step 3</span><span class="vote-note">Flat ESI contribs + offers</span></td>
+            <td><span class="vote-concur">Step 3</span><span class="vote-note">Add ER premiums + MAGI</span></td>
+            <td><span class="vote-concur">Step 3-4</span><span class="vote-note">Then clean recalibration</span></td>
+          </tr>
+
+          <tr class="section-row" data-kind="meta"><td colspan="6">Remaining open debates (3)</td></tr>
+          <tr data-kind="split">
+            <td><strong>Score employer reforms (ICHRA / ESI exclusion) in-house?</strong></td>
+            <td><span class="vote-modify">Maybe later</span><span class="vote-note">Needs firm data upgrade</span></td>
+            <td><span class="vote-dissent">No: out of scope</span><span class="vote-note">One kappa, no firm data</span></td>
+            <td><span class="vote-concur">Yes, after fix</span><span class="vote-note">Wire tax term + 2-way offers</span></td>
+            <td><span class="vote-concur">Yes, after fix</span><span class="vote-note">Add MEPS-IC ER premiums</span></td>
+            <td><span class="vote-modify">After API + ESI</span><span class="vote-note">Need wage-shift accounting</span></td>
+          </tr>
+          <tr data-kind="split">
+            <td><strong>ESI tax-exclusion revenue offset timing</strong></td>
+            <td><span class="vote-concur">Step 3-4</span><span class="vote-note">Needed for net deficit</span></td>
+            <td><span class="vote-dissent">Later add-on</span><span class="vote-note">Wait until costs settle</span></td>
+            <td><span class="vote-modify">Step 3 + MAGI</span><span class="vote-note">Feeds back into credits</span></td>
+            <td><span class="vote-modify">Step 3-4 full ledger</span><span class="vote-note">ER premiums + FICA + MCD</span></td>
+            <td><span class="vote-concur">Step 2-4 in API</span><span class="vote-note">Auto deficit reporting</span></td>
+          </tr>
+          <tr data-kind="split">
+            <td><strong>Sensitivity bracket design</strong></td>
+            <td><span class="vote-modify">Dual bracket</span><span class="vote-note">CBO + Urban/parameter</span></td>
+            <td><span class="vote-dissent">Internal + analog</span><span class="vote-note">S14 vs. A params, beta ±20%</span></td>
+            <td><span class="vote-modify">Curvature / 2021</span><span class="vote-note">Test linear-utility bias</span></td>
+            <td><span class="vote-concur">2026+ elasticity</span><span class="vote-note">Keep 0.89 out of 2027+</span></td>
+            <td><span class="vote-concur">Config presets</span><span class="vote-note">Explicit parameter struct</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-footnote">Claude Opus 5.5 completed Round 1 and Round 2 independently in Herdr pane <code>t38</code> (<code>reviewer</code>). Gemini 4 Hydrogen, Carbon, and Argon reviewed and concurred in <code>/swarm</code> (board messages #4-#10). Every model now signs off on the core 4-step sequence before building public policy scenarios.</p>
+    </div>
+
+    <div class="measure">
+      <h2>Build vs. hire: where the model can be credible (and where it cannot)</h2>
+      <p>Put bluntly to Claude Opus 5.5: is this codebase too far afield to be worth continuing for a policy think tank? Its answer matches the Gemini panel: <strong>keep building; buy review, not modeling.</strong> Outside groups like Urban or RAND run on their own calendars and assumptions and will not score your variant of a bill within 48 hours of release. The hard simulation machinery already exists. The real gap is validation, governance, and human review of AI-written code against the statute.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">Readiness tier</th>
+            <th style="width: 44%;">Policy classes</th>
+            <th style="width: 32%;">What it takes / honest limit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="vote-concur">Credible within weeks</span><span class="vote-note">After v0.9 cleanup + 1 paid outside review</span></td>
+            <td>ACA marketplace subsidy schedules (enhanced credits, 400% cliff, applicable percentages, indexing, CSR redesigns); affordability and family-glitch firewall rules; rough premium direction and size (4-9% range).</td>
+            <td>Coverage accuracy roughly ±0.3-0.5M with reliable direction; publish ranges rounded to 0.1M, paired with nearest CBO-scored analog.</td>
+          </tr>
+          <tr>
+            <td><span class="vote-modify">Not credible yet</span><span class="vote-note">Requires targeted structural work</span></td>
+            <td>Federal dollar costs and distributional tables above 400% FPL; Medicaid eligibility policy; year-by-year paths; state-level estimates.</td>
+            <td>Costs wait on fixing the above-400% entrant mix; Medicaid waits on scenario-state decoupling + <code>pub</code>-child fix; paths wait on refreshing stale projections.</td>
+          </tr>
+          <tr>
+            <td><span class="vote-dissent">Do not use as primary source</span><span class="vote-note">Cite outside estimates and label them</span></td>
+            <td>Medicaid work requirements and procedural disenrollment; immigrant eligibility; SEP/verification paperwork rules; major employer-side reforms (ICHRA, ESI tax exclusion) unless firm module is rebuilt.</td>
+            <td>CBO models work requirements, immigration, and verification outside HISIM2 too; current offer module is one calibrated <code>kappa</code> with no firm microdata.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="measure">
+      <h2>Minimum credible bar before publishing a single think-tank estimate</h2>
+      <p>Synthesized from Claude Opus 5.5's Round 2 governance checklist and the Gemini panel's code audits:</p>
+      <ul>
+        <li><strong>Human statute and code audit:</strong> A person verifies IRS/HHS/CMS statutory parameters (applicable percentages, FPL lines, affordability threshold, MOOPs, CSR AVs) and reads the core credit, firewall, CSR, and family-mapping code. AI-recalled constants were wrong once already (<code>PROJECT_STORY.md</code> §6).</li>
+        <li><strong>Known bugs closed and projections current:</strong> <code>proj_ptc_full()</code> is default, <code>t9_prelude.R</code> global masking is gone, projections are refreshed under Session 14, and the transition layer stays off until refit.</li>
+        <li><strong>Pre-commitment, ranges, and analog checks:</strong> Lock config and comparator in writing before running; report ranges (Session 14 vs. Config A parameters and <code>beta</code> ±20%, rounded to 0.1M and whole percentage points); run the nearest CBO-scored analog in the same release and hold publication if it misses outside the stated range.</li>
+        <li><strong>Explicit scope, reproducibility, and one paid outside review:</strong> State what is in-scope vs. imported from outside literature; tie every published table to a tagged git commit and config file (not env vars); hire a CBO, Urban, or JCT alumnus or marketplace actuary for a few days of paid review of the methods note and first estimate.</li>
+      </ul>
+    </div>
+
+    <div class="measure">
+      <h2>Where all five models agree</h2>
+      <ul>
+        <li><strong>Stop refitting to the enhanced-PTC letters.</strong> Four parameters (<code>beta</code>, <code>theta</code>, permanent and temporary <code>kappa</code>) cannot identify CBO's private internals off one subsidy margin. Further tuning produces waterbed distortions.</li>
+        <li><strong>Fix two immediate accounting and safety bugs right away.</strong> Make <code>proj_ptc_full()</code> the default (the old <code>proj_ptc()</code> understates the base-year enhanced-credit change by 26%, $37.0B vs. $49.8B), replace <code>t9_prelude.R</code>'s global <code>readRDS()</code>/<code>source()</code> masking with an explicit parameter, and prune dead non-converging switches like <code>HISIM_FAM_MCDKEEP</code>.</li>
+        <li><strong>Keep Session 14's code defaults frozen for now.</strong> Zero models voted to flip the repo default to Config A today.</li>
+        <li><strong>Run a pre-registered Medicaid-loss reverse test.</strong> All five models agree that testing coverage losses by FPL band against CBO 61377 and <code>US-CBO/medicaid-labor-supply-model</code> is the highest-value independent check available.</li>
+        <li><strong>Memo diagnostic error corrected (4 of 4 reviewers concurred).</strong> My original memo blamed the 4.5M / 2.1M entrant split across 400% FPL mainly on <code>11_marketplace_adjust.R</code>'s asymmetric projected-income mapping. Claude Opus 5.5, Gemini 4 Carbon, and Gemini 4 Hydrogen all proved independently that the real bottleneck is on the employer side: the credit-positive uninsured/outside pool above 400% FPL is only 2.6M, flat worker contributions ($1,530 single / $7,260 family) firewall-bar 100% of 92M 400%+ employer-covered workers unless offers drop, and offer loss currently supplies just 0.49M of 2.12M above-400% entrants.</li>
+      </ul>
+    </div>
+
+    <h2>How the panel resolved the initial fault lines (Round 1 to Round 2)</h2>
+
+    <div class="fault-line">
+      <p class="fault-title">1. Resolved in Round 2: Session 14 vs. Config A default (now 5 of 5 Session 14)</p>
+      <div class="fault-sides">
+        <div>
+          <p class="side-label side-teal">Round 2 convergence (all 5 models)</p>
+          <p>After checking <code>R/03_singles_data.R:151,162</code> and <code>R/07_family_data.R:117</code>, Claude Opus 5.5 found an even deeper flaw in Config A than the Gemini panel flagged: <code>spend_scale</code> cuts <em>all</em> U.S. medical spending by 11% (including employer plans and the uninsured) to fix a marketplace-only 2026 rate jump. All five models now endorse <strong>Session 14 as default</strong>, using Config A's parameters strictly as one end of a sensitivity range.</p>
+        </div>
+        <div>
+          <p class="side-label side-amber">Caveat carried forward (Opus 5.5)</p>
+          <p>Session 14's <code>beta</code>, <code>theta</code>, and <code>kappa</code> were still fitted to 2024-vintage CBO letters on 2026 prices, so they absorb some price mismatch. Do not burn sessions building a complex deflator; disclose it in the methods note and span Session 14 vs. Config A parameters + <code>beta</code> ±20% in published ranges.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fault-line">
+      <p class="fault-title">2. Resolved in Round 2: Refactoring &amp; scenario decoupling first (now 5 of 5)</p>
+      <div class="fault-sides">
+        <div>
+          <p class="side-label side-teal">Round 2 convergence (all 5 models)</p>
+          <p>Claude Opus 5.5 independently verified Gemini 4 Argon's code proof in <code>R/07_family_data.R:34</code>, <code>R/08_family_utility.R:46-59</code>, and <code>R/10_premium_loop.R:93,98</code> and moved cleanup + scenario decoupling to Steps 1-2 ahead of the Medicaid reverse test. All five models agree: tag <code>v0.9</code>, promote <code>proj_ptc_full()</code>, drop <code>t9_prelude.R</code> masking, refresh stale projections, and separate family scenario construction from baseline setup.</p>
+        </div>
+        <div>
+          <p class="side-label side-amber">Guardrail to watch (Opus 5.5 + Argon)</p>
+          <p>Carry base-year shifters across when rebuilding family scenario eligibility, explicitly flagging that an <code>mS</code> shifter for a child losing Medicaid changes meaning, and keep <code>check_defaults_identity.R</code> bit-identical on PTC scenarios throughout.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fault-line">
+      <p class="fault-title">3. Still open: Should we ever score employer reforms (ICHRA / ESI tax exclusion) in-house</p>
+      <div class="fault-sides">
+        <div>
+          <p class="side-label side-teal">Gemini 4 Carbon and Hydrogen</p>
+          <p>Upgrade <code>11_employer_offers.R</code> with MEPS-IC/KFF employer ESI premiums, two-way offers (<code>dW &gt; 0</code>), explicit ESI tax-benefit sensitivity, and fixed-total-compensation wage pass-through into <code>magi_proj</code>. Passing dropped-offer savings into <code>magi_proj</code> also directly shrinks the 2.1x above-400% credit overshoot.</p>
+        </div>
+        <div>
+          <p class="side-label side-amber">Claude Opus 5.5 (out of scope)</p>
+          <p>Declare employer-side reforms (ICHRA, ESI tax exclusion) permanently out of scope for now: the current offer module is one calibrated <code>kappa</code> with no firm microdata. Cite outside estimates and label them rather than over-claiming in-house precision.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fault-line">
+      <p class="fault-title">4. Still open: Uncertainty ranges (internal parameter bracket + CBO analogs vs. Urban/2021 curvature)</p>
+      <div class="fault-sides">
+        <div>
+          <p class="side-label side-teal">Gemini 4 Hydrogen, Carbon, Argon, Neon</p>
+          <p>Bracket behavioral elasticity on real 2026+ prices (not 0.89 price cuts). Hydrogen specifically flags that <code>11_employer_offers.R:116</code> and <code>13_projection.R:148</code> hard-stop on 2019 linear utility, so checking curvature (or enabling 2021 log utility) matters before scoring 400% cliff bills.</p>
+        </div>
+        <div>
+          <p class="side-label side-amber">Claude Opus 5.5</p>
+          <p>Skip calibrating an "Urban-like" preset off one 2026 figure (+4.9M) and an unpublished "data not shown" 6% premium note. Use Session 14 vs. Config A parameters + <code>beta</code> ±20%, paired with a mandatory CBO analog check in every release.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>Unanimous 5-step execution plan (after Round 2)</h2>
+    <p class="measure">All five models (Claude Opus 5.5 and all four Gemini models) now converge on this exact build sequence:</p>
+
+    <ol class="steps">
+      <li><strong>Freeze <code>v0.9</code> on Session 14 + surgical plumbing cleanup.</strong> Promote <code>proj_ptc_full()</code> (flagging the ~26% rise in reported credit changes), replace <code>t9_prelude.R</code> global masking with explicit config parameters, prune dead switches (<code>HISIM_FAM_MCDKEEP</code>), refresh stale 2027-2036 projections (with 1-homogeneous scaling in <code>13_projection.R</code> to cut runtime/RAM ~70%), and keep the transition layer off until refit.</li>
+      <li><strong>Decouple family scenario construction from baseline state.</strong> Separate <code>calibrate_baseline()</code> from <code>build_scenario_state()</code> so Medicaid and eligibility shocks rebuild family <code>pub</code>, moments, claims, and shifters cleanly while keeping <code>check_defaults_identity.R</code> bit-identical on PTC runs.</li>
+      <li><strong>Run a pre-registered Medicaid-loss reverse test by FPL band.</strong> Test state expansion repeal (separating eligibility loss from P.L. 119-21 §71119 work-requirement bars) against CBO 61377 and CBO's Medicaid-loss allocation rates, gating the mechanical <code>pub</code>-child ESI-to-Medicaid fix in <code>07_family_data.R</code>.</li>
+      <li><strong>Fix the entrant mix above 400% FPL (gate for publishable dollar costs).</strong> Diagnose offer drops by family income in <code>11_employer_offers.R</code>, replace flat $1,530/$7,260 worker ESI contributions with empirical dispersion, add employer ESI premium shares + dropped-offer wage pass-through into <code>magi_proj</code>, and add the federal budget ledger (PTC outlay/revenue split, labeled ESI tax-exclusion offset, Medicaid FMAP outlays).</li>
+      <li><strong>Human statute/code audit + paid outside review before public release.</strong> Verify every statutory parameter against IRS/HHS/CMS primary sources, conduct a human code review of credit/firewall/CSR/family-mapping formulas, hire a CBO/Urban/JCT alumnus or marketplace actuary for a few days of paid review, and publish a methods note + scope statement alongside your first 2027 scenario library.</li>
+    </ol>
+
+    <div class="owner-decisions">
+      <h3>Two remaining scoping calls for you before we start Step 1</h3>
+      <ol>
+        <li><strong>Employer-side reforms (ICHRA / ESI tax exclusion):</strong> Treat them as out of scope and cite outside estimates (Claude Opus 5.5), or invest in upgrading <code>11_employer_offers.R</code> with MEPS-IC firm premiums, two-way offers, and explicit tax-benefit terms (Gemini Carbon &amp; Hydrogen)?</li>
+        <li><strong>First public target:</strong> Do you want to sprint straight through Steps 1-2 + human statute audit to get <em>credible marketplace-subsidy coverage numbers</em> out first (weeks), or wait until Step 4 (entrant-mix + fiscal ledger) lands so your first public release includes dollar cost tables too?</li>
+      </ol>
+    </div>
+
+  </section><!-- /panel-overview -->
+
+  <!-- ==================== TAB 2: INDIVIDUAL DOSSIERS ==================== -->
+  <section class="tab-panel" id="panel-dossiers" role="tabpanel" aria-labelledby="tab-dossiers">
+    <p class="noscript-heading">Individual AI reviewer verdicts</p>
+
+    <div class="dossier">
+      <div class="dossier-head">
+        <h2 class="dossier-name">Claude Opus 5.5 (<code>reviewer</code>)</h2>
+        <span class="dossier-meta">Herdr pane t38 / Health care economist &amp; microsimulation modeler (Rounds 1 &amp; 2)</span>
+      </div>
+      <div class="dossier-grid">
+        <div class="d-key">Build vs. hire (R2)</div>
+        <div class="d-val"><span class="vote-concur">Keep building. Buy review, not modeling.</span> Urban and RAND run on their own schedules and assumptions and will not score your bill variant in 48 hours. The hard pieces already exist; what is missing is validation, governance, and a human reading AI-written code against the statute.</div>
+        <div class="d-key">Fork &amp; default (R2)</div>
+        <div class="d-val"><span class="vote-concur">Stop ePTC refit loop now; make Session 14 the default.</span> Checking the code confirmed <code>spend_scale</code> cuts <em>all</em> medical spending by 11% (including employer plans and the uninsured) to fix a marketplace-only price jump. Treat Config A's parameters (<code>theta = 0.0528</code>, temp <code>kappa = 5.17e-5</code>) strictly as one end of the sensitivity bracket alongside <code>beta</code> ±20%, and use CBO's published scores as held-out analog checks rather than fit targets.</div>
+        <div class="d-key">Re-ordered steps (R2)</div>
+        <div class="d-val"><p>1. Tag <code>v0.9</code> at Session 14, promote <code>proj_ptc_full()</code> (+26% credit-change disclosure), replace <code>t9_prelude.R</code> masking with explicit config parameters, refresh projections (transition layer off until refit).<br>2. Separate scenario construction from base state (verified <code>mem$pub</code> hard-baking in <code>R/07</code>, <code>R/08</code>, <code>R/10</code>).<br>3. Pre-registered Medicaid-loss allocation test by FPL band against CBO 61377.<br>4. Fix above-400% entrant mix via employer-offer drops (gate for publishable cost and distributional tables).<br>5. Human statute audit, human code review, and a few days of paid outside review (CBO/Urban/JCT alum or actuary) before public release.</p></div>
+        <div class="d-key">Scope boundary (R2)</div>
+        <div class="d-val">Credible within weeks (+ review) for marketplace subsidy schedules and firewall coverage (±0.3-0.5M, 4-9% premiums). Not credible yet for dollar costs, >400% distributions, Medicaid, or state-level results. <strong>Never</strong> primary source for work requirements, immigration, verification rules, or employer-side reforms (ICHRA, ESI tax exclusion: one calibrated <code>kappa</code>, no firm data).</div>
+        <div class="d-key">Round 1 catches kept</div>
+        <div class="d-val">Corrected the memo's entrant-mix diagnosis (2.6M uninsured/outside pool cap + 92M ESI workers behind firewall + offer loss supplying only 0.49M of 2.12M >400% entrants); flagged three factual slips (0.26M marketplace cut, projection outside sign, 28 env reads in <code>00_params.R</code> / 32 across <code>R/</code>); warned against post-hoc benchmark shopping.</div>
+      </div>
+    </div>
+
+    <div class="dossier">
+      <div class="dossier-head">
+        <h2 class="dossier-name">Gemini 4 Hydrogen (High)</h2>
+        <span class="dossier-meta">Swarm worker / Econometric identification &amp; behavioral structure</span>
+      </div>
+      <div class="dossier-grid">
+        <div class="d-key">Fork verdict</div>
+        <div class="d-val"><span class="vote-modify">Concur with modifications</span>. Stopping the ePTC refit loop is right, but several remaining misses are real behavioral bugs inside <code>choice_model/R/</code> that will bias 2027-2028 legislative scoring even for an independent model.</div>
+        <div class="d-key">Default choice</div>
+        <div class="d-val"><span class="vote-concur">Keep Session 14; reject Config A</span>. Config A's $39.2B match relies on canceling FPL errors and breaks out-of-sample projection premiums (-9.4% to -10.7%). Keep <code>HISIM_FAM_SEGMENT=1</code> off by default.</div>
+        <div class="d-key">Final concurrence</div>
+        <div class="d-val"><span class="vote-modify">Sign off with reservation</span>. Endorses the 5-step sequence, but flags that bracketing only Session 14 vs. Config A leaves utility curvature untested while <code>11_employer_offers.R:116</code> and <code>13_projection.R:148</code> hard-stop on 2019 linear utility (constant dollar marginal utility at 120% vs. 600% FPL). Wants either an elasticity bound or 2021 log utility enabled before scoring cliff/CSR bills.</div>
+        <div class="d-key">Sharpest catch</div>
+        <div class="d-val">Code inspection of <code>11_employer_offers.R:38,42,54,198</code> shows three structural blind spots: the ESI tax benefit is frozen in <code>logit(P0)</code> (so ESI tax-exclusion bills produce zero firm response), offer drops are one-way (<code>d = pmax(0, 1 - P1/P0)</code>, so Medicaid cuts produce zero offer gains), and wage pass-through never updates <code>magi_proj</code>.</div>
+        <div class="d-key">Biggest trap</div>
+        <div class="d-val">Freezing 2019-linear Session 14 with one-way offers and frozen tax intercepts as "v1.0" and publishing 2027-2028 cliff, Medicaid, or ESI-exclusion tables that a reviewer can break by reading <code>11_employer_offers.R</code>.</div>
+      </div>
+    </div>
+
+    <div class="dossier">
+      <div class="dossier-head">
+        <h2 class="dossier-name">Gemini 4 Carbon (High)</h2>
+        <span class="dossier-meta">Swarm worker / Public finance &amp; federal budget scoring</span>
+      </div>
+      <div class="dossier-grid">
+        <div class="d-key">Fork verdict</div>
+        <div class="d-val"><span class="vote-modify">Concur with modifications</span>. Pivot away from chasing CBO's private code, but recognize the repo is not yet a federal budget scorer: it prices only gross PTCs, has zero employer ESI premium or federal Medicaid/CHIP outlay modules, and runs on un-uprated 2025 CPS incomes (<code>base_file/R/06_taxes_eligibility.R:18-24</code>).</div>
+        <div class="d-key">Default choice</div>
+        <div class="d-val"><span class="vote-concur">Keep Session 14 + promote proj_ptc_full(); reject Config A</span>. PY2026 CMS prices ($741 gross) are realized 2026 market law; scaling them down by 0.89 for 2027-2028 legislation understates federal PTC costs by ~$11-12B/yr.</div>
+        <div class="d-key">Final concurrence</div>
+        <div class="d-val"><span class="vote-modify">Sign off with reservation</span>. Insists <code>prem_scale = 0.89</code> stay strictly inside historical back-tests of 2024 CBO letters (never a forward-looking 2027+ bracket) and adds 2025-to-2026 CPS income uprating + trimming the 100-150% improper-enrollment bulge (46.3% $0-premium share vs. CBO ~30%) into Step 3.</div>
+        <div class="d-key">Sharpest catch</div>
+        <div class="d-val">You cannot compute JCT's $101B ESI tax-exclusion offset "from existing base-file columns": <code>00_params.R</code> stores only flat <em>employee</em> contributions (16-26% of total ESI premiums) and zero employer shares, while <code>run_pe.py:307</code> omits the 7.65% employer FICA share and sets dependent workers to <code>NA</code>. Passing employer ESI savings into <code>magi_proj</code> when offers drop directly shrinks the 2.1x above-400% credit overshoot.</div>
+        <div class="d-key">Biggest trap</div>
+        <div class="d-val">Scoring 2027-2028 OBBBA-repeal bills on top of <code>13_projection.R</code>'s uniform <code>D18j</code> utility shifters (<code>align_MCD = -709</code>, <code>align_MKT = -607</code>), which let work-requirement losers claim PTCs despite §71119's bar and double-count repealed provisions; or patching the FPL split with another intercept.</div>
+      </div>
+    </div>
+
+    <div class="dossier">
+      <div class="dossier-head">
+        <h2 class="dossier-name">Gemini 4 Argon (High)</h2>
+        <span class="dossier-meta">Swarm worker / Research-software architecture &amp; sequencing</span>
+      </div>
+      <div class="dossier-grid">
+        <div class="d-key">Fork verdict</div>
+        <div class="d-val"><span class="vote-concur">Concur with pivot (re-sequence Step 4 to Step 1)</span>. Indirect inference on one margin is now actively degrading the codebase (monkey-patched base R, 22+ env flags, divergent cost functions). Fix the scenario-state pipeline before running new policy tests.</div>
+        <div class="d-key">Default choice</div>
+        <div class="d-val"><span class="vote-concur">Keep Session 14 + promote proj_ptc_full(); reject Config A</span>. Quarantine <code>t9_prelude.R</code> immediately.</div>
+        <div class="d-key">Final concurrence</div>
+        <div class="d-val"><span class="vote-concur">Sign off</span> on the revised 5-step sequence. Pushes back on Opus 5.5 on two points: (1) refactoring env flags into an explicit <code>prm</code> struct preserves 100% bit-identity on <code>check_defaults_identity.R</code>; (2) Config A's <code>0.89</code> scaling is dimensionally inconsistent even if pub 60039 confirms 0.89, because deductibles, MOOPs, and ESI contributions stayed in 2026 dollars.</div>
+        <div class="d-key">Sharpest catches</div>
+        <div class="d-val"><p>1. <code>eval_both()</code> hard-bakes baseline <code>mem$pub</code> into <code>F$mom</code>, <code>F$ca</code>, <code>F$tc</code>, and pre-multiplied <code>F$cal$shift</code>, so cloning <code>validate.R</code> for a Medicaid-loss test will silently mis-score displaced family members.<br>2. Under 2019 linear-CARA utility, <code>oop(r*S, r*D, c1, r*M)</code> is homogeneous of degree 1 in <code>r_t</code>: scaling moments by <code>r_t</code> and variance by <code>r_t^2</code> eliminates 100% of projection-year 64,539 x 100 Monte Carlo rebuilds, cutting 10-year runtime and RAM ~70%.</p></div>
+        <div class="d-key">Biggest trap</div>
+        <div class="d-val">Running the Medicaid reverse test by toggling <code>elig_mcd</code> on top of the unrefactored family setup without rebuilding member coverage maps and shifters.</div>
+      </div>
+    </div>
+
+    <div class="dossier">
+      <div class="dossier-head">
+        <h2 class="dossier-name">Gemini 4 Neon (High, memo author)</h2>
+        <span class="dossier-meta">Coordinator / Concessions after panel review</span>
+      </div>
+      <div class="dossier-grid">
+        <div class="d-key">What the panel fixed in my memo</div>
+        <div class="d-val">
+          <p>1. <strong>Entrant-mix diagnosis:</strong> Opus 5.5, Carbon, and Hydrogen are right; the employer firewall + flat ESI contributions + limited above-400% uninsured pool drive the 4.5M/2.1M split, not CMS income mapping alone.</p>
+          <p>2. <strong>Sequencing:</strong> Argon's code proof is decisive; decoupling scenario-state construction must precede a valid family Medicaid-loss test.</p>
+          <p>3. <strong>Budget &amp; offer mechanics:</strong> Carbon and Hydrogen caught that JCT's $101B offset requires employer ESI premiums, employer FICA, and <code>magi_proj</code> wage pass-through, and that <code>11_employer_offers.R</code> currently cannot produce offer gains or firm responses to ESI tax-cap changes.</p>
+          <p>4. <strong>Factual tightenings (Opus 5.5):</strong> Config A cut marketplace by 0.26M (making the gap ~0.5M); Session 14's outside-marketplace sign holds in the base year only; 26% is the understatement of the base-year enhanced-credit change; 28 env reads sit in <code>00_params.R</code> (32 across <code>R/</code>).</p>
+        </div>
+        <div class="d-key">Where I still hold firm</div>
+        <div class="d-val">Even after Opus 5.5's strong defense of CBO as the benchmark, Carbon and Argon's point on Config A is decisive for 2027-2028 work: 2026 premiums are realized market prices, and rescaling only <code>pe_slcsp_tu</code> without scaling fixed-dollar deductibles/contributions warps the model. Use 2024 vintage scaling strictly when checking 2024 CBO letters, not as a forward-looking default.</div>
+      </div>
+    </div>
+
+  </section><!-- /panel-dossiers -->
+
+  <!-- ==================== TAB 3: PLAIN-LANGUAGE SUMMARY ==================== -->
+  <section class="tab-panel" id="panel-plain" role="tabpanel" aria-labelledby="tab-plain">
+    <p class="noscript-heading">Plain-language summary for general readers</p>
+
+    <div class="verdict-box">
+      <p><strong>What happened (Rounds 1 and 2):</strong> Five independent AI reviewers (Claude Opus 5.5 acting as a senior health economist in a separate pane, plus four Gemini models covering economics, federal budgets, and software engineering) audited the assessment memo and checked the actual code underneath it. After you clarified that your think-tank goal is an in-house 2027-2028 policy tool rather than an exact CBO clone, Claude Opus 5.5 revised its position and joined the unanimous consensus.</p>
+      <p><strong>The headline result (5 of 5):</strong> Keep building, and do not outsource modeling to Urban or RAND. You cannot get outside organizations to score your bill variant on a 48-hour news cycle, and the hardest machinery is already built. Buy a few days of paid outside review from an experienced modeler instead, freeze the cleaner stable version as default, and follow the agreed cleanup and testing sequence below.</p>
+    </div>
+
+    <div class="measure">
+      <h2>What every AI now agrees on (unanimous after Round 2)</h2>
+      <ul>
+        <li><strong>Build in-house, buy review.</strong> Credible coverage estimates for ACA marketplace subsidy bills are within a few focused weeks plus one outside human review. Credible dollar costs wait behind fixing the higher-income entrant mix.</li>
+        <li><strong>Freeze the stable version as default; reject the experimental price-cut setting.</strong> Checking the code revealed the experimental 11% price cut accidentally slashed <em>all</em> medical spending nationwide (including employer plans and the uninsured) just to adjust for a marketplace-only 2026 rate jump.</li>
+        <li><strong>Clean up the software and separate scenario setup first.</strong> Turn on the complete subsidy-cost calculator (fixing a 26% cost-change omission), remove the temporary file-loading shortcut, refresh stale multi-year forecasts, and decouple baseline setup from policy scenarios so Medicaid cuts are scored accurately.</li>
+        <li><strong>Run a blind Medicaid coverage-loss test next, then fix higher-income sign-ups.</strong> Test where people go when they lose Medicaid against CBO's published rates, then upgrade how workplace insurance offers and flat employee paycheck deductions work so higher-income marketplace sign-ups and costs hold up.</li>
+        <li><strong>Publish only after a human statute audit, code review, and outside review.</strong> Never publish numbers from AI-written code without a human verifying the statutory tax/subsidy constants against official IRS and CMS sources, reporting ranges rather than false single points, and having a former CBO, Urban, or JCT modeler review the methods note.</li>
+      </ul>
+
+      <h2>Two remaining scoping choices for you</h2>
+      <p><strong>1. Should we ever score employer-side reforms (like ICHRA or taxing employer health benefits) in-house?</strong> Two Gemini budget/economics reviewers favor upgrading the employer module with federal firm-premium data so the model can score them. Claude Opus 5.5 argues the employer module is too thin (one tuned dial with no firm survey data) and recommends declaring employer reforms, work requirements, and immigration rules permanently out of scope, citing outside estimates and labeling them clearly.</p>
+      <p><strong>2. Coverage first, or wait for dollar costs?</strong> You can publish credible coverage ranges for 2027 ACA marketplace subsidy bills in weeks (after Steps 1-2 plus a human statute audit and outside review), or hold the first public release until Step 4 (higher-income entrant mix + full federal budget table) makes dollar costs equally solid.</p>
+    </div>
+
+  </section><!-- /panel-plain -->
+
+</main>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+
+  function activateTab(tab, pushHash) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (p) {
+      p.classList.toggle('is-active', p.id === tab.getAttribute('aria-controls'));
+    });
+    if (pushHash && history.replaceState) {
+      var map = { 'tab-overview': '#overview', 'tab-dossiers': '#verdicts', 'tab-plain': '#plain' };
+      history.replaceState(null, '', map[tab.id] || '#overview');
+    }
+  }
+
+  tabs.forEach(function (tab, idx) {
+    tab.addEventListener('click', function () { activateTab(tab, true); });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        activateTab(next, true);
+        next.focus();
+      }
+    });
+  });
+
+  var hashMap = { '#verdicts': 'tab-dossiers', '#plain': 'tab-plain', '#overview': 'tab-overview' };
+  if (hashMap[window.location.hash]) {
+    var initTab = document.getElementById(hashMap[window.location.hash]);
+    if (initTab) activateTab(initTab, false);
+  }
+
+  // Filter buttons for sign-off matrix
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#signoff-table tbody tr[data-kind]'));
+
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var mode = btn.getAttribute('data-filter');
+      filterBtns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      rows.forEach(function (row) {
+        var kind = row.getAttribute('data-kind');
+        if (kind === 'meta') {
+          row.classList.toggle('is-hidden', mode !== 'all');
+        } else {
+          row.classList.toggle('is-hidden', mode !== 'all' && kind !== mode);
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+Source: CMS Unified Rate Review public use files, single risk pool (https://www.cms.gov/CCIIO/Resources/Data-Resources/ratereview)
+Downloaded: 2026-11-25 18:45:13 EST
+URL: https://www.cms.gov/files/zip/py2026-puf-20260327.zip
+  File: py2026-puf-20260327.zip  Bytes: 10283660  SHA256: 9575fccc0ec23044446d806cabde461805f3667799924912d7bdd7b0e0d00093  HTTP: 200
+URL: https://www.cms.gov/files/zip/py2025puf20241024.zip
+  File: py2025puf20241024.zip  Bytes: 9302994  SHA256: 16e34d6977d77f843c4bc4ea1e4f3c028a6e36c05dc1a94606d83e9475f653d7  HTTP: 200

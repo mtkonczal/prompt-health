@@ -1,0 +1,171 @@
+section,group,metric,value,reference,note
+probabilities,all_under_65,max_abs_deviation_of_sum_from_1,4.44089209850063e-16,0,108527 persons
+probabilities,all_under_65,min_probability,3.14246850763311e-10,0,should be >= 0
+probabilities,all_under_65,n_missing,0,0,""
+fig9_private_2026,total,cps_expected_mean_2026usd,9124.36779032865,,"CPS NOW_PRIV==1, under 65"
+fig9_private_2026,total,meps_aligned_actual_fullyear_private_2026usd,10493.06097519,,"MEPS 2023+2024 aligned, 12 months private, aged to 2026"
+fig9_private_2026,total,meps_aligned_actual_any_private_2026usd,10256.4277045994,,"MEPS 2023+2024 aligned, any private coverage, aged to 2026"
+fig9_private_2015eq,total,cps_expected_mean_2015eq,5030.04460130242,6700,"reference = CBO HISIM2 estimate, Fig. 9, read from chart"
+fig9_private_2015eq,total,meps_aligned_fullyear_private_2015eq,5784.57224897666,6950,"reference = CBO aligned MEPS actual, Fig. 9, read from chart"
+fig9_private_2026,kids_0_18,cps_expected_mean_2026usd,5189.9163395512,,"CPS NOW_PRIV==1, under 65"
+fig9_private_2026,kids_0_18,meps_aligned_actual_fullyear_private_2026usd,5317.87900761294,,"MEPS 2023+2024 aligned, 12 months private, aged to 2026"
+fig9_private_2026,kids_0_18,meps_aligned_actual_any_private_2026usd,5309.48587349776,,"MEPS 2023+2024 aligned, any private coverage, aged to 2026"
+fig9_private_2015eq,kids_0_18,cps_expected_mean_2015eq,2861.07610574852,3300,"reference = CBO HISIM2 estimate, Fig. 9, read from chart"
+fig9_private_2015eq,kids_0_18,meps_aligned_fullyear_private_2015eq,2931.61884826428,3250,"reference = CBO aligned MEPS actual, Fig. 9, read from chart"
+fig9_private_2026,male_19_39,cps_expected_mean_2026usd,4085.78530835521,,"CPS NOW_PRIV==1, under 65"
+fig9_private_2026,male_19_39,meps_aligned_actual_fullyear_private_2026usd,5452.95986440822,,"MEPS 2023+2024 aligned, 12 months private, aged to 2026"
+fig9_private_2026,male_19_39,meps_aligned_actual_any_private_2026usd,5651.76879988504,,"MEPS 2023+2024 aligned, any private coverage, aged to 2026"
+fig9_private_2015eq,male_19_39,cps_expected_mean_2015eq,2252.39521297646,2850,"reference = CBO HISIM2 estimate, Fig. 9, read from chart"
+fig9_private_2015eq,male_19_39,meps_aligned_fullyear_private_2015eq,3006.08567709844,2900,"reference = CBO aligned MEPS actual, Fig. 9, read from chart"
+fig9_private_2026,female_19_39,cps_expected_mean_2026usd,10471.70515795,,"CPS NOW_PRIV==1, under 65"
+fig9_private_2026,female_19_39,meps_aligned_actual_fullyear_private_2026usd,11634.2746982336,,"MEPS 2023+2024 aligned, 12 months private, aged to 2026"
+fig9_private_2026,female_19_39,meps_aligned_actual_any_private_2026usd,10686.901582011,,"MEPS 2023+2024 aligned, any private coverage, aged to 2026"
+fig9_private_2015eq,female_19_39,cps_expected_mean_2015eq,5772.79930035347,5700,"reference = CBO HISIM2 estimate, Fig. 9, read from chart"
+fig9_private_2015eq,female_19_39,meps_aligned_fullyear_private_2015eq,6413.69593824883,5450,"reference = CBO aligned MEPS actual, Fig. 9, read from chart"
+fig9_private_2026,male_40_64,cps_expected_mean_2026usd,13275.5714056976,,"CPS NOW_PRIV==1, under 65"
+fig9_private_2026,male_40_64,meps_aligned_actual_fullyear_private_2026usd,14207.6944070003,,"MEPS 2023+2024 aligned, 12 months private, aged to 2026"
+fig9_private_2026,male_40_64,meps_aligned_actual_any_private_2026usd,13866.4852046801,,"MEPS 2023+2024 aligned, any private coverage, aged to 2026"
+fig9_private_2015eq,male_40_64,cps_expected_mean_2015eq,7318.50335419555,10300,"reference = CBO HISIM2 estimate, Fig. 9, read from chart"
+fig9_private_2015eq,male_40_64,meps_aligned_fullyear_private_2015eq,7832.36035538113,9900,"reference = CBO aligned MEPS actual, Fig. 9, read from chart"
+fig9_private_2026,female_40_64,cps_expected_mean_2026usd,13188.2957199251,,"CPS NOW_PRIV==1, under 65"
+fig9_private_2026,female_40_64,meps_aligned_actual_fullyear_private_2026usd,15484.1937098304,,"MEPS 2023+2024 aligned, 12 months private, aged to 2026"
+fig9_private_2026,female_40_64,meps_aligned_actual_any_private_2026usd,15913.8088914816,,"MEPS 2023+2024 aligned, any private coverage, aged to 2026"
+fig9_private_2015eq,female_40_64,cps_expected_mean_2015eq,7270.39036684859,9300,"reference = CBO HISIM2 estimate, Fig. 9, read from chart"
+fig9_private_2015eq,female_40_64,meps_aligned_fullyear_private_2015eq,8536.06373235069,10100,"reference = CBO aligned MEPS actual, Fig. 9, read from chart"
+alignment_size,total,ours_aligned_over_raw_meps_2023_24,1.15797902879956,,full-year private <65
+alignment_size,kids_0_18,ours_aligned_over_raw_meps_2023_24,1.14538116529611,,full-year private <65
+alignment_size,male_19_39,ours_aligned_over_raw_meps_2023_24,1.21472342450456,,full-year private <65
+alignment_size,female_19_39,ours_aligned_over_raw_meps_2023_24,1.13775066020418,,full-year private <65
+alignment_size,male_40_64,ours_aligned_over_raw_meps_2023_24,1.18788412075479,,full-year private <65
+alignment_size,female_40_64,ours_aligned_over_raw_meps_2023_24,1.13493506748122,,full-year private <65
+headline,all_under_65,cps_expected_mean_2026usd,9065.88555687996,,"all CPS persons under 65, any coverage"
+headline,all_under_65,cps_expected_mean_2015eq,4997.80475199007,6700,"reference = CBO data paper p. 27, base year 2015"
+headline,NOW_PRIV,cps_expected_mean_2026usd,9124.36779032865,,expected spending in a typical private plan
+headline,cov_medicaid,cps_expected_mean_2026usd,8855.74490682896,,expected spending in a typical private plan
+headline,uninsured,cps_expected_mean_2026usd,7327.52637735319,,expected spending in a typical private plan
+fig8_private_pct,0,cps_mean_predicted_pct,13.1367789962096,13.3,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,0,meps_actual_fullyear_private_pct,10.6542153830116,12.8,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,1-500,cps_mean_predicted_pct,13.4473529267409,22.2,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,1-500,meps_actual_fullyear_private_pct,12.5884214008772,21.5,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"501-1,000",cps_mean_predicted_pct,10.7772003674792,13.6,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"501-1,000",meps_actual_fullyear_private_pct,10.4311432501107,13.2,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"1,001-1,500",cps_mean_predicted_pct,8.52756703116848,8.7,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"1,001-1,500",meps_actual_fullyear_private_pct,8.19094780011251,8.7,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"1,501-2,000",cps_mean_predicted_pct,5.71862455203737,6.1,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"1,501-2,000",meps_actual_fullyear_private_pct,6.3854909338205,6.2,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"2,001-3,000",cps_mean_predicted_pct,8.92999903151702,8.2,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"2,001-3,000",meps_actual_fullyear_private_pct,9.05300666594784,8.7,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"3,001-4,000",cps_mean_predicted_pct,6.43526875511047,5.2,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"3,001-4,000",meps_actual_fullyear_private_pct,6.70547544584797,5.2,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"4,001-5,000",cps_mean_predicted_pct,4.08029115966604,3.6,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"4,001-5,000",meps_actual_fullyear_private_pct,4.53014379181069,3.6,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"5,001-7,500",cps_mean_predicted_pct,7.81808794407519,5.5,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"5,001-7,500",meps_actual_fullyear_private_pct,8.37590659769626,5.8,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"7,501-10,000",cps_mean_predicted_pct,4.91213749292309,3,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"7,501-10,000",meps_actual_fullyear_private_pct,5.13489662607727,3,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"10,001-15,000",cps_mean_predicted_pct,5.23818910834213,3.3,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"10,001-15,000",meps_actual_fullyear_private_pct,5.16860718936251,3.4,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"15,001-20,000",cps_mean_predicted_pct,2.70914012332357,1.8,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"15,001-20,000",meps_actual_fullyear_private_pct,2.89634149793747,1.9,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,"20,001-25,000",cps_mean_predicted_pct,1.65048205066616,1,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,"20,001-25,000",meps_actual_fullyear_private_pct,2.0082723143321,1.1,"reference = CBO aligned MEPS, Fig. 8"
+fig8_private_pct,">25,000",cps_mean_predicted_pct,6.61888046074447,4.6,"reference = CBO HISIM2, Fig. 8 (2015 dollars; ours are 2024 aligned dollars)"
+fig8_private_pct,">25,000",meps_actual_fullyear_private_pct,7.87713110305526,4.9,"reference = CBO aligned MEPS, Fig. 8"
+top_groups_private_pct,group_14,cps_mean_predicted_pct,3.34164759234004,4.05176059079238,reference = MEPS actual share
+top_groups_private_pct,group_15,cps_mean_predicted_pct,2.3363828685653,2.59733816450132,reference = MEPS actual share
+top_groups_private_pct,group_16,cps_mean_predicted_pct,0.940849999839044,1.22803234776156,reference = MEPS actual share
+in_sample_pct,group_1,meps_mean_predicted_pct,12.1722627469522,12.1722626883829,reference = actual share in estimation sample
+in_sample_pct,group_2,meps_mean_predicted_pct,12.7466345071977,12.7197154125985,reference = actual share in estimation sample
+in_sample_pct,group_3,meps_mean_predicted_pct,10.4498342889214,10.5191146316845,reference = actual share in estimation sample
+in_sample_pct,group_4,meps_mean_predicted_pct,8.41279972194742,8.49738243547166,reference = actual share in estimation sample
+in_sample_pct,group_5,meps_mean_predicted_pct,5.69609329203562,5.70443073443256,reference = actual share in estimation sample
+in_sample_pct,group_6,meps_mean_predicted_pct,8.97523622895061,8.93775249376532,reference = actual share in estimation sample
+in_sample_pct,group_7,meps_mean_predicted_pct,6.58168362443652,6.56214503630982,reference = actual share in estimation sample
+in_sample_pct,group_8,meps_mean_predicted_pct,4.18827988487051,4.18949876603453,reference = actual share in estimation sample
+in_sample_pct,group_9,meps_mean_predicted_pct,8.11250427058987,8.08029691395692,reference = actual share in estimation sample
+in_sample_pct,group_10,meps_mean_predicted_pct,5.18144946887825,5.12892897808638,reference = actual share in estimation sample
+in_sample_pct,group_11,meps_mean_predicted_pct,5.57562193493902,5.51826184816582,reference = actual share in estimation sample
+in_sample_pct,group_12,meps_mean_predicted_pct,2.89021101893497,2.8933493090147,reference = actual share in estimation sample
+in_sample_pct,group_13,meps_mean_predicted_pct,1.76789309650346,1.779124826249,reference = actual share in estimation sample
+in_sample_pct,group_14,meps_mean_predicted_pct,3.58564874946953,3.54945480090715,reference = actual share in estimation sample
+in_sample_pct,group_15,meps_mean_predicted_pct,2.59090975096126,2.64499371888762,reference = actual share in estimation sample
+in_sample_pct,group_16,meps_mean_predicted_pct,1.0729374144118,1.10328740605287,reference = actual share in estimation sample
+group_amounts_2026usd,group_2,cps_mean_amount,289.312821013992,287.370758424073,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_3,cps_mean_amount,854.090009893634,847.351218160707,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_4,cps_mean_amount,1427.16853507857,1416.7471881187,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_5,cps_mean_amount,2012.38566849379,1999.34570112972,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_6,cps_mean_amount,2847.33617259095,2829.30181451361,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_7,cps_mean_amount,4023.91378636993,4000.4907312769,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_8,cps_mean_amount,5177.54161403284,5147.85820043555,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_9,cps_mean_amount,7042.42227761175,7004.35238237883,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_10,cps_mean_amount,10002.6299522789,9951.92883445421,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_11,cps_mean_amount,13959.5918377355,13935.8620605491,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_12,cps_mean_amount,19815.0203849034,19774.9098857724,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_13,cps_mean_amount,26147.2135057531,25846.7030757134,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_14,cps_mean_amount,40792.7084563087,40494.5204996556,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_15,cps_mean_amount,80851.7735610984,80534.6845787691,reference = MEPS donor mean before state factors
+group_amounts_2026usd,group_16,cps_mean_amount,223897.74372774,221889.953404654,reference = MEPS donor mean before state factors
+alignment_billions,2024 oop,meps_raw,379.649122576803,496.611,reference = MEPS-consistent NHEA benchmark
+alignment_billions,2024 oop,after_medicaid_upweight,373.997845950468,496.611,""
+alignment_billions,2024 oop,after_high_cost_upweight,400.277013043986,496.611,""
+alignment_billions,2024 oop,aligned,496.611,496.611,""
+alignment_billions,2024 phi,meps_raw,1216.25970191407,1427.777,reference = MEPS-consistent NHEA benchmark
+alignment_billions,2024 phi,after_medicaid_upweight,1196.29280359895,1427.777,""
+alignment_billions,2024 phi,after_high_cost_upweight,1310.6059172211,1427.777,""
+alignment_billions,2024 phi,aligned,1427.777,1427.777,""
+alignment_billions,2024 medicare,meps_raw,740.423935425329,993.559,reference = MEPS-consistent NHEA benchmark
+alignment_billions,2024 medicare,after_medicaid_upweight,750.115248393874,993.559,""
+alignment_billions,2024 medicare,after_high_cost_upweight,853.83973749111,993.559,""
+alignment_billions,2024 medicare,aligned,993.559,993.559,""
+alignment_billions,2024 medicaid,meps_raw,363.43239478675,590.534,reference = MEPS-consistent NHEA benchmark
+alignment_billions,2024 medicaid,after_medicaid_upweight,402.171344070497,590.534,""
+alignment_billions,2024 medicaid,after_high_cost_upweight,477.39000825708,590.534,""
+alignment_billions,2024 medicaid,aligned,590.534,590.534,""
+alignment_billions,2024 other,meps_raw,136.372104981513,461.371,reference = MEPS-consistent NHEA benchmark
+alignment_billions,2024 other,after_medicaid_upweight,134.667227522601,461.371,""
+alignment_billions,2024 other,after_high_cost_upweight,154.152403690894,461.371,""
+alignment_billions,2024 other,aligned,461.371000000001,461.371,""
+alignment_billions,2023 oop,meps_raw,334.757990827095,469.609,reference = MEPS-consistent NHEA benchmark
+alignment_billions,2023 oop,after_medicaid_upweight,329.143289386067,469.609,""
+alignment_billions,2023 oop,after_high_cost_upweight,354.64379573983,469.609,""
+alignment_billions,2023 oop,aligned,469.609000000001,469.609,""
+alignment_billions,2023 phi,meps_raw,1054.60990416189,1305.006,reference = MEPS-consistent NHEA benchmark
+alignment_billions,2023 phi,after_medicaid_upweight,1031.98706865284,1305.006,""
+alignment_billions,2023 phi,after_high_cost_upweight,1163.39524419045,1305.006,""
+alignment_billions,2023 phi,aligned,1305.006,1305.006,""
+alignment_billions,2023 medicare,meps_raw,697.252357055983,914.178,reference = MEPS-consistent NHEA benchmark
+alignment_billions,2023 medicare,after_medicaid_upweight,699.869325476283,914.178,""
+alignment_billions,2023 medicare,after_high_cost_upweight,789.303211743054,914.178,""
+alignment_billions,2023 medicare,aligned,914.178000000001,914.178,""
+alignment_billions,2023 medicaid,meps_raw,278.156017173094,546.472,reference = MEPS-consistent NHEA benchmark
+alignment_billions,2023 medicaid,after_medicaid_upweight,309.000546042361,546.472,""
+alignment_billions,2023 medicaid,after_high_cost_upweight,404.166230016577,546.472,""
+alignment_billions,2023 medicaid,aligned,546.472,546.472,""
+alignment_billions,2023 other,meps_raw,139.94494028459,428.898,reference = MEPS-consistent NHEA benchmark
+alignment_billions,2023 other,after_medicaid_upweight,139.372575007208,428.898,""
+alignment_billions,2023 other,after_high_cost_upweight,166.484873878222,428.898,""
+alignment_billions,2023 other,aligned,428.898,428.898,""
+alignment_top3,2024 medicare,top3_weight_multiplier_minus_1,0.568686531822542,,""
+alignment_top3,2024 medicare,top3_share_after,0.0464816901443629,0.03,BSP 2010: 3.2-4.3 percent
+alignment_top3,2024 medicaid,top3_weight_multiplier_minus_1,0.396581849307038,,""
+alignment_top3,2024 medicaid,top3_share_after,0.0416530336419432,0.03,BSP 2010: 3.2-4.3 percent
+alignment_top3,2024 private,top3_weight_multiplier_minus_1,0.142616062385654,,""
+alignment_top3,2024 private,top3_share_after,0.0342637546348542,0.03,BSP 2010: 3.2-4.3 percent
+alignment_top3,2024 uninsured,top3_weight_multiplier_minus_1,2,,""
+alignment_top3,2024 uninsured,top3_share_after,0.0896410794998583,0.03,BSP 2010: 3.2-4.3 percent
+alignment_top3,2023 medicare,top3_weight_multiplier_minus_1,0.504977365970791,,""
+alignment_top3,2023 medicare,top3_share_after,0.044784624750963,0.03,BSP 2010: 3.2-4.3 percent
+alignment_top3,2023 medicaid,top3_weight_multiplier_minus_1,0.889412144614996,,""
+alignment_top3,2023 medicaid,top3_share_after,0.0562714441117673,0.03,BSP 2010: 3.2-4.3 percent
+alignment_top3,2023 private,top3_weight_multiplier_minus_1,0.238685267568913,,""
+alignment_top3,2023 private,top3_share_after,0.0370307534877027,0.03,BSP 2010: 3.2-4.3 percent
+alignment_top3,2023 uninsured,top3_weight_multiplier_minus_1,2,,""
+alignment_top3,2023 uninsured,top3_share_after,0.0894746963139535,0.03,BSP 2010: 3.2-4.3 percent
+state_factors,all,min,0.725136357472906,,""
+state_factors,all,max,1.91376939143332,,""
+state_factors,all,max_abs_gap_rel_after,1.11022302462516e-16,0,""
+parameters,all,seed,20260415,,""
+parameters,all,aging_factor_2024_to_2026,1.14933968404783,,"PGM prem_demo_b2026, cy2026 / cy2024"
+parameters,all,deflator_2026_to_2015,1.81397353573487,,"PGM prem_demo_b2026, cy2026 / cy2015"
+parameters,all,n_groups,16,,"upper edges: 0,500,1000,1500,2000,3000,4000,5000,7500,10000,15000,20000,25000,50000,1e+05"
+parameters,all,n_estimation_sample,7017,,"MEPS full-year private <65, panel-linked, 2023+2024"

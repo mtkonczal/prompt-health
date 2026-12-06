@@ -1,0 +1,227 @@
+# =============================================================================
+# run_projection.R
+# Projection years 2026-2036 (session 12; design in choice_model/README.md,
+# "Projection years 2027-2036"; functions in R/13_projection.R).
+#
+#   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R <mode> <years> [scenarios] [tag] [options]
+#
+# mode:      drift   - no year-specific alignment (structural path)
+#            aligned - year constants on Medicaid and marketplace shifters so
+#                      the baseline's under-65 changes since 2026 match CBO's
+#                      February 2026 baseline (D18)
+#            profile - one year, timing of every step (aligned)
+# years:     2027 | 2027:2030 | 2027,2031,2036
+# scenarios: comma list of baseline, perm_hh, perm_offers, s3385_offers
+#            (default: all; s3385_offers runs only in 2026-2028, enhanced
+#            credits; from 2029 S. 3385 is current law, so its static effect is 0)
+# options (NewPath Phase 1: no environment variables are read; every setting is an explicit argument):
+#   --align=MCD,MKT     aligned groups (aligned mode; default MCD,MKT; single groups isolate each constant's effect)
+#   --parts=pop,price,income   drift decomposition (cm_params proj_parts, R/13_projection.R)
+#   --fixprem           also report the insured effect at the BASELINE premium factors (input to the transition layer)
+#   --set=name=value,name=value   cm_params() overrides, validated (unknown names are an error); a vector value is
+#                       separated by semicolons (--set=proj_parts=pop;price). Example, config A of session 15d:
+#                       --set=prem_scale=0.89,spend_scale=0.7909,fam_segment=TRUE,un_debt_theta=0.0528,beta=1.085e-3
+#   --preset=s14|p2     parameter preset (default s14; overrides the preset of --config)
+#   --fast=1|0          1 (default): proj_build() reuses the 2026 moments scaled by r_t, with the uninsured piece exact
+#                       (R/13b_projection_fast.R; agrees with the full rebuild to ~1e-10, tests/test_homogeneity.R);
+#                       0: the original full rebuild every year (used by tests/check_projection_identity.R for bit identity).
+#                       The path that ran is written per year as measures fast_singles / fast_families (1 = fast) in the CSV
+#                       and in the progress file, with any fallback reason.
+#   --config=<path>     a config file (choice_model/config/*.R: s14.R, configA.R) as the base layer; --set values go on top.
+#                       Config A: --config=choice_model/config/configA.R
+# PTC FIGURE (CHANGE IN MEANING, NewPath Phase 1): the headline credit outlay is now proj_ptc_full()
+# (R/14_ptc_full.R), written as ptc_full_outlay_*_b and d_ptc_full_*_b. It includes the worker-ESI plus
+# marketplace alternatives (SM1*, SM2*) and the offer-dropped states. Base-year enhanced-credit change:
+# about $49.8B a year with proj_ptc_full() against about $37.0B with proj_ptc(). proj_ptc() is still
+# computed and written, but under the explicit names ptc_ownmkt_only_outlay_*_b and d_ptc_ownmkt_only_*_b:
+# it is the own-marketplace-alternatives-only figure and excludes SM1/SM2 and offer-dropped states, so it
+# understates the cost. Files written before this change carry it as ptc_outlay_nominal_b / d_ptc_nominal_b.
+# Writes choice_model/output/projection_<mode>_<tag>.csv (long, appended year
+# by year) and a progress file choice_model/output/projection_<mode>_<tag>.progress.
+# =============================================================================
+suppressPackageStartupMessages(library(data.table))
+data.table::setDTthreads(1L)
+root <- normalizePath(".")
+for (f in sort(list.files(file.path(root, "choice_model/R"), pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
+a_all <- commandArgs(trailingOnly = TRUE)
+opts <- a_all[startsWith(a_all, "--")]; a <- a_all[!startsWith(a_all, "--")]
+opt <- function(key, default = NULL) { h <- opts[startsWith(opts, paste0("--", key, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else default }
+unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "preset", "config", "fast"))
+if (length(unknown_opts)) stop("Unknown option(s): ", paste(unknown_opts, collapse = ", "), call. = FALSE)
+# --set=a=1,b=x;y -> list(a = 1, b = c("x", "y")); values typed by utils::type.convert (numbers, TRUE/FALSE, else text).
+parse_set <- function(x) {
+  if (is.null(x) || !nzchar(x)) return(list())
+  kv <- strsplit(strsplit(x, ",", fixed = TRUE)[[1]], "=", fixed = TRUE)
+  if (any(lengths(kv) != 2L)) stop("--set expects name=value pairs separated by commas.", call. = FALSE)
+  stats::setNames(lapply(kv, function(z) utils::type.convert(strsplit(z[2], ";", fixed = TRUE)[[1]], as.is = TRUE)), vapply(kv, `[`, "", 1))
+}
+mode <- if (length(a) >= 1) a[1] else "profile"
+stopifnot(mode %in% c("drift", "aligned", "profile"))
+years <- if (length(a) >= 2) eval(parse(text = paste0("c(", a[2], ")"))) else 2030L
+scen <- if (length(a) >= 3 && a[3] != "all") strsplit(a[3], ",")[[1]] else c("baseline", "perm_hh", "perm_offers", "s3385_offers")
+tag <- if (length(a) >= 4) a[4] else format(Sys.time(), "%Y%m%d_%H%M%S")
+out_dir <- file.path(root, "choice_model/output")
+fn <- file.path(out_dir, sprintf("projection_%s_%s.csv", mode, tag))
+pfile <- sub("[.]csv$", ".progress", fn)
+prog <- function(...) { msg <- sprintf("%s %s", format(Sys.time(), "%H:%M:%S"), sprintf(...)); cat(msg, "\n"); cat(msg, "\n", file = pfile, append = TRUE) }
+tick <- function() proc.time()[["elapsed"]]
+timing <- list()
+timed <- function(label, expr) { t0 <- tick(); v <- force(expr); timing[[label]] <<- tick() - t0; prog("  %-28s %6.1f s", label, timing[[label]]); v }
+
+# ---- Base year: calibrate once ---------------------------------------------------------------
+set_ov <- parse_set(opt("set"))
+if (!is.null(opt("parts"))) set_ov$proj_parts <- strsplit(opt("parts"), ",")[[1]]
+cfg <- if (!is.null(opt("config"))) cm_read_config(opt("config")) else list(preset = "s14", overrides = list())
+cfg_ov <- cfg$overrides; for (n in names(set_ov)) cfg_ov[n] <- list(set_ov[[n]])
+prm <- do.call(cm_params, c(list(preset = opt("preset", cfg$preset)), cfg_ov)); sch <- applicable_pct_schedules()
+if (!is.null(opt("config"))) prog("config file %s", opt("config"))
+if (length(cfg_ov)) prog("cm_params overrides: %s", paste(names(cfg_ov), vapply(cfg_ov, paste, "", collapse = ";"), sep = "=", collapse = ", "))
+prog("mode %s, years %s, scenarios %s; beta %.3g, theta %.3f, kappa %.3g / %.3g, silver_load %s, real_plans %s, prem_scale %.3f, spend_scale %.4f",
+     mode, paste(years, collapse = ","), paste(scen, collapse = ","), prm$beta, prm$un_debt_theta, prm$offer_kappa,
+     prm$offer_kappa_temp, prm$silver_load, prm$real_plans, prm$prem_scale, prm$spend_scale)
+p26 <- readRDS(cm_base_file(root))
+setup <- timed("setup_2026", {
+  plans26 <- build_plan_designs(p26, prm)
+  S26 <- setup_singles(p26, prm, sch$current_law_2026, plans26)
+  F26 <- setup_families(p26, prm, sch$current_law_2026, plans26)
+  TRUE })
+S26$cal0 <- S26$cal; F26$cal0 <- F26$cal
+# One-off 2026 decomposition for the fast projection path, computed here while only the 2026 objects are in memory.
+fast <- !identical(opt("fast", "1"), "0")
+hom <- if (fast) timed("hom_prepare", proj_hom_prepare(S26, F26, prm)) else NULL
+b26 <- eval_both(S26, F26, prm, sch$current_law_2026, 1)
+R0 <- b26$R
+b0 <- if (isTRUE(prm$silver_load)) silver_components(S26, F26, b26) else NULL
+held26 <- proj_held(S26, F26)
+tot26 <- proj_modeled(b26) + held26[c("ESI", "MCD", "MKT", "OFF", "UN")]
+ix <- proj_indices(root); pop <- proj_pop_ratios(root)
+cbo <- proj_cbo_baseline(file.path(root, "targets/coverage_targets_long.csv"))
+prog("2026 base: R0 %.4f; modeled + held under 65: ESI %.2f MCD %.2f MKT %.2f OFF %.2f UN %.2f (M)", R0,
+     tot26[["ESI"]], tot26[["MCD"]], tot26[["MKT"]], tot26[["OFF"]], tot26[["UN"]])
+
+groups <- c("ESI", "MCD", "MKT", "OFF", "UN")
+# --align (aligned mode): which groups get year constants; default MCD,MKT (D18j).
+# Single groups isolate each constant's effect.
+align_groups <- strsplit(opt("align", "MCD,MKT"), ",")[[1]]
+stopifnot(all(align_groups %in% c("MCD", "MKT", "ESI", "OFF")))
+rows <- function(yr, scenario, tot, extra) {
+  data.table(year = yr, mode = mode, scenario = scenario,
+             measure = c(paste0("level_", groups), names(extra)), value = c(unname(tot[groups]), unname(unlist(extra))))
+}
+
+for (yr in years) {
+  t_year <- tick()
+  prog("== %d", yr)
+  ixy <- ix[year == yr]
+  inp <- timed("inputs", proj_inputs(p26, prm, sch, ixy, pop))
+  # Collect proj_build's fallback warnings so a background run's log shows which path ran (and why a fallback happened).
+  build_warn <- character(0)
+  ob <- timed("build", withCallingHandlers(proj_build(inp, S26, F26, fast = fast, hom = hom),
+                                           warning = function(w) { build_warn <<- c(build_warn, conditionMessage(w)); invokeRestart("muffleWarning") }))
+  prog("  proj_build path: singles %s, families %s%s", if (ob$fast[["singles"]]) "FAST" else "full", if (ob$fast[["families"]]) "FAST" else "full",
+       if (fast && !all(ob$fast)) paste0(" (FALLBACK: ", ob$fast_note, ")") else "")
+  for (w in setdiff(build_warn, ob$fast_note)) prog("  proj_build warning: %s", w)
+  S <- ob$S; F <- ob$F; prm_t <- inp$prm; cl <- inp$sched$current_law; enh <- inp$sched$enhanced
+  held <- proj_held(S, F)
+  cst <- c(MCD = 0, MKT = 0, ESI = 0, OFF = 0)[union(c("MCD", "MKT"), align_groups)]
+  # ---- Baseline (and alignment) ----
+  if (mode %in% c("aligned", "profile") && yr > 2026) {
+    tgt <- tot26[align_groups] + unlist(cbo[year == yr, ..align_groups]) - unlist(cbo[year == 2026, ..align_groups])
+    n_mod <- sum(S$d$wgt) / 1e6 + sum(F$fam$mem$wgt) / 1e6
+    bl <- timed("align_baseline", {
+      for (outer in 1:6) {
+        al <- proj_align(S, F, cst)
+        bl <- proj_baseline(yr, al$S, al$F, prm_t, cl, R0, b0)
+        e <- bl
+        for (inner in 1:12) {
+          mod <- proj_modeled(e)[align_groups]; gap <- tgt - (mod + held[align_groups])
+          if (max(abs(gap)) < 0.005) break
+          cst[align_groups] <- cst[align_groups] + (log(mod + gap) - log(mod)) / (prm_t$beta * (1 - mod / n_mod))
+          al <- proj_align(S, F, cst)
+          e <- eval_both(al$S, al$F, prm_t, cl, bl$factors)
+        }
+        if (inner == 1) break                     # converged at the solved premium factors
+      }
+      prog("  alignment: %d outer passes, constants MCD %.0f, MKT %.0f (2026 income-equivalent $/yr); gaps %s", outer,
+           cst[["MCD"]], cst[["MKT"]], paste(sprintf("%.3f", gap), collapse = " "))
+      bl })
+    S <- al$S; F <- al$F
+  } else {
+    bl <- timed("baseline", proj_baseline(yr, S, F, prm_t, cl, R0, b0))
+  }
+  tot_b <- proj_modeled(bl) + held[groups]
+  # OWN-MARKETPLACE-ALTERNATIVES-ONLY credit outlay (proj_ptc): excludes SM1/SM2 and offer-dropped states; kept for comparison.
+  ptc_b <- proj_ptc(S, F, bl, bl$factors)
+  # COMPLETE credit outlay, the headline figure (proj_ptc_full, R/14_ptc_full.R): adds SMk alternatives and dropped-offer states.
+  # Optional insured effect at the BASELINE premium factors (--fixprem), with the scenario's offer drops: the part of the
+  # steady-state coverage effect that does not need a premium response (input to the transition layer, R/15_transition.R).
+  fixp_on <- "--fixprem" %in% opts
+  V0f <- eo_setup(S, F, prm_t)
+  ptcf_b <- proj_ptc_full(S, F, prm_t, V0f, cl, bl$factors)$B
+  # Dual-coverage reporting (extra rows only; every other row is unchanged): modeled family members with ESI and Medicaid together
+  # (cover D, children on the employer plan with Medicaid secondary). level_<group> rows count them in ESI only (the model's convention);
+  # level_MCD_any_source counts them in Medicaid as well (CBO counts every source, 51298 Table 1 fn i), so
+  # ESI + MCD_any_source + MKT + OFF + UN - dual_esi_mcd_modeled = population. held_* already count every source.
+  Wd <- fm_dual_weights(F$fam); dual_b <- sum(bl$fP * Wd) / 1e6
+  out <- rows(yr, "baseline", tot_b, list(
+    bench_factor = bl$factors[["S"]], factor_B = bl$factors[["B"]], factor_G = bl$factors[["G"]], R = bl$R,
+    fast_singles = as.numeric(ob$fast[["singles"]]), fast_families = as.numeric(ob$fast[["families"]]),   # 1 = fast path ran
+    ptc_full_outlay_nominal_b = ptcf_b * ixy$I, ptc_full_outlay_2026inc_b = ptcf_b,
+    ptc_ownmkt_only_outlay_nominal_b = ptc_b * ixy$I, ptc_ownmkt_only_outlay_2026inc_b = ptc_b, pop_u65 = held[["POP"]] + sum(S$d$wgt) / 1e6 + sum(F$fam$mem$wgt) / 1e6,
+    held_ESI = held[["ESI"]], held_MCD = held[["MCD"]], align_MCD = cst[["MCD"]], align_MKT = cst[["MKT"]],
+    dual_esi_mcd_modeled = dual_b, level_MCD_any_source = tot_b[["MCD"]] + dual_b,
+    idx_I = ixy$I, idx_H = ixy$H, idx_r = ixy$r, idx_k = ixy$k, idx_a = ixy$a))
+  # t8a: record the ESI and OFF alignment constants only when those groups are aligned (default MCD,MKT output unchanged).
+  for (g in intersect(c("ESI", "OFF"), align_groups))
+    out <- rbind(out, rows(yr, "baseline", tot_b, setNames(list(cst[[g]]), paste0("align_", g)))[measure == paste0("align_", g)])
+  # ---- Policies ----
+  pol <- function(label, e, fac, extra = list(), dv = NULL) {
+    tot <- proj_modeled(e) + held[groups]
+    ptc <- proj_ptc(S, F, e, fac)   # own-marketplace-alternatives only (see header)
+    pf <- proj_ptc_full(S, F, prm_t, V0f, enh, fac, dv)$B
+    dual <- sum(e$fP * Wd) / 1e6
+    extra <- c(extra, list(ptc_full_outlay_nominal_b = pf * ixy$I, d_ptc_full_nominal_b = (pf - ptcf_b) * ixy$I,
+                           d_ptc_full_2026inc_b = pf - ptcf_b, dual_esi_mcd_modeled = dual, level_MCD_any_source = tot[["MCD"]] + dual,
+                           d_medicaid_any_source = (tot[["MCD"]] + dual) - (tot_b[["MCD"]] + dual_b)))
+    if (fixp_on && !is.null(dv)) {
+      ef <- eval_both_offers(S, F, prm_t, enh, bl$factors, V0f, dv)
+      tf <- proj_modeled(ef) + held[groups]
+      extra <- c(extra, list(d_insured_fixprem = -(tf[["UN"]] - tot_b[["UN"]]), d_marketplace_fixprem = tf[["MKT"]] - tot_b[["MKT"]]))
+    }
+    rows(yr, label, tot, c(list(bench_factor = tier_factor(fac)[["S"]], bench_pct = 100 * (tier_factor(fac)[["S"]] / bl$factors[["S"]] - 1),
+                                d_insured = -(tot[["UN"]] - tot_b[["UN"]]), d_marketplace = tot[["MKT"]] - tot_b[["MKT"]],
+                                d_medicaid = tot[["MCD"]] - tot_b[["MCD"]], d_outside = tot[["OFF"]] - tot_b[["OFF"]],
+                                d_employer = tot[["ESI"]] - tot_b[["ESI"]], R = e$R,
+                                ptc_ownmkt_only_outlay_nominal_b = ptc * ixy$I, d_ptc_ownmkt_only_nominal_b = (ptc - ptc_b) * ixy$I), extra))
+  }
+  if ("perm_hh" %in% scen) {
+    e <- timed("perm_hh", solve_premiums(S, F, prm_t, enh, R0, verbose = FALSE, b0 = b0))
+    out <- rbind(out, pol("perm_hh", e, if (is.null(e$factors)) e$phi else e$factors))
+  }
+  need_eo <- any(c("perm_offers", "s3385_offers") %in% scen) && (("perm_offers" %in% scen) || yr <= 2028)
+  if (need_eo) {
+    eoh <- timed("offer_setup", list(V0 = eo_setup(S, F, prm_t), h = eo_holders(inp$p, S, F, prm_t)))
+    run_eo <- function(kap) eo_scenario(S, F, prm_t, cl, enh, R0, kap, V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0)
+    if ("perm_offers" %in% scen) {
+      e <- timed("perm_offers", run_eo(prm$offer_kappa))
+      out <- rbind(out, pol("perm_offers", e, if (is.null(e$factors)) e$phi else e$factors,
+                            list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa),
+                            dv = eo_drop_vectors(e$holders, S, F)))
+    }
+    if ("s3385_offers" %in% scen && yr <= 2028) {
+      e <- timed("s3385_offers", run_eo(prm$offer_kappa_temp))
+      out <- rbind(out, pol("s3385_offers", e, if (is.null(e$factors)) e$phi else e$factors,
+                            list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa_temp),
+                            dv = eo_drop_vectors(e$holders, S, F)))
+    }
+  }
+  fwrite(out, fn, append = file.exists(fn))
+  sm <- dcast(out[measure %in% c("d_insured", "d_marketplace", "d_employer", "bench_pct")], scenario ~ measure, value.var = "value")
+  prog("  year %d done in %.1f min; baseline UN %.2f MKT %.2f MCD %.2f ESI %.2f; bench factor %.4f", yr, (tick() - t_year) / 60,
+       tot_b[["UN"]], tot_b[["MKT"]], tot_b[["MCD"]], tot_b[["ESI"]], bl$factors[["S"]])
+  if (nrow(sm)) for (i in seq_len(nrow(sm))) prog("    %-13s insured %+.2f mkt %+.2f esi %+.2f bench %+.2f%%", sm$scenario[i],
+                                                  sm$d_insured[i], sm$d_marketplace[i], sm$d_employer[i], sm$bench_pct[i])
+  rm(ob, S, F, inp); gc(verbose = FALSE)
+}
+if (mode == "profile") print(unlist(timing))
+prog("done; wrote %s", fn)

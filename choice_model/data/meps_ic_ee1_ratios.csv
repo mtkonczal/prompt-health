@@ -1,0 +1,7 @@
+year,item,table,single,employee_plus_one,family,ratio_ee1_to_family,ratio_ee1_to_single,source_url
+2025,total_premium,I.C.1/I.E.1/I.D.1,9025,17901,26281,0.681,1.983,https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2025/ic25_ia_g.pdf
+2025,employee_contribution,I.C.2/I.E.2/I.D.2,1817,4776,7314,0.653,2.629,https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2025/ic25_ia_g.pdf
+2024,total_premium,I.C.1/I.E.1/I.D.1,8486,16931,24540,0.690,1.995,https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2024/ic24_ia_g.pdf
+2024,employee_contribution,I.C.2/I.E.2/I.D.2,1789,4707,7216,0.652,2.631,https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2024/ic24_ia_g.pdf
+2023,total_premium,I.C.1/I.E.1/I.D.1,8182,16141,23938,0.674,1.973,https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2023/ic23_ia_g.pdf
+2023,employee_contribution,I.C.2/I.E.2/I.D.2,1640,4473,6889,0.649,2.727,https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2023/ic23_ia_g.pdf

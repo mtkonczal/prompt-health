@@ -1,0 +1,8 @@
+Source: MEPS-HC public use file h251 (meps.ahrq.gov)
+URL: https://meps.ahrq.gov/data_files/pufs/h251/h251dta.zip
+  File: h251dta.zip  Bytes: 4770908  SHA256: 82e321f4b372043154355de3257758a89728873b171ef2d12f5efff01fb7c0b1
+URL: https://meps.ahrq.gov/data_stats/download_data/pufs/h251/h251doc.pdf
+  File: h251doc.pdf  Bytes: 1381639  SHA256: c96de6e7af6b2415ba1118037caaffbfc2582158b1b319ce89704ffcce0da7d5
+URL: https://meps.ahrq.gov/data_stats/download_data/pufs/h251/h251cb.pdf
+  File: h251cb.pdf  Bytes: 3459840  SHA256: 9545a6f7f6b49740150491d2d5f8718b07f31ce206213fd8a942ad1fd06fa847
+Downloaded: 2026-11-24 21:07:26 EST

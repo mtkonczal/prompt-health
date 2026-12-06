@@ -1,0 +1,4 @@
+measure,share
+HIUs whose members are all in one tax unit,0.9862337206054483
+Tax units whose members are all in one HIU,0.8996822335242765
+People in an HIU that spans 2+ tax units,0.025967744574814232

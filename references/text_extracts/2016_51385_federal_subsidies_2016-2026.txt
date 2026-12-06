@@ -1,0 +1,1640 @@
+# source: references/baselines/2016_51385_federal_subsidies_2016-2026.pdf | sha256: 782dd038644bd51ab4d9e52f4f5bf758c2490341ef0bab4e11f4328708e388c3 | cmd: pdftotext -layout references/baselines/2016_51385_federal_subsidies_2016-2026.pdf -
+                            CONGRESS OF THE UNITED STATES
+                            CONGRESSIONAL BUDGET OFFICE
+
+
+
+
+                             CBO
+                              Federal Subsidies
+                            for Health Insurance
+                            Coverage for People
+                                Under Age 65:
+                                2016 to 2026
+
+ Employment-Based
+        Coverage
+
+
+        Medicaid and
+the Children’s Health
+  Insurance Program
+
+          Nongroup
+          Coverage
+                                 Health Insurance Coverage in 2016
+                                      for People Under Age 65
+           Medicare
+
+
+
+               Other
+
+
+
+          Uninsured
+
+
+                        0       40                  80           120   160
+                                            Millions of People
+
+                                 MARCH 2016
+                                               Notes
+      As referred to in this report, the Affordable Care Act comprises the Patient Protection and
+      Affordable Care Act (Public Law 111-148), the health care provisions of the Health Care and
+      Education Reconciliation Act of 2010 (P.L. 111-152), and the effects of subsequent judicial
+      decisions, statutory changes, and administrative actions.
+
+      Numbers in the tables and figures may not add up to totals because of rounding.
+
+      Unless otherwise indicated, all years referred to in describing estimates of mandatory spending
+      and revenues are federal fiscal years, which run from October 1 to September 30 and are
+      designated by the calendar year in which they end.
+
+      Estimates of health insurance coverage reflect average enrollment in any given month of a cal-
+      endar year and include spouses and dependents covered under family policies. Those estimates
+      are for the noninstitutionalized civilian population under age 65.
+
+      Supplemental data for this report are available on CBO’s website (www.cbo.gov/publication/
+      51385).
+
+
+
+
+CBO                                                                                             www.cbo.gov/publication/51385
+                                        Contents
+Summary                                                                                    1
+     How Many People Under Age 65 Are Projected to Have Health Insurance?                  1
+     How Much Are the Federal Subsidies, Taxes, and Penalties Associated With
+      Health Insurance?                                                                    1
+     How Much Do the ACA’s Insurance Coverage Provisions Cost?                             2
+     How Have Estimates of the Cost of the ACA’s Insurance Coverage Provisions Changed?    2
+     How Will Future Reports Present Baseline Projections Related to Insurance Coverage?   2
+Health Insurance Coverage for People Under Age 65                                          3
+     Employment-Based Coverage                                                             3
+     Medicaid and CHIP                                                                     3
+     Nongroup Coverage and the Basic Health Program                                        5
+     Medicare and Other Coverage                                                           6
+     Uninsured                                                                             6
+Subsidies for Health Insurance Coverage for People Under Age 65                            7
+     Employment-Based Coverage                                                              7
+     Medicaid and CHIP                                                                      8
+     Nongroup Coverage and the Basic Health Program                                         9
+     Medicare                                                                              10
+     Taxes and Penalties                                                                   10
+     BOX 1: PREMIUMS FOR COVERAGE PURCHASED THROUGH THE HEALTH INSURANCE
+     MARKETPLACES                                                                          11
+Effects of the Insurance Coverage Provisions of the ACA                                    13
+     BOX 2: FUTURE PROJECTIONS RELATED TO THE INSURANCE COVERAGE PROVISIONS OF THE
+     AFFORDABLE CARE ACT                                                                   14
+     Insurance Coverage Provisions                                                         15
+     Effects on the Uninsured                                                              15
+     Effects on Medicaid and CHIP                                                          16
+     Effects on the Marketplaces and the Basic Health Program                              18
+     Effects on Employment-Based Coverage                                                  18
+     Effects on Nongroup and Other Coverage                                                19
+     Trends in Net Costs of the Insurance Coverage Provisions of the ACA Beyond 2026       19
+Changes in the Estimates of the Effects of the Insurance Coverage Provisions of the ACA
+     Since March 2015                                                                      19
+     Key Factors Contributing to Changes in the Estimates                                  19
+     Changes in the ACA’s Projected Effects on Health Insurance Coverage                   21
+     Changes in the Budgetary Effects of the ACA’s Insurance Coverage Provisions           22
+Changes in the Estimates Since the Enactment of the ACA                                    23
+
+List of Tables and Figures                                                                 24
+
+About This Document                                                                        25
+                                                                                                CBO
+                Federal Subsidies for Health Insurance
+                  Coverage for People Under Age 65:
+                            2016 to 2026
+
+
+Summary                                                        as exchanges in CBO’s publications) established under
+The federal government subsidizes health insurance for         the ACA or coverage that is provided by Medicare or
+most Americans through a variety of federal programs and       through various other sources. On average, about 27 mil-
+tax preferences. In 2016, those subsidies for people under     lion people under age 65—10 percent of that popula-
+age 65 will total more than $600 billion, the Congressional    tion—will be uninsured in 2016, CBO and JCT estimate
+Budget Office and the staff of the Joint Committee on          (see Figure 1).
+Taxation (JCT) estimate. (The government also bears
+significant costs for health insurance for people 65 or        From 2017 through 2026, the number of people with cov-
+older, mostly through Medicare and Medicaid.)                  erage is expected to grow from 246 million to 253 million;
+                                                               the number of people obtaining coverage through some
+In preparing the March 2016 baseline budget projec-            sources will increase slightly, and for other sources that
+tions, CBO and JCT updated their estimates of the num-         number will decrease slightly. The number of uninsured
+ber of people under age 65 who have health insurance           people is also expected to rise, from 26 million to 28 mil-
+from various sources as well as their projections of the       lion, but the portion of the under-65 population without
+federal subsidies associated with that coverage. Those         insurance is projected to remain at about 10 percent.
+projections encompass a broad set of budgetary effects
+that operate under current law, including the effects of       How Much Are the Federal Subsidies, Taxes, and
+providing preferential tax treatment for employment-           Penalties Associated With Health Insurance?
+based coverage, costs for providing Medicaid coverage to       CBO and JCT currently estimate that in 2016 the federal
+people under age 65, and payments stemming directly            subsidies, taxes, and penalties associated with health
+from the Affordable Care Act (ACA). In this report, CBO        insurance coverage will result in a net subsidy from the
+and JCT also present estimates that focus only on those        federal government of $660 billion, or 3.6 percent of
+changes in coverage and federal deficits that stem from        gross domestic product (GDP). That amount is projected
+the ACA’s major provisions related to health insurance         to rise at an average annual rate of 5.4 percent, reaching
+coverage.                                                      $1.1 trillion (or 4.1 percent of GDP) in 2026. For the
+                                                               entire 2017–2026 period, the projected net subsidy is
+How Many People Under Age 65 Are Projected to                  $8.9 trillion. Two types of costs account for most of that
+Have Health Insurance?                                         amount:
+By CBO and JCT’s estimates, an average of about 244 mil-
+lion noninstitutionalized residents of the United States       B Federal spending for Medicaid and CHIP benefits
+under age 65 will have health insurance in any given              provided to people under age 65 (excluding those
+month in 2016. Almost two-thirds of them will obtain              who reside in a nursing home or other institution) is
+coverage through an employer, and about a quarter will be         projected to amount to $3.8 trillion—or 43 percent
+enrolled in Medicaid or the Children’s Health Insurance           of the total net subsidy. That amount includes
+Program (CHIP). A smaller number will have nongroup               $1.0 trillion in subsidies for people whom the ACA
+coverage that they purchase either through or outside one         made eligible for Medicaid.
+of the health insurance marketplaces (previously referred to
+
+
+
+                                                                                                                             CBO
+ 2    FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                             MARCH 2016
+
+
+
+      Figure 1.                                                                 health insurance coverage and are a subset of the esti-
+      Health Insurance Coverage in 2016 for                                     mates of the net federal subsidies associated with such
+      People Under Age 65                                                       coverage that are discussed above. To separate the effects
+                                                                                of the ACA’s coverage provisions from those broader esti-
+        Employment-Based                                                        mates, CBO and JCT compared their current projections
+               Coverage
+                                                                                with estimates of what would have occurred if the ACA
+        Medicaid and CHIP                                                       had never been enacted. In 2016, those provisions are
+                                                                                estimated to reduce the number of uninsured people by
+                          a
+      Nongroup Coverage                                                         22 million and to result in a net cost to the federal gov-
+                                                                                ernment of $110 billion. For the 2017–2026 period, the
+                  Medicare                                                      projected net cost of those provisions is $1.4 trillion.
+                                                                                Those estimates address only the insurance coverage pro-
+                     Other                                                      visions of the ACA, which do not generate all of the law’s
+                                                                                budgetary effects. Many other provisions—such as vari-
+                  Uninsured
+                                                                                ous tax provisions that increase revenues and reductions
+                              0        40            80            120    160   in Medicare payments to hospitals, to other providers of
+                                              Millions of People
+                                                                                care, and to private insurance plans delivering Medicare’s
+                                                                                benefits—are, on net, expected to reduce budget deficits.
+      Sources: Congressional Budget Office; staff of the Joint Committee on
+      Taxation.                                                                 How Have Estimates of the Cost of the ACA’s
+      CHIP = Children’s Health Insurance Program.                               Insurance Coverage Provisions Changed?
+      a. Includes the Basic Health Program.                                     For the 2016–2025 period, CBO and JCT’s projection
+                                                                                of the net cost of the ACA’s insurance coverage provisions
+      B Federal subsidies associated with employment-based
+                                                                                is now $136 billion higher than their March 2015 esti-
+         coverage for people under age 65, which stem almost                    mate (from the last detailed projections that the agencies
+         entirely from the exclusion of most premiums for such                  published).1 The largest difference from the March 2015
+         coverage from income and payroll taxes, are projected                  projection stems from an increase in projected spending
+         to be $3.6 trillion—or 41 percent of the total net subsidy.            for Medicaid because more people whom the ACA made
+                                                                                eligible for Medicaid are expected to enroll than were
+      Other subsidy costs are much smaller:
+                                                                                anticipated when that projection was made. Compared
+                                                                                with the projection made by CBO and JCT in March
+      B Medicare benefits (net of premium payments and
+                                                                                2010, just before the ACA was enacted, the current esti-
+         other offsetting receipts) for noninstitutionalized
+                                                                                mate of the net cost of the insurance coverage provisions
+         beneficiaries under age 65 are projected to amount to
+                                                                                over the 2016–2019 period (the final years of the 10-year
+         $1.0 trillion—or 11 percent of the total net subsidy.
+                                                                                budget window used in the original report) is lower by
+         Such spending is primarily for people who are disabled.
+                                                                                $157 billion, or 25 percent.2
+      B Subsidies for coverage obtained in the nongroup market,
+         including the health insurance marketplaces, and
+                                                                                How Will Future Reports Present Baseline
+         through the Basic Health Program are estimated to total                Projections Related to Insurance Coverage?
+         $0.9 trillion—or 10 percent of the total net subsidy.                  Although CBO and JCT have included in this report
+                                                                                estimates that separately identify the effects of the ACA’s
+      The costs of those subsidies are offset to a small extent—                insurance coverage provisions on the federal budget, gen-
+      $0.4 trillion (or 5 percent)—by taxes and penalties col-                  erating such estimates is becoming more difficult and less
+      lected from health insurance providers, uninsured people,                 meaningful. As a result, CBO and JCT will no longer
+      and employers.
+                                                                                1. See Congressional Budget Office, Updated Budget Projections: 2015
+      How Much Do the ACA’s Insurance Coverage                                     to 2025 (March 2015), Appendix, www.cbo.gov/publication/49973.
+      Provisions Cost?                                                          2. See Congressional Budget Office, cost estimate for H.R. 4872,
+      The effects of the health insurance coverage provisions of                   the Reconciliation Act of 2010 [final health care legislation]
+      the ACA are incorporated into the estimates of overall                       (March 20, 2010), www.cbo.gov/publication/21351.
+
+
+CBO
+MARCH 2016                                          FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026          3
+
+
+
+make separate projections of all of the incremental effects             of the population under age 65 with employment-based
+of the ACA’s insurance coverage provisions; instead, they               coverage over the past three decades.4 Finally, projected
+will present their projections of overall insurance coverage            changes in the size and composition of the labor force,
+levels and related subsidies, taxes, and penalties under                due in part to the ACA and in part to the aging of the
+current law. In future years, the agencies will update and              population, also factor into the projected decline in
+publish those broader estimates annually. Consistent with               employment-based coverage.
+their statutory responsibilities, CBO and JCT will con-
+tinue to estimate the effects of proposed legislation                   Medicaid and CHIP
+related to the ACA, including proposals to modify certain               The next largest source of coverage among people under
+provisions of the law or to repeal it entirely.                         age 65 is Medicaid. CBO estimates that an average of
+                                                                        62 million noninstitutionalized people who receive full
+                                                                        benefits will be covered by Medicaid in any given month
+Health Insurance Coverage for
+                                                                        in 2016.5 In 2026, that number is projected to grow to
+People Under Age 65                                                     69 million people (15 million made eligible through the
+CBO and JCT project that, on average, 90 percent of the
+                                                                        ACA’s optional state expansion of Medicaid coverage and
+noninstitutionalized civilian population under 65 will
+                                                                        54 million otherwise eligible).
+have health insurance coverage during 2016. The pri-
+mary sources of such coverage are employment-based
+                                                                        CBO estimates that 6 million people, mostly children,
+plans, Medicaid, nongroup policies, and Medicare.
+                                                                        will be enrolled in CHIP, on average, in 2016. That num-
+                                                                        ber falls to about 2 million in 2026, as funding projected
+Employment-Based Coverage
+                                                                        in the baseline declines sharply.6 Taken together, Medicaid
+The most common source of health insurance coverage
+                                                                        and CHIP are projected to provide insurance coverage for
+for the noninstitutionalized civilian population under age
+                                                                        about one-quarter of the population under age 65 in 2026.
+65 is coverage obtained through an individual or family
+member’s employer. CBO and JCT estimate that in 2016                    Medicaid enrollment has been boosted by implementa-
+an average of about 155 million people (or about 57 per-                tion of the ACA. Under that law, states are permitted but
+cent of the population under age 65) will have such                     not required to expand eligibility for Medicaid to adults
+employment-based coverage in any given month (see                       under age 65 whose income is equal to or less than
+Table 1). This number is projected to decline to 152 mil-               138 percent of the federal poverty guidelines (also known
+lion in 2019 and to stay at that level through 2026, when               as the federal poverty level, or FPL). The federal government
+about 54 percent of the population under age 65 is                      pays a larger share of the costs for those individuals than
+expected to be enrolled in employment-based coverage.                   it pays for those who would have been eligible otherwise.
+Most of the projected reduction in employment-based
+coverage is attributable to the ACA: CBO and JCT                        4. Centers for Disease Control and Prevention, National Center for
+expect that as a result of the ACA, some employers will                    Health Statistics, Health, United States, 2014: With Special Feature
+decline to offer coverage and that some employees                          on Adults Aged 55–64, DHHS Publication 2015-1232 (May
+will elect to forgo offers of coverage that are made in                    2015), Table 112, www.cdc.gov/nchs/data/hus/hus14.pdf
+favor of another source of coverage, such as Medicaid (see                 (15 MB).
+“Effects on Employment-Based Coverage” on page 18).                     5. Some enrollees receive only partial benefits from Medicaid. They
+Another factor contributing to the reduction is the                        include Medicare enrollees who receive only assistance with
+continuation of a gradual decline in enrollment in                         Medicare cost sharing and premiums, individuals who receive
+                                                                           only family planning services, and unauthorized immigrants who
+employment-based coverage that started well before the
+                                                                           receive only emergency services.
+ACA took effect, caused in part by health insurance pre-
+miums growing faster than wages over the long term.3                    6. Annual spending for CHIP reaches $13 billion in 2017 in CBO’s
+                                                                           current projections, but federal funding for the program expires at
+That historical decline can be seen in the decreasing share
+                                                                           the end of fiscal year 2017. Under the rules governing baseline
+                                                                           projections for expiring programs, CBO projects funding for
+                                                                           CHIP after 2017 at an annualized amount of about $6 billion; the
+3. Michael Chernew, David M. Cutler, and Patricia Seliger Keenan,          estimates of enrollment shown here are based on that projected
+   “Increasing Health Insurance Costs and the Decline in Insurance         amount of funding. However, CBO anticipates that if lawmakers
+   Coverage,” Health Services Research, vol. 40, no. 4 (August 2005),      did not provide additional funding for subsequent years, all state
+   pp.1021–1039, http://dx.doi.org/10.1111/j.1475-6773.2005.00409.x.       programs would terminate at some point during fiscal year 2018.
+
+
+                                                                                                                                                  CBO
+ 4    FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                                          MARCH 2016
+
+
+
+      Table 1.
+      Health Insurance Coverage for People Under Age 65
+      Millions of People, by Calendar Year
+                                                                        2016     2017    2018     2019    2020    2021     2022    2023    2024     2025    2026
+      Total Population Under Age 65                                       272     273      274     275     276      276     277     278      279     279     280
+
+      Employment-Based Coverage                                           155     155      153     152     152      152     152     152      152     152     152
+                           a
+      Medicaid and CHIP
+         Made eligible for Medicaid by the ACA                             11      11       12      12      13       13      14      14       14      15      15
+         Otherwise eligible for Medicaid                                   51      51       51      53      52       53      53      53       53      53      54
+         CHIP                                                             ___6    ___6     ___4    ___3    ___3     ___3    ___3    ___3     ___3    ___3    ___2
+            Subtotal                                                       68       67      67      67       68      69      69       70      70      71         71
+
+      Nongroup Coverage and the Basic Health Program
+                                          b
+         Purchased through marketplaces
+            Subsidized                                                     10      12       15      16      15       15      15      15       15      14      14
+            Unsubsidized                                                  ___2    ___3     ___3    ___4    ___4     ___4    ___4    ___4     ___4    ___4    ___4
+               Subtotal                                                    12       15      18      19       19      19      19       18      18      18         18
+
+         Purchased outside marketplaces                                   ___9    ___9     ___8    ___8    ___8     ___7    ___7    ___7     ___7    ___7    ___7
+               Subtotal, nongroup coverage                                 22       24      26      27       27      26      26       26      26      25         25
+                                                     c
+         Coverage through the Basic Health Program                          1        1        1      1        1       1       1        1       1       1         1
+               d
+      Medicare                                                              9        9        9      9        9       9       9        9       9       9         9
+                       e
+      Other Coverage                                                        5        5        5      5        5       5       5        5       6       6         6
+                 f
+      Uninsured                                                            27       26      26      27       27      27      27       27      28      28         28
+
+      Memorandum:
+      Number of Insured People                                            244     246      247     247     248      249     250     251      251     252     253
+      Insured as a Percentage of the Population
+         Including all U.S. residents                                      90       90      90      90       90      90      90       90      90      90         90
+         Excluding unauthorized immigrants                                 92       93      93      93       93      93      93       93      93      93         93
+
+
+      Sources: Congressional Budget Office; staff of the Joint Committee on Taxation (JCT).
+      Estimates include noninstitutionalized civilian residents of the 50 states and the District of Columbia who are younger than 65. The components do not
+      sum to the total population because some people report multiple sources of coverage. CBO and JCT estimate that 12 million to 14 million people (or 5
+      percent to 6 percent of insured people) have multiple sources of coverage, such as both employment-based coverage and Medicaid.
+      Estimates reflect average enrollment in any given month over the course of a year and include spouses and dependents covered under family policies.
+      ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program.
+      a. Includes noninstitutionalized enrollees with full Medicaid benefits. Figures are adjusted to account for individuals enrolled in more than one state.
+      b. Under the ACA, many people can purchase subsidized health insurance coverage through marketplaces (sometimes called exchanges), which are
+         operated by the federal government, state governments, or partnerships between federal and state governments.
+      c. The Basic Health Program, created under the ACA, allows states to establish a coverage program primarily for people with income between 138
+         percent and 200 percent of the federal poverty guidelines. To subsidize that coverage, the federal government provides states with funding equal to
+         95 percent of the subsidies for which those people would otherwise have been eligible through a marketplace.
+      d. Includes noninstitutionalized Medicare enrollees under age 65. Most Medicare-eligible people under age 65 qualify for Medicare because they
+         participate in the Social Security Disability Insurance program.
+      e. Includes people with insurance from other categories, such as student health plans, coverage provided by the Indian Health Service, and coverage
+         from foreign sources.
+      f. Includes unauthorized immigrants, who are ineligible either for marketplace subsidies or for most Medicaid benefits; people ineligible for Medicaid
+         because they live in a state that has not expanded coverage; people eligible for Medicaid who do not enroll; and people who do not purchase
+         insurance available through an employer, through the marketplaces, or directly from an insurer.
+
+CBO
+MARCH 2016                                   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026          5
+
+
+
+By the end of 2015, 30 states and the District of                CBO and JCT expect average enrollment to continue to
+Columbia had expanded their programs under the ACA;              increase to 15 million people in 2017 and then to
+about half of the people who meet the new eligibility cri-       between 18 million and 19 million people each year from
+teria reside in those states. CBO anticipates that more          2018 to 2026. Between 80 percent and 85 percent of those
+states will expand coverage during the next decade and           enrollees—or about 14 million to 16 million people—are
+that by 2026, about 80 percent of the people who meet            expected to receive subsidies for purchasing that insurance
+the new eligibility criteria will live in states that have       each year after 2017.
+expanded Medicaid coverage. According to CBO’s esti-
+mates, on average, about 7 million people made eligible for      Subsidized Coverage. The number of people enrolled in
+Medicaid by the ACA were enrolled in the program in              subsidized coverage through the marketplaces is projected
+2014. That number rose to about 10 million in 2015.              to change over the course of the 2017–2026 period for
+The agency’s estimates of enrollment over the next decade        several reasons. First, CBO and JCT expect enrollment to
+reflect the expectations that additional states will expand      grow from 2016 to 2018 as more people gain experience
+their Medicaid coverage and that more people will enroll         with the marketplaces and subsidies and as the penalties
+in the program in those states that have already done so;        for not having insurance coverage are phased up to their
+the number of people made eligible for Medicaid by the           permanent levels. Additionally, enrollment through the
+ACA who are enrolled in the program is projected to              marketplaces depends substantially on the availability of
+reach 11 million in 2016 and 15 million in 2026 (for             other insurance options. Over the next few years, more
+additional details, see “Effects on Medicaid and CHIP”           employers are expected to respond to the availability of
+on page 16).                                                     coverage through the marketplaces by declining to offer
+                                                                 insurance to their employees. As employers change their
+Nongroup Coverage and the Basic Health Program                   insurance offerings, some of their employees are expected
+Insurance purchased individually (known as a nongroup            to enroll in coverage through the marketplaces.
+policy) covers a much smaller share of the population
+under age 65 than does either employment-based group             Projected changes to eligibility for Medicaid and CHIP
+coverage or Medicaid. In 2016, about 22 million people           will also affect who is eligible to enroll in subsidized cov-
+under age 65, on average, are expected to have such cov-         erage through the marketplaces. If someone is eligible for
+erage, most of whom will have purchased it through the           Medicaid or CHIP, he or she is not eligible to receive sub-
+marketplaces established under the ACA. (Nongroup pol-           sidies for coverage through a marketplace. Under current
+icies can be purchased either in the marketplaces—with           law, funding for CHIP will expire at the end of 2017. In
+or without government subsidies—or outside them.) An             accordance with the rules governing baseline projections,
+additional 1 million people are estimated to participate in      CBO therefore projects funding for CHIP after 2017 at
+the Basic Health Program, which offers subsidies to cer-         an annualized amount of about $6 billion. With funding
+tain low-income people that are based on the subsidies           at that level, significantly fewer people would be able to
+available through the marketplaces.                              enroll in CHIP, and those who could not do so would
+                                                                 instead obtain coverage through the marketplaces,
+Health Insurance Marketplaces. Under the ACA, indi-              Medicaid, or an employer, or they would become
+viduals and families can purchase health insurance               uninsured. CBO and JCT anticipate that about 1 million
+through the marketplaces operated by the federal govern-
+ment, state governments, or partnerships between the
+federal and state governments; those meeting certain cri-        7. CBO and JCT estimate that average enrollment in any given
+                                                                    month during the year will be lower than the number of people
+teria may receive federal subsidies for that coverage.              who selected a plan by the end of the open-enrollment period and
+                                                                    lower than the total number of people who will have coverage at
+About 13 million people selected plans through the                  some point during the year. Some people are covered for only part
+marketplaces in 2016 by the close of the open-enrollment            of the year, and enrollment varies over the course of a year because
+period; however, CBO and JCT estimate that, in any                  people who experience a qualifying life event (such as a change in
+given month, an average of about 12 million people will             income or family size or the loss of employment-based insurance)
+                                                                    are allowed to purchase coverage later in the year and because
+be covered by insurance purchased through the market-               some people stop paying the premiums or leave their marketplace-
+places.7 The agencies estimate that 10 million of those             based coverage as they become eligible for insurance through
+people will receive subsidies to purchase their coverage.           other sources.
+
+
+
+                                                                                                                                           CBO
+ 6    FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                             MARCH 2016
+
+
+
+      additional people would enroll in coverage through the               Basic Health Program. Under the ACA, states also have
+      marketplaces after CHIP’s funding dropped, increasing                the option to establish a Basic Health Program, which is
+      the agencies’ estimate of subsidized enrollment through the          primarily for people whose income is between 138 and
+      marketplaces for years after 2017.                                   200 percent of the FPL. To subsidize that coverage, the
+                                                                           federal government provides states with funding equal to
+      Countering those developments—that is, decreasing the                95 percent of the subsidies for which those people would
+      estimate of subsidized enrollment through the market-                otherwise have been eligible through a marketplace.
+      places—is CBO’s expectation that additional states will              States can use those funds, in addition to funds from
+      expand eligibility for Medicaid over the 2017–2026                   other sources, to offer health insurance to eligible people
+      period. Some of the people who would become eligible                 that covers a broader set of benefits or requires smaller
+      for Medicaid through those expansions would have                     out-of-pocket payments than is available through the
+      otherwise been eligible to enroll in subsidized coverage             marketplaces.9 So far, only Minnesota and New York have
+      through the marketplaces. CBO and JCT therefore                      created a Basic Health Program. CBO and JCT anticipate
+      expect that as more people become eligible for Medicaid              that other states will probably pursue this option in the
+      coverage, enrollment in coverage through the market-                 future but that enrollment from those states will not be
+      places will decline. That trend continues over the 2017–             large. In total, about 1 million people are projected to
+      2026 period in CBO’s baseline. Hence, by 2026, about                 be enrolled in such a plan in each year from 2016
+      14 million people are projected to obtain subsidized cov-            through 2026.
+      erage through the marketplaces, down from a projected
+      peak of 16 million in 2019.                                          Medicare and Other Coverage
+                                                                           Although Medicare is best known for providing coverage
+      Unsubsidized Coverage. Over the 2016–2019 period, the                for people age 65 or older, it also covers some people who
+      number of people enrolled in unsubsidized coverage                   are under age 65. Many of those younger enrollees receive
+      through the marketplaces is projected to grow from                   that coverage because they have qualified for Social
+      2 million to 4 million. In the next few years, as experi-            Security Disability Insurance benefits. (In general, people
+      ence with the marketplaces continues to grow—and as                  are eligible for Medicare two years after they qualify for
+      additional people shift out of plans purchased directly              Disability Insurance.) An average of about 9 million peo-
+      from insurers that do not comply with the ACA’s require-             ple under age 65 are projected to be covered by Medicare
+      ments but that are temporarily still available—more peo-             in 2016, and that number is projected to remain stable
+      ple who currently purchase unsubsidized coverage are                 over the 2017–2026 period.
+      expected to purchase their insurance through the market-
+      places. After 2019, CBO and JCT expect unsubsidized                  Other miscellaneous sources of coverage account for
+      coverage obtained through the marketplaces to stay rela-             5 million to 6 million people each year from 2016 to
+      tively stable at around 4 million people; the expansion of           2026. Those sources include student health plans, cover-
+      Medicaid in additional states, discussed above, would                age provided by the Indian Health Service, and coverage
+      probably not affect the unsubsidized population.                     from foreign sources.
+
+      Other Nongroup Coverage. Outside the marketplaces,                   Uninsured
+      9 million people are expected to purchase nongroup cov-              An average of 27 million people under age 65 are projected
+      erage in 2016, and 7 million people are expected to pur-             to be uninsured in 2016. Over the next decade, roughly 1
+      chase such coverage in 2026. CBO and JCT believe that                out of every 10 residents under age 65 is projected to be
+      a number of people who are not eligible for subsidies for            uninsured each year, and the number of people who are
+      coverage through the marketplaces will continue to pur-
+      chase nongroup coverage outside the marketplaces, in                 8. Nongroup plans are generally subject to the same requirements
+      some cases through a broker or online. That number is                   whether they are offered through the marketplaces or directly
+      projected to decline as experience with and enrollment                  from insurers. Insurers are also required to consider all enrollees in
+      through the marketplaces increases. Whether people who                  nongroup plans that comply with the ACA’s requirements as
+      purchase unsubsidized nongroup coverage do so through                   members of a single risk pool.
+      a marketplace or directly from an insurer does not affect            9. For more information about the Basic Health Program, see
+      the federal budget.8                                                    Centers for Medicare & Medicaid Services, “Basic Health
+                                                                              Program” (accessed March 23, 2016), http://go.usa.gov/cAa7A.
+
+
+CBO
+MARCH 2016                                             FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026    7
+
+
+
+uninsured is estimated to reach 28 million in 2026 (see                     B Providing coverage through the Medicare program to
+Table 1 on page 4).10 In that year, according to CBO and                       people under age 65 who receive Disability Insurance
+JCT’s estimates, about 35 percent of those uninsured                           or who meet certain other criteria.
+people would be unauthorized immigrants and thus ineli-
+gible for subsidies through a marketplace or for most                       If current laws remained in place, the federal government
+Medicaid benefits; about 10 percent would be ineligible                     would also collect taxes and penalties related to health
+for Medicaid because they lived in a state that had not                     insurance coverage, including excise taxes on high-premium
+expanded coverage; about 20 percent would be eligible for                   insurance plans, penalty payments from people who do
+Medicaid but would not enroll; and the remaining 35 per-                    not obtain coverage, excise taxes on providers of health
+cent would not purchase insurance to which they had                         insurance, and penalty payments from large employers
+access through an employer, through the marketplaces,                       who do not offer health insurance that meets certain
+or directly from insurers.                                                  standards.
+
+                                                                            Under current law, the federal subsidy for health insur-
+Subsidies for Health Insurance Coverage for                                 ance coverage for people under age 65—net of taxes and
+People Under Age 65                                                         penalties—is estimated to be about $660 billion in 2016
+The federal government encourages people to obtain                          and to total $8.9 trillion over the 2017–2026 period (see
+health insurance from one of several sources by making it                   Table 2). That sum reflects projections by CBO and JCT
+less expensive than it would be otherwise. Under current                    about choices that people would make about obtaining
+law, the federal government subsidizes health insurance                     health insurance if current laws remained in place.
+coverage for people under age 65 in four main ways:
+                                                                            Those subsidy estimates differ in concept from estimates
+B Excluding from federal income and payroll taxes
+                                                                            of the effects of changes in law that would remove those
+   nearly all premiums for employment-based coverage,                       subsidies. Such cost estimates would incorporate changes
+                                                                            in individual decisions and other behavioral responses
+B Providing roughly two-thirds of all funding for
+                                                                            that would be expected to occur under a proposed change
+   Medicaid (the states participating in the program are
+                                                                            in law. For instance, if the Medicaid program was altered,
+   required to provide the remainder),
+                                                                            not only would estimates of outlays for that program
+                                                                            change, but estimates of other outlays and revenues
+B Offering tax credits and other subsidies to people who
+                                                                            would probably change as well to reflect people’s
+   meet various criteria and purchase coverage through
+                                                                            responses to changes in Medicaid. Such responses are
+   the health insurance marketplaces, and
+                                                                            not included in the subsidy estimates in this report but
+                                                                            would be included in estimates of the budgetary effects of
+                                                                            legislative proposals.
+
+                                                                            Employment-Based Coverage
+10. The sum of the estimates of the number of people enrolled in health
+    insurance plans through the different sources of coverage and the       One of the largest subsidies for health insurance coverage
+    number of people who are uninsured exceed CBO and JCT’s                 is for employment-based coverage. The federal tax system
+    estimate of the total population under age 65 by 12 million to          provides preferential treatment for health care coverage
+    14 million people, depending on the year, because some people will      that people receive from their employer—the most com-
+    have multiple sources of coverage. People who report having both        mon source of coverage for people under age 65. Employers’
+    employment-based coverage and Medicaid constitute one of the
+    most common examples of multiple sources of coverage. To arrive
+                                                                            payments for health coverage are a form of compensation,
+    at the estimates shown here, CBO and JCT have not assigned a            but unlike cash compensation, those payments are
+    primary source of coverage to individuals who report multiple           excluded from income and payroll taxes. In most cases,
+    sources of coverage. Those amounts better align with estimates          the amounts paid by workers themselves for their share
+    of spending as well as with information on the levels and sources of    of the cost of employment-based coverage are also
+    health insurance coverage from household surveys. (By contrast,
+                                                                            excluded from income and payroll taxes.
+    CBO and JCT’s estimates showing changes in sources of insurance
+    coverage stemming from the ACA have counted individuals using
+    only their primary source of coverage because that approach has         Owners of noncorporate businesses generally are not
+    generally proven more useful for reporting incremental effects of the   considered employees and therefore are not eligible for
+    ACA on coverage.)                                                       the exclusion of health insurance benefits purchased by
+
+                                                                                                                                               CBO
+ 8    FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                                              MARCH 2016
+
+      Table 2.
+      Net Federal Subsidies Associated With Health Insurance Coverage for People Under Age 65
+      Billions of Dollars, by Fiscal Year
+                                                                                                                                Total,
+                                                                                                                                2017-
+                                                                         2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 2026
+      Subsidies
+        Employment-based coverage
+                                                     a,b
+          Tax exclusion for employment-based coverage                     266     281     296     311     326     345     366     388     411     436     460 3,620
+                                    b
+          Small-employer tax credits                                     ____1   ____1   ____1   ____1   ____1   ____1   ____1   ____1   ____1   ____1   ____1 ______9
+              Subtotal                                                   268     282     297     312     327     346     367     389     412     437     461 3,629
+                           c
+        Medicaid and CHIP
+          Made eligible for Medicaid by the ACA                            64      67      71      77      83      91      99     107     116     125     134     969
+          Otherwise eligible for Medicaid                                 203     212     223     236     250     264     279     295     312     330     349 2,751
+          CHIP                                                             13
+                                                                         ____      13
+                                                                                 ____      12
+                                                                                         ____    ____6   ____6   ____6   ____6   ____6   ____6   ____6   ____6 ______
+                                                                                                                                                                   70
+              Subtotal                                                   279     292     306     319     338     361     384     408     434     460     489 3,790
+        Nongroup coverage and the Basic Health Program
+          Premium tax credit outlays                                       27      35      45      51      54      57      60      62      65      68      70     568
+          Premium tax credit revenue reductions                            __5     __8     __8     __9     10
+                                                                                                           __      11
+                                                                                                                   __      11
+                                                                                                                           __      11
+                                                                                                                                   __      12
+                                                                                                                                           __      12
+                                                                                                                                                   __      13
+                                                                                                                                                           __     104
+                                                                                                                                                                  ___
+              Subtotal, premium tax credits                                32      43      53      60      64      68      71      74      77      80      83     672
+           Cost-sharing outlays                                              7      9      11      12      13      13      13      14      14      15      16     130
+           Outlays for the Basic Health Program                              3      4       5        5       6       6       7       7       7       8       8     63
+           Collections for risk adjustment and reinsurance                -10     -11      -7      -8      -9      -9     -10     -10     -10      -9      -9     -91
+           Payments for risk adjustment and reinsurance                    12      10       8       8       9       9      10      10      10       9       9      92
+           Marketplace grants to states                                   ___1    ___*    ___*    ___0    ___0    ___0    ___0    ___0    ___0    ___0    ___0   ____*
+              Subtotal, subsidies through marketplaces and related
+              spending and revenues                                        43      56      70      78      83      87      91      95      99     102     106     866
+                                                                   b,d
+           Income tax deduction for self-employed health insurance        ___4    ___4    ___5    ___5    ___5    ___5    ___5 ____6 ____6 ____6 ____6             53
+                                                                                                                                                                 ____
+              Subtotal                                                    48      60      75      83      88      92      96     100     105     108     113     919
+                e
+      Medicare                                                            80      81      83      86      91      95      99     104     109     112     118     979
+
+                                                                                                                                                          Continued
+
+      their businesses. They are, however, allowed to deduct that                    Other budgetary effects related to employment-based
+      cost from their taxable income. The deduction for self-                        coverage result from tax credits for certain small employ-
+      employed individuals who participate in their company’s                        ers that provide health insurance to their employees; they
+      group health plan is included in this estimate of subsidies                    are eligible to receive a tax credit of up to 50 percent of
+      conveyed through the tax system for employment-based                           the cost of that insurance. CBO and JCT project that,
+      coverage. The deduction for self-employed individuals who                      under current law, those tax credits would amount
+      purchase nongroup insurance is discussed below.                                to about $1 billion a year, totaling $9 billion over the
+                                                                                     2017–2026 period.
+      In all, JCT estimates that subsidies for employment-based
+      coverage will total about $266 billion in 2016. That                           Medicaid and CHIP
+      amount is estimated to grow to roughly $460 billion in                         Outlays for all noninstitutionalized Medicaid and CHIP
+      2026 and to total $3.6 trillion over the 2017–2026 period.                     enrollees under age 65 who receive full benefits are esti-
+      The amount of the tax subsidy for employment-based cov-                        mated to amount to $279 billion in 2016.11 Over the
+      erage is very large because the number of people with such                     2017–2026 period, estimated outlays total $3.8 trillion—
+      coverage is large. It is important to note that the estimate of                $1.0 trillion (26 percent) for people whom the ACA made
+      the subsidy is not equal to the tax revenues that would be                     eligible for Medicaid and $2.8 trillion (74 percent) for
+      collected if the tax exclusion was eliminated because people                   people who would have been eligible for Medicaid or
+      would adjust their behavior to reduce the tax liability
+      created by such a change.                                                      11. Spending for enrollees who receive partial assistance is excluded
+                                                                                         from those totals.
+
+
+CBO
+MARCH 2016                                                    FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026            9
+
+
+Table 2.                                                                                                                                       Continued
+Net Federal Subsidies Associated With Health Insurance Coverage for People Under Age 65
+Billions of Dollars, by Fiscal Year
+                                                                                                                              Total,
+                                                                                                                              2017-
+                                                                       2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 2026
+Taxes and Penalties Related to Coverage
+                                                                 f
+  Gross collections of excise tax on high-premium insurance plans           0     0     0     0     -1     -2      -2     -3      -3      -3     -4   -18
+  Penalty payments by uninsured people                                    -3     -3    -3    -3     -3     -4      -4     -4      -4      -4     -5   -38
+  Tax on health insurance providers                                      -11     -1   -13   -15    -15    -16     -17    -18     -19     -20    -21 -156
+                                           f
+  Gross collections of employer penalties                                ___0   -11
+                                                                                ___   -21
+                                                                                      ___   -25
+                                                                                            ___    -20
+                                                                                                   ___    -21
+                                                                                                          ___     -23
+                                                                                                                  ___    -24
+                                                                                                                         ___     -26
+                                                                                                                                 ___     -28
+                                                                                                                                         ___    -29 _____
+                                                                                                                                               ___   -228
+        Subtotal                                                         -15    -16   -36   -43    -39    -43     -46    -49     -53     -56   -59 -441
+Net Subsidies                                                           660     699   724   757   804     851    899     952 1,006 1,062 1,122 8,877
+
+Sources: Congressional Budget Office; staff of the Joint Committee on Taxation (JCT).
+Positive numbers indicate an increase in outlays or a decrease in revenues, and negative numbers indicate a decrease in outlays or an increase in revenues.
+Excludes outlays made by the federal government as an employer.
+ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; * = between zero and $500 million.
+a. Includes the effect on tax revenues of the exclusion of premiums for people under age 65 with employment-based insurance from federal income and
+   payroll taxes and includes the effects on taxable wages of the excise tax on high-cost plans and employer penalties. JCT made this projection; it
+   differs from JCT’s estimate of the tax expenditure for the exclusion of employer-paid health insurance because effects stemming from people over age
+   65 with employment-based insurance are excluded here and the Federal Insurance Contributions Act tax exclusion for employer-paid health
+   insurance is included here.
+b. Includes increases in outlays and reductions in revenues.
+c. For Medicaid, the outlays reflect only medical services for noninstitutionalized enrollees under age 65 who have full Medicaid benefits. The federal
+   government covers a larger share of costs for Medicaid enrollees whom the ACA made eligible for the program than for people otherwise eligible for
+   Medicaid; thus, the government tracks those groups separately.
+d. JCT made this projection; it does not include effects stemming from people over age 65.
+e. For Medicare, the outlays are for benefits net of offsetting receipts for noninstitutionalized Medicare beneficiaries under age 65.
+f. Excludes the associated effects of changes in taxable compensation on revenues, which are included in the estimate of the tax exclusion for
+   employment-based insurance. If those effects were included, net revenues stemming from the excise tax would total $79 billion over the 2017–2026
+   period and revenues from penalty payments by employers would total $178 billion over that 10-year period.
+
+CHIP otherwise. Medicaid spending for the non-                                    B Outlays of $130 billion for cost-sharing subsidies (which
+institutionalized population under age 65 accounts for                                reduce out-of-pocket payments for low-income enrollees);
+roughly 75 percent of total projected Medicaid spending
+over the 2017–2026 period.                                                        B Outlays of $63 billion for the Basic Health Program;
+
+Nongroup Coverage and the Basic Health Program                                    B Outlays of $92 billion and revenues of $91 billion
+In 2016, premium tax credits, cost-sharing subsidies,                                 related to payments and collections for risk
+Basic Health Program payments, net spending and reve-                                 adjustment and reinsurance (the projected outlays and
+nues for risk adjustment and reinsurance, and grants to                               revenues are exactly offsetting over the life of the
+states will total $43 billion, CBO and JCT estimate (see                              programs, meaning they will ultimately have no net
+Table 2). Over the 2017–2026 period, subsidies for cov-                               budgetary effect); and
+erage through the marketplaces and related spending and
+revenues are projected to total $866 billion, as follows:                         B Outlays of less than $1 billion for grants to states for
+                                                                                      establishing health insurance marketplaces.
+B Outlays of $568 billion and a reduction in revenues of
+    $104 billion for premium tax credits (to cover a                              Combined, the subsidies for coverage through the
+    portion of eligible individuals’ and families’ health                         marketplaces and the Basic Health Program are projected
+    insurance premiums), which together total $672 billion;                       to average $4,240 per subsidized enrollee in calendar year
+                                                                                  2016 and to rise to about $7,100 in 2026.
+
+
+
+                                                                                                                                                              CBO
+ 10   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                           MARCH 2016
+
+
+
+      Subsidies for insurance obtained through the health                    but because of differences in the timing of collections and
+      insurance marketplaces depend on the number of people                  payments, slight discrepancies between the two will occur
+      who purchase such coverage, the reference premiums for                 in any given period.
+      the policies, and certain characteristics of enrollees, such
+      as family size and income. (See Box 1 for more on refer-               Nongroup coverage is also subsidized in part by the
+      ence premiums.) Those subsidies fall into two categories:              income tax deduction for self-employed health insurance.
+      subsidies to cover a portion of participants’ health insur-            JCT estimates the cost of the tax preference for self-
+      ance premiums and subsidies to reduce their cost-sharing               employed people who purchase nongroup insurance to be
+      amounts (out-of-pocket payments required under insur-                  $53 billion over the 2017–2026 period.
+      ance policies). The first category of subsidies is primarily
+      available to people with income between 100 percent and                Medicare
+      400 percent of the FPL who meet certain other condi-                   Net outlays associated with Medicare coverage for non-
+      tions, and the second is available to those who are eligible           institutionalized people under age 65 are projected to be
+      for premium subsidies, have a household income below                   $80 billion in 2016 and to total $979 billion over the
+      250 percent of the FPL, and enroll in an eligible plan.                2017–2026 period. That amount is about one-eighth of
+                                                                             total projected net spending for the Medicare program.
+      The risk adjustment and reinsurance programs were estab-
+      lished under the ACA to stabilize premiums in the non-                 Taxes and Penalties
+      group and small-group insurance markets by reducing the                Taxes and penalties related to health insurance coverage
+      likelihood that particular health insurers would bear espe-            are expected to reduce the total amount of federal sub-
+      cially high costs for having a disproportionate share of less          sidies for such coverage by $15 billion in 2016. Under
+      healthy enrollees.12 The programs, which were imple-                   current law, those taxes and penalties would total
+      mented in 2014, make payments to insurers that reflect                 $441 billion over the 2017–2026 period, CBO and
+      differences in the health status of each insurer’s enrollees           JCT estimate.
+      and in the resulting costs to insurers; those payments are
+      financed by corresponding collections from insurers with               Excise Tax on High-Premium Insurance Plans. The
+      healthier enrollees in the case of risk adjustment and by an           ACA established an excise tax on certain high-cost
+      assessment on a broad range of insurers in the case of rein-           employment-based coverage, which is scheduled to be
+      surance. Payments under the risk adjustment and reinsur-               imposed beginning in 2020. The tax was originally sup-
+      ance programs are recorded in the budget as mandatory                  posed to take effect in 2018, but the Consolidated
+      outlays, and collections are recorded as revenues. In CBO’s            Appropriations Act, 2016 (Public Law 114-113), delayed
+      projections for the 2017–2026 period, risk-adjustment                  its implementation by two years. In CBO and JCT’s cur-
+      payments and collections each total about $86 billion, and             rent projections, federal collections of those excise taxes
+      reinsurance payments and collections each total $5 bil-                on high-cost group health plans total $18 billion over the
+      lion.13 Collections and payments ultimately offset exactly,            2017–2026 period (see Table 2).
+
+                                                                             The excise tax is expected to cause employers and workers
+                                                                             to shift to health plans with lower premiums to avoid
+                                                                             paying the tax entirely or to reduce their tax liability.
+      12. The small-group insurance market is for health insurance
+                                                                             Those shifts will generally result in higher taxable income
+          generally purchased by or through employers with up to 50
+          employees; starting in 2016, states may expand the definition to   for affected workers, CBO and JCT estimate, because
+          include employers with up to 100 employees.                        those workers will receive less of their income in non-
+                                                                             taxable health benefits and more in taxable wages.14
+      13. The ACA also established a risk corridors program designed in
+          part to protect insurers from particularly large losses. Risk
+          corridors are treated differently from risk adjustment and         14. Under the opposite assumption—that workers’ total
+          reinsurance: The payments to insurers are recorded as                  compensation would be reduced by the amount of the premium
+          discretionary spending, and the government’s collections from          reduction—their employers would have smaller deductions for
+          insurers are recorded as offsets to discretionary spending.            compensation costs, and hence more taxable income. The
+          Collections and spending for that program in 2016, related to          resulting revenues would be similar to the amounts projected in
+          plans purchased in 2014, each total $362 million.                      the baseline.
+
+
+
+
+CBO
+MARCH 2016                                          FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026    11
+
+
+
+
+   Box 1.
+   Premiums for Coverage Purchased Through the Health Insurance Marketplaces
+    The Congressional Budget Office and the staff of the                an average of 6.0 percent per year, about 0.5 percentage
+    Joint Committee on Taxation (JCT) project future                    points faster than overall spending for private health
+    premiums for private insurance plans on the basis of                insurance. That premium is expected to reach about
+    past trends in premium growth and of projected                      $5,100 in calendar year 2026.
+    growth in personal income, which affects people’s
+    ability to buy health insurance. The projections fac-               The agencies expect premiums for plans in the
+    tor in both the slow growth in premiums of recent                   marketplaces to rise more rapidly over the 2017–
+    years and the faster growth of earlier years. The agen-             2021 period than insurers’ spending per beneficiary
+    cies also adjust those projections to account for the               for all types of private coverage—6.5 percent per year
+    effects of the Affordable Care Act (ACA), which is                  versus 5.4 percent per year—for several reasons. One
+    anticipated to increase nongroup premiums over the                  factor, for example, is that the reinsurance payments
+    next few years but to reduce employment-based pre-                  that the government makes to insurers whose enroll-
+    miums in the longer term.1 Over the 2017–2026                       ees incur particularly high costs for medical care will
+    period, private health insurers’ spending per benefi-               be phased out over the next two years, pushing up
+    ciary, which is the basis for premiums, will increase               premiums for plans in the marketplaces. Another
+    by an average of 5.5 percent per year, CBO and JCT                  such factor is that, in general, plans offered through
+    estimate.                                                           the marketplaces appear to have lower payment rates
+                                                                        for providers, narrower networks of providers, and
+    A key determinant of the subsidy that an eligible person            tighter management of their subscribers’ use of health
+    receives for purchasing insurance through one of the                care than employment-based plans. CBO and JCT
+    marketplaces established under the ACA is the so-                   anticipate that some insurers offering plans in the
+    called reference premium—that is, the premium of                    marketplaces will decide to increase provider pay-
+    the second-lowest-cost “silver” plan offered through                ment rates or broaden their networks over the next
+    the marketplace in which that person participates.2                 few years and to raise their premiums accordingly.
+    CBO and JCT currently estimate that the average                     From 2022 to 2026, the agencies expect premiums
+    reference premium for a 21- to 24-year-old who pur-                 for marketplace plans and for other private insurance
+    chases health insurance coverage through the market-                to grow by 5.5 percent per year, on average.
+    places is about $2,800 in calendar year 2016. (Analysts
+    often focus on premiums for 21- to 24-year-olds                     To assess changes in their projections over time, CBO
+    because they are used as the basis for calculating premi-           and JCT compared their estimates of spending
+    ums for other ages.) That estimate represents a                     growth for the 2016–2025 period presented in this
+    national average, reflecting the agencies’ projections of           report with those published in March 2015. The
+    the geographic distribution of those who currently                  agencies now estimate that health insurers’ spending
+    have coverage through the marketplaces.                             per beneficiary for all types of private coverage will
+                                                                        increase by an average of 5.3 percent per year over
+    Over the 2017–2026 period, the average reference pre-               that period; in the March 2015 projection, they had
+    mium for a 21- to 24-year-old is projected to grow by               estimated that spending would increase by an average
+                                                                        of 5.6 percent per year. That downward revision
+                                                                        occurred in part because personal income is now esti-
+    1. For more detail on how the agencies project premiums, see
+       Congressional Budget Office, Private Health Insurance            mated to grow more slowly than had previously been
+       Premiums and Federal Policy (February 2016), pp. 9–11,           projected. CBO and JCT also revised their projec-
+       www.cbo.gov/publication/51130.                                   tions to incorporate recent data indicating that insur-
+    2. Silver plans are those that pay about 70 percent of the costs    ers’ costs rose even more slowly in 2012 and 2013
+       of covered health care services for a broadly representative     than in preceding years. Those changes did not sub-
+       group of enrollees; other levels of coverage, such as bronze     stantially affect the estimates of subsidies for health
+       and gold, pay different percentages.                             insurance coverage shown in this report.
+
+
+                                                                                                                                            CBO
+ 12   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                                         MARCH 2016
+
+
+
+      Table 3.
+      Direct Spending and Revenue Effects of the Insurance Coverage Provisions of the Affordable Care Act
+      Billions of Dollars, by Fiscal Year
+                                                                                                                                                        Total,
+                                                                                                                                                        2017-
+                                                               2016     2017    2018      2019     2020    2021    2022    2023    2024    2025    2026 2026
+      Subsidies for Coverage Through Marketplaces and
+                                       a
+        Related Spending and Revenues                             43       56      70        78      83      87      91      95      99     102     106     866
+      Medicaid and CHIP Outlays                                   74       78      81        85      91     100     108     116     125     134     144    1,063
+                                b
+      Small-Employer Tax Credits                                 ___1    ___1     ___1      ___1    ___1    ___1    ___1    ___1    ___1    ___1    ___1 _____9
+         Gross Cost of Coverage Provisions                       119     134      152       164     174     187     199     212     225     238     252    1,938
+
+      Penalty Payments by Uninsured People                        -3      -3       -3        -3      -3      -4      -4      -4      -4      -4      -5    -38
+                                    b
+      Penalty Payments by Employers                                0      -9      -16       -20     -15     -16     -18     -19     -20     -22     -23   -178
+                                                b
+      Excise Tax on High-Premium Insurance Plans                   0       0        0         0      -3      -7      -9     -11     -13     -16     -20    -79
+                                           c
+      Other Effects on Revenues and Outlays                       -5
+                                                                ____      -9
+                                                                        ____      -13
+                                                                                 ____       -18
+                                                                                           ____     -22
+                                                                                                   ____     -24
+                                                                                                           ____     -27
+                                                                                                                   ____     -29
+                                                                                                                           ____     -31
+                                                                                                                                   ____     -33
+                                                                                                                                           ____     -34   -239
+                                                                                                                                                   ____ ______
+            Net Cost of Coverage Provisions                     110      113     119       123      130     136     142     150    157     163      170 1,403
+
+      Memorandum:
+      Increases in Mandatory Spending                            123     137      150       162     172     186     198     210     223     235     248    1,920
+      Increases in Revenues                                       13      24       31        39      42      50      55      60      66      72      78      517
+
+
+      Sources: Congressional Budget Office; staff of the Joint Committee on Taxation.
+      Estimates exclude effects on the deficit of provisions of the Affordable Care Act that are not related to insurance coverage and effects on discretionary
+      spending of the coverage provisions.
+      Except in the memorandum lines, positive numbers indicate an increase in the deficit, and negative numbers indicate a decrease in the deficit.
+      CHIP = Children’s Health Insurance Program.
+      a. Includes subsidies for coverage through the Basic Health Program, grants to states for establishing health insurance marketplaces, and net spending
+         and revenues for risk adjustment and reinsurance. The risk corridors program is recorded in the budget as a discretionary program; CBO estimates
+         that payments and collections will offset each other in each year, resulting in no net budgetary effect.
+      b. These effects on the deficit include the associated effects of changes in taxable compensation on revenues.
+      c. Consists mainly of the effects of changes in taxable compensation on revenues. CBO estimates that outlays for Social Security benefits will increase by
+         about $9 billion over the 2017–2026 period and that the coverage provisions will have negligible effects on outlays for other federal programs.
+
+
+      The net increase in revenues from the excise tax collec-                           its income threshold for tax filing. The fixed dollar
+      tions and from related shifts in taxable compensation                              amount per uninsured adult rises from $325 in 2015 to
+      combined is projected to be $79 billion over the 2017–                             $695 in 2016 and at the rate of general inflation there-
+      2026 period (see Table 3).                                                         after; the penalty per child is half as large. The income-
+                                                                                         based penalty rises from 2 percent in 2015 to 2.5 percent
+      Penalty Payments by Uninsured People. Under a provi-                               in 2016 and later. Both penalties are subject to a cap, and
+      sion of the ACA known as the individual mandate, most                              people who are uninsured for only part of the year face a
+      U.S. citizens and noncitizens who lawfully reside in the                           reduced penalty.
+      country must either obtain health insurance or pay a pen-
+      alty for not doing so. People who do not comply with the                           Although most legal residents are subject to the individ-
+      individual mandate (and do not obtain an exemption)                                ual mandate, a number of exemptions apply. For exam-
+      must pay a penalty. The penalty equals the greater of two                          ple, people who would have to pay more than a certain
+      amounts: either a fixed dollar amount assessed for each                            share of their income to acquire health insurance do not
+      uninsured person in a household or a share of the differ-                          face a penalty; that share is 8.13 percent in 2016 and is
+      ence between the household’s adjusted gross income and                             indexed for inflation thereafter. Other exemptions
+
+
+
+CBO
+MARCH 2016                                           FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026            13
+
+
+
+include those for having income below the tax-filing                     paid by the employer’s insurance plan.16 The requirement
+threshold, experiencing certain hardships, and being a                   generally applies to employers with at least 50 full-time-
+member of certain religious groups. CBO and JCT                          equivalent employees. In CBO and JCT’s projections,
+expect that a substantial majority of the roughly                        payments of those penalties total $228 billion over the
+27 million people estimated to be uninsured in 2016 will                 2017–2026 period. However, the increased costs for
+receive an exemption. All told, the agencies expect that,                employers who pay the penalties are projected to reduce
+on average, about 3 million people will pay the penalty                  other revenues by about $50 billion because employers
+for being uninsured in any given month in 2016 (includ-                  will generally shift the costs of the penalties to workers by
+ing dependents who have the penalty paid on their                        lowering taxable wages, yielding a net reduction in the
+behalf ). Because some people will be insured in some                    deficit of $178 billion (see Table 3). The associated
+months and uninsured in others, the total number of                      effects of changes in taxable compensation on tax reve-
+people who pay a penalty during that year will be greater                nues are included in JCT’s estimate of the effects of the
+than the monthly average.                                                tax exclusion for employment-based coverage (in Table 2
+                                                                         on page 8).
+According to the Internal Revenue Service, as of October
+2015, roughly $2 billion in penalty payments had been
+collected from people who were uninsured during
+                                                                         Effects of the Insurance Coverage
+2014.15 In CBO and JCT’s projections, penalty payments                   Provisions of the ACA
+                                                                         The estimates of health insurance coverage and of the net
+by uninsured people amount to $3 billion in 2016 and
+                                                                         federal subsidies associated with such coverage presented
+total $38 billion over the 2017–2026 period.
+                                                                         and discussed in the previous two sections of this report
+Tax on Health Insurance Providers. Health insurers are                   incorporate the effects of the insurance coverage provi-
+subject to an excise tax established by the ACA. The law                 sions of the ACA. CBO and JCT also isolated the effects
+specifies the total amount of tax to be assessed, and that               of those provisions for this report by comparing, as they
+total is divided among insurers according to their share                 have done in previous reports, their current projections
+of total applicable premiums charged in the prior year.                  with estimates of what would have occurred if the ACA
+Several categories of health insurers—such as self-insured               had never been enacted. In 2026, 24 million more people
+plans and certain state government entities and tax-                     are projected to have coverage than would have had it if
+exempt providers—are fully or partially exempt from                      the ACA had never been enacted. Two of the ACA’s
+the tax. Fiscal year revenues from the tax, which began to               provisions in particular—those governing the health
+be collected in 2014, are projected to total $11 billion in              insurance marketplaces and allowing states to expand
+2016 but to fall to about $1 billion in 2017 as a result of              Medicaid coverage—are responsible for most of that
+recent legislation that placed a moratorium on that tax                  increase. The number of people with employment-based
+for calendar year 2017. Receipts from the tax, under cur-                coverage and the number of people with nongroup or
+rent law, would reach about $13 billion in 2018 and rise                 other coverage outside the marketplaces are projected to
+steadily thereafter to about $21 billion by 2026, for a                  decrease because of the ACA, but to a lesser degree.
+total of $156 billion over the decade, CBO and JCT
+                                                                         The health insurance coverage provisions of the ACA
+estimate.
+                                                                         will result in net costs to the federal government of
+Employer Penalties. Some large employers who do not                      $110 billion in 2016, according to CBO and JCT’s esti-
+offer health insurance coverage that meets certain stan-                 mates (see Table 3). Those costs are expected to grow
+dards under the ACA will owe a penalty if they have any                  each year over the next decade, but such growth would
+full-time employees who receive a subsidy through a                      slow after 2026. For the 2017–2026 period, the projected
+health insurance marketplace. The standards specify                      net cost of those provisions is $1.4 trillion, consisting of
+income-related thresholds regarding the costs of that cov-               the following amounts:
+erage and the share of the cost of covered health benefits
+                                                                         16. To meet the standards, the cost to employees for self-only coverage
+                                                                             must not exceed a specified share of their income (which is
+15. John Koskinen, Internal Revenue Service, letter to Members of            9.66 percent in 2016 and is indexed for inflation over time), and
+    Congress (January 8, 2016), http://go.usa.gov/cGh5j (PDF, 196 KB).       the plan must pay at least 60 percent of the cost of covered benefits.
+
+
+
+
+                                                                                                                                                      CBO
+ 14   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                            MARCH 2016
+
+
+
+
+          Box 2.
+          Future Projections Related to the Insurance Coverage Provisions of the Affordable Care Act
+          Although the Congressional Budget Office and the                    under current law. Those projections will incorpo-
+          staff of the Joint Committee on Taxation (JCT) have                 rate—but not separately identify—the changes stem-
+          included in this report estimates that separately iden-             ming from enacting the ACA’s coverage provisions. In
+          tify the effects of the insurance coverage provisions of            some cases, as with outlays for the subsidies conveyed
+          the Affordable Care Act (ACA) on the federal budget,                through the health insurance marketplaces, those
+          generating such estimates is becoming more challeng-                changes will be readily identifiable. In other cases, as
+          ing and less meaningful. The question of what would                 with subsidies associated with employment-based
+          have occurred if the ACA had never been enacted is                  coverage, the effects of those provisions will be
+          difficult to answer for two reasons. First, the available           embedded in the agencies’ baseline estimates of fed-
+          data on coverage and spending increasingly reflect the              eral spending and revenues. In preparation for that
+          effects of the ACA’s coverage provisions—only some                  transition, CBO and JCT have included in this
+          of which are tracked separately. Second, legislative                report both the narrower estimates of the effects of
+          changes, judicial decisions, and administrative                     only the coverage provisions of the ACA and broader
+          actions continue to alter the nature of the law’s provi-            estimates about coverage obtained through various
+          sions, making it increasingly difficult to define which             sources for people under age 65 and the federal subsi-
+          aspects of current law constitute the ACA’s insurance               dies, taxes, and penalties associated with that cover-
+          coverage provisions and to ascertain how those provi-               age. In future years, the agencies will update and pub-
+          sions affect health insurance coverage and federal pro-             lish those broader estimates annually and will no
+          grams.1 Moreover, such a counterfactual scenario is                 longer publish estimates that focus only on the cover-
+          becoming less and less relevant for understanding the               age and budgetary effects of the ACA.
+          effects of future changes to law.
+                                                                              Consistent with their statutory responsibilities,
+          As a result, CBO and JCT will no longer make sepa-                  CBO and JCT will continue to estimate the effects
+          rate projections of all of the incremental effects of the           of proposed legislation related to the ACA, includ-
+          ACA’s insurance coverage provisions; instead, they                  ing proposals to modify certain provisions of the law
+          will present their projections of overall insurance cov-            or to repeal it entirely.2 Because of the complexities
+          erage levels and related subsidies, taxes, and penalties            involved in implementing a repeal of the ACA, the
+                                                                              budgetary effects of repealing the act would not sim-
+          1. CBO and JCT have previously noted those challenges, first in     ply be the opposite of the estimates of the budgetary
+             August 2010, shortly after the ACA was enacted, and in greater   effects of enacting the ACA that are presented here.
+             detail in June 2014. See Congressional Budget Office, The
+             Budget and Economic Outlook: An Update (August 2010), Box
+                                                                              2. For example, see Congressional Budget Office, Budgetary
+             1-1, p. 6, www.cbo.gov/publication/21670, and “Estimating
+                                                                                 and Economic Effects of Repealing the Affordable Care Act
+             the Budgetary Effects of the Affordable Care Act,” CBO Blog
+                                                                                 (June 2015), www.cbo.gov/publication/50252.
+             (June 17, 2014), www.cbo.gov/publication/45447.
+
+
+
+
+      B Gross costs of $1.9 trillion for subsidies for coverage                  associated outlays arising from projected changes in
+         obtained through the health insurance marketplaces or                   employment-based coverage.
+         provided through the Basic Health Program, Medicaid
+         and CHIP, and tax credits for small employers; and                   The agencies have separately identified those effects on
+                                                                              coverage and net costs in this report but will not do so in
+      B An offsetting amount of $0.5 trillion in net receipts                 the future because estimating what would have occurred
+         from penalty payments, revenues resulting from the                   if the ACA had never been enacted is becoming more
+         excise tax on certain high-premium insurance plans,                  difficult. (See Box 2 for more information.) The estimates
+         and the effects on income and payroll tax revenues and
+
+
+CBO
+MARCH 2016                                          FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026     15
+
+
+
+address only the insurance coverage provisions of the                      present in the country must either obtain health
+ACA, which do not generate all of the law’s budgetary                      insurance or pay a penalty for not doing so.
+effects.17 Many other provisions—such as various tax pro-
+visions that increase revenues and reductions in Medicare               B Certain employers that decline to offer their
+payments to hospitals, to other providers of care, and to                  employees health insurance coverage that meets
+private insurance plans delivering Medicare’s benefits—                    specified standards are assessed penalties.
+are, on net, expected to reduce budget deficits.
+                                                                        B Beginning in 2020, a federal excise tax will be imposed
+The estimates of the effects of the insurance coverage pro-                on some health insurance plans with high premiums.
+visions of the ACA incorporate CBO’s updated economic                      Although that tax was originally scheduled to take
+projections, data on enrollment through the marketplaces                   effect in 2018, the Consolidated Appropriations Act,
+through the end of January 2016, administrative data on                    2016, delayed the start by two years.
+Medicaid enrollment, new data on premiums for both
+employment-based coverage and plans purchased                           B Plans sold through the marketplaces along with most
+through the marketplaces, and recent decisions by states                   sold directly to consumers must accept all applicants
+about expanding Medicaid coverage. The updated esti-                       regardless of their health status, and premiums for
+mates also incorporate several technical improvements to                   those plans may vary only by age (for adults age 21 or
+modeling, including a decrease in the share of future                      older, such variation is limited to a ratio of 3 to 1),
+wage growth projected to go to lower-income people.                        smoking status, and geographic location.
+
+Insurance Coverage Provisions                                           B Children are generally permitted to stay on a parent’s
+Among the many insurance coverage provisions of the                        insurance plan until age 26.
+ACA are the following key elements:
+                                                                        B Certain small employers that provide health insurance
+B Many individuals and families are eligible for                           to their employees are eligible to receive a tax credit of
+   subsidized health insurance through the health                          up to 50 percent of the cost of that insurance.
+   insurance marketplaces or through the Basic Health
+   Program that states have the option of establishing.                 The ACA also made changes to other rules governing
+                                                                        health insurance coverage that are not listed above. Most
+B States are permitted but not required to expand                       of those rules address coverage in the nongroup, small-
+   eligibility for Medicaid to 138 percent of the FPL, and              group, and large-group markets, including in some cases
+   the federal government pays a larger share of the costs              self-insured plans (employment-based plans for which the
+   for individuals whom the ACA made eligible than for                  risk is borne not by insurers but by employers).19
+   those who would have been eligible otherwise.
+                                                                        Several of the ACA’s insurance coverage provisions have
+B Beginning in 2016, the federal government pays a                      been modified by subsequent legislation, judicial deci-
+   larger share of the costs for CHIP.18                                sions, or administrative actions. CBO and JCT’s esti-
+                                                                        mates are for the provisions as they currently exist and are
+B Under the individual mandate, most citizens of the                    being implemented; as a result, those estimates differ from
+   United States and noncitizens who are lawfully                       what would have happened under the law as originally
+                                                                        enacted.
+
+                                                                        Effects on the Uninsured
+17. For more information, see Congressional Budget Office,
+    “Estimating the Budgetary Effects of the Affordable Care Act,”      By CBO and JCT’s estimates, an average of about 35 mil-
+    CBO Blog (June 17, 2014), www.cbo.gov/publication/45447.            lion residents of the United States under age 65 were
+                                                                        uninsured during any given month in 2015; that is about
+18. CHIP, which was funded through the end of 2013 before the
+    enactment of the ACA, received funding under the ACA for 2014
+    and 2015. Funding was subsequently provided through 2017 by         19. For more information on regulations governing health insurance,
+    the Medicare Access and CHIP Reauthorization Act of 2015                see Congressional Budget Office, Private Health Insurance
+    (P.L. 114-10). As a result, CBO no longer counts its funding for        Premiums and Federal Policy (February 2016), www.cbo.gov/
+    additional years as an effect of the ACA.                               publication/51130.
+
+
+
+                                                                                                                                              CBO
+ 16   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                       MARCH 2016
+
+
+
+      17 million less than the number of people under 65 that                    Effects on Medicaid and CHIP
+      the agencies estimate would have been uninsured if the                     According to CBO’s estimates, the total increase in
+      ACA had never been enacted.20                                              Medicaid enrollment stemming from the ACA will aver-
+                                                                                 age 13 million in any given month in 2016; that number
+      Those estimates of the effects of the ACA on insurance                     is projected to continue to grow over the coming years as
+      coverage are the net result of several changes in the extent               more states expand their Medicaid programs to people
+      and types of coverage. In 2026, 18 million people are                      whose income is at or below 138 percent of the FPL. By
+      projected to have coverage through the health insurance                    2026, the number of people enrolled in Medicaid as a
+      marketplaces, 1 million people are projected to have cov-                  result of the ACA is estimated to average 19 million (see
+      erage through the Basic Health Program, and 19 million                     Table 4).
+      more people, on net, are projected to have coverage
+      through Medicaid and CHIP than would have had it if                        In its estimates, CBO can identify people whom the ACA
+      the ACA had not been enacted. Partly offsetting those                      made eligible for Medicaid because the federal govern-
+      increases, however, are projected net decreases of 9 mil-                  ment pays a higher share of costs for those enrollees (and
+      lion in the number of people with employment-based                         as a result, they are tracked separately). The agency esti-
+      coverage and 4 million in the number of people with cov-                   mates that those enrollees constitute the majority of
+      erage in the nongroup market outside the marketplaces or                   people enrolling in Medicaid as a result of the ACA. (In
+      with coverage through other sources.                                       addition, CBO expects that some people who would have
+                                                                                 been eligible for Medicaid but who would not have
+      Some people will pay penalties for being uninsured. CBO                    enrolled if the ACA had never been enacted will now
+      and JCT estimate those penalties to amount to $3 billion                   enroll in the program.) The number of people enrolled in
+      in 2016 and $5 billion in 2026. For the 2017–2026                          Medicaid who were made eligible by the ACA was about
+      period as a whole, those amounts are projected to total                    10 million in 2015. The agency’s estimates of enrollment
+      $38 billion.                                                               over the next decade reflect the expectation that addi-
+                                                                                 tional states will expand Medicaid coverage and that
+                                                                                 more people will enroll in the program in states that have
+                                                                                 already expanded Medicaid; the number of people
+      20. CBO and JCT’s estimate of the number of people who would have          enrolled in Medicaid who were made eligible by the ACA
+          been uninsured if the ACA had never been enacted is different from
+                                                                                 is projected to reach 11 million in 2016 and 15 million
+          the result of subtracting the number of people who were uninsured
+          in 2013 or 2014 from the number who were uninsured in 2015.            in 2026.
+          The agencies’ estimate accounts only for the effects of the coverage
+          provisions since the law’s enactment, whereas tallies in any given     In addition, CBO and JCT expect that the ACA’s indi-
+          year after the enactment would also incorporate the incremental        vidual mandate, increased outreach efforts under that law,
+          changes in that year from any underlying trends that would have        and new opportunities for eligible people to apply for
+          occurred if the law had never been enacted. This estimate cannot be
+                                                                                 coverage through the health insurance marketplaces will
+          directly compared with estimates of the reduction in the number of
+          uninsured people made by the Department of Health and Human            increase enrollment of people who would have been eligi-
+          Services, although it is broadly consistent with those estimates.      ble for Medicaid if the ACA had not been enacted. CBO
+          CBO and JCT’s estimate differs from the Administration’s partly        estimates that in 2015, Medicaid enrollment increased by
+          because of a difference in timing; the Administration’s most recent    about 2 million people who would have been eligible
+          estimate goes through the first quarter of 2016, whereas CBO and       without the ACA but who chose to enroll as a result of
+          JCT’s estimate covers only calendar year 2015. Additionally, the
+          two estimates use a different population; CBO and JCT include
+                                                                                 the ACA’s enactment. (That estimate cannot be verified
+          children in their estimates, whereas the Administration does not.      because there is no way to know whether new enrollees
+          See Namrata Uberoi, Kenneth Finegold, and Emily Gee, Health            who would have been eligible without the ACA would
+          Insurance Coverage and the Affordable Care Act, 2010–2016, ASPE        have signed up if the ACA had never been enacted.)
+          Issue Brief (Department of Health and Human Services, Office of
+          the Assistant Secretary for Planning and Evaluation, March 2016),      As with projections of enrollment through the health
+          http://go.usa.gov/cGzjw (PDF, 732 KB); and Department of
+          Health and Human Services, Office of the Assistant Secretary for
+                                                                                 insurance marketplaces, the numbers that CBO projects
+          Planning and Evaluation, “Health Insurance Coverage and the            for Medicaid enrollment represent averages over the
+          Affordable Care Act,” ASPE Data Point (September 2015),                course of a year and differ from counts of enrollment
+          http://go.usa.gov/cGzkj (PDF, 536 KB).                                 at any particular point during a year. Unlike the rules
+
+
+CBO
+MARCH 2016                                              FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                17
+
+
+Table 4.
+Effects of the Affordable Care Act on Health Insurance Coverage for People Under Age 65
+Millions of People, by Calendar Year
+                                                      2016     2017      2018      2019    2020      2021     2022      2023       2024    2025    2026
+Change in Insurance Coverage Under the ACA
+  Health insurance marketplaces                          12        15       18        19       19       19        19       18         18      18      18
+                       a
+  Basic Health Program                                    1         1        1         1        1        1         1        1          1       1       1
+                     b
+  Medicaid and CHIP                                      13        14       14        14       16       17        17       18         18      18      19
+                              c
+  Employment-based coverage                              -2        -4       -6        -8       -9       -9        -9       -9         -9      -9      -9
+                               d
+  Nongroup and other coverage                            -2        -2       -3        -3       -3       -4        -4       -4         -4      -4      -4
+             e
+  Uninsured                                             -22       -24      -23       -23      -23      -23       -24      -24        -24     -24     -24
+
+Insurance Coverage Under Current Law
+                             e
+   Number of uninsured people                            27       26        26       27        27       27       27        27        28      28      28
+  Insured as a percentage of the population
+     Including all U.S. residents                        90       90        90       90        90       90       90        90        90      90      90
+     Excluding unauthorized immigrants                   92       93        93       93        93       93       93        93        93      93      93
+
+Memorandum:
+Number of Subsidized Enrollees Through
+  Marketplaces                                           10       12        15       16        15       15       15        15        15      14      14
+Number of Unsubsidized Enrollees Through
+               f
+  Marketplaces                                            2         3        3        4         4        4         4        4         4       4          4
+Average Subsidy per Enrollee Receiving a
+  Subsidy Through a Marketplace or
+  the Basic Health Program                            4,240    4,550     4,670     4,870    5,200    5,470    5,750     6,090      6,430   6,730   7,110
+
+Sources: Congressional Budget Office; staff of the Joint Committee on Taxation.
+Estimates include noninstitutionalized civilian residents of the 50 states and the District of Columbia who are younger than 65.
+Estimates reflect average enrollment in any given month over the course of a year and include spouses and dependents covered under family policies;
+people reporting multiple sources of coverage are assigned a primary source.
+ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program.
+a. The Basic Health Program, created under the ACA, allows states to establish a coverage program primarily for people with income between 138
+   percent and 200 percent of the federal poverty guidelines. To subsidize that coverage, the federal government provides states with funding equal to
+   95 percent of the subsidies for which those people would otherwise have been eligible through a marketplace.
+b. The changes under the ACA are almost entirely for Medicaid.
+c. The change in employment-based coverage is the net result of projected increases and decreases in offers of health insurance from employers and
+   changes in enrollment by workers and their families.
+d. “Other coverage” includes Medicare; the changes under the ACA are almost entirely for nongroup coverage. Nongroup coverage here refers to
+   coverage purchased directly from an insurer outside the health insurance marketplaces.
+e. Includes unauthorized immigrants, who are ineligible either for marketplace subsidies or for most Medicaid benefits; people ineligible for Medicaid
+   because they live in a state that has not expanded coverage; people eligible for Medicaid who do not enroll; and people who do not purchase
+   insurance available through an employer, through the marketplaces, or directly from an insurer.
+f. Excludes coverage purchased directly from insurers outside of a marketplace.
+
+governing plans offered through the marketplaces, which                          Although several provisions of the ACA probably
+limit enrollment opportunities to an annual open-                                affect enrollment in CHIP, CBO estimates that, on net,
+enrollment period and to other specified circumstances,                          CHIP enrollment will be largely unchanged by the ACA.
+the rules governing Medicaid allow people who are eligi-                         The agency estimates that the ACA nevertheless affects
+ble to enroll at any time during a year. People move into                        federal spending for CHIP. In particular, it increased the
+and out of Medicaid for many reasons, including changes                          share of CHIP’s costs covered by the federal government,
+in their need for health care and changes in their financial                     and that cost is included in the estimated budgetary
+circumstances.                                                                   effects of the ACA presented in this report.
+
+
+                                                                                                                                                             CBO
+ 18   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                  MARCH 2016
+
+
+
+      In CBO and JCT’s projections, the additional cost to the             each year from 2017 through 2026 than would have had
+      federal government for Medicaid and CHIP resulting                   such coverage if the ACA had never been enacted. That
+      from the ACA is $74 billion in 2016 and grows to                     net difference is the result of projected increases and
+      $144 billion in 2026. For the 2017–2026 period as a                  decreases in offers of health insurance from employers
+      whole, that cost is projected to total $1,063 billion (see           and changes in enrollment by active workers, retirees
+      Table 3 on page 12). Federal spending for people whom                under age 65, and their families.
+      the ACA made eligible for Medicaid is projected to be
+      $64 billion in 2016 and to total $969 billion over the               Those projected changes in coverage can be illustrated
+      2017–2026 period.                                                    for a particular year. In 2026, for example, CBO and
+                                                                           JCT estimate that 9 million fewer people would have
+      Effects on the Marketplaces and the                                  employment-based coverage under current law than
+      Basic Health Program                                                 would have had it if the ACA had not been enacted.
+      Because the ACA established subsidies for health                     About 11 million people who would have enrolled in
+      insurance purchased through the marketplaces and the                 employment-based coverage had the ACA never been
+      Basic Health Program, the incremental effects of the ACA             enacted are projected, under current law, to no longer
+      associated with those sources of insurance are the same as           have an offer of such coverage. An additional 4 million
+      the overall effects discussed earlier in this report.                people who would have enrolled in employment-based
+                                                                           coverage in the absence of the ACA and who will still
+      About 13 million people selected health insurance plans              have such an offer under the ACA are projected to never-
+      for 2016 through the marketplaces by the close of the                theless choose not to enroll in that coverage. Some of those
+      open-enrollment period; however, CBO and JCT esti-                   15 million people are expected to obtain coverage from
+      mate that the average number of people who are covered               some other source, such as Medicaid, for which they
+      by insurance purchased through the marketplaces during               were made eligible by the ACA.
+      the year will be 12 million. The agencies estimate that
+      10 million of those people, on average, will receive                 Those decreases in employment-based coverage in 2026
+      subsidies to purchase their coverage.                                are, however, projected to be partially offset. About
+                                                                           6 million people who would not have had employment-
+      CBO and JCT project average enrollment to continue                   based coverage if the ACA had never been enacted are
+      to increase to 15 million people in 2017 and then to be              expected to obtain such coverage under current law; they
+      between 18 million and 19 million people each year from              will either receive and accept a new offer of coverage or
+      2018 to 2026. Between 80 percent and 85 percent of                   take up an offer that they would have received anyway.
+      those enrollees—or about 14 million to 16 million                    Some of those enrollees would have been uninsured if the
+      people—are expected to receive subsidies for purchasing              ACA had never been enacted.
+      that insurance each year after 2017.
+                                                                           Because of the net reduction in employment-based cover-
+      In 2016, premium tax credits, cost-sharing subsidies, Basic          age, the share of workers’ pay that takes the form of non-
+      Health Program payments, net spending and revenues for               taxable benefits (such as payments toward health insurance
+      risk adjustment and reinsurance, and grants to states will           premiums) will be smaller—and the share that takes the
+      total $43 billion, CBO and JCT estimate (see Table 3 on              form of taxable wages will be larger—than would
+      page 12). That amount is projected to rise to $106 billion           otherwise have been the case. That shift in compensation
+      in 2026 and to total $866 billion over the 2017–2026                 is projected to reduce deficits by $5 billion in 2016 and
+      period.                                                              by a total of $248 billion over the 2017–2026 period,
+                                                                           primarily by boosting federal tax receipts, but also by
+      Effects on Employment-Based Coverage                                 reducing outlays from certain refundable tax credits. Par-
+      Changes in employment-based coverage under the ACA                   tially offsetting the additional receipts during that period
+      affect federal tax revenues and outlays. In particular, if           is an estimated $9 billion increase in Social Security bene-
+      fewer people have employment-based health insurance,                 fits that will be paid because of the higher wages paid to
+      CBO and JCT expect that more of their income will take               workers. All told, CBO and JCT project, those changes
+      the form of taxable wages and thus increase revenues. As a           would reduce federal budget deficits by $239 billion over
+      result of the ACA, between 4 million and 9 million fewer             the 2017–2026 period.
+      people are projected to have employment-based coverage
+
+CBO
+MARCH 2016                                  FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026       19
+
+
+
+Effects on Nongroup and Other Coverage                          Changes in the Estimates of the Effects of the
+According to CBO and JCT’s estimates, 2 million fewer           Insurance Coverage Provisions of the ACA
+people will be enrolled in nongroup insurance plans             Since March 2015
+offered outside the marketplaces or in other types of cov-      In CBO and JCT’s current projections, in 2025 an aver-
+erage, such as student health plans, in 2016 than if the        age of 24 million people who would otherwise have been
+ACA had not been enacted. That number stems almost              uninsured have health insurance because of the ACA.
+entirely from changes in enrollment in nongroup plans           That estimate is 1 million less than the agencies’ estimate
+and is expected to continue to grow over the coming             from the most recent detailed projections of the effects of
+years as more people switch to nongroup coverage offered        the ACA’s insurance coverage provisions, which were
+through the marketplaces. By 2026, an average of 4 mil-         published in March 2015.21 For the 2016–2025 period
+lion fewer people are projected to enroll in nongroup           covered by both last year’s and the current projections,
+plans outside the marketplaces and other types of cover-        the agencies have increased their estimate of the net cost
+age as a result of the ACA. The budgetary effects caused        of those provisions from $1,207 billion to $1,344 billion
+by people switching out of nongroup plans—to enroll in          (see Table 5).22
+Medicaid or subsidized coverage through the market-
+places, for example—are embedded in the estimates               Key Factors Contributing to Changes in the Estimates
+discussed above.                                                The increase in the net cost of the coverage provisions
+                                                                results primarily from incorporating new data about
+Trends in Net Costs of the Insurance Coverage                   enrollment and employer behavior and updates to CBO’s
+Provisions of the ACA Beyond 2026                               projections of income.
+The projected costs of the insurance coverage provisions
+of the ACA continue to grow toward the end of the               The number of people estimated to have been enrolled in
+2017–2026 period; however, CBO and JCT expect that              Medicaid in 2015 who were made eligible for the pro-
+growth to slow after 2026—possibly to such an extent            gram by the ACA was significantly higher than CBO had
+that those net costs eventually decline—for two main rea-       previously projected, leading the agency to boost its pro-
+sons. First, the agencies anticipate that growth in the         jections of enrollment in the program in the first few
+gross costs of coverage will begin to slow after 2026. In       years of the projection period. Conversely, CBO and JCT
+particular, additional states are projected to expand           have lowered their projections of subsidized and unsubsi-
+Medicaid coverage to people below 138 percent of the            dized coverage purchased through the marketplaces on
+FPL in each year between 2017 and 2026. Hence, pro-             the basis of information available about such enrollment
+jected growth over the next decade in spending for              in 2016. In addition, on the basis of available informa-
+Medicaid and CHIP that is attributable to the ACA               tion from surveys, it appears that more employers are
+reflects both additional enrollment and underlying trends       continuing to offer coverage to their employees than
+in health costs. However, CBO and JCT estimate that             CBO and JCT had previously anticipated.
+additional states are unlikely to expand Medicaid cover-
+age after 2026; growth in spending for Medicaid and             21. CBO and JCT last published detailed projections of the effects of
+CHIP attributable to the ACA would therefore probably               the ACA’s insurance coverage provisions as part of CBO’s March
+be slower after 2026 than it is projected to be towards the         2015 baseline update. This report compares the current baseline
+end of the 2017–2026 period.                                        projections with those projections. See Congressional Budget
+                                                                    Office, Updated Budget Projections: 2015 to 2025 (March 2015),
+                                                                    Appendix, www.cbo.gov/publication/49973. Some of the
+Second, CBO and JCT project that the revenues result-               revisions described in this report, such as those stemming from
+ing from the excise tax on high-premium insurance plans             changes in law and the higher-than-expected enrollment in
+will offset more of the gross costs of the ACA’s insurance          Medicaid among people whom the ACA made eligible for the
+coverage provisions over time. The tax is expected to               program, were previously incorporated into CBO’s August 2015
+affect an increasing share of coverage offered through              or January 2016 baselines. See Congressional Budget Office, An
+                                                                    Update to the Budget and Economic Outlook: 2015 to 2025 (August
+employers because premiums for health insurance are                 2015), Appendix A, www.cbo.gov/publication/50724, and The
+projected to increase more rapidly than the threshold for           Budget and Economic Outlook: 2016 to 2026 (January 2016),
+determining liability for the tax, thus generating rising           Appendix A, www.cbo.gov/publication/51129.
+revenues.                                                       22. For changes since January 2016 in estimates for individual budget
+                                                                    accounts affected by the ACA, see Updated Budget Projections:
+                                                                    2016 to 2026 (March 2016), www.cbo.gov/publication/51384.
+
+                                                                                                                                        CBO
+ 20   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                                           MARCH 2016
+
+
+
+      Table 5.
+      Comparison of CBO and JCT’s Current and Previous Estimates of the Effects of the
+      Insurance Coverage Provisions of the Affordable Care Act
+                                                                          March 2015 Baseline            March 2016 Baseline                    Difference
+                                                                                   Change in Insurance Coverage Under the ACA in 2025
+                                                                                                                                        a
+                                                                                    (Millions of people under age 65, by calendar year)
+      Health Insurance Marketplaces and the Basic Health Program                    22                             19                               -3
+                        b
+      Medicaid and CHIP                                                             14                             18                                4
+                                  c
+      Employment-Based Coverage                                                     -7                             -9                               -2
+                                    d
+      Nongroup and Other Coverage                                                   -4                             -4                                *
+                e
+      Uninsured                                                                    -25                            -24                                1
+                                                                                                                                            f
+                                                                                  Effects on the Cumulative Federal Deficit, 2016 to 2025
+                                                                                                    (Billions of dollars)
+      Subsidies for Coverage Through Marketplaces and
+                                       g
+        Related Spending and Revenues                                              849                           803                              -46
+      Medicaid and CHIP Outlays                                                    847                           993                              146
+                                 h
+      Small-Employer Tax Credits                                                    11
+                                                                                 _____                         _____9                              -2
+                                                                                                                                                  ___
+           Gross Cost of Coverage Provisions                                     1,707                          1,805                              98
+
+      Penalty Payments by Uninsured People                                         -43                           -37                                6
+                                    h
+      Penalty Payments by Employers                                               -167                          -155                               12
+                                                h
+      Excise Tax on High-Premium Insurance Plans                                   -87                           -59                               28
+                                           i
+      Other Effects on Revenues and Outlays                                       -202                          -210                               -8
+                                                                                 _____                         _____                             ____
+              Net Cost of Coverage Provisions                                   1,207                          1,344                              136
+
+      Memorandum:
+      Increases in Mandatory Spending                                            1,747                          1,795                               48
+      Increases in Revenues                                                        540                            452                              -88
+
+      Sources: Congressional Budget Office; staff of the Joint Committee on Taxation (JCT).
+      ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; * = between zero and 500,000.
+      a. Estimates include noninstitutionalized civilian residents of the 50 states and the District of Columbia who are younger than 65.
+      b. The changes under the ACA are almost entirely for Medicaid.
+      c. The change in employment-based coverage is the net result of projected increases and decreases in offers of health insurance from employers and
+         changes in enrollment by workers and their families.
+      d. “Other Coverage” includes Medicare; the changes under the ACA are almost entirely for nongroup coverage. Nongroup coverage here refers to
+         coverage purchased directly from an insurer outside the health insurance marketplaces.
+      e. Includes unauthorized immigrants, who are ineligible either for marketplace subsidies or for most Medicaid benefits; people ineligible for Medicaid
+         because they live in a state that has not expanded coverage; people eligible for Medicaid who do not enroll; and people who do not purchase
+         insurance available through an employer, through the marketplaces, or directly from an insurer.
+      f. Except in the memorandum lines, positive numbers indicate an increase in the deficit, and negative numbers indicate a decrease in the deficit.
+         Estimates exclude effects on the deficit of provisions of the ACA that are not related to insurance coverage and effects on discretionary spending of
+         the coverage provisions.
+      g. Includes subsidies for coverage through the Basic Health Program, grants to states for establishing health insurance marketplaces, and net spending
+         and revenues for risk adjustment and reinsurance. The risk corridors program is recorded in the budget as a discretionary program; CBO estimates
+         that payments and collections will offset each other in each year, resulting in no net budgetary effect.
+      h. These effects on the deficit include the associated effects of changes in taxable compensation on revenues.
+      i. Consists mainly of the effects of changes in taxable compensation on revenues.
+
+
+
+
+CBO
+MARCH 2016                                           FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026      21
+
+
+
+Over the next decade, earnings from wages and salaries                   that is eligible for Medicaid and the share of the eligible
+are now expected to increase more slowly for lower-                      population that enrolls in the program.
+income people and more quickly for higher-income
+people than they were in the March 2015 projections.23                   Partially offsetting those increases in Medicaid enroll-
+Furthermore, average household wages in the current                      ment, CBO has slowed the rate at which states are pro-
+forecast are projected to be 1 percent to 2 percent lower                jected to expand Medicaid coverage. Previously, the
+overall through most of the next decade than they were                   agency estimated that by 2020, about 80 percent of the
+previously projected to be during those years. Those revi-               people who met the new eligibility criteria for Medicaid
+sions result in an increased share of the population with                under the ACA would live in states that had expanded
+income below 200 percent of the FPL in the current pro-                  Medicaid coverage. CBO now projects that share would
+jections, particularly in the latter years of the projection             be reached in 2026.
+period. That increase expanded CBO’s estimate of the
+share of the population eligible for Medicaid and thus                   All told, in CBO’s current projection, an average of 18 mil-
+further boosted projected enrollment in that program.                    lion people are enrolled in Medicaid or CHIP in any given
+One other result of the projected changes in income is                   month in 2025 as a result of the ACA; in its March 2015
+that CBO and JCT have increased their projections of                     projection, that number was about 14 million (see Table 5).
+the per-person cost of subsidized coverage through the
+marketplaces and the Basic Health Program.                               Health Insurance Marketplaces and the Basic Health
+                                                                         Program. The agencies have decreased their estimate of
+Several pieces of legislation enacted since March 2015                   enrollment in coverage through the health insurance mar-
+also affected projected enrollment and costs for Medicaid,               ketplaces and the Basic Health Program in each year. In
+the marketplaces, and employment-based coverage as well                  CBO and JCT’s current projections, in 2025 an average
+as projected revenues stemming from the excise tax on                    of 19 million people are enrolled in coverage through
+certain high-premium insurance plans. The net budgetary                  marketplaces or the Basic Health Program in any given
+effect of those new laws on the ACA’s insurance coverage                 month, whereas in last year’s projections that number was
+provisions was small, however.                                           22 million. As part of that change, CBO and JCT have
+                                                                         lowered their estimate of the number of people who will
+Changes in the ACA’s Projected Effects on                                receive subsidies for enrolling in health insurance plans
+Health Insurance Coverage                                                through the marketplaces. In March 2015, the agencies
+Primarily as a result of those factors discussed above,                  estimated that an average of 15 million people would
+CBO and JCT raised their projections for Medicaid                        receive subsidized coverage through the marketplaces in
+enrollment, lowered their projections for coverage                       any given month in 2016 and that between 16 million
+through the marketplaces, and revised their estimates of                 and 18 million people, on average, would receive such
+employment-based coverage.                                               coverage in later years. In the current projection, those
+                                                                         estimates have fallen to 10 million people with subsidized
+Medicaid and CHIP. For most years, CBO has increased                     coverage in 2016 and between 12 million and 16 million
+last year’s projection of new enrollment in Medicaid                     people with such coverage in later years.24
+resulting from the ACA by 2 million to 4 million people
+because the average number of people estimated to have                   The reduction in the number of people who are projected
+been enrolled in 2015 who were made eligible by the                      to receive subsidies for coverage through the market-
+ACA exceeded CBO’s prior estimates by 2 million. In                      places, particularly in the near term, partly stems from
+addition, the agency’s projections of income growth and                  the lower estimate of the number of people projected to
+wages result in a larger share of the population having
+income below 138 percent of the FPL than was previ-                      24. In January, CBO and JCT projected that an average of 11 million
+ously projected. The higher projected enrollment in each                     people in any given month would receive subsidized coverage
+year over the next decade is the result of increases in                      through health insurance marketplaces in 2016. On the basis of
+                                                                             new information on enrollment through the close of the open-
+CBO’s estimates of both the share of the population
+                                                                             enrollment period for the year, the agencies now project that in
+                                                                             any given month in 2016, the average subsidized enrollment will
+23. That technical change was implemented in CBO’s January 2016              be around 10 million people. See Congressional Budget Office,
+    revenue projections and was incorporated into the estimates of the       The Budget and Economic Outlook: 2016 to 2026 (January 2016),
+    ACA’s insurance coverage provisions presented in this report.            p. 17, www.cbo.gov/publication/51129.
+
+
+                                                                                                                                                CBO
+ 22   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026                                             MARCH 2016
+
+
+
+      lose their offer of employment-based coverage as a result              evidence that a substantial number of employers have
+      of the ACA (as discussed below), which in turn reduced                 changed their decision to offer health insurance cover-
+      the number of people who are eligible to receive a subsidy             age.26 Second, CBO and JCT now project that fewer peo-
+      through the marketplaces. (CBO and JCT expect                          ple will choose to enroll in employment-based coverage
+      employers to respond to the availability of new insurance              that is available to them than previously estimated. That
+      coverage options under the ACA—by not offering insur-                  reduction stems from an increase in the number of people
+      ance coverage for their employees—more slowly than the                 whom the ACA made eligible for Medicaid who are
+      agencies had anticipated.) In addition, part of the reduc-             expected to enroll in that program instead of remaining
+      tion reflects a technical reclassification of about 1 million          enrolled in employment-based coverage, as well as from
+      people who are estimated to obtain subsidized coverage                 legislation enacted that repealed the automatic enrollment
+      through the Basic Health Program.25                                    requirement for certain large employers.27
+
+      CBO and JCT have also revised downward their projec-                   Changes in the Budgetary Effects of the ACA’s
+      tion of unsubsidized enrollment in nongroup coverage                   Insurance Coverage Provisions
+      through health insurance marketplaces because such                     In CBO and JCT’s current projections, the net cost of the
+      enrollment has been smaller than they anticipated in the               ACA’s insurance coverage provisions is $136 billion (or
+      first two years that the marketplaces have been in opera-              11 percent) higher over the 2016–2025 period than it
+      tion. In the March 2015 projection, the agencies esti-                 was in their March 2015 projections. That net increase
+      mated that in each of the next 10 years, an average of                 results mainly from the following changes:
+      6 million people would be enrolled in unsubsidized plans
+      purchased through the marketplaces in any given month;                 B A $146 billion increase in projections of federal
+      they now estimate that number will be 2 million in 2016,                  spending for Medicaid and CHIP, mostly attributable
+      and it is projected to grow to 4 million by 2019. Some of                 to higher estimated enrollment among people whom
+      the unsubsidized people who are no longer expected to                     the ACA made eligible for Medicaid.
+      purchase insurance through a marketplace are expected
+      to purchase insurance directly from an insurer instead,                B A $46 billion reduction in the estimated net cost of
+      particularly over the next two years.                                     subsidies for coverage through the marketplaces and in
+                                                                                related spending and revenues. That net reduction
+      Employer-Based Coverage. In CBO and JCT’s current                         results from a downward revision of projected
+      projections, the net reduction in employment-based                        subsidized enrollment through the marketplaces,
+      coverage stemming from the ACA starts out 4 million                       which was partially offset by an increase in the
+      smaller in 2016 (a reduction of 2 million in that year                    estimated per-person cost of subsidized coverage
+      rather than the 6 million previously estimated), but grows                through the marketplaces and the Basic Health
+      to be about 2 million larger in 2025 (a reduction of                      Program.
+      9 million in that year rather than the 7 million previously
+      estimated). That net change reflects two offsetting fac-
+      tors. First, CBO and JCT still project that some employ-               26. For example, the Employee Benefit Research Institute found no
+                                                                                 change in the percentage of people under the age of 65 with
+      ers will stop offering health insurance coverage to their
+                                                                                 employment-based coverage between 2013 and 2014. See
+      workers, but they now estimate that those changes will,                    Paul Fronstin, Sources of Health Insurance Coverage: A Look at
+      for the most part, occur a few years later and to a lesser                 Changes Between 2013 and 2014 From the March 2014 and 2015
+      extent than previously anticipated because there is little                 Current Population Survey, Issue Brief 419 (Employee Benefit
+                                                                                 Research Institute, 2015), http://tinyurl.com/hdz2bc4. In
+                                                                                 addition, the Employer Health Benefits Survey reported that the
+      25. In previous projections, CBO and JCT had not identified those
+                                                                                 percentage of firms that offered coverage to at least some of their
+          enrollees separately and instead included them in their estimate
+                                                                                 employees in 2015 was statistically unchanged from 2014. See
+          of the number of people who purchased subsidized coverage
+                                                                                 Gary Claxton and others, Employer Health Benefits: 2015 Annual
+          through the marketplaces. Because those enrollees do not sign up
+                                                                                 Survey (Kaiser Family Foundation and Health Research and
+          for coverage through the marketplaces and therefore are not
+                                                                                 Educational Trust, 2015), http://tinyurl.com/h5xnpno.
+          included in data on total enrollment through the marketplaces,
+          the agencies now provide separate estimates of the number of       27. Section 604 of the Bipartisan Budget Act of 2015 (P.L. 114-74)
+          people who receive a subsidy through the marketplaces and the          repealed the requirement under the ACA that certain large
+          number of people who receive a subsidy through the Basic Health        employers automatically enroll new employees in a health
+          Program.                                                               insurance plan and continue the enrollment of current employees.
+
+
+CBO
+MARCH 2016                                                FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026             23
+
+
+Figure 2.
+CBO and JCT’s Estimates of the Net Budgetary Effects of the Insurance Coverage Provisions of the
+Affordable Care Act
+Billions of Dollars, by Fiscal Year
+200
+                                                             Cost Estimate
+                                                             for ACA,          August 2012             March 2016
+                                                             March 2010        Baseline                Baseline
+ 150
+                                                                                                 March 2015
+                                                                                                 Baseline
+                                                                                                                    CBO and JCT’s projections are
+ 100                                                                                                                now higher than those issued in
+                                                                                                                    March 2015 but lower than those
+                                                                                                                    made when the law was enacted.
+  50
+
+
+
+   0
+   2010         2012         2014      2016        2018        2020        2022        2024        2026
+
+Sources: Congressional Budget Office; staff of the Joint Committee on Taxation (JCT).
+Effects on the deficit of provisions of the Affordable Care Act (ACA) that are not related to insurance coverage and effects on discretionary spending of
+the coverage provisions are not shown.
+
+B A $28 billion reduction in projections of federal                             provisions would have a net federal cost of $172 billion;
+    revenues—and thus a $28 billion increase in the net                         the current projections show a cost of $123 billion—a
+    cost of the coverage provisions—related to the excise                       reduction of $49 billion, or 28 percent.
+    tax on certain high-premium insurance plans. That
+    reduction stems mainly from legislation enacted in                          Technical revisions and updates to CBO’s economic pro-
+    2015 that delayed the implementation of that tax and                        jections account for part of the downward revision since
+    made it deductible to employers; a small decrease in                        March 2010 to CBO and JCT’s estimates (when measured
+    the projected growth of premiums for employment-                            on a year-by-year basis). For example, in light of new data
+    based coverage also contributed to that reduction.                          showing slower-than-expected growth in enrollment
+                                                                                through the health insurance marketplaces, CBO and JCT
+Various other small revisions account for the remaining                         have revised downward their estimates of subsidies for cov-
+$8 billion net increase in the projected net cost of the ACA’s                  erage through the marketplaces, particularly those for the
+insurance coverage provisions over the 2016–2025 period.                        2016–2019 period. Another revision that reduced pro-
+                                                                                jected federal costs was the slowdown in the overall growth
+Changes in the Estimates Since the                                              of health care costs covered by private insurance and by the
+Enactment of the ACA                                                            Medicare and Medicaid programs. Although it is unclear
+Although CBO and JCT’s current projection of the net                            how much of that slowdown is attributable to the recession
+cost of the ACA’s insurance coverage provisions is higher                       and its aftermath and how much reflects other factors, the
+than the March 2015 projection for the period spanned                           slower growth has been sufficiently broad and persistent to
+by both estimates, the current projection is lower than                         persuade the agencies to significantly lower their projections
+the agencies’ original estimate, made when the law passed                       of federal costs for health care.
+in March 2010, for the four years covered by the two esti-                      Judicial decisions, new legislation, and administrative
+mates (see Figure 2). In 2010, CBO and JCT projected                            actions also help explain the significant changes in the
+that the provisions of the ACA that were related to health                      projected net costs of those provisions. For example, the
+insurance coverage would cost the federal government                            Supreme Court decision that made the expansion of eligi-
+$623 billion from 2016 through 2019. In the agencies’                           bility for Medicaid optional for states significantly
+current projections, those provisions are estimated to                          reduced projected net costs. As a result of such develop-
+cost $466 billion over that same period, a reduction of                         ments, assessing the accuracy of CBO and JCT’s March
+25 percent. For 2019, for example, CBO and JCT pro-                             2010 estimate has become more difficult over time.
+jected in March 2010 that the ACA’s insurance coverage
+
+                                                                                                                                                            CBO
+ 24   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026               JANUARY 2016
+
+
+
+
+                                             List of Tables and Figures
+               Tables
+                    1. Health Insurance Coverage for People Under Age 65                                  4
+
+                    2. Net Federal Subsidies Associated With Health Insurance Coverage for People
+                           Under Age 65                                                                   8
+
+                    3. Direct Spending and Revenue Effects of the Insurance Coverage Provisions of the
+                           Affordable Care Act                                                            12
+
+                    4. Effects of the Affordable Care Act on Health Insurance Coverage for People
+                           Under Age 65                                                                   17
+
+                    5. Comparison of CBO and JCT’s Current and Previous Estimates of the Effects of the
+                          Insurance Coverage Provisions of the Affordable Care Act                        20
+
+               Figures
+                    1. Health Insurance Coverage in 2016 for People Under Age 65                          2
+                    2. CBO and JCT’s Estimates of the Net Budgetary Effects of the Insurance Coverage
+                         Provisions of the Affordable Care Act                                            23
+
+
+
+
+CBO
+ABOUT THIS DOCUMENT                       FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER AGE 65: 2016 TO 2026   25
+
+
+
+
+                                   About This Document
+        Each year, the Congressional Budget Office issues a series of reports about the federal budget. This
+        study provides background information that helps to explain some of the projections included in the
+        most recent report, Updated Budget Projections: 2016 to 2026. In keeping with CBO’s mandate to
+        provide objective, impartial analysis, the report makes no recommendations.
+
+        Kate Fritzsche and Sarah Masi prepared the report with contributions from Jessica Banthin and
+        Philip Ellis. Susan Beyer, Daniel Hoople, Sean Lyons, Alexandra Minicozzi, Eamon Molloy,
+        Romain Parsad, Allison Percy, Kyle Redfield, Robert Stewart, and the staff of the Joint Committee
+        on Taxation contributed to the analysis. Linda Bilheimer, Chad Chirico, Theresa Gullo, and
+        Holly Harvey provided guidance and helpful comments.
+
+        Jeffrey Kling and Robert Sunshine reviewed the report, Bo Peery edited it, and Maureen Costantino
+        and Jeanine Rees prepared it for publication. The report is available on the agency’s website
+        (www.cbo.gov/publication/51385).
+                                                           .
+
+
+
+
+        Keith Hall
+        Director
+
+        March 2016
+
+
+
+
+                                                                                                                                  CBO
+

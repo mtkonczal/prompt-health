@@ -1,0 +1,4 @@
+Source: MEPS-HC public use file HC-181, 2015 Full Year Consolidated, SAS transport (meps.ahrq.gov). Diagnostic only: raw 2015 spending for the comparison with CBO's 2015 figures.
+URL: https://meps.ahrq.gov/data_files/pufs/h181ssp.zip
+  File: h181ssp.zip  Bytes: 13303652  SHA256: 197d0bf23983e7ee94a9837fb22186704c772a703171d26be4799b17fcef4594
+Downloaded: 2026-11-24 21:32:04 EST

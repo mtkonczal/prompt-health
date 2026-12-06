@@ -1,0 +1,5 @@
+URL: https://www.cms.gov/research-statistics-data-and-systems/statistics-trends-and-reports/nationalhealthexpenddata/downloads/resident-state-estimates.zip
+Downloaded: 2026-11-24 21:07:06 EST
+File: resident-state-estimates.zip
+Bytes: 284716
+SHA256: 7b83c70dd379f7382a8d01ff808623b0003f6f8fa49c53b70c56f9d46b5737d4

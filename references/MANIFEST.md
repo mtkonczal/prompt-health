@@ -1,0 +1,179 @@
+# HISIM2 reference library
+
+What we have and what is still missing for rebuilding HISIM2. Drop new files in `../manual_downloads/` and Claude will identify, rename and file them.
+
+Last updated: 2026-11-26 (CBO Medicaid repos reassessed; score-matching inventory added).
+
+## Still missing
+
+Priority order. cbo.gov blocks automated fetches, so these are manual downloads.
+
+1. **Annual subsidies report, 2021, 2024 and 2025 editions.** Checked 2026-11-25: CBO did not publish these years, so there is nothing to get. (We hold 2016-2020, 2022, 2023, 2026.)
+2. **61570 cost estimate PDF.** Checked 2026-11-25: no PDF exists, only the Excel table we already have.
+3. **Anything on HISIM2 after 2021** on https://www.cbo.gov/topics/health-care/methods-analyzing-health-insurance-coverage. Not yet confirmed to be exhausted.
+4. **More policy scores**: the American Rescue Plan Act (2021) score of H.R. 1319 was not found; search cbo.gov for "H.R. 1319". Other targets listed below are now filed.
+5. **Newer Urban HIPSM methodology** than April 2022, if one exists.
+
+Added 2026-11-25: 55094 (done), 57657 Hopkins IMA presentation, single-payer and public-option set, and nine cost estimates (below).
+
+Data inputs (CPS ASEC, MEPS-HC, MEPS-IC tables, NHIS, NHE tables, KFF/HRET survey, CMS enrollment and MLR files) come later, in a separate `data/` folder.
+
+## Data inputs downloaded 2026-11-25 (in `data/raw/`, each folder has `download_info.txt` with URLs, bytes, SHA256)
+
+| Folder | What it is | First use |
+|---|---|---|
+| `data/raw/cms_oep_2026_2026-11-25/` | CMS 2026 Open Enrollment Period PUFs: state, state x metal x enrollment status (with income and age shares), county, snapshot, 2014-2026 plan design; definitions, FAQs, 2026 OEP report | 2026 metal shares (bronze 40%, silver 43%, gold 17%) replace the placeholder tier target; marketplace targets by income and age |
+| `data/raw/cms_oep_2025_2026-11-25/` | Same for 2025 (bronze 30%, silver 57%, gold 13%) | 2025 to 2026 change = the enhanced-credit expiration, a natural experiment for validation |
+| `data/raw/cms_exchange_puf_py2026_2026-11-25/` | Exchange PUFs PY2026 (HealthCare.gov states): Plan Attributes (deductibles, OOP max by plan variant incl. CSR), Rate (premiums by age and rating area), data dictionaries | Replace placeholder plan designs and tier premium ratios; state pools |
+| `data/raw/cms_urr_puf_2026-11-25/` | Unified Rate Review PUFs PY2025 and PY2026 (single risk pool, claims and premiums per member month by issuer) | Check the pool loss ratio (our R0 = 0.973) and claims levels |
+| `data/raw/cms_effectuated_enrollment_2026-11-25/` | Annual effectuated enrollment by state and platform, 2016-2025 (as of 2026-04-21) | Paid enrollment, the concept CBO calibrates to; 2026 not yet in this file |
+| `external/kff_ehbs_2025/` | KFF Employer Health Benefits Survey 2025, full report and summary of findings | Confirms worker contributions ($1,440 single, $6,850 family) and deductible ($1,886) |
+| `data/raw/cbo_demographic_projections_2026-01_2026-11-25/` | CBO demographic projections supplementing *The Demographic Outlook: 2026 to 2056* (file 57059-2026-01): **adjusted CPS weight factors** (by year, month, age, sex, race, Hispanic origin, 2020-2025; multiply `pwsswgt` by `adj_factor_pwsswgt`, NBER implied-decimal units), civilian noninstitutionalized population (Census+CBO), **Social Security area population** by age, sex and marital status, mortality, fertility, migration by immigration status. Example Python/Stata code from CBO kept as documentation, not run. | D4 reweighting: SS area under 65 in 2026 = 283.4M, matching CBO's coverage baseline (283.0M); civilian noninstitutionalized 276.5M vs our CPS 273.3M. Projection years 2027-2036. Migration by status may inform the legal-status gap. |
+| `data/raw/nhe/nhe_age_sex_2020_2026-11-25/` | CMS NHEA health spending by age and sex, even years 2002-2020 (CSVs, aggregate and per capita; formatted tables) | D1 shape diagnostics (used by DeepSeek in `scratch/analyze_age_sex.R`) |
+
+Still to get by hand (PMC and some journals block automated downloads): Finkelstein-Hendren-Luttmer accepted manuscript (PMC8081392; we hold the 2015 NBER and 2018 resubmission versions); MEPS-IC tables; Dobkin et al. (2018 AER), Mahoney (2015 AER), Saltzman (2019 JHE), Tebaldi (California exchange demand).
+
+## model_docs/
+
+| File | What it is |
+|---|---|
+| `2007-10_19224_HISIM_original_technical_description.pdf` | Original HISIM (Oct 2007). The elasticity-based predecessor. |
+| `2018-02_53571_how_cbo_jct_analyze_coverage_proposals.pdf` | How CBO and JCT Analyze Major Proposals That Would Affect Health Insurance Coverage (Feb 2018). |
+| `2018-05_how_cbo_defines_coverage_under65.pdf` | How CBO Defines and Estimates Health Insurance Coverage for People Under Age 65 (May 2018). |
+| `55087_HISIM2_data_sources_WP2019.pdf` | Banthin et al., Sources and Preparation of Data Used in HISIM2 (Apr 2019). The data recipe. |
+| `55097_HISIM2_slide_deck_2019-04.pdf` | Core HISIM2 architecture deck, spring 2019 baseline. |
+| `55116_four_products_announcement/` | Saved CBO page announcing the four 2019 HISIM2 products. |
+| `55498_AEI_presentation_2019-07.pdf` | AEI presentation (Jul 2019). |
+| `56303_firms_behavior_deck_2020-04.pdf` | How CBO Models Firms' Behavior in HISIM2 (Apr 2020). Companion to the 2020 code release. |
+| `57205_HISIM2_deck_2021-07.pdf` | HISIM2 deck for the July 2021 baseline. Latest model deck we have. |
+| `57431_synthetic_firms_WP2021-15.pdf` | Data and Methods for Constructing Synthetic Firms in HISIM2 (WP 2021-15). CBO's text PDF. |
+| `2021-03_57022_legal_status_foreign_born_WP2021-02.pdf` + `2021-03_57022_publication_page_wayback-20210511081800.html` + `download_info_57022.txt`, `SHA256SUMS_57022.txt` | Added 2026-11-28. CBO Working Paper 2021-02, *Estimating the Legal Status of Foreign-Born People* (Heinzel, Heller, Tawil, March 2021, 53 pp.; CBO publication 57022): CBO's method for estimating the number of people without legal status and assigning legal status to the foreign-born in survey data; the method Hanson et al. (2023) cite. Fetched from the Internet Archive (cbo.gov returns 403): PDF snapshot 2021-12-10, page snapshot 2021-05-11. |
+
+| `55094_coverage_under65_definitions_2015-2018_2019-04.pdf` | Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018 (Apr 2019). Fourth of the 2019 HISIM2 products. |
+| `57657_synthetic_firms_IMA_presentation_2021-12.pdf` | Hopkins, synthetic firms in HISIM2, International Microsimulation Association presentation (Dec 2021). Companion to WP 2021-15. |
+
+## single_payer_public_option/
+
+Added for the later single-payer and public-option scenarios.
+
+| File | What it is |
+|---|---|
+| `55150_single_payer_key_design_components_2019-05.pdf` | Key Design Components and Considerations for Establishing a Single-Payer Health Care System (May 2019). |
+| `56811_WP2020-08_analyzing_single_payer_FFS_2020-12.pdf` | WP 2020-08, How CBO Analyzes the Costs of Single-Payer Proposals Based on Medicare FFS (Dec 2020). |
+| `57637_WP2022-02_economic_effects_five_single_payer_2022-02.pdf` | WP 2022-02, Economic Effects of Five Illustrative Single-Payer Systems (Feb 2022). |
+| `57020_public_option_nongroup_design_2021-04.pdf` | A Public Option for Health Insurance in the Nongroup Marketplaces (Apr 2021). |
+
+(Near-universal coverage report 56620 is in `cost_estimates/`.)
+
+## code_releases/
+
+**CBO's HISIM2 code segments.** Both are SAS 9.4 and in the public domain. ZIPs kept as downloaded; unpacked copies in `extracted/`.
+
+| File | What it is |
+|---|---|
+| `HISIM2_code_segments_2019-04.zip` → `extracted/2019-04/` | 6 SAS segments: household utility and choice probabilities. Variable dictionaries (CSV) and `how_code_segments_used.pdf`. |
+| `HISIM2_code_segments_2020-05.zip` → `extracted/2020-05/` | 6 SAS segments: firms' offer and plan-type decisions. Variable descriptions and `Overview_of_HISIM2_code.pdf`. |
+
+**CBO GitHub repos** in `github/`. Shallow clones; run `git pull` inside each to update.
+
+| Repo | Role in HISIM2 | Language |
+|---|---|---|
+| `premium-growth-model/` | **A complete, runnable HISIM2 component.** Projects private premium growth from lagged premium growth and real disposable income growth (NHE history, 1999 to 2023). HISIM2 uses its output to inflate employer and nongroup premiums, deductibles, out-of-pocket limits, and HSA/HRA contributions. Includes prepped data, 2025 and 2026 baseline outputs, and a Quarto report. | Stata, R report |
+| `CPS-tax-filing-units/` | CBO's method for building tax filing units in CPS ASEC so they match IRS SOI data. HISIM2's data prep uses tax units this way; this is likely a current version of that step, though not labeled as HISIM2 code. | Stata |
+| `legal-status-model/` | CBO's current method for imputing immigration legal status in CPS ASEC or ACS. HISIM2 needs lawful presence for marketplace and Medicaid eligibility. Replaces the Borjas-style method in the 2019 data paper, per CBO's version notes (not yet read). | Python |
+
+**Not cloned; read on GitHub 2026-11-26** (details in `references/score_matching_inventory.md`, rank 3 and section 4):
+
+| Repo (commit read) | Role for us | Language |
+|---|---|---|
+| `medicaid-labor-supply-model` (b363943, 2026-07-27) | **Needed for Medicaid work.** Its main output (earnings response to Medicaid policy) is downstream of coverage, but its parameter files carry CBO's own coverage inputs for P.L. 119-21: `alternate_coverage_rates.yml` (shares of people losing Medicaid who gain marketplace or employer coverage, by FPL band, for eligibility ending and for failing a work requirement); people subject to the work requirement by year (childless adults 8.5M, parents 1.5M in 2034); HIUs losing Medicaid for other reasons by eligibility group; dollar value of Medicaid per enrollee. `inputs/microdata.csv` (CPS ASEC 2022-2024, IPUMS terms) has CBO's work-requirement exemption flag. Target for inventory rank 3 and the base for future Medicaid expansion and eligibility write-ups. **Fetched 2026-11-28 (not cloned): `parameters/alternate_coverage_rates.yml`, `README.md`, `docs/installation.md`, with `download_info.txt` and `SHA256SUMS.txt`, in `code_releases/medicaid_labor_supply_model_b363943/`; second fetch the same day: `specification_params.yml`, `scripts/tools/medicaid_eligibility.py`, `constants.py`, `income_calculator.py`.** The yml is the rates file itself (per-band shares; no uninsured field, no source). The code shows the bands are assigned on household weekly earnings x 4 against a 48-state FPL threshold, with only three bands used (0-50, 50-200 pooled, 200+). | Python |
+| `T-MSIS-Person-Summary-File` (3885fdd, 2026-02-17) | Builds CBO's Medicaid person-year file; runs only with restricted T-MSIS access. Requirements spreadsheet defines eligibility groups; low priority. | SAS/SQL |
+| `means_tested_transfer_imputations` (08764f6, 2026-09-17) | Medicaid/CHIP, SNAP, SSI, housing underreporting adjustments for CPS ASEC, 745 MB. CBO says not for state-level, causal or policy-simulation use; at most a cross-check of the base file's Medicaid reporting adjustment. | Stata |
+
+Checked and not needed: `EmpElastR` (minimum wage).
+
+## baselines/
+
+CBO's annual reports on federal subsidies for health insurance, with data files. Editions before spring 2019 come from the original HISIM.
+
+| File(s) | Edition |
+|---|---|
+| `2016_51385_federal_subsidies_2016-2026.pdf` | 2016 to 2026. PDF only. |
+| `2017-09_53091_federal_subsidies_2017-2027.pdf` + `_data.xlsx` | 2017 to 2027 |
+| `2018-05_53826_federal_subsidies_2018-2028.pdf` + `_data.xlsx` | 2018 to 2028 |
+| `2019_55085_federal_subsidies_2019-2029.pdf` + `_data.xlsx` + `_visual_summary.pdf` | 2019 to 2029. First HISIM2 baseline. |
+| `2020_56571_federal_subsidies_2020-2030.pdf` + `_data.xlsx` | 2020 to 2030 |
+| `2022_57962_federal_subsidies_2022-2032.pdf` + `_data.xlsx` | 2022 to 2032 |
+| `2023-09_59273_federal_subsidies_2023-2033.pdf` + `_data.xlsx` | 2023 to 2033 |
+| `2026-02_62380_baseline_subsidies_presentation.pdf` + `_data.xlsx` | February 2026 baseline, presentation to congressional staff |
+| `2026-07_62539_federal_subsidies_2026-2036.pdf` + `_data.xlsx` + `_publication_page.html` | 2026 to 2036. Most recent. |
+| `2026-02_51135_economic_projections_data.xlsx` | Added 2026-11-26. February 2026 baseline economic projections (Tables 2-1 to D-2; supplemental tabs "1. Quarterly", "2. Calendar Year", "3. Fiscal Year"). Calendar-year tab has civilian employment (Census and BLS bases), nonfarm payroll, labor force, ECI, wages and salaries, PCE and CPI series, 2023-2036. No wages by percentile. |
+| `2026-02_62052_economic_outlook_17_slides.pdf`, `2026-02_62105_budget_economic_outlook_publication_page.html` | Added 2026-11-26. Slides and publication page for *The Budget and Economic Outlook: 2026 to 2036* (62105). |
+| `2026-02_51298_baseline_health_insurance_coverage_and_subsidies.pdf` | Added 2026-11-26. February 2026 baseline: Table 1 coverage (SS area population) and Table 2 subsidies. 5 pages. |
+| `2026-02_51296_baseline_chip.xlsx`, `2026-02_54946_baseline_dod_medicare_eligible_retiree_health_care.xlsx`, `2026-02_61170_baseline_customs_fees.xlsx` | Added 2026-11-26. February 2026 baseline detail tables for CHIP, DoD Medicare-eligible retiree health care and customs fees. Not used by the model; filed for completeness. |
+
+| `2024-06_cbo_60039/` | Added 2026-11-28 (NewPath Phase 3 task 4). CBO publication 60039 = *An Update to the Budget and Economic Outlook: 2024 to 2034* (Jun 2024; report, executive summary, data workbook, publication page), plus the actual June 2024 health insurance baseline (`51298-2024-06-healthinsurance.pdf`, Tables 1-2) and `60040-Health.pdf` (coverage 2024-2034), `cbo_2024-06_marketplace_coverage_and_ptc_outlays.csv` (extract, not premiums), `download_info.txt`, `SHA256SUMS.txt`. Fetched from the Internet Archive copies (cbo.gov returns 403). **None of them contains a benchmark premium table**, so the 0.89 premium-scale judgment is not replaced (see `download_info.txt`). PDFs and the xlsx are not committed. |
+
+Duplicates in `manual_downloads/` on 2026-11-26 (byte-identical to files above, md5 checked): `62539-data (1).xlsx` and `(2)`, `62539-Health-Insurance.pdf`, plus the browser's `_files` folder for the 62105 page. Moved to the session scratchpad, not deleted from disk.
+| `2026-01_61879_demographic_outlook_2026-2056.pdf` + `_figure_data.xlsx` | CBO, *The Demographic Outlook: 2026 to 2056* (Jan 2026), and the data behind its figures. The population projections behind the 2026 baselines; the detailed data (adjusted CPS weights, SS area population) are in `data/raw/cbo_demographic_projections_2026-01_2026-11-25/`. Filed 2026-11-25. |
+
+## cost_estimates/
+
+**Which of these to match next, and what each needs:** `references/score_matching_inventory.md` (2026-11-26).
+
+Policy scores. Each one is a target the true model hits, used for fitting and for holdout tests.
+
+| File(s) | What it is |
+|---|---|
+| `56620_near_universal_coverage_options_2020.pdf` | Policies to Achieve Near-Universal Health Insurance Coverage (Oct 2020). Many HISIM2-simulated options. |
+| `2025-05_61377_medicaid_options_state_responses.pdf` | Estimates for Medicaid Policy Options and State Responses (letter to Wyden and Pallone, May 2025). Five Medicaid options. |
+| `2025-08_61367_PL119-21_distributional_effects.pdf` + `_distributional_data.xlsx` + `_uninsured_data.xlsx` + `_SNAP_supplement.pdf` | Distributional Effects of P.L. 119-21 (Aug 2025). The uninsured data file is the key one for us. |
+| `2025-08_61506_PL119-21_marketplace_clarifications.pdf` | Marketplace coverage and eligibility under P.L. 119-21 and the 2025 marketplace rule (Aug 2025). |
+| `2025-09_61734_selected_health_coverage_policies.pdf` + `_data.xlsx` | Selected coverage policies (Sep 2025), including permanent enhanced premium tax credits: +3.8 million insured in 2035, $350 billion over 2026 to 2035. |
+| `2025-10_61837_PL119-21_Medicaid_supplemental_estimate.pdf` | Supplemental cost estimate for the Medicaid chapter of P.L. 119-21 (Oct 2025). |
+| `2025_61570_PL119-21_budgetary_effects_by_title.xlsx` | Budgetary effects of P.L. 119-21 by title. Table only; no PDF exists. |
+| `2022-07_58313_health_insurance_policies_Crapo_letter.pdf` | Letter to Sen. Crapo, Health Insurance Policies (Jul 2022). Likely the IRA ePTC extension estimate; not yet read. |
+| `2023-04_59109_medicaid_work_requirements_HR2811.pdf` | Medicaid work requirements under the Limit, Save, Grow Act (Apr 26, 2023). |
+| `2023-04_59102_limit_save_grow_act_letter.pdf`, `2023-05_59102_limit_save_grow_sec201_savings_table.pdf` | Full-bill letter (Apr 25, 2023) and its Section 201 savings table. |
+| `2023-06_hr3799_CHOICE_Arrangement_Act_RCP118-9.pdf`, `2023-06_WaysMeans_June7_markup_cost_estimate.pdf` | CHOICE Arrangement Act (ICHRA) scores, June 2023. |
+| `2024-06_60437_permanent_ePTC_extension_letter.pdf` | Permanent ePTC extension: +3.4M insured, $335B over 2025-2034 (Jun 2024). Compare with 61734. |
+| `2025-12_s3385_ePTC_extension_through_2028.pdf`, `2026-01_hr1834_ePTC_extension_through_2028.pdf` | ePTC extension through 2028 cost estimates. |
+
+## external/
+
+| File | What it is |
+|---|---|
+| `health_affairs_2023/2023-06_Hanson_et_al_HealthAffairs_coverage_2023-33.pdf` | Hanson et al., CBO coverage projections, *Health Affairs* 42(6), June 2023. |
+| `health_affairs_2023/2023-06_Hanson_et_al_HealthAffairs_appendix_HISIM2_methodology.pdf` | Its appendix. The most recent published HISIM2 methodology, with comparisons to HIPSM and COMPARE. |
+| `2000_Wen_Koppelman_GNL_working_paper.pdf` | Wen and Koppelman, "The Generalized Nested Logit Model." Pre-publication working paper version (28 pp.) of the 2001 *Transportation Research B* article. HISIM2 uses this model. |
+| `2015_Bernard_Selden_Pylypchuk_AHRQ_WP15002_MEPS_alignment.pdf` | Method CBO uses to align MEPS-HC spending with NHE totals. |
+| `2019_Finkelstein_Hendren_Shepard_AER_subsidizing_insurance_Massachusetts.pdf` | Finkelstein, Hendren and Shepard, "Subsidizing Health Insurance for Low-Income Adults: Evidence from Massachusetts," *AER* 109(4): 1530-67 (2019), doi 10.1257/aer.20171455. Published version, from the MIT economics site (economics.mit.edu/sites/default/files/2023-07/aer.20171455.pdf), downloaded 2026-11-25, 1,147,373 bytes, SHA256 e88b47a0...ada98. Abstract: take-up drops about 25% per $40/month increase in enrollee premiums. Anchor for the choice model's beta. |
+| `2019_Finkelstein_Hendren_Luttmer_JPE_value_of_Medicaid_2018resubmission.pdf` | Finkelstein, Hendren and Luttmer, "The Value of Medicaid: Interpreting Results from the Oregon Health Insurance Experiment," *JPE* 127(6): 2836-74 (2019). **June 2018 resubmission draft**, not the typeset JPE version (paywalled); the authors' accepted manuscript is on PubMed Central (PMC8081392) but PMC blocked the automated download. Source: economics.mit.edu/sites/default/files/2023-07/value_of_medicaid_resubmission.pdf, downloaded 2026-11-25, 430,848 bytes, SHA256 d91a9149...2e08. Abstract: recipients' willingness to pay $0.5-1.2 per dollar of Medicaid's resource cost; resource cost is about 40% of total cost, the other 60% is a transfer to providers of uncompensated care. Cited by CBO's 2021 deck (slide 25) for the uninsured utility; supports the low out-of-pocket uninsured rule. |
+| `Finkelstein_Hendren_Luttmer_NBER_w21308_value_of_Medicaid.pdf` | Same paper, NBER Working Paper 21308, **June 2015** (63 pp.): the original working paper, older than the 2018 resubmission. Filed 2026-11-25 from manual_downloads. |
+| `2017_Bernard_Cowan_Selden_Lassman_Catlin_AHRQ_WP17003_MEPS_NHEA_reconciliation_2012.pdf` | Bernard, Cowan, Selden, Lassman, Catlin, *Reconciling Medical Expenditure Estimates from the MEPS and NHEA, 2012* (AHRQ WP 17003). Concept-adjusted MEPS-NHEA gap 21.4%. Used in the D1 gap audit (`deepseekthoughts.html`). |
+| `nhea_gdp/` | Three BEA/CMS reconciliations of NHEA and GDP health spending: Kornfeld (BEA WP2010-12, Sept 2010); Hartman, Kornfeld, Catlin (*Survey of Current Business*, Sept 2010); Kornfeld, Hartman, Espinosa, Butler, Catlin (BEA WP2020-8). Definitions background; not MEPS gap material. |
+| `nhea_age_sex/2020_CMS_NHEA_age_sex_methodology.pdf` | CMS, *Age and Sex Estimates in the NHEA: Definitions, Sources, and Methods, 2020*. Data in `data/raw/nhe/nhe_age_sex_2020_2026-11-25/`. |
+| `train_2009_discrete_choice/` | Train, *Discrete Choice Methods with Simulation*, 2nd ed. Chapter 4 covers GEV/nested logit. Personal-use license; do not redistribute. |
+| `urban_hipsm/2020-12_HIPSM_2020_baseline_and_methodology.pdf` | Urban Institute HIPSM baseline and methodology (Dec 2020). |
+| `urban_hipsm/2022-04_HIPSM_methodology_update_2023.pdf` | Buettgens and Banthin, HIPSM methodology update (Apr 2022). |
+| `rand_compare/2009_RAND_WR650_COMPARE_overview.pdf` | RAND WR-650, Overview of the COMPARE Microsimulation Model. |
+| `rand_compare/2013_Cordova_IJM_COMPARE_and_ACA.pdf` | Cordova et al., COMPARE and the ACA, *International Journal of Microsimulation* (2013). |
+
+## external/other_models/ (added 2026-11-26)
+
+Other modelers' and analysts' published estimates of the enhanced premium tax credits (ePTC), gathered for the side-by-side table in `../other_model_estimates.md` (read that file first; it has the numbers, citations and gaps). 78 files, about 23 MB. Bytes and SHA256 for every file: `external/other_models/SHA256SUMS.txt` (tab-separated: hash, bytes, path). Downloaded 2026-11-26 with curl (browser User-Agent) or a page-fetch tool. Web pages are saved as HTML (no PDF exists). cbo.gov, rand.org and commonwealthfund.org returned HTTP 403 to automated downloads.
+
+| Folder | What it is |
+|---|---|
+| `urban/` (31 files) | Urban Institute HIPSM work on the credits: Buettgens et al., 4.8 Million People Will Lose Coverage in 2026 (Sep 2025; the key one); Banthin et al., Who Benefits (Jun 2024); Banthin et al., permanent ARPA subsidies (Apr 2021, NLM copy); Holahan et al. on 2026 premiums (Dec 2025); Blavin and Simpson spending briefs; state, race, age and veterans briefs; Urban Wire and data tool snapshots; RWJF Marketplace Pulse pages (not Urban models); HIPSM methodology update (May 2022). |
+| `rand/` | ASPE/RAND COMPARE, Branham et al., ARP Marketplace provisions sunset in 2023 (Mar 2022). RAND has no published estimate of the 2025-26 credits. |
+| `cbo_not_in_cost_estimates/` | **Mirror copies** of two CBO letters not otherwise filed, taken from Senate office websites because cbo.gov blocks downloads: Dec 5, 2024 (uninsured and premiums if credits are not extended) and Jun 4, 2025 (uninsured in 2034). Replace with cbo.gov copies if downloaded by hand. |
+| `kff/` (12), `wakely/` (7), `acap_wakely/` (3), `hma/`, `oliver_wyman/` (3), `milliman/` (3) | KFF premium and enrollment pieces (2025-26), Wakely enrollment and risk-pool papers (2026), Wakely for ACAP (2025), HMA blog, Oliver Wyman perspectives, Milliman white papers. |
+| `cms/`, `cms_oact/`, `hhs_aspe/` | CMS 2026 Open Enrollment Report (Mar 2026) and press release; CMS Office of the Actuary NHE projections 2025-2034 (Jun 2026); HHS-ASPE, ACA Exchange Enrollment in 2026 (Jun 2026). |
+| `cbpp/`, `brookings/`, `crfb/`, `crs/`, `aei/`, `paragon/` | Secondary and advocacy sources (no own models): CBPP, Brookings Fiedler testimony, CRFB trackers, CRS R48290, AEI, Paragon. Kept for citation checks. |
+
+Not obtained: CBO Feb 2026 *Federal Subsidies for Health Insurance* (51298); cbo.gov copies of the two letters above; RAND's own pages; Commonwealth Fund and Manatt papers; any federal cost estimate by Urban after 2022 (not published).
+
+Note on git: `.gitignore` excludes `references/**/*.pdf`, so the PDFs in `external/other_models/` exist only on this machine; the saved HTML pages and `SHA256SUMS.txt` are committed. Re-download from the URLs in `../other_model_estimates.md` if needed.
+
+`medicaid_chip_takeup_sources.md` (added 2026-11-28): sourced Medicaid/CHIP take-up figures found in this folder, with file and page (search for the pub-child fix).

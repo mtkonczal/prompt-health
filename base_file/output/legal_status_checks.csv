@@ -1,0 +1,92 @@
+section,measure,age_group,value_m,benchmark_m,benchmark_year,benchmark_source,note
+1 population,Foreign born,All ages,52.3249,,,,
+1 population,Naturalized citizens,All ages,27.2148,,,,
+1 population,Noncitizens,All ages,25.1101,,,,
+2 tagging,"Tagged with legal status, all reasons (incl. naturalized >5 yrs)",All ages,40.0873,,,,
+2 tagging,"Tagged noncitizens (citizen == 5, reason != 1)",All ages,13.1774,,,,
+2 tagging,Untagged foreign born (raked pool),All ages,12.2375,,,,Includes naturalized citizens who arrived within 5 years and met no other criterion
+2 tagging,Share of foreign born untagged (%),All ages,23.3876,,,,
+2 tagging,First tagging reason: 1 Citizen or national,All ages,26.1271,,,,
+2 tagging,First tagging reason: 2 Entered before 1982,All ages,1.0714,,,,
+2 tagging,"First tagging reason: 3 Armed forces, government, veteran",All ages,0.9087,,,,
+2 tagging,"First tagging reason: 4 Cuba, arrived before 2017",All ages,0.1696,,,,
+2 tagging,"First tagging reason: 5 Cuba, in US more than 2 years",All ages,0.5049,,,,
+2 tagging,"First tagging reason: 6 SS, SSI, Medicare, TANF, TRICARE",All ages,1.9246,,,,
+2 tagging,First tagging reason: 7 Householder in public/subsidized housing,All ages,0.3276,,,,
+2 tagging,First tagging reason: 8 Licensed occupation,All ages,0.5782,,,,
+2 tagging,First tagging reason: 9 Entered at 60+,All ages,0.211,,,,
+2 tagging,First tagging reason: 10 Likely H-1B,All ages,0.9758,,,,
+2 tagging,First tagging reason: 11 Medicaid,All ages,3.0716,,,,
+2 tagging,First tagging reason: 12 Relative of householder with status,All ages,3.7194,,,,
+2 tagging,First tagging reason: 13 Relative in public/subsidized housing,All ages,0.0429,,,,
+2 tagging,First tagging reason: 14 High-refugee country-year,All ages,0.0812,,,,
+2 tagging,First tagging reason: 15 Enrolled in higher education,All ages,0.3731,,,,
+2 tagging,Tagged solely on housing criteria,All ages,0.2368,0.23,2023 (CPS ASEC),CBO legal-status-model docs/version_notes.md,"CBO: 'about 230,000', about 0.6% of those tagged"
+2 tagging,"Tagged solely on housing criteria, share of all tagged (%)",All ages,0.5908,0.6,2023 (CPS ASEC),CBO legal-status-model docs/version_notes.md,
+2 tagging,"Meets student criterion (enrolled, entered at 18+, within 5 years)",All ages,0.6104,0.3,2023 (CPS ASEC),CBO legal-status-model docs/version_notes.md,"CBO: 'about 300,000' tagged on this criterion"
+2 tagging,First tagging reason is student criterion,All ages,0.3731,0.3,2023 (CPS ASEC),CBO legal-status-model docs/version_notes.md,
+3 OHSS controls,OHSS LPR,All ages,13.05,,,,"Resident LPR population, Jan 1 2025 (OHSS)"
+3 OHSS controls,OHSS INA,All ages,3.6,,,,"Resident nonimmigrant population, FY2024 (OHSS)"
+3 OHSS controls,OHSS refugees,All ages,0.1001,,,,"Refugee arrivals, FY2024 (OHSS flow report)"
+3 OHSS controls,OHSS total_asylees,All ages,0.0681,,,,"Individuals granted asylum, FY2024 (OHSS flow report Table 6)"
+3 OHSS controls,OHSS affirmative_asylees,All ages,0.0358,,,,"Granted asylum affirmatively, FY2024"
+3 OHSS controls,OHSS defensive_asylees,All ages,0.0323,,,,"Granted asylum defensively, FY2024"
+3 OHSS controls,OHSS lawfully present noncitizens (LPR + refugees + asylees + INA),All ages,16.8181,,,,
+3 OHSS controls,Control total for untagged pool (OHSS minus tagged),All ages,2.8579,,,,
+3 OHSS controls,Raking iterations,All ages,6,,,,converged
+3 OHSS controls,Negative margin (tagged exceed OHSS): region_country South America,All ages,-0.2563,,,,OHSS 1.05 M vs tagged 1.31 M
+3 OHSS controls,Cells with tagged weight deflated (CBO step 7),All ages,12,,,,"Count of age x sex x region cells, not millions"
+3 OHSS controls,Foreign born by CBO step-7 case: tagged,All ages,36.6103,,,,
+3 OHSS controls,"Foreign born by CBO step-7 case: tagged, deflated",All ages,3.4771,,,,
+3 OHSS controls,Foreign born by CBO step-7 case: split (0 < p < 1),All ages,9.9288,,,,
+3 OHSS controls,"Foreign born by CBO step-7 case: p > 1, reassigned legal",All ages,0.8287,,,,
+3 OHSS controls,"Foreign born by CBO step-7 case: OFN, inflated cell",All ages,1.48,,,,
+3 OHSS controls,Foreign born by CBO step-7 case: OFN (p <= 0),All ages,0,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",0-17,1.184,1.5371,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), expected",0-17,1.184,1.23,Jan 2022,"OHSS, Estimates of the Unauthorized Immigrant Population, Jan 2018-Jan 2022, Table 4","OHSS 'unauthorized' excludes some groups CBO counts as OFN (e.g. parolees, people with pending cases)"
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",0-17,1.2081,,,,
+4 results,"Lawfully present noncitizens, expected",0-17,1.3759,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",18-24,0.8717,1.1073,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), expected",18-24,0.8717,0.76,Jan 2022,"OHSS, Estimates of the Unauthorized Immigrant Population, Jan 2018-Jan 2022, Table 4","OHSS 'unauthorized' excludes some groups CBO counts as OFN (e.g. parolees, people with pending cases)"
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",18-24,0.8802,,,,
+4 results,"Lawfully present noncitizens, expected",18-24,1.2911,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",25-34,2.2321,2.6602,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), expected",25-34,2.2321,2.12,Jan 2022,"OHSS, Estimates of the Unauthorized Immigrant Population, Jan 2018-Jan 2022, Table 4","OHSS 'unauthorized' excludes some groups CBO counts as OFN (e.g. parolees, people with pending cases)"
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",25-34,2.1963,,,,
+4 results,"Lawfully present noncitizens, expected",25-34,3.2272,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",35-44,2.628,3.6135,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), expected",35-44,2.628,3.38,Jan 2022,"OHSS, Estimates of the Unauthorized Immigrant Population, Jan 2018-Jan 2022, Table 4","OHSS 'unauthorized' excludes some groups CBO counts as OFN (e.g. parolees, people with pending cases)"
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",35-44,2.6955,,,,
+4 results,"Lawfully present noncitizens, expected",35-44,3.0458,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",45-54,1.9851,2.6403,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), expected",45-54,1.9851,2.42,Jan 2022,"OHSS, Estimates of the Unauthorized Immigrant Population, Jan 2018-Jan 2022, Table 4","OHSS 'unauthorized' excludes some groups CBO counts as OFN (e.g. parolees, people with pending cases)"
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",45-54,1.9841,,,,
+4 results,"Lawfully present noncitizens, expected",45-54,2.3882,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",55-64,0.9002,0.9158,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",55-64,0.8748,,,,
+4 results,"Lawfully present noncitizens, expected",55-64,1.8826,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",65+,0.1659,0.6273,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",65+,0.1607,,,,
+4 results,"Lawfully present noncitizens, expected",65+,2.2683,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",55+,1.0662,1.5432,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), expected",55+,1.0662,1.08,Jan 2022,"OHSS, Estimates of the Unauthorized Immigrant Population, Jan 2018-Jan 2022, Table 4","OHSS 'unauthorized' excludes some groups CBO counts as OFN (e.g. parolees, people with pending cases)"
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",55+,1.0354,,,,
+4 results,"Lawfully present noncitizens, expected",55+,4.1509,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",0-18,1.2806,1.6834,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",0-18,1.3015,,,,
+4 results,"Lawfully present noncitizens, expected",0-18,1.5299,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",19-64,8.5205,10.7908,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",19-64,8.5375,,,,
+4 results,"Lawfully present noncitizens, expected",19-64,11.6808,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",Under 65,9.8011,12.4742,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",Under 65,9.839,,,,
+4 results,"Lawfully present noncitizens, expected",Under 65,13.2108,,,,
+4 results,"Not lawfully present (OFN), expected = sum(w * (1 - p_lawful))",All ages,9.9671,13.1016,2023,CBO projection of OFNs in civilian noninstitutionalized pop. (legal-status-model data/march_cnip_by_year_age_sex_and_status.csv),CBO's level includes its adjustment for CPS undercount of immigrants; ours does not
+4 results,"Not lawfully present (OFN), expected",All ages,9.9671,10.99,Jan 2022,"OHSS, Estimates of the Unauthorized Immigrant Population, Jan 2018-Jan 2022, Table 4","OHSS 'unauthorized' excludes some groups CBO counts as OFN (e.g. parolees, people with pending cases)"
+4 results,"Not lawfully present (OFN), drawn legal_status == 3",All ages,9.9996,,,,
+4 results,"Lawfully present noncitizens, expected",All ages,15.4791,,,,
+4 results,"Not lawfully present (OFN), expected",All ages,9.9671,11,2015,"CBO WP 2019-02 (55087), HISIM2 data sources: 'about 11 million noncitizens not lawfully present'","Earlier Borjas-style logical edits on the CPS, no undercount adjustment"
+4 results,Naturalized citizens drawn as not lawfully present,All ages,0.3269,,,,"From CBO step 7: recent naturalized left untagged, and tagged weight deflated in over-tagged cells"
+4 results,"Uninsured and not lawfully present, drawn",Under 65,4.5072,5.8,2036,"CBO, Federal Subsidies for Health Insurance 2026-2036 (July 2026), p. 17","NOT comparable: CBO's 5.8 M is uninsured people ineligible for subsidies because of immigration status in 2036, which includes lawfully present immigrants barred by the 2025 reconciliation act"
+4 results,"Medicaid at interview and not lawfully present, drawn",All ages,0.3934,,,,"Allowed by CBO's Medicaid exceptions (births, state child coverage, parolees)"
+5 run,Seed,All ages,731,,,,Mersenne-Twister / Inversion / Rejection; draws in pid order

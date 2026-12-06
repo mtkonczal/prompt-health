@@ -1,0 +1,6 @@
+Run at: 2026-11-24 15:24:17 EST
+IPUMS extract: pgm_age_sex_2026-11-24/cps_00092.xml
+Survey years read: 1988 to 2026
+Person records: 6784578
+Index vintages built: 2024, 2025, 2026
+R version: R version 4.4.2 (2024-10-31)

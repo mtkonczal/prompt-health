@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VHIM (Vibe-coded Health Insurance Model): Overview and Policy Cost Estimates</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --wash: #f2f6f6;
+      --tint: #e3f0f1;
+      --ink: #16191d;
+      --muted: #4e5c5e;
+      --rule: #d2dfe0;
+      --accent: #0f5c66;
+      --amber: #d55e00;
+      --gold: #e0a81e;
+      --steel: #2f7eb2;
+      --violet: #7c4d8b;
+      --pewter: #8b95a0;
+      --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --font-prose: "Libre Caslon Text", "Iowan Old Style", Georgia, serif;
+      --font-ui: "Jost", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-prose);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Masthead */
+    .masthead {
+      background: var(--bg);
+      border-bottom: 2px solid var(--ink);
+      padding: 1.5rem 2rem 1.25rem;
+    }
+
+    .masthead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .site-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .site-subtitle {
+      margin: 0.35rem 0 0;
+      font-family: var(--font-ui);
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    /* Top tab bar */
+    .tab-bar-wrap {
+      background: var(--wash);
+      border-bottom: 1px solid var(--rule);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .tab-bar {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: var(--tint);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .tab-btn.is-active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+      background: var(--bg);
+    }
+
+    /* Main container */
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2.25rem 2rem 4.5rem;
+    }
+
+    /* Without JS, all tabs stay visible (anti-design-slop #26) */
+    .js .tab-panel {
+      display: none;
+    }
+
+    .js .tab-panel.is-active {
+      display: block;
+    }
+
+    /* Memo header */
+    .memo-header {
+      max-width: 720px;
+      margin-bottom: 1.75rem;
+    }
+
+    .memo-title {
+      margin: 0 0 0.45rem;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .memo-meta {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Editorial prose measure: 680px */
+    .tab-panel p,
+    .tab-panel ul,
+    .tab-panel ol,
+    .tab-panel h2,
+    .tab-panel h3,
+    .tab-panel .callout {
+      max-width: 680px;
+    }
+
+    .tab-panel h2 {
+      font-family: var(--font-display);
+      font-size: 1.42rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+      margin: 2.25rem 0 0.75rem;
+    }
+
+    .tab-panel h3 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink);
+      margin: 1.65rem 0 0.55rem;
+    }
+
+    .tab-panel p {
+      margin: 0 0 1rem;
+    }
+
+    .tab-panel ul,
+    .tab-panel ol {
+      margin: 0 0 1.15rem;
+      padding-left: 1.4rem;
+    }
+
+    .tab-panel li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* CBO-style headline summary band */
+    .cbo-summary {
+      max-width: 920px;
+      margin: 1.5rem 0 2rem;
+      padding: 1.15rem 1.4rem;
+      background: var(--wash);
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-ui);
+    }
+
+    .cbo-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 1rem 1.75rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .stat-val.teal { color: var(--accent); }
+    .stat-val.amber { color: var(--amber); }
+
+    .stat-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+      line-height: 1.35;
+    }
+
+    /* Callout note */
+    .callout {
+      margin: 1.5rem 0;
+      padding: 1rem 1.25rem;
+      background: var(--wash);
+      border-left: 3px solid var(--accent);
+    }
+
+    .callout.caution {
+      border-left-color: var(--amber);
+    }
+
+    .callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Representative family vignettes (clean editorial list, no card soup) */
+    .vignette-list {
+      max-width: 720px;
+      margin: 1.25rem 0 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .vignette {
+      padding: 0.2rem 0 0.2rem 1.15rem;
+      border-left: 3px solid var(--accent);
+    }
+
+    .vignette-title {
+      margin: 0 0 0.3rem;
+      font-family: var(--font-ui);
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .vignette p {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    /* Wide editorial tables */
+    .table-wrap {
+      max-width: 960px;
+      margin: 1.5rem 0 1.85rem;
+      overflow-x: auto;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-ui);
+      font-size: 0.84rem;
+      line-height: 1.42;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--wash);
+      padding: 0.6rem 0.6rem;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: bottom;
+    }
+
+    thead th.num,
+    tbody td.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 0.55rem 0.6rem;
+      border-bottom: 1px solid #e6eeee;
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.highlight-row {
+      background: var(--tint);
+      font-weight: 600;
+    }
+
+    .table-caption {
+      max-width: 920px;
+      margin: -1.35rem 0 1.75rem;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Editorial SVG figure frame */
+    figure.chart-figure {
+      max-width: 920px;
+      margin: 1.85rem 0 2.1rem;
+      padding: 1.15rem 0 0.85rem;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .chart-title {
+      margin: 0 0 0.2rem;
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .chart-subtitle {
+      margin: 0 0 1rem;
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    figure.chart-figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: var(--font-ui);
+    }
+
+    figcaption.chart-source {
+      margin-top: 0.65rem;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Footer */
+    .page-footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.25rem 2rem 2.5rem;
+      border-top: 1px solid var(--rule);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .masthead, .page-wrap, .page-footer {
+        padding-left: 1.15rem;
+        padding-right: 1.15rem;
+      }
+      .tab-bar {
+        padding: 0 0.75rem;
+      }
+      .memo-title {
+        font-size: 1.6rem;
+      }
+    }
+
+    @media print {
+      .tab-bar-wrap { display: none; }
+      .js .tab-panel { display: block !important; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <h1 class="site-title">VHIM: Vibe-coded Health Insurance Model</h1>
+      <p class="site-subtitle">An experimental, open-source R microsimulation inspired by CBO's published HISIM2 documentation, with cost estimates for enhanced tax credits, MediKids, a marketplace public option, and a Medicare buy-in</p>
+    </div>
+  </header>
+
+  <div class="tab-bar-wrap">
+    <nav class="tab-bar" role="tablist" aria-label="Memo sections">
+      <button type="button" class="tab-btn is-active" data-tab="overview" role="tab" aria-selected="true" aria-controls="panel-overview">1. How the Model Works</button>
+      <button type="button" class="tab-btn" data-tab="methodology" role="tab" aria-selected="false" aria-controls="panel-methodology">2. Methodology</button>
+      <button type="button" class="tab-btn" data-tab="eptc" role="tab" aria-selected="false" aria-controls="panel-eptc">3. Enhanced Credits</button>
+      <button type="button" class="tab-btn" data-tab="medikids" role="tab" aria-selected="false" aria-controls="panel-medikids">4. MediKids (S. 5037)</button>
+      <button type="button" class="tab-btn" data-tab="public-option" role="tab" aria-selected="false" aria-controls="panel-public-option">5. Public Option</button>
+      <button type="button" class="tab-btn" data-tab="medicare-buyin" role="tab" aria-selected="false" aria-controls="panel-medicare-buyin">6. Medicare Buy-In</button>
+    </nav>
+  </div>
+
+  <main class="page-wrap">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: HOW THE MODEL WORKS & BENCHMARKS (GENERAL READER)            -->
+    <!-- =================================================================== -->
+    <article id="panel-overview" class="tab-panel is-active" data-panel="overview">
+      <header class="memo-header">
+        <h1 class="memo-title">How the Model Works and How Close It Gets to CBO</h1>
+        <p class="memo-meta">December 2026 | Plain-English guide for general readers and policy analysts</p>
+      </header>
+
+      <p>When Congress considers a major health care bill, the Congressional Budget Office (CBO) estimates how many people will gain or lose coverage, how premiums will shift, and what the federal government will spend. CBO does this with a microsimulation model called HISIM2. Because CBO does not publish its full simulation code or its confidential tax data, outside analysts usually have to treat CBO scores as a black box.</p>
+
+      <p>We built <strong>VHIM (Vibe-coded Health Insurance Model)</strong>, an experimental, open-source R microsimulation grounded in public Census data, public federal medical expenditure surveys, and CBO's published HISIM2 documentation. VHIM is not CBO's internal code or an official CBO product. The goal is simple: simulate how roughly 283 million Americans under age 65 choose health insurance when Congress changes subsidies, Medicaid rules, or marketplace plans, and test our numbers head-to-head against CBO's published scores.</p>
+
+      <h2>Five Steps From Census Data to a Federal Budget Score</h2>
+
+      <p>Instead of assuming a fixed percentage of people respond to a policy, the model builds a synthetic version of the U.S. population under age 65 and lets every household weigh its own options. Each policy runs through five connected stages.</p>
+
+      <figure class="chart-figure">
+        <p class="chart-title">How the Microsimulation Pipeline Works</p>
+        <p class="chart-subtitle">Five sequential stages from raw Census household records to coverage and federal budget impacts</p>
+        <svg viewBox="0 0 920 205" role="img" aria-label="Five-step microsimulation pipeline diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f5c66"/>
+            </marker>
+          </defs>
+          <!-- Step 1 -->
+          <rect x="6" y="24" width="160" height="156" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.5"/>
+          <rect x="6" y="24" width="160" height="28" fill="#0f5c66"/>
+          <text x="16" y="43" fill="#ffffff" font-size="12" font-weight="600">1. Population &amp; Taxes</text>
+          <text x="16" y="72" fill="#16191d" font-size="11.5" font-weight="600">283.4M under age 65</text>
+          <text x="16" y="92" fill="#4e5c5e" font-size="11">Census CPS ASEC</text>
+          <text x="16" y="108" fill="#4e5c5e" font-size="11">households grouped</text>
+          <text x="16" y="124" fill="#4e5c5e" font-size="11">into tax-filing and</text>
+          <text x="16" y="140" fill="#4e5c5e" font-size="11">insurance units.</text>
+          <line x1="166" y1="102" x2="188" y2="102" stroke="#0f5c66" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+          <!-- Step 2 -->
+          <rect x="193" y="24" width="160" height="156" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.5"/>
+          <rect x="193" y="24" width="160" height="28" fill="#0f5c66"/>
+          <text x="203" y="43" fill="#ffffff" font-size="12" font-weight="600">2. Rules &amp; Subsidies</text>
+          <text x="203" y="72" fill="#16191d" font-size="11.5" font-weight="600">Program eligibility</text>
+          <text x="203" y="92" fill="#4e5c5e" font-size="11">State Medicaid and</text>
+          <text x="203" y="108" fill="#4e5c5e" font-size="11">CHIP rules, ACA tax</text>
+          <text x="203" y="124" fill="#4e5c5e" font-size="11">credits, and employer</text>
+          <text x="203" y="140" fill="#4e5c5e" font-size="11">affordability firewall.</text>
+          <line x1="353" y1="102" x2="375" y2="102" stroke="#0f5c66" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+          <!-- Step 3 -->
+          <rect x="380" y="24" width="160" height="156" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.5"/>
+          <rect x="380" y="24" width="160" height="28" fill="#0f5c66"/>
+          <text x="390" y="43" fill="#ffffff" font-size="12" font-weight="600">3. Health Spending</text>
+          <text x="390" y="72" fill="#16191d" font-size="11.5" font-weight="600">16 spending outcomes</text>
+          <text x="390" y="92" fill="#4e5c5e" font-size="11">Each person gets a</text>
+          <text x="390" y="108" fill="#4e5c5e" font-size="11">full distribution of</text>
+          <text x="390" y="124" fill="#4e5c5e" font-size="11">medical bills and out-</text>
+          <text x="390" y="140" fill="#4e5c5e" font-size="11">of-pocket exposure.</text>
+          <line x1="540" y1="102" x2="562" y2="102" stroke="#0f5c66" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+          <!-- Step 4 -->
+          <rect x="567" y="24" width="160" height="156" fill="#f2f6f6" stroke="#0f5c66" stroke-width="1.5"/>
+          <rect x="567" y="24" width="160" height="28" fill="#0f5c66"/>
+          <text x="577" y="43" fill="#ffffff" font-size="12" font-weight="600">4. Choice &amp; Firms</text>
+          <text x="577" y="72" fill="#16191d" font-size="11.5" font-weight="600">Household &amp; ESI</text>
+          <text x="577" y="92" fill="#4e5c5e" font-size="11">Families weigh cost,</text>
+          <text x="577" y="108" fill="#4e5c5e" font-size="11">risk, and plan value;</text>
+          <text x="577" y="124" fill="#4e5c5e" font-size="11">employers decide if</text>
+          <text x="577" y="140" fill="#4e5c5e" font-size="11">to keep offering ESI.</text>
+          <line x1="727" y1="102" x2="749" y2="102" stroke="#0f5c66" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+          <!-- Step 5 -->
+          <rect x="754" y="24" width="160" height="156" fill="#e3f0f1" stroke="#0f5c66" stroke-width="1.5"/>
+          <rect x="754" y="24" width="160" height="28" fill="#d55e00"/>
+          <text x="764" y="43" fill="#ffffff" font-size="12" font-weight="600">5. Market &amp; Budget</text>
+          <text x="764" y="72" fill="#16191d" font-size="11.5" font-weight="600">Equilibrium score</text>
+          <text x="764" y="92" fill="#4e5c5e" font-size="11">Premiums adjust to</text>
+          <text x="764" y="108" fill="#4e5c5e" font-size="11">risk pool; ledger sums</text>
+          <text x="764" y="124" fill="#4e5c5e" font-size="11">Medicaid, tax credits,</text>
+          <text x="764" y="140" fill="#4e5c5e" font-size="11">and payroll taxes.</text>
+        </svg>
+        <figcaption class="chart-source">Source: VHIM architecture adapted from CBO Working Paper 2019-06 and Hanson et al. (2023).</figcaption>
+      </figure>
+
+      <h2>How Close Does Our Model Get to CBO?</h2>
+
+      <p>The best test of a policy model is whether it predicts policies it was not tuned to hit. Where CBO published standalone modules, our replication is exact: tax-filing units match CBO across all 171 kinship categories, and our premium growth projection matches CBO to 0.00002 percentage points. On the full behavioral choice model, held-out coverage estimates for ACA marketplace subsidies match CBO within 1% to 4%, and sit squarely inside the mainstream range alongside the Urban Institute's HIPSM model.</p>
+
+      <figure class="chart-figure">
+        <p class="chart-title">Coverage Benchmarks: Our Model vs. CBO HISIM2 and Urban HIPSM</p>
+        <p class="chart-subtitle">Held-out coverage gains for enhanced ACA tax credits (millions of people) and uninsured share under a Medicaid work requirement (percent)</p>
+        <svg viewBox="0 0 920 310" role="img" aria-label="Grouped bar chart comparing Our Model against CBO HISIM2 and Urban HIPSM">
+          <!-- Legend (top-right, minimal) -->
+          <rect x="520" y="6" width="12" height="12" fill="#0f5c66"/>
+          <text x="538" y="16" font-size="12" fill="#16191d" font-weight="600">Our Model</text>
+          <rect x="625" y="6" width="12" height="12" fill="#d55e00"/>
+          <text x="643" y="16" font-size="12" fill="#16191d" font-weight="600">CBO HISIM2</text>
+          <rect x="745" y="6" width="12" height="12" fill="#e0a81e"/>
+          <text x="763" y="16" font-size="12" fill="#16191d" font-weight="600">Urban HIPSM</text>
+
+          <!-- Left panel: Coverage gains (Millions, scale 0 to 5M -> x=230 to 530, 60px per 1M) -->
+          <text x="10" y="42" font-size="12" font-weight="600" fill="#4e5c5e">Panel A: Newly Insured Under Enhanced Tax Credits (Millions)</text>
+          <!-- Gridlines -->
+          <line x1="230" y1="54" x2="230" y2="270" stroke="#16191d" stroke-width="1.2"/>
+          <line x1="350" y1="54" x2="350" y2="270" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="470" y1="54" x2="470" y2="270" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="530" y1="54" x2="530" y2="270" stroke="#e6eeee" stroke-width="1"/>
+
+          <!-- Row 1: S. 3385 (2028 temp) -->
+          <text x="220" y="79" text-anchor="end" font-size="12" font-weight="600" fill="#16191d">Temporary Extension</text>
+          <text x="220" y="95" text-anchor="end" font-size="10.5" fill="#4e5c5e">S. 3385 (2028, held-out)</text>
+          <rect x="230" y="64" width="242.4" height="16" fill="#0f5c66"/>
+          <text x="478" y="76" font-size="11.5" font-weight="600" fill="#0f5c66">+4.04M</text>
+          <rect x="230" y="83" width="240" height="16" fill="#d55e00"/>
+          <text x="476" y="95" font-size="11.5" font-weight="600" fill="#d55e00">+4.00M</text>
+
+          <!-- Row 2: 61734 (2027-35 avg) -->
+          <text x="220" y="149" text-anchor="end" font-size="12" font-weight="600" fill="#16191d">Permanent Extension</text>
+          <text x="220" y="165" text-anchor="end" font-size="10.5" fill="#4e5c5e">CBO 61734 (2027-35 avg)</text>
+          <rect x="230" y="134" width="218.4" height="16" fill="#0f5c66"/>
+          <text x="454" y="146" font-size="11.5" font-weight="600" fill="#0f5c66">+3.64M</text>
+          <rect x="230" y="153" width="218.4" height="16" fill="#d55e00"/>
+          <text x="454" y="165" font-size="11.5" font-weight="600" fill="#d55e00">+3.64M</text>
+
+          <!-- Row 3: 60437 (10-yr avg + Urban) -->
+          <text x="220" y="216" text-anchor="end" font-size="12" font-weight="600" fill="#16191d">Permanent (2024 Base)</text>
+          <text x="220" y="232" text-anchor="end" font-size="10.5" fill="#4e5c5e">CBO 60437 / Urban 2025</text>
+          <rect x="230" y="198" width="204.6" height="15" fill="#0f5c66"/>
+          <text x="440" y="210" font-size="11.5" font-weight="600" fill="#0f5c66">+3.41M</text>
+          <rect x="230" y="216" width="204" height="15" fill="#d55e00"/>
+          <text x="440" y="228" font-size="11.5" font-weight="600" fill="#d55e00">+3.40M</text>
+          <rect x="230" y="234" width="244.2" height="15" fill="#e0a81e"/>
+          <text x="480" y="246" font-size="11.5" font-weight="600" fill="#8a6100">+4.07M</text>
+
+          <!-- Axis ticks left -->
+          <text x="230" y="286" text-anchor="middle" font-size="11" fill="#4e5c5e">0M</text>
+          <text x="350" y="286" text-anchor="middle" font-size="11" fill="#4e5c5e">2M</text>
+          <text x="470" y="286" text-anchor="middle" font-size="11" fill="#4e5c5e">4M</text>
+          <text x="530" y="286" text-anchor="middle" font-size="11" fill="#4e5c5e">5M</text>
+
+          <!-- Right panel: Blind Medicaid tests (0 to 100%, x=600 to 870, 2.7px per 1%) -->
+          <text x="595" y="42" font-size="12" font-weight="600" fill="#4e5c5e">Panel B: Blind Medicaid Loss Tests (% Uninsured)</text>
+          <line x1="600" y1="54" x2="600" y2="270" stroke="#16191d" stroke-width="1.2"/>
+          <line x1="735" y1="54" x2="735" y2="270" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="870" y1="54" x2="870" y2="270" stroke="#e6eeee" stroke-width="1"/>
+
+          <!-- Blind Test 1: Work Requirement -->
+          <text x="604" y="72" font-size="11.5" font-weight="600" fill="#16191d">Medicaid Work Requirement (PASS)</text>
+          <rect x="600" y="80" width="237.6" height="16" fill="#0f5c66"/>
+          <text x="843" y="92" font-size="11.5" font-weight="600" fill="#0f5c66">88.0%</text>
+          <rect x="600" y="99" width="249.8" height="16" fill="#d55e00"/>
+          <text x="855" y="111" font-size="11.5" font-weight="600" fill="#d55e00">92.5%</text>
+
+          <!-- Blind Test 2: Expansion Repeal -->
+          <text x="604" y="168" font-size="11.5" font-weight="600" fill="#16191d">ACA Expansion Repeal (Model High)</text>
+          <rect x="600" y="176" width="171.2" height="16" fill="#0f5c66"/>
+          <text x="777" y="188" font-size="11.5" font-weight="600" fill="#0f5c66">63.4%</text>
+          <rect x="600" y="195" width="126.9" height="16" fill="#d55e00"/>
+          <text x="733" y="207" font-size="11.5" font-weight="600" fill="#d55e00">47.0%</text>
+          <text x="604" y="229" font-size="10.5" fill="#4e5c5e">With income-runrate sensitivity: 58.6%</text>
+
+          <!-- Axis ticks right -->
+          <text x="600" y="286" text-anchor="middle" font-size="11" fill="#4e5c5e">0%</text>
+          <text x="735" y="286" text-anchor="middle" font-size="11" fill="#4e5c5e">50%</text>
+          <text x="870" y="286" text-anchor="middle" font-size="11" fill="#4e5c5e">100%</text>
+        </svg>
+        <figcaption class="chart-source">Source: VHIM benchmark runs compared against CBO letters 60437, 61734, 61837, S. 3385, and Urban Institute HIPSM (2025). CBO blind test bars show midpoints of CBO's published ranges (92% to 93% for work requirements; 44% to 50% for expansion repeal).</figcaption>
+      </figure>
+
+      <h2>Where the Model Still Diverges</h2>
+
+      <p>Honest benchmarking means flagging misses alongside hits. Two gaps matter when reading the policy memos in Tabs 3 through 5:</p>
+
+      <ul>
+        <li><strong>Annual federal tax-credit dollars run high on enhanced subsidies.</strong> Even though our model matches CBO's total enrollment gain on enhanced credits, it draws too many new enrollees below 400% of the federal poverty level (4.5 million vs. CBO's 3.4 million) and too few above 400% (2.1 million vs. CBO's 3.5 million). Because lower-income enrollees receive larger per-person subsidies, our raw annual credit spending runs 31% to 45% above CBO's benchmark. Tab 3 documents this gap explicitly.</li>
+        <li><strong>Medicaid expansion repeal sends slightly more adults into uninsurance than CBO predicts.</strong> On a blind test of Medicaid work requirements, our model passes cleanly (88.0% of displaced enrollees become uninsured vs. CBO's 92% to 93%). On a blind test of repealing the ACA Medicaid expansion, our baseline sends 63.4% into uninsurance versus CBO's 44% to 50%, largely because annual Census incomes understate mid-year earnings that let some displaced adults qualify for marketplace credits.</li>
+      </ul>
+    </article>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: TECHNICAL METHODOLOGY (FOR ECONOMISTS)                       -->
+    <!-- =================================================================== -->
+    <article id="panel-methodology" class="tab-panel" data-panel="methodology">
+      <header class="memo-header">
+        <h1 class="memo-title">Technical Methodology and MediKids Calibration</h1>
+        <p class="memo-meta">December 2026 | Structural specification for health economists (pure economic notation)</p>
+      </header>
+
+      <p>The model is a static-with-projections national microsimulation of the under-65 U.S. health insurance market, calibrated to 2026 baseline coverage and spending. It pairs a public-use population and tax engine with a structural discrete-choice demand system, an endogenous nongroup risk-pool equilibrium with silver loading, a reduced-form employer offer margin, and a federal-state fiscal ledger.</p>
+
+      <h2>1. Population, Taxes, and Health Spending Distribution</h2>
+      <p>We construct the base population from the 2026 Census Current Population Survey Annual Social and Economic Supplement (CPS ASEC), reweighted to Social Security-area under-65 population controls (283.4 million people) using CBO's demographic adjustment factors. Households are partitioned into health insurance units and tax-filing units using CBO's published kinship rules, matching CBO's 2022 to 2024 tax-unit counts across all 171 relationship cells. Foreign-born legal status is imputed via CBO's tagging-and-raking procedure aligned to Department of Homeland Security controls. Federal and state income taxes, marginal tax rates, ACA modified adjusted gross income, and state-specific Medicaid and CHIP eligibility are computed with PolicyEngine-US.</p>
+      <p>Expected medical spending is imputed from the Medical Expenditure Panel Survey (MEPS-HC) aligned to National Health Expenditure Accounts (NHEA) personal health care totals. Each under-65 individual receives a 16-state discrete distribution of annual medical expenditures in 2026 dollars with state geographic price factors. Under our default specification, underlying medical utilization is held fixed across coverage tiers (matching CBO's 2021 specification), scaled by a single uniform loss-ratio calibration factor to match observed 2026 marketplace insurer claims.</p>
+
+      <h2>2. Household Discrete Choice Architecture</h2>
+      <p>Single-person insurance units choose from nine alternatives (uninsured, Medicaid, employer-sponsored insurance, and three metal tiers each on and off the ACA marketplace) via a nested logit model. Multiperson families choose from 26 alternatives via a Wen-Koppelman generalized nested logit (GNL) model covering up to two employer offers, dual employer-Medicaid child wraparound plans, and six split-family options in which a worker takes self-only employer coverage while dependents enroll in the marketplace under the 2023 family-glitch rule. Family out-of-pocket distributions are evaluated via 100 common-random-number Monte Carlo draws.</p>
+      <p>Our baseline utility function follows CBO's 2019 linear mean-variance (CARA) specification, where indirect utility equals negative net premiums minus expected out-of-pocket spending, minus half the risk-aversion coefficient times out-of-pocket variance, plus calibrated alternative-specific preference shifters indexed by income band and age. An opt-in expected log-utility specification with imputed Survey of Consumer Finances wealth is also implemented for sensitivity checks. Base-year preference shifters are solved via contraction mapping so baseline coverage shares match CBO and CMS 2026 targets exactly.</p>
+
+      <h2>3. Market Equilibrium, Employer Offers, and Fiscal Ledger</h2>
+      <p>Nongroup premiums clear a single national risk pool in which insurer claims balance premium revenue. Unfunded cost-sharing reductions (CSRs) are loaded strictly onto silver plans through an inner fixed-point loop nested inside the outer pool-wide risk adjustment. Employer offer responses follow a coworker-cell logit: when a policy alters workers' expected surplus from employer coverage relative to outside options, firm offer probabilities shift proportionally, with an optional fixed-compensation wage pass-through channel converting dropped employer premiums into taxable cash wages.</p>
+      <p>The fiscal ledger translates coverage transitions into federal and state budget effects. Marketplace tax credits are split into refundable outlays and federal income-tax revenue reductions. Medicaid outlays use CBO's per-enrollee baseline costs by eligibility group and federal matching rates. Employer coverage changes generate Joint Committee on Taxation (JCT)-style tax-exclusion revenue offsets covering federal income taxes and both employee and employer payroll taxes, with Social Security (OASDI) payroll taxes capped at the $184,500 taxable wage base and separated into off-budget Social Security revenues versus on-budget income and Medicare hospital insurance revenues.</p>
+
+      <h2>4. How We Sharpened the MediKids Cost Estimate</h2>
+      <p>Early static simulations of Senator Andy Kim's MediKids Act (S. 5037) produced an unpublishable fivefold spread in annual federal Medicaid outlays ($9.2B to $108.5B for ages 0 to 18; $47.5B to $215.7B for the full 0 to 25 bill). Diagnosing that spread exposed five structural artifacts, which we addressed sequentially in Phases A and B:</p>
+
+      <ol>
+        <li><strong>Age-adjusted young-adult Medicaid pricing (Phase A):</strong> Pricing newly eligible 19-to-25-year-olds at the full 19-to-64 adult average ($8,550/yr) overstated Stage 2 Medicaid costs by roughly $48B/yr. Replacing it with the empirical MEPS young-adult-to-all-adult spending ratio (54.4%) aligned young-adult unit costs with actual utilization.</li>
+        <li><strong>Income-decayed Medicaid preference shifters (Phase A):</strong> Because base calibration retains survey Medicaid reporters as eligible, the only families with Medicaid available above 400% FPL in base data are self-selected reporters, inflating high-income Medicaid preference shifters to +$5,500 to +$7,900 per person. Anchoring preference shifters above 200% FPL to the clean rule-eligible 138% to 250% FPL cell with smooth exponential decay eliminated this selection artifact while preserving low-income take-up.</li>
+        <li><strong>Pricing dual employer-Medicaid wraparound coverage (Phase A):</strong> The initial low-end estimate ($9.2B for Stage 1) assumed zero federal spending on millions of children holding Medicaid secondary to employer coverage. Pricing secondary wraparound at 25% of full child Medicaid cost (bracketed from 15% to 35%) removed that artificial floor.</li>
+        <li><strong>Calibrating dual wraparound preferences and adding an employee-plus-one pricing tier (Phase B):</strong> Under anchored preferences alone, free secondary Medicaid caused excessive dual enrollment (+26.7 million children) and pushed employer coverage slightly positive (+0.64 million). Calibrating a uniform dual-coverage preference shifter (-$828.50 per dual child) to match the 1.51 million baseline dual-child target cut dual enrollment in half (+12.31 million) and restored the expected negative employer-coverage sign (-0.19 million). Adding an employee-plus-one employer pricing tier (set at 70% of family premiums, pending direct MEPS-IC table verification) further reduced artificial adult coverage loss when children move to Medicaid.</li>
+        <li><strong>On-budget vs. off-budget payroll tax accounting and state CHIP federalization (Phase A):</strong> Separating the JCT-style employer tax-exclusion offset revealed that roughly one-third of payroll tax revenue gains accrue off-budget to Social Security, while 51-jurisdiction separate-CHIP shares refined federalization costs.</li>
+      </ol>
+
+      <figure class="chart-figure">
+        <p class="chart-title">MediKids Calibration Progression: Collapsing a Fivefold Cost Spread</p>
+        <p class="chart-subtitle">Static CY2026 federal Medicaid outlays ($ billions per year) across Initial Uncalibrated Range, Phase A, and Phase B</p>
+        <svg viewBox="0 0 920 260" role="img" aria-label="Chart showing MediKids federal Medicaid cost range collapsing from initial range through Phase A to Phase B">
+          <!-- Scale: $0B to $240B -> x=210 to 850 (640px / 240 = 2.667 px per $B) -->
+          <!-- Vertical gridlines -->
+          <line x1="210" y1="24" x2="210" y2="215" stroke="#16191d" stroke-width="1.2"/>
+          <line x1="343.3" y1="24" x2="343.3" y2="215" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="476.7" y1="24" x2="476.7" y2="215" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="610" y1="24" x2="610" y2="215" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="743.3" y1="24" x2="743.3" y2="215" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="850" y1="24" x2="850" y2="215" stroke="#e6eeee" stroke-width="1"/>
+
+          <!-- Group 1: Stage 1 (Ages 0-18) -->
+          <text x="198" y="55" text-anchor="end" font-size="12.5" font-weight="600" fill="#16191d">Stage 1 (Ages 0-18)</text>
+          <text x="198" y="71" text-anchor="end" font-size="10.5" fill="#4e5c5e">Initial uncalibrated range</text>
+          <!-- Range bar: $9.2B (x=234.5) to $108.5B (x=499.3) -->
+          <line x1="234.5" y1="62" x2="499.3" y2="62" stroke="#8b95a0" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="234.5" cy="62" r="5" fill="#8b95a0"/>
+          <circle cx="499.3" cy="62" r="5" fill="#d55e00"/>
+          <text x="234.5" y="48" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$9.2B</text>
+          <text x="508" y="66" font-size="11" font-weight="600" fill="#d55e00">$108.5B (12x spread)</text>
+
+          <text x="198" y="96" text-anchor="end" font-size="10.5" fill="#4e5c5e">Phase A (anchored + dual 25%)</text>
+          <rect x="210" y="84" width="148.5" height="14" fill="#2f7eb2"/>
+          <text x="365" y="95" font-size="11" font-weight="600" fill="#2f7eb2">$55.7B</text>
+
+          <text x="198" y="119" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f5c66">Phase B (calibrated dual + EE+1)</text>
+          <rect x="210" y="107" width="107.7" height="15" fill="#0f5c66"/>
+          <!-- Bracket 15-35% ($34.4B to $46.5B -> x=301.7 to 334.0) -->
+          <line x1="301.7" y1="114.5" x2="334.0" y2="114.5" stroke="#16191d" stroke-width="2"/>
+          <line x1="301.7" y1="110" x2="301.7" y2="119" stroke="#16191d" stroke-width="1.5"/>
+          <line x1="334.0" y1="110" x2="334.0" y2="119" stroke="#16191d" stroke-width="1.5"/>
+          <text x="342" y="119" font-size="11.5" font-weight="600" fill="#0f5c66">$40.4B ($34.4B-$46.5B dual bracket)</text>
+
+          <!-- Divider -->
+          <line x1="210" y1="138" x2="850" y2="138" stroke="#d2dfe0" stroke-width="1"/>
+
+          <!-- Group 2: Full Bill (Ages 0-25) -->
+          <text x="198" y="160" text-anchor="end" font-size="12.5" font-weight="600" fill="#16191d">Full Bill (Ages 0-25)</text>
+          <text x="198" y="176" text-anchor="end" font-size="10.5" fill="#4e5c5e">Initial uncalibrated range</text>
+          <!-- Range bar: $47.5B (x=336.7) to $215.7B (x=785.2) -->
+          <line x1="336.7" y1="167" x2="785.2" y2="167" stroke="#8b95a0" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="336.7" cy="167" r="5" fill="#8b95a0"/>
+          <circle cx="785.2" cy="167" r="5" fill="#d55e00"/>
+          <text x="336.7" y="154" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$47.5B</text>
+          <text x="794" y="171" font-size="11" font-weight="600" fill="#d55e00">$215.7B</text>
+
+          <text x="198" y="196" text-anchor="end" font-size="10.5" fill="#4e5c5e">Phase A (age 19-25 + anchored)</text>
+          <rect x="210" y="185" width="244.3" height="14" fill="#2f7eb2"/>
+          <text x="461" y="196" font-size="11" font-weight="600" fill="#2f7eb2">$91.6B</text>
+
+          <text x="198" y="218" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f5c66">Phase B (calibrated dual + EE+1)</text>
+          <rect x="210" y="206" width="204.8" height="15" fill="#0f5c66"/>
+          <!-- Bracket 15-35% ($70.8B to $82.8B -> x=398.8 to 430.8) -->
+          <line x1="398.8" y1="213.5" x2="430.8" y2="213.5" stroke="#16191d" stroke-width="2"/>
+          <line x1="398.8" y1="209" x2="398.8" y2="218" stroke="#16191d" stroke-width="1.5"/>
+          <line x1="430.8" y1="209" x2="430.8" y2="218" stroke="#16191d" stroke-width="1.5"/>
+          <text x="439" y="218" font-size="11.5" font-weight="600" fill="#0f5c66">$76.8B ($70.8B-$82.8B dual bracket; $65.2B net)</text>
+
+          <!-- X-axis labels -->
+          <text x="210" y="242" text-anchor="middle" font-size="11" fill="#4e5c5e">$0B</text>
+          <text x="343.3" y="242" text-anchor="middle" font-size="11" fill="#4e5c5e">$50B</text>
+          <text x="476.7" y="242" text-anchor="middle" font-size="11" fill="#4e5c5e">$100B</text>
+          <text x="610" y="242" text-anchor="middle" font-size="11" fill="#4e5c5e">$150B</text>
+          <text x="743.3" y="242" text-anchor="middle" font-size="11" fill="#4e5c5e">$200B</text>
+          <text x="850" y="242" text-anchor="middle" font-size="11" fill="#4e5c5e">$240B</text>
+        </svg>
+        <figcaption class="chart-source">Source: VHIM MediKids Phase A and Phase B static CY2026 runs (offers held fixed). Error brackets on Phase B bars span 15% to 35% secondary-payer wraparound pricing.</figcaption>
+      </figure>
+    </article>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: CBO-STYLE MEMO — ENHANCED PREMIUM TAX CREDITS                -->
+    <!-- =================================================================== -->
+    <article id="panel-eptc" class="tab-panel" data-panel="eptc">
+      <header class="memo-header">
+        <h1 class="memo-title">Cost Estimate: Expiration and Restoration of Enhanced ACA Tax Credits</h1>
+        <p class="memo-meta">Policy Memo | Coverage, premium, and 10-year federal budget effects (2026 to 2036)</p>
+      </header>
+
+      <div class="cbo-summary">
+        <div class="cbo-summary-grid">
+          <div>
+            <div class="stat-label">Coverage Swing (2027-35 Avg)</div>
+            <div class="stat-val teal">+3.64M insured</div>
+            <div class="stat-note">Matches CBO 61734 (+3.64M); +4.04M in 2028 temporary extension</div>
+          </div>
+          <div>
+            <div class="stat-label">Employer Coverage Shift</div>
+            <div class="stat-val">-3.50M ESI</div>
+            <div class="stat-note">Matches CBO 60437 (-3.5M) as workers and firms shift to exchanges</div>
+          </div>
+          <div>
+            <div class="stat-label">Benchmark Premium Effect</div>
+            <div class="stat-val teal">-4.9% to -7.1%</div>
+            <div class="stat-note">Healthier risk pool lowers gross premiums (CBO: -7.6% to -9.0%)</div>
+          </div>
+          <div>
+            <div class="stat-label">10-Year Net Federal Deficit</div>
+            <div class="stat-val amber">$335B to $350B</div>
+            <div class="stat-note">CBO benchmark range (FY2026-35); see entrant-mix note below</div>
+          </div>
+        </div>
+      </div>
+
+      <h2>Summary of Policy Effects</h2>
+      <p>The American Rescue Plan Act and Inflation Reduction Act enhanced ACA marketplace premium tax credits by lowering required household contributions across all income brackets and removing the 400% FPL eligibility cliff (capping benchmark premiums at 8.5% of income). Under current law, those enhancements expire, returning households to the original ACA schedule and reinstating the 400% FPL cliff.</p>
+      <p>Restoring the enhanced credits permanently raises total health insurance coverage by an average of <strong>3.64 million people</strong> over 2027 to 2035 (and <strong>4.04 million</strong> in 2028 under a temporary extension modeled on S. 3385). Marketplace enrollment rises by roughly 6.0 million to 6.6 million people, drawing both previously uninsured households and roughly 3.5 million workers and dependents whose employers drop or see reduced take-up of job-based coverage. Because the new marketplace entrants are younger and healthier than baseline enrollees, gross benchmark silver premiums fall by 4.9% to 7.1% across our static and projected years.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Policy Margin</th>
+              <th class="num">Expiration (Current Law)</th>
+              <th class="num">Permanent Restoration (Our Model)</th>
+              <th class="num">CBO Benchmark</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td>Total insured change (2027-35 avg)</td>
+              <td class="num">-3.64M (baseline loss)</td>
+              <td class="num">+3.64M</td>
+              <td class="num">+3.64M (3.5M-3.8M)</td>
+            </tr>
+            <tr>
+              <td>Temporary extension insured (2028, S. 3385)</td>
+              <td class="num">-4.04M</td>
+              <td class="num">+4.04M</td>
+              <td class="num">+4.00M</td>
+            </tr>
+            <tr>
+              <td>Marketplace enrollment change (2028)</td>
+              <td class="num">-5.96M</td>
+              <td class="num">+5.96M</td>
+              <td class="num">+6.20M</td>
+            </tr>
+            <tr>
+              <td>Employer-sponsored coverage (permanent)</td>
+              <td class="num">+3.50M retained</td>
+              <td class="num">-3.50M</td>
+              <td class="num">-3.50M</td>
+            </tr>
+            <tr>
+              <td>Gross benchmark silver premium</td>
+              <td class="num">+5.2% to +7.6% higher</td>
+              <td class="num">-4.9% to -7.1%</td>
+              <td class="num">-7.6% to -9.0%</td>
+            </tr>
+            <tr>
+              <td>10-year net federal deficit (FY2026-35)</td>
+              <td class="num">$0 (current law)</td>
+              <td class="num">Gross PTC $579B*</td>
+              <td class="num">$335B to $350B net</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">*Note: Our raw 10-year gross PTC figure ($579B fiscal / $598B calendar) excludes JCT-style employer tax-exclusion revenue offsets and carries a documented +31% to +45% annual per-enrollee overshoot relative to CBO ($49.8B/yr vs. CBO $34.2B to $38.0B/yr) explained below.</p>
+
+      <h2>Methodological Note: Why Our Gross Dollar Cost Exceeds CBO</h2>
+      <p>Although our model reproduces CBO's aggregate coverage gains within 1% to 4%, its income composition of new marketplace enrollees differs sharply from CBO's. Because our model lacks confidential firm-level worker contribution tails, fewer households above 400% FPL clear the employer affordability firewall to enter the marketplace, while more households below 400% FPL (who receive much larger per-person tax credits) enroll.</p>
+
+      <figure class="chart-figure">
+        <p class="chart-title">New Marketplace Enrollees by Income Band: Our Model vs. CBO</p>
+        <p class="chart-subtitle">Millions of additional marketplace enrollees under permanent enhanced tax credits, split at 400% of the federal poverty level</p>
+        <svg viewBox="0 0 920 190" role="img" aria-label="Comparison of new marketplace enrollees below and above 400 percent FPL between Our Model and CBO">
+          <!-- Scale: 0 to 5M -> x=220 to 820 (120px per 1M) -->
+          <line x1="220" y1="24" x2="220" y2="148" stroke="#16191d" stroke-width="1.2"/>
+          <line x1="340" y1="24" x2="340" y2="148" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="460" y1="24" x2="460" y2="148" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="580" y1="24" x2="580" y2="148" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="700" y1="24" x2="700" y2="148" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="820" y1="24" x2="820" y2="148" stroke="#e6eeee" stroke-width="1"/>
+
+          <!-- Legend -->
+          <rect x="615" y="4" width="12" height="12" fill="#0f5c66"/>
+          <text x="633" y="14" font-size="11.5" font-weight="600" fill="#16191d">Our Model (6.6M total)</text>
+          <rect x="775" y="4" width="12" height="12" fill="#d55e00"/>
+          <text x="793" y="14" font-size="11.5" font-weight="600" fill="#16191d">CBO (6.9M total)</text>
+
+          <!-- Below 400% FPL -->
+          <text x="208" y="54" text-anchor="end" font-size="12" font-weight="600" fill="#16191d">Below 400% FPL</text>
+          <text x="208" y="70" text-anchor="end" font-size="10.5" fill="#4e5c5e">Larger credit per person</text>
+          <rect x="220" y="38" width="540" height="17" fill="#0f5c66"/>
+          <text x="768" y="51" font-size="11.5" font-weight="600" fill="#0f5c66">4.5M (68%)</text>
+          <rect x="220" y="59" width="408" height="17" fill="#d55e00"/>
+          <text x="636" y="72" font-size="11.5" font-weight="600" fill="#d55e00">3.4M (49%)</text>
+
+          <!-- Above 400% FPL -->
+          <text x="208" y="116" text-anchor="end" font-size="12" font-weight="600" fill="#16191d">Above 400% FPL</text>
+          <text x="208" y="132" text-anchor="end" font-size="10.5" fill="#4e5c5e">Smaller credit per person</text>
+          <rect x="220" y="100" width="252" height="17" fill="#0f5c66"/>
+          <text x="480" y="113" font-size="11.5" font-weight="600" fill="#0f5c66">2.1M (32%)</text>
+          <rect x="220" y="121" width="420" height="17" fill="#d55e00"/>
+          <text x="648" y="134" font-size="11.5" font-weight="600" fill="#d55e00">3.5M (51%)</text>
+
+          <!-- Axis ticks -->
+          <text x="220" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">0M</text>
+          <text x="340" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">1M</text>
+          <text x="460" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">2M</text>
+          <text x="580" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">3M</text>
+          <text x="700" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">4M</text>
+          <text x="820" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">5M</text>
+        </svg>
+        <figcaption class="chart-source">Source: VHIM permanent enhanced-credit decomposition vs. CBO letter 60437 / 61734 distributional breakdown.</figcaption>
+      </figure>
+
+      <div class="callout caution">
+        <p><strong>Scoring discipline:</strong> Until firm-level contribution tails are added to raise above-400% FPL entry, raw 10-year enhanced-credit dollar totals from our model should not be cited directly as a replacement for CBO's $335B to $350B net deficit estimate. Our model is well suited for coverage totals, risk-pool premium shifts, and percentage savings comparisons (as used in Tab 5).</p>
+      </div>
+    </article>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: CBO-STYLE COST ESTIMATE FOR MEDIKIDS (S. 5037)               -->
+    <!-- =================================================================== -->
+    <article id="panel-medikids" class="tab-panel" data-panel="medikids">
+      <header class="memo-header">
+        <h1 class="memo-title">CBO-Style Cost Estimate: MediKids Act (S. 5037)</h1>
+        <p class="memo-meta">Static CY2026 steady-state estimate | Stage 1 (ages 0 to 18) and Full Bill (ages 0 to 25)</p>
+      </header>
+
+      <p class="memo-meta">December 2 update: employer premium tiers now use the federal MEPS-IC survey (an employee-plus-one plan costs workers 65% of a family plan, not the 70% we assumed). Rerunning moves these estimates by under $0.5 billion (Stage 1 net $40.2B, full bill net $65.0B). The figures below are from the earlier run.</p>
+
+      <!-- 1. AT A GLANCE SUMMARY BOX -->
+      <div class="cbo-summary">
+        <div class="cbo-summary-grid">
+          <div>
+            <div class="stat-label">Stage 1 (Ages 0-18) Net Federal Cost</div>
+            <div class="stat-val teal">$40.3B / yr</div>
+            <div class="stat-note">Range: $34B to $47B (dual pricing) up to $60B (higher crowd-out); +/-$2.7B simulation noise</div>
+          </div>
+          <div>
+            <div class="stat-label">Full Bill (Ages 0-25) Net Federal Cost</div>
+            <div class="stat-val teal">$65.2B / yr</div>
+            <div class="stat-note">Range: $59B to $77B across wraparound and crowd-out assumptions; $67.2B on-budget</div>
+          </div>
+          <div>
+            <div class="stat-label">Reduction in Uninsured</div>
+            <div class="stat-val">-1.75M / -4.24M</div>
+            <div class="stat-note">Stage 1 cuts child uninsurance ~40%; Full Bill cuts 0-25 uninsurance nearly in half</div>
+          </div>
+          <div>
+            <div class="stat-label">Worker Pay &amp; Private Premiums</div>
+            <div class="stat-val">+$11B to +$80B</div>
+            <div class="stat-note">Full-bill taxable wage pass-through; private ESI pool cost nudges +0.5% to +3.4%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. WHO IS ELIGIBLE: BEFORE & AFTER COVERAGE -->
+      <h2>Who Is Eligible: Children and Young Adults Today</h2>
+      <p>Senator Andy Kim's MediKids Act (S. 5037) creates a universal, 100% federally financed Medicaid benefit for all children through age 18 (Stage 1) and extends eligibility to young adults ages 19 through 25 (Full Bill). Across the United States in 2026, <strong>108.99 million people</strong> fall into this age range: <strong>77.82 million children</strong> ages 0 to 18 and <strong>31.17 million young adults</strong> ages 19 to 25.</p>
+      <p>Today, most of them already have coverage, though gaps remain wide among young adults. Among the 77.82 million children ages 0 to 18, 38.37 million have employer-sponsored coverage (including 6.04 million who also carry Medicaid as secondary coverage), 31.23 million rely on standalone Medicaid or CHIP, 2.35 million buy individual nongroup plans, 1.43 million hold military or other coverage, and <strong>4.43 million are uninsured</strong>. Among the 31.17 million young adults ages 19 to 25, 15.25 million have employer coverage (0.93 million with dual Medicaid), 8.14 million rely on standalone Medicaid, 2.51 million hold nongroup plans, 0.77 million have other coverage, and <strong>4.50 million are uninsured</strong>.</p>
+      <p>Under MediKids, every eligible child and young adult can enroll with zero monthly premiums and full Medicaid pediatric benefits (including dental, vision, and preventive care). Families use this entitlement in two distinct ways. First, uninsured families, Marketplace buyers, and some families dropping dependent job-based plans use MediKids as <strong>standalone primary coverage</strong>. Second, many families keep their parent's job-based plan and add MediKids as free secondary <strong>wraparound coverage</strong> that pays pediatric deductibles, copays, and uncovered benefits. In our central estimate, secondary wraparound is priced at 25% of full Medicaid cost (with a 15% to 35% sensitivity bracket).</p>
+
+      <figure class="chart-figure">
+        <p class="chart-title">Coverage Before and After MediKids (Ages 0-18 and 0-25)</p>
+        <p class="chart-subtitle">Share of each age group by primary coverage type (percent of 77.8M children 0-18 and 109.0M youth 0-25; Phase B central estimate)</p>
+        <svg viewBox="0 0 920 225" role="img" aria-label="Horizontal stacked bar chart comparing coverage mix before and after MediKids for ages 0-18 and 0-25">
+          <!-- Legend top -->
+          <rect x="195" y="4" width="11" height="11" fill="#0f5c66"/>
+          <text x="211" y="13" font-size="11" fill="#16191d">Standalone Medicaid/MediKids</text>
+          <rect x="380" y="4" width="11" height="11" fill="#2f7eb2"/>
+          <text x="396" y="13" font-size="11" fill="#16191d">Dual Employer + MediKids</text>
+          <rect x="545" y="4" width="11" height="11" fill="#e0a81e"/>
+          <text x="561" y="13" font-size="11" fill="#16191d">Employer-Only</text>
+          <rect x="655" y="4" width="11" height="11" fill="#8b95a0"/>
+          <text x="671" y="13" font-size="11" fill="#16191d">MKT / Other</text>
+          <rect x="752" y="4" width="11" height="11" fill="#d55e00"/>
+          <text x="768" y="13" font-size="11" fill="#16191d">Uninsured</text>
+
+          <!-- Bar area: x=195 to x=895 (width = 700px = 100%) -->
+          <!-- Row 1: 0-18 Before: MCD 40.1% (280.9), Dual 7.8% (54.3), ESI-only 41.5% (290.8), MKT/Oth 4.9% (34.0), UN 5.7% (39.9) -->
+          <text x="185" y="49" text-anchor="end" font-size="11.5" font-weight="600" fill="#16191d">Ages 0-18: Today</text>
+          <rect x="195" y="34" width="280.9" height="24" fill="#0f5c66"/>
+          <text x="335" y="50" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">40.1%</text>
+          <rect x="475.9" y="34" width="54.3" height="24" fill="#2f7eb2"/>
+          <text x="503" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff">7.8%</text>
+          <rect x="530.2" y="34" width="290.8" height="24" fill="#e0a81e"/>
+          <text x="675" y="50" text-anchor="middle" font-size="11" font-weight="600" fill="#16191d">41.5%</text>
+          <rect x="821.0" y="34" width="34.0" height="24" fill="#8b95a0"/>
+          <rect x="855.0" y="34" width="40.0" height="24" fill="#d55e00"/>
+          <text x="875" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff">5.7%</text>
+
+          <!-- Row 2: 0-18 After: MCD 45.6% (319.4), Dual 23.6% (165.1), ESI-only 25.5% (178.4), MKT/Oth 1.9% (13.0), UN 3.4% (24.1) -->
+          <text x="185" y="83" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f5c66">Ages 0-18: MediKids</text>
+          <rect x="195" y="68" width="319.4" height="24" fill="#0f5c66"/>
+          <text x="354" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">45.6%</text>
+          <rect x="514.4" y="68" width="165.1" height="24" fill="#2f7eb2"/>
+          <text x="597" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">23.6%</text>
+          <rect x="679.5" y="68" width="178.4" height="24" fill="#e0a81e"/>
+          <text x="769" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="#16191d">25.5%</text>
+          <rect x="857.9" y="68" width="13.0" height="24" fill="#8b95a0"/>
+          <rect x="870.9" y="68" width="24.1" height="24" fill="#d55e00"/>
+          <text x="883" y="106" text-anchor="middle" font-size="10" font-weight="600" fill="#d55e00">3.4%</text>
+
+          <!-- Divider -->
+          <line x1="195" y1="116" x2="895" y2="116" stroke="#d2dfe0" stroke-width="1"/>
+
+          <!-- Row 3: 0-25 Before: MCD 36.1% (252.9), Dual 6.4% (44.8), ESI-only 42.8% (299.6), MKT/Oth 6.5% (45.3), UN 8.2% (57.4) -->
+          <text x="185" y="143" text-anchor="end" font-size="11.5" font-weight="600" fill="#16191d">Ages 0-25: Today</text>
+          <rect x="195" y="128" width="252.9" height="24" fill="#0f5c66"/>
+          <text x="321" y="144" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">36.1%</text>
+          <rect x="447.9" y="128" width="44.8" height="24" fill="#2f7eb2"/>
+          <text x="470" y="144" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff">6.4%</text>
+          <rect x="492.7" y="128" width="299.6" height="24" fill="#e0a81e"/>
+          <text x="642" y="144" text-anchor="middle" font-size="11" font-weight="600" fill="#16191d">42.8%</text>
+          <rect x="792.3" y="128" width="45.3" height="24" fill="#8b95a0"/>
+          <text x="815" y="144" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff">6.5%</text>
+          <rect x="837.6" y="128" width="57.4" height="24" fill="#d55e00"/>
+          <text x="866" y="144" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">8.2%</text>
+
+          <!-- Row 4: 0-25 After: MCD 47.2% (330.6), Dual 17.6% (123.1), ESI-only 28.8% (201.3), MKT/Oth 2.1% (14.8), UN 4.3% (30.1) -->
+          <text x="185" y="177" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f5c66">Ages 0-25: MediKids</text>
+          <rect x="195" y="162" width="330.6" height="24" fill="#0f5c66"/>
+          <text x="360" y="178" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">47.2%</text>
+          <rect x="525.6" y="162" width="123.1" height="24" fill="#2f7eb2"/>
+          <text x="587" y="178" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">17.6%</text>
+          <rect x="648.7" y="162" width="201.3" height="24" fill="#e0a81e"/>
+          <text x="749" y="178" text-anchor="middle" font-size="11" font-weight="600" fill="#16191d">28.8%</text>
+          <rect x="850.0" y="162" width="14.8" height="24" fill="#8b95a0"/>
+          <rect x="864.8" y="162" width="30.2" height="24" fill="#d55e00"/>
+          <text x="880" y="201" text-anchor="middle" font-size="10" font-weight="600" fill="#d55e00">4.3%</text>
+
+          <!-- X-axis scale -->
+          <text x="195" y="216" text-anchor="middle" font-size="10.5" fill="#4e5c5e">0%</text>
+          <text x="370" y="216" text-anchor="middle" font-size="10.5" fill="#4e5c5e">25%</text>
+          <text x="545" y="216" text-anchor="middle" font-size="10.5" fill="#4e5c5e">50%</text>
+          <text x="720" y="216" text-anchor="middle" font-size="10.5" fill="#4e5c5e">75%</text>
+          <text x="895" y="216" text-anchor="middle" font-size="10.5" fill="#4e5c5e">100%</text>
+        </svg>
+        <figcaption class="chart-source">Source: VHIM CY2026 baseline population and Phase B central coverage shifts applied to the 0-18 (77.8M) and 0-25 (109.0M) cohorts.</figcaption>
+      </figure>
+
+      <!-- 3. REPRESENTATIVE EXAMPLES & POCKETBOOK TABLE -->
+      <h2>Who Is Better Off, and Who Pays Slightly More?</h2>
+      <p>In 2026, a typical family job-based plan costs $28,613 per year ($7,261 paid directly by the worker and $21,352 by the employer), an employee-plus-one plan costs $20,029 ($5,083 worker share), and a single plan costs $9,885 ($1,526 worker share). Expected medical care averages $5,496 for children ages 0 to 18 (median $4,254) and $6,988 for young adults ages 19 to 25 (median $4,268). Here is what MediKids means for real household pocketbooks:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Representative Household (2026 Dollars)</th>
+              <th>Primary Change Under MediKids</th>
+              <th class="num">Annual Pocketbook Impact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td>Middle-income family of 4 (~$95k, drops kids from ESI to EE+1)</td>
+              <td>Worker contribution drops $2,178 pre-tax ($1,634 after-tax), employer share passes through +$4,463 after-tax wages, plus $1,785 to $2,380 pediatric OOP saved</td>
+              <td class="num"><strong>+$7,881 to +$8,476 / yr</strong></td>
+            </tr>
+            <tr>
+              <td>Middle-income family of 4 (keeps Family ESI + MediKids wraparound)</td>
+              <td>Keeps existing job-based plan; free MediKids wraparound wipes out pediatric deductibles and copays</td>
+              <td class="num"><strong>+$1,785 to +$2,380 / yr</strong></td>
+            </tr>
+            <tr>
+              <td>Uninsured 9-year-old in a working-class household</td>
+              <td>Enrolls in free primary MediKids ($0 premium, $0 out-of-pocket) for checkups, vaccines, dental, vision, and urgent care</td>
+              <td class="num"><strong>$4,254 to $5,496 / yr</strong> in care</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>22-year-old hourly worker or recent grad (~$40k income)</td>
+              <td>Eliminates $141/mo enhanced-subsidy Silver, $287/mo current-law Silver, or $526/mo unsubsidized Silver premium, plus deductibles</td>
+              <td class="num"><strong>+$1,689 to +$6,309 / yr</strong></td>
+            </tr>
+            <tr>
+              <td>Childless 40-year-old on Single employer plan ($1,526 worker share)</td>
+              <td>Slightly older employer risk pool nudges total premium +$5 to +$338/yr (+0.05% to +3.42%)</td>
+              <td class="num">-$1 to -$52 / yr (worker share)</td>
+            </tr>
+            <tr>
+              <td>Childless 40-year-old on unsubsidized Marketplace Silver ($8,063/yr)</td>
+              <td>Younger enrollees leaving Marketplace nudge Silver benchmark +1.20% to +3.33%</td>
+              <td class="num">-$97 to -$269 / yr</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Source: VHIM CY2026 household pocketbook calculations using 2026-inflated KFF employer premiums, 25% marginal income plus payroll tax rate for the ~$95k family, national weighted-mean 2026 Silver benchmarks ($6,309 age 22; $8,063 age 40), and Phase B risk-pool shifts.</p>
+
+      <div class="vignette-list">
+        <div class="vignette">
+          <p class="vignette-title">Middle-income parents with two kids on a job-based plan (~$95,000 income)</p>
+          <p>They win under either choice. Keeping their family job-based plan and adding MediKids wraparound saves $1,785 to $2,380 a year in children's deductibles and copays. Stepping down to an employee-plus-one employer plan while putting both kids on standalone MediKids cuts total premiums by $8,584 ($1,634 after-tax worker savings plus $4,463 in after-tax wage pass-through from the employer's $6,405 saving), for a combined pocketbook gain of <strong>$7,881 to $8,476 per year</strong>.</p>
+        </div>
+        <div class="vignette">
+          <p class="vignette-title">An uninsured 9-year-old and a 22-year-old early-career worker</p>
+          <p>The uninsured 9-year-old moves onto free primary coverage worth $4,254 (median) to $5,496 (mean) per year in medical care at $0 out-of-pocket. A 22-year-old earning $40,000 saves <strong>$1,689 to $6,309 per year in premiums alone</strong> depending on whether they were paying an enhanced-subsidy, current-law, or unsubsidized Silver rate, while gaining full protection against young-adult tail risks (26.5% of ages 19 to 25 exceed $10,000/yr in care).</p>
+        </div>
+        <div class="vignette">
+          <p class="vignette-title">Honest balance: a childless 40-year-old worker</p>
+          <p>Removing lower-cost children and young adults from private insurance pools creates a small offset for childless adults. A 40-year-old on a single employer plan pays roughly $1 to $52 more per year in worker premiums (essentially flat under our central estimate). An unsubsidized 40-year-old buying a Marketplace Silver plan ($8,063/yr) pays $97 to $269 more per year.</p>
+        </div>
+      </div>
+
+      <!-- 4. EFFECTS ON WORKERS, PAY, AND PRIVATE PREMIUMS -->
+      <h2>Effects on Workers, Pay, and Private Insurance Premiums</h2>
+      <p>When workers drop dependent coverage from a job-based health plan, standard CBO and Joint Committee on Taxation (JCT) scoring holds total employee compensation fixed: money that employers no longer spend on health premiums shifts back into workers' taxable cash wages over time. Because our central estimate predicts mostly dual wraparound coverage rather than full employer-plan exits, aggregate wage gains are modest; under higher crowd-out, they grow substantially.</p>
+      <ul>
+        <li><strong>Worker pay (taxable wage pass-through):</strong> For Stage 1 (ages 0 to 18), aggregate taxable wages barely move under our central estimate (essentially $0, or -$1.8B / -$21 per covered worker), because parents keep their job-based plans. Under higher crowd-out (-10.77M employer exits), aggregate taxable wages rise by <strong>+$68.1 billion per year</strong> (+$787 averaged across all 86.5 million covered workers). For the Full Bill (ages 0 to 25), taxable wages rise by <strong>+$11.1 billion per year</strong> (+$129 per covered worker) centrally and up to <strong>+$79.9 billion per year</strong> (+$924 per covered worker) under higher crowd-out. Those gains are concentrated among families who actually drop dependent employer coverage (worth thousands of dollars per year for those households), not spread evenly across all workers.</li>
+        <li><strong>Private employer premiums (per-enrollee pool cost vs. family out-of-pocket cost):</strong> Children ages 0 to 18 in employer plans average $5,949 in expected annual care (45.2% of the $13,166 average for adults ages 26 to 64), and 19-to-25-year-olds average $7,363 (55.9%). Moving younger, lower-cost dependents out of private employer pools nudges average per-enrollee employer premiums up by <strong>+0.05% to +0.5%</strong> under our central estimate, or <strong>+3.2% to +3.4%</strong> under higher crowd-out (far below the theoretical +14.1% / +20.6% ceiling if 100% of youth exited employer plans). For families who actually move their children off a job-based plan, stepping down from a family tier to an employee-plus-one tier cuts their own premium by roughly 30%, easily outweighing the small pool-composition nudge.</li>
+        <li><strong>ACA Marketplace premiums:</strong> As younger, lower-cost Marketplace enrollees shift onto MediKids, the remaining individual-market risk pool becomes slightly older, raising gross benchmark silver premiums by <strong>+1.9% to +2.8%</strong> under Stage 1 and <strong>+1.2% to +3.3%</strong> under the Full Bill.</li>
+      </ul>
+
+      <figure class="chart-figure">
+        <p class="chart-title">Spillover Effects on Worker Pay and Private Premiums (Central Estimate and Range)</p>
+        <p class="chart-subtitle">CY2026 steady-state central estimates (dots) and uncertainty spans (bars) from central low crowd-out to higher donor-preference crowd-out</p>
+        <svg viewBox="0 0 920 215" role="img" aria-label="Three-panel chart showing MediKids effects on taxable wages, private employer per-enrollee premiums, and Marketplace benchmark premiums">
+          <!-- Panel A: Taxable Wage Gains ($0B to $90B -> x=20 to 290, 3px per $B) -->
+          <text x="20" y="20" font-size="11.5" font-weight="600" fill="#16191d">A. Taxable Wage Gains ($B/yr)</text>
+          <line x1="20" y1="34" x2="20" y2="165" stroke="#16191d" stroke-width="1.2"/>
+          <line x1="110" y1="34" x2="110" y2="165" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="200" y1="34" x2="200" y2="165" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="290" y1="34" x2="290" y2="165" stroke="#e6eeee" stroke-width="1"/>
+
+          <text x="24" y="56" font-size="11" font-weight="600" fill="#16191d">Stage 1 (0-18)</text>
+          <line x1="20" y1="72" x2="224.3" y2="72" stroke="#0f5c66" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+          <circle cx="20" cy="72" r="5" fill="#0f5c66"/>
+          <circle cx="224.3" cy="72" r="4.5" fill="#d55e00"/>
+          <text x="24" y="92" font-size="10.5" fill="#0f5c66">Central: ~$0B</text>
+          <text x="228" y="76" font-size="10.5" font-weight="600" fill="#d55e00">+$68.1B</text>
+
+          <text x="24" y="122" font-size="11" font-weight="600" fill="#16191d">Full Bill (0-25)</text>
+          <line x1="53.3" y1="138" x2="259.7" y2="138" stroke="#0f5c66" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+          <circle cx="53.3" cy="138" r="5" fill="#0f5c66"/>
+          <circle cx="259.7" cy="138" r="4.5" fill="#d55e00"/>
+          <text x="53" y="157" font-size="10.5" fill="#0f5c66">Central: +$11.1B</text>
+          <text x="260" y="129" text-anchor="end" font-size="10.5" font-weight="600" fill="#d55e00">+$79.9B</text>
+
+          <text x="20" y="184" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$0B</text>
+          <text x="110" y="184" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$30B</text>
+          <text x="200" y="184" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$60B</text>
+          <text x="290" y="184" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$90B</text>
+
+          <!-- Panel B: Private ESI Pool Cost (0% to 5% -> x=340 to 590, 50px per 1%) -->
+          <text x="340" y="20" font-size="11.5" font-weight="600" fill="#16191d">B. Private ESI Pool Cost (%)</text>
+          <line x1="340" y1="34" x2="340" y2="165" stroke="#16191d" stroke-width="1.2"/>
+          <line x1="440" y1="34" x2="440" y2="165" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="540" y1="34" x2="540" y2="165" stroke="#e6eeee" stroke-width="1"/>
+
+          <text x="344" y="56" font-size="11" font-weight="600" fill="#16191d">Stage 1 (0-18)</text>
+          <line x1="342.5" y1="72" x2="502" y2="72" stroke="#0f5c66" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+          <circle cx="342.5" cy="72" r="5" fill="#0f5c66"/>
+          <circle cx="502" cy="72" r="4.5" fill="#d55e00"/>
+          <text x="346" y="92" font-size="10.5" fill="#0f5c66">Central: +0.05%</text>
+          <text x="510" y="76" font-size="10.5" font-weight="600" fill="#d55e00">+3.24%</text>
+
+          <text x="344" y="122" font-size="11" font-weight="600" fill="#16191d">Full Bill (0-25)</text>
+          <line x1="364.5" y1="138" x2="511" y2="138" stroke="#0f5c66" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+          <circle cx="364.5" cy="138" r="5" fill="#0f5c66"/>
+          <circle cx="511" cy="138" r="4.5" fill="#d55e00"/>
+          <text x="364" y="157" font-size="10.5" fill="#0f5c66">Central: +0.49%</text>
+          <text x="519" y="142" font-size="10.5" font-weight="600" fill="#d55e00">+3.42%</text>
+
+          <text x="340" y="184" text-anchor="middle" font-size="10.5" fill="#4e5c5e">0%</text>
+          <text x="440" y="184" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+2%</text>
+          <text x="540" y="184" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+4%</text>
+
+          <!-- Panel C: Marketplace Benchmark Premium (0% to 5% -> x=640 to 890, 50px per 1%) -->
+          <text x="640" y="20" font-size="11.5" font-weight="600" fill="#16191d">C. Marketplace Premium (%)</text>
+          <line x1="640" y1="34" x2="640" y2="165" stroke="#16191d" stroke-width="1.2"/>
+          <line x1="740" y1="34" x2="740" y2="165" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="840" y1="34" x2="840" y2="165" stroke="#e6eeee" stroke-width="1"/>
+
+          <text x="644" y="56" font-size="11" font-weight="600" fill="#16191d">Stage 1 (0-18)</text>
+          <line x1="736" y1="72" x2="777.5" y2="72" stroke="#0f5c66" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+          <circle cx="777.5" cy="72" r="5" fill="#0f5c66"/>
+          <circle cx="736" cy="72" r="4.5" fill="#d55e00"/>
+          <text x="786" y="76" font-size="10.5" font-weight="600" fill="#0f5c66">+2.75%</text>
+          <text x="728" y="76" text-anchor="end" font-size="10.5" fill="#d55e00">+1.92%</text>
+
+          <text x="644" y="122" font-size="11" font-weight="600" fill="#16191d">Full Bill (0-25)</text>
+          <line x1="700" y1="138" x2="806.5" y2="138" stroke="#0f5c66" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+          <circle cx="806.5" cy="138" r="5" fill="#0f5c66"/>
+          <circle cx="700" cy="138" r="4.5" fill="#d55e00"/>
+          <text x="815" y="142" font-size="10.5" font-weight="600" fill="#0f5c66">+3.33%</text>
+          <text x="692" y="142" text-anchor="end" font-size="10.5" fill="#d55e00">+1.20%</text>
+
+          <text x="640" y="184" text-anchor="middle" font-size="10.5" fill="#4e5c5e">0%</text>
+          <text x="740" y="184" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+2%</text>
+          <text x="840" y="184" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+4%</text>
+
+          <!-- Bottom shared legend -->
+          <circle cx="315" cy="205" r="4.5" fill="#0f5c66"/>
+          <text x="325" y="209" font-size="10.5" fill="#16191d">Central estimate (anchored preferences)</text>
+          <circle cx="545" cy="205" r="4.5" fill="#d55e00"/>
+          <text x="555" y="209" font-size="10.5" fill="#16191d">Higher crowd-out sensitivity (donor preferences)</text>
+        </svg>
+        <figcaption class="chart-source">Source: VHIM CY2026 Phase B runs and base-file risk-pool decomposition. Panel B shows per-enrollee employer risk-pool cost before accounting for families stepping down from Family to Employee-Plus-One tiers.</figcaption>
+      </figure>
+
+      <!-- 5. FEDERAL BUDGET SCORE & CONFIDENCE INTERVALS -->
+      <h2>Federal Budget Score and Confidence Intervals</h2>
+      <p>The table below presents the annual CY2026 federal budget impact in CBO format, separating federal Medicaid outlays, ACA Marketplace tax-credit savings, and federal income and payroll tax revenue effects (splitting on-budget revenues from off-budget Social Security payroll taxes).</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Budget Line ($ Billions, CY2026 Steady State)</th>
+              <th class="num">Stage 1 Central</th>
+              <th class="num">Stage 1 Range*</th>
+              <th class="num">Full Bill Central</th>
+              <th class="num">Full Bill Range*</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Federal Medicaid &amp; CHIP outlays</td>
+              <td class="num">+$40.4B</td>
+              <td class="num">+$34.4B to +$85.4B</td>
+              <td class="num">+$76.8B</td>
+              <td class="num">+$70.8B to +$111.0B</td>
+            </tr>
+            <tr>
+              <td>Marketplace premium tax credit savings</td>
+              <td class="num">-$0.7B</td>
+              <td class="num">-$0.7B to -$3.0B</td>
+              <td class="num">-$7.9B</td>
+              <td class="num">-$7.5B to -$7.9B</td>
+            </tr>
+            <tr>
+              <td>On-budget income &amp; Medicare tax offset</td>
+              <td class="num">+$0.7B</td>
+              <td class="num">-$15.1B to +$0.7B</td>
+              <td class="num">-$1.7B</td>
+              <td class="num">-$17.4B to -$1.7B</td>
+            </tr>
+            <tr>
+              <td>Off-budget Social Security payroll tax offset</td>
+              <td class="num">-$0.0B</td>
+              <td class="num">-$7.8B to -$0.0B</td>
+              <td class="num">-$2.0B</td>
+              <td class="num">-$9.4B to -$2.0B</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>Total Net Federal Deficit Impact</td>
+              <td class="num">+$40.3B</td>
+              <td class="num">+$34.3B to +$59.6B</td>
+              <td class="num">+$65.2B</td>
+              <td class="num">+$59.2B to +$76.7B</td>
+            </tr>
+            <tr>
+              <td>On-Budget Net Deficit Impact (excl. Social Security)</td>
+              <td class="num">+$40.4B</td>
+              <td class="num">+$34.3B to +$67.4B</td>
+              <td class="num">+$67.2B</td>
+              <td class="num">+$61.2B to +$86.1B</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">*Ranges span 15% to 35% secondary-payer dual wraparound pricing ($34.3B-$46.4B Stage 1; $59.2B-$71.2B Full Bill) through the higher crowd-out donor-preference upper bound ($59.6B Stage 1; $76.7B Full Bill). Single-seed imputation adds +/-$2.7B of Monte Carlo noise. Positive numbers increase the federal deficit.</p>
+
+      <figure class="chart-figure">
+        <p class="chart-title">Annual Net Federal Cost and Confidence Intervals ($ Billions / Year)</p>
+        <p class="chart-subtitle">CY2026 net federal deficit impact showing central estimate, dual-wraparound bracket (15%-35%), crowd-out upper bound, and +/-$2.7B simulation noise</p>
+        <svg viewBox="0 0 920 190" role="img" aria-label="Confidence interval chart of MediKids annual net federal cost for Stage 1 and Full Bill">
+          <!-- Scale: $0B to $100B -> x=200 to 850 (6.5px per $B) -->
+          <line x1="200" y1="26" x2="200" y2="148" stroke="#16191d" stroke-width="1.2"/>
+          <line x1="330" y1="26" x2="330" y2="148" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="460" y1="26" x2="460" y2="148" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="590" y1="26" x2="590" y2="148" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="720" y1="26" x2="720" y2="148" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="850" y1="26" x2="850" y2="148" stroke="#e6eeee" stroke-width="1"/>
+
+          <!-- Legend -->
+          <rect x="200" y="4" width="12" height="10" fill="#0f5c66"/>
+          <text x="217" y="13" font-size="10.5" fill="#16191d">Central (25% dual)</text>
+          <rect x="345" y="4" width="16" height="10" fill="#2f7eb2" opacity="0.45"/>
+          <text x="366" y="13" font-size="10.5" fill="#16191d">Dual wraparound (15%-35%)</text>
+          <circle cx="535" cy="9" r="4.5" fill="#d55e00"/>
+          <text x="545" y="13" font-size="10.5" fill="#16191d">Higher crowd-out upper bound</text>
+          <line x1="715" y1="9" x2="735" y2="9" stroke="#16191d" stroke-width="1.5"/>
+          <text x="741" y="13" font-size="10.5" fill="#16191d">+/-$2.7B noise</text>
+
+          <!-- Stage 1: Central $40.3B (462.0), Dual 15-35%: $34.3B (423.0) to $46.4B (501.6), Noise +/-2.7B around central: 444.4 to 479.5, Donor: $59.6B (587.4) -->
+          <text x="188" y="61" text-anchor="end" font-size="12" font-weight="600" fill="#16191d">Stage 1 (Ages 0-18)</text>
+          <text x="188" y="76" text-anchor="end" font-size="10.5" fill="#4e5c5e">-1.75M uninsured</text>
+          <!-- Dual wraparound band -->
+          <rect x="423.0" y="49" width="78.6" height="22" fill="#2f7eb2" opacity="0.35"/>
+          <!-- Dotted connector to crowd-out upper bound -->
+          <line x1="501.6" y1="60" x2="587.4" y2="60" stroke="#d55e00" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <!-- Central bar/marker + noise whiskers -->
+          <line x1="444.4" y1="60" x2="479.5" y2="60" stroke="#16191d" stroke-width="2"/>
+          <line x1="444.4" y1="55" x2="444.4" y2="65" stroke="#16191d" stroke-width="1.5"/>
+          <line x1="479.5" y1="55" x2="479.5" y2="65" stroke="#16191d" stroke-width="1.5"/>
+          <circle cx="462.0" cy="60" r="6" fill="#0f5c66"/>
+          <circle cx="587.4" cy="60" r="5" fill="#d55e00"/>
+          <text x="462.0" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#0f5c66">$40.3B</text>
+          <text x="420" y="84" text-anchor="middle" font-size="10" fill="#2f7eb2">$34.3B</text>
+          <text x="504" y="84" text-anchor="middle" font-size="10" fill="#2f7eb2">$46.4B</text>
+          <text x="596" y="64" font-size="11" font-weight="600" fill="#d55e00">$59.6B</text>
+
+          <!-- Full Bill: Central $65.2B (623.8), Dual 15-35%: $59.2B (584.8) to $71.2B (662.8), Noise +/-2.7B: 606.3 to 641.4, Donor: $76.7B (698.6) -->
+          <text x="188" y="119" text-anchor="end" font-size="12" font-weight="600" fill="#16191d">Full Bill (Ages 0-25)</text>
+          <text x="188" y="134" text-anchor="end" font-size="10.5" fill="#4e5c5e">-4.24M uninsured</text>
+          <rect x="584.8" y="107" width="78.0" height="22" fill="#2f7eb2" opacity="0.35"/>
+          <line x1="662.8" y1="118" x2="698.6" y2="118" stroke="#d55e00" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="606.3" y1="118" x2="641.4" y2="118" stroke="#16191d" stroke-width="2"/>
+          <line x1="606.3" y1="113" x2="606.3" y2="123" stroke="#16191d" stroke-width="1.5"/>
+          <line x1="641.4" y1="113" x2="641.4" y2="123" stroke="#16191d" stroke-width="1.5"/>
+          <circle cx="623.8" cy="118" r="6" fill="#0f5c66"/>
+          <circle cx="698.6" cy="118" r="5" fill="#d55e00"/>
+          <text x="623.8" y="100" text-anchor="middle" font-size="11" font-weight="600" fill="#0f5c66">$65.2B</text>
+          <text x="582" y="142" text-anchor="middle" font-size="10" fill="#2f7eb2">$59.2B</text>
+          <text x="664" y="142" text-anchor="middle" font-size="10" fill="#2f7eb2">$71.2B</text>
+          <text x="708" y="122" font-size="11" font-weight="600" fill="#d55e00">$76.7B</text>
+
+          <!-- X-axis -->
+          <text x="200" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">$0B</text>
+          <text x="330" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">$20B</text>
+          <text x="460" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">$40B</text>
+          <text x="590" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">$60B</text>
+          <text x="720" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">$80B</text>
+          <text x="850" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">$100B</text>
+        </svg>
+        <figcaption class="chart-source">Source: VHIM Phase B CY2026 runs. On-budget net deficit is $40.4B (Stage 1) and $67.2B (Full Bill) after separating off-budget Social Security payroll taxes.</figcaption>
+      </figure>
+
+      <!-- 6. BASIS OF ESTIMATE / KEY SOURCES OF UNCERTAINTY -->
+      <h2>Basis of Estimate: Key Sources of Uncertainty</h2>
+      <ul>
+        <li><strong>Dual wraparound versus full employer-plan drop:</strong> Because no state currently offers universal free Medicaid to middle- and high-income children, the split between families who keep job-based plans with MediKids wraparound (+12.3M central) and families who drop dependent employer coverage (-10.8M to -12.3M under higher crowd-out) is the single largest driver of both federal cost and wage pass-through.</li>
+        <li><strong>Voluntary enrollment versus auto-enrollment at birth:</strong> S. 5037 auto-enrolls newborns at birth while allowing older children to opt in. Our static steady-state score models voluntary choice across all ages simultaneously; automatic enrollment at birth could raise long-run take-up above voluntary estimates once cohorts age through the system.</li>
+        <li><strong>10-year phase-in and state CHIP interactions:</strong> A multi-year congressional score would ramp up gradually over three or more years as families learn about eligibility and as states transition separate CHIP programs to 100% federal financing, yielding lower outlays in early budget years than our full steady-state CY2026 figure.</li>
+      </ul>
+    </article>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: STANDALONE CBO-STYLE COST ESTIMATE — MARKETPLACE PUBLIC OPTION -->
+    <!-- =================================================================== -->
+    <article id="panel-public-option" class="tab-panel" data-panel="public-option">
+      <header class="memo-header">
+        <h1 class="memo-title">CBO-Style Cost Estimate: A Medicare-Based ACA Public Option</h1>
+        <p class="memo-meta">Lawmaker Briefing | Pairing a Marketplace Public Option (starting 2029) with permanent enhanced ACA tax credits</p>
+      </header>
+
+      <!-- 1. AT A GLANCE SUMMARY BOX -->
+      <div class="cbo-summary">
+        <div class="cbo-summary-grid">
+          <div>
+            <div class="stat-label">Marketplace Benchmark Premium Cut</div>
+            <div class="stat-val teal">-20% to -33%</div>
+            <div class="stat-note">125/110 rates cut premiums 20%-25%; 100/100 Medicare rates cut premiums 29%-33%</div>
+          </div>
+          <div>
+            <div class="stat-label">Federal Subsidy Outlay Reduction</div>
+            <div class="stat-val teal">-26% to -41%</div>
+            <div class="stat-note">Saves $57B-$79B/yr (CY2026); requires statutory benchmark rule (halved without it)</div>
+          </div>
+          <div>
+            <div class="stat-label">10-Year Net Cost With Enhanced Credits</div>
+            <div class="stat-val teal">-$113B to +$54B</div>
+            <div class="stat-note">Offsets most or all of the ~$339B enhanced-credit restoration (FY2027-2036)</div>
+          </div>
+          <div>
+            <div class="stat-label">Coverage &amp; Employer Plan Shifts</div>
+            <div class="stat-val">-0.25M to -0.41M</div>
+            <div class="stat-note">Fewer uninsured; employer-plan enrollment trims 1.43M to 2.65M workers/dependents</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. HOW IT WORKS & 10-YEAR BUDGET IMPACT -->
+      <h2>How the Policy Works and Why the Benchmark Rule Matters</h2>
+      <p>Private ACA Marketplace insurers currently pay hospitals and doctors roughly 150% of Medicare rates on average and spend roughly 13% of premiums on administrative overhead, profit, and broker fees. A self-financing federal public option offered on the ACA Marketplace lowers premiums through two channels: tying provider payments closer to Medicare (we score two legislative tiers, <strong>125% of Medicare for hospitals / 110% for physicians</strong> and <strong>100%/100% Medicare rates</strong>) and operating with Medicare-style administrative overhead (~5%).</p>
+      <p>Lower Marketplace benchmark premiums deliver direct pocketbook relief to unsubsidized buyers and generate large federal savings because ACA premium tax credits equal the gap between the Silver benchmark premium and a household's income-based cap. Every dollar shaved off the benchmark reduces federal subsidy outlays dollar-for-dollar for subsidized enrollees.</p>
+      <p><strong>The decisive legislative switch is the statutory benchmark rule.</strong> Under current ACA law, subsidies track the <em>second-lowest-cost</em> Silver plan. If Congress adds a single public option without updating that rule, the public plan becomes the lowest-cost plan while a higher-priced private insurer can remain the subsidy benchmark, cutting federal savings roughly in half (to 16.2% under 125/110 rates and 21.5% under 100/100 rates). Writing a statutory benchmark rule (making the public option the subsidy benchmark whenever it undercuts the second-lowest private plan) unlocks 26% to 31% subsidy savings at 125/110 rates and 36% to 41% at 100/100 rates, offsetting most or all of the ~$339 billion 10-year cost of restoring enhanced ACA tax credits.*</p>
+
+      <figure class="chart-figure">
+        <p class="chart-title">10-Year Net Federal Cost: Enhanced Tax Credits Paired With a Public Option (FY2027-2036)</p>
+        <p class="chart-subtitle">Mapped 10-year federal budget impact ($ billions, Jan 2029 launch, 3-year phase-in; brackets show +6% utilization offset)</p>
+        <svg viewBox="0 0 920 260" role="img" aria-label="Horizontal bar chart comparing 10-year net federal cost of enhanced tax credits alone versus paired with 125/110 and 100/100 public option with and without statutory benchmark rule">
+          <!-- Scale: -$150B to +$350B -> x=280 to 860 (580px / 500 = 1.16px per $B; $0B at x=454) -->
+          <line x1="280" y1="24" x2="280" y2="218" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="338" y1="24" x2="338" y2="218" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="454" y1="24" x2="454" y2="218" stroke="#16191d" stroke-width="1.4"/>
+          <line x1="570" y1="24" x2="570" y2="218" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="686" y1="24" x2="686" y2="218" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="802" y1="24" x2="802" y2="218" stroke="#e6eeee" stroke-width="1"/>
+
+          <!-- Row 1: Enhanced Credits Alone (+$339B -> width=393.2) -->
+          <text x="270" y="47" text-anchor="end" font-size="11.5" font-weight="600" fill="#16191d">Enhanced Credits Alone</text>
+          <text x="270" y="61" text-anchor="end" font-size="10.5" fill="#4e5c5e">No public option</text>
+          <rect x="454" y="36" width="393.2" height="20" fill="#8b95a0"/>
+          <text x="854" y="50" font-size="11.5" font-weight="600" fill="#16191d">+$339B</text>
+
+          <!-- Row 2: 125/110 WITH Statutory Rule (-$5.2B base to +$54.3B with +6% util) -->
+          <text x="270" y="92" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f5c66">125/110 + Benchmark Rule</text>
+          <text x="270" y="106" text-anchor="end" font-size="10.5" fill="#4e5c5e">Statutory override (26%-31% save)</text>
+          <rect x="448.0" y="81" width="6.0" height="20" fill="#0f5c66"/>
+          <!-- Bracket to +$54.3B (x=517.0) -->
+          <line x1="448.0" y1="91" x2="517.0" y2="91" stroke="#16191d" stroke-width="2"/>
+          <line x1="448.0" y1="86" x2="448.0" y2="96" stroke="#16191d" stroke-width="1.5"/>
+          <line x1="517.0" y1="86" x2="517.0" y2="96" stroke="#16191d" stroke-width="1.5"/>
+          <text x="525" y="95" font-size="11" font-weight="600" fill="#0f5c66">-$5B to +$54B (nearly paid for)</text>
+
+          <!-- Row 3: 125/110 WITHOUT Statutory Rule (+$160B to +$192B) -->
+          <text x="270" y="132" text-anchor="end" font-size="11.5" font-weight="600" fill="#d55e00">125/110, No Benchmark Rule</text>
+          <text x="270" y="146" text-anchor="end" font-size="10.5" fill="#4e5c5e">50% pass-through (13%-16% save)</text>
+          <rect x="454" y="121" width="186.1" height="20" fill="#d55e00" opacity="0.85"/>
+          <line x1="640.1" y1="131" x2="676.7" y2="131" stroke="#16191d" stroke-width="2"/>
+          <line x1="676.7" y1="126" x2="676.7" y2="136" stroke="#16191d" stroke-width="1.5"/>
+          <text x="684" y="135" font-size="11" font-weight="600" fill="#d55e00">+$160B to +$192B</text>
+
+          <!-- Row 4: 100/100 WITH Statutory Rule (-$112.5B to -$59.5B) -->
+          <text x="270" y="172" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f5c66">100/100 + Benchmark Rule</text>
+          <text x="270" y="186" text-anchor="end" font-size="10.5" fill="#4e5c5e">Statutory override (36%-41% save)</text>
+          <rect x="323.5" y="161" width="130.5" height="20" fill="#0f5c66"/>
+          <!-- Bracket to -$59.5B (x=385.0) -->
+          <line x1="323.5" y1="171" x2="385.0" y2="171" stroke="#16191d" stroke-width="2"/>
+          <line x1="323.5" y1="166" x2="323.5" y2="176" stroke="#16191d" stroke-width="1.5"/>
+          <line x1="385.0" y1="166" x2="385.0" y2="176" stroke="#16191d" stroke-width="1.5"/>
+          <text x="462" y="175" font-size="11" font-weight="600" fill="#0f5c66">-$113B to -$60B (net surplus)</text>
+
+          <!-- Row 5: 100/100 WITHOUT Statutory Rule (+$102B to +$130B) -->
+          <text x="270" y="210" text-anchor="end" font-size="11.5" font-weight="600" fill="#d55e00">100/100, No Benchmark Rule</text>
+          <text x="270" y="224" text-anchor="end" font-size="10.5" fill="#4e5c5e">50% pass-through (19%-22% save)</text>
+          <rect x="454" y="199" width="118.7" height="20" fill="#d55e00" opacity="0.85"/>
+          <line x1="572.7" y1="209" x2="604.2" y2="209" stroke="#16191d" stroke-width="2"/>
+          <line x1="604.2" y1="204" x2="604.2" y2="214" stroke="#16191d" stroke-width="1.5"/>
+          <text x="612" y="213" font-size="11" font-weight="600" fill="#d55e00">+$102B to +$130B</text>
+
+          <!-- X-axis ticks -->
+          <text x="338" y="244" text-anchor="middle" font-size="10.5" fill="#4e5c5e">-$100B</text>
+          <text x="454" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#16191d">$0B</text>
+          <text x="570" y="244" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+$100B</text>
+          <text x="686" y="244" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+$200B</text>
+          <text x="802" y="244" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+$300B</text>
+        </svg>
+        <figcaption class="chart-source">Source: VHIM Tier-2 structural percentage savings mapped onto the CBO-anchored FY2027-2036 enhanced-credit baseline ($339B). Negative numbers indicate net 10-year federal deficit reduction after paying for enhanced credits. *Our central savings range brackets recent independent estimates, including Neale Mahoney's 2026 analysis.</figcaption>
+      </figure>
+
+      <!-- 3. REAL-WORLD HOUSEHOLD & WORKER IMPACTS -->
+      <h2>Who Is Better Off, and What Are the Tradeoffs?</h2>
+      <p>The biggest household pocketbook winners are unsubsidized middle- and upper-middle-income Marketplace buyers, especially older adults in their 50s and early 60s who face the steepest age-rated premiums. Subsidized enrollees keep their same income-capped monthly bill while federal taxpayers capture the entire premium reduction.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Household (2026 Silver Benchmark)</th>
+              <th class="num">Baseline Annual Bill</th>
+              <th class="num">125/110 Public Option</th>
+              <th class="num">100/100 Public Option</th>
+              <th>Who Captures the Savings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td>58-year-old unsubsidized couple</td>
+              <td class="num">$30,587 / yr</td>
+              <td class="num"><strong>-$6,064 to -$7,482 / yr</strong></td>
+              <td class="num"><strong>-$8,810 to -$10,115 / yr</strong></td>
+              <td>Household pocketbook directly</td>
+            </tr>
+            <tr>
+              <td>60-year-old unsubsidized single adult</td>
+              <td class="num">$16,290 / yr</td>
+              <td class="num"><strong>-$3,230 to -$3,985 / yr</strong></td>
+              <td class="num"><strong>-$4,692 to -$5,387 / yr</strong></td>
+              <td>Household pocketbook directly</td>
+            </tr>
+            <tr>
+              <td>45-year-old unsubsidized single adult</td>
+              <td class="num">$8,667 / yr</td>
+              <td class="num"><strong>-$1,718 to -$2,120 / yr</strong></td>
+              <td class="num"><strong>-$2,496 to -$2,866 / yr</strong></td>
+              <td>Household pocketbook directly</td>
+            </tr>
+            <tr>
+              <td>30-year-old unsubsidized single adult</td>
+              <td class="num">$6,812 / yr</td>
+              <td class="num"><strong>-$1,351 to -$1,666 / yr</strong></td>
+              <td class="num"><strong>-$1,962 to -$2,253 / yr</strong></td>
+              <td>Household pocketbook directly</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>42-year-old subsidized buyer ($45k income)</td>
+              <td class="num">$2,476 / yr (capped)</td>
+              <td class="num">Bill unchanged ($2,476)</td>
+              <td class="num">Bill unchanged ($2,476)</td>
+              <td>Taxpayers save $1,577-$2,630/yr</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Source: VHIM Tier-2 structural model (2026 dollars, statutory benchmark rule active). Ranges span base utilization to +6% higher utilization offset.</p>
+
+      <figure class="chart-figure">
+        <p class="chart-title">Annual Premium Savings for Unsubsidized Marketplace Households by Age</p>
+        <p class="chart-subtitle">2026 annual Silver benchmark savings ($ per year, statutory benchmark rule; ranges reflect base to +6% utilization)</p>
+        <svg viewBox="0 0 920 225" role="img" aria-label="Horizontal bar chart of annual premium savings for unsubsidized Marketplace households ages 30, 45, 60, and a 58-year-old couple">
+          <!-- Scale: $0 to $12,000 -> x=215 to 845 (52.5px per $1,000) -->
+          <line x1="215" y1="24" x2="215" y2="184" stroke="#16191d" stroke-width="1.2"/>
+          <line x1="320" y1="24" x2="320" y2="184" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="425" y1="24" x2="425" y2="184" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="530" y1="24" x2="530" y2="184" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="635" y1="24" x2="635" y2="184" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="740" y1="24" x2="740" y2="184" stroke="#e6eeee" stroke-width="1"/>
+          <line x1="845" y1="24" x2="845" y2="184" stroke="#e6eeee" stroke-width="1"/>
+
+          <!-- Legend top-right -->
+          <rect x="650" y="32" width="11" height="11" fill="#0f5c66"/>
+          <text x="667" y="42" font-size="11.5" font-weight="600" fill="#16191d">125/110 Medicare rates</text>
+          <rect x="650" y="51" width="11" height="11" fill="#d55e00"/>
+          <text x="667" y="61" font-size="11.5" font-weight="600" fill="#16191d">100/100 Medicare rates</text>
+
+          <!-- Age 30: 125/110 $1,666 (87.5px); 100/100 $2,253 (118.3px) -->
+          <text x="205" y="46" text-anchor="end" font-size="11.5" font-weight="600" fill="#16191d">Age 30 Single</text>
+          <text x="205" y="60" text-anchor="end" font-size="10" fill="#4e5c5e">$6,812 baseline</text>
+          <rect x="215" y="34" width="87.5" height="13" fill="#0f5c66"/>
+          <text x="309" y="45" font-size="10.5" font-weight="600" fill="#0f5c66">$1,351-$1,666</text>
+          <rect x="215" y="50" width="118.3" height="13" fill="#d55e00"/>
+          <text x="340" y="61" font-size="10.5" font-weight="600" fill="#d55e00">$1,962-$2,253</text>
+
+          <!-- Age 45: 125/110 $2,120 (111.3px); 100/100 $2,866 (150.5px) -->
+          <text x="205" y="88" text-anchor="end" font-size="11.5" font-weight="600" fill="#16191d">Age 45 Single</text>
+          <text x="205" y="102" text-anchor="end" font-size="10" fill="#4e5c5e">$8,667 baseline</text>
+          <rect x="215" y="76" width="111.3" height="13" fill="#0f5c66"/>
+          <text x="333" y="87" font-size="10.5" font-weight="600" fill="#0f5c66">$1,718-$2,120</text>
+          <rect x="215" y="92" width="150.5" height="13" fill="#d55e00"/>
+          <text x="372" y="103" font-size="10.5" font-weight="600" fill="#d55e00">$2,496-$2,866</text>
+
+          <!-- Age 60: 125/110 $3,985 (209.2px); 100/100 $5,387 (282.8px) -->
+          <text x="205" y="130" text-anchor="end" font-size="11.5" font-weight="600" fill="#16191d">Age 60 Single</text>
+          <text x="205" y="144" text-anchor="end" font-size="10" fill="#4e5c5e">$16,290 baseline</text>
+          <rect x="215" y="118" width="209.2" height="13" fill="#0f5c66"/>
+          <text x="431" y="129" font-size="10.5" font-weight="600" fill="#0f5c66">$3,230-$3,985</text>
+          <rect x="215" y="134" width="282.8" height="13" fill="#d55e00"/>
+          <text x="505" y="145" font-size="10.5" font-weight="600" fill="#d55e00">$4,692-$5,387</text>
+
+          <!-- 58-Yr Couple: 125/110 $7,482 (392.8px); 100/100 $10,115 (531.0px) -->
+          <text x="205" y="170" text-anchor="end" font-size="11.5" font-weight="600" fill="#16191d">Age 58 Couple</text>
+          <text x="205" y="184" text-anchor="end" font-size="10" fill="#4e5c5e">$30,587 baseline</text>
+          <rect x="215" y="158" width="392.8" height="13" fill="#0f5c66"/>
+          <text x="615" y="169" font-size="10.5" font-weight="600" fill="#0f5c66">$6,064-$7,482</text>
+          <rect x="215" y="174" width="531.0" height="13" fill="#d55e00"/>
+          <text x="753" y="185" font-size="10.5" font-weight="600" fill="#d55e00">$8,810-$10,115</text>
+
+          <!-- X-axis ticks -->
+          <text x="215" y="206" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$0</text>
+          <text x="320" y="206" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$2,000</text>
+          <text x="425" y="206" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$4,000</text>
+          <text x="530" y="206" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$6,000</text>
+          <text x="635" y="206" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$8,000</text>
+          <text x="740" y="206" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$10,000</text>
+          <text x="845" y="206" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$12,000</text>
+        </svg>
+        <figcaption class="chart-source">Source: VHIM Tier-2 structural model, 2026 national weighted-mean Silver benchmarks with ACA 3:1 age rating. Bars show base-utilization savings; labels show the full range from +6% utilization to base utilization.</figcaption>
+      </figure>
+
+      <div class="callout caution">
+        <p><strong>Honest tradeoff on hospitals, doctors, and network breadth:</strong> Lower provider reimbursement rates fund these consumer and taxpayer savings. If rates are pushed too low without requiring Medicare-participating hospitals and physicians to join the public plan, narrow networks or perceived stigma (modeled as a -$600/yr utility penalty) would cause 2 to 3 million fewer people to enroll and raise uninsurance by ~2.1 million, making budget savings look larger for the wrong reason.</p>
+      </div>
+
+      <!-- 4. COMPACT SUMMARY TABLE & KEY LEGISLATIVE CHOICES -->
+      <h2>Summary Table and Key Legislative Choices</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Public Option Variant (With Enhanced Credits)</th>
+              <th class="num">% PTC Saving</th>
+              <th class="num">CY2026 Net Fed</th>
+              <th class="num">FY27-36 Mapped</th>
+              <th class="num">ESI Shift</th>
+              <th class="num">Uninsured</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Enhanced Credits Alone (No Public Option)</td>
+              <td class="num">0.0%</td>
+              <td class="num">Baseline</td>
+              <td class="num">+$339B</td>
+              <td class="num">0.00M</td>
+              <td class="num">0.00M</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>125/110 Medicare + Statutory Benchmark Rule</td>
+              <td class="num">25.8% - 31.2%</td>
+              <td class="num">-$46.4B to -$57.3B/yr</td>
+              <td class="num">-$5B to +$54B</td>
+              <td class="num">-0.99M to -1.43M</td>
+              <td class="num">-0.18M to -0.25M</td>
+            </tr>
+            <tr>
+              <td>125/110 Medicare, No Benchmark Rule (50% pass-through)</td>
+              <td class="num">13.3% - 16.2%</td>
+              <td class="num">-$23.0B to -$28.2B/yr</td>
+              <td class="num">+$160B to +$192B</td>
+              <td class="num">-0.33M to -0.45M</td>
+              <td class="num">-0.05M to -0.09M</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>100/100 Medicare + Statutory Benchmark Rule</td>
+              <td class="num">36.1% - 40.9%</td>
+              <td class="num">-$67.9B to -$79.0B/yr</td>
+              <td class="num">-$113B to -$60B</td>
+              <td class="num">-1.98M to -2.65M</td>
+              <td class="num">-0.34M to -0.41M</td>
+            </tr>
+            <tr>
+              <td>100/100 Medicare, No Benchmark Rule (50% pass-through)</td>
+              <td class="num">19.0% - 21.5%</td>
+              <td class="num">-$33.4B to -$38.0B/yr</td>
+              <td class="num">+$102B to +$130B</td>
+              <td class="num">-0.58M to -0.71M</td>
+              <td class="num">-0.12M to -0.13M</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Source: VHIM Tier-2 structural grid (permanent employer offers, off-exchange plans held at private rates). Ranges span +6% utilization offset to base utilization.</p>
+
+      <h3>Three Takeaways for Lawmakers</h3>
+      <ul>
+        <li><strong>Include the statutory benchmark rule:</strong> Without explicit statutory text making the public plan the ACA subsidy benchmark when it is cheaper than private plans, federal savings drop by half and the proposal stops paying for enhanced tax credits.</li>
+        <li><strong>Weigh 125/110 against 100/100 on provider politics:</strong> Setting rates at 125% of Medicare for hospitals and 110% for physicians already offsets nearly the full 10-year cost of restoring enhanced subsidies while leaving hospitals a meaningful margin above Medicare; 100/100 rates generate an additional $60B to $110B in 10-year deficit reduction but draw sharper provider resistance.</li>
+        <li><strong>Tie participation to Medicare to protect network breadth:</strong> Requiring Medicare-participating hospitals and clinicians to accept the public option prevents narrow-network stigma and ensures lower premiums translate into real access rather than fewer insured Americans.</li>
+      </ul>
+    </article>
+    <article id="panel-medicare-buyin" class="tab-panel" data-panel="medicare-buyin">
+      <header class="memo-header">
+        <h1 class="memo-title">Model Estimate: A Medicare Buy-In for Ages 55 to 64</h1>
+        <p class="memo-meta">Static CY2026 estimate | Pre-registered design | Diagnostic, not a final score</p>
+      </header>
+
+      <div class="cbo-summary">
+        <div class="cbo-summary-grid">
+          <div>
+            <div class="stat-label">People who buy in</div>
+            <div class="stat-val teal">2.5 million</div>
+            <div class="stat-note">Of 34.8 million eligible adults aged 55 to 64</div>
+          </div>
+          <div>
+            <div class="stat-label">Change in the uninsured</div>
+            <div class="stat-val teal">-1.8 million</div>
+            <div class="stat-note">1.2 million aged 55 to 64; 0.6 million younger family members</div>
+          </div>
+          <div>
+            <div class="stat-label">Buy-in premium</div>
+            <div class="stat-val">$11,500 / yr</div>
+            <div class="stat-note">Self-financing; one price for everyone 55 to 64</div>
+          </div>
+          <div>
+            <div class="stat-label">Net federal cost</div>
+            <div class="stat-val">+$3.2B / yr</div>
+            <div class="stat-note">Higher tax-credit spending, partly offset by lower ACA premiums and employer-plan tax revenue</div>
+          </div>
+        </div>
+      </div>
+
+      <h2>What we scored</h2>
+      <p>Lawfully present adults aged 55 to 64 may buy Medicare coverage: Parts A, B and D, plus a wrap that covers the Part A deductible and Part B coinsurance (similar to a Medigap Plan G). The premium is set to cover the cost of the people who enroll, and it is the same at 55 as at 64. Enrollees can use their ACA premium tax credit toward it. Because Medicare pays hospitals and doctors much less than private insurers (CBO projects private hospital prices rising from 203% of Medicare's in 2020 to 245% in 2030, and physician prices from 125% to 161%), the same covered care costs about 40% less.</p>
+
+      <h2>Why it costs money instead of saving it</h2>
+      <p>The tax credit is still sized to the ACA's silver plan, and silver premiums rise steeply with age: a 64-year-old pays three times what a 21-year-old does. The buy-in charges every age the same. For many people in their early 60s the credit is larger than the buy-in premium, so the buy-in costs them nothing. That pulls in uninsured people who were not claiming a credit at all, which is why coverage rises so much and why federal credit spending rises by $5.4 billion a year even though ACA premiums fall 4%. Units with no one aged 55 to 64 save $2.7 billion from those lower premiums.</p>
+      <p>Tying the credit to the buy-in premium itself, rather than to the ACA silver plan, would change this result. We have not scored that version yet.</p>
+
+      <h2>How design choices change the outcome</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Design (credit usable, self-financing premium)</th>
+              <th class="num">Premium</th>
+              <th class="num">Enrollees</th>
+              <th class="num">Uninsured</th>
+              <th class="num">ACA premiums</th>
+              <th class="num">Net federal cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Medicare plus a Medigap-style wrap</td>
+              <td class="num">$11,513</td>
+              <td class="num">2.53M</td>
+              <td class="num">-1.76M</td>
+              <td class="num">-4.1%</td>
+              <td class="num">+$3.2B</td>
+            </tr>
+            <tr>
+              <td>Medicare Advantage-style plan ($5,421 out-of-pocket cap)</td>
+              <td class="num">$8,159</td>
+              <td class="num">2.04M</td>
+              <td class="num">-1.32M</td>
+              <td class="num">+0.1%</td>
+              <td class="num">+$3.7B</td>
+            </tr>
+            <tr>
+              <td>Traditional Medicare with no cap</td>
+              <td class="num">$5,520</td>
+              <td class="num">3.25M</td>
+              <td class="num">-1.78M</td>
+              <td class="num">+2.7%</td>
+              <td class="num">+$1.9B</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">Source: VHIM CY2026 static runs (results/medicare_buyin_2026-12/). Millions of people; positive cost increases the deficit. No employer response is modeled.</p>
+      <p>Leaner plans attract healthier enrollees, so their premiums fall well below the cohort's average cost. Those healthier people leave the ACA market, and ACA premiums rise. With no tax credit, the richer plans attract sicker enrollees faster than the premium can rise to cover them, and the model finds no stable premium at all.</p>
+
+      <h3>Limits of this estimate</h3>
+      <ul>
+        <li>One year (2026), not a 10-year budget window; no employer decisions to drop retiree or worker coverage.</li>
+        <li>Enrollees are assumed to value the buy-in like a Marketplace plan. That is an assumption, not an estimate.</li>
+        <li>The first run of this model had a coding error that roughly doubled enrollment. It was found, fixed and rerun; both runs are on file.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="page-footer">
+    VHIM (Vibe-coded Health Insurance Model) Briefing (December 2026). All figures reflect verified model outputs and published CBO / Urban Institute benchmarks. Standalone HTML with inline CSS, JS, and SVG graphics.
+  </footer>
+
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      var valid = ["overview", "methodology", "eptc", "medikids", "public-option", "medicare-buyin"];
+      var btns = document.querySelectorAll(".tab-btn");
+      var panels = document.querySelectorAll(".tab-panel");
+
+      function activate(tabId, updateHash) {
+        if (valid.indexOf(tabId) === -1) tabId = "overview";
+        btns.forEach(function (b) {
+          var on = b.getAttribute("data-tab") === tabId;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        panels.forEach(function (p) {
+          p.classList.toggle("is-active", p.getAttribute("data-panel") === tabId);
+        });
+        if (updateHash) history.replaceState(null, "", "#" + tabId);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          activate(b.getAttribute("data-tab"), true);
+        });
+      });
+
+      function fromHash() {
+        var h = (window.location.hash || "").replace(/^#/, "");
+        activate(valid.indexOf(h) !== -1 ? h : "overview", false);
+      }
+
+      window.addEventListener("hashchange", fromHash);
+      fromHash();
+    })();
+  </script>
+</body>
+</html>

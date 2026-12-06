@@ -1,0 +1,4 @@
+Source: CMS National Health Expenditure Accounts, health spending by age and sex, even years 2002-2020 (2020 release, tables dated 2024-03-27). Downloaded by the user into manual_downloads/ on 2026-11-25 about 11:01 (DeepSeek session); filed 2026-11-25.
+  File: Age20_tables_3-27-24.zip  Bytes: 289929  SHA256: f6e99e46cfab79e9cc35b394f6e3e5e882ec2d89628bc621cbfe128efc29396d
+  File: Age_and_Gender.zip  Bytes: 67708  SHA256: aaa567d332becefd47ed897fc5441309d45fa781a1033d9755cfb49f8b5098be
+Methodology: references/external/nhea_age_sex/2020_CMS_NHEA_age_sex_methodology.pdf

@@ -1,0 +1,5 @@
+URL: https://www.cms.gov/files/zip/nhe-tables.zip
+Downloaded: 2026-11-24 21:07:05 EST
+File: nhe-tables.zip
+Bytes: 520391
+SHA256: a09ef6d3e84e25d745047a47b6b08a0d96b303085b4c725b67ce67a0eb0c4420

@@ -1,0 +1,8 @@
+Source: MEPS-HC public use file h243 (meps.ahrq.gov)
+URL: https://meps.ahrq.gov/data_files/pufs/h243/h243dta.zip
+  File: h243dta.zip  Bytes: 5789896  SHA256: 7fc534de09eff5fd81facb74d61511d322ebe8bc45af7b75441204fcaf9fb454
+URL: https://meps.ahrq.gov/data_stats/download_data/pufs/h243/h243doc.pdf
+  File: h243doc.pdf  Bytes: 1781285  SHA256: c25a4cf6c5260e0590fa0438b6f49c39ec9371a248f268d8ce8e06dc880da290
+URL: https://meps.ahrq.gov/data_stats/download_data/pufs/h243/h243cb.pdf
+  File: h243cb.pdf  Bytes: 3527542  SHA256: 5084c52f799cfa1d3fc32d4d839564e70d7cf0ebf96f17c327c8d3ccf463e734
+Downloaded: 2026-11-24 21:07:27 EST

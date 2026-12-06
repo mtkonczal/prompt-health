@@ -1,0 +1,1315 @@
+# source: references/baselines/2022_57962_federal_subsidies_2022-2032.pdf | sha256: cbe16ffe41861d03b32a2acc5aa67fde6506488a8f825cf3b8c210d61b2a962a | cmd: pdftotext -layout references/baselines/2022_57962_federal_subsidies_2022-2032.pdf -
+                                         Federal Subsidies for Health
+                                      Insurance Coverage for People
+                                            Under 65: 2022 to 2032
+
+Billions of Dollars                                                                                   2022
+                                                                                                      2032
+                              612                627
+                                     462
+              316
+                                                                                             221
+                                                            89           111     131
+      Support for Employment-        Medicaid and CHIP   Nongroup Coverage and      Medicare
+         Based Coverage                                   Basic Health Program
+
+Percentage of Gross Domestic Product
+                                     1.87
+                              1.67              1.71
+              1.28
+
+                                                                                 0.53        0.60
+                                                            0.36      0.30
+      Support for Employment-        Medicaid and CHIP   Nongroup Coverage and      Medicare
+         Based Coverage                                   Basic Health Program
+ © MDart10/Shutterstock.com
+
+
+
+
+                                                                                        JUNE | 2022
+At a Glance
+
+The federal government subsidizes health insurance for most Americans under age 65 through various
+programs and tax provisions. This report, the latest in an annual series, describes updated baseline
+projections by the Congressional Budget Office and the staff of the Joint Committee on Taxation
+(JCT) of the federal costs associated with each kind of subsidy and the number of people with differ-
+ent types of health insurance. Those projections reflect an assumption that laws as of March 23, 2022,
+governing health insurance coverage and federal subsidies for that coverage remain in place.
+
+Federal Subsidies. In CBO and JCT’s projections, net federal subsidies (that is, the cost of all
+the subsidies minus the relevant taxes and penalties) in 2022 for insured people under age 65 are
+$997 billion, or 4.0 percent of gross domestic product (GDP). In 2032, that annual amount is
+projected to reach $1.6 trillion, or 4.3 percent of GDP. Over the 2022–2032 period, subsidies are
+projected to total $13.4 trillion.
+• Medicaid and the Children’s Health Insurance Program (CHIP) account for about 42 percent of
+   the federal subsidies annually during the period;
+• Subsidies for employment-based coverage, about 37 percent;
+• Payments for Medicare enrollees under age 65, about 14 percent; and
+• Subsidies for coverage obtained through the marketplaces established by the Affordable Care Act
+   or through the Basic Health Program, about 7 percent.
+
+Health Insurance Coverage. In an average month each year during that period, between 240 million
+and 246 million people are projected to have health insurance, mostly from employment-based plans.
+Between 25 million and 29 million people are projected to be uninsured.
+
+Effects of Temporary Policies. Legislation enacted in 2020 and 2021 in response to the coronavirus
+pandemic has affected CBO and JCT’s estimates of federal subsidies and health insurance coverage
+over the 2021–2024 period. In projections for that period, that legislation:
+• Increases enrollment in and subsidies for Medicaid and CHIP,
+• Increases enrollment in nongroup coverage purchased through the marketplaces and subsidies for
+   that coverage, and
+• Decreases the number of people who are uninsured.
+
+
+
+
+                                                                     www.cbo.gov/publication/57962
+Contents
+
+Projected Subsidies for Health Insurance Coverage                                          1
+Effects of Temporary Policies on Medicaid and Coverage in the Marketplaces                 3
+Projected Private Health Insurance Premiums                                                5
+Projected Health Insurance Coverage                                                        6
+Trends in the Uninsured Population and Its Composition                                     7
+Enrollment in and Spending for Medicaid and CHIP                                           9
+Comparison of 2021 Projections With Actual Enrollment                                      10
+Changes Since July 2021 in Projections of Subsidies and Sources of Coverage                11
+Changes Since July 2021 in Projections of the Number of Uninsured People and People With
+Multiple Sources of Coverage                                                               14
+
+Appendix: Details of the Projections of Health Insurance Coverage and Federal Subsidies    15
+
+About This Document                                                                        22
+Notes
+
+Modeling and Results
+The estimates presented in this report include the effects of legislation enacted through March 23,
+2022, and are based on the Congressional Budget Office’s economic projections that reflect economic
+developments through March 2, 2022.
+
+CBO and the staff of the Joint Committee on Taxation (JCT) have endeavored to develop budgetary
+estimates that are in the middle of the range of likely outcomes. For their current projections, the
+agencies assume that the public health emergency arising from the coronavirus pandemic will extend
+through July 2023.
+
+Estimates of health insurance coverage reflect average monthly enrollment during a calendar year
+and include spouses and dependents covered under family policies. The estimates are for the civilian
+noninstitutionalized population under age 65, which excludes members of the armed forces on active
+duty and people in penal or mental institutions or in homes for the elderly or infirm. The majority of
+people over age 65 are covered by Medicare.
+
+Estimates by level of income are calculated using the projected income distribution from CBO’s
+health insurance model, HISIM2. That distribution is based on income reported by respondents to
+the Current Population Survey, with adjustments to better match tax data. It is extended over the
+projection period in a way that is consistent with CBO’s macroeconomic forecast.
+
+Unless this report indicates otherwise, all years referred to in describing estimates of spending and
+revenues are federal fiscal years, which run from October 1 to September 30 and are designated by the
+calendar year in which they end.
+
+Numbers may not add up to totals because of rounding.
+
+The data sources of all figures in this report may be cited this way: Congressional Budget Office; staff
+of the Joint Committee on Taxation.
+
+Regulation About the Affordability of Employment-Based Coverage
+for Family Members
+The projections in this report do not incorporate the effects of the proposed regulation by the
+Treasury Department and the Internal Revenue Service entitled “Affordability of Employer Coverage
+for Family Members of Employees” (87 Fed. Reg. 20354, April 7, 2022). The regulation would
+change the calculation used under current law to determine whether the plan being offered by an
+employer is affordable, for the purpose of determining eligibility for marketplace subsidies. The
+current calculation, based on the cost of an employee-only plan rather than a family plan, leaves some
+families ineligible for marketplace subsidies because the employee’s contribution for an employee-only
+plan does not exceed the affordability standard even though the employee’s contribution for a family
+plan would exceed it. The issue is often referred to as the family glitch.
+
+CBO and JCT estimate that if finalized as proposed, the regulation would increase the number of
+people enrolled in nongroup coverage by an average of 900,000 in each year over the 2023–2032
+period. That increase is the net result of a decrease of 600,000 in the number of people with
+employment-based coverage, a decrease of 400,000 in the number of people who are uninsured,
+and an increase in Medicaid and CHIP enrollment of 100,000. The agencies estimate that those
+changes in coverage would increase the deficit by $34 billion over the period. That increase is
+the net effect of an increase in premium tax credits for individuals newly receiving them that is
+slightly offset by an increase in revenues from individuals no longer receiving the tax exclusion for
+employment-based coverage.
+
+Individual Coverage Health Reimbursement Accounts
+The “Health Reimbursement Arrangements and Other Account-Based Group Health Plans” (26
+C.F.R. parts 1 and 54, 29 C.F.R. parts 2510 and 2590, and 45 C.F.R. parts 144, 146, 147, and 155)
+regulation expanded the use of health reimbursement accounts (HRAs) beginning in January 2020.
+Specifically, the regulation permitted employers to provide funds through an individual coverage
+health reimbursement account (ICHRA) to employees to purchase health insurance through the
+nongroup market rather than providing them with group health insurance. Those funds are excluded
+from income and payroll taxes. Before the regulation went into effect, employers could offer employ-
+ees funds through an HRA only if the HRA was paired with an offer of group health insurance.
+By 2032, CBO and JCT estimate, roughly 2 million people will enroll in an ICHRA through the
+nongroup market outside of the health insurance marketplaces established by the Affordable Care Act
+instead of enrolling in group health insurance. The federal cost of that coverage is reflected in CBO
+and JCT’s estimates of the tax exclusion for employment-based coverage.
+
+Basic Health Program
+Under the Affordable Care Act, states have the option to establish a Basic Health Program, which is
+primarily for people whose income is between 138 percent and 200 percent of the federal poverty
+level. To subsidize that coverage, the federal government provides states with funding equal to 95 per-
+cent of the subsidies for which those people would have been eligible through a marketplace. States
+can use those funds, in addition to funds from other sources, to offer health insurance that covers a
+broader set of benefits or requires smaller out-of-pocket payments than coverage in the marketplaces
+does. Minnesota and New York are the only states with individuals enrolled in such a program.
+
+Federal Poverty Level
+In most states, the federal poverty level in 2022 is $13,590 of income for a single person. For each
+additional person in a household, $4,720 is added. Income levels reflect modified adjusted gross
+income (MAGI) for the calendar year. MAGI equals gross income plus untaxed Social Security bene-
+fits, foreign earned income that is excluded from adjusted gross income, tax-exempt interest, and the
+income of dependent filers.
+
+Related Publications
+For details about the methods underlying the projections, see Lucas Goodman and oth-
+ers, Data and Methods for Constructing Synthetic Firms in CBO’s Health Insurance Simulation
+Model, HISIM2, Working Paper 2021-15 (Congressional Budget Office, December 2021),
+www.cbo.gov/publication/57431; Congressional Budget Office, “HISIM2: The Health Insurance
+Simulation Model Used in Preparing CBO’s July 2021 Baseline Budget Projections” (July 2021),
+www.cbo.gov/publication/57205; and Jessica Banthin and others, Sources and Preparation of Data
+Used in HISIM2—CBO’s Health Insurance Simulation Model, Working Paper 2019-04 (Congressional
+Budget Office, April 2019), www.cbo.gov/publication/55087.
+For a discussion of how CBO and JCT project premiums, see Congressional Budget Office,
+Private Health Insurance Premiums and Federal Policy (February 2016), pp. 9–11, www.cbo.gov/
+publication/51130.
+
+For a discussion of how CBO and JCT define health insurance coverage and the uninsured popula-
+tion, see Congressional Budget Office, Health Insurance Coverage for People Under Age 65: Definitions
+and Estimates for 2015 to 2018 (April 2019), www.cbo.gov/publication/55094.
+
+For details about the uninsured population in 2019, see Congressional Budget Office, Who Went
+Without Health Insurance in 2019, and Why? (September 2020), www.cbo.gov/publication/56504.
+
+For CBO’s estimates of federal spending on Medicare, the primary health insurance coverage for peo-
+ple age 65 or older, see Congressional Budget Office, “Medicare—May 2022 Baseline” (May 2022),
+https://tinyurl.com/2p8bxfdy.
+
+For CBO’s estimates of federal spending on Medicaid, see Congressional Budget Office, “Medicaid—
+May 2022 Baseline” (May 2022), https://tinyurl.com/2khhpaer.
+Federal Subsidies for Health
+Insurance Coverage for People
+Under 65: 2022 to 2032
+
+In this report, the latest in an annual series, the Congressional Budget Office and the staff of the Joint Committee
+on Taxation (JCT) provide projections of health insurance coverage for people under age 65 and the federal costs
+of that coverage. Net federal subsidies for that coverage are projected to total $997 billion in 2022 and $1.6 tril-
+lion in 2032. Measured as a share of gross domestic product (GDP), the subsidies are an estimated 4.0 percent and
+4.3 percent, respectively.
+
+
+
+Projected Subsidies for Health Insurance Coverage
+For people under 65, the federal government subsidizes health insurance in several ways: by
+giving tax benefits for employment-based coverage, by providing a majority of funding (states
+provide the remainder) for Medicaid and the Children’s Health Insurance Program (CHIP)
+and by offering tax credits to eligible people who purchase coverage through the health
+insurance marketplaces established by the Affordable Care Act (ACA). The federal govern-
+ment also provides coverage through the Medicare program to people under 65 who receive
+benefits from the Social Security Disability Insurance program or who have been diagnosed
+with end-stage renal disease.
+
+Average federal subsidies for health insurance per recipient differ for the various types of
+health insurance because the people who are eligible for and enrolled in each type differ by
+age, health status, income, and disability status; because the federal government subsidizes
+the coverage to different extents; and because the prices paid to providers differ for different
+types of coverage.
+2   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032                                                          June 2022
+
+
+
+
+    Federal Health Insurance Subsidies for People Under Age 65
+    Billions of Dollars
+                                                                                                                   2022   In 2022, the federal
+                          612                          627                                                         2032   government is projected to
+                                                                                                                          spend $316 billion on support
+                                          462                                                                             for employment-based
+                                                                                                                          coverage for people under
+              316
+                                                                                                                          age 65 and $462 billion
+                                                                                                            221           for Medicaid and CHIP. By
+                                                                                    111       131                         the end of the decade, the
+                                                                        89
+                                                                                                                          costs for those two largest
+        Support for Employment-         Medicaid and CHIP          Nongroup Coverage and         Medicare
+                                                                                                                          categories of subsidies
+           Based Coverage                                           Basic Health Program
+                                                                                                                          are projected to rise to
+                                                                                                                          $612 billion and $627 billion,
+    Percentage of Gross Domestic Product                                                                                  respectively.
+
+                                                                                                                          As a percentage of GDP,
+                                         1.87
+                          1.67                        1.71                                                                federal subsidies for
+                                                                                                                          employment-based coverage
+              1.28                                                                                                        and for Medicare are
+                                                                                                                          projected to grow over the
+                                                                                                            0.60          coming decade, whereas
+                                                                                              0.53
+                                                                       0.36                                               those for Medicaid and CHIP
+                                                                                    0.30
+                                                                                                                          and for nongroup coverage
+        Support for Employment-         Medicaid and CHIP          Nongroup Coverage and         Medicare                 and the Basic Health Program
+           Based Coverage                                           Basic Health Program                                  are projected to decrease.
+
+
+
+    Average Federal Subsidies per Enrollee Under Age 65, by Type of Health Insurance
+    Dollars
+                                                                                           Average Annual
+                                                                                            Growth: 5.5%                  Over the 2022–2032
+                                                                                                       30,720             period, average subsidies
+                                                                                                                          are projected to grow—
+                                                                                                                          those for employment-
+                                                                                                                          based coverage at the
+                                                                                                                          highest rate, 6.8 percent
+                                                                                            17,960                        per year, and those for
+                                                                                                                          nongroup coverage and
+                                                                                                                          the Basic Health Program
+                                         4.9%                          4.6%
+                                                                                                                          at the lowest, 4.6 percent.
+                                                      9,360                        9,120
+                                                                                                                          Differences in growth rates
+              6.8%                       5,790                        5,820                                               reflect federal policies that
+                          3,860                                                                                           are scheduled to expire and
+              2,000
+                                                                                                                          the fact that prices paid to
+              Support for               Medicaid and CHIP            Nongroup Coverage           Medicare
+           Employment-Based                                           and Basic Health                                    providers generally grow
+               Coverage                                                   Program                                         faster in commercial plans
+                                                                                                        Calendar Year     than in public programs like
+                                                                                                           2022
+                                                                                                                          Medicare and Medicaid,
+                                                                                                           2032
+                                                                                                                          in which prices are
+                                                                                                                          administratively determined.
+June 2022                                                             FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032   3
+
+
+
+
+Effects of Temporary Policies on Medicaid and Coverage in
+the Marketplaces
+The Families First Coronavirus Response Act (FFCRA) increased the federal medical assis-
+tance percentage, or FMAP (the formula that determines the federal matching rate for
+Medicaid), by 6.2 percentage points for most enrollees for the duration of the COVID-
+19 public health emergency. To receive the enhanced federal funding, states must provide
+continuous eligibility, which allows people to remain enrolled in Medicaid and CHIP during
+that period regardless of changes in their eligibility.
+
+The American Rescue Plan Act of 2021 (ARPA) extended eligibility for premium tax credits
+to people with income over 400 percent of the federal poverty guidelines (commonly known
+as the federal poverty level, or FPL) and increased subsidies for 2021 and 2022 for those
+previously eligible. Administrative actions established a special enrollment period in 2021
+for people regardless of income and gave people with income below 150 percent of the FPL
+the ability to enroll at any time if their required contribution for the benchmark plan is zero
+percent of their income.
+
+Medicaid Enrollment Due to Continuous Eligibility Provisions, by Eligibility Category, 2022
+Millions of People
+                                                                              Total Enrollment = 73.6 Million
+
+
+                                                                                                                      According to CBO’s
+                                   33.9                                                                               estimates, of the
+                                                                                                                      73.6 million people
+                                    4.3
+                                                                                                                      enrolled in Medicaid in
+                                                                                                                      2022, 12.9 million of them
+                                                                                                                      are enrolled because of
+                                                                                                                      the continuous eligibility
+                                                                                                                      provisions.
+                                                               16.2                          15.9
+                                   29.6                                                                               After the assumed end
+                                                                4.2                          4.1
+                                                                                                                      of the COVID-19 public
+                      0.3                                                                                             health emergency in
+               7.6
+                                                                                                                      July 2023, enrollment is
+                                                                12                           11.8
+               7.3                                                                                                    projected to decline and
+                                                                                                                      the boost attributable to
+                                                                                                                      the continuous eligibility
+       Blind and Disabled         Children             Adults Made Eligible           Adults Otherwise
+             People                                        by the ACA                      Eligible                   provisions is projected to
+                                                                                                                      dissipate by mid-2024.
+                                       Enrollment Due to Continuous Eligibility Provisions (12.9 million)
+                                       Enrollment in Absence of Continuous Eligibility Provisions (60.7 million)
+4   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032                                                              June 2022
+
+
+
+
+    Marketplace Coverage Due to Enhanced Subsidies, 2021 to 2023
+    Millions of People
+                                                              13.5
+
+                                                                2.3                                12.1
+                         11.7                                                                                                   Because enhanced
+                                                                                                    0.8
+                         1.4                                                                                                    marketplace subsidies
+                                                                                                                                enacted in ARPA took effect
+                                                                                                                                midway through 2021,
+                                                                                                                                they are projected to affect
+                                                                                                                                enrollment more in 2022
+                                                              11.2                                 11.3                         than in 2021. Although
+                         10.3                                                                                                   the provision will expire in
+                                                                                                                                2023, CBO expects some
+                                                                                                                                of its effects from 2022 to
+                                                                                                                                persist into 2023. Then, in
+                                                                                                                                the agency’s projections,
+                                                                                                                                the effects dissipate
+                         2021                                 2022                                 2023
+                                                                                                                                by 2024.
+                                                                                  Enrollment Due to Enhanced Subsidies
+                                                                                  Enrollment in Absence of Enhanced Subsidies
+June 2022                                                       FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032   5
+
+
+
+
+Projected Private Health Insurance Premiums
+Total federal subsidies for employment-based insurance and nongroup coverage depend on
+the total amount of premiums in those markets. In the case of employment-based coverage,
+employers and employees each typically pay a portion of the premiums. The employer’s
+portion is exempt from federal income and payroll taxes. In most cases, the employee’s por-
+tion is also excluded from those taxes. In general, people with higher income and, therefore,
+higher marginal tax rates receive a higher federal subsidy. In the case of nongroup coverage,
+someone eligible to receive a subsidy in the marketplace can use the premium tax credit to
+lower the out-of-pocket cost of his or her monthly premiums. The amount of the credit is
+calculated as the difference between the benchmark premium (that is, the premium for the
+second-lowest-cost silver plan available in the marketplace in the area of residence) and a
+specified maximum contribution expressed as a percentage of income.
+
+CBO and JCT project private health insurers’ spending on health care and administration on
+the basis of trends in premium growth and of projected growth in personal income, which
+affects people’s ability to buy health insurance. Between 2022 and 2032, spending per private
+health insurance enrollee, which is the basis for employment-based and nongroup premiums,
+is projected to grow by an average of 5 percent per year.
+
+Annual Percentage Change in Gross Premiums for Benchmark Plans and Private Health
+Insurance Spending
+Percent
+10                                                                                                           Marketplace premiums
+                                 Gross Premiums for Benchmark                                                declined again for 2022,
+                                    Plans in the Marketplaces
+                                                                                                             diverging from per capita
+                                                                                                             private health insurance
+                                                                                                             spending. The continued
+                                                                                                             decline is due to increased
+ 5                                                                                                           competition from more
+                                                                        Private Health Insurance             insurers entering the
+                                                                         Spending per Enrollee               marketplaces and healthier-
+                                                                                                             than-average people enrolling
+                                                                                                             because of the temporary
+                                                                                                             enhanced subsidies.
+ 0                                                                                                           Premiums are expected to
+                                                                                                             increase at a faster-than-
+                                                                                                             average rate in 2024, when
+                                                                                                             those healthier enrollees
+                                                                                                             have fully exited the market.
+                                                                                                             Subsequently, the growth
+-5                                                                                                           of marketplace premiums is
+            2022          2024             2026             2028                   2030                 2032 projected to roughly follow
+                                                                                                             the path of spending.
+6   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032                                                  June 2022
+
+
+
+
+    Projected Health Insurance Coverage
+    To estimate the net effects that subsidies have on the federal budget, CBO and JCT proj-
+    ect the number of people with different types of health insurance coverage. To better align
+    estimates with underlying data sources on coverage, the agencies do not assign people to a
+    primary source of coverage. That choice results in the sum of individual coverage types being
+    greater than the total population.
+
+    By those estimates, of the 271 million people under age 65 in 2022, 156 million will have
+    coverage through an employer, and 25 million will be uninsured. In 2032, when the popula-
+    tion is estimated to be about the same size, 158 million are projected to have coverage
+    through an employer, and 28 million, to be uninsured. The types of coverage that people
+    enroll in vary substantially depending on their income. (In the underlying data, some
+    Medicaid and CHIP enrollees appear to have income higher than the programs’ upper
+    limits—which can be the case when, for example, income is low during Medicaid enrollment
+    that ends partway through the year and is much higher thereafter.)
+
+    Health Insurance Coverage for People Under Age 65, by Type and Income, 2022
+    Millions of People
+
+           82.4 Million                88.4 Million                   99.8 Million
+
+
+
+              15.1
+
+
+
+                                                                                                                    In 2022, of the 82 million
+                                                                                                                    people under age 65 with
+                                                                                                                    income below 150 percent
+                                          52.4
+                                                                                                                    of the FPL, 57 million are
+                                                                                                                    estimated to be enrolled in
+                                                                                                                    Medicaid or CHIP.
+
+                                                                                                                    Of the 88 million people
+                                                                         88.1
+                                                                                                                    with income between
+              57.3                                                                                                  150 percent and
+                                                                                                                    400 percent of the FPL,
+                                                                                                                    21 million are estimated
+                                                                                                                    to be enrolled in Medicaid
+                                                                                                                    or CHIP and 9 million in
+                                                                                                                    nongroup coverage or the
+                                          20.6                                                                      Basic Health Program.
+
+                                                                                                                    The vast majority of people
+                                                                                                                    who have an income above
+                                                                                        Employment-Based Coverage   400 percent of the FPL are
+               4.1
+                                           9.1                                          Medicaid and CHIP           enrolled in employment-
+               4.9                                                        2.6           Nongroup Coverage and       based coverage.
+                                                                          5.0           Basic Health Program
+                                                                                        Medicare
+               9.2                         9.6                                          Other
+                                                                          6.3
+                                                                                        Uninsured
+        Less Than 150%         Between 150% and 400%              Greater Than 400%
+
+                     Income as a Percentage of the Federal Poverty Level
+June 2022                                                    FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032   7
+
+
+
+
+Trends in the Uninsured Population and Its Composition
+CBO and JCT consider people uninsured if they are not covered by an insurance plan or
+enrolled in a government program that provides financial protection from major medical risks.
+
+Uninsured people receive some types of health care and are often not required to pay the
+full cost of that care, but they have substantially less access to care and financial protection
+than do insured people. Uninsured people who are eligible for Medicaid have more financial
+protection than others because they can enroll at any time—in some cases, as they are seeking
+care in hospitals or other settings—and may receive coverage retroactively.
+
+Some people may be eligible for multiple sources of coverage. To characterize the uninsured
+population, CBO and JCT classified people who lack insurance in mutually exclusive groups
+on the basis of the most heavily subsidized option available to them or the primary reason
+they were ineligible for subsidized coverage. People can be eligible for subsidies through
+employment-based coverage, Medicaid, or premium tax credits through the marketplaces.
+
+Number and Percentage of People Under Age 65 Without Health Insurance, 2017 to 2032
+                                           Uninsured
+Millions of People                                                                                           CBO and JCT estimate that
+                                                                                                             about 10 percent of the
+ 35                                       Projected
+                                                                                                             population was without
+ 30                                                                                                          insurance in 2021 and
+                                                                                                             9 percent will be without
+ 25                                                                                                          insurance in 2022, when
+                                                                                                             the temporary policies
+ 0
+20
+ Average             Actual,   Actual,        2022         2023              2024            Average,        inducing enrollment have
+  Actual,             2020      2021                                                        2025–2032        been in effect for the full
+2017–2019
+                                                                                                             year. After the effects
+                                                                                                             of those policies have
+                                         Uninsured Rate
+                                                                                                             dissipated, the share of the
+Percent
+                                                                                                             population that is uninsured
+ 12                                                                                                          is projected to rise to an
+                                                                                                             average of 11 percent
+ 10
+                                                                                                             in each year over the
+  8                                                                                                          2025–2032 period. That
+                                                                                                             figure is slightly lower than
+ 06                                                                                                          the rate in the years before
+  Average            Actual,   Actual,        2022         2023              2024            Average,        the policies were enacted.
+   Actual,            2020      2021                                                        2025–2032
+2017–2019
+8   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032                                                              June 2022
+
+
+
+
+    Composition of the Uninsured Population Under Age 65, 2022 and 2032
+    Millions of People
+
+                                     Eligible for Medicaid
+    15
+
+
+                                                                                                                               In CBO and JCT’s
+    10
+                                                                                                                               projections, among
+                                                                                                                               the 25.1 million people
+     5                                                          4.5                                                            uninsured in 2022,
+                             3.1                                                        Made Eligible for
+                                                                2.3                     Medicaid by the ACA                    15.3 million are eligible for
+                             1.5
+                                                                2.2
+                                                                                        Otherwise Eligible for                 subsidized coverage. In
+                             1.6                                                        Medicaid or CHIP
+     0                                                                                                                         2032, of the 28.2 million
+                                                                                                                               uninsured people,
+                  Eligible for Subsidized Coverage Other Than Medicaid                                                         16.8 million are projected
+    15                                                                                                                         to be eligible for subsidized
+                            12.2                               12.3                                                            coverage. Projected
+                                                                                        Eligible for Premium Tax Credit With   changes in Medicaid
+    10                       4.5                                4.3                     Dollar Value Greater Than Zero         eligibility over time
+                                                                                                                               contribute to that increase.
+     5                                                                                  Eligible for Subsidized                In 2022, CBO and JCT
+                             7.7                                8.0                     Employment-Based Coverage              estimate, 9.8 million
+                                                                                                                               uninsured people are not
+     0
+                                                                                                                               eligible for subsidized
+                                                                                                                               coverage. In 2032,
+                            Not Eligible for Subsidized Coverage                                                               11.4 million are projected
+    15                                                                                                                         to not be eligible for
+                                                               11.4                                                            subsidized coverage. The
+                             9.8                                2.2                     Income Below the FPL and Living in a   ending of ARPA’s enhanced
+    10                                                                                  State That Has Not Expanded Medicaid
+                             2.6                                                                                               subsidy provisions for 2021
+                                                                3.9                     Income Too High for
+                                                                                        Marketplace Subsidies                  and 2022 increases the
+                             1.9
+     5                                                                                                                         number of uninsured people
+                             5.3                                5.3                     Not Lawfully Present                   with income too high for
+                                                                                                                               marketplace subsidies.
+     0
+                            2022                               2032
+               25.1 Million Total Uninsured         28.2 Million Total Uninsured
+              (9.3 percent of the population)     (10.4 percent of the population)
+June 2022                                                            FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032   9
+
+
+
+
+Enrollment in and Spending for Medicaid and CHIP
+Medicaid is jointly financed by state governments and the federal government; the federal
+government pays for roughly 65 percent of the cost of services, on average. Like Medicaid,
+CHIP is also jointly financed by state governments and the federal government; in that
+program, the federal government pays for roughly 70 percent of the cost of services. As
+discussed in “Effects of Temporary Policies on Medicaid and Coverage in the Marketplaces,”
+FFCRA temporarily increased the share of federal spending for Medicaid and CHIP.
+
+Enrollment in and Spending for Medicaid and CHIP, by Eligibility Category, 2022
+Percentage of Total
+                                                                                                                     People in different eligibility
+                                                     Medicaid                                                        categories for Medicaid
+                                                                                                                     and CHIP account for
+                                                                                         Adults                      very different shares of
+                     Blind and                                      Adults Made         Otherwise
+                  Disabled People         Children              Eligible by the ACA      Eligible        CHIP        enrollment and spending.
+                                                                                                                     For example, people with
+                                                                                                                     disabilities, for whom health
+                                                                                                                     care spending is higher, on
+                                                                                                                     average, are estimated to
+         Enrollees
+                           9                  42                        20                  20             8         account for 9 percent of
+  (80 million total)
+                                                                                                                     enrollment and 37 percent of
+                                                                                                                     spending in 2022, whereas
+                                                                                                                     children, for whom health
+                                                                                                                     care spending is lower, on
+                                                                                                                     average, are estimated
+                                                                                                                     to constitute 42 percent
+                                                                                                                     of Medicaid enrollment
+                                                                                                                     but only 14 percent of
+         Spending                                                                                                    spending. People made
+                                    37               14                  25                      21            4
+($462 billion total)
+                                                                                                                     eligible for Medicaid by the
+                                                                                                                     ACA, for whom the federal
+                                                                                                                     government pays a higher
+                                                                                                                     share of total health care
+                                                                                                                     spending, are estimated
+                                                                                                                     to constitute 20 percent of
+                       0                 25                50                         75                       100
+                                                                                                                     enrollment and 25 percent
+                                                                                                                     of spending.
+10   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032                                            June 2022
+
+
+
+
+     Comparison of 2021 Projections With Actual Enrollment
+     CBO and JCT analyze how their current projections differ from the prior year’s and how their
+     previous projections compare with actual enrollment when figures (from the Administration,
+     state governments, and surveys) are available. Such evaluations help guide the agencies’ efforts
+     to improve the quality of their projections and help ensure that the current projections accu-
+     rately reflect any significant changes in economic trends, enrollment and spending patterns,
+     and policy that occurred over the previous year.
+
+     (The sum of figures for actual enrollment in 2021 in each coverage category and for the
+     number of people who were uninsured is greater than the estimate of the total population
+     under 65. That overcount results because in analyzing data on actual enrollment and project-
+     ing insurance coverage, CBO and JCT do not assign people reporting multiple sources of
+     coverage to a primary source. That approach better aligns the projections with administrative
+     and survey data.)
+
+     Comparison of July 2021 Estimates With Actual Amounts
+     Millions of People
+                                                                                         2021
+                                                                    July 2021                                  Compared with July
+                                                                    Projections          Actual   Difference
+                                                                                                               2021 estimates, actual
+     Total Population                                                 271.0              269.6       -1.5      enrollment in employment-
+     Employment-Based Coverage                                        159.0              155.6       -3.4      based coverage was lower
+                                                                                                               than anticipated because
+     Medicaid and CHIP
+       Blind and disabled in Medicaid                                    7.5               7.7        0.3      people drew on ARPA’s
+       Children in Medicaid                                             29.7              33.5        3.8      subsidies (available from
+       Adults made eligible for Medicaid by the ACA                     13.7              15.1        1.5      April through September
+       Adults otherwise eligible for Medicaid                           13.1              15.3        2.1      2021) for employment-
+       CHIP                                                              6.8               6.9        0.1      based coverage after the
+          Total, Medicaid and CHIP                                      70.8              78.5        7.7      involuntary loss of a job
+     Nongroup Coverage and the Basic Health Program                                                            less than the agencies
+       Subsidized                                                        9.6              10.7        1.1      expected. In the other
+       Unsubsidized                                                      6.0               4.5       -1.5      direction, enrollment in
+         Total, nongroup coverage                                       15.6              15.2       -0.4      Medicaid and subsidized
+       Coverage through the Basic Health Program                         1.0               1.0          *
+                                                                                                               nongroup coverage was
+     Medicare                                                            8.1               7.6       -0.4      higher than anticipated
+     Other Coverage                                                      3.0               3.0          *      because the temporary
+     Uninsured                                                          27.7              26.7       -1.1
+                                                                                                               policies encouraging
+     People With Multiple Sources of Coverage                           14.1              18.1        3.9
+                                                                                                               enrollment had a bigger
+     * = between -100,000 and 100,000.                                                                         effect than expected. Those
+                                                                                                               revisions resulted in a
+                                                                                                               greater number of people
+                                                                                                               with multiple sources of
+                                                                                                               coverage and a smaller
+                                                                                                               number of people without
+                                                                                                               health insurance.
+June 2022                                                   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032   11
+
+
+
+
+Changes Since July 2021 in Projections of Subsidies and
+Sources of Coverage
+Since CBO and JCT’s previous projections, in July 2021, the agencies have increased their
+estimate, for the 2022–2031 period, of the net federal subsidies for health insurance coverage
+for people under age 65 from $11.6 trillion to $11.8 trillion. The agencies have revised their
+estimates of enrollment over the period to reflect enacted legislation, economic assumptions,
+new data on marketplace enrollment and premiums, and an updated assumption about the
+duration of the public health emergency.
+
+Comparison of Current and Previous Estimates of Employment-Based Coverage
+                                            Enrollment
+Millions of People
+160
+
+
+
+158                                                                                        May 2022
+
+                                                                                                      CBO and JCT now estimate
+                                                                                                      higher enrollment in
+156
+                                                                                                      employment-based
+                                                                                                      coverage than what the
+                                                                                                      agencies estimated in July
+154                                                                                       July 2021   2021. That increase is the
+                                                                                                      result of higher projected
+                                                                                                      employment and lower
+1520                                                                                                  estimates of enrollment
+       2022       2023   2024   2025      2026      2027     2028         2029         2030      2031 in individual coverage
+                                                                                                      health reimbursement
+                                                                                                      arrangements.
+                                             Subsidies
+                                                                                                            Like the estimates of
+Billions of Dollars
+                                                                                                            enrollment, estimates of
+600                                                                                        May 2022         subsidies for employment-
+                                                                                                            based coverage are higher
+                                                                                                            than before. In addition to
+                                                                                           July 2021
+                                                                                                            higher enrollment, higher
+500
+                                                                                                            projected incomes also
+                                                                                                            contribute to the increase
+                                                                                                            in subsidies.
+400
+
+
+
+
+300
+
+  0
+       2022       2023   2024   2025      2026      2027     2028         2029         2030         2031
+12   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032                                                     June 2022
+
+
+
+
+     Comparison of Current and Previous Estimates for Medicaid and CHIP
+                                                                Enrollment
+     Millions of People
+      82                                                                                                              Medicaid and CHIP
+                                                                                                                      enrollment is projected
+      80
+                                                                                                                      to be higher in the near
+      78                                                                                                              term than previously
+                                                                                                                      estimated because of
+      76
+                                                                                                                      higher-than-projected
+      74                                                                                                              enrollment resulting from
+      72                                                                                                              the continuous eligibility
+                                                                                                          July 2021   provisions. That higher
+      70                                                                                                              enrollment is projected
+      68                                                                                                              to persist through the
+                                                                                                          May 2022
+                                                                                                                      assumed end of the public
+      66
+                                                                                                                      health emergency in July
+      640                                                                                                             2023, at which point it will
+            2022       2023        2024         2025         2026        2027            2028   2029   2030      2031 gradually decline over the
+                                                                                                                      following year.
+
+                                                                                                                        Federal spending on
+                                                                Subsidies
+                                                                                                                        Medicaid and CHIP is
+     Billions of Dollars
+                                                                                                                        projected to be higher
+     700                                                                                                                in the near term than
+                                                                                                                        previously estimated
+     650                                                                                                  July 2021
+                                                                                                                        because of increases in
+                                                                                                                        federal matching rates and
+     600
+                                                                                                                        enrollment attributable to
+                                                                                                          May 2022      FFCRA. After the public
+     550
+                                                                                                                        health emergency ends,
+     500                                                                                                                subsidies are projected to
+                                                                                                                        be lower than previously
+     450                                                                                                                estimated because of lower
+                                                                                                                        enrollment by a smaller
+     400                                                                                                                estimated population.
+
+     3500
+            2022       2023        2024         2025         2026        2027            2028   2029   2030      2031
+June 2022                                                   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032   13
+
+
+
+Comparison of Current and Previous Estimates for Subsidized Nongroup Coverage and the Basic Health Program
+                                            Enrollment
+Millions of People
+ 14
+ 13
+ 12                                                                                        May 2022
+
+ 11                                                                                                   Since July 2021, the
+                                                                                          July 2021   agencies increased their
+ 10
+                                                                                                      near-term projections
+  09
+                                                                                                      of nongroup coverage
+       2022       2023   2024   2025      2026      2027     2028         2029         2030      2031
+                                                                                                      because of higher-than-
+                                                                                                      expected enrollment in the
+                                                                                                      marketplaces in 2021 and
+                                       Benchmark Premiums                                             2022. Higher enrollment
+Thousands of Dollars                                                                                  in later years reflects an
+                                                                                          May 2022
+  7                                                                                                   increase in the number of
+                                                                                                      people eligible for subsidies
+  6                                                                                       July 2021   and higher projected
+  5                                                                                                   take-up of coverage.
+
+                                                                                                     In total, over the 2022–
+  4
+                                                                                                     2031 period, CBO and
+  03                                                                                                 JCT have increased their
+       2022       2023   2024   2025      2026      2027     2028         2029         2030     2031 projections of subsidies
+                                                                                                     for premium tax credits for
+                                                                                                     nongroup coverage and the
+                                             Subsidies                                               Basic Health Program. That
+Billions of Dollars                                                                                  increase is the net result
+125                                                                                                  of increased enrollment
+                                                                                          May 2022   and, in later years,
+100                                                                                                  higher premiums.
+
+ 75                                                                                        July 2021
+
+ 50
+
+ 250
+       2022       2023   2024   2025      2026      2027     2028         2029         2030         2031
+14   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032                                                      June 2022
+
+
+
+
+     Changes Since July 2021 in Projections of the Number
+     of Uninsured People and People With Multiple Sources
+     of Coverage
+     Compared with the amounts estimated in July 2021, CBO and JCT’s current estimates of
+     the number of uninsured people are about 2 million smaller, on average, over the 2022–2024
+     period. The current estimates reflect increases in nearly all sources of coverage.
+
+     For 2022, the current estimate of the uninsured population is nearly 3 million smaller.
+     That revision is the net result of changes in estimates of nearly all sources of coverage:
+     400,000 more people than previously estimated are enrolled in employment-based insurance;
+     9.6 million more, in Medicaid and CHIP; 400,000 more, in nongroup coverage or the Basic
+     Health Program; and 500,000 fewer, in Medicare. In addition, 7 million more people have
+     multiple sources of coverage over the course of the year.
+
+     The increase in the number of people with multiple sources of coverage does not correspond
+     to an equal change in the total number of people estimated to have coverage. For example,
+     some people enrolled in Medicaid at the beginning of the year continue to be covered by that
+     program but also obtain employment-based coverage later in the year. The increase also
+     explains how higher enrollment across coverage sources can exceed the decline in the
+     ­uninsured population.
+
+     Comparison of Current and Previous Estimates of the Number of People Without Insurance
+     Millions of People
+     32
+                                                                                                                        CBO and JCT now estimate
+     30                                                                                                                 fewer uninsured people in
+                                                                                                          May 2022      2022 and 2023 than they
+     28                                                                                                                 previously estimated. That
+                                                                                                          July 2021
+                                                                                                                        decline reflects the higher-
+     26
+                                                                                                                        than-anticipated response
+                                                                                                                        to the temporary policies
+     24
+                                                                                                                        boosting enrollment in
+                                                                                                                        other coverage categories.
+     220
+           2022      2023         2024         2025         2026         2027            2028   2029   2030      2031
+
+
+     Comparison of Current and Previous Estimates of the Number of People With Multiple Sources
+     of Insurance                                                                                                     CBO and JCT currently
+     Millions of People                                                                                               estimate that more people
+     20                                                                                                               will have multiple sources
+                                                                                                                      of coverage than the
+     18                                                                                                               agencies estimated in July
+                                                                                                                      2021. Most of the increase
+     16                                                                                                               is attributable to people
+                                                                                                                      enrolled in Medicaid and
+     14                                                                                                   May 2022
+                                                                                                                      another source of coverage
+                                                                                                          July 2021   in 2021. That increase is
+     12
+                                                                                                                      projected to persist through
+                                                                                                                      the end of the public health
+     10
+           2022      2023         2024         2025         2026         2027            2028   2029   2030      2031 emergency.
+Appendix: Details of the Projections of
+Health Insurance Coverage and Federal
+Subsidies
+
+The tables in this appendix show the Congressional Budget Office and the staff of the Joint Committee on Taxation’s
+current projections of health insurance coverage and federal subsidies for health insurance for each year from 2021 to
+2032. For the current projections of health insurance coverage, from May 2022, see Table A-1; for the current projec-
+tions of net federal subsidies for health insurance, see Table A-2. For the projections of health insurance coverage from
+July 2021, see Table A-3; for the July 2021 projections of net federal subsidies for health insurance, see Table A-4. For
+a comparison of the current and prior estimates, see Table A-5.
+16   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032                                                                           June 2022
+
+
+
+
+     Table A-1 .
+
+     CBO’s May 2022 Projections for Health Insurance Coverage for People Under Age 65
+     Millions of People, by Calendar Year
+                                                                 Actual,
+                                                                  2021a 2022 2023 2024 2025 2026 2027 2028 2029 2030 2031 2032
+     Total Population Under Age 65                                   270      271      270     270      269      269      269      269      269      269      269         270
+     Employment-Based Coverage                                       156      156      156     156      156      156      156      156      156      157      158         158
+     Medicaid and CHIPb
+        Blind and disabled in Medicaid                                 8        8        8        7        7        7        7        7        7        8        8         8
+        Children in Medicaid                                          33       34       32       30       28       28       28       28       28       28       29        29
+        Adults made eligible for Medicaid by the ACA                  15       16       16       14       13       13       13       13       13       13       14        14
+        Adults otherwise eligible for Medicaid                        15       16       15       14       13       13       13       13       13       13       13        13
+        CHIP                                                           7        7        7        7        7        7        7        7        7        7        5         4
+           Subtotal                                                   78       80       78       71       68       68       68       68       68       68       68        68
+     Nongroup Coverage and the Basic Health Program
+        Nongroup coverage purchased through marketplacesc
+           Subsidized                                                 11       12       10       10       11       11       11       11       11       11       11        11
+           Unsubsidized                                                1        1        2        1        1        1        1        1        1        1        1         1
+              Subtotal                                                12       14       12       12       12       12       12       12       12       12       12        12
+        Nongroup coverage purchased outside marketplaces               4        3        5        6        6        6        6        6        6        6        6         6
+                Subtotal, nongroup coverage                           15       17       17       18       18       18       18       18       18       18       18        18
+        Coverage through the Basic Health Programd                     1        1        1        1        1        1        1        1        1        1        1         1
+     Medicaree                                                         8        7        7        7        7        7        7        7        7        7        7         7
+     Other Coveragef                                                   3        3        3        3        3        3        3        3        3        3        3         3
+     Uninsuredg                                                       27       25       26       28       29       29       29       29       29       28       28        28
+     People With Multiple Sources of Coverage                         18       19       17       14       13       13       13       13       14       14       14        14
+     Memorandum:
+     Number of Insured People                                        243      246      244     242      240      240      240      240      240      241      241         242
+     Insured as a Percentage of the Population Under Age 65
+        Including all U.S. residents                                  90       91       90       90       89       89       89       89       89       89       89        90
+        Excluding noncitizens not lawfully present                    92       93       92       91       91       91       91       91       91       91       91        91
+
+     Data sources: Congressional Budget Office; staff of the Joint Committee on Taxation. See www.cbo.gov/publication/57962#data.
+     The table shows coverage for the civilian noninstitutionalized population under age 65. The components do not sum to the total population because some
+     people report multiple sources of coverage. Estimates reflect average monthly enrollment over the course of a year and include spouses and dependents covered
+     under family policies.
+     ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; JCT = staff of the Joint Committee on Taxation.
+     a. Actual amounts are estimated on the basis of preliminary data and are subject to revision. For more information on the individual data sources and how CBO
+        develops its integrated estimates of enrollment, see Congressional Budget Office, Health Insurance Coverage for People Under Age 65: Definitions and
+        Estimates for 2015 to 2018 (April 2019), www.cbo.gov/publication/55094.
+     b. Includes noninstitutionalized enrollees under age 65 with full Medicaid benefits. Estimates are adjusted to account for people enrolled in more than one state.
+     c. Many people can purchase subsidized health insurance coverage through marketplaces established under the ACA, which are operated by the federal
+        government, state governments, or partnerships between the federal and state governments.
+     d. The Basic Health Program, created under the ACA, allows states to establish a coverage program primarily for people with income between 138 percent and
+        200 percent of the federal poverty guidelines. To subsidize that coverage, the federal government provides states with funding equal to 95 percent of the
+        subsidies for which those people would otherwise have been eligible through a marketplace.
+     e. Includes noninstitutionalized Medicare enrollees under age 65. Most Medicare-eligible people under age 65 qualify for Medicare because they participate in
+        the Social Security Disability Insurance program.
+     f. Includes people with other kinds of insurance, such as student health plans, coverage provided by the Indian Health Service, or coverage from foreign sources.
+     g. CBO and JCT consider people uninsured if they are not covered by an insurance plan or enrolled in a government program that provides financial protection
+        from major medical risks. See Congressional Budget Office, Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018
+        (April 2019), www.cbo.gov/publication/55094.
+June 2022                                                                         FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032   17
+
+
+
+Table A-2 .
+
+CBO’s May 2022 Projections for Net Federal Subsidies for Health Insurance Coverage for
+People Under Age 65
+Billions of Dollars, by Fiscal Year
+                                                                                                                     Total,
+                                                       Actual,                                                      2023–
+                                                        2021 2022 2023 2024 2025 2026 2027 2028 2029 2030 2031 2032 2032
+                                                             a
+
+
+Employment-Based Coverage
+  Tax exclusion for employment-based coverageb,c           n.a.    312     326      346     368     420      457     483     510     539     569     601    4,619
+  Income tax deduction for self-employment
+  health insuranced                                        n.a.      4       4        5       5       7        8       8       9       9      10      10       75
+  Small-employer tax creditsc                              n.a.      *       *        *       *       *        *       *       *       *       *       *        *
+     Subtotal                                              n.a.    316     330      351     373     427      465     492     519     548     579     612    4,694
+Medicaid and CHIPe
+  Blind and disabled in Medicaid                           152     170     170      156     162     170      178     186     194     204     213     224    1,858
+  Children in Medicaid                                      56      63      65       52      52      55       58      61      64      68      74      78      624
+  Adults made eligible for Medicaid by the ACA              99     116     122      115     112     121      130     139     149     158     169     181    1,397
+  Adults otherwise eligible for Medicaid                    83      96     100       88      87      92       97     102     108     115     121     129    1,040
+  CHIP                                                      16      17      18       17      18      18       19      20      20      21      17      15      184
+     Subtotal                                              406     462     475      430     430     456      482     508     535     565     595     627    5,104
+Marketplace-Related Coverage and the Basic
+Health Program
+  Premium tax credits and 1332 waiver outlaysf              58      72    46         52    57    59    60    63    67    70     75    82   629
+  Premium tax credit revenue reductions                    n.a.       6   13           8     9   10    12    12    13    14     15    16   121
+     Subtotal                                              n.a.     78    59         59    66    69    72    75    80    83     90    98   750
+  Outlays for the Basic Health Program                        7     10      8          7     8     9     9   10    11    11     12    13     98
+  Collections for risk adjustment                            -7      -6    -6         -6    -7    -7    -8    -8    -9    -9   -10   -10    -81
+  Payments for risk adjustment                                7       7     6          6     7     7     8     8     9     9     9    11     80
+     Subtotal                                              n.a.     89    67         67    74    78    81    85    90    94 102 111        847
+Medicareg                                                  125     131 136          142 150 160 170 179 185 196 206 221 1,745
+Gross Subsidies                                            n.a.    998 1,008        990 1,026 1,121 1,197 1,263 1,330 1,404 1,481 1,570 12,390
+Gross Collections of Penalty Payments by Employersh        n.a.       *    -1         -1    -1    -1    -1    -1    -1    -1    -1    -1     -9
+Net Subsidies                                              n.a.    997 1,007        989 1,025 1,120 1,196 1,262 1,329 1,403 1,480 1,569 12,381
+Memorandum:
+Gross Subsidies as a Percentage of GDP                     n.a.   4.04     3.84     3.63    3.63    3.83    3.95    4.01    4.06    4.13    4.19    4.28
+Net Subsidies as a Percentage of GDP                       n.a.   4.04     3.84     3.62    3.63    3.83    3.94    4.01    4.06    4.13    4.19    4.28
+
+Data sources: Congressional Budget Office; staff of the Joint Committee on Taxation. See www.cbo.gov/publication/57962#data.
+The table shows subsidies for the civilian noninstitutionalized population under age 65. The table excludes outlays made by the federal government in its
+capacity as an employer.
+Positive numbers indicate an increase in the deficit, and negative numbers indicate a decrease in the deficit.
+ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; GDP = gross domestic product; JCT = staff of the Joint Committee on Taxation;
+n.a. = not available; * = between -$500 million and $500 million.
+a. Actual amounts are estimated on the basis of preliminary data and are subject to revision.
+b. The estimates shown, which JCT produced, reflect the tax value of the exclusion from federal income and payroll taxes for employer-based health insurance
+   for people under age 65, as well as the penalty payments by employers. The tax value represents the change in tax revenues if the exclusion from federal
+   income and payroll taxes was repealed and the total compensation paid by the employer (including the employer’s payroll taxes) remained constant by
+   increasing wages. The estimates differ from those of the tax expenditure for the exclusion. The tax expenditure represents the change in tax revenues if the
+   amount of excluded compensation was taxed and was larger than the tax value. Neither measure reflects employees’ behavioral responses to the change.
+c. Includes increases in outlays and reductions in revenues.
+d. The estimates shown, which JCT produced, do not include effects stemming from the deduction for people over age 65.
+e. For Medicaid, spending reflects medical services for noninstitutionalized enrollees under age 65 who have full Medicaid benefits.
+f. Under section 1332 of the ACA, states may apply for waivers from some of the rules governing insurance markets or programs offering health insurance
+   established by the ACA. Waivers are required to be budget neutral and to provide comparable levels of insurance coverage.
+g. Estimated Medicare spending for benefits net of offsetting receipts for noninstitutionalized Medicare beneficiaries under age 65. Estimates include Part D
+   spending by the federal government for Medicare beneficiaries under 65.
+h. Excludes the associated effects on revenues of changes in taxable compensation, which are included in the estimates of the tax exclusion for employment-
+   based insurance. If those effects were included, net revenues from penalty payments by employers would total $6 billion over the 2023–2032 period.
+18   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032                                                                        June 2022
+
+
+
+
+     Table A-3 .
+
+     CBO’s July 2021 Projections for Health Insurance Coverage for People Under Age 65
+     Millions of People, by Calendar Year
+                                                                2021      2022     2023       2024     2025      2026     2027      2028      2029      2030      2031
+     Total Population Under Age 65                                271      270       270       269       269      269       269       269       270      270       271
+     Employment-Based Coverage                                    159      155       155       155       154      154       154       154       154      154       154
+     Medicaid and CHIPa
+        Blind and disabled in Medicaid                              7         7           7      7         7         7         7        7         7           7      7
+        Children in Medicaid                                       30        30          29     29        29        29        29       29        29          29     29
+        Adults made eligible for Medicaid by the ACA               14        14          14     13        14        14        14       14        14          15     15
+        Adults otherwise eligible for Medicaid                     13        13          12     12        12        12        12       12        12          12     12
+        CHIP                                                        7         7           7      7         7         7         7        7         7           7      7
+           Subtotal                                                71        71          70     69        69        69        69       69        69          70     70
+     Nongroup Coverage and the Basic Health Program
+        Nongroup coverage purchased through marketplacesb
+           Subsidized                                              10        11           9      9         9         9         9       10        10          10     10
+           Unsubsidized                                             1         1           1      1         1         1         1        1         1           1      1
+              Subtotal                                             11        12          11     10        11        11        11       11        11          11     11
+        Nongroup coverage purchased outside marketplaces            5         4           6      7         7         7         7        7         8           8      8
+                Subtotal, nongroup coverage                        16        17          17     17        18        18        18       18        18          19     19
+        Coverage through the Basic Health Programc                  1         1           1      1         1         1         1        1         1           1      1
+     Medicared                                                      8         8           8      8         8         8         8        8         8           8      8
+     Other Coveragee                                                3         3           3      3         3         3         3        3         3           3      3
+     Uninsuredf                                                    28        28          29     29        29        29        28       28        28          28     28
+     People With Multiple Sources of Coverage                      14        12          12     12        12        13        13       12        13          13     13
+     Memorandum:
+     Number of Insured People                                     243      243       241       240       240      241       241       241       242      242       243
+     Insured as a Percentage of the Population
+        Including all U.S. residents                               90        90          89     89        89        89        89       90        90          90     90
+        Excluding noncitizens not lawfully present                 92        92          91     91        91        91        91       91        91          92     92
+
+     Data sources: Congressional Budget Office; staff of the Joint Committee on Taxation. See www.cbo.gov/publication/57962#data.
+     The table shows coverage for the civilian noninstitutionalized population under age 65. The components do not sum to the total population because some
+     people report multiple sources of coverage. Estimates reflect average monthly enrollment over the course of a year and include spouses and dependents
+     covered under family policies.
+     ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; JCT = staff of the Joint Committee on Taxation.
+     a. Includes noninstitutionalized enrollees with full Medicaid benefits. Estimates are adjusted to account for people enrolled in more than one state.
+     b. Many people can purchase subsidized health insurance coverage through marketplaces established under the ACA, which are operated by the federal
+        government, state governments, or partnerships between the federal and state governments.
+     c. The Basic Health Program, created under the ACA, allows states to establish a coverage program primarily for people with income between 138 percent and
+        200 percent of the federal poverty guidelines. To subsidize that coverage, the federal government provides states with funding equal to 95 percent of the
+        subsidies for which those people would otherwise have been eligible through a marketplace.
+     d. Includes noninstitutionalized Medicare enrollees under age 65. Most Medicare-eligible people under age 65 qualify for Medicare because they participate in
+        the Social Security Disability Insurance program.
+     e. Includes people with other kinds of insurance, such as student health plans, coverage provided by the Indian Health Service, or coverage from foreign sources.
+     f. CBO and JCT consider people uninsured if they are not covered by an insurance plan or enrolled in a government program that provides financial protection
+        from major medical risks. See Congressional Budget Office, Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018
+        (April 2019), www.cbo.gov/publication/55094.
+June 2022                                                                        FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032   19
+
+
+
+Table A-4 .
+
+CBO’s July 2021 Projections for Net Federal Subsidies for Health Insurance Coverage for
+People Under Age 65
+Billions of Dollars, by Fiscal Year
+                                                                                                                 Total,
+                                                                                                                2022–
+                                                         2021 2022 2023 2024 2025 2026 2027 2028 2029 2030 2031 2031
+Employment-Based Coverage
+  Tax exclusion for employment-based coveragea,b           313      314      324      338      352      394      424     447      472      499      530     4,095
+  Income tax deduction for self-employment
+  health insurancec                                          4        4        4        4        4        5        6       6        6        7        7        54
+  Small-employer tax creditsb                                *        *        *        *        *        *        *       *        *        *        *         *
+     Subtotal                                              316      318      328      343      356      399      430     453      478      506      538     4,149
+Medicaid and CHIPd
+  Blind and disabled in Medicaid                           159      166      149      151      155      162      169     177      185      193      202     1,710
+  Children in Medicaid                                      95      100       94       98      101      106      112     118      124      131      138     1,123
+  Adults made eligible for Medicaid by the ACA              91       94       95      100      106      114      123     133      142      153      163     1,225
+  Adults otherwise eligible for Medicaid                    73       77       78       80       85       90       95     100      106      113      120       943
+  CHIP                                                      16       16       15       16       16       17       18      18       19       19       20       174
+     Subtotal                                              434      455      431      443      464      489      517     546      577      609      643     5,174
+Marketplace-Related Coverage and the Basic
+Health Program
+  Premium tax credits and 1332 waiver outlayse              55       64       39       42    44    46    46    49    51    53    55    488
+  Premium tax credit revenue reductions                     11       11       22       13    13    14    15    16    17    18    19    157
+     Subtotal                                               66       75       61       54    57    59    61    65    68    71    74    645
+  Outlays for the Basic Health Program                        7        8        8        8     8     8     9     9   10    10    10      89
+  Collections for risk adjustment and reinsurance            -6       -6       -6       -6    -6    -7    -7    -7    -8    -8    -9    -70
+  Payments for risk adjustment and reinsurance                6        6        6        6     6     7     7     7     8     8     9     69
+     Subtotal                                               74       83       69       62    65    67    70    74    77    81    85    732
+Medicaref                                                  117      122      128      133   144   152   161   173   173   187   196 1,570
+Gross Subsidies                                            940      977      956      981 1,029 1,108 1,177 1,246 1,306 1,383 1,462 11,626
+Gross Collections of Penalty Payments by Employersg          -1       -1       -1       -1    -2    -2    -2    -2    -2    -2    -2    -17
+Net Subsidies                                              939      976      955      980 1,028 1,106 1,175 1,244 1,304 1,381 1,460 11,609
+Memorandum:
+Gross Subsidies as a Percentage of GDP                    4.20     4.02     3.77     3.75     3.80     3.95      4.04   4.13     4.17     4.26     4.34
+Net Subsidies as a Percentage of GDP                      4.19     4.01     3.77     3.74     3.80     3.95      4.04   4.12     4.17     4.26     4.34
+
+Data sources: Congressional Budget Office; staff of the Joint Committee on Taxation. See www.cbo.gov/publication/57962#data.
+The table shows subsidies for the civilian noninstitutionalized population under age 65. The table excludes outlays made by the federal government in its
+capacity as an employer.
+Positive numbers indicate an increase in the deficit, and negative numbers indicate a decrease in the deficit.
+ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; GDP = gross domestic product; JCT = staff of the Joint Committee on Taxation;
+* = between zero and $500 million.
+a. The estimates shown, which JCT produced, reflect the tax value of the exclusion from federal income and payroll taxes for employer-based health insurance
+   for people under age 65, as well as penalty payments by employers. The tax value represents the change in tax revenues if the exclusion from federal income
+   and payroll taxes was repealed and the total compensation paid by the employer (including employer’s payroll taxes) remained constant by increasing wages.
+   The estimates differ from those of the tax expenditure for the exclusion. The tax expenditure represents the change in tax revenues if the amount of excluded
+   compensation was taxed and was larger than the tax value. Neither measure reflects employees’ behavioral responses to the change.
+b. Includes increases in outlays and reductions in revenues.
+c. The estimates shown, which JCT produced, do not include effects stemming from the deduction for people over age 65.
+d. For Medicaid, spending reflects medical services for noninstitutionalized enrollees under age 65 who have full Medicaid benefits.
+e. Under section 1332 of the ACA, states may apply for waivers from some of the rules governing insurance markets or programs offering health insurance
+   established by the ACA. Waivers are required to be budget neutral and to provide comparable levels of insurance coverage.
+f. Estimated Medicare spending for benefits net of offsetting receipts for noninstitutionalized Medicare beneficiaries under age 65. Estimates include Part D
+   spending by the federal government for Medicare beneficiaries under 65.
+g. Excludes the associated effects on revenues of changes in taxable compensation, which are included in the estimate of the tax exclusion for employment-
+   based insurance. If those effects were included, net revenues from penalty payments by employers would total $12 billion over the 2022–2031 period.
+20   FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032                                                                     June 2022
+
+
+
+
+     Table A-5 .
+
+     Comparison of Previous Projections With Actual Amounts and Current Projections
+                                                               2021                                    2022                                  2022–2031a
+                                                                                              Projections                             Projections
+                                                 July 2021                                  July       May                           July      May
+                                                 Projections   Actualb Difference          2021        2022      Difference         2021       2022      Difference
+     Total Population                                271          270            -1          270         271            *            270         269            *
+                                                                                      Insurance Coverage (Millions of people)   c
+
+
+
+     Employment-Based Coverage                       159          156            -3          155         156            *            155         156            2
+     Medicaid and CHIPd
+        Blind and Disabled in Medicaid                  7           8             *             7            8          *               7            7          *
+        Children in Medicaid                           30          33             4            30           34          4              29           29          *
+        Adults made eligible for Medicaid by
+        the ACA                                        14          15             1            14           16         3               14           14          *
+        Adults otherwise eligible for Medicaid         13          15             2            13           16         3               12           13          1
+        CHIP                                            7           7             *             7            7         *                7            7          *
+           Total                                       71          78             8            71           80        10               69           71          1
+     Nongroup Coverage and the Basic
+     Health Program
+        Nongroup coverage purchased
+        through the marketplacese
+           Subsidized nongroup                         10          11             1            11           12          1              10           11          1
+           Unsubsidized nongroup                        6           5            -1             5            5         -1               8            7         -1
+              Subtotal, nongroup coverage              16          15             *            17           17          *              18           18          *
+        Coverage through the Basic Health
+        Programf                                        1           1             *             1            1          *               1            1          *
+     Medicareg                                          8           8             *             8            7         -1               8            7         -1
+     Other Coverageh                                    3           3             *             3            3          *               3            3          *
+     Uninsuredi                                        28          27            -1            28           25         -3              28           28          *
+     People With Multiple Sources
+     of Coverage                                       14          18             4            12           19          7              12           14          2
+
+                                                                               Effects on the Federal Deficit (Billions of dollars)j
+     Employment-Based Coverage
+       Tax exclusion for employment-based
+       coveragek                                     313          n.a.         n.a.          314         312           -2           4,095       4,330        235
+       Income tax deduction for self-
+       employment health insurancel                     4         n.a.         n.a.            4           4           **              54          69         15
+       Small-employer tax credits                       **        n.a.         n.a.            **          **          **               **          **         **
+          Subtotal                                      **        n.a.         n.a.          318         316           -2           4,149       4,399        249
+     Medicaid and CHIPm
+       Blind and disabled in Medicaid                159          152           -7           166         170            4           1,710       1,804         94
+       Children in Medicaid                           95           56          -39           100          63          -38           1,123         609       -514
+       Adults made eligible for Medicaid by
+       the ACA                                        91           99            8            94         116          21            1,225       1,332        107
+       Adults otherwise eligible for Medicaid         73           83           10            77          96          19              943       1,007         65
+       CHIP                                           16           16            **           16          17           1              174         186         13
+          Subtotal                                   434          406          -28           455         462           8            5,174       4,939       -235
+
+
+                                                                                                                                                         Continued
+June 2022                                                                            FEDERAL SUBSIDIES FOR HEALTH INSURANCE COVERAGE FOR PEOPLE UNDER 65: 2022 TO 2032       21
+
+
+
+Table A-5.                                                                                                                                                  Continued
+
+Comparison of Previous Projections With Actual Amounts and Current Projections
+                                                              2021                                      2022                                 2022–2031a
+                                                                                              Projections                              Projections
+                                             July 2021                                     July         May                          July         May
+                                             Projections     Actualb Difference           2021          2022      Difference        2021          2022      Difference
+Marketplace-Related Coverage and the
+Basic Health Program
+   Premium tax credits and 1332 waiver
+   outlaysn                                         55            58            3             64            72             8           488          619           131
+   Premium tax credit revenue reductions            11           n.a.         n.a.            11             6            -5           157          111           -46
+   Outlays for the Basic Health Program              7             7            **             8            10             2            89           96             7
+   Net collections and payments for risk
+   adjustment and reinsurance                       **            **            **            **            **            **           -1            -1             **
+      Subtotal                                      **            **            **           83            89             6          732           825             93
+Medicareo                                         117           125             9           122           131             9        1,570         1,655             85
+Gross Subsidies                                   940           596          -344           977           998            21       11,626        11,818            192
+Gross Collections of Penalty Payments
+by Employersp                                        -1         n.a.          n.a.            -1            **            1           -17            -9             8
+Net Subsidies                                        **         n.a.          n.a.          976           997            22       11,609        11,809            200
+
+Data sources: Congressional Budget Office; staff of the Joint Committee on Taxation. See www.cbo.gov/publication/57962#data.
+The table applies to the civilian noninstitutionalized population under age 65. Estimates of insurance coverage apply to calendar years, and estimates of the
+effect on the federal deficit apply to fiscal years.
+ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; JCT = staff of the Joint Committee on Taxation; n.a. = not available; * = between
+−500,000 and 500,000; ** = between −$500 million and $500 million.
+a. For insurance coverage, amounts over the period are averages; for effects on the federal deficit, they are totals.
+b. Actual amounts are estimated on the basis of preliminary data and are subject to revision.
+c. The components do not sum to the total population because some people report multiple sources of coverage. Estimates reflect average monthly enrollment
+   over the course of a year and include spouses and dependents covered under family policies.
+d. Includes noninstitutionalized enrollees with full Medicaid benefits. Estimates are adjusted to account for people enrolled in more than one state.
+e. Many people can purchase subsidized health insurance coverage through marketplaces established under the ACA, which are operated by the federal
+   government, state governments, or partnerships between the federal and state governments.
+f. The Basic Health Program, created under the ACA, allows states to establish a coverage program primarily for people with income between 138 percent and
+   200 percent of the federal poverty guidelines. To subsidize that coverage, the federal government provides states with funding equal to 95 percent of the
+   subsidies for which those people would otherwise have been eligible through a marketplace.
+g. Includes noninstitutionalized Medicare enrollees under age 65. Most Medicare-eligible people under age 65 qualify for Medicare because they participate in
+   the Social Security Disability Insurance program.
+h. Includes people with other kinds of insurance, such as student health plans, coverage provided by the Indian Health Service, or coverage from foreign sources.
+i. CBO and JCT consider people uninsured if they are not covered by an insurance plan or enrolled in a government program that provides financial protection
+   from major medical risks. See Congressional Budget Office, Health Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018
+   (April 2019), www.cbo.gov/publication/55094.
+j. Positive numbers indicate an increase in the deficit, and negative numbers indicate a decrease in the deficit.
+k. The estimates shown, which JCT produced, reflect the tax value of the exclusion from federal income and payroll taxes for employer-based health insurance
+   for people under age 65, as well as the penalty payments by employers. The tax value represents the change in tax revenues if the exclusion from federal
+   income and payroll taxes was repealed and the total compensation paid by the employer (including the employer’s payroll taxes) remained constant by
+   increasing wages. The estimates differ from those of the tax expenditure for the exclusion. The tax expenditure represents the change in tax revenues if the
+   amount of excluded compensation was taxed and was larger than the tax value. Neither measure reflects employees’ behavioral responses to the change.
+l. The estimates shown, which JCT produced, do not include effects stemming from the deduction for people over age 65.
+m. For Medicaid, spending reflects medical services for noninstitutionalized enrollees under age 65 who have full Medicaid benefits.
+n. Under section 1332 of the ACA, states may apply for waivers from some of the rules governing insurance markets or programs offering health insurance
+   established by the ACA. Waivers are required to be budget neutral and to provide comparable levels of insurance coverage.
+o. Estimated Medicare spending for benefits net of offsetting receipts for noninstitutionalized Medicare beneficiaries under age 65. Estimates include Part D
+   spending by the federal government for Medicare beneficiaries under 65.
+p. Excludes the associated effects on revenues of changes in taxable compensation, which are included in the estimate of the tax exclusion for employment-based insurance.
+About This Document
+
+Each year, the Congressional Budget Office issues a series of publications describing its projections of
+the federal budget. This report provides background information that helps explain some of the pro-
+jections in the most recent of those publications and also provides updated estimates. In keeping with
+CBO’s mandate to provide objective, impartial analysis, the report makes no recommendations.
+
+Carolyn Ugolino and Emily Vreeland prepared the report. Katherine Feinerman, Stuart Hammond,
+Caroline Hanson, Christian Henry, Nianyi Hong, Ben Hopkins, Sean Lyons, Eamon Molloy,
+Romain Parsad, Allison Percy, Lisa Ramirez-Branum, Sarah Sajewski, Robert Stewart, Chris Zogby,
+and the staff of the Joint Committee on Taxation contributed to the analysis. Chad Chirico,
+Carrie H. Colla, Berna Demiralp, Theresa Gullo, Tamara Hayford, Leo Lex, Sarah Masi,
+Alexandra Minicozzi, and Chapin White provided guidance and comments. Jared Hirschfield fact-
+checked the report.
+
+Bill Kramer of the Purchaser Business Group on Health commented on an earlier draft. The assis-
+tance of an external reviewer implies no responsibility for the final product; that responsibility rests
+solely with CBO.
+
+Mark Hadley and Jeffrey Kling reviewed the report. John Skeen edited it, and Casey Labrack created
+the graphics and prepared the text for publication. The report is available on CBO’s website at
+www.cbo.gov/publication/57962.
+
+CBO seeks feedback to make its work as useful as possible. Please send any comments to
+communications@cbo.gov.
+
+
+
+
+Phillip L. Swagel
+Director
+June 2022
+

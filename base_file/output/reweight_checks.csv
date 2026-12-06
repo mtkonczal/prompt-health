@@ -1,0 +1,12 @@
+measure,census,cbo_civ,v3
+population 0-18,76.49,76.72,77.82
+population 19-64,196.85,198.81,205.58
+population 65+,65.21,65.18,65.55
+population under 65,273.35,275.53,283.4
+coverage employment_based,161.555423589997,,162.265743212384
+coverage medicaid_chip,72.82895557,,74.4263738138731
+coverage medicare,6.68598288,,6.95722673862162
+coverage nongroup_and_bhp,19.7656320799999,,20.5229292751413
+coverage other,7.97832934,,8.3336709037979
+coverage population_total,273.347348009995,,283.404828
+coverage uninsured,26.0266617599999,,27.6162276573062

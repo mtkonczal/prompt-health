@@ -1,0 +1,415 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cracking HISIM2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* Layout: one reading column on a plain light page, a sticky tab bar, open sections separated by space rather than boxes. */
+:root {
+  --bg: #ffffff;
+  --fg: #1a2230;
+  --muted: #4d5866;
+  --rule: #d9dde3;
+  --accent: #1d5c7a;
+  --ok: #2f6f45;
+  --warn: #8a5a00;
+  --bad: #a3392f;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 820px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+header .wrap { padding-block: 36px 8px; }
+h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 5vw, 40px); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+.dek { color: var(--muted); max-width: 60ch; margin: 0; }
+
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
+nav.tabs .wrap { display: flex; gap: 8px; overflow-x: auto; }
+nav.tabs button { font: 500 15px/1 var(--sans); color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 16px 4px 13px; margin-right: 12px; cursor: pointer; white-space: nowrap; }
+nav.tabs button:hover { color: var(--fg); }
+nav.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+@media (max-width: 420px) { nav.tabs button { font-size: 14px; margin-right: 2px; } }
+nav.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+main .wrap { padding-block: 36px 72px; }
+section.panel { display: grid; gap: 40px; }
+[hidden] { display: none !important; }
+section.panel + section.panel { margin-top: 64px; }
+h2 { font-family: var(--serif); font-weight: 600; font-size: 25px; line-height: 1.25; margin: 0; text-wrap: balance; }
+h3 { font-size: 17px; font-weight: 600; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.block { display: grid; gap: 14px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 68ch; }
+a { color: var(--accent); text-underline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: .9em; }
+.lede { font-size: 19px; line-height: 1.55; max-width: 62ch; }
+.muted { color: var(--muted); }
+
+/* Key facts: plain two-column definition list */
+dl.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; margin: 0; }
+dl.facts div { min-width: 0; }
+dl.facts dt { font-size: 14px; color: var(--muted); }
+dl.facts dd { margin: 2px 0 0; font-weight: 500; }
+@media (max-width: 560px) { dl.facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Model steps: a real sequence, laid out as an ordered list */
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; counter-reset: s; }
+ol.steps li { counter-increment: s; min-width: 0; }
+ol.steps li b { display: block; margin-bottom: 2px; }
+ol.steps li b::before { content: counter(s) ". "; color: var(--accent); }
+ol.steps li span { color: var(--muted); font-size: 15px; }
+@media (max-width: 560px) { ol.steps { grid-template-columns: 1fr; } }
+
+/* Tables: row rules kept because they separate real records */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule); }
+th { font-size: 14px; font-weight: 600; color: var(--muted); }
+td.date { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+td.pct { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; padding-right: 0; }
+th.pct { text-align: right; padding-right: 0; }
+.s-ok { color: var(--ok); font-weight: 500; }
+.s-warn { color: var(--warn); font-weight: 500; }
+.s-bad { color: var(--bad); font-weight: 500; }
+
+/* Public vs. not public: two open columns */
+.ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; }
+.ledger > div { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.ledger h3.s-ok { color: var(--ok); }
+.ledger h3.s-bad { color: var(--bad); }
+@media (max-width: 640px) { .ledger { grid-template-columns: 1fr; } }
+
+/* Odds bars encode the estimate */
+.odds { display: grid; gap: 20px; }
+.odd { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 6px 16px; align-items: end; }
+.odd .lbl { font-weight: 600; }
+.odd .lbl small { display: block; font-weight: 400; color: var(--muted); font-size: 15px; }
+.odd .num { font-size: 20px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.bar { grid-column: 1 / -1; height: 8px; background: #eceff2; border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; }
+.bar i.lo { background: var(--bad); } .bar i.mid { background: var(--warn); } .bar i.hi { background: var(--ok); }
+
+ol.phases { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; max-width: 70ch; }
+figure { margin: 0; display: grid; gap: 8px; }
+figure img { width: 100%; height: auto; display: block; }
+figcaption { font-size: 14px; color: var(--muted); }
+.eq { font-family: var(--serif); font-size: 18px; overflow-x: auto; padding-block: 4px; }
+pre.cmd { margin: 0; font-family: var(--mono); font-size: 14px; background: #f1f3f5; padding: 10px 12px; border-radius: 4px; overflow-x: auto; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.foot { font-size: 14px; color: var(--muted); }
+</style>
+
+<header>
+  <div class="wrap">
+    <h1>Cracking HISIM2</h1>
+    <p class="dek">What CBO's health coverage model is, what CBO has published about it, and how close an outside team could get to running a working replica locally.</p>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <div class="wrap">
+    <button role="tab" id="tab-summary" aria-controls="summary" data-tab="summary">What it is</button>
+    <button role="tab" id="tab-public" aria-controls="public" data-tab="public">Public vs. private</button>
+    <button role="tab" id="tab-feasibility" aria-controls="feasibility" data-tab="feasibility">Can we rebuild it?</button>
+    <button role="tab" id="tab-pgm" aria-controls="pgm" data-tab="pgm">Premium growth model</button>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<!-- Tab 1 -->
+<section class="panel" id="summary" role="tabpanel" aria-labelledby="tab-summary">
+  <p class="lede">HISIM2 is the microsimulation model CBO uses to project where Americans under 65 get health insurance, what that coverage costs, and how those numbers change when Congress changes the law. When CBO says a bill would leave millions more people uninsured, HISIM2 is usually the engine behind the number.</p>
+
+  <dl class="facts">
+    <div><dt>Universe</dt><dd>Civilian noninstitutional population under 65</dd></div>
+    <div><dt>Outputs</dt><dd>Coverage by source and premiums</dd></div>
+    <div><dt>Base data</dt><dd>CPS ASEC microdata</dd></div>
+    <div><dt>Horizon</dt><dd>CBO's 10 to 11 year baseline window</dd></div>
+    <div><dt>In use since</dt><dd>Spring 2019 baseline</dd></div>
+    <div><dt>Updated</dt><dd>At least once a year</dd></div>
+  </dl>
+
+  <div class="block">
+    <h2>What it does</h2>
+    <p>HISIM2 replaced CBO's original HISIM, documented in 2007. It produces two kinds of numbers:</p>
+    <ul class="plain">
+      <li><b>Baseline projections</b> of coverage under current law: employment-based, nongroup (marketplace and off-marketplace), Medicaid and CHIP, other public coverage, and uninsured, year by year.</li>
+      <li><b>Cost estimates</b> for legislation that touches coverage: subsidy changes, Medicaid eligibility and work requirements, mandates, reinsurance, public options. HISIM2 outputs feed JCT's tax models and CBO's Medicaid and Medicare models, which turn enrollment shifts into federal dollars.</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Build the population</b><span>Start from CPS ASEC. Impute firm size, offers, immigration status, capital gains, taxes, health spending, and Medicaid/CHIP eligibility. Age the file forward and reweight to CBO's projections.</span></li>
+      <li><b>Build synthetic employers</b><span>Each offered worker gets a synthetic firm of co-workers. The firm decides whether to offer and which plan type (HDHP, HMO, PPO) maximizes workers' valuation net of cost.</span></li>
+      <li><b>Households choose coverage</b><span>Health insurance units maximize utility in a generalized nested logit over income, taxes, net premiums, out-of-pocket risk, and penalties.</span></li>
+      <li><b>Clear the nongroup market</b><span>Premiums depend on who enrolls, and enrollment depends on premiums. The model resolves the two together, then reports coverage and premiums.</span></li>
+    </ol>
+  </div>
+
+  <div class="block">
+    <h3>The choice set</h3>
+    <p>Households pick among five nests: employment-based coverage, nongroup coverage through the marketplace, nongroup coverage outside it, public coverage, and no coverage.</p>
+    <p>The original HISIM applied elasticities to price changes. HISIM2 is structural. Households maximize expected utility over log income, 14 health states, out-of-pocket exposure, and unpaid medical debt, so a policy enters the model through budget constraints rather than through an assumed elasticity. Most utility parameters are calibrated so the base year reproduces observed coverage; scale, dissimilarity, and allocation parameters come from the literature.</p>
+  </div>
+
+  <p class="muted">For us, CBO scores are the yardstick in every coverage debate. A local model close to HISIM2 would let us pre-score proposals and explain why CBO's numbers land where they do.</p>
+</section>
+
+<!-- Tab 2 -->
+<section class="panel" id="public" role="tabpanel" aria-labelledby="tab-public">
+  <p class="lede">CBO has been unusually open about HISIM2's design. It has published the architecture, the data pipeline, and illustrative code. It has not published the full code, the calibrated parameters, the prepared microdata, or the confidential inputs that make the model run.</p>
+
+  <div class="ledger">
+    <div>
+      <h3 class="s-ok">Public</h3>
+      <ul class="plain">
+        <li>Model architecture: units, nests, utility arguments, firm objective</li>
+        <li>Data sources and preparation steps, in detail (2019 working paper)</li>
+        <li>Calibration targets and their sources</li>
+        <li>Code segments from April 2019 (simulation pieces) and May 2020 (firm offer decisions)</li>
+        <li>Synthetic-firm construction methods (2021 working paper)</li>
+        <li>Annual baseline coverage tables and every published cost estimate</li>
+        <li>Most raw inputs: CPS ASEC, MEPS-HC, NHIS, MEPS-IC tables, KFF/HRET survey, CMS enrollment and MLR data, NHEA</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="s-bad">Not public</h3>
+      <ul class="plain">
+        <li>Full code base: data prep, calibration, simulation, and output routines</li>
+        <li>The calibrated parameter vector for any given baseline</li>
+        <li>The finished analysis file (imputed, aged, reweighted CPS)</li>
+        <li>Synthetic-firm clusters built from IRS administrative tax data (CBO with JCT)</li>
+        <li>MEPS-IC microdata, which Census restricts</li>
+        <li>Restricted Medicaid administrative data (MSIS, MAX, T-MSIS) as CBO uses it</li>
+        <li>Year-specific changes since the last documentation, and the links to JCT's models</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>The paper trail</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Date</th><th>Document</th><th>What it gives us</th></tr></thead>
+        <tbody>
+          <tr><td class="date">2007</td><td><a href="https://www.cbo.gov/publication/19224">Original HISIM technical description</a></td><td>The elasticity-based predecessor. Useful for lineage only.</td></tr>
+          <tr><td class="date">Apr 2019</td><td><a href="https://www.cbo.gov/publication/55097">HISIM2 slide deck (spring 2019 baseline)</a> with code segments ZIP</td><td>Core architecture and the first released code, a subset covering key simulation steps.</td></tr>
+          <tr><td class="date">Apr 2019</td><td><a href="https://www.cbo.gov/publication/55087">Sources and Preparation of Data Used in HISIM2</a> (Banthin et al.)</td><td>The data recipe: CPS ASEC base year 2015, every imputation, reweighting, calibration targets.</td></tr>
+          <tr><td class="date">Jul 2019</td><td><a href="https://www.cbo.gov/publication/55498">Presentation at AEI</a></td><td>Overview. Notes the full code covers data prep, calibration, simulation, and output, of which only a subset is released.</td></tr>
+          <tr><td class="date">Apr 2020</td><td><a href="https://www.cbo.gov/publication/56303">How CBO Models Firms' Behavior in HISIM2</a></td><td>Firm offer and plan-type decisions. Second code release followed on May 22, 2020.</td></tr>
+          <tr><td class="date">Jul 2021</td><td><a href="https://www.slideshare.net/slideshow/hisim2-the-health-insurance-simulation-model-used-in-preparing-cbos-july-2021-baseline-budget-projections/249625414">HISIM2 deck (July 2021 baseline)</a></td><td>Updated nested logit structure, utility arguments, base year 2017, pandemic adjustments.</td></tr>
+          <tr><td class="date">Dec 2021</td><td><a href="https://www.cbo.gov/publication/57431">Data and Methods for Constructing Synthetic Firms</a> (WP 2021-15)</td><td>How synthetic firms are built, and why that step needs confidential tax data.</td></tr>
+          <tr><td class="date">Jun 2023</td><td><a href="https://www.healthaffairs.org/doi/10.1377/hlthaff.2023.00325">Health Affairs article</a> and <a href="https://www.healthaffairs.org/doi/suppl/10.1377/hlthaff.2023.00325/suppl_file/2023-00325_suppl_appendix.pdf">appendix</a></td><td>Most recent model description. Compares HISIM2 with Urban's HIPSM and RAND's COMPARE.</td></tr>
+          <tr><td class="date">Annual</td><td><a href="https://www.cbo.gov/topics/health-care/methods-analyzing-health-insurance-coverage">CBO coverage methods page</a> and baseline reports</td><td>Year-by-year output targets to validate against.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Gray zones</h2>
+    <ul class="plain">
+      <li><b>Code language and contents.</b> Both code releases are SAS 9.4: six segments on household choice (2019) and six on employer offers (2020), with variable dictionaries. They are excerpts; the data preparation, calibration, and output routines are not included.</li>
+      <li><b>CBO's GitHub.</b> The <a href="https://github.com/US-CBO">US-CBO organization</a> has 36 public repos and none is HISIM2. Two look adjacent: <span class="mono">CPS-tax-filing-units</span> and <span class="mono">means_tested_transfer_imputations</span>, both in Stata. Whether they share code with HISIM2's data pipeline is unverified.</li>
+      <li><b>Drift since 2021 to 2023.</b> The model changes every year. Its handling of enhanced premium tax credit expiration, the 2025 reconciliation law, and Medicaid unwinding shows up in outputs but is only partly documented.</li>
+      <li><b>Confidentiality notes.</b> The 2019 data paper appears to flag confidential sources in its tables. I could not confirm the full list.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Tab 3 -->
+<section class="panel" id="feasibility" role="tabpanel" aria-labelledby="tab-feasibility">
+  <p class="lede">We cannot get CBO's model. We can probably build a close cousin. The odds depend on what "crack it" means.</p>
+
+  <div class="block">
+    <h2>Odds by goal</h2>
+    <p class="muted">These are my judgment calls, not the output of a calculation.</p>
+    <div class="odds">
+      <div class="odd"><div class="lbl">Get CBO's actual code and parameters<small>Not available through any public channel. Only CBO can release it.</small></div><div class="num">~0%</div><div class="bar"><i class="lo" style="width:2%"></i></div></div>
+      <div class="odd"><div class="lbl">Replicate CBO estimates exactly<small>Matching to the hundred thousand on coverage changes. Confidential inputs put this out of reach.</small></div><div class="num">&lt;5%</div><div class="bar"><i class="lo" style="width:5%"></i></div></div>
+      <div class="odd"><div class="lbl">Land within about 20% of CBO's policy scores<small>On standard ACA and Medicaid policies.</small></div><div class="num">45%</div><div class="bar"><i class="mid" style="width:45%"></i></div></div>
+      <div class="odd"><div class="lbl">Rank policies the way CBO would<small>Right sign and rough magnitude.</small></div><div class="num">70%</div><div class="bar"><i class="hi" style="width:70%"></i></div></div>
+      <div class="odd"><div class="lbl">Reproduce the baseline<small>Coverage by source and year within a couple million, since we can calibrate directly to CBO's published tables.</small></div><div class="num">80%</div><div class="bar"><i class="hi" style="width:80%"></i></div></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Component by component</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Component</th><th>Status</th><th>Our substitute</th><th class="pct">Odds</th></tr></thead>
+        <tbody>
+          <tr><td>Choice model (nested logit, utility)</td><td class="s-ok">Documented</td><td>Implement from the decks plus Train (2009) and Wen and Koppelman (2001).</td><td class="pct">85%</td></tr>
+          <tr><td>Eligibility, taxes, subsidies</td><td class="s-ok">Rules are law</td><td>PolicyEngine-US (open source) or NBER TAXSIM for ACA credits, Medicaid/CHIP eligibility, and tax liability.</td><td class="pct">85%</td></tr>
+          <tr><td>Base microdata</td><td class="s-warn">Recipe public</td><td>CPS ASEC from IPUMS, following the 2019 data paper's imputations with MEPS-HC, SOI tables, and the Borjas method.</td><td class="pct">70%</td></tr>
+          <tr><td>Nongroup premium loop</td><td class="s-warn">Partly documented</td><td>Risk-pool premium solved by fixed-point iteration, calibrated to CMS rate and MLR data.</td><td class="pct">65%</td></tr>
+          <tr><td>Calibrated parameters</td><td class="s-bad">Not public</td><td>Re-calibrate to public targets, then tune against CBO's published scores.</td><td class="pct">50%</td></tr>
+          <tr><td>Synthetic firms</td><td class="s-bad">Confidential IRS data</td><td>Approximate firm composition from MEPS-IC tables, Census SUSB, and the KFF/HRET survey.</td><td class="pct">40%</td></tr>
+          <tr><td>Annual updates</td><td class="s-bad">Moving target</td><td>Re-target each new baseline release and accept a lag.</td><td class="pct">50%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Each figure is the chance we get that piece close enough that it does not dominate the error in final scores. They are not independent, so they do not multiply into the odds above.</p>
+  </div>
+
+  <div class="block">
+    <h2>The real reverse-engineering move</h2>
+    <p>Most of what is hidden in HISIM2 is its parameters, and CBO publishes a lot of output. Every baseline table and every coverage score is a moment the true model satisfies. We can treat this as indirect inference: build the documented structure, then search for parameters that reproduce CBO's baselines and its scores for past legislation, such as enhanced premium tax credits, the 2025 reconciliation law's Medicaid provisions, individual mandate repeal, and public option and reinsurance estimates. Hold some scores out of the fit and test against them. Error on those held-out scores is the honest measure of how close we are.</p>
+    <p>The limit is the synthetic-firm model. Anything touching employer offers, ICHRAs, or the employer tax exclusion will carry our largest errors, because that component rests on data we cannot see.</p>
+  </div>
+
+  <div class="block">
+    <h2>What it would take</h2>
+    <ol class="phases">
+      <li><b>Read the released code (1 to 2 weeks).</b> Download both ZIPs by hand from the 55097 and 56303 pages. How complete they are changes every estimate on this page.</li>
+      <li><b>Build the population file (1 to 2 months).</b> CPS ASEC, the 2019 imputation recipe, PolicyEngine-US for eligibility and taxes, and reweighting to CBO demographic projections.</li>
+      <li><b>Build the structure and calibrate the baseline (1 to 2 months).</b> Nested logit choice model, approximate firms, premium loop, calibrated to the current CBO baseline.</li>
+      <li><b>Match scores (1 to 2 months).</b> Fit to a training set of past CBO scores, validate on held-out scores, and keep an internal error table.</li>
+      <li><b>Maintain.</b> Re-target after each CBO baseline and each major score.</li>
+    </ol>
+    <p>Rough scale: 4 to 7 months for one experienced microsimulation economist and one strong research programmer. Urban's HIPSM and RAND's COMPARE are built by larger, longer-running teams and still differ from CBO.</p>
+  </div>
+
+  <div class="block">
+    <h2>Cheaper paths to try first</h2>
+    <ul class="plain">
+      <li><b>Ask CBO.</b> CBO has released HISIM2 code in pieces before, and its transparency policy encourages posting model code. A specific request for updated code segments or parameter tables may get further than we expect.</li>
+      <li><b>Partner.</b> Urban Institute (HIPSM) and RAND (COMPARE) run comparable models and reviewed HISIM2's data paper.</li>
+      <li><b>Narrow the scope.</b> If our proposals are mostly marketplace subsidy and Medicaid changes, skip the firm model and accept larger error on employer-side questions.</li>
+    </ul>
+  </div>
+
+  <p class="foot">Sources: CBO publications 55087, 55097, 55498, 56303, and 57431; CBO's July 2021 HISIM2 slide deck; Health Affairs 10.1377/hlthaff.2023.00325; github.com/US-CBO, checked November 2026. Because cbo.gov blocked automated reading, some details come from secondary copies and search summaries. Verify specifics against the PDFs before citing.</p>
+</section>
+
+<!-- Tab 4 -->
+<section class="panel" id="pgm" role="tabpanel" aria-labelledby="tab-pgm">
+  <p class="lede">The premium growth model is the first piece of HISIM2 we have rebuilt and run ourselves. It is a small model, but HISIM2 uses its output everywhere a premium appears.</p>
+
+  <div class="block">
+    <h2>What it is</h2>
+    <p>HISIM2 needs to know how fast private premiums grow in each projection year. CBO gets that number from a separate model, the premium growth model (PGM). HISIM2 applies the PGM's growth factor to employer premiums, nongroup premiums, deductibles, out-of-pocket limits, and HSA/HRA contributions. CBO publishes the PGM's Stata code, prepared inputs, and outputs on <a href="https://github.com/US-CBO/premium-growth-model" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p>The model forecasts real growth in premiums per enrollee, meaning growth above medical price inflation, from last year's growth and the last six years of income growth:</p>
+    <p class="eq">g<sub>t</sub> = −0.003 + 0.38 g<sub>t−1</sub> + 1.07 ȳ<sub>t</sub><sup>(6)</sup></p>
+    <p class="muted">Estimated on 1999 to 2023 (25 years). g is growth in age/sex-adjusted NHEA spending per enrollee minus growth in the PCE medical price index; ȳ<sup>(6)</sup> is average annual growth in real disposable income per person over six years.</p>
+  </div>
+
+  <div class="block">
+    <h2>What we replicated</h2>
+    <p>We translated CBO's four Stata programs into R and checked each stage against the file CBO committed for it:</p>
+    <ol class="phases">
+      <li><b>Premium history.</b> National Health Expenditure spending per privately insured person, excluding Medigap and the ACA insurance tax, plus a version adjusted for the age and sex mix of enrollees.</li>
+      <li><b>Merge.</b> Every input on one row per year, 1987 to 2036, in both the previous and current versions.</li>
+      <li><b>Nowcast.</b> NHEA data end in 2023, so 2024 and 2025 come from a regression on KFF and BLS survey growth.</li>
+      <li><b>Forecast.</b> The equation above, run forward one year at a time to 2036, plus CBO's judgmental adjustments.</li>
+    </ol>
+    <p>Every stage matches CBO. The largest gap in a forecast growth rate is 0.00002 percentage points, and in a premium level less than one cent. Those gaps are rounding in Stata's single-precision files.</p>
+  </div>
+
+  <div class="block">
+    <h2>What it shows</h2>
+    <figure>
+      <img src="pgm_r/output/baseline_2026/premium_growth_2026.png" alt="Line chart of growth in private premiums per enrollee, 2005 to 2036. History peaks at 9.4 percent in 2023. The Winter 2026 baseline projects 7.4, 7.3 and 7.2 percent for 2024 to 2026, then about 4.5 to 4.8 percent. The Spring 2025 baseline was lower in 2026 to 2030." width="1350" height="780">
+      <figcaption>Growth in private premiums per enrollee, nominal, age/sex adjusted. Produced by our R replication.</figcaption>
+    </figure>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Year</th><th class="num">CBO Winter 2026</th><th class="num">CBO Spring 2025</th><th class="num">Same model, no adjustments</th></tr></thead>
+        <tbody>
+          <tr><td>2024</td><td class="num">7.41%</td><td class="num">7.41%</td><td class="num">5.28%</td></tr>
+          <tr><td>2025</td><td class="num">7.27%</td><td class="num">7.87%</td><td class="num">5.67%</td></tr>
+          <tr><td>2026</td><td class="num">7.15%</td><td class="num">5.49%</td><td class="num">4.95%</td></tr>
+          <tr><td>2027</td><td class="num">5.25%</td><td class="num">4.39%</td><td class="num">4.42%</td></tr>
+          <tr><td>2028</td><td class="num">4.84%</td><td class="num">4.34%</td><td class="num">4.52%</td></tr>
+          <tr><td>2030</td><td class="num">4.44%</td><td class="num">4.30%</td><td class="num">4.40%</td></tr>
+          <tr><td>2036</td><td class="num">4.79%</td><td class="num"></td><td class="num">4.79%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">The last column is our counterfactual, not a CBO number: the same estimated model and data without CBO's judgmental boosts.</p>
+    <ul class="plain">
+      <li><b>The 2026 revision is mostly judgment.</b> CBO raised 2026 growth from 5.49% to 7.15%. Of that 1.66 points, 1.39 come from changed judgmental adjustments, mainly a new 1.5-point boost to 2026 real growth. CBO's current boosts are +2.0, +1.5 and +1.5 points in 2024 to 2026, which it attributes to stakeholder interviews about specialty drugs, GLP-1s, behavioral health, and hospital prices. A new macro forecast adds 0.30 points; new data and re-estimation change almost nothing.</li>
+      <li><b>The boosts compound.</b> They leave 2036 premiums per enrollee 7.1% higher than the unadjusted model path. In HISIM2, higher premiums raise marketplace subsidies and the value of the tax exclusion for employer coverage, so this judgment flows into CBO's budget estimates.</li>
+      <li><b>The long run rests on one coefficient.</b> In steady state, each point of real income growth per person adds about 1.74 points to real premium growth. That multiplier drives growth after 2030, and its income coefficient has a t-statistic of about 2.1 on 25 observations.</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <h2>Raw data versus CBO's summaries</h2>
+    <p>CBO commits processed inputs, not raw source files. Everything from those inputs to the final forecast is rebuilt. Of the steps that create the inputs, we have rebuilt the CPS age/sex index from raw IPUMS microdata; the others still use CBO's processed files.</p>
+    <p>The index rebuild used IPUMS extract 92: every ASEC from 1988 to 2026, 6.8 million person records. It matches CBO's index in every year to about one part in 100 million, every age/sex share matches, and rerunning the model on it leaves the forecast unchanged. The extract also includes the 2026 ASEC, which the next baseline will need. This is the first HISIM2 input we have built from raw CPS data; HISIM2's own base file will come from the same source.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Input</th><th>Source</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Age and sex of the privately insured</td><td>CPS ASEC via IPUMS, weighted by Yamamoto (2013) cost factors</td><td class="s-ok">Rebuilt from raw data; matches CBO</td></tr>
+          <tr><td>Private insurance spending and enrollment</td><td>CMS National Health Expenditure Accounts, Table 21</td><td class="s-warn">CBO's file; public spreadsheet, can rebuild</td></tr>
+          <tr><td>Employer premium growth</td><td>KFF Employer Health Benefits Survey</td><td class="s-warn">CBO's file; public, can rebuild</td></tr>
+          <tr><td>Health insurance cost growth</td><td>A BLS monthly series; the repo does not name it</td><td class="s-warn">CBO's file; rebuild once the series is identified</td></tr>
+          <tr><td>Income, population, PCE prices, PCE medical prices</td><td>CBO's internal macro forecast</td><td class="s-bad">CBO's file; raw forecast not public</td></tr>
+          <tr><td>Judgmental adjustments</td><td>CBO analysts</td><td class="s-bad">Hardcoded in CBO's code</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Reports and code</h2>
+    <ul class="plain">
+      <li><a href="pgm_r/pgm_replication_report.html" target="_blank" rel="noopener">Our replication report</a>: validation, equation, bridge from the previous baseline, and the no-adjustment counterfactual. Rendered with Quarto.</li>
+      <li><a href="https://us-cbo.github.io/premium-growth-model/report/baseline_2026/report.html" target="_blank" rel="noopener">CBO's Premium Growth Model Annual Report: 2026</a>: CBO's own Quarto report, on its GitHub site. A copy is in our folder at <span class="mono">references/code_releases/github/premium-growth-model/docs/report/baseline_2026/report.html</span>.</li>
+      <li><a href="https://github.com/US-CBO/premium-growth-model" target="_blank" rel="noopener">CBO's Stata code and data</a></li>
+    </ul>
+    <p>To rerun locally from the project folder (the second command also reruns the model):</p>
+    <pre class="cmd">Rscript pgm_r/run_pgm.R
+quarto render pgm_r/pgm_replication_report.qmd</pre>
+    <p>To rebuild the CPS index from IPUMS (needs an IPUMS API key):</p>
+    <pre class="cmd">Rscript data_pipeline/ipums_cps/01_request_pgm_extract.R
+Rscript pgm_r/run_cps_index.R</pre>
+  </div>
+</section>
+
+</div>
+</main>
+
+<script>
+(function () {
+  // Panels are visible by default; the script hides inactive ones so the page still reads fully without JavaScript.
+  var ids = ["summary", "public", "feasibility", "pgm"];
+  function show(id) {
+    if (ids.indexOf(id) < 0) id = "summary";
+    ids.forEach(function (t) {
+      document.getElementById(t).hidden = (t !== id);
+      var b = document.getElementById("tab-" + t);
+      b.setAttribute("aria-selected", t === id ? "true" : "false");
+      b.tabIndex = t === id ? 0 : -1;
+    });
+  }
+  document.querySelectorAll("nav.tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("data-tab");
+      if (location.hash !== "#" + id) location.hash = id; else show(id);
+      window.scrollTo(0, 0);
+    });
+    b.addEventListener("keydown", function (e) {
+      var i = ids.indexOf(b.getAttribute("data-tab"));
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        var n = ids[(i + (e.key === "ArrowRight" ? 1 : ids.length - 1)) % ids.length];
+        location.hash = n; document.getElementById("tab-" + n).focus();
+      }
+    });
+  });
+  window.addEventListener("hashchange", function () { show(location.hash.slice(1)); });
+  show(location.hash.slice(1));
+})();
+</script>

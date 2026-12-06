@@ -1,0 +1,620 @@
+year,table,row,pass,married,status_on_tax_return,kinship_to_head,dependents,cbo_value,our_value,cbo_pop_mln,our_pop_mln,our_pop_mln_unrounded,pop_diff,key_match,match
+2022,crosswalk,,,,wage,wsal_val,,10747802,10747802,,,,,TRUE,TRUE
+2022,crosswalk,,,,selfemp,frse_val,,42911,42911,,,,,TRUE,TRUE
+2022,crosswalk,,,,selfemp,semp_val,,488845,488845,,,,,TRUE,TRUE
+2022,crosswalk,,,,interest,oi_val,,2,2,,,,,TRUE,TRUE
+2022,crosswalk,,,,interest,trdint_val,,69155,69155,,,,,TRUE,TRUE
+2022,crosswalk,,,,dividends,div_val,,179983,179983,,,,,TRUE,TRUE
+2022,crosswalk,,,,dividends,oi_val,,77,77,,,,,TRUE,TRUE
+2022,crosswalk,,,,est_trust,oi_val,,15,15,,,,,TRUE,TRUE
+2022,crosswalk,,,,est_trust,srvs_val,,16283,16283,,,,,TRUE,TRUE
+2022,crosswalk,,,,rental,oi_val,,253,253,,,,,TRUE,TRUE
+2022,crosswalk,,,,rental,rnt_val,,208849,208849,,,,,TRUE,TRUE
+2022,crosswalk,,,,annuity,ann_val,,57474,57474,,,,,TRUE,TRUE
+2022,crosswalk,,,,annuity,oi_val,,12,12,,,,,TRUE,TRUE
+2022,crosswalk,,,,annuity,srvs_val,,5813,5813,,,,,TRUE,TRUE
+2022,crosswalk,,,,distrbns,dbtn_val,,221475,221475,,,,,TRUE,TRUE
+2022,crosswalk,,,,retirement,dsab_val,,23242,23242,,,,,TRUE,TRUE
+2022,crosswalk,,,,retirement,oi_val,,583,583,,,,,TRUE,TRUE
+2022,crosswalk,,,,retirement,pnsn_val,,457635,457635,,,,,TRUE,TRUE
+2022,crosswalk,,,,retirement,srvs_val,,43402,43402,,,,,TRUE,TRUE
+2022,crosswalk,,,,SS,ss_val,,1044383,1044383,,,,,TRUE,TRUE
+2022,crosswalk,,,,UC,dsab_val,,873,873,,,,,TRUE,TRUE
+2022,crosswalk,,,,UC,uc_val,,16292,16292,,,,,TRUE,TRUE
+2022,crosswalk,,,,VET,vet_val,,98196,98196,,,,,TRUE,TRUE
+2022,crosswalk,,,,WC,dsab_val,,15883,15883,,,,,TRUE,TRUE
+2022,crosswalk,,,,WC,oi_val,,71,71,,,,,TRUE,TRUE
+2022,crosswalk,,,,WC,srvs_val,,15,15,,,,,TRUE,TRUE
+2022,crosswalk,,,,WC,wc_val,,9234,9234,,,,,TRUE,TRUE
+2022,crosswalk,,,,SSI,ssi_val,,52651,52651,,,,,TRUE,TRUE
+2022,crosswalk,,,,other,oi_val,,10906,10906,,,,,TRUE,TRUE
+2022,crosswalk,,,,pvt_tfrs,csp_val,,20122,20122,,,,,TRUE,TRUE
+2022,crosswalk,,,,pvt_tfrs,fin_val,,22510,22510,,,,,TRUE,TRUE
+2022,crosswalk,,,,pvt_tfrs,oi_val,,4577,4577,,,,,TRUE,TRUE
+2022,crosswalk,,,,edn_assist,ed_val,,68135,68135,,,,,TRUE,TRUE
+2022,crosswalk,,,,pga,oi_val,,185,185,,,,,TRUE,TRUE
+2022,crosswalk,,,,pga,paw_val,,7799,7799,,,,,TRUE,TRUE
+2022,crosswalk,,,,retrmnt_intrst_buildup,rint_val,,274374,274374,,,,,TRUE,TRUE
+2022,kinships,1,base_assignment,No,head,self_head,no dependents,33609,33609,87.834,87.834,87.8344510800009,0,TRUE,TRUE
+2022,kinships,2,base_assignment,No,head,self_head,own kids only,6827,6827,14.082,14.082,14.08223173,0,TRUE,TRUE
+2022,kinships,3,base_assignment,No,qualifying child,child,own kids only,11107,11107,24.179,24.179,24.17908733,3.5527136788005e-15,TRUE,TRUE
+2022,kinships,4,base_assignment,No,qualifying relative,child,own kids only,383,383,1.094,1.094,1.0940909,0,TRUE,TRUE
+2022,kinships,5,base_assignment,No,head,self_head,non-kid dependents present,2276,2276,5.067,5.067,5.06734124000001,0,TRUE,TRUE
+2022,kinships,6,base_assignment,No,qualifying child,child,non-kid dependents present,703,703,1.561,1.561,1.56096009,0,TRUE,TRUE
+2022,kinships,7,base_assignment,No,qualifying child,foster kid,non-kid dependents present,34,34,0.072,0.072,0.07217494,1.38777878078145e-17,TRUE,TRUE
+2022,kinships,8,base_assignment,No,qualifying child,grand child,non-kid dependents present,565,565,1.224,1.224,1.22355431,0,TRUE,TRUE
+2022,kinships,9,base_assignment,No,qualifying child,sibling,non-kid dependents present,367,367,0.886,0.886,0.88608628,0,TRUE,TRUE
+2022,kinships,10,base_assignment,No,qualifying child,other relative,non-kid dependents present,367,367,0.852,0.852,0.85248715,0,TRUE,TRUE
+2022,kinships,11,base_assignment,No,qualifying child,non-relative with relatives,non-kid dependents present,78,78,0.166,0.166,0.16596585,0,TRUE,TRUE
+2022,kinships,12,base_assignment,No,qualifying child,non-relative without relatives,non-kid dependents present,47,47,0.098,0.098,0.09844548,0,TRUE,TRUE
+2022,kinships,13,base_assignment,No,qualifying relative,child,non-kid dependents present,72,72,0.185,0.185,0.18522162,0,TRUE,TRUE
+2022,kinships,14,base_assignment,No,qualifying relative,foster kid,non-kid dependents present,1,1,0.003,0.003,0.00346985,0,TRUE,TRUE
+2022,kinships,15,base_assignment,No,qualifying relative,grand child,non-kid dependents present,44,44,0.135,0.135,0.13490751,0,TRUE,TRUE
+2022,kinships,16,base_assignment,No,qualifying relative,sibling,non-kid dependents present,185,185,0.476,0.476,0.47599798,5.55111512312578e-17,TRUE,TRUE
+2022,kinships,17,base_assignment,No,qualifying relative,unmarried partner,non-kid dependents present,367,367,0.895,0.895,0.89468026,0,TRUE,TRUE
+2022,kinships,18,base_assignment,No,qualifying relative,parent,non-kid dependents present,576,576,1.239,1.239,1.23894384,0,TRUE,TRUE
+2022,kinships,19,base_assignment,No,qualifying relative,other relative,non-kid dependents present,140,140,0.349,0.349,0.34872775,5.55111512312578e-17,TRUE,TRUE
+2022,kinships,20,base_assignment,No,qualifying relative,non-relative with relatives,non-kid dependents present,7,7,0.013,0.013,0.01271336,1.73472347597681e-18,TRUE,TRUE
+2022,kinships,21,base_assignment,Yes,head,self_head,no dependents,14318,14318,35.087,35.087,35.0866219100003,0,TRUE,TRUE
+2022,kinships,22,base_assignment,Yes,spouse,self_spouse,no dependents,14318,14318,35.087,35.087,35.0866219100003,0,TRUE,TRUE
+2022,kinships,23,base_assignment,Yes,head,self_head,own kids only,13778,13778,27.036,27.036,27.0359535000001,0,TRUE,TRUE
+2022,kinships,24,base_assignment,Yes,spouse,self_spouse,own kids only,13778,13778,27.036,27.036,27.0359535000001,0,TRUE,TRUE
+2022,kinships,25,base_assignment,Yes,qualifying child,child,own kids only,26678,26678,53.996,53.996,53.9960663599998,0,TRUE,TRUE
+2022,kinships,26,base_assignment,Yes,qualifying relative,child,own kids only,523,523,1.528,1.528,1.52783106,0,TRUE,TRUE
+2022,kinships,27,base_assignment,Yes,head,self_head,non-kid dependents present,1222,1222,2.511,2.511,2.51149863,0,TRUE,TRUE
+2022,kinships,28,base_assignment,Yes,spouse,self_spouse,non-kid dependents present,1222,1222,2.511,2.511,2.51149863,0,TRUE,TRUE
+2022,kinships,29,base_assignment,Yes,qualifying child,child,non-kid dependents present,970,970,2.159,2.159,2.15855906,4.44089209850063e-16,TRUE,TRUE
+2022,kinships,30,base_assignment,Yes,qualifying child,foster kid,non-kid dependents present,89,89,0.167,0.167,0.16715615,0,TRUE,TRUE
+2022,kinships,31,base_assignment,Yes,qualifying child,grand child,non-kid dependents present,419,419,0.795,0.795,0.795428179999999,0,TRUE,TRUE
+2022,kinships,32,base_assignment,Yes,qualifying child,sibling,non-kid dependents present,55,55,0.133,0.133,0.13261355,0,TRUE,TRUE
+2022,kinships,33,base_assignment,Yes,qualifying child,other relative,non-kid dependents present,246,246,0.505,0.505,0.50510295,0,TRUE,TRUE
+2022,kinships,34,base_assignment,Yes,qualifying child,non-relative with relatives,non-kid dependents present,16,16,0.03,0.03,0.0302136,0,TRUE,TRUE
+2022,kinships,35,base_assignment,Yes,qualifying child,non-relative without relatives,non-kid dependents present,46,46,0.091,0.091,0.09131802,0,TRUE,TRUE
+2022,kinships,36,base_assignment,Yes,qualifying relative,child,non-kid dependents present,42,42,0.11,0.11,0.10965869,0,TRUE,TRUE
+2022,kinships,37,base_assignment,Yes,qualifying relative,foster kid,non-kid dependents present,1,1,0.002,0.002,0.00237752,0,TRUE,TRUE
+2022,kinships,38,base_assignment,Yes,qualifying relative,grand child,non-kid dependents present,31,31,0.091,0.091,0.09139554,0,TRUE,TRUE
+2022,kinships,39,base_assignment,Yes,qualifying relative,sibling,non-kid dependents present,30,30,0.089,0.089,0.0893961,0,TRUE,TRUE
+2022,kinships,40,base_assignment,Yes,qualifying relative,parent,non-kid dependents present,479,479,0.981,0.981,0.980535579999999,0,TRUE,TRUE
+2022,kinships,41,base_assignment,Yes,qualifying relative,other relative,non-kid dependents present,116,116,0.273,0.273,0.27254856,0,TRUE,TRUE
+2022,kinships,42,base_assignment,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,1,1,0.002,0.002,0.00181454,0,TRUE,TRUE
+2022,kinships,43,collapse_SFs,No,head,self_head,no dependents,33441,33441,87.491,87.491,87.4909557400009,0,TRUE,TRUE
+2022,kinships,44,collapse_SFs,No,head,self_head,own kids only,6454,6454,13.307,13.307,13.30717466,0,TRUE,TRUE
+2022,kinships,45,collapse_SFs,No,qualifying child,child,own kids only,10532,10532,22.951,22.951,22.95096011,0,TRUE,TRUE
+2022,kinships,46,collapse_SFs,No,qualifying relative,child,own kids only,372,372,1.074,1.074,1.07356952,0,TRUE,TRUE
+2022,kinships,47,collapse_SFs,No,head,self_head,non-kid dependents present,2516,2516,5.541,5.541,5.54138834000001,0,TRUE,TRUE
+2022,kinships,48,collapse_SFs,No,qualifying child,child,non-kid dependents present,841,841,1.857,1.857,1.85719371,0,TRUE,TRUE
+2022,kinships,49,collapse_SFs,No,qualifying child,foster kid,non-kid dependents present,34,34,0.072,0.072,0.07217494,1.38777878078145e-17,TRUE,TRUE
+2022,kinships,50,collapse_SFs,No,qualifying child,grand child,non-kid dependents present,818,818,1.776,1.776,1.77597474,0,TRUE,TRUE
+2022,kinships,51,collapse_SFs,No,qualifying child,sibling,non-kid dependents present,421,421,1.004,1.004,1.00350854,0,TRUE,TRUE
+2022,kinships,52,collapse_SFs,No,qualifying child,other relative,non-kid dependents present,429,429,0.988,0.988,0.98772944,0,TRUE,TRUE
+2022,kinships,53,collapse_SFs,No,qualifying child,non-relative with relatives,non-kid dependents present,78,78,0.166,0.166,0.16596585,0,TRUE,TRUE
+2022,kinships,54,collapse_SFs,No,qualifying child,non-relative without relatives,non-kid dependents present,47,47,0.098,0.098,0.09844548,0,TRUE,TRUE
+2022,kinships,55,collapse_SFs,No,qualifying relative,child,non-kid dependents present,165,165,0.395,0.395,0.39522465,0,TRUE,TRUE
+2022,kinships,56,collapse_SFs,No,qualifying relative,foster kid,non-kid dependents present,1,1,0.003,0.003,0.00346985,0,TRUE,TRUE
+2022,kinships,57,collapse_SFs,No,qualifying relative,grand child,non-kid dependents present,50,50,0.153,0.153,0.15253095,0,TRUE,TRUE
+2022,kinships,58,collapse_SFs,No,qualifying relative,sibling,non-kid dependents present,196,196,0.506,0.506,0.50627608,0,TRUE,TRUE
+2022,kinships,59,collapse_SFs,No,qualifying relative,unmarried partner,non-kid dependents present,367,367,0.895,0.895,0.89468026,0,TRUE,TRUE
+2022,kinships,60,collapse_SFs,No,qualifying relative,parent,non-kid dependents present,753,753,1.615,1.615,1.6151159,0,TRUE,TRUE
+2022,kinships,61,collapse_SFs,No,qualifying relative,other relative,non-kid dependents present,192,192,0.458,0.458,0.45827826,0,TRUE,TRUE
+2022,kinships,62,collapse_SFs,No,qualifying relative,non-relative with relatives,non-kid dependents present,7,7,0.013,0.013,0.01271336,1.73472347597681e-18,TRUE,TRUE
+2022,kinships,63,collapse_SFs,Yes,head,self_head,no dependents,14032,14032,34.498,34.498,34.4983212500003,0,TRUE,TRUE
+2022,kinships,64,collapse_SFs,Yes,spouse,self_spouse,no dependents,14032,14032,34.498,34.498,34.4983212500003,0,TRUE,TRUE
+2022,kinships,65,collapse_SFs,Yes,head,self_head,own kids only,13662,13662,26.792,26.792,26.7915504400001,0,TRUE,TRUE
+2022,kinships,66,collapse_SFs,Yes,spouse,self_spouse,own kids only,13662,13662,26.792,26.792,26.7915504400001,0,TRUE,TRUE
+2022,kinships,67,collapse_SFs,Yes,qualifying child,child,own kids only,26474,26474,53.514,53.514,53.5143444599998,0,TRUE,TRUE
+2022,kinships,68,collapse_SFs,Yes,qualifying relative,child,own kids only,519,519,1.519,1.519,1.51924025,2.22044604925031e-16,TRUE,TRUE
+2022,kinships,69,collapse_SFs,Yes,head,self_head,non-kid dependents present,1408,1408,2.878,2.878,2.87838194,0,TRUE,TRUE
+2022,kinships,70,collapse_SFs,Yes,spouse,self_spouse,non-kid dependents present,1408,1408,2.878,2.878,2.87838194,0,TRUE,TRUE
+2022,kinships,71,collapse_SFs,Yes,qualifying child,child,non-kid dependents present,1163,1163,2.604,2.604,2.60429419,0,TRUE,TRUE
+2022,kinships,72,collapse_SFs,Yes,qualifying child,foster kid,non-kid dependents present,89,89,0.167,0.167,0.16715615,0,TRUE,TRUE
+2022,kinships,73,collapse_SFs,Yes,qualifying child,grand child,non-kid dependents present,602,602,1.178,1.178,1.17821619,0,TRUE,TRUE
+2022,kinships,74,collapse_SFs,Yes,qualifying child,sibling,non-kid dependents present,61,61,0.144,0.144,0.14443946,2.77555756156289e-17,TRUE,TRUE
+2022,kinships,75,collapse_SFs,Yes,qualifying child,parent,non-kid dependents present,11,11,0.017,0.017,0.01727365,0,TRUE,TRUE
+2022,kinships,76,collapse_SFs,Yes,qualifying child,other relative,non-kid dependents present,280,280,0.563,0.563,0.56270277,0,TRUE,TRUE
+2022,kinships,77,collapse_SFs,Yes,qualifying child,non-relative with relatives,non-kid dependents present,16,16,0.03,0.03,0.0302136,0,TRUE,TRUE
+2022,kinships,78,collapse_SFs,Yes,qualifying child,non-relative without relatives,non-kid dependents present,46,46,0.091,0.091,0.09131802,0,TRUE,TRUE
+2022,kinships,79,collapse_SFs,Yes,qualifying relative,child,non-kid dependents present,124,124,0.285,0.285,0.28473297,5.55111512312578e-17,TRUE,TRUE
+2022,kinships,80,collapse_SFs,Yes,qualifying relative,foster kid,non-kid dependents present,1,1,0.002,0.002,0.00237752,0,TRUE,TRUE
+2022,kinships,81,collapse_SFs,Yes,qualifying relative,grand child,non-kid dependents present,35,35,0.1,0.1,0.09964405,0,TRUE,TRUE
+2022,kinships,82,collapse_SFs,Yes,qualifying relative,sibling,non-kid dependents present,33,33,0.093,0.093,0.09275812,0,TRUE,TRUE
+2022,kinships,83,collapse_SFs,Yes,qualifying relative,parent,non-kid dependents present,610,610,1.278,1.278,1.27784649,0,TRUE,TRUE
+2022,kinships,84,collapse_SFs,Yes,qualifying relative,other relative,non-kid dependents present,150,150,0.343,0.343,0.34349202,0,TRUE,TRUE
+2022,kinships,85,collapse_SFs,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,1,1,0.002,0.002,0.00181454,0,TRUE,TRUE
+2022,kinships,86,swap_bw_families,No,head,self_head,no dependents,33286,33286,87.206,87.206,87.2064359600009,0,TRUE,TRUE
+2022,kinships,87,swap_bw_families,No,head,self_head,own kids only,6450,6450,13.301,13.301,13.30106625,0,TRUE,TRUE
+2022,kinships,88,swap_bw_families,No,qualifying child,child,own kids only,10369,10369,22.586,22.586,22.58609523,3.5527136788005e-15,TRUE,TRUE
+2022,kinships,89,swap_bw_families,No,qualifying relative,child,own kids only,370,370,1.07,1.07,1.07041366,0,TRUE,TRUE
+2022,kinships,90,swap_bw_families,No,head,self_head,non-kid dependents present,2675,2675,5.832,5.832,5.83201653000001,0,TRUE,TRUE
+2022,kinships,91,swap_bw_families,No,qualifying child,child,non-kid dependents present,831,831,1.836,1.836,1.835666,0,TRUE,TRUE
+2022,kinships,92,swap_bw_families,No,qualifying child,foster kid,non-kid dependents present,34,34,0.072,0.072,0.07217494,1.38777878078145e-17,TRUE,TRUE
+2022,kinships,93,swap_bw_families,No,qualifying child,grand child,non-kid dependents present,919,919,2.004,2.004,2.00392132,0,TRUE,TRUE
+2022,kinships,94,swap_bw_families,No,qualifying child,sibling,non-kid dependents present,470,470,1.094,1.094,1.09446803,0,TRUE,TRUE
+2022,kinships,95,swap_bw_families,No,qualifying child,other relative,non-kid dependents present,461,461,1.059,1.059,1.05900314,0,TRUE,TRUE
+2022,kinships,96,swap_bw_families,No,qualifying child,non-relative with relatives,non-kid dependents present,78,78,0.166,0.166,0.16596585,0,TRUE,TRUE
+2022,kinships,97,swap_bw_families,No,qualifying child,non-relative without relatives,non-kid dependents present,47,47,0.098,0.098,0.09844548,0,TRUE,TRUE
+2022,kinships,98,swap_bw_families,No,qualifying relative,child,non-kid dependents present,167,167,0.398,0.398,0.39838051,0,TRUE,TRUE
+2022,kinships,99,swap_bw_families,No,qualifying relative,foster kid,non-kid dependents present,1,1,0.003,0.003,0.00346985,0,TRUE,TRUE
+2022,kinships,100,swap_bw_families,No,qualifying relative,grand child,non-kid dependents present,50,50,0.153,0.153,0.15253095,0,TRUE,TRUE
+2022,kinships,101,swap_bw_families,No,qualifying relative,sibling,non-kid dependents present,196,196,0.506,0.506,0.50627608,0,TRUE,TRUE
+2022,kinships,102,swap_bw_families,No,qualifying relative,unmarried partner,non-kid dependents present,367,367,0.895,0.895,0.89468026,0,TRUE,TRUE
+2022,kinships,103,swap_bw_families,No,qualifying relative,parent,non-kid dependents present,753,753,1.615,1.615,1.6151159,0,TRUE,TRUE
+2022,kinships,104,swap_bw_families,No,qualifying relative,other relative,non-kid dependents present,192,192,0.458,0.458,0.45827826,0,TRUE,TRUE
+2022,kinships,105,swap_bw_families,No,qualifying relative,non-relative with relatives,non-kid dependents present,7,7,0.013,0.013,0.01271336,1.73472347597681e-18,TRUE,TRUE
+2022,kinships,106,swap_bw_families,Yes,head,self_head,no dependents,13839,13839,34.168,34.168,34.1677800500002,0,TRUE,TRUE
+2022,kinships,107,swap_bw_families,Yes,spouse,self_spouse,no dependents,13839,13839,34.168,34.168,34.1677800500002,0,TRUE,TRUE
+2022,kinships,108,swap_bw_families,Yes,head,self_head,own kids only,13686,13686,26.829,26.829,26.8286760500001,0,TRUE,TRUE
+2022,kinships,109,swap_bw_families,Yes,spouse,self_spouse,own kids only,13686,13686,26.829,26.829,26.8286760500001,0,TRUE,TRUE
+2022,kinships,110,swap_bw_families,Yes,qualifying child,child,own kids only,26303,26303,53.178,53.178,53.1784802599998,7.105427357601e-15,TRUE,TRUE
+2022,kinships,111,swap_bw_families,Yes,qualifying relative,child,own kids only,515,515,1.508,1.508,1.50758526,0,TRUE,TRUE
+2022,kinships,112,swap_bw_families,Yes,head,self_head,non-kid dependents present,1577,1577,3.172,3.172,3.17179753,0,TRUE,TRUE
+2022,kinships,113,swap_bw_families,Yes,spouse,self_spouse,non-kid dependents present,1577,1577,3.172,3.172,3.17179753,0,TRUE,TRUE
+2022,kinships,114,swap_bw_families,Yes,qualifying child,child,non-kid dependents present,1144,1144,2.565,2.565,2.56533091,0,TRUE,TRUE
+2022,kinships,115,swap_bw_families,Yes,qualifying child,foster kid,non-kid dependents present,89,89,0.167,0.167,0.16715615,0,TRUE,TRUE
+2022,kinships,116,swap_bw_families,Yes,qualifying child,grand child,non-kid dependents present,767,767,1.517,1.517,1.51712447,2.22044604925031e-16,TRUE,TRUE
+2022,kinships,117,swap_bw_families,Yes,qualifying child,sibling,non-kid dependents present,62,62,0.147,0.147,0.14725095,0,TRUE,TRUE
+2022,kinships,118,swap_bw_families,Yes,qualifying child,parent,non-kid dependents present,11,11,0.017,0.017,0.01727365,0,TRUE,TRUE
+2022,kinships,119,swap_bw_families,Yes,qualifying child,other relative,non-kid dependents present,295,295,0.592,0.592,0.5920233,0,TRUE,TRUE
+2022,kinships,120,swap_bw_families,Yes,qualifying child,non-relative with relatives,non-kid dependents present,16,16,0.03,0.03,0.0302136,0,TRUE,TRUE
+2022,kinships,121,swap_bw_families,Yes,qualifying child,non-relative without relatives,non-kid dependents present,46,46,0.091,0.091,0.09131802,0,TRUE,TRUE
+2022,kinships,122,swap_bw_families,Yes,qualifying relative,child,non-kid dependents present,128,128,0.296,0.296,0.29638796,0,TRUE,TRUE
+2022,kinships,123,swap_bw_families,Yes,qualifying relative,foster kid,non-kid dependents present,1,1,0.002,0.002,0.00237752,0,TRUE,TRUE
+2022,kinships,124,swap_bw_families,Yes,qualifying relative,grand child,non-kid dependents present,35,35,0.1,0.1,0.09964405,0,TRUE,TRUE
+2022,kinships,125,swap_bw_families,Yes,qualifying relative,sibling,non-kid dependents present,33,33,0.093,0.093,0.09275812,0,TRUE,TRUE
+2022,kinships,126,swap_bw_families,Yes,qualifying relative,parent,non-kid dependents present,610,610,1.278,1.278,1.27784649,0,TRUE,TRUE
+2022,kinships,127,swap_bw_families,Yes,qualifying relative,other relative,non-kid dependents present,150,150,0.343,0.343,0.34349202,0,TRUE,TRUE
+2022,kinships,128,swap_bw_families,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,1,1,0.002,0.002,0.00181454,0,TRUE,TRUE
+2022,kinships,129,final_pass,No,head,self_head,no dependents,32907,32907,86.511,86.511,86.5114134600009,0,TRUE,TRUE
+2022,kinships,130,final_pass,No,head,self_head,own kids only,6828,6828,13.993,13.993,13.99275083,0,TRUE,TRUE
+2022,kinships,131,final_pass,No,qualifying child,child,own kids only,10394,10394,22.628,22.628,22.62782879,0,TRUE,TRUE
+2022,kinships,132,final_pass,No,qualifying relative,child,own kids only,370,370,1.07,1.07,1.07041366,0,TRUE,TRUE
+2022,kinships,133,final_pass,No,head,self_head,non-kid dependents present,2676,2676,5.835,5.835,5.83535445000001,0,TRUE,TRUE
+2022,kinships,134,final_pass,No,qualifying child,child,non-kid dependents present,808,808,1.798,1.798,1.79838304,0,TRUE,TRUE
+2022,kinships,135,final_pass,No,qualifying child,foster kid,non-kid dependents present,34,34,0.072,0.072,0.07217494,1.38777878078145e-17,TRUE,TRUE
+2022,kinships,136,final_pass,No,qualifying child,grand child,non-kid dependents present,917,917,1.999,1.999,1.99947072,0,TRUE,TRUE
+2022,kinships,137,final_pass,No,qualifying child,sibling,non-kid dependents present,470,470,1.094,1.094,1.09446803,0,TRUE,TRUE
+2022,kinships,138,final_pass,No,qualifying child,other relative,non-kid dependents present,461,461,1.059,1.059,1.05900314,0,TRUE,TRUE
+2022,kinships,139,final_pass,No,qualifying child,non-relative with relatives,non-kid dependents present,78,78,0.166,0.166,0.16596585,0,TRUE,TRUE
+2022,kinships,140,final_pass,No,qualifying child,non-relative without relatives,non-kid dependents present,47,47,0.098,0.098,0.09844548,0,TRUE,TRUE
+2022,kinships,141,final_pass,No,qualifying relative,child,non-kid dependents present,167,167,0.398,0.398,0.39838051,0,TRUE,TRUE
+2022,kinships,142,final_pass,No,qualifying relative,foster kid,non-kid dependents present,1,1,0.003,0.003,0.00346985,0,TRUE,TRUE
+2022,kinships,143,final_pass,No,qualifying relative,grand child,non-kid dependents present,50,50,0.153,0.153,0.15253095,0,TRUE,TRUE
+2022,kinships,144,final_pass,No,qualifying relative,sibling,non-kid dependents present,196,196,0.506,0.506,0.50627608,0,TRUE,TRUE
+2022,kinships,145,final_pass,No,qualifying relative,unmarried partner,non-kid dependents present,367,367,0.895,0.895,0.89468026,0,TRUE,TRUE
+2022,kinships,146,final_pass,No,qualifying relative,parent,non-kid dependents present,753,753,1.615,1.615,1.6151159,0,TRUE,TRUE
+2022,kinships,147,final_pass,No,qualifying relative,other relative,non-kid dependents present,192,192,0.458,0.458,0.45827826,0,TRUE,TRUE
+2022,kinships,148,final_pass,No,qualifying relative,non-relative with relatives,non-kid dependents present,7,7,0.013,0.013,0.01271336,1.73472347597681e-18,TRUE,TRUE
+2022,kinships,149,final_pass,Yes,head,self_head,no dependents,13839,13839,34.168,34.168,34.1677800500002,0,TRUE,TRUE
+2022,kinships,150,final_pass,Yes,spouse,self_spouse,no dependents,13839,13839,34.168,34.168,34.1677800500002,0,TRUE,TRUE
+2022,kinships,151,final_pass,Yes,head,self_head,own kids only,13685,13685,26.827,26.827,26.8269869000001,0,TRUE,TRUE
+2022,kinships,152,final_pass,Yes,spouse,self_spouse,own kids only,13685,13685,26.827,26.827,26.8269869000001,0,TRUE,TRUE
+2022,kinships,153,final_pass,Yes,qualifying child,child,own kids only,26302,26302,53.177,53.177,53.1773228799998,0,TRUE,TRUE
+2022,kinships,154,final_pass,Yes,qualifying relative,child,own kids only,515,515,1.508,1.508,1.50758526,0,TRUE,TRUE
+2022,kinships,155,final_pass,Yes,head,self_head,non-kid dependents present,1578,1578,3.173,3.173,3.17348668,0,TRUE,TRUE
+2022,kinships,156,final_pass,Yes,spouse,self_spouse,non-kid dependents present,1578,1578,3.173,3.173,3.17348668,0,TRUE,TRUE
+2022,kinships,157,final_pass,Yes,qualifying child,child,non-kid dependents present,1144,1144,2.565,2.565,2.56533091,0,TRUE,TRUE
+2022,kinships,158,final_pass,Yes,qualifying child,foster kid,non-kid dependents present,89,89,0.167,0.167,0.16715615,0,TRUE,TRUE
+2022,kinships,159,final_pass,Yes,qualifying child,grand child,non-kid dependents present,768,768,1.518,1.518,1.51828185,0,TRUE,TRUE
+2022,kinships,160,final_pass,Yes,qualifying child,sibling,non-kid dependents present,62,62,0.147,0.147,0.14725095,0,TRUE,TRUE
+2022,kinships,161,final_pass,Yes,qualifying child,parent,non-kid dependents present,11,11,0.017,0.017,0.01727365,0,TRUE,TRUE
+2022,kinships,162,final_pass,Yes,qualifying child,other relative,non-kid dependents present,295,295,0.592,0.592,0.5920233,0,TRUE,TRUE
+2022,kinships,163,final_pass,Yes,qualifying child,non-relative with relatives,non-kid dependents present,16,16,0.03,0.03,0.0302136,0,TRUE,TRUE
+2022,kinships,164,final_pass,Yes,qualifying child,non-relative without relatives,non-kid dependents present,46,46,0.091,0.091,0.09131802,0,TRUE,TRUE
+2022,kinships,165,final_pass,Yes,qualifying relative,child,non-kid dependents present,128,128,0.296,0.296,0.29638796,0,TRUE,TRUE
+2022,kinships,166,final_pass,Yes,qualifying relative,foster kid,non-kid dependents present,1,1,0.002,0.002,0.00237752,0,TRUE,TRUE
+2022,kinships,167,final_pass,Yes,qualifying relative,grand child,non-kid dependents present,35,35,0.1,0.1,0.09964405,0,TRUE,TRUE
+2022,kinships,168,final_pass,Yes,qualifying relative,sibling,non-kid dependents present,33,33,0.093,0.093,0.09275812,0,TRUE,TRUE
+2022,kinships,169,final_pass,Yes,qualifying relative,parent,non-kid dependents present,610,610,1.278,1.278,1.27784649,0,TRUE,TRUE
+2022,kinships,170,final_pass,Yes,qualifying relative,other relative,non-kid dependents present,150,150,0.343,0.343,0.34349202,0,TRUE,TRUE
+2022,kinships,171,final_pass,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,1,1,0.002,0.002,0.00181454,0,TRUE,TRUE
+2023,crosswalk,,,,wage,wsal_val,,11170721,11170721,,,,,TRUE,TRUE
+2023,crosswalk,,,,selfemp,frse_val,,43935,43935,,,,,TRUE,TRUE
+2023,crosswalk,,,,selfemp,semp_val,,579379,579379,,,,,TRUE,TRUE
+2023,crosswalk,,,,interest,oi_val,,1,1,,,,,TRUE,TRUE
+2023,crosswalk,,,,interest,trdint_val,,142695,142695,,,,,TRUE,TRUE
+2023,crosswalk,,,,dividends,div_val,,228094,228094,,,,,TRUE,TRUE
+2023,crosswalk,,,,est_trust,oi_val,,1,1,,,,,TRUE,TRUE
+2023,crosswalk,,,,est_trust,srvs_val,,11894,11894,,,,,TRUE,TRUE
+2023,crosswalk,,,,rental,oi_val,,886,886,,,,,TRUE,TRUE
+2023,crosswalk,,,,rental,rnt_val,,252206,252206,,,,,TRUE,TRUE
+2023,crosswalk,,,,annuity,ann_val,,63531,63531,,,,,TRUE,TRUE
+2023,crosswalk,,,,annuity,oi_val,,65,65,,,,,TRUE,TRUE
+2023,crosswalk,,,,annuity,srvs_val,,4302,4302,,,,,TRUE,TRUE
+2023,crosswalk,,,,distrbns,dbtn_val,,225201,225201,,,,,TRUE,TRUE
+2023,crosswalk,,,,retirement,dsab_val,,24656,24656,,,,,TRUE,TRUE
+2023,crosswalk,,,,retirement,oi_val,,830,830,,,,,TRUE,TRUE
+2023,crosswalk,,,,retirement,pnsn_val,,484669,484669,,,,,TRUE,TRUE
+2023,crosswalk,,,,retirement,srvs_val,,49170,49170,,,,,TRUE,TRUE
+2023,crosswalk,,,,SS,oi_val,,1,1,,,,,TRUE,TRUE
+2023,crosswalk,,,,SS,ss_val,,1135456,1135456,,,,,TRUE,TRUE
+2023,crosswalk,,,,UC,dsab_val,,445,445,,,,,TRUE,TRUE
+2023,crosswalk,,,,UC,uc_val,,19686,19686,,,,,TRUE,TRUE
+2023,crosswalk,,,,VET,vet_val,,111106,111106,,,,,TRUE,TRUE
+2023,crosswalk,,,,WC,dsab_val,,21356,21356,,,,,TRUE,TRUE
+2023,crosswalk,,,,WC,oi_val,,185,185,,,,,TRUE,TRUE
+2023,crosswalk,,,,WC,srvs_val,,304,304,,,,,TRUE,TRUE
+2023,crosswalk,,,,WC,wc_val,,10296,10296,,,,,TRUE,TRUE
+2023,crosswalk,,,,SSI,ssi_val,,58445,58445,,,,,TRUE,TRUE
+2023,crosswalk,,,,other,oi_val,,14881,14881,,,,,TRUE,TRUE
+2023,crosswalk,,,,pvt_tfrs,csp_val,,20001,20001,,,,,TRUE,TRUE
+2023,crosswalk,,,,pvt_tfrs,fin_val,,28577,28577,,,,,TRUE,TRUE
+2023,crosswalk,,,,pvt_tfrs,oi_val,,6046,6046,,,,,TRUE,TRUE
+2023,crosswalk,,,,edn_assist,ed_val,,72787,72787,,,,,TRUE,TRUE
+2023,crosswalk,,,,pga,oi_val,,270,270,,,,,TRUE,TRUE
+2023,crosswalk,,,,pga,paw_val,,7418,7418,,,,,TRUE,TRUE
+2023,crosswalk,,,,retrmnt_intrst_buildup,rint_val,,559434,559434,,,,,TRUE,TRUE
+2023,kinships,1,base_assignment,No,head,self_head,no dependents,34187,34187,89.185,89.185,89.1847868999991,0,TRUE,TRUE
+2023,kinships,2,base_assignment,No,head,self_head,own kids only,6592,6592,14.059,14.059,14.05934349,1.77635683940025e-15,TRUE,TRUE
+2023,kinships,3,base_assignment,No,qualifying child,child,own kids only,10617,10617,24.167,24.167,24.16667562,0,TRUE,TRUE
+2023,kinships,4,base_assignment,No,qualifying relative,child,own kids only,371,371,1.123,1.123,1.12287422,0,TRUE,TRUE
+2023,kinships,5,base_assignment,No,head,self_head,non-kid dependents present,2278,2278,5.185,5.185,5.18460142999999,8.88178419700125e-16,TRUE,TRUE
+2023,kinships,6,base_assignment,No,qualifying child,child,non-kid dependents present,687,687,1.628,1.628,1.62757099,2.22044604925031e-16,TRUE,TRUE
+2023,kinships,7,base_assignment,No,qualifying child,foster kid,non-kid dependents present,34,34,0.083,0.083,0.08298898,0,TRUE,TRUE
+2023,kinships,8,base_assignment,No,qualifying child,grand child,non-kid dependents present,537,537,1.2,1.2,1.20023625,0,TRUE,TRUE
+2023,kinships,9,base_assignment,No,qualifying child,sibling,non-kid dependents present,374,374,0.946,0.946,0.94590673,1.11022302462516e-16,TRUE,TRUE
+2023,kinships,10,base_assignment,No,qualifying child,other relative,non-kid dependents present,389,389,0.901,0.901,0.90102131,0,TRUE,TRUE
+2023,kinships,11,base_assignment,No,qualifying child,non-relative with relatives,non-kid dependents present,58,58,0.134,0.134,0.13374208,0,TRUE,TRUE
+2023,kinships,12,base_assignment,No,qualifying child,non-relative without relatives,non-kid dependents present,65,65,0.157,0.157,0.15708425,0,TRUE,TRUE
+2023,kinships,13,base_assignment,No,qualifying relative,child,non-kid dependents present,66,66,0.159,0.159,0.15880571,0,TRUE,TRUE
+2023,kinships,14,base_assignment,No,qualifying relative,foster kid,non-kid dependents present,5,5,0.017,0.017,0.01682687,0,TRUE,TRUE
+2023,kinships,15,base_assignment,No,qualifying relative,grand child,non-kid dependents present,61,61,0.163,0.163,0.1631976,0,TRUE,TRUE
+2023,kinships,16,base_assignment,No,qualifying relative,sibling,non-kid dependents present,170,170,0.448,0.448,0.44829253,0,TRUE,TRUE
+2023,kinships,17,base_assignment,No,qualifying relative,unmarried partner,non-kid dependents present,378,378,0.923,0.923,0.92265589,0,TRUE,TRUE
+2023,kinships,18,base_assignment,No,qualifying relative,parent,non-kid dependents present,595,595,1.294,1.294,1.29389577,0,TRUE,TRUE
+2023,kinships,19,base_assignment,No,qualifying relative,other relative,non-kid dependents present,161,161,0.42,0.42,0.42011002,0,TRUE,TRUE
+2023,kinships,20,base_assignment,No,qualifying relative,non-relative with relatives,non-kid dependents present,8,8,0.021,0.021,0.02084062,0,TRUE,TRUE
+2023,kinships,21,base_assignment,Yes,head,self_head,no dependents,14294,14294,35.583,35.583,35.5829597599999,0,TRUE,TRUE
+2023,kinships,22,base_assignment,Yes,spouse,self_spouse,no dependents,14294,14294,35.583,35.583,35.5829597599999,0,TRUE,TRUE
+2023,kinships,23,base_assignment,Yes,head,self_head,own kids only,13394,13394,26.721,26.721,26.7212967100001,0,TRUE,TRUE
+2023,kinships,24,base_assignment,Yes,spouse,self_spouse,own kids only,13394,13394,26.721,26.721,26.7212967100001,0,TRUE,TRUE
+2023,kinships,25,base_assignment,Yes,qualifying child,child,own kids only,25776,25776,53.61,53.61,53.6104433699998,0,TRUE,TRUE
+2023,kinships,26,base_assignment,Yes,qualifying relative,child,own kids only,509,509,1.446,1.446,1.44579663,0,TRUE,TRUE
+2023,kinships,27,base_assignment,Yes,head,self_head,non-kid dependents present,1222,1222,2.487,2.487,2.48709356,0,TRUE,TRUE
+2023,kinships,28,base_assignment,Yes,spouse,self_spouse,non-kid dependents present,1222,1222,2.487,2.487,2.48709356,0,TRUE,TRUE
+2023,kinships,29,base_assignment,Yes,qualifying child,child,non-kid dependents present,935,935,2.087,2.087,2.08725264,0,TRUE,TRUE
+2023,kinships,30,base_assignment,Yes,qualifying child,foster kid,non-kid dependents present,95,95,0.173,0.173,0.17290839,2.77555756156289e-17,TRUE,TRUE
+2023,kinships,31,base_assignment,Yes,qualifying child,grand child,non-kid dependents present,477,477,0.956,0.956,0.955530859999999,1.11022302462516e-16,TRUE,TRUE
+2023,kinships,32,base_assignment,Yes,qualifying child,sibling,non-kid dependents present,64,64,0.162,0.162,0.16242778,0,TRUE,TRUE
+2023,kinships,33,base_assignment,Yes,qualifying child,other relative,non-kid dependents present,248,248,0.542,0.542,0.542163970000001,0,TRUE,TRUE
+2023,kinships,34,base_assignment,Yes,qualifying child,non-relative with relatives,non-kid dependents present,15,15,0.025,0.025,0.02532771,0,TRUE,TRUE
+2023,kinships,35,base_assignment,Yes,qualifying child,non-relative without relatives,non-kid dependents present,36,36,0.077,0.077,0.07654273,0,TRUE,TRUE
+2023,kinships,36,base_assignment,Yes,qualifying relative,child,non-kid dependents present,47,47,0.122,0.122,0.12163176,0,TRUE,TRUE
+2023,kinships,37,base_assignment,Yes,qualifying relative,foster kid,non-kid dependents present,1,1,0.004,0.004,0.00370162,0,TRUE,TRUE
+2023,kinships,38,base_assignment,Yes,qualifying relative,grand child,non-kid dependents present,27,27,0.062,0.062,0.06181554,0,TRUE,TRUE
+2023,kinships,39,base_assignment,Yes,qualifying relative,sibling,non-kid dependents present,33,33,0.086,0.086,0.08583634,1.38777878078145e-17,TRUE,TRUE
+2023,kinships,40,base_assignment,Yes,qualifying relative,parent,non-kid dependents present,435,435,0.923,0.923,0.923111370000001,0,TRUE,TRUE
+2023,kinships,41,base_assignment,Yes,qualifying relative,other relative,non-kid dependents present,110,110,0.305,0.305,0.30470919,0,TRUE,TRUE
+2023,kinships,42,base_assignment,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,4,4,0.009,0.009,0.00912786,1.73472347597681e-18,TRUE,TRUE
+2023,kinships,43,collapse_SFs,No,head,self_head,no dependents,34032,34032,88.887,88.887,88.8867920399991,0,TRUE,TRUE
+2023,kinships,44,collapse_SFs,No,head,self_head,own kids only,6271,6271,13.379,13.379,13.37928418,0,TRUE,TRUE
+2023,kinships,45,collapse_SFs,No,qualifying child,child,own kids only,10156,10156,23.148,23.148,23.14776087,0,TRUE,TRUE
+2023,kinships,46,collapse_SFs,No,qualifying relative,child,own kids only,364,364,1.104,1.104,1.10395941,0,TRUE,TRUE
+2023,kinships,47,collapse_SFs,No,head,self_head,non-kid dependents present,2499,2499,5.623,5.623,5.62344968,0,TRUE,TRUE
+2023,kinships,48,collapse_SFs,No,qualifying child,child,non-kid dependents present,806,806,1.906,1.906,1.9062976,2.22044604925031e-16,TRUE,TRUE
+2023,kinships,49,collapse_SFs,No,qualifying child,foster kid,non-kid dependents present,34,34,0.083,0.083,0.08298898,0,TRUE,TRUE
+2023,kinships,50,collapse_SFs,No,qualifying child,grand child,non-kid dependents present,715,715,1.586,1.586,1.58608457,0,TRUE,TRUE
+2023,kinships,51,collapse_SFs,No,qualifying child,sibling,non-kid dependents present,422,422,1.047,1.047,1.04720256,0,TRUE,TRUE
+2023,kinships,52,collapse_SFs,No,qualifying child,other relative,non-kid dependents present,448,448,1.032,1.032,1.03230641,0,TRUE,TRUE
+2023,kinships,53,collapse_SFs,No,qualifying child,non-relative with relatives,non-kid dependents present,58,58,0.134,0.134,0.13374208,0,TRUE,TRUE
+2023,kinships,54,collapse_SFs,No,qualifying child,non-relative without relatives,non-kid dependents present,65,65,0.157,0.157,0.15708425,0,TRUE,TRUE
+2023,kinships,55,collapse_SFs,No,qualifying relative,child,non-kid dependents present,142,142,0.325,0.325,0.32458994,0,TRUE,TRUE
+2023,kinships,56,collapse_SFs,No,qualifying relative,foster kid,non-kid dependents present,5,5,0.017,0.017,0.01682687,0,TRUE,TRUE
+2023,kinships,57,collapse_SFs,No,qualifying relative,grand child,non-kid dependents present,68,68,0.173,0.173,0.17336053,2.77555756156289e-17,TRUE,TRUE
+2023,kinships,58,collapse_SFs,No,qualifying relative,sibling,non-kid dependents present,187,187,0.489,0.489,0.48932348,0,TRUE,TRUE
+2023,kinships,59,collapse_SFs,No,qualifying relative,unmarried partner,non-kid dependents present,378,378,0.923,0.923,0.92265589,0,TRUE,TRUE
+2023,kinships,60,collapse_SFs,No,qualifying relative,parent,non-kid dependents present,779,779,1.683,1.683,1.68342151,0,TRUE,TRUE
+2023,kinships,61,collapse_SFs,No,qualifying relative,other relative,non-kid dependents present,209,209,0.531,0.531,0.53131636,0,TRUE,TRUE
+2023,kinships,62,collapse_SFs,No,qualifying relative,non-relative with relatives,non-kid dependents present,8,8,0.021,0.021,0.02084062,0,TRUE,TRUE
+2023,kinships,63,collapse_SFs,Yes,head,self_head,no dependents,14014,14014,34.976,34.976,34.9764670999999,0,TRUE,TRUE
+2023,kinships,64,collapse_SFs,Yes,spouse,self_spouse,no dependents,14014,14014,34.976,34.976,34.9764670999999,0,TRUE,TRUE
+2023,kinships,65,collapse_SFs,Yes,head,self_head,own kids only,13299,13299,26.511,26.511,26.5105573500001,0,TRUE,TRUE
+2023,kinships,66,collapse_SFs,Yes,spouse,self_spouse,own kids only,13299,13299,26.511,26.511,26.5105573500001,0,TRUE,TRUE
+2023,kinships,67,collapse_SFs,Yes,qualifying child,child,own kids only,25607,25607,53.187,53.187,53.1865028199998,0,TRUE,TRUE
+2023,kinships,68,collapse_SFs,Yes,qualifying relative,child,own kids only,496,496,1.415,1.415,1.41514068,0,TRUE,TRUE
+2023,kinships,69,collapse_SFs,Yes,head,self_head,non-kid dependents present,1384,1384,2.831,2.831,2.83051617,0,TRUE,TRUE
+2023,kinships,70,collapse_SFs,Yes,spouse,self_spouse,non-kid dependents present,1384,1384,2.831,2.831,2.83051617,0,TRUE,TRUE
+2023,kinships,71,collapse_SFs,Yes,qualifying child,child,non-kid dependents present,1119,1119,2.544,2.544,2.54449017,0,TRUE,TRUE
+2023,kinships,72,collapse_SFs,Yes,qualifying child,foster kid,non-kid dependents present,95,95,0.173,0.173,0.17290839,2.77555756156289e-17,TRUE,TRUE
+2023,kinships,73,collapse_SFs,Yes,qualifying child,grand child,non-kid dependents present,612,612,1.245,1.245,1.24524244,0,TRUE,TRUE
+2023,kinships,74,collapse_SFs,Yes,qualifying child,sibling,non-kid dependents present,66,66,0.165,0.165,0.16542264,0,TRUE,TRUE
+2023,kinships,75,collapse_SFs,Yes,qualifying child,parent,non-kid dependents present,9,9,0.013,0.013,0.013491,1.73472347597681e-18,TRUE,TRUE
+2023,kinships,76,collapse_SFs,Yes,qualifying child,other relative,non-kid dependents present,280,280,0.611,0.611,0.610718080000001,0,TRUE,TRUE
+2023,kinships,77,collapse_SFs,Yes,qualifying child,non-relative with relatives,non-kid dependents present,15,15,0.025,0.025,0.02532771,0,TRUE,TRUE
+2023,kinships,78,collapse_SFs,Yes,qualifying child,non-relative without relatives,non-kid dependents present,36,36,0.077,0.077,0.07654273,0,TRUE,TRUE
+2023,kinships,79,collapse_SFs,Yes,qualifying relative,child,non-kid dependents present,114,114,0.27,0.27,0.27008497,0,TRUE,TRUE
+2023,kinships,80,collapse_SFs,Yes,qualifying relative,foster kid,non-kid dependents present,1,1,0.004,0.004,0.00370162,0,TRUE,TRUE
+2023,kinships,81,collapse_SFs,Yes,qualifying relative,grand child,non-kid dependents present,28,28,0.064,0.064,0.06434942,0,TRUE,TRUE
+2023,kinships,82,collapse_SFs,Yes,qualifying relative,sibling,non-kid dependents present,39,39,0.101,0.101,0.10062514,0,TRUE,TRUE
+2023,kinships,83,collapse_SFs,Yes,qualifying relative,parent,non-kid dependents present,557,557,1.193,1.193,1.19290903,0,TRUE,TRUE
+2023,kinships,84,collapse_SFs,Yes,qualifying relative,other relative,non-kid dependents present,147,147,0.402,0.402,0.40153131,0,TRUE,TRUE
+2023,kinships,85,collapse_SFs,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,4,4,0.009,0.009,0.00912786,1.73472347597681e-18,TRUE,TRUE
+2023,kinships,86,swap_bw_families,No,head,self_head,no dependents,33866,33866,88.557,88.557,88.5569213499992,0,TRUE,TRUE
+2023,kinships,87,swap_bw_families,No,head,self_head,own kids only,6261,6261,13.365,13.365,13.36469416,0,TRUE,TRUE
+2023,kinships,88,swap_bw_families,No,qualifying child,child,own kids only,9955,9955,22.703,22.703,22.70313659,0,TRUE,TRUE
+2023,kinships,89,swap_bw_families,No,qualifying relative,child,own kids only,362,362,1.101,1.101,1.10096604,0,TRUE,TRUE
+2023,kinships,90,swap_bw_families,No,head,self_head,non-kid dependents present,2675,2675,5.968,5.968,5.96791038999999,0,TRUE,TRUE
+2023,kinships,91,swap_bw_families,No,qualifying child,child,non-kid dependents present,804,804,1.899,1.899,1.89857865,0,TRUE,TRUE
+2023,kinships,92,swap_bw_families,No,qualifying child,foster kid,non-kid dependents present,34,34,0.083,0.083,0.08298898,0,TRUE,TRUE
+2023,kinships,93,swap_bw_families,No,qualifying child,grand child,non-kid dependents present,822,822,1.849,1.849,1.84877983,0,TRUE,TRUE
+2023,kinships,94,swap_bw_families,No,qualifying child,sibling,non-kid dependents present,475,475,1.153,1.153,1.15321561,0,TRUE,TRUE
+2023,kinships,95,swap_bw_families,No,qualifying child,other relative,non-kid dependents present,478,478,1.103,1.103,1.1026758,0,TRUE,TRUE
+2023,kinships,96,swap_bw_families,No,qualifying child,non-relative with relatives,non-kid dependents present,58,58,0.134,0.134,0.13374208,0,TRUE,TRUE
+2023,kinships,97,swap_bw_families,No,qualifying child,non-relative without relatives,non-kid dependents present,65,65,0.157,0.157,0.15708425,0,TRUE,TRUE
+2023,kinships,98,swap_bw_families,No,qualifying relative,child,non-kid dependents present,144,144,0.328,0.328,0.32758331,0,TRUE,TRUE
+2023,kinships,99,swap_bw_families,No,qualifying relative,foster kid,non-kid dependents present,5,5,0.017,0.017,0.01682687,0,TRUE,TRUE
+2023,kinships,100,swap_bw_families,No,qualifying relative,grand child,non-kid dependents present,68,68,0.173,0.173,0.17336053,2.77555756156289e-17,TRUE,TRUE
+2023,kinships,101,swap_bw_families,No,qualifying relative,sibling,non-kid dependents present,187,187,0.489,0.489,0.48932348,0,TRUE,TRUE
+2023,kinships,102,swap_bw_families,No,qualifying relative,unmarried partner,non-kid dependents present,378,378,0.923,0.923,0.92265589,0,TRUE,TRUE
+2023,kinships,103,swap_bw_families,No,qualifying relative,parent,non-kid dependents present,779,779,1.683,1.683,1.68342151,0,TRUE,TRUE
+2023,kinships,104,swap_bw_families,No,qualifying relative,other relative,non-kid dependents present,209,209,0.531,0.531,0.53131636,0,TRUE,TRUE
+2023,kinships,105,swap_bw_families,No,qualifying relative,non-relative with relatives,non-kid dependents present,8,8,0.021,0.021,0.02084062,0,TRUE,TRUE
+2023,kinships,106,swap_bw_families,Yes,head,self_head,no dependents,13814,13814,34.623,34.623,34.6233121399998,0,TRUE,TRUE
+2023,kinships,107,swap_bw_families,Yes,spouse,self_spouse,no dependents,13814,13814,34.623,34.623,34.6233121399998,0,TRUE,TRUE
+2023,kinships,108,swap_bw_families,Yes,head,self_head,own kids only,13331,13331,26.576,26.576,26.57575706,0,TRUE,TRUE
+2023,kinships,109,swap_bw_families,Yes,spouse,self_spouse,own kids only,13331,13331,26.576,26.576,26.57575706,0,TRUE,TRUE
+2023,kinships,110,swap_bw_families,Yes,qualifying child,child,own kids only,25460,25460,52.862,52.862,52.8615824699998,0,TRUE,TRUE
+2023,kinships,111,swap_bw_families,Yes,qualifying relative,child,own kids only,492,492,1.407,1.407,1.40718832,0,TRUE,TRUE
+2023,kinships,112,swap_bw_families,Yes,head,self_head,non-kid dependents present,1552,1552,3.118,3.118,3.11847142,0,TRUE,TRUE
+2023,kinships,113,swap_bw_families,Yes,spouse,self_spouse,non-kid dependents present,1552,1552,3.118,3.118,3.11847142,0,TRUE,TRUE
+2023,kinships,114,swap_bw_families,Yes,qualifying child,child,non-kid dependents present,1106,1106,2.518,2.518,2.51752545,4.44089209850063e-16,TRUE,TRUE
+2023,kinships,115,swap_bw_families,Yes,qualifying child,foster kid,non-kid dependents present,95,95,0.173,0.173,0.17290839,2.77555756156289e-17,TRUE,TRUE
+2023,kinships,116,swap_bw_families,Yes,qualifying child,grand child,non-kid dependents present,774,774,1.589,1.589,1.5886677,0,TRUE,TRUE
+2023,kinships,117,swap_bw_families,Yes,qualifying child,sibling,non-kid dependents present,65,65,0.162,0.162,0.16210813,0,TRUE,TRUE
+2023,kinships,118,swap_bw_families,Yes,qualifying child,parent,non-kid dependents present,9,9,0.013,0.013,0.013491,1.73472347597681e-18,TRUE,TRUE
+2023,kinships,119,swap_bw_families,Yes,qualifying child,other relative,non-kid dependents present,292,292,0.636,0.636,0.635757930000001,0,TRUE,TRUE
+2023,kinships,120,swap_bw_families,Yes,qualifying child,non-relative with relatives,non-kid dependents present,15,15,0.025,0.025,0.02532771,0,TRUE,TRUE
+2023,kinships,121,swap_bw_families,Yes,qualifying child,non-relative without relatives,non-kid dependents present,36,36,0.077,0.077,0.07654273,0,TRUE,TRUE
+2023,kinships,122,swap_bw_families,Yes,qualifying relative,child,non-kid dependents present,118,118,0.278,0.278,0.27803733,0,TRUE,TRUE
+2023,kinships,123,swap_bw_families,Yes,qualifying relative,foster kid,non-kid dependents present,1,1,0.004,0.004,0.00370162,0,TRUE,TRUE
+2023,kinships,124,swap_bw_families,Yes,qualifying relative,grand child,non-kid dependents present,28,28,0.064,0.064,0.06434942,0,TRUE,TRUE
+2023,kinships,125,swap_bw_families,Yes,qualifying relative,sibling,non-kid dependents present,39,39,0.101,0.101,0.10062514,0,TRUE,TRUE
+2023,kinships,126,swap_bw_families,Yes,qualifying relative,parent,non-kid dependents present,557,557,1.193,1.193,1.19290903,0,TRUE,TRUE
+2023,kinships,127,swap_bw_families,Yes,qualifying relative,other relative,non-kid dependents present,147,147,0.402,0.402,0.40153131,0,TRUE,TRUE
+2023,kinships,128,swap_bw_families,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,4,4,0.009,0.009,0.00912786,1.73472347597681e-18,TRUE,TRUE
+2023,kinships,129,final_pass,No,head,self_head,no dependents,33479,33479,87.781,87.781,87.7807999899991,0,TRUE,TRUE
+2023,kinships,130,final_pass,No,head,self_head,own kids only,6647,6647,14.141,14.141,14.14063783,0,TRUE,TRUE
+2023,kinships,131,final_pass,No,qualifying child,child,own kids only,9977,9977,22.746,22.746,22.74558066,3.5527136788005e-15,TRUE,TRUE
+2023,kinships,132,final_pass,No,qualifying relative,child,own kids only,362,362,1.101,1.101,1.10096604,0,TRUE,TRUE
+2023,kinships,133,final_pass,No,head,self_head,non-kid dependents present,2676,2676,5.968,5.968,5.96808807999999,0,TRUE,TRUE
+2023,kinships,134,final_pass,No,qualifying child,child,non-kid dependents present,783,783,1.86,1.86,1.85973631,0,TRUE,TRUE
+2023,kinships,135,final_pass,No,qualifying child,foster kid,non-kid dependents present,34,34,0.083,0.083,0.08298898,0,TRUE,TRUE
+2023,kinships,136,final_pass,No,qualifying child,grand child,non-kid dependents present,821,821,1.845,1.845,1.8451781,0,TRUE,TRUE
+2023,kinships,137,final_pass,No,qualifying child,sibling,non-kid dependents present,475,475,1.153,1.153,1.15321561,0,TRUE,TRUE
+2023,kinships,138,final_pass,No,qualifying child,other relative,non-kid dependents present,478,478,1.103,1.103,1.1026758,0,TRUE,TRUE
+2023,kinships,139,final_pass,No,qualifying child,non-relative with relatives,non-kid dependents present,58,58,0.134,0.134,0.13374208,0,TRUE,TRUE
+2023,kinships,140,final_pass,No,qualifying child,non-relative without relatives,non-kid dependents present,65,65,0.157,0.157,0.15708425,0,TRUE,TRUE
+2023,kinships,141,final_pass,No,qualifying relative,child,non-kid dependents present,144,144,0.328,0.328,0.32758331,0,TRUE,TRUE
+2023,kinships,142,final_pass,No,qualifying relative,foster kid,non-kid dependents present,5,5,0.017,0.017,0.01682687,0,TRUE,TRUE
+2023,kinships,143,final_pass,No,qualifying relative,grand child,non-kid dependents present,68,68,0.173,0.173,0.17336053,2.77555756156289e-17,TRUE,TRUE
+2023,kinships,144,final_pass,No,qualifying relative,sibling,non-kid dependents present,187,187,0.489,0.489,0.48932348,0,TRUE,TRUE
+2023,kinships,145,final_pass,No,qualifying relative,unmarried partner,non-kid dependents present,378,378,0.923,0.923,0.92265589,0,TRUE,TRUE
+2023,kinships,146,final_pass,No,qualifying relative,parent,non-kid dependents present,779,779,1.683,1.683,1.68342151,0,TRUE,TRUE
+2023,kinships,147,final_pass,No,qualifying relative,other relative,non-kid dependents present,209,209,0.531,0.531,0.53131636,0,TRUE,TRUE
+2023,kinships,148,final_pass,No,qualifying relative,non-relative with relatives,non-kid dependents present,8,8,0.021,0.021,0.02084062,0,TRUE,TRUE
+2023,kinships,149,final_pass,Yes,head,self_head,no dependents,13814,13814,34.623,34.623,34.6233121399998,0,TRUE,TRUE
+2023,kinships,150,final_pass,Yes,spouse,self_spouse,no dependents,13814,13814,34.623,34.623,34.6233121399998,0,TRUE,TRUE
+2023,kinships,151,final_pass,Yes,head,self_head,own kids only,13331,13331,26.576,26.576,26.57575706,0,TRUE,TRUE
+2023,kinships,152,final_pass,Yes,spouse,self_spouse,own kids only,13331,13331,26.576,26.576,26.57575706,0,TRUE,TRUE
+2023,kinships,153,final_pass,Yes,qualifying child,child,own kids only,25460,25460,52.862,52.862,52.8615824699998,0,TRUE,TRUE
+2023,kinships,154,final_pass,Yes,qualifying relative,child,own kids only,492,492,1.407,1.407,1.40718832,0,TRUE,TRUE
+2023,kinships,155,final_pass,Yes,head,self_head,non-kid dependents present,1552,1552,3.118,3.118,3.11847142,0,TRUE,TRUE
+2023,kinships,156,final_pass,Yes,spouse,self_spouse,non-kid dependents present,1552,1552,3.118,3.118,3.11847142,0,TRUE,TRUE
+2023,kinships,157,final_pass,Yes,qualifying child,child,non-kid dependents present,1106,1106,2.518,2.518,2.51752545,4.44089209850063e-16,TRUE,TRUE
+2023,kinships,158,final_pass,Yes,qualifying child,foster kid,non-kid dependents present,95,95,0.173,0.173,0.17290839,2.77555756156289e-17,TRUE,TRUE
+2023,kinships,159,final_pass,Yes,qualifying child,grand child,non-kid dependents present,774,774,1.589,1.589,1.5886677,0,TRUE,TRUE
+2023,kinships,160,final_pass,Yes,qualifying child,sibling,non-kid dependents present,65,65,0.162,0.162,0.16210813,0,TRUE,TRUE
+2023,kinships,161,final_pass,Yes,qualifying child,parent,non-kid dependents present,9,9,0.013,0.013,0.013491,1.73472347597681e-18,TRUE,TRUE
+2023,kinships,162,final_pass,Yes,qualifying child,other relative,non-kid dependents present,292,292,0.636,0.636,0.635757930000001,0,TRUE,TRUE
+2023,kinships,163,final_pass,Yes,qualifying child,non-relative with relatives,non-kid dependents present,15,15,0.025,0.025,0.02532771,0,TRUE,TRUE
+2023,kinships,164,final_pass,Yes,qualifying child,non-relative without relatives,non-kid dependents present,36,36,0.077,0.077,0.07654273,0,TRUE,TRUE
+2023,kinships,165,final_pass,Yes,qualifying relative,child,non-kid dependents present,118,118,0.278,0.278,0.27803733,0,TRUE,TRUE
+2023,kinships,166,final_pass,Yes,qualifying relative,foster kid,non-kid dependents present,1,1,0.004,0.004,0.00370162,0,TRUE,TRUE
+2023,kinships,167,final_pass,Yes,qualifying relative,grand child,non-kid dependents present,28,28,0.064,0.064,0.06434942,0,TRUE,TRUE
+2023,kinships,168,final_pass,Yes,qualifying relative,sibling,non-kid dependents present,39,39,0.101,0.101,0.10062514,0,TRUE,TRUE
+2023,kinships,169,final_pass,Yes,qualifying relative,parent,non-kid dependents present,557,557,1.193,1.193,1.19290903,0,TRUE,TRUE
+2023,kinships,170,final_pass,Yes,qualifying relative,other relative,non-kid dependents present,147,147,0.402,0.402,0.40153131,0,TRUE,TRUE
+2023,kinships,171,final_pass,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,4,4,0.009,0.009,0.00912786,1.73472347597681e-18,TRUE,TRUE
+2024,crosswalk,,,,wage,wsal_val,,12072423,12072423,,,,,TRUE,TRUE
+2024,crosswalk,,,,selfemp,frse_val,,33458,33458,,,,,TRUE,TRUE
+2024,crosswalk,,,,selfemp,semp_val,,531594,531594,,,,,TRUE,TRUE
+2024,crosswalk,,,,interest,trdint_val,,189445,189445,,,,,TRUE,TRUE
+2024,crosswalk,,,,dividends,div_val,,218437,218437,,,,,TRUE,TRUE
+2024,crosswalk,,,,est_trust,srvs_val,,18309,18309,,,,,TRUE,TRUE
+2024,crosswalk,,,,rental,oi_val,,595,595,,,,,TRUE,TRUE
+2024,crosswalk,,,,rental,rnt_val,,239268,239268,,,,,TRUE,TRUE
+2024,crosswalk,,,,annuity,ann_val,,72318,72318,,,,,TRUE,TRUE
+2024,crosswalk,,,,annuity,oi_val,,115,115,,,,,TRUE,TRUE
+2024,crosswalk,,,,annuity,srvs_val,,6824,6824,,,,,TRUE,TRUE
+2024,crosswalk,,,,distrbns,dbtn_val,,299489,299489,,,,,TRUE,TRUE
+2024,crosswalk,,,,retirement,dsab_val,,21429,21429,,,,,TRUE,TRUE
+2024,crosswalk,,,,retirement,oi_val,,1471,1471,,,,,TRUE,TRUE
+2024,crosswalk,,,,retirement,pnsn_val,,505587,505587,,,,,TRUE,TRUE
+2024,crosswalk,,,,retirement,srvs_val,,40426,40426,,,,,TRUE,TRUE
+2024,crosswalk,,,,SS,oi_val,,7,7,,,,,TRUE,TRUE
+2024,crosswalk,,,,SS,ss_val,,1226323,1226323,,,,,TRUE,TRUE
+2024,crosswalk,,,,UC,dsab_val,,729,729,,,,,TRUE,TRUE
+2024,crosswalk,,,,UC,uc_val,,24743,24743,,,,,TRUE,TRUE
+2024,crosswalk,,,,VET,vet_val,,132220,132220,,,,,TRUE,TRUE
+2024,crosswalk,,,,WC,dsab_val,,21366,21366,,,,,TRUE,TRUE
+2024,crosswalk,,,,WC,oi_val,,102,102,,,,,TRUE,TRUE
+2024,crosswalk,,,,WC,srvs_val,,325,325,,,,,TRUE,TRUE
+2024,crosswalk,,,,WC,wc_val,,9707,9707,,,,,TRUE,TRUE
+2024,crosswalk,,,,SSI,ssi_val,,58689,58689,,,,,TRUE,TRUE
+2024,crosswalk,,,,other,oi_val,,17114,17114,,,,,TRUE,TRUE
+2024,crosswalk,,,,pvt_tfrs,csp_val,,23590,23590,,,,,TRUE,TRUE
+2024,crosswalk,,,,pvt_tfrs,fin_val,,41350,41350,,,,,TRUE,TRUE
+2024,crosswalk,,,,pvt_tfrs,oi_val,,4500,4500,,,,,TRUE,TRUE
+2024,crosswalk,,,,edn_assist,ed_val,,81353,81353,,,,,TRUE,TRUE
+2024,crosswalk,,,,pga,oi_val,,1037,1037,,,,,TRUE,TRUE
+2024,crosswalk,,,,pga,paw_val,,7570,7570,,,,,TRUE,TRUE
+2024,crosswalk,,,,retrmnt_intrst_buildup,rint_val,,627250,627250,,,,,TRUE,TRUE
+2024,kinships,1,base_assignment,No,head,self_head,no dependents,33840,33840,91.279,91.279,91.2791938699996,0,TRUE,TRUE
+2024,kinships,2,base_assignment,No,head,self_head,own kids only,6600,6600,14.408,14.408,14.4075659,0,TRUE,TRUE
+2024,kinships,3,base_assignment,No,qualifying child,child,own kids only,10702,10702,24.837,24.837,24.83670144,0,TRUE,TRUE
+2024,kinships,4,base_assignment,No,qualifying relative,child,own kids only,370,370,1.21,1.21,1.20989609,0,TRUE,TRUE
+2024,kinships,5,base_assignment,No,head,self_head,non-kid dependents present,2251,2251,5.385,5.385,5.38534345999999,0,TRUE,TRUE
+2024,kinships,6,base_assignment,No,qualifying child,child,non-kid dependents present,722,722,1.845,1.845,1.84541393,0,TRUE,TRUE
+2024,kinships,7,base_assignment,No,qualifying child,foster kid,non-kid dependents present,43,43,0.087,0.087,0.08696791,1.38777878078145e-17,TRUE,TRUE
+2024,kinships,8,base_assignment,No,qualifying child,grand child,non-kid dependents present,576,576,1.329,1.329,1.32949974,0,TRUE,TRUE
+2024,kinships,9,base_assignment,No,qualifying child,sibling,non-kid dependents present,385,385,0.997,0.997,0.99686687,0,TRUE,TRUE
+2024,kinships,10,base_assignment,No,qualifying child,other relative,non-kid dependents present,329,329,0.776,0.776,0.77555035,0,TRUE,TRUE
+2024,kinships,11,base_assignment,No,qualifying child,non-relative with relatives,non-kid dependents present,58,58,0.121,0.121,0.12088361,0,TRUE,TRUE
+2024,kinships,12,base_assignment,No,qualifying child,non-relative without relatives,non-kid dependents present,35,35,0.081,0.081,0.08088063,0,TRUE,TRUE
+2024,kinships,13,base_assignment,No,qualifying relative,child,non-kid dependents present,73,73,0.169,0.169,0.16877967,0,TRUE,TRUE
+2024,kinships,14,base_assignment,No,qualifying relative,foster kid,non-kid dependents present,1,1,0.003,0.003,0.00254262,0,TRUE,TRUE
+2024,kinships,15,base_assignment,No,qualifying relative,grand child,non-kid dependents present,55,55,0.174,0.174,0.17360611,2.77555756156289e-17,TRUE,TRUE
+2024,kinships,16,base_assignment,No,qualifying relative,sibling,non-kid dependents present,186,186,0.522,0.522,0.52205233,0,TRUE,TRUE
+2024,kinships,17,base_assignment,No,qualifying relative,unmarried partner,non-kid dependents present,345,345,0.882,0.882,0.88196723,0,TRUE,TRUE
+2024,kinships,18,base_assignment,No,qualifying relative,parent,non-kid dependents present,586,586,1.35,1.35,1.34962935,0,TRUE,TRUE
+2024,kinships,19,base_assignment,No,qualifying relative,other relative,non-kid dependents present,153,153,0.412,0.412,0.41207018,5.55111512312578e-17,TRUE,TRUE
+2024,kinships,20,base_assignment,No,qualifying relative,non-relative with relatives,non-kid dependents present,9,9,0.014,0.014,0.01376865,0,TRUE,TRUE
+2024,kinships,21,base_assignment,Yes,head,self_head,no dependents,14117,14117,36.021,36.021,36.0212732900003,0,TRUE,TRUE
+2024,kinships,22,base_assignment,Yes,spouse,self_spouse,no dependents,14117,14117,36.021,36.021,36.0212732900003,0,TRUE,TRUE
+2024,kinships,23,base_assignment,Yes,head,self_head,own kids only,13144,13144,27.06,27.06,27.05972458,3.5527136788005e-15,TRUE,TRUE
+2024,kinships,24,base_assignment,Yes,spouse,self_spouse,own kids only,13144,13144,27.06,27.06,27.05972458,3.5527136788005e-15,TRUE,TRUE
+2024,kinships,25,base_assignment,Yes,qualifying child,child,own kids only,25036,25036,53.784,53.784,53.7837257999999,0,TRUE,TRUE
+2024,kinships,26,base_assignment,Yes,qualifying relative,child,own kids only,568,568,1.638,1.638,1.63842202,2.22044604925031e-16,TRUE,TRUE
+2024,kinships,27,base_assignment,Yes,head,self_head,non-kid dependents present,1161,1161,2.445,2.445,2.44496487,0,TRUE,TRUE
+2024,kinships,28,base_assignment,Yes,spouse,self_spouse,non-kid dependents present,1161,1161,2.445,2.445,2.44496487,0,TRUE,TRUE
+2024,kinships,29,base_assignment,Yes,qualifying child,child,non-kid dependents present,883,883,2.008,2.008,2.00809282,0,TRUE,TRUE
+2024,kinships,30,base_assignment,Yes,qualifying child,foster kid,non-kid dependents present,80,80,0.14,0.14,0.14042375,0,TRUE,TRUE
+2024,kinships,31,base_assignment,Yes,qualifying child,grand child,non-kid dependents present,434,434,0.935,0.935,0.935491759999999,0,TRUE,TRUE
+2024,kinships,32,base_assignment,Yes,qualifying child,sibling,non-kid dependents present,53,53,0.135,0.135,0.13525625,0,TRUE,TRUE
+2024,kinships,33,base_assignment,Yes,qualifying child,other relative,non-kid dependents present,245,245,0.576,0.576,0.576425049999999,0,TRUE,TRUE
+2024,kinships,34,base_assignment,Yes,qualifying child,non-relative with relatives,non-kid dependents present,6,6,0.016,0.016,0.01636483,0,TRUE,TRUE
+2024,kinships,35,base_assignment,Yes,qualifying child,non-relative without relatives,non-kid dependents present,31,31,0.072,0.072,0.07242808,1.38777878078145e-17,TRUE,TRUE
+2024,kinships,36,base_assignment,Yes,qualifying relative,child,non-kid dependents present,40,40,0.116,0.116,0.11585413,0,TRUE,TRUE
+2024,kinships,37,base_assignment,Yes,qualifying relative,foster kid,non-kid dependents present,3,3,0.008,0.008,0.00755475,0,TRUE,TRUE
+2024,kinships,38,base_assignment,Yes,qualifying relative,grand child,non-kid dependents present,28,28,0.076,0.076,0.07550928,0,TRUE,TRUE
+2024,kinships,39,base_assignment,Yes,qualifying relative,sibling,non-kid dependents present,31,31,0.081,0.081,0.08078445,0,TRUE,TRUE
+2024,kinships,40,base_assignment,Yes,qualifying relative,parent,non-kid dependents present,409,409,0.879,0.879,0.87897851,0,TRUE,TRUE
+2024,kinships,41,base_assignment,Yes,qualifying relative,other relative,non-kid dependents present,114,114,0.29,0.29,0.28980687,0,TRUE,TRUE
+2024,kinships,42,base_assignment,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,1,1,0.003,0.003,0.0034178,0,TRUE,TRUE
+2024,kinships,43,collapse_SFs,No,head,self_head,no dependents,33671,33671,90.922,90.922,90.9219544899996,0,TRUE,TRUE
+2024,kinships,44,collapse_SFs,No,head,self_head,own kids only,6259,6259,13.627,13.627,13.62749831,0,TRUE,TRUE
+2024,kinships,45,collapse_SFs,No,qualifying child,child,own kids only,10198,10198,23.608,23.608,23.60770117,0,TRUE,TRUE
+2024,kinships,46,collapse_SFs,No,qualifying relative,child,own kids only,367,367,1.202,1.202,1.20150204,0,TRUE,TRUE
+2024,kinships,47,collapse_SFs,No,head,self_head,non-kid dependents present,2496,2496,5.923,5.923,5.92337364999999,0,TRUE,TRUE
+2024,kinships,48,collapse_SFs,No,qualifying child,child,non-kid dependents present,841,841,2.15,2.15,2.14975668,0,TRUE,TRUE
+2024,kinships,49,collapse_SFs,No,qualifying child,foster kid,non-kid dependents present,43,43,0.087,0.087,0.08696791,1.38777878078145e-17,TRUE,TRUE
+2024,kinships,50,collapse_SFs,No,qualifying child,grand child,non-kid dependents present,734,734,1.715,1.715,1.71452541,0,TRUE,TRUE
+2024,kinships,51,collapse_SFs,No,qualifying child,sibling,non-kid dependents present,454,454,1.142,1.142,1.14228089,2.22044604925031e-16,TRUE,TRUE
+2024,kinships,52,collapse_SFs,No,qualifying child,other relative,non-kid dependents present,412,412,0.971,0.971,0.97127603,0,TRUE,TRUE
+2024,kinships,53,collapse_SFs,No,qualifying child,non-relative with relatives,non-kid dependents present,58,58,0.121,0.121,0.12088361,0,TRUE,TRUE
+2024,kinships,54,collapse_SFs,No,qualifying child,non-relative without relatives,non-kid dependents present,35,35,0.081,0.081,0.08088063,0,TRUE,TRUE
+2024,kinships,55,collapse_SFs,No,qualifying relative,child,non-kid dependents present,154,154,0.359,0.359,0.35947288,0,TRUE,TRUE
+2024,kinships,56,collapse_SFs,No,qualifying relative,foster kid,non-kid dependents present,1,1,0.003,0.003,0.00254262,0,TRUE,TRUE
+2024,kinships,57,collapse_SFs,No,qualifying relative,grand child,non-kid dependents present,64,64,0.188,0.188,0.18758838,0,TRUE,TRUE
+2024,kinships,58,collapse_SFs,No,qualifying relative,sibling,non-kid dependents present,212,212,0.582,0.582,0.58170508,0,TRUE,TRUE
+2024,kinships,59,collapse_SFs,No,qualifying relative,unmarried partner,non-kid dependents present,345,345,0.882,0.882,0.88196723,0,TRUE,TRUE
+2024,kinships,60,collapse_SFs,No,qualifying relative,parent,non-kid dependents present,807,807,1.874,1.874,1.87370845,0,TRUE,TRUE
+2024,kinships,61,collapse_SFs,No,qualifying relative,other relative,non-kid dependents present,201,201,0.514,0.514,0.51419171,0,TRUE,TRUE
+2024,kinships,62,collapse_SFs,No,qualifying relative,non-relative with relatives,non-kid dependents present,9,9,0.014,0.014,0.01376865,0,TRUE,TRUE
+2024,kinships,63,collapse_SFs,Yes,head,self_head,no dependents,13795,13795,35.271,35.271,35.2710917600003,0,TRUE,TRUE
+2024,kinships,64,collapse_SFs,Yes,spouse,self_spouse,no dependents,13795,13795,35.271,35.271,35.2710917600003,0,TRUE,TRUE
+2024,kinships,65,collapse_SFs,Yes,head,self_head,own kids only,13036,13036,26.83,26.83,26.82995624,3.5527136788005e-15,TRUE,TRUE
+2024,kinships,66,collapse_SFs,Yes,spouse,self_spouse,own kids only,13036,13036,26.83,26.83,26.82995624,3.5527136788005e-15,TRUE,TRUE
+2024,kinships,67,collapse_SFs,Yes,qualifying child,child,own kids only,24856,24856,53.374,53.374,53.3736395499999,0,TRUE,TRUE
+2024,kinships,68,collapse_SFs,Yes,qualifying relative,child,own kids only,556,556,1.605,1.605,1.60467911,0,TRUE,TRUE
+2024,kinships,69,collapse_SFs,Yes,head,self_head,non-kid dependents present,1339,1339,2.828,2.828,2.82843373,0,TRUE,TRUE
+2024,kinships,70,collapse_SFs,Yes,spouse,self_spouse,non-kid dependents present,1339,1339,2.828,2.828,2.82843373,0,TRUE,TRUE
+2024,kinships,71,collapse_SFs,Yes,qualifying child,child,non-kid dependents present,1076,1076,2.461,2.461,2.46101345,0,TRUE,TRUE
+2024,kinships,72,collapse_SFs,Yes,qualifying child,foster kid,non-kid dependents present,80,80,0.14,0.14,0.14042375,0,TRUE,TRUE
+2024,kinships,73,collapse_SFs,Yes,qualifying child,grand child,non-kid dependents present,568,568,1.25,1.25,1.2499835,0,TRUE,TRUE
+2024,kinships,74,collapse_SFs,Yes,qualifying child,sibling,non-kid dependents present,54,54,0.138,0.138,0.1379566,0,TRUE,TRUE
+2024,kinships,75,collapse_SFs,Yes,qualifying child,parent,non-kid dependents present,11,11,0.032,0.032,0.03176669,0,TRUE,TRUE
+2024,kinships,76,collapse_SFs,Yes,qualifying child,other relative,non-kid dependents present,280,280,0.653,0.653,0.65285539,0,TRUE,TRUE
+2024,kinships,77,collapse_SFs,Yes,qualifying child,non-relative with relatives,non-kid dependents present,6,6,0.016,0.016,0.01636483,0,TRUE,TRUE
+2024,kinships,78,collapse_SFs,Yes,qualifying child,non-relative without relatives,non-kid dependents present,31,31,0.072,0.072,0.07242808,1.38777878078145e-17,TRUE,TRUE
+2024,kinships,79,collapse_SFs,Yes,qualifying relative,child,non-kid dependents present,111,111,0.285,0.285,0.28531151,5.55111512312578e-17,TRUE,TRUE
+2024,kinships,80,collapse_SFs,Yes,qualifying relative,foster kid,non-kid dependents present,3,3,0.008,0.008,0.00755475,0,TRUE,TRUE
+2024,kinships,81,collapse_SFs,Yes,qualifying relative,grand child,non-kid dependents present,29,29,0.078,0.078,0.07828482,0,TRUE,TRUE
+2024,kinships,82,collapse_SFs,Yes,qualifying relative,sibling,non-kid dependents present,37,37,0.09,0.09,0.09016545,0,TRUE,TRUE
+2024,kinships,83,collapse_SFs,Yes,qualifying relative,parent,non-kid dependents present,581,581,1.296,1.296,1.29581154,0,TRUE,TRUE
+2024,kinships,84,collapse_SFs,Yes,qualifying relative,other relative,non-kid dependents present,144,144,0.365,0.365,0.36547547,0,TRUE,TRUE
+2024,kinships,85,collapse_SFs,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,1,1,0.003,0.003,0.0034178,0,TRUE,TRUE
+2024,kinships,86,swap_bw_families,No,head,self_head,no dependents,33514,33514,90.614,90.614,90.6142125099996,0,TRUE,TRUE
+2024,kinships,87,swap_bw_families,No,head,self_head,own kids only,6254,6254,13.617,13.617,13.61699609,0,TRUE,TRUE
+2024,kinships,88,swap_bw_families,No,qualifying child,child,own kids only,10011,10011,23.208,23.208,23.20768188,3.5527136788005e-15,TRUE,TRUE
+2024,kinships,89,swap_bw_families,No,qualifying relative,child,own kids only,367,367,1.202,1.202,1.20150204,0,TRUE,TRUE
+2024,kinships,90,swap_bw_families,No,head,self_head,non-kid dependents present,2658,2658,6.242,6.242,6.24161784999999,0,TRUE,TRUE
+2024,kinships,91,swap_bw_families,No,qualifying child,child,non-kid dependents present,839,839,2.143,2.143,2.14341516,4.44089209850063e-16,TRUE,TRUE
+2024,kinships,92,swap_bw_families,No,qualifying child,foster kid,non-kid dependents present,43,43,0.087,0.087,0.08696791,1.38777878078145e-17,TRUE,TRUE
+2024,kinships,93,swap_bw_families,No,qualifying child,grand child,non-kid dependents present,817,817,1.889,1.889,1.88920533,0,TRUE,TRUE
+2024,kinships,94,swap_bw_families,No,qualifying child,sibling,non-kid dependents present,514,514,1.272,1.272,1.27212763,0,TRUE,TRUE
+2024,kinships,95,swap_bw_families,No,qualifying child,other relative,non-kid dependents present,441,441,1.032,1.032,1.0320919,0,TRUE,TRUE
+2024,kinships,96,swap_bw_families,No,qualifying child,non-relative with relatives,non-kid dependents present,58,58,0.121,0.121,0.12088361,0,TRUE,TRUE
+2024,kinships,97,swap_bw_families,No,qualifying child,non-relative without relatives,non-kid dependents present,35,35,0.081,0.081,0.08088063,0,TRUE,TRUE
+2024,kinships,98,swap_bw_families,No,qualifying relative,child,non-kid dependents present,154,154,0.359,0.359,0.35947288,0,TRUE,TRUE
+2024,kinships,99,swap_bw_families,No,qualifying relative,foster kid,non-kid dependents present,1,1,0.003,0.003,0.00254262,0,TRUE,TRUE
+2024,kinships,100,swap_bw_families,No,qualifying relative,grand child,non-kid dependents present,64,64,0.188,0.188,0.18758838,0,TRUE,TRUE
+2024,kinships,101,swap_bw_families,No,qualifying relative,sibling,non-kid dependents present,212,212,0.582,0.582,0.58170508,0,TRUE,TRUE
+2024,kinships,102,swap_bw_families,No,qualifying relative,unmarried partner,non-kid dependents present,345,345,0.882,0.882,0.88196723,0,TRUE,TRUE
+2024,kinships,103,swap_bw_families,No,qualifying relative,parent,non-kid dependents present,807,807,1.874,1.874,1.87370845,0,TRUE,TRUE
+2024,kinships,104,swap_bw_families,No,qualifying relative,other relative,non-kid dependents present,201,201,0.514,0.514,0.51419171,0,TRUE,TRUE
+2024,kinships,105,swap_bw_families,No,qualifying relative,non-relative with relatives,non-kid dependents present,9,9,0.014,0.014,0.01376865,0,TRUE,TRUE
+2024,kinships,106,swap_bw_families,Yes,head,self_head,no dependents,13620,13620,34.957,34.957,34.9570256500003,0,TRUE,TRUE
+2024,kinships,107,swap_bw_families,Yes,spouse,self_spouse,no dependents,13620,13620,34.957,34.957,34.9570256500003,0,TRUE,TRUE
+2024,kinships,108,swap_bw_families,Yes,head,self_head,own kids only,13060,13060,26.884,26.884,26.88394006,0,TRUE,TRUE
+2024,kinships,109,swap_bw_families,Yes,spouse,self_spouse,own kids only,13060,13060,26.884,26.884,26.88394006,0,TRUE,TRUE
+2024,kinships,110,swap_bw_families,Yes,qualifying child,child,own kids only,24728,24728,53.096,53.096,53.0964908699998,7.105427357601e-15,TRUE,TRUE
+2024,kinships,111,swap_bw_families,Yes,qualifying relative,child,own kids only,549,549,1.595,1.595,1.59462563,0,TRUE,TRUE
+2024,kinships,112,swap_bw_families,Yes,head,self_head,non-kid dependents present,1490,1490,3.089,3.089,3.08851602,0,TRUE,TRUE
+2024,kinships,113,swap_bw_families,Yes,spouse,self_spouse,non-kid dependents present,1490,1490,3.089,3.089,3.08851602,0,TRUE,TRUE
+2024,kinships,114,swap_bw_families,Yes,qualifying child,child,non-kid dependents present,1058,1058,2.429,2.429,2.4286544,4.44089209850063e-16,TRUE,TRUE
+2024,kinships,115,swap_bw_families,Yes,qualifying child,foster kid,non-kid dependents present,80,80,0.14,0.14,0.14042375,0,TRUE,TRUE
+2024,kinships,116,swap_bw_families,Yes,qualifying child,grand child,non-kid dependents present,723,723,1.589,1.589,1.58897643,0,TRUE,TRUE
+2024,kinships,117,swap_bw_families,Yes,qualifying child,sibling,non-kid dependents present,56,56,0.143,0.143,0.14282607,2.77555756156289e-17,TRUE,TRUE
+2024,kinships,118,swap_bw_families,Yes,qualifying child,parent,non-kid dependents present,11,11,0.032,0.032,0.03176669,0,TRUE,TRUE
+2024,kinships,119,swap_bw_families,Yes,qualifying child,other relative,non-kid dependents present,286,286,0.66,0.66,0.659519,0,TRUE,TRUE
+2024,kinships,120,swap_bw_families,Yes,qualifying child,non-relative with relatives,non-kid dependents present,6,6,0.016,0.016,0.01636483,0,TRUE,TRUE
+2024,kinships,121,swap_bw_families,Yes,qualifying child,non-relative without relatives,non-kid dependents present,31,31,0.072,0.072,0.07242808,1.38777878078145e-17,TRUE,TRUE
+2024,kinships,122,swap_bw_families,Yes,qualifying relative,child,non-kid dependents present,118,118,0.295,0.295,0.29536499,0,TRUE,TRUE
+2024,kinships,123,swap_bw_families,Yes,qualifying relative,foster kid,non-kid dependents present,3,3,0.008,0.008,0.00755475,0,TRUE,TRUE
+2024,kinships,124,swap_bw_families,Yes,qualifying relative,grand child,non-kid dependents present,29,29,0.078,0.078,0.07828482,0,TRUE,TRUE
+2024,kinships,125,swap_bw_families,Yes,qualifying relative,sibling,non-kid dependents present,37,37,0.09,0.09,0.09016545,0,TRUE,TRUE
+2024,kinships,126,swap_bw_families,Yes,qualifying relative,parent,non-kid dependents present,581,581,1.296,1.296,1.29581154,0,TRUE,TRUE
+2024,kinships,127,swap_bw_families,Yes,qualifying relative,other relative,non-kid dependents present,144,144,0.365,0.365,0.36547547,0,TRUE,TRUE
+2024,kinships,128,swap_bw_families,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,1,1,0.003,0.003,0.0034178,0,TRUE,TRUE
+2024,kinships,129,final_pass,No,head,self_head,no dependents,33121,33121,89.814,89.814,89.8141000499998,0,TRUE,TRUE
+2024,kinships,130,final_pass,No,head,self_head,own kids only,6646,6646,14.418,14.418,14.41776327,1.77635683940025e-15,TRUE,TRUE
+2024,kinships,131,final_pass,No,qualifying child,child,own kids only,10036,10036,23.274,23.274,23.27380304,0,TRUE,TRUE
+2024,kinships,132,final_pass,No,qualifying relative,child,own kids only,367,367,1.202,1.202,1.20150204,0,TRUE,TRUE
+2024,kinships,133,final_pass,No,head,self_head,non-kid dependents present,2659,2659,6.241,6.241,6.24096312999999,-8.88178419700125e-16,TRUE,TRUE
+2024,kinships,134,final_pass,No,qualifying child,child,non-kid dependents present,816,816,2.081,2.081,2.08083308,0,TRUE,TRUE
+2024,kinships,135,final_pass,No,qualifying child,foster kid,non-kid dependents present,43,43,0.087,0.087,0.08696791,1.38777878078145e-17,TRUE,TRUE
+2024,kinships,136,final_pass,No,qualifying child,grand child,non-kid dependents present,815,815,1.886,1.886,1.88566625,2.22044604925031e-16,TRUE,TRUE
+2024,kinships,137,final_pass,No,qualifying child,sibling,non-kid dependents present,514,514,1.272,1.272,1.27212763,0,TRUE,TRUE
+2024,kinships,138,final_pass,No,qualifying child,other relative,non-kid dependents present,441,441,1.032,1.032,1.0320919,0,TRUE,TRUE
+2024,kinships,139,final_pass,No,qualifying child,non-relative with relatives,non-kid dependents present,58,58,0.121,0.121,0.12088361,0,TRUE,TRUE
+2024,kinships,140,final_pass,No,qualifying child,non-relative without relatives,non-kid dependents present,35,35,0.081,0.081,0.08088063,0,TRUE,TRUE
+2024,kinships,141,final_pass,No,qualifying relative,child,non-kid dependents present,154,154,0.359,0.359,0.35947288,0,TRUE,TRUE
+2024,kinships,142,final_pass,No,qualifying relative,foster kid,non-kid dependents present,1,1,0.003,0.003,0.00254262,0,TRUE,TRUE
+2024,kinships,143,final_pass,No,qualifying relative,grand child,non-kid dependents present,64,64,0.188,0.188,0.18758838,0,TRUE,TRUE
+2024,kinships,144,final_pass,No,qualifying relative,sibling,non-kid dependents present,212,212,0.582,0.582,0.58170508,0,TRUE,TRUE
+2024,kinships,145,final_pass,No,qualifying relative,unmarried partner,non-kid dependents present,345,345,0.882,0.882,0.88196723,0,TRUE,TRUE
+2024,kinships,146,final_pass,No,qualifying relative,parent,non-kid dependents present,807,807,1.874,1.874,1.87370845,0,TRUE,TRUE
+2024,kinships,147,final_pass,No,qualifying relative,other relative,non-kid dependents present,201,201,0.514,0.514,0.51419171,0,TRUE,TRUE
+2024,kinships,148,final_pass,No,qualifying relative,non-relative with relatives,non-kid dependents present,9,9,0.014,0.014,0.01376865,0,TRUE,TRUE
+2024,kinships,149,final_pass,Yes,head,self_head,no dependents,13620,13620,34.957,34.957,34.9570256500003,0,TRUE,TRUE
+2024,kinships,150,final_pass,Yes,spouse,self_spouse,no dependents,13620,13620,34.957,34.957,34.9570256500003,0,TRUE,TRUE
+2024,kinships,151,final_pass,Yes,head,self_head,own kids only,13060,13060,26.884,26.884,26.88394006,0,TRUE,TRUE
+2024,kinships,152,final_pass,Yes,spouse,self_spouse,own kids only,13060,13060,26.884,26.884,26.88394006,0,TRUE,TRUE
+2024,kinships,153,final_pass,Yes,qualifying child,child,own kids only,24728,24728,53.096,53.096,53.0964908699998,7.105427357601e-15,TRUE,TRUE
+2024,kinships,154,final_pass,Yes,qualifying relative,child,own kids only,549,549,1.595,1.595,1.59462563,0,TRUE,TRUE
+2024,kinships,155,final_pass,Yes,head,self_head,non-kid dependents present,1490,1490,3.089,3.089,3.08851602,0,TRUE,TRUE
+2024,kinships,156,final_pass,Yes,spouse,self_spouse,non-kid dependents present,1490,1490,3.089,3.089,3.08851602,0,TRUE,TRUE
+2024,kinships,157,final_pass,Yes,qualifying child,child,non-kid dependents present,1058,1058,2.429,2.429,2.4286544,4.44089209850063e-16,TRUE,TRUE
+2024,kinships,158,final_pass,Yes,qualifying child,foster kid,non-kid dependents present,80,80,0.14,0.14,0.14042375,0,TRUE,TRUE
+2024,kinships,159,final_pass,Yes,qualifying child,grand child,non-kid dependents present,723,723,1.589,1.589,1.58897643,0,TRUE,TRUE
+2024,kinships,160,final_pass,Yes,qualifying child,sibling,non-kid dependents present,56,56,0.143,0.143,0.14282607,2.77555756156289e-17,TRUE,TRUE
+2024,kinships,161,final_pass,Yes,qualifying child,parent,non-kid dependents present,11,11,0.032,0.032,0.03176669,0,TRUE,TRUE
+2024,kinships,162,final_pass,Yes,qualifying child,other relative,non-kid dependents present,286,286,0.66,0.66,0.659519,0,TRUE,TRUE
+2024,kinships,163,final_pass,Yes,qualifying child,non-relative with relatives,non-kid dependents present,6,6,0.016,0.016,0.01636483,0,TRUE,TRUE
+2024,kinships,164,final_pass,Yes,qualifying child,non-relative without relatives,non-kid dependents present,31,31,0.072,0.072,0.07242808,1.38777878078145e-17,TRUE,TRUE
+2024,kinships,165,final_pass,Yes,qualifying relative,child,non-kid dependents present,118,118,0.295,0.295,0.29536499,0,TRUE,TRUE
+2024,kinships,166,final_pass,Yes,qualifying relative,foster kid,non-kid dependents present,3,3,0.008,0.008,0.00755475,0,TRUE,TRUE
+2024,kinships,167,final_pass,Yes,qualifying relative,grand child,non-kid dependents present,29,29,0.078,0.078,0.07828482,0,TRUE,TRUE
+2024,kinships,168,final_pass,Yes,qualifying relative,sibling,non-kid dependents present,37,37,0.09,0.09,0.09016545,0,TRUE,TRUE
+2024,kinships,169,final_pass,Yes,qualifying relative,parent,non-kid dependents present,581,581,1.296,1.296,1.29581154,0,TRUE,TRUE
+2024,kinships,170,final_pass,Yes,qualifying relative,other relative,non-kid dependents present,144,144,0.365,0.365,0.36547547,0,TRUE,TRUE
+2024,kinships,171,final_pass,Yes,qualifying relative,non-relative with relatives,non-kid dependents present,1,1,0.003,0.003,0.0034178,0,TRUE,TRUE

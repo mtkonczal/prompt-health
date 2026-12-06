@@ -1,0 +1,6 @@
+Built: 2026-11-25 12:45:36 EST
+Source: asec2026_2026-11-24 ( Source: https://www2.census.gov/programs-surveys/cps/datasets/2026/march; Downloaded: 2026-11-24 19:46:32 EST )
+Person records: 134729
+HIUs: 74019
+Health spending: nhea_phc meps_by_group level scalar 1.1253
+R: R version 4.4.2 (2024-10-31)

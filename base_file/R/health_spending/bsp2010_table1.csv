@@ -1,0 +1,8 @@
+service,oop,phi,medicare,medicaid_chip,defense,va,workers_comp,other_federal,other_state_local,other_source
+hospital,17.1,251.9,162.3,88.2,3.6,21.2,11.9,0.8,6.4,12.9
+physician,27.9,190.8,85.1,33.1,7.0,3.1,10.9,0.4,2.1,4.5
+other_providers,30.7,51.8,26.8,10.5,0.0,0.0,3.1,0.2,0.9,0.5
+dental,42.8,50.2,0.2,8.4,0.5,0.1,0.0,0.1,0.4,1.5
+home_health,5.1,7.1,32.6,24.8,0.0,1.4,0.0,0.0,0.6,0.7
+prescription_drugs,46.4,120.8,50.9,18.9,4.7,2.3,0.9,3.5,6.1,1.2
+other_medical_equipment,26.4,8.5,12.6,8.3,0.0,0.0,0.5,0.0,0.1,0.0

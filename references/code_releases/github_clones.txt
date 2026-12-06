@@ -1,0 +1,6 @@
+# US-CBO repositories cloned into references/code_releases/github/ (not tracked in this repo).
+# Re-create with: git clone <url> <dir> && git -C <dir> checkout <commit>
+# Never run R inside these clones: premium-growth-model's .Rprofile bootstraps renv.
+CPS-tax-filing-units  94266abed3a80e98d7f59a6a61ebfc4017defb3d  https://github.com/US-CBO/CPS-tax-filing-units
+legal-status-model    761bb1eed2fd1cd37e7a7e717af6e18ae2603273  https://github.com/US-CBO/legal-status-model
+premium-growth-model  52ae99e3da9768b5e21b9ab7e8413cbd0a2267fe  https://github.com/US-CBO/premium-growth-model

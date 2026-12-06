@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VHIM: MediKids First Score</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --ink:#1b2127; --muted:#57616b; --rule:#dfe3e7; --wash:#f2f5f8;
+  --blue:#1c4f8a; --plum:#6b4c8c; --steel:#a3abb4; --green:#2e7d5b; --brick:#a33a32;
+  --sans:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif:"Source Serif 4", Georgia, serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--serif)}
+.wrap{max-width:1000px;margin:0 auto;padding:40px 16px 80px}
+.col{max-width:70ch}
+h1{font:800 34px/1.15 var(--sans);margin:0 0 10px}
+h2{font:700 23px/1.25 var(--sans);margin:44px 0 12px}
+h3{font:700 18px/1.3 var(--sans);margin:28px 0 8px}
+p{margin:0 0 14px}
+ul{padding-left:22px;margin:0 0 16px} li{margin:0 0 8px}
+.byline{font:15px/1.5 var(--sans);color:var(--muted);margin:0 0 28px;max-width:70ch}
+.lede{font-size:20px;line-height:1.55}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+nav.tabs{display:flex;flex-wrap:wrap;gap:2px 22px;margin:0 0 30px;border-bottom:1px solid var(--rule)}
+nav.tabs button{font:600 15px var(--sans);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--muted);padding:10px 0;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--blue)}
+.js section.tab{display:none} .js section.tab.active{display:block}
+section.tab + section.tab{margin-top:60px}
+.js section.tab + section.tab{margin-top:0}
+
+figure{margin:30px 0 34px}
+figure .ft{font:700 16px/1.35 var(--sans);margin:0 0 4px}
+figure .fs{font:14px/1.45 var(--sans);color:var(--muted);margin:0 0 12px;max-width:80ch}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font:13.5px/1.5 var(--sans);color:var(--muted);margin-top:8px;max-width:80ch}
+
+.ranges{margin:34px 0 40px}
+.ranges .row{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;margin-bottom:22px}
+.ranges .lab{font:600 15px/1.35 var(--sans)}
+.ranges .lab span{display:block;font-weight:400;color:var(--muted);font-size:13.5px}
+@media (max-width:640px){.ranges .row{grid-template-columns:1fr;gap:4px}}
+
+.bottom{font:600 19px/1.5 var(--sans);margin:30px 0;max-width:68ch;padding-left:16px;border-left:4px solid var(--blue)}
+
+table{border-collapse:collapse;width:100%;font:14.5px/1.4 var(--sans);margin:8px 0 18px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;vertical-align:top;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:700;border-bottom:2px solid var(--ink)}
+tbody tr.key td{font-weight:700}
+.tbl{overflow-x:auto}
+td.l{text-align:left}
+code{font:13.5px ui-monospace,Menlo,monospace;background:var(--wash);padding:1px 4px;border-radius:2px}
+.sans{font-family:var(--sans)}
+
+.steps{counter-reset:s;margin:10px 0 0;padding:0;list-style:none}
+.steps > li{display:grid;grid-template-columns:56px 1fr;gap:10px;margin:0 0 34px}
+.steps > li::before{counter-increment:s;content:counter(s);font:800 34px/1 var(--sans);color:var(--blue)}
+.steps h3{margin:2px 0 8px}
+.chain{font:14px/1.5 var(--sans);background:var(--wash);padding:10px 14px;margin:10px 0 12px;max-width:80ch}
+
+footer{margin-top:56px;color:var(--muted);font:13.5px/1.5 var(--sans);max-width:80ch}
+@media (max-width:560px){h1{font-size:27px} .lede{font-size:18px} body{font-size:16.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>The MediKids Act, scored</h1>
+<p class="byline">Internal memo, 30 November 2026. A static estimate for calendar 2026 from VHIM (Vibe-coded Health Insurance Model), our experimental R microsimulation based on CBO's published HISIM2 documentation, with the bill fully in effect. It is not a 10-year budget score and not a CBO estimate.</p>
+
+<nav class="tabs" role="tablist" aria-label="Memo sections">
+  <button role="tab" aria-selected="true" aria-controls="t1" id="b1" data-tab="t1">Key results</button>
+  <button role="tab" aria-selected="false" aria-controls="t2" id="b2" data-tab="t2">Technical details</button>
+  <button role="tab" aria-selected="false" aria-controls="t3" id="b3" data-tab="t3">How the model works</button>
+  <button role="tab" aria-selected="false" aria-controls="t4" id="b4" data-tab="t4">Errors, issues and next steps</button>
+</nav>
+
+<!-- ============================ TAB 1 ============================ -->
+<section class="tab active" id="t1" role="tabpanel" aria-labelledby="b1">
+<div class="col">
+<p class="lede">Sen. Andy Kim's MediKids Act (S. 5037) would make everyone under 26 eligible for Medicaid, with no income test and regardless of immigration status, and the federal government would pay the full cost for the 59 million people who are newly eligible. Our model is confident about who gains coverage and much less sure about what it costs.</p>
+</div>
+
+<div class="ranges" aria-label="Ranges across the three behavioral assumptions">
+  <div class="row"><div class="lab">Federal Medicaid cost<span>Whole bill, $ billions a year</span></div><div id="rangeCost"></div></div>
+  <div class="row"><div class="lab">Fewer uninsured<span>Children and young adults, millions</span></div><div id="rangeUn"></div></div>
+</div>
+
+<div class="col">
+<h2>The short version</h2>
+<ul>
+<li><b>Coverage gains hold up.</b> Every version of the model has 3.5 to 4.7 million fewer uninsured children and young adults.</li>
+<li><b>Cost does not.</b> It turns on how strongly families above 200% of the poverty line would prefer Medicaid over the coverage they already have. Most newly eligible people live in such families and few of them use Medicaid today, so the data barely speak to it. The model's main assumption gives about $215 billion a year; a neutral assumption gives about $44 billion.</li>
+<li><b>Most new enrollees already had insurance.</b> About 93% of newly eligible children are insured today, mostly through a parent's job. Many families would switch to Medicaid or add it as backup coverage, so Medicaid enrollment rises far more than the uninsured count falls.</li>
+<li><b>For scale,</b> the main estimate adds about a third to federal Medicaid and CHIP spending in 2026 (about $668 billion).</li>
+</ul>
+</div>
+
+<figure>
+  <p class="ft">The cost of each part of the bill under three assumptions about Medicaid preference</p>
+  <p class="fs">Medicaid cost, $ billions a year, 2026. The federal government pays nearly all of it.</p>
+  <div id="chartCost"></div>
+  <figcaption>Main is the pre-registered assumption: newly eligible people get the Medicaid preference of today's enrollees in their own income and age group. Middle borrows the preference from the nearest income group that has enough Medicaid enrollees to measure. Low gives them no special preference for Medicaid. For children the low end also assumes that Medicaid added on top of an employer plan costs nothing.</figcaption>
+</figure>
+
+<figure>
+  <p class="ft">Where the new Medicaid enrollees come from</p>
+  <p class="fs">Change in coverage for people under 26, millions, main assumption.</p>
+  <div id="chartCov"></div>
+  <figcaption>Dual means children who keep a parent's employer plan and also enroll in Medicaid as secondary coverage; they stay counted in employer coverage.</figcaption>
+</figure>
+
+<div class="col">
+<h2>What this means</h2>
+<p><b>Uninsurance falls substantially.</b> Among newly eligible children, the uninsured count drops by about 2.5 million. Counting some parents who lose coverage, the drop across their families is 1.6 to 2.0 million. Young adults aged 19 to 25 gain more: about 3.2 million fewer uninsured under the main assumption and about 1.9 million under the others, because far more of them start out uninsured.</p>
+<p><b>Cost depends on how many families swap private coverage for Medicaid.</b> Under the main assumption about 17 million children leave employer plans for Medicaid entirely and 4 million young adults leave a parent's plan. Those are large moves away from coverage that costs these families little, and we think the main assumption probably overstates them (see Technical details).</p>
+<p><b>Benchmarks are weak.</b> CBO has not scored this bill or any universal child expansion. The usual crowd-out benchmarks, Urban Institute's 22% and RAND's 50%, come from low-income expansions where most new enrollees were uninsured. Here almost everyone newly eligible already has coverage, so a high crowd-out ratio follows almost automatically.</p>
+
+<p class="bottom">A defensible public number today is a range: roughly 3.5 to 4.7 million fewer uninsured, at a federal cost of about $45 billion to $215 billion a year. Narrowing it requires evidence on how higher-income families respond to free public coverage.</p>
+
+<h2>Wages and the cost of plans</h2>
+<p><b>Pay raise.</b> When a family drops employer coverage or moves to a cheaper single plan, the model assumes the employer passes the savings on as wages, the standard CBO and Joint Committee on Taxation assumption. Those wages are taxed, which offsets $42 billion of the main estimate. The raise affects only the tax line; families' coverage decisions do not respond to it.</p>
+<p><b>Many families get no raise in the model.</b> Employer plans come at two prices, single and family. A family that keeps its plan but moves the children to Medicaid still pays the family rate and saves nothing. Real plans usually have an employee-plus-spouse tier, so the model likely understates wage gains and overstates people losing coverage.</p>
+<p><b>Marketplace premiums rise slightly.</b> When young adults leave the individual market for Medicaid, the people who remain are older and costlier, premiums rise about 2%, and federal subsidies cost a little more. That is included. Employer premiums are held fixed: the model does not let employers reprice plans when children leave.</p>
+</div>
+</section>
+
+<!-- ============================ TAB 2 ============================ -->
+<section class="tab" id="t2" role="tabpanel" aria-labelledby="b2">
+<div class="col">
+<h2 style="margin-top:0">Scope and conventions</h2>
+<ul>
+<li>Static calendar 2026, S. 5037 as written and fully in effect, current enrollment behavior. The long-run limit of auto-enrollment at birth is shown separately.</li>
+<li>Persons in millions; dollars in billions a year, 2026 dollars, deficit-increasing positive. Calendar year, not fiscal year.</li>
+<li>Provisions modeled: a mandatory Medicaid group under 26 with no income test, regardless of immigration status, five-year bar waived; cost sharing exempt to 26; eligibility without enrollment keeps the premium tax credit; 100% FMAP for those not eligible under the state plan on 1 January 2025 (proxy P2).</li>
+<li>Pre-registered before any run. Stage 1 (children) is blind. Stage 2 (young adults) is soft: one diagnostic level was seen before its pre-registration was written.</li>
+<li>ECD is the treatment of dual coverage. OFF is the model as calibrated; arm A adds a dual-coverage shifter (T3d). ECD1 is uncalibrated, so the gap between them is a sensitivity range, not bounds.</li>
+</ul>
+
+<h2>Stage 1: children 0 to 18</h2>
+<p>38.19 million newly eligible children by the count gate, 2.74 million held constant, 35.46 million modeled. 98% are above 200% FPL and about 68% above 400% FPL. 30.12 million have employer coverage in the base and only 2.58 million (7.3%) are uninsured.</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Children, change from current law</th><th>Main, ECD OFF</th><th>Main, arm A</th><th>Middle, OFF / A</th><th>Low, OFF / A</th></tr></thead>
+<tbody>
+<tr><td>Uninsured, newly eligible children</td><td>-2.47</td><td>-2.50</td><td>-2.46 / -2.48</td><td>-1.67 / -1.69</td></tr>
+<tr><td>Uninsured, all members of their families</td><td>-1.61</td><td>-2.00</td><td></td><td></td></tr>
+<tr><td>Medicaid only</td><td>+22.07</td><td>+13.66</td><td>+14.38 / +10.24</td><td>+1.86 / +2.11</td></tr>
+<tr><td>Dual (employer plus Medicaid)</td><td>+11.38</td><td>+17.38</td><td>+18.12 / +20.15</td><td>+27.61 / +25.69</td></tr>
+<tr><td>Employer coverage, including dual</td><td>-16.99</td><td>-8.63</td><td>-9.36 / -5.27</td><td>+1.57 / +1.38</td></tr>
+<tr><td>Marketplace</td><td>-2.15</td><td>-2.11</td><td>-2.15 / -2.11</td><td>-1.62 / -1.66</td></tr>
+<tr><td>Off-marketplace nongroup</td><td>-0.46</td><td>-0.43</td><td>-0.42 / -0.37</td><td>-0.14 / -0.15</td></tr>
+<tr class="key"><td>Federal Medicaid and CHIP cost, reading (a)</td><td>108.5</td><td>66.9</td><td>70.9 / 50.2</td><td>9.2 / 10.1</td></tr>
+<tr><td>Premium tax credit change</td><td>-3.0</td><td>-2.5</td><td>-2.6 / -2.2</td><td>+0.6 / +0.5</td></tr>
+<tr><td>ESI exclusion offset (wage pass-through)</td><td>-33.3</td><td>-20.0</td><td>-20.8 / -12.3</td><td>+8.0 / +7.1</td></tr>
+<tr><td>Net federal, reading (a)</td><td>72.2</td><td>44.4</td><td>47.5 / 35.7</td><td>17.8 / 17.7</td></tr>
+<tr><td>Medicaid-only take-up</td><td>62.2%</td><td>38.5%</td><td>40.6% / 28.9%</td><td>5.2% / 5.9%</td></tr>
+<tr><td>Take-up from any source, including dual</td><td>94.3%</td><td>87.6%</td><td>91.7% / 85.7%</td><td>83.1% / 78.4%</td></tr>
+<tr><td>Share of employer-covered eligibles dropping group coverage (RAND-comparable)</td><td>0.56</td><td>0.29</td><td>0.31 / 0.18</td><td>-0.05 / -0.05</td></tr>
+</tbody></table></div>
+<div class="col">
+<p>Reading (b) federalizes previously eligible separate-CHIP children at 100%, an upper bound; it adds $9.2 to $9.3 billion to federal and net cost in every column, and states save the same amount. Today's federal Medicaid and CHIP outlay for children is about $113 billion ($88 billion Medicaid, $25 billion CHIP), so the main Stage 1 figure roughly doubles it.</p>
+</div>
+
+<figure>
+  <p class="ft">For children, the cost turns on Medicaid-only versus dual coverage</p>
+  <p class="fs">Newly eligible children (millions) moving to Medicaid only or adding Medicaid on top of an employer plan, with each run's annual Medicaid cost at the right.</p>
+  <div id="chartDual"></div>
+  <figcaption>Medicaid-only children cost the group average of $4,893 a year; dual children are costed at zero, a pre-registered simplification. The low run's cost falls mainly because Medicaid becomes free backup coverage, not because fewer children enroll. Its $9 billion is a floor that holds only if dual coverage costs nothing.</figcaption>
+</figure>
+
+<div class="col">
+<h3>Other Stage 1 lines</h3>
+<ul>
+<li>Keeping today's undocumented-status rules lowers cost by $3.7 billion; keeping the five-year bar, by $0.8 billion. Capping eligibility at 400% FPL cuts the newly eligible to 11.39 million and cost to $34.8 billion. These are sensitivity runs, not the bill.</li>
+<li>Auto-enrollment limit (a cohort limit of about 19 years, never a 10-year figure): sweeping the remaining uninsured children into Medicaid adds 1.33 million (OFF) or 1.56 million (A) and $6.5 or $7.6 billion.</li>
+<li>Undocumented newly eligible children: 0.907 million; Medicaid only +0.668 million, a 73.7% take-up.</li>
+<li>Letting children stay on a family's marketplace plan (mBk) barely matters: $0.7 billion (OFF) or $1.4 billion (A). The separate credit line for such children is $1.2 or $2.2 billion.</li>
+</ul>
+
+<h2>Stage 2: young adults 19 to 25</h2>
+<p>20.73 million newly eligible (16.90 million modeled, 3.82 million held constant). 6.05 million are on a parent's employer plan, modeled with a new parent-plan alternative (Route S). Two quantities matter: the effect against current law, and the young-adult provision's increment given the children's provision.</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Young adults 19 to 25</th><th>Main</th><th>Middle</th><th>Low</th></tr></thead>
+<tbody>
+<tr class="key"><td>Uninsured, against current law</td><td>-3.18</td><td>-1.84</td><td>-1.92</td></tr>
+<tr><td>Medicaid, against current law</td><td>+12.39</td><td>+5.26</td><td>+4.03</td></tr>
+<tr><td>On a parent's plan, against current law</td><td>-4.05</td><td>-1.26</td><td>-0.48</td></tr>
+<tr><td>Own employer coverage, against current law</td><td>-3.58</td><td>-1.46</td><td>-0.82</td></tr>
+<tr><td>Nongroup, against current law</td><td>-1.57</td><td>-0.71</td><td>-0.80</td></tr>
+<tr><td>Uninsured, young-adult increment</td><td>-3.94</td><td>-2.39</td><td>-1.92</td></tr>
+<tr><td>Take-up among all newly eligible</td><td>72.4%</td><td>30.4%</td><td>23.1%</td></tr>
+<tr><td>Take-up among the uninsured newly eligible (post hoc, with bounds)</td><td>87% (70 to 98)</td><td>55% (42 to 82)</td><td>52% (39 to 80)</td></tr>
+<tr><td>Private crowd-out ratio, newly eligible</td><td>0.68</td><td>0.55</td><td>0.53</td></tr>
+<tr class="key"><td>Medicaid cost, increment</td><td>106.9</td><td>46.1</td><td>34.8</td></tr>
+<tr><td>Premium tax credit change, increment</td><td>-4.0</td><td>-3.4</td><td>-3.2</td></tr>
+<tr><td>ESI offset, increment</td><td>-9.6</td><td>-4.6</td><td>-2.2</td></tr>
+<tr><td>Net federal, increment</td><td>93.0</td><td>37.7</td><td>29.1</td></tr>
+</tbody></table></div>
+<div class="col">
+<p>Urban's take-up of about 73% among the uninsured newly eligible under the ACA lies inside the bounds of all three runs, so it does not choose among them. Young adults have no dual option, so unlike Stage 1 the range here is a genuine difference in assumed preference.</p>
+</div>
+
+<figure>
+  <p class="ft">Only the Medicaid-preference rule moves the young-adult cost</p>
+  <p class="fs">Medicaid cost of the young-adult increment under each pre-registered variation, $ billions a year.</p>
+  <div id="chartTornado"></div>
+  <figcaption>The cost-sharing bracket, 2% cost sharing, pooled calibration cells, and holding parents' plan choices fixed all land within 3% of the main estimate.</figcaption>
+</figure>
+
+<figure>
+  <p class="ft">Young adults by family income</p>
+  <p class="fs">Newly eligible 19 to 25 year-olds, millions, main assumption, by income as a share of the federal poverty level (post hoc).</p>
+  <div id="chartFPL"></div>
+  <figcaption>The 2.3 million below 138% of poverty are newly eligible despite the ACA expansion; they are presumably in non-expansion states or barred by immigration status, which was not decomposed. About 3.2 people enroll in Medicaid for each one who leaves uninsurance, and the share coming from other coverage rises with income.</figcaption>
+</figure>
+
+<div class="col"><h2>The whole bill</h2></div>
+<div class="tbl"><table>
+<thead><tr><th>All ages under 26</th><th>Main</th><th>Middle</th><th>Low</th></tr></thead>
+<tbody>
+<tr><td>Uninsured</td><td>-4.71</td><td>-3.60</td><td>-3.52</td></tr>
+<tr><td>Medicaid from any source</td><td>+45.92</td><td>+37.86</td><td>+33.40</td></tr>
+<tr><td>Of which Medicaid only</td><td>+34.78</td><td>+19.99</td><td>+5.90</td></tr>
+<tr><td>Of which dual, costed at zero</td><td>+11.14</td><td>+17.87</td><td>+27.50</td></tr>
+<tr class="key"><td>Federal Medicaid cost, reading (a)</td><td>215.3</td><td>116.7</td><td>43.7</td></tr>
+<tr><td>Premium tax credit change</td><td>-6.9</td><td>-5.8</td><td>-2.6</td></tr>
+<tr><td>ESI exclusion offset</td><td>-42.5</td><td>-25.1</td><td>+5.8</td></tr>
+<tr><td>Net federal, reading (a)</td><td>165.9</td><td>85.8</td><td>46.9</td></tr>
+</tbody></table></div>
+
+<figure>
+  <p class="ft">From federal Medicaid cost to net federal cost</p>
+  <p class="fs">Whole bill, main assumption, $ billions a year.</p>
+  <div id="chartWaterfall"></div>
+  <figcaption>The tax offset assumes full pass-through of employer savings into wages and includes payroll tax, which CBO and JCT count off-budget; no on- and off-budget split is computed, so federal Medicaid cost is the primary number.</figcaption>
+</figure>
+
+<div class="col">
+<h2>Reading the crowd-out numbers</h2>
+<p>By conservation, private crowd-out equals one minus the fall in uninsured divided by the rise in Medicaid. With only 7% of newly eligible children uninsured, any material take-up gives a ratio of 0.8 to 0.9 by arithmetic; reaching Urban's 22% would need Medicaid-only take-up under 9%. The informative comparison is RAND's assumption that 50% of employer-covered eligibles drop group coverage. The main run with ECD OFF sits at 0.56, arm A at 0.29, and the middle run at 0.31 or 0.18.</p>
+
+<h2>The spillover from the children's provision</h2>
+<p>Under the main assumption the children's provision alone raises uninsurance among young adults on a parent's plan by 0.75 million. Parents whose minor children move to Medicaid drop the family employer tier for a self-only plan, and the adult child loses parent-plan coverage. A post-hoc check of 1,608 parent families finds almost all of the lost family-plan probability going to self-only employer coverage rather than to uninsurance, the pattern the model's missing employee-plus-one tier predicts.</p>
+<p>It does not change the bill's effect against current law. The run that holds parents' choices fixed gives -3.19 million against the main -3.18 million, because under the full bill the young adults who lose a parent's plan are themselves Medicaid-eligible. It only shifts how the total splits between the two provisions.</p>
+</div>
+</section>
+
+<!-- ============================ TAB 3 ============================ -->
+<section class="tab" id="t3" role="tabpanel" aria-labelledby="b3">
+<div class="col">
+<h2 style="margin-top:0">From survey data to a score in eight steps</h2>
+<ol class="steps">
+<li><div><h3>Rebuild CBO's model in the open</h3>
+<p>CBO scores coverage legislation with HISIM2, a microsimulation of each person's insurance choice. Its code is not public, so we rebuilt it in R from CBO's published documentation. It is calibrated to CBO's 2026 baseline coverage; CBO's published scores serve as held-out checks, never as fitting targets.</p></div></li>
+
+<li><div><h3>Start from people and families</h3>
+<p>The base is the Census Current Population Survey, adjusted so coverage by type matches CBO's 2026 baseline. People are grouped into health insurance units, the people who could share one policy (roughly parents and dependent children). Each person carries income, age, immigration status, employer offers and current coverage.</p></div></li>
+
+<li><div><h3>Let each unit choose among coverage options</h3>
+<p class="chain">Uninsured; Medicaid or CHIP; employer plans (family, self-only, parents on the plan with children on Medicaid, dual); marketplace bronze, silver or gold; off-marketplace plans; a young adult on a parent's plan.</p>
+<p>The choice is a nested logit. Each option's appeal depends on its price after subsidies, expected out-of-pocket costs, and a calibrated shifter for preferences the data do not measure. Similar options share a nest, so people substitute more readily within it.</p></div></li>
+
+<li><div><h3>Calibrate to reproduce today exactly</h3>
+<p>Shifters are solved by income and age cell so predicted coverage equals observed 2026 coverage in every cell. Nothing about the policy enters calibration. A test confirms that the model's features can actually produce each target, a lesson learned from an earlier failure.</p></div></li>
+
+<li><div><h3>Apply the policy</h3>
+<p class="chain">Change eligibility, then recompute each option's value, then re-solve marketplace premiums until they settle, then read off the new choice probabilities.</p>
+<p>MediKids makes 59 million people newly eligible. The decisive question is what Medicaid preference to give them, because Medicaid at their incomes is rare today. We pre-registered three rules: main (their own cell's shifter), middle (the nearest income cell with enough Medicaid enrollees) and low (no shifter).</p></div></li>
+
+<li><div><h3>Add the pieces this bill needs</h3>
+<p>Route S gives young adults on a parent's employer plan their own option, available only while the parents keep the family plan. mBk lets a child stay on the family's marketplace plan when siblings move to Medicaid, without duplicating options in a way that would distort substitution.</p></div></li>
+
+<li><div><h3>Turn coverage into dollars</h3>
+<p class="chain">Coverage change, times per-enrollee Medicaid cost, with the federal share at 100% for the newly eligible; plus the change in premium tax credits; plus tax on wages from lower employer spending.</p>
+<p>Children cost $4,893 a year in Medicaid and young adults about $8,550, CBO's group averages for total federal and state spending. Dual coverage is costed at zero.</p></div></li>
+
+<li><div><h3>Keep it honest</h3>
+<p>Every run, statistic and abort rule is written and committed before any result exists, and changes go in dated addenda; results are never tuned toward a number. Every new feature is a switch that is off by default, and automated tests prove the switched-off model is identical to the reference to the last bit. A separate reviewer model checked the design, the code and each write-up, and several of its reviews changed our conclusions.</p></div></li>
+</ol>
+</div>
+</section>
+
+<!-- ============================ TAB 4 ============================ -->
+<section class="tab" id="t4" role="tabpanel" aria-labelledby="b4">
+<div class="col"><h2 style="margin-top:0">Errors found and fixed in this round</h2></div>
+<div class="tbl"><table>
+<thead><tr><th>Problem</th><th style="text-align:left">What it did</th><th style="text-align:left">Fix</th></tr></thead>
+<tbody>
+<tr><td>Stage 2 batch stopped in the low-preference run</td><td class="l">A rounding error (a probability of 1 plus 5 &times; 10<sup>-13</sup>) gave one record a weight of -1.4 &times; 10<sup>-9</sup>; the safety check halted the batch before any result was written or seen.</td><td class="l">Probabilities clamped to the 0 to 1 range, unit test added, dated pre-registration addendum, whole batch rerun from scratch. It passed.</td></tr>
+<tr><td>Blank cells in the Stage 1 tables</td><td class="l">52 statistics were stored twice with identical values, so lookups returned nothing.</td><td class="l">Duplicates collapsed, with a stop if they ever disagree. Tables only, no rerun.</td></tr>
+<tr><td>Net cost did not reconcile</td><td class="l">Net silently included a $33 billion tax offset with no row of its own.</td><td class="l">Offset row added; the tables stop if net differs from federal plus credit plus offset by more than $0.05 billion. It reconciles in all 13 runs.</td></tr>
+<tr><td>Misleading labels</td><td class="l">Arm A named two different things; added components read as parts of a total; the young-adult uninsured figure was the increment, not the change from current law.</td><td class="l">Relabeled. The young-adult headline is now -3.18 million against current law, with -3.94 million shown as the increment.</td></tr>
+<tr><td>A cost sensitivity that measured the wrong thing</td><td class="l">The per-enrollee sensitivity repriced only part of the cost, at the wrong match rate, and included children.</td><td class="l">Not reported. By hand, pricing young adults like ACA expansion adults would raise cost by about $31 billion.</td></tr>
+</tbody></table></div>
+
+<div class="col"><h2>Known issues and biases</h2></div>
+<div class="tbl"><table>
+<thead><tr><th>Issue</th><th style="text-align:left">Size</th><th style="text-align:left">Direction</th></tr></thead>
+<tbody>
+<tr><td>Medicaid preference at higher incomes is unidentified. The main rule borrows the preference of the few people on Medicaid at those incomes, mostly adults and inconsistent reporters, and gives nearly flat take-up from 200% to 600% of poverty.</td><td class="l">Large</td><td class="l">Probably raises cost</td></tr>
+<tr><td>Dual coverage costs nothing. Up to 28 million children add Medicaid as secondary coverage, and real wraparound coverage has a cost.</td><td class="l">Large</td><td class="l">Lowers cost; the low end is a floor</td></tr>
+<tr><td>Dual coverage is uncalibrated. The base data impute Medicaid onto employer-covered children at random, so the model has never seen observed dual families. ECD OFF and arm A differ by $42 billion for children.</td><td class="l">Large</td><td class="l">Unknown</td></tr>
+<tr><td>No employee-plus-one employer tier. Families keeping a plan after the children leave still pay the family rate, which pushes some to self-only plans, leaves spouses uninsured (+0.85 million in Stage 1), creates the young-adult spillover, and understates wage gains.</td><td class="l">Medium</td><td class="l">Raises uninsured</td></tr>
+<tr><td>Per-enrollee cost uses group averages. Higher-income children may cost less; for young adults the only alternative in hand, the ACA-adult rate, is higher.</td><td class="l">Medium</td><td class="l">Ambiguous</td></tr>
+<tr><td>The employer side is frozen. Premiums, dependent tiers and contributions do not respond, and employers save nothing when an adult child leaves a parent's plan.</td><td class="l">Medium</td><td class="l">Understates savings</td></tr>
+<tr><td>Wage pass-through is assumed, full and immediate, and does not feed back into family choices or income-based eligibility. It includes off-budget payroll tax.</td><td class="l">Medium</td><td class="l">Overstates the on-budget offset</td></tr>
+<tr><td>Static, with no ramp-up. Families respond fully at once. Auto-enrollment at birth builds over about 19 years and appears only as a limit.</td><td class="l">Medium</td><td class="l">Early years would be lower</td></tr>
+<tr><td>2% cost sharing kept on some children and married young adults who are legally exempt.</td><td class="l">Small</td><td class="l">Lowers enrollment</td></tr>
+<tr><td>Held constant: 2.74 million children and 1.57 million young adults are not moved, for data or structural reasons.</td><td class="l">Small</td><td class="l">Lowers enrollment</td></tr>
+<tr><td>Young adults have no dual option: one with their own employer plan must drop it to take Medicaid.</td><td class="l">Small</td><td class="l">Ambiguous</td></tr>
+<tr><td>Stage 2 is soft-blind, and the dual-coverage arm A was not run for young adults, so the whole bill is ECD OFF only.</td><td class="l">Small</td><td class="l">Not directional</td></tr>
+</tbody></table></div>
+
+<div class="col"><h2>Next steps, ranked</h2></div>
+<div class="tbl"><table>
+<thead><tr><th>Work</th><th style="text-align:left">Why</th><th style="text-align:left">Size</th></tr></thead>
+<tbody>
+<tr><td>1. Narrow the Medicaid-preference range: gather evidence on public-coverage take-up at higher incomes (CHIP buy-in programs, state child expansions, crowd-out studies above 200% of poverty) and pre-register a rule anchored to it</td><td class="l">It drives a fivefold cost range</td><td class="l">Research plus a few sessions</td></tr>
+<tr><td>2. Fix the dual-coverage imputation in the base data (D37b): tie the Medicaid draw for employer-covered children to eligibility and enrollment</td><td class="l">Removes the uncalibrated $42 billion gap</td><td class="l">New base file; needs owner sign-off</td></tr>
+<tr><td>3. Price dual wraparound coverage from data on secondary-payer Medicaid spending per child</td><td class="l">Turns the low end from a floor into an estimate</td><td class="l">Data search and a ledger line</td></tr>
+<tr><td>4. Add an employee-plus-one tier to employer pricing</td><td class="l">Removes the spouse and spillover artifacts and gives realistic wage gains</td><td class="l">Model change, recalibration, gates</td></tr>
+<tr><td>5. Build the 10-year version: projection years, the two-year delay, take-up phase-in, the auto-enrollment buildup</td><td class="l">Needed for a CBO-style budget table</td><td class="l">Several sessions</td></tr>
+<tr><td>6. Smaller items: on- and off-budget split of the tax offset, fiscal-year conversion, the young-adult dual-coverage run, a base-premium availability count for mBk</td><td class="l">Completeness</td><td class="l">Small</td></tr>
+</tbody></table></div>
+
+<div class="col">
+<h2>Where the sources live</h2>
+<p class="sans" style="font-size:15px">Pre-registrations: <code>choice_model/output/p5_medikids_stage1_prereg.md</code> and <code>p5_medikids_stage2_prereg.md</code>. Write-ups: <code>p5_medikids_stage1_results.md</code>, <code>p5_medikids_stage2_results.md</code> and <code>p5_medikids_stage2_posthoc.md</code>. Batch outputs: <code>p5_medikids_stage1_batch_742c6a4_2026-11-30_120758/</code> and <code>p5_medikids_stage2_batch_2026-11-30_*</code>. Decisions: <code>PROGRESS_PLAN.md</code>, D57 to D62.</p>
+</div>
+</section>
+
+<footer>Prepared from results merged on main at commit 9bb0dec. Figures are model outputs under the stated assumptions, not forecasts.</footer>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var btns=document.querySelectorAll('nav.tabs button');
+  function show(id){
+    btns.forEach(function(x){x.setAttribute('aria-selected', x.dataset.tab===id?'true':'false')});
+    document.querySelectorAll('section.tab').forEach(function(s){s.classList.toggle('active', s.id===id)});
+    try{localStorage.setItem('mkTab',id)}catch(e){}
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab)})});
+  try{var t=localStorage.getItem('mkTab'); if(t&&document.getElementById(t)) show(t);}catch(e){}
+
+  var NS='http://www.w3.org/2000/svg', F='Public Sans, system-ui, sans-serif';
+  var C={ink:'#1b2127',muted:'#57616b',rule:'#dfe3e7',blue:'#1c4f8a',plum:'#6b4c8c',steel:'#a3abb4',green:'#2e7d5b',brick:'#a33a32'};
+  function el(n,a,txt){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+  function svg(w,h,label){var s=el('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':label});return s}
+  function txt(s,x,y,t,o){o=o||{};s.appendChild(el('text',{x:x,y:y,'text-anchor':o.a||'start','font-size':o.size||13,'font-weight':o.w||400,fill:o.c||C.ink,'font-family':F},t))}
+
+  // Range strip: three points on a 0..max axis
+  function range(id,pts,max,fmt,label){
+    var W=760,H=70,L=10,R=20,s=svg(W,H,label),X=function(v){return L+(W-L-R)*v/max};
+    s.appendChild(el('line',{x1:X(0),x2:X(max),y1:30,y2:30,stroke:C.rule,'stroke-width':2}));
+    s.appendChild(el('rect',{x:X(pts[2].v),y:22,width:X(pts[0].v)-X(pts[2].v),height:16,fill:'#dbe5f0'}));
+    pts.forEach(function(p,i){s.appendChild(el('circle',{cx:X(p.v),cy:30,r:7,fill:p.c}));
+      txt(s,X(p.v),i===1?14:58,p.n+' '+fmt(p.v),{a:'middle',size:13,w:600,c:p.c});});
+    [0,max].forEach(function(v){txt(s,X(v),58,fmt(v),{a:v?'end':'start',size:12,c:C.muted})});
+    document.getElementById(id).appendChild(s);
+  }
+  range('rangeCost',[{n:'Main',v:215.3,c:C.blue},{n:'Middle',v:116.7,c:C.plum},{n:'Low',v:43.7,c:'#6f7a85'}],250,function(v){return '$'+Math.round(v)},'Federal Medicaid cost from $44 billion to $215 billion a year');
+  range('rangeUn',[{n:'Main',v:4.71,c:C.blue},{n:'Middle',v:3.60,c:C.plum},{n:'Low',v:3.52,c:'#6f7a85'}],6,function(v){return v===0?'0':v.toFixed(1)+'M'},'Uninsured fall by 3.5 to 4.7 million');
+
+  function grouped(id,groups,series,max,label){
+    var W=900,H=330,L=56,R=10,T=24,B=58,s=svg(W,H,label),pw=W-L-R,ph=H-T-B,gw=pw/groups.length,bw=gw*0.72/series.length;
+    for(var i=0;i<=4;i++){var v=max*i/4,y=T+ph-ph*v/max;
+      s.appendChild(el('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:C.rule}));
+      txt(s,L-8,y+4,'$'+v.toFixed(0),{a:'end',size:12,c:C.muted});}
+    groups.forEach(function(g,gi){var x0=L+gi*gw+gw*0.14;
+      series.forEach(function(se,si){var v=se.values[gi],h=ph*v/max,x=x0+si*bw,y=T+ph-h;
+        s.appendChild(el('rect',{x:x,y:y,width:bw-5,height:h,fill:se.color}));
+        txt(s,x+(bw-5)/2,y-6,v.toFixed(0),{a:'middle',size:12,w:600});});
+      txt(s,L+gi*gw+gw/2,H-B+22,g,{a:'middle',size:13,w:700});});
+    var lx=L; series.forEach(function(se){s.appendChild(el('rect',{x:lx,y:H-17,width:12,height:12,fill:se.color}));
+      txt(s,lx+17,H-7,se.name,{size:12.5}); lx+=se.name.length*7.2+44;});
+    document.getElementById(id).appendChild(s);
+  }
+  function bars(id,rows,min,max,step,label){
+    var W=900,rh=34,L=250,R=50,T=8,H=T+rows.length*rh+28,s=svg(W,H,label),pw=W-L-R,X=function(v){return L+pw*(v-min)/(max-min)};
+    for(var v=Math.ceil(min/step)*step;v<=max;v+=step){s.appendChild(el('line',{x1:X(v),x2:X(v),y1:T,y2:H-22,stroke:C.rule}));
+      txt(s,X(v),H-6,(v>0?'+':'')+v,{a:'middle',size:12,c:C.muted});}
+    s.appendChild(el('line',{x1:X(0),x2:X(0),y1:T,y2:H-22,stroke:C.ink}));
+    rows.forEach(function(r,i){var y=T+i*rh+6,x0=X(Math.min(0,r.v)),w=Math.abs(X(r.v)-X(0));
+      txt(s,L-12,y+15,r.label,{a:'end',size:13});
+      s.appendChild(el('rect',{x:x0,y:y,width:w,height:21,fill:r.c}));
+      txt(s,r.v>=0?X(r.v)+6:X(r.v)-6,y+15,(r.v>0&&min<0?'+':'')+r.v.toFixed(1),{a:r.v>=0?'start':'end',size:12,w:700});});
+    document.getElementById(id).appendChild(s);
+  }
+  function stacked(id,rows,label){
+    var W=900,rh=40,L=170,R=90,T=6,H=T+rows.length*rh+36,s=svg(W,H,label),max=36,pw=W-L-R;
+    rows.forEach(function(r,i){var y=T+i*rh+6,x=L;
+      txt(s,L-12,y+17,r.label,{a:'end',size:13});
+      [['mo',C.blue,'#fff'],['du',C.steel,C.ink]].forEach(function(p){var w=pw*r[p[0]]/max;
+        s.appendChild(el('rect',{x:x,y:y,width:w,height:24,fill:p[1]}));
+        if(w>36) txt(s,x+w/2,y+17,r[p[0]].toFixed(1),{a:'middle',size:12,w:600,c:p[2]});
+        x+=w;});
+      txt(s,x+8,y+17,'$'+r.cost+'B',{size:12.5,w:700});});
+    var ly=H-10; s.appendChild(el('rect',{x:L,y:ly-11,width:12,height:12,fill:C.blue})); txt(s,L+17,ly,'Medicaid only, costed $4,893',{size:12.5});
+    s.appendChild(el('rect',{x:L+240,y:ly-11,width:12,height:12,fill:C.steel})); txt(s,L+257,ly,'Dual, employer plan plus Medicaid, costed $0',{size:12.5});
+    document.getElementById(id).appendChild(s);
+  }
+  function waterfall(id,steps,label){
+    var W=900,H=300,L=56,R=10,T=24,B=40,s=svg(W,H,label),max=230,pw=W-L-R,ph=H-T-B,bw=pw/steps.length,Y=function(v){return T+ph-ph*v/max};
+    for(var i=0;i<=4;i++){var v=max*i/4;s.appendChild(el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:C.rule}));txt(s,L-8,Y(v)+4,'$'+v.toFixed(0),{a:'end',size:12,c:C.muted});}
+    var run=0; steps.forEach(function(st,i){var a,b,col;
+      if(st.total){a=0;b=st.v;run=st.v;col=C.blue}else{a=run;b=run+st.v;run=b;col=C.green}
+      var x=L+i*bw+bw*0.22,y=Y(Math.max(a,b)),h=Math.abs(Y(a)-Y(b));
+      s.appendChild(el('rect',{x:x,y:y,width:bw*0.56,height:h,fill:col}));
+      txt(s,x+bw*0.28,y-7,(st.total?'':(st.v>0?'+':''))+st.v.toFixed(1),{a:'middle',size:12.5,w:700});
+      txt(s,x+bw*0.28,H-B+20,st.label,{a:'middle',size:13});});
+    document.getElementById(id).appendChild(s);
+  }
+  function fpl(id,label){
+    var bands=['0 to 138%','138 to 200%','200 to 400%','400% and up'],ser=[{n:'Newly eligible',c:C.steel,v:[2.32,2.76,6.41,5.41]},{n:'Medicaid gain',c:C.blue,v:[1.61,1.78,5.01,3.85]},{n:'Fall in uninsured',c:C.green,v:[0.98,0.52,1.47,0.90]}];
+    var W=900,H=300,L=46,R=10,T=24,B=58,s=svg(W,H,label),max=7,pw=W-L-R,ph=H-T-B,gw=pw/4,bw=gw*0.72/3;
+    for(var i=0;i<=7;i++){var y=T+ph-ph*i/max;s.appendChild(el('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:C.rule}));txt(s,L-8,y+4,i+'M',{a:'end',size:12,c:C.muted});}
+    bands.forEach(function(b,bi){ser.forEach(function(se,si){var v=se.v[bi],h=ph*v/max,x=L+bi*gw+gw*0.14+si*bw,y=T+ph-h;
+      s.appendChild(el('rect',{x:x,y:y,width:bw-5,height:h,fill:se.c}));txt(s,x+(bw-5)/2,y-6,v.toFixed(1),{a:'middle',size:11.5,w:600});});
+      txt(s,L+bi*gw+gw/2,H-B+22,b,{a:'middle',size:13,w:700});});
+    var lx=L; ser.forEach(function(se){s.appendChild(el('rect',{x:lx,y:H-17,width:12,height:12,fill:se.c}));txt(s,lx+17,H-7,se.n,{size:12.5});lx+=se.n.length*7.2+44;});
+    document.getElementById(id).appendChild(s);
+  }
+
+  grouped('chartCost',['Children 0 to 18','Young adults 19 to 25 (increment)','Whole bill'],
+    [{name:'Main',color:C.blue,values:[108.8,106.9,215.9]},{name:'Middle',color:C.plum,values:[71.1,46.1,117.3]},{name:'Low',color:C.steel,values:[9.1,34.8,43.8]}],240,'Medicaid cost by part of the bill and assumption');
+  bars('chartCov',[
+    {label:'Medicaid only',v:34.78,c:C.blue},{label:'Dual, employer plus Medicaid',v:11.14,c:C.steel},
+    {label:'Employer coverage, incl. dual',v:-21.60,c:C.brick},{label:'On a parent’s plan (19 to 25)',v:-4.05,c:C.brick},
+    {label:'Marketplace',v:-3.36,c:C.brick},{label:'Off-marketplace',v:-1.06,c:C.brick},{label:'Uninsured',v:-4.71,c:C.green}],-25,40,5,'Coverage change for people under 26');
+  stacked('chartDual',[
+    {label:'Main, ECD OFF',mo:22.07,du:11.38,cost:108.8},{label:'Main, arm A',mo:13.66,du:17.38,cost:66.9},
+    {label:'Middle, ECD OFF',mo:14.38,du:18.12,cost:71.1},{label:'Low, ECD OFF',mo:1.86,du:27.61,cost:9.1}],'Medicaid-only versus dual children by run');
+  bars('chartTornado',[
+    {label:'Pooled calibration cells',v:108.1,c:C.steel},{label:'Cost-sharing bracket, m = 0.5',v:107.6,c:C.steel},{label:'Main',v:106.9,c:C.blue},
+    {label:'Cost-sharing bracket, m = 1.5',v:105.6,c:C.steel},{label:'Parents’ choices held fixed',v:103.6,c:C.steel},
+    {label:'2% cost sharing',v:103.3,c:C.steel},{label:'Middle preference rule',v:46.1,c:C.plum},{label:'Low preference rule',v:34.8,c:'#6f7a85'}],0,120,20,'Young-adult cost under each variation');
+  fpl('chartFPL','Young adults by income band');
+  waterfall('chartWaterfall',[{label:'Federal Medicaid',v:215.3,total:true},{label:'Credit savings',v:-6.9},{label:'Tax on wage gains',v:-42.5},{label:'Net federal',v:165.9,total:true}],'From federal Medicaid cost to net federal cost');
+})();
+</script>
+</body>
+</html>

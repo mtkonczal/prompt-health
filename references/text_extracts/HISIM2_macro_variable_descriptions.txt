@@ -1,0 +1,63 @@
+# source: references/code_releases/extracted/2020-05/docs/HISIM2_macro_variable_descriptions.pdf | sha256: 47afce13f3c09ec0924b3f6c28a1009d22406831f68e1f06975a44e0df9f43aa | cmd: pdftotext -layout references/code_releases/extracted/2020-05/docs/HISIM2_macro_variable_descriptions.pdf -
+calc_employer_wtp_taxbenefit.sas
+Macro Variable Name                Description
+&num_parallel_processes.           The number of parallel processes
+&dsetname.                         Name stamp of output datasets
+&er_mandate_size.                  Firm size at which the employer mandate applies
+&er_mandate_nooffer.               Amount of the employer mandate if they do not offer
+                                   coverage
+&er_mandate_disregard.             Number of employees disregarded in the employer mandate
+                                   calculation
+&pct_er_respond_mandate.           Fraction to which the employer mandate applies
+&probspendkeep.                    Individual probability of being in a specific health status and
+                                   corresponding spending
+&prem_factor_b_on_model.           Premium factor for Bronze plans in marketplace
+&prem_factor_s_on_model.           Premium factor for Silver plans in marketplace
+&prem_factor_g_on_model.           Premium factor for Gold plans in marketplace
+&prem_factor_b_off_model.          Premium factor for Bronze plans outside marketplace
+&prem_factor_s_off_model.          Premium factor for Silver plans outside marketplace
+&prem_factor_g_off_model.          Premium factor for Gold plans outside marketplace
+&input_sheet_name.                 A variable that specifies the name of the concurrent task
+&scenario_num.                     A variable that specifies scenario number of the simulation
+                                   year
+&scenario_num_concurrent_run.      A variable that specifies scenario number of the concurrent
+                                   scenario that is being run
+&suppress_macro_vars_in_log.       An indicator of suppressing printout of Macro Language
+                                   Definitions in .LOG file
+&firm_plan_assignment.             An indicator of running firm plan assignment
+&dim.                              Total number of household members
+&dim_HC                            Maximum number of nondependent children in an HIU held
+                                   constant
+&et_thresh_s.                      Excise tax threshold for single ESI plans
+&et_thresh_f.                      Excise tax threshold for family ESI plans
+&firm_extra_stats.                 An indicator of running extra firm stats for diagnosis
+&location_dataprep_data.           The path to the folder where data from the preparation
+                                   routine is saved
+&first_year.                       A variable that specifies the first year of the simulation
+&last_year.                        A variable that specifies the last year of the simulation
+&base_year.                        A variable that specifies the base year of the simulation
+&cps_base_year.                    A variable that specifies the CPS base year
+&which_shell.                      A variable that specifies the correct shell program for the
+                                   corresponding routine
+sim_employer_offers.sas
+Macro Variable Name               Description
+&base_year.                       The initial year of simulation
+&dsetname.                        Name stamp of output datasets
+&cps_base_year.                   CPS interview year
+&index_year.                      The year of simulation
+&scenario_name.                   Name stamp of scenario; each scenario specifies distinct
+                                  assumptions for each different simulation to run
+&index_year_minus1.               The year before the simulation year
+&er_switch_costs.                 An indicator showing whether to assign switching costs or not
+&switch_cost_offer_nonofferers.   Switching cost of going from not offering to offering
+&switch_cost_offer_offerers.      Switching cost of going from offering to not offering
+&switch_cost_plantype.            Switching cost of going from one set of plans to another
+&beta_er_small.                   The coefficient on tax benefit in the employer objective
+                                  function for SMALL firms
+&beta_er_medium.                  The coefficient on tax benefit in the employer objective
+                                  function for MEDIUM firms
+&beta_er_large.                   The coefficient on tax benefit in the employer objective
+                                  function for LARGE firms
+&beta_er_wtp.                     The coefficient on average willingness to pay in the employer
+                                  objective function
+

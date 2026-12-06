@@ -1,0 +1,4 @@
+age_grp,people_m,medicaid_elig_m,chip_elig_m,ptc_elig_m,ptc_bn_if_all_enroll,medicaid_share,chip_share
+adult 19-64,196.85,27.99,0,67.34,430.6,0.142,0
+child 0-18,76.49,26,8.7,13.96,0.3,0.34,0.114
+all under 65,273.35,53.99,8.7,81.29,430.9,0.198,0.032

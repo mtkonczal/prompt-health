@@ -1,0 +1,212 @@
+# Configuration file for specification parameters that govern the labor supply response calculations.
+
+fields:
+  run:
+    work_requirement:
+      description: >
+        Indicator for estimating the labor supply response to a work requirement policy,
+        instead of another policy that changes enrollment. Triggers work-requirement-specific
+        elasticity adjustments and selects the WR-specific parameter file.
+      type: integer
+      units: indicator
+      permitted_values: [0, 1]
+    parents:
+      description: >
+        Indicator for estimating the labor supply response to a work requirement policy for 
+        parents, instead of childless adults. Only necessary when work_requirement is 1;
+        when work_requirement is 0, this parameter is ignored.
+      type: integer
+      units: indicator
+      permitted_values: [0, 1]
+
+  general:
+    income_elasticity:
+      description: Structural income elasticity of labor supply. Governs income-channel response. 
+        Current value is -0.05.
+      type: number
+      units: elasticity
+      permitted_values: {typically_negative: true}
+      source: TAD
+    substitution_elasticity:
+      description: Structural substitution elasticity of labor supply. Current value is 0.31, 
+        calibrated to low-income populations.
+      type: number
+      units: elasticity
+      permitted_values: {min: 0, exclusive_min: true}
+      source: TAD
+    mdcd_base_elasticity:
+      description: >
+        Base percent change in earnings from losing Medicaid, drawn from the literature.
+        Scaled by policy- and population-specific adjustment factors in medicaid_elasticity.py.
+        Current value is 0.02 (2 percent).
+      type: number
+      units: percent (decimal)
+      permitted_values: {min: 0, exclusive_min: true}
+      source: Literature on Medicaid expansions
+    ann_ctc_value:
+      description: Maximum annual Child Tax Credit per child, including non-refundable portion. 
+        Included in the income-channel denominator.
+      type: number
+      units: dollars
+      permitted_values: {min: 0}
+      source: IRS
+    ann_tanf_value:
+      description: Average annual TANF/general assistance income. Included in the income-channel 
+        denominator for households with children.
+      type: number
+      units: dollars
+      permitted_values: {min: 0}
+    fpl_firstperson:
+      description: Annual federal poverty level threshold for a single-person family.
+      type: number
+      units: dollars
+      permitted_values: {min: 0, exclusive_min: true}
+      source: HHS poverty guidelines
+    fpl_additionalperson:
+      description: Additional annual FPL amount added per family member beyond the first.
+      type: number
+      units: dollars
+      permitted_values: {min: 0, exclusive_min: true}
+      source: HHS poverty guidelines
+    value_alt_coverage_mktpl:
+      description: >
+        Value of Marketplace (ACA exchange) coverage as a share of the Medicaid dollar value.
+        Scales the alternative coverage benefit received by individuals who lose Medicaid and
+        transition to Marketplace plans. Applied to both work-requirement and ending-eligibility scenarios.
+      type: number
+      units: percent (decimal)
+      permitted_values: {min: 0, max: 1}
+    value_alt_coverage_esi:
+      description: >
+        Value of employer-sponsored insurance (ESI) as a share of the Medicaid dollar value.
+        Scales the alternative coverage benefit received by individuals who lose Medicaid and
+        transition to ESI. Applied to both work-requirement and ending-eligibility scenarios.
+      type: number
+      units: percent (decimal)
+      permitted_values: {min: 0, max: 1}
+    value_alt_coverage_disabled_factor:
+      description: >
+        Scaling factor applied to the Medicaid value when computing alternative coverage for
+        disabled individuals. Reflects that disabled enrollees are less likely to find
+        equivalent coverage elsewhere.
+      type: number
+      units: scalar (decimal)
+      permitted_values: {min: 0, max: 1}
+    min_rtw0:
+      description: >
+        Minimum floor on the return-to-work denominator used in the substitution channel.
+        Prevents division by near-zero values when the income difference between observed
+        and imputed hours is very small.
+      type: number
+      units: dollars (monthly)
+      permitted_values: {min: 0, exclusive_min: true}
+    avg_ssi:
+      description: >
+        Average annual SSI benefit per recipient. Included in the income-channel denominator
+        for disabled households.
+      type: number
+      units: dollars
+      permitted_values: {min: 0, exclusive_min: true}
+      source: SSA
+    shr_disabled_ssi:
+      description: >
+        Share of disabled Medicaid enrollees who receive SSI. Used together with avg_ssi
+        in the income-channel denominator for disabled households.
+      type: number
+      units: percent (decimal)
+      permitted_values: {min: 0, max: 1}
+      source: KFF
+
+  inputs:
+    eitc_params:
+      description: Name of YAML file containing EITC parameters by family type. Used by eitc_calc 
+        inside medicaid_elasticity.py.
+      type: string
+      source: IRS / USC Title 26
+    alt_cov_file:
+      description: >
+        Name of YAML file containing alternate coverage probabilities after Medicaid loss.
+        Probabilities vary by FPL group and policy type (work requirement vs. ending eligibility).
+      type: string
+    policy_param_file:
+      description: Name of YAML file containing Medicaid eligibility rules by policy regime.
+         Includes current law, option, and eligibility-ending regimes.
+      type: string
+    wr_params_file:
+      description: Name of YAML file containing work requirement policy parameters (one row per 
+        analyzed population).
+      type: string
+    ee_params_file:
+      description: Name of YAML file containing non-work-requirement Medicaid policy parameters.
+      type: string
+    mdcd_value_file:
+      description: Name of YAML file containing the dollar value of Medicaid by eligibility pathway. 
+        Loaded into mdcd_value_dict in readin_parameters.py.
+      type: string
+    share_kids_file:
+      description: >
+        Name of YAML file containing the share of HIUs with children by Medicaid eligibility pathway.
+        Loaded into shr_with_kids in readin_parameters.py.
+        Used to weight family-composition adjustments for non-work-requirement policies.
+      type: string
+    avg_ee_earnings_file:
+      description: Name of YAML file containing average HIU earnings by Medicaid eligibility pathway 
+        for non-work-requirement policies that lead to coverage changes. 
+      type: string
+    avg_wr_earnings_file_parents:
+      description: Name of YAML file containing average earnings per adult for parent work requirement 
+        scenarios. 
+      type: string
+    avg_wr_earnings_file_childless:
+      description: Name of YAML file containing average earnings per adult for childless adult work 
+        requirement scenarios.
+      type: string
+    number_affected_ee_file:
+      description: Name of YAML file containing the number of affected HIUs by eligibility pathway for 
+        non-work-requirement policies that lead to enrollment changes. 
+      type: string
+    number_affected_wr_file_parents:
+      description: Name of YAML file containing the number of adults subject to work requirements (parents). 
+      type: string
+    number_affected_wr_file_childless:
+      description: Name of YAML file containing the number of adults subject to work requirements (childless adults). 
+      type: string
+    microdata_file:
+      description: Name of CSV file containing cleaned microdata for analysis. 
+      type: string
+
+params:
+  run:
+    work_requirement: 1
+    parents: 0
+
+  general:
+    value_alt_coverage_mktpl: 0.61
+    value_alt_coverage_esi: 0
+    value_alt_coverage_disabled_factor: 0.53
+    income_elasticity: -0.05
+    substitution_elasticity: 0.31
+    mdcd_base_elasticity: 0.02
+    ann_ctc_value: 2000
+    ann_tanf_value: 1200
+    fpl_firstperson: 15650
+    fpl_additionalperson: 5500
+    avg_ssi: 7960
+    shr_disabled_ssi: 0.333333
+    min_rtw0: 100
+
+  inputs:
+    eitc_params: eitc_params.yml
+    wr_params_file: params_wr.yml
+    ee_params_file: params_ee.yml
+    share_kids_file: share_hius_with_kids.yml
+    mdcd_value_file: dollar_value_medicaid.yml
+    policy_param_file: policy_params.yml   
+    alt_cov_file: alternate_coverage_rates.yml        
+    avg_ee_earnings_file: average_earnings_end_eligibility.yml
+    avg_wr_earnings_file_parents: average_earnings_work_requirements_parents.yml
+    avg_wr_earnings_file_childless: average_earnings_work_requirements_childlessadults.yml
+    number_affected_ee_file: number_hius_affected_end_eligibility.yml
+    number_affected_wr_file_parents: number_affected_work_requirements_parents.yml
+    number_affected_wr_file_childless: number_affected_work_requirements_childlessadults.yml
+    microdata_file: microdata.csv

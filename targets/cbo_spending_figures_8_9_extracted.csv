@@ -1,0 +1,21 @@
+figure,group,hisim2_estimated,meps_hc_actual,units,source
+9,total,6695,6962,2015 dollars,"CBO WP 2019-04 (55087) p.26, privately insured under 65; bar heights read from PDF vector geometry"
+9,kids_0_18,3320,3257,2015 dollars,same
+9,male_19_39,2857,2896,2015 dollars,same
+9,female_19_39,5683,5471,2015 dollars,same
+9,male_40_64,10321,9905,2015 dollars,same
+9,female_40_64,9309,10110,2015 dollars,same
+8,0,13.30,12.81,percent,"p.25, spending category 1 of 14"
+8,1-500,22.11,21.41,percent,same
+8,501-1000,13.61,13.20,percent,same
+8,1001-1500,8.70,8.70,percent,same
+8,1501-2000,6.09,6.20,percent,same
+8,2001-3000,8.21,8.70,percent,same
+8,3001-4000,5.21,5.21,percent,same
+8,4001-5000,3.61,3.61,percent,same
+8,5001-7500,5.50,5.80,percent,same
+8,7501-10000,2.99,2.99,percent,same
+8,10001-15000,3.30,3.40,percent,same
+8,15001-20000,1.80,1.90,percent,same
+8,20001-25000,1.00,1.10,percent,same
+8,>25000,4.59,4.90,percent,same

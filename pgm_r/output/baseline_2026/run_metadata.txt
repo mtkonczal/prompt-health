@@ -1,0 +1,6 @@
+Run at: 2026-11-24 15:24:56 EST
+R version: R version 4.4.2 (2024-10-31)
+CBO repo commit: 52ae99e3da9768b5e21b9ab7e8413cbd0a2267fe
+Validation tolerance (relative): 1e-05
+Outputs: pgm_2026_r.csv, pgm_2026_r_long_format.csv, headline_premium_growth.csv,
+         regression_coefficients.csv, validation_vs_cbo.csv, premium_growth_2026.png

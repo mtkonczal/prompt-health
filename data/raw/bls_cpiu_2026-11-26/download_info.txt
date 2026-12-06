@@ -1,0 +1,5 @@
+Source: BLS Public Data API v2, series CUUR0000SA0 (CPI-U, U.S. city average, all items, not seasonally adjusted, 1982-84=100)
+Downloaded: 2026-11-26 09:52:13 EST
+URL: https://api.bls.gov/publicAPI/v2/timeseries/data/ (POST; startyear 2021, endyear 2026, annualaverage true; key from BLS_KEY, not stored)
+File: cuur0000sa0_2021_2026.csv (period M13 = annual average)
+Used by: base_file/R/12_wealth.R to put SCF 2022 dollars into CPS ASEC 2026 income-year (2025) dollars.

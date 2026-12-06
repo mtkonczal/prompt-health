@@ -1,0 +1,195 @@
+# source: references/external/health_affairs_2023/2023-06_Hanson_et_al_HealthAffairs_appendix_HISIM2_methodology.pdf | sha256: d0a068beca6cc8a926adcb2e583edf5141c8904114907c2823546ae26275af04 | cmd: pdftotext -layout references/external/health_affairs_2023/2023-06_Hanson_et_al_HealthAffairs_appendix_HISIM2_methodology.pdf -
+         Hanson C, Hou C, Percy A, Vreeland E, Minicozzi A, Congressional Budget Office Coverage Team.
+Health insurance for people younger than age 65: expiration of temporary policies projected to reshuffle coverage,
+                                  2023–33. Health Aff (Millwood). 2023;42(6).
+
+
+                                                  Appendix
+HISIM2 Methodology
+       HISIM2 is a structural expected utility model used to generate estimates of health
+insurance coverage and premiums for the civilian noninstitutionalized population under age 65.
+The model is updated at least once a year to incorporate the most recent survey and
+administrative data on enrollment and premiums; recently enacted legislation, judicial decisions,
+and regulatory changes; and the Congressional Budget Office’s most recent macroeconomic
+forecast, which projects population demographics, employment, inflation, and income growth.1
+         HISIM2 uses microdata from the Annual Social and Economic Supplement (ASEC) of
+the Current Population Survey (CPS), a nationally representative annual survey of about 95,000
+households sponsored jointly by the Census Bureau and the Bureau of Labor Statistics.2 The
+CPS-ASEC provides information about many key variables needed to model health insurance
+coverage, including demographic and family characteristics, income, employment, availability of
+employment-based insurance coverage, and self-reported health status. CBO supplements and
+adjusts the CPS-ASEC data for a base year in a variety of ways, by, for example, imputing
+additional variables necessary to model people’s and employers’ decisions about health
+insurance coverage; building synthetic firms for most employed respondents; and grouping
+household members to build various units for calculating income and taxes, determining
+eligibility for subsidies, and defining the coverage choices that are available to people. For the
+estimates presented in this paper, HISIM2 uses the 2018 CPS-ASEC, which contains survey data
+for 2017.
+        After supplementing and adjusting the base year data, CBO projects input data from the
+base year data for each year through the end of the projection period, which in this case spans
+from 2023 to 2033. CBO employs two main approaches to project population characteristics of
+the base year data: applying nominal growth factors and inflation to variables measured in
+dollars and adjusting sample weights.3 The agency first inflates income, health spending, and
+employers’ contributions to premiums using different rates that are meant to capture the unique
+growth patterns of those variables. Then, CBO uses an optimization routine to adjust the sample
+weights for people in the CPS-ASEC sample over the projection period to match the agency’s
+projections of population characteristics, including population growth and changes in patterns of
+employment. Last, CBO updates certain parameters of the model to align HISIM2’s projections
+with the agency’s best estimate of historical coverage numbers on the basis of an assessment of
+the most recent survey and administrative data.4
+        Firms in HISIM2 are synthetic decisionmaking units constructed to model employers’
+decisions about offering health insurance. CBO constructs a synthetic firm for every worker
+reporting working at a firm with more than one employee in the 2018 CPS-ASEC. The
+individual workers drawn from the CPS-ASEC are matched with coworkers who are randomly
+drawn from among other CPS workers. The resulting firm is called “synthetic” because it
+consists of artificial, rather than actual, coworkers.5 Firms decide whether to offer health
+insurance to their employees and which plans to offer on the basis of employees’ willingness to
+pay for coverage, the tax benefit of offering that insurance, the cost of switching plans from last
+year’s choice, and the firms’ unobserved preferences. Firms make deterministic decisions by
+maximizing an objective function that depends on those four factors. CBO specified firms’
+choice sets using the literature on employers’ decisions, advice from experts in the field, and
+observed patterns in data from the Medical Expenditure Panel Survey, Insurance Component
+(MEPS-IC).6 To keep the model tractable, choice sets are limited to a small set of alternatives.
+First, any firm may choose not to offer employment-based insurance. Firms with 50 or more
+employees are allowed to offer any combination of three types of plans: high-deductible health
+insurance, coverage by health maintenance organizations, and coverage by preferred provider
+organizations. Firms with fewer than 50 employees may offer only one of those three types of
+plans. For all firms that offer employment-based insurance, only one plan of each type may be
+offered.7 CBO imputes the characteristics of each type of plan the firm may offer (imputed
+characteristics include, for example, deductibles and coinsurance).
+        A health insurance unit (HIU) is the second type of decisionmaking unit in HISIM2. An
+HIU is a single person or a set of individuals who could be covered by a family plan—that is, a
+plan that covers an employee and his or her dependents—if an employer offered it. In the model,
+firms decide whether to offer health insurance and which plans to offer. Then, HIUs collectively
+choose the types of health insurance coverage, if any, in which to enroll each of their members.
+        HIUs make decisions by maximizing utility in a random utility model. Each alternative in
+the set of insurance choices is assigned a probability derived from a statistical model. The utility
+of each alternative depends on the HIU’s total income, health care spending, risk aversion, and
+unobserved factors.8 The set of insurance choices available to each HIU is determined by the
+characteristics of that HIU (for example, its income and its members’ ages) and is also restricted
+by the eligibility of its members for public insurance, subsidized marketplace insurance, and
+employment-based insurance. Single-person and multiperson HIUs have different choice sets.
+The choice set for single-person HIUs consists of alternatives that are categorized into one of
+five “nests”; alternatives within the same nest are considered closer substitutes than alternatives
+in different nests.9 For multiperson HIUs, each alternative represents a combination of coverage
+types in which HIUs can enroll their members.
+         The utility specification for HIUs is a generalized nested logit model, which allows a
+multiperson HIU’s health insurance coverage choice to span multiple nests. Most parameters of
+the utility function are estimated by minimizing the difference between the coverage predictions
+from the model and coverage targets for the base year of data. Coverage targets are CBO’s
+preliminary estimates from individual data sources of the actual number of people with a specific
+coverage status. Some parameters are set exogenously on the basis of CBO’s assessment of the
+research literature and information from experts on health insurance markets.
+       CBO makes regular updates to HISIM2 based in part on the availability of new data,
+Congressional policy interest, and reviews of research. Recently, the agency has developed the
+capacity to report estimates of health insurance coverage by race and ethnicity. The base data for
+HISIM2, the CPS-ASEC, include individuals’ reported race and ethnicity. CBO compares the
+model’s output of coverage statistics by race and ethnicity to the best available estimates from
+
+                                                                                                      2
+survey and administrative data (including the American Community Survey (ACS) and Medicaid
+claims data), investigates any significant discrepancies, then modifies and supplements the
+model to bring its coverage estimates by race and ethnicity closer to the benchmark estimates.
+For example, CBO recently updated the model to reflect the agency’s latest methods for
+estimating the number of residents without legal status and imputing legal status.10 CBO
+implemented those methods to make the composition by region of birth of the unauthorized
+immigrant population in HISIM2 align more closely with other data sources and estimates.
+Comparisons With Other Health Insurance Microsimulation Models
+        Other modelers have also developed health insurance microsimulation models for the
+United States. The RAND Corporation produces COMPARE, a microsimulation model that
+forecasts the effects of health policy changes at the national and state levels.11 The Urban
+Institute produces the Health Insurance Policy Simulation Model (HIPSM), a microsimulation
+model of the health care system designed to estimate the cost and coverage effects of health
+policy proposals.12 Similar to those models, HISIM2 is based on an expected utility
+maximization framework. But HISIM2 differs from those models in several important ways.
+First, HISIM2 uses a robust set of administrative, public-use, and proprietary data to estimate the
+characteristics of individuals and firms in the input data, some of which are not available to
+institutions outside the federal government. This has important implications for model
+parameters and the construction of synthetic firms. Second, CBO calibrates HISIM2 by
+estimating most of the behavioral parameters in the discrete choice portion of the model to match
+coverage targets and employers’ rates of offering insurance. The RAND model estimates most
+behavioral parameters in the insurance choice portion of the model to match coverage patterns by
+age and income, and exogenously sets many parameters in the firm and health spending behavior
+portions of the model. The Urban model estimates most of the behavioral parameters in a similar
+manner to CBO but is limited to publicly available data sources. Third, HISIM2 estimates
+coverage decisions, employers’ offers, and costs over an 11-year projection period, a capability
+important for estimating policy effects that phase in over time. Fourth, CBO supplements data on
+workers from the CPS-ASEC by building synthetic firms that mimic the composition of actual
+firms in administrative tax and claims data, which are generally not available to institutions
+outside the federal government. This major advance in the agency’s data and methods capture
+the observed heterogeneity in workers’ demand for employment-based coverage and thus
+facilitate modeling the coverage effects of a wide variety of policies affecting employers’
+decisions about offering health insurance. The other models construct synthetic firms based
+solely on survey data: COMPARE uses workers in the CPS matched to firms in the Kaiser
+Family Foundation Employer Health Benefits Survey; HIPSM uses workers from two years of
+pooled ACS data and firm level data from the MEPS-IC. Fifth, HISIM differs in modeling
+details such as firms’ choice sets and incorporates a different type of econometric model. Finally,
+the RAND and Urban models are designed to produce national as well as state-level estimates,
+whereas HISIM2 is limited to national estimates of coverage and costs to the federal
+government.
+
+
+
+                                                                                                 3
+1
+  For more details, see Banthin J, Hendel K, Hopkins B et al (Congressional Budget Office). Sources and
+Preparation of Data Used in HISIM2—CBO’s Health Insurance Simulation Model [Internet]. Washington (DC):
+CBO; 2019 Apr [cited 28 Feb 2023]. Available from: https://www.cbo.gov/publication/55087; and Congressional
+Budget Office. HISIM2: The Health Insurance Simulation Model Used in Preparing CBO’s July 2021 Baseline
+Budget Projections [Internet]. Washington (DC): CBO; 2021 Jul [cited 28 Feb 2023]. Available from:
+https://www.cbo.gov/publication/57205.
+2
+  The ASEC is an annual supplement to the CPS conducted from February to April. Data from the CPS-ASEC on
+employment and income refer to the preceding year, and demographic data refer to the time of the survey.
+3
+  Those approaches make use of and are consistent with CBO’s most recent macroeconomic forecast and
+demographic projections. For more details, see Congressional Budget Office. The Budget and Economic Outlook:
+2023 to 2033 [Internet]. Washington (DC): CBO; 2023 Feb [cited 30 Mar 2023]. Available from:
+https://www.cbo.gov/publication/58848; and Congressional Budget Office. The Demographic Outlook: 2023 to
+2053 [Internet]. Washington (DC): CBO; 2023 Jan [cited 30 Mar 2023]. Available from:
+https://www.cbo.gov/publication/58612.
+4
+  For more details on how CBO estimates historical coverage numbers, see Congressional Budget Office. Health
+Insurance Coverage for People Under Age 65: Definitions and Estimates for 2015 to 2018 [Internet]. Washington
+(DC): CBO; 2019 Apr [cited 30 Mar 2023]. Available from: https://www.cbo.gov/publication/55094.
+5
+  For more details on the construction of synthetic firms, see Goodman L, Hopkins B, Minicozzi A et al
+(Congressional Budget Office). Data and Methods for Constructing Synthetic Firms in CBO’s Health Insurance
+Simulation Model, HISIM2 [Internet]. Washington (DC): CBO; 2021 Dec [cited 28 Feb 2023]. Available from:
+https://www.cbo.gov/publication/57431.
+6
+  The MEPS is a survey of individuals and families, employers, and medical providers in the United States that
+provides information about health care expenditures and health insurance coverage. The Insurance Component
+collects information about employment-based insurance from employers. For more details, see Agency for
+Healthcare Research and Quality. Medical Expenditure Panel Survey Insurance/Employer Component [Internet].
+Rockville (MD): AHRQ; 2022 Nov [cited 30 Mar 2023]. Available from:
+https://meps.ahrq.gov/mepsweb/survey_comp/Insurance.jsp.
+7
+  For more details on firms’ choice sets and objective function, see Congressional Budget Office. How CBO Models
+Firms’ Behavior in HISIM2 in Its Baseline Budget Projections as of March 6, 2020 [Internet]. Washington (DC):
+CBO; 2020 Apr [cited 30 Mar 2023]. Available from: https://www.cbo.gov/publication/56303.
+8
+  Health care spending includes premiums, an out-of-pocket spending distribution, and any applicable subsidies,
+taxes, and mandate penalties.
+9
+  The nests and alternatives within each nest (in parentheses) are employment-based coverage, nongroup coverage in
+the marketplaces (bronze, silver, and gold), nongroup coverage outside the marketplaces (bronze, silver, and gold),
+public insurance (Medicaid and Medicare), and uninsured.
+10
+   For more details, see Heinzel J, Heller R, Tawil N (Congressional Budget Office). Estimating the Legal Status of
+Foreign-Born People [Internet]. Washington (DC): CBO; 2021 Mar [cited 30 Mar 2023]. Available from:
+https://www.cbo.gov/publication/57022.
+11
+   Rao P, Girosi F, Vardavas R, Baker L, Eibner C. Increasing Subsidies and Expanding Health Insurance Options in
+Connecticut [Internet]. Santa Monica (CA): RAND Corporation; 2022 Apr [cited 10 Apr 2023]. 65 p. Research
+Report: RR-A1276-2. Available from: https://doi.org/10.7249/RRA1276-2
+12
+   Buettgens M, Banthin J. The Health Insurance Policy Simulation Model for 2020: Current-Law Baseline and
+Methodology. Washington (DC): Urban Institute; 2020 Dec [cited 30 Mar 2023]. Available from:
+https://www.urban.org/research/publication/health-insurance-policy-simulation-model-2020.
+
+
+
+
+                                                                                                                 4
+

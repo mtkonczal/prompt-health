@@ -1,0 +1,47 @@
+CBO June 2024 baseline files, retrieved 2026-11-28 (NewPath Phase 3 task 4)
+
+WHY: NewPath Phase 3 task 4 asked for "CBO pub. 60039, the June 2024 health insurance baseline with a benchmark-premium table",
+to see whether it can replace the 0.89 premium-scale judgment (D29) for historical 2024 comparisons. Finding: 60039 is NOT a
+health insurance publication and contains no benchmark premium table (details below).
+
+HOW RETRIEVED: https://www.cbo.gov/... returns HTTP 403 with a bot-protection (captcha) page for automated requests (as
+references/MANIFEST.md already notes), and I did not try to evade it. The files were fetched from the Internet Archive's copies
+of the cbo.gov URLs (web.archive.org/web/2024id_/<cbo.gov URL>, nearest 2024 snapshot). Bytes are the archived originals;
+SHA256SUMS.txt in this folder.
+
+FILES (original URL; what it is)
+- 60039_publication_page_wayback-20240619152440.html
+    https://www.cbo.gov/publication/60039 (Archive snapshot 2024-06-19 15:24:40 UTC).
+    "An Update to the Budget and Economic Outlook: 2024 to 2034", CBO, June 2024.
+- 60039-Outlook-2024.pdf  https://www.cbo.gov/system/files/2024-06/60039-Outlook-2024.pdf  (full report; PDF, git-ignored)
+- 60039-Executive-Summary.pdf, 60039-data.xlsx (figure data, 23 sheets "Figure 1".."Supp Figure 10"; xlsx not committed, 3.9 MB)
+    https://www.cbo.gov/system/files/2024-06/60039-Executive-Summary.pdf, .../60039-data.xlsx
+- 51298-2024-06-healthinsurance.pdf  https://www.cbo.gov/system/files/2024-06/51298-2024-06-healthinsurance.pdf
+    "Health Insurance and Its Federal Subsidies: CBO and JCT's June 2024 Baseline Projections" (the actual June 2024 health
+    insurance baseline tables): Table 1 coverage by source (millions, calendar years 2023-2034), Table 2 net federal subsidies
+    (billions, fiscal years). 5 pages. Listed on https://www.cbo.gov/publication/60383 and cbo.gov/data/baseline-projections-selected-programs#6.
+- 60040-Health.pdf  https://www.cbo.gov/system/files/2024-06/60040-Health.pdf
+    "Health Insurance Coverage for the U.S. Population, 2024 to 2034" (CBO, June 18, 2024; https://www.cbo.gov/publication/60040).
+- cbo_2024-06_marketplace_coverage_and_ptc_outlays.csv
+    Small extraction (by me, from 51298-2024-06 Tables 1 and 2, checked against the printed numbers): total population, uninsured,
+    employment-based, marketplace subsidized / unsubsidized / subtotal, outside-marketplace, nongroup subtotal; outlays for premium
+    tax credits and revenue reductions. THESE ARE NOT PREMIUMS. Included only because they are the marketplace figures in the
+    June 2024 baseline (useful for historical coverage comparisons, for example 2026 subsidized marketplace 15.7M, outlays $84B).
+
+WHAT IS NOT IN THEM: I searched the text of 60039-Outlook-2024.pdf, 51298-2024-06-healthinsurance.pdf and 60040-Health.pdf for
+"benchmark" and "silver": no hits in 51298 and 60040; 60039 mentions premium tax credits only as a spending line (Table 1-x
+mandatory outlays, "Premium tax credits and related spending", $22B-$28B a year in the 2024-2034 table) and in a text box on
+the 2024 outlay revision. No benchmark premium, no average premium, no premium growth is tabulated anywhere in the June 2024
+publications I could get. (The February 2026 edition of 51298 and the 2023 edition 59273 are the ones that carry premium information;
+the 2026 edition is in this folder's parent as 2026-02_51298_..., the 2023 edition is 2023-09_59273_*.)
+
+ASSESSMENT: can it replace the 0.89 premium-scale judgment for HISTORICAL 2024 comparisons only? No, not from these files.
+1. The 0.89 (t8b, 0.85-0.92) is a premium LEVEL judgment: CBO's June 2024 baseline benchmark premium relative to the actual 2026 level.
+   It needs a benchmark premium series (dollars, by year) for the June 2024 baseline. None of 60039, 51298-2024-06, 60040 gives one.
+2. The June 2024 baseline does give what a historical 2024 coverage comparison needs on the quantity side: marketplace enrollment
+   (2025 subsidized 21.3M, 2026 15.7M under expiry), uninsured, PTC outlays (CSV). It does not pin down the price level.
+3. The t8b arithmetic (derived, not read off a table) used the Sept 2023 vintage (59273) as a proxy and the 60437 contribution caps.
+   That stays the only route; a published June 2024 benchmark premium level would have to come from another CBO product (for
+   example a technical paper or a data file on the baseline's marketplace premium assumptions) that I did not find in the CBO pages
+   I could reach, or from CBO staff. I have not changed any default or config, and 0.89 remains an unreplaced judgment.
+4. Nothing here weakens the D29 conclusion (0.89 not a 2026+ default).

@@ -1,0 +1,50 @@
+# Agent & Developer Working Rules (`VHIM`)
+
+Read `PROJECT_STATE.md` next, then `DECISIONS.md` if you need prior rulings, and `choice_model/README.md` before editing model code.
+
+## 1. Non-Negotiable Scientific & Engineering Rules
+
+1. **Default-OFF switches + bit-identical OFF path.** Every change to empirical meaning goes behind a default-OFF `cm_params()` argument or `score_policy()` scenario field. The OFF path must remain bit-identical to commit `aa74f84` (Session 14). Add every new parameter field to `new_fields` in `choice_model/tests/test_params.R`.
+2. **Pre-register before running policy scores (D28).** Commit `*_decisions.md` and `*_expectations.md` (stating mechanism, not just direction) in `docs/research/` before any scenario run. Use dated addenda after review rather than rewriting committed expectations.
+3. **Never refit to a held-out score.** Report old vs. new side by side. Flag surprises and misses rather than smoothing them.
+4. **Truthfulness & empirical integrity.** Never claim a run, test, or verification that did not execute. Flag any change to sample definition, weighting, deflators, units, or empirical meaning.
+5. **Writing style.** No em dashes in human-facing prose; use they/them for generic people; keep prose concise and direct.
+
+## 2. Compute & Git Rules
+
+- **One R process at a time, thread-pinned:** always prefix R commands with `OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1` (and `data.table::setDTthreads(1)` inside scripts). On 16 GB RAM, >3 concurrent R model processes cause heavy swapping.
+- **Single checkout only (no git worktrees).** Work in `/Users/mtkonczal/Documents/GitHub/vhim_model` on `main` or a short-lived branch (`git switch -c <name>`), run gates, merge, and delete the branch.
+- **Never edit a running R script** (Rscript reads incrementally and crashes with a parse error).
+- **File hygiene:**
+  - Never commit `.rds`, `.log`, `.txt`, `.progress`, `.time`, `.done`, or raw run `.csv` files in `choice_model/output/` (all gitignored).
+  - Put markdown design docs, pre-registrations, decision logs, and result memos in `docs/research/{designs,preregistrations,decisions,results}/`, never in `choice_model/output/`.
+  - Put curated headline tables in `results/`.
+  - Keep `PROJECT_STATE.md` under 150 lines (overwrite in place; never append-only). Record permanent rulings as one-line rows in `DECISIONS.md`.
+
+## 3. Do-Not-Touch & Protected Paths
+
+- **`base_file/R/06_taxes_eligibility.R`:** The PolicyEngine cache key includes the MD5 of this file. Even a comment edit triggers a 35-minute PolicyEngine rerun.
+- **`references/code_releases/github/`:** Never run R inside these clones (PGM's `.Rprofile` bootstraps `renv` into the clone). `premium-growth-model` is a live test dependency for `test_homogeneity.R` and `check_projection_identity.R`.
+- **`choice_model/tests/reference/` and `choice_model/tests/fixtures/`:** Frozen reference snapshots (`aa74f84`, `a6a3986`) and golden output fixtures used by `choice_model/ops/run_gates.sh` and `choice_model/tests/test_params.R` (zero git-history dependency). Do not edit unless intentionally re-baselining under a recorded decision.
+- **`choice_model/analysis/archive/t9_prelude.R`:** Asserted by `choice_model/tests/test_params.R:215`.
+- **`docs/research/session15/session15d_t9_report.md`:** Parsed by `choice_model/tests/test_params.R:125`.
+- **`side_projects/meps_explainer/`:** Separate MEPS side project; keep out of HISIM2 state/decision logs.
+
+## 4. Known Code & Data Traps
+
+- **`data.table` in-place mutation:** `set(dt, j, val)` mutates columns in place, including aliased copies; use `copy()`. Inside a grouped `j`, loose vectors recycle across groups (assign to a column first).
+- **`score_policy()` mutates `p` in place:** When `base_cal$p_file` is set, `elig_modifier` receives the freshly read person table without a copy. Re-read the file for a second base-state use.
+- **Tax-unit key is composite:** `taxunit_ID` repeats across households (values 1..14). Always join on `(PH_SEQ, taxunit_ID)`.
+- **CPS ASEC weight:** `MARSUPWT / 100`. Tax-unit `fmwt` is already in millions.
+- **CBO downloads:** `cbo.gov` blocks automated fetches; manual downloads go into `manual_downloads/` and are filed in `references/` with `MANIFEST.md` updated.
+
+## 5. Verification Gates
+
+```bash
+# Fast parameter/config check (~2s)
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_params.R
+
+# Full gate suite (~40 min; projection identity alone ~18 min)
+bash choice_model/ops/run_gates.sh
+```
+Check `rc.txt` for zero nonzero exits and verify `ident_legacy`, `ident_new`, and `projid` report `IDENTICAL`. Add any new test file to `choice_model/ops/run_gates.sh`.

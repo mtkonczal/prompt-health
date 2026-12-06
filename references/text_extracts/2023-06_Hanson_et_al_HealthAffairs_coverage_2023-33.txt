@@ -1,0 +1,664 @@
+# source: references/external/health_affairs_2023/2023-06_Hanson_et_al_HealthAffairs_coverage_2023-33.pdf | sha256: 2e6ecbef27b1bd79d4b338cf2155c000d74366757528c42ce007d54d7b919f4f | cmd: pdftotext -layout references/external/health_affairs_2023/2023-06_Hanson_et_al_HealthAffairs_coverage_2023-33.pdf -
+                                     Health Insurance
+
+                                     By Caroline Hanson, Claire Hou, Allison Percy, Emily Vreeland, Alexandra Minicozzi, and
+doi: 10.1377/                        The Congressional Budget Office Coverage Team
+hlthaff.2023.00325
+HEALTH AFFAIRS 42,
+NO. 6 (2023): 742–752
+This open access article is
+distributed in accordance with the
+                                     Health Insurance For People
+                                     Younger Than Age 65: Expiration
+terms of the Creative Commons
+Attribution (CC BY 4.0) license.
+
+
+
+
+                                     Of Temporary Policies Projected To
+                                     Reshuffle Coverage, 2023–33
+Caroline Hanson,
+Congressional Budget Office,          ABSTRACT The Congressional Budget Office estimates that in 2023,
+Washington, D.C.
+                                      248 million people in the US who are younger than age sixty-five have
+Claire Hou, Congressional             health insurance coverage (mostly through employment-based plans), and
+Budget Office.
+                                      twenty-three million people, or 8.3 percent of that age group, are
+Allison Percy, Congressional          uninsured—with significant variations in coverage by income and, to a
+Budget Office.
+                                      lesser extent, by race and ethnicity. The unprecedented low uninsurance
+Emily Vreeland, Congressional         rate is largely attributable to temporary policies that kept beneficiaries
+Budget Office.
+                                      enrolled in Medicaid and enhanced the subsidies available through the
+Alexandra Minicozzi                   health insurance Marketplaces during the COVID-19 pandemic. As the
+(Alexandra.Minicozzi@cbo
+.gov), Congressional Budget
+                                      continuous eligibility provisions unwind in 2023 and 2024, an estimated
+Office.                               9.3 million people in that age group will transition to other forms of
+The Congressional Budget
+                                      coverage, and 6.2 million will become uninsured. If the enhanced
+Office Coverage Team                  subsidies expire after 2025, 4.9 million fewer people are estimated to
+                                      enroll in Marketplace coverage, instead enrolling in unsubsidized
+                                      nongroup or employment-based coverage or becoming uninsured. By
+                                      2033 the uninsurance rate is projected to be 10.1 percent, which is still
+                                      below the 2019 rate of about 12 percent.
+
+
+
+
+                                     T
+                                                    he COVID-19 pandemic and the pol-        insurance, with average monthly enrollment be-
+                                                    icy responses to it, particularly tem-   tween 155 million and 159 million. In addition to
+                                                    porary policies affecting Medicaid       policy changes over the course of the next de-
+                                                    and enrollment through the Mar-          cade, demographic and macroeconomic changes
+                                                    ketplaces established by the Afford-     affect trends in coverage in the CBO’s pro-
+                                     able Care Act (ACA), have resulted in significant       jections.
+                                     changes to the level and distribution of health           In this article we describe the estimated distri-
+                                     insurance coverage for the US population youn-          bution of health insurance coverage in 2023 by
+                                     ger than age sixty-five. The Congressional Bud-         income group and by race and ethnicity, and we
+                                     get Office (CBO) estimates that in 2023 the un-         discuss how the expiration of temporary policies
+                                     insurance rate is 8.3 percent, which is the lowest      affecting Medicaid and Marketplace coverage
+                                     it has ever been, with Medicaid and Marketplace         will reshuffle enrollment during the next few
+                                     enrollment both reaching historically high lev-         years. Finally, we describe the trends that the
+                                     els.1 As temporary pandemic-related policies ex-        CBO is projecting for major coverage categories
+                                     pire under current law, coverage will reshuffle         (including uninsurance) and for health insur-
+                                     significantly again, and the uninsurance rate will      ance premiums during the coming decade.
+                                     rise to 10.1 percent by 2033 (exhibit 1). Through-
+                                     out the 2023–33 period, employment-based cov-
+                                     erage will remain the largest source of health
+
+74 2             Health A ffairs          June 2023      4 2: 6
+ Exhibit 1
+
+Projected health insurance coverage for people younger than age 65, by calendar year, 2022–33
+                                                 Actual,
+                                                 2022a        2023       2024     2025      2026      2027       2028      2029       2030     2031      2032       2033
+  Population under age 65                        271          271        271      271       271       271        271       271        271      272       272        273
+  Employment-based coverage                      157          155        155      155       156       157        157       157        158      158       158        159
+                       b
+  Medicaid and CHIP
+   Blind and disabled in Medicaid                   8           8          7         7         7         8         8         8         8          8         8         8
+   Children in Medicaid                            35          35         32        31        31        30        30        30        30         30        31        32
+   Adults made eligible for Medicaid
+      by the ACA                                   17          17         15        14        14        14        14        14        14         15        15        15
+   Adults otherwise eligible for
+      Medicaid                                     16          16         13        12        12        12        12        12        12         13        13        13
+   CHIP                                             7           7          7         7         7         7         7         7         7          7         6         5
+   Subtotal, Medicaid and CHIP                     84          83         74        71        71        71        71        71        71         72        72        72
+  Nongroup coverage
+    Marketplacec
+      Subsidized                                   12          14         16        17        12        11        11        11        11         11        11        11
+      Unsubsidized                                  1           1          1         1         2         2         2         2         2          2         2         2
+      Subtotal                                     13          15         17        18        15        13        13        13        13         13        13        13
+    Off-Marketplace                                 3           3          4         4         5         5         5         5         5          5         5         5
+    Subtotal, nongroup coverage                    17          19         21        22        20        18        18        18        18         18        18        18
+  Basic Health Programd                             1            1         1         1         1         1          1         1         1         1         1         1
+  Medicaree                                         7            7         7         7         7         7          7         7         7         7         7         7
+  Other coveragef                                   3            3         3         3         3         3          3         3         3         3         3         3
+             g
+  Uninsured                                        24          23         25        26        27        28        28        28        28         28        28        28
+  People with multiple sources of
+     coverage                                     22           20         15       14        14        14         14        14         14       14        14         14
+  Insured people                                 247          248        246      245       243       243        243       243        243      244       245        245
+  Uninsurance rate (%)
+    Including all US residents                      8.7          8.3       9.3       9.7      10.1      10.4      10.4      10.4      10.2       10.2      10.1      10.1
+    Excluding noncitizens not lawfully
+       present                                      6.8          6.4       7.3       7.7       8.2       8.6        8.5       8.5       8.4       8.3       8.3       8.2
+
+
+
+SOURCES Congressional Budget Office (CBO); staff of the Joint Committee on Taxation (JCT). NOTES Unless otherwise indicated, all numbers are millions of people. The table
+shows coverage for the civilian noninstitutionalized population younger than age 65 residing in the fifty states and Washington, D.C. The components might not add up to the
+total population because some people report multiple sources of coverage. Estimates reflect average monthly enrollment over the course of a year and include spouses and
+dependents covered under family policies. ACA is Affordable Care Act. CHIP is Children’s Health Insurance Program. aActual amounts are estimated preliminary data and are
+subject to revision. For more information on the individual data sources and how the CBO develops its integrated estimates of enrollment, see Congressional Budget Office.
+Health insurance coverage for people under age 65: definitions and estimates for 2015 to 2018 [Internet]. Washington (DC): CBO; 2019 Apr 18 [cited 2023 Apr 13]. Available
+from: https://www.cbo.gov/publication/55094. bIncludes noninstitutionalized enrollees younger than age 65 with full Medicaid benefits. Estimates are adjusted to account
+for people enrolled in more than one state. cMany people can purchase subsidized coverage through Marketplaces established under the ACA, which are operated by the
+federal government, state governments, or partnerships between the two. dCreated under the ACA, this program allows states to establish a coverage program primarily for
+people with income between 138 percent and 200 percent of the federal poverty level. To subsidize that coverage, the federal government provides states with funding equal
+to 95 percent of the subsidies for which those people would otherwise have been eligible through a Marketplace. eIncludes noninstitutionalized Medicare enrollees younger
+than age 65. Most Medicare-eligible people younger than age 65 qualify for Medicare because they participate in the Social Security Disability Insurance program. fIncludes
+people with other kinds of insurance, such as student health plans, coverage provided by the Indian Health Service, or coverage from foreign sources. gThe CBO and the JCT
+staff consider people uninsured if they are not covered by an insurance plan or enrolled in a government program that provides financial protection from major medical risks.
+See the CBO publication referred to in table note a.
+
+
+
+
+Study Data And Methods                                                 structural expected utility model used to gener-
+CBO Modeling The CBO’s projections described                           ate estimates of health insurance coverage and to
+here apply to the civilian noninstitutionalized                        project future premiums. The model is updated
+population younger than age sixty-five residing                        at least annually to incorporate the most recent
+in the fifty states and Washington, D.C.2 The CBO                      survey and administrative data on enrollment
+projects coverage under the assumption that                            and premiums; recently enacted legislation, ju-
+laws as of February 15, 2023, governing health                         dicial decisions, and regulatory changes; and the
+insurance coverage remain in place. The CBO’s                          CBO’s most recent macroeconomic forecast,
+estimates, including historical estimates, are                         which projects economic growth and employ-
+produced, in large part, using version 2 of the                        ment. Estimates from HISIM2 are augmented
+Health Insurance Simulation Model (HISIM2), a                          by estimates from other models, such as the Joint
+
+                                                                                                          June 2023          42 : 6   Health Affairs                743
+Health Insurance
+
+                   Committee on Taxation’s tax models and the
+                   CBO’s Medicaid and Medicare models. For more          The differences in
+                   information about HISIM2, see the online ap-
+                   pendix.3                                              uninsurance rates by
+                      Limitations Although these projections are
+                   based on the CBO’s best assessment of the avail-
+                                                                         income group have
+                   able evidence, they reflect complex interactions
+                   among many entities—including federal and
+                                                                         narrowed since 2019,
+                   state policy makers, employers, households,           the last year before
+                   and insurers—and are therefore inherently un-
+                   certain. They depend on economic conditions,          the COVID-19
+                   which depend, in turn, on a wide variety of na-
+                   tional and global forces. They assume that cur-       pandemic.
+                   rent laws remain in place, but changes to laws
+                   could significantly alter the distribution of cov-
+                   erage. For example, there is uncertainty in the
+                   actions that policy makers might take as the tem-
+                   porary pandemic-related policies affecting Med-
+                   icaid and Marketplace coverage expire under           gram (CHIP; 30.6 percent), 14 million through
+                   current law. Moreover, there could be error in        subsidized Marketplace coverage (5.2 percent),
+                   the CBO’s estimation of individuals’ responses to     and 16 million through the remaining coverage
+                   changes in their Medicaid or Marketplace eligi-       categories (5.8 percent), and 23 million will be
+                   bility.                                               uninsured (8.3 percent) (exhibit 1). Because an
+                      Another source of uncertainty is future health     estimated 20 million people are projected to
+                   care use and how insurers will respond in setting     have multiple sources of coverage in 2023, the
+                   premiums. Estimates from the Centers for Medi-        sum of the enrolled and uninsured counts ex-
+                   care and Medicaid Services’ National Health Ex-       ceeds the population (and the sum of the percen-
+                   penditure Accounts suggest that use and spend-        tages exceeds 100 percent).
+                   ing returned to prepandemic levels of growth in         Those coverage patterns vary substantially by
+                   2021, but as of 2022, commercial insurers had         income (exhibit 2). People with lower income
+                   not yet increased premiums commensurately             (less than 150 percent of the federal poverty lev-
+                   with the increase in health spending.4                el) are more likely to be uninsured than those
+                      Finally, the CBO’s behavioral model is calibrat-   with higher income (400 percent or more of
+                   ed to coverage estimates from survey and admin-       poverty), and when they have insurance, it is
+                   istrative data, which are imperfect. There are        often through Medicaid or CHIP. Those with
+                   many useful sources of data on insurance cover-       higher income are predominantly insured
+                   age, but they sometimes conflict, and estimates       through employment-based coverage. Coverage
+                   of coverage by income and race are especially         for people with income between 150 percent and
+                   uncertain.5 Furthermore, survey data estimates        less than 400 percent of poverty is more varied
+                   of coverage are likely to include more measure-       because eligibility for Medicaid, CHIP, and sub-
+                   ment error now than before the pandemic.6 For         sidized Marketplace coverage is based primarily
+                   example, there is an increased undercount of          on income, and those with higher income are
+                   Medicaid enrollment partially as a result of mis-     more likely to have access to employment-based
+                   reporting, as policy changes have increased the       coverage. Moreover, tax subsidies for employ-
+                   average time between eligibility determination        ment-based insurance tend to be higher for peo-
+                   and answering the survey. In particular, esti-        ple with higher income.
+                   mates of the income, race, and ethnicity of peo-        The differences in uninsurance rates by in-
+                   ple enrolled in Medicaid and Marketplace cover-       come group have narrowed since 2019, the last
+                   age as a result of temporary policies are highly      year before the COVID-19 pandemic and the
+                   uncertain, as are estimates of the uninsured.         federal policy changes enacted in its wake. The
+                                                                         uninsurance rate has fallen for all income
+                                                                         groups, but it fell disproportionately for the low-
+                   Study Results                                         est income groups. The CBO estimates that the
+                   Health Insurance Coverage By Income In                uninsurance rate fell from 17 percent in 2019 to
+                   2023 By the CBO’s estimates, of the 271 million       10 percent in 2023 for people with income below
+                   people younger than age sixty-five in 2023,           150 percent of poverty, whereas it fell from 9 per-
+                   155 million will have coverage through their em-      cent to 8 percent over that time for people with
+                   ployer (57.3 percent), 83 million through Med-        income at or above 150 percent of poverty (data
+                   icaid and the Children’s Health Insurance Pro-        not shown).
+
+74 4   Health A ffairs   J u n e 202 3   4 2 :6
+ Exhibit 2
+
+Health insurance coverage for people younger than age 65, by type of coverage and income, 2023
+
+
+
+
+SOURCE Congressional Budget Office. NOTES In most states, the federal poverty level in 2023 is $14,580 for a single person. For each
+additional person in a household, $5,140 is added. Income levels reflect modified adjusted gross income (MAGI) for the calendar year.
+MAGI equals gross income plus untaxed Social Security benefits, foreign earned income that is excluded from adjusted gross income,
+tax-exempt interest, and the income of dependent filers. In the underlying data, some Medicaid and Children’s Health Insurance Pro-
+gram (CHIP) enrollees appear to have income higher than the programs’ upper limits, which can be the case when, for example, income is
+low during Medicaid enrollment that ends partway through the year and is much higher thereafter. The share of enrollment is calculated
+as enrollment within a coverage category divided by the sum of enrollment across coverage categories. The sum of figures for coverage
+categories exceeds the population of each subgroup because some people have multiple sources of coverage. An estimated 9.8 million
+people with income below 150 percent of the federal poverty level (FPL), 6.1 million people with income between 150 percent and
+less than 400 percent of poverty, and 3.9 million people with income at or above 400 percent of poverty are projected to have multiple
+sources of coverage in 2023. Bar width represents category population in millions of people.
+
+
+  Coverage By Race And Ethnicity In 2023                            share of Medicaid and CHIP coverage among
+The CBO has developed the capacity to report                        people who are Black, Hispanic, or another race
+estimates of health insurance coverage by race                      (that is, not Black, White, or Asian) or who are
+and ethnicity (exhibit 3). Although survey-based                    multiracial is consistent with their comparative-
+estimates of coverage by race and ethnicity are                     ly lower incomes. The CBO estimates the un-
+comprehensive, they suffer from measurement                         insurance rate among the Hispanic population,
+error, and those based on administrative data                       at around 15 percent, to be the highest among
+typically require some degree of imputation and                     the groups examined; that rate is partially ex-
+are focused on certain enrollment groups such                       plained by the higher share of foreign-born peo-
+as Marketplace and Medicaid enrollees.7–10 The                      ple without legal status in the Hispanic popula-
+CBO reconciled those sources and replicated                         tion.12 Other factors, such as state of residence or
+them in its models. The projections for health                      access to the Indian Health Service, play impor-
+insurance coverage by race and ethnicity in 2023                    tant roles in overall coverage patterns as well.
+that are presented here reflect the effects of tem-                    Finally, we should note that coverage distribu-
+porary Medicaid and Marketplace policies.                           tions by broad racial and ethnic groups mask
+  Many factors drive variation in coverage by                       considerable heterogeneity in coverage within
+race and ethnicity, but employment, income,                         the groups (for instance, between Asian Indian
+and immigration status are especially impor-                        and Korean subgroups within the broader Asian
+tant.11 For example, people who are employed                        group).
+full time or in certain industries, such as profes-                    Projected Transitions In Coverage After
+sional services, are more likely to have access to                  Temporary Medicaid Provisions End The
+affordable employment-based insurance; similar                      Families First Coronavirus Response Act of 2020
+employment patterns among White and Asian                           increased the federal medical assistance percent-
+people help explain high rates of employment-                       age (FMAP, the formula that determines the
+based coverage for these two groups. The higher                     federal matching rate for Medicaid) by 6.2 per-
+
+                                                                                                          June 2023         42 : 6   Health Affairs   745
+Health Insurance
+
+                          Exhibit 3
+
+                         Health insurance coverage for people younger than age 65, by type of coverage and race and ethnicity, 2023
+
+
+
+
+                         SOURCE Congressional Budget Office (CBO). NOTES The CBO groups all people reporting Hispanic ethnicity in the category “Hispanic”
+                         and all other people in categories using what they report about race. The categories “White,” “Black,” and “Asian” group people who
+                         report a single one of those races. The category “another race or multiracial” groups people who report a race of American Indian,
+                         Alaska Native, Hawaiian/Pacific Islander, or multiple races. The share of enrollment is calculated as enrollment within a coverage
+                         category divided by the sum of enrollment across coverage categories. The sum of figures for coverage categories exceeds the popu-
+                         lation of each subgroup because some people have multiple sources of coverage. An estimated 10.2 million White people, 4.4 million
+                         Hispanic people, 3.3 million Black people, 0.9 million Asian people, and 1.1 million people who are of another race or multiracial are
+                         projected to have multiple sources of coverage in 2023. Bar width represents category population in millions of people. CHIP is Chil-
+                         dren’s Health Insurance Program.
+
+
+
+
+                         centage points for most enrollees for the dura-                     have been disenrolled for losing eligibility or
+                         tion of the COVID-19 public health emergency.                       failing to complete administrative requirements
+                         To receive the enhanced funding, states were                        associated with renewing coverage.14 In 2022 an
+                         required to provide continuous eligibility to                       estimated 15.5 million people, or about 20 per-
+                         enrollees in Medicaid and Medicaid expansions                       cent of total Medicaid enrollment, were enrolled
+                         of CHIP, which allowed people to remain en-                         because of those provisions (exhibit 4) (several
+                         rolled during that period regardless of changes                     organizations have published estimates of the
+                         in their eligibility. The Consolidated Appropria-                   effect of continuous eligibility on Medicaid en-
+                         tions Act, enacted in December 2022, ended the                      rollment and of coverage transitions as the poli-
+                         continuous eligibility provisions as of April 1,                    cy unwinds).15,16 Of that group, 32 percent were
+                         2023, and phased down the enhanced FMAP                             children; 35 percent were adults made eligible by
+                         through December 2023. To continue to claim                         the ACA; and 31 percent were nondisabled, oth-
+                         the enhanced FMAP during the unwinding of the                       erwise eligible adults (data not shown).17 The
+                         continuous eligibility provisions, states must                      estimate of 15.5 million people represents peak
+                         meet requirements for reporting, redetermina-                       Medicaid enrollment as a result of the continu-
+                         tions of eligibility, and other functions. States                   ous eligibility provisions on a full-year-equiva-
+                         could resume disenrolling people from Medicaid                      lent basis, whereas the highest single month of
+                         starting in April 2023, and they have fourteen                      enrollment due to the provisions was March
+                         months to complete redeterminations.13                              2023, the month before states could resume dis-
+                            Medicaid enrollment grew from 60.5 million                       enrollment. The CBO estimates that Medicaid
+                         in 2019 (data not shown), just before the start of                  enrollment will gradually decline over the course
+                         the continuous eligibility provisions, to a record                  of eighteen months, beginning in April 2023
+                         high of 76.6 million in 2022. That increase is                      (data not shown). That time frame is a result of
+                         primarily due to the provisions keeping enroll-                     the administrative difficulty involved in redeter-
+                         ees in the program when they would otherwise                        mining the eligibility of an unprecedented num-
+
+74 6   H ea lt h A f fai r s   June 2023         42:6
+ Exhibit 4
+
+Initial transitions in coverage in the 18 months beginning in April 2023, after the end of Medicaid continuous eligibility
+provisions
+
+
+
+
+SOURCE Congressional Budget Office (CBO). NOTES The 15.5 million people leaving Medicaid after eligibility redetermination is a full-
+year-equivalent estimate. The movement to other types of coverage or to being uninsured describes the initial estimated transition
+immediately after disenrollment from Medicaid. In the CBO’s estimation, after the continuous eligibility provisions expire, some people
+will continue to be enrolled in both Medicaid and another source of health insurance, as was the case in years past. However, that
+number is expected to be significantly lower than it was during the years in which the provisions were in effect. Components might not
+add up to totals because of rounding.
+
+
+
+ber of enrollees under the federal requirements                      sources of coverage increased substantially start-
+governing the process, which is exacerbated by                       ing in 2021, and it remains elevated in 2023.19
+shortages of eligibility specialists.18 However,                     The CBO estimates, on the basis of an analysis of
+the time frame is uncertain, as states have flexi-                   Medicaid claims data, that simultaneous enroll-
+bility in when they initiate and complete Medic-                     ment in Medicaid and employment-based cover-
+aid redeterminations, and delaying the redeter-                      age as a result of the continuous eligibility pro-
+mination process would keep more people                              visions amounted to 4.6 million people in 2022
+enrolled in Medicaid and delay transitions to                        (exhibit 4).20 Because people are not eligible for
+other forms of coverage.                                             subsidies for plans purchased in the Marketplac-
+   Absent the continuous eligibility provisions,                     es if they are eligible for Medicaid or CHIP, and
+people would typically lose Medicaid eligibility                     there are processes in place to check enrollment
+if they (or their spouse or parent) gained new                       in Medicaid and Marketplace coverage, the CBO
+employment that increased their income beyond                        expects that simultaneous enrollment in Medic-
+their state’s eligibility limits. Some may gain ac-                  aid and Marketplace coverage is uncommon.
+cess to an offer of employment-based coverage,                          By the CBO’s estimates, once people are no
+and those without an affordable offer of such                        longer enrolled in Medicaid because they have
+coverage may become eligible for subsidized cov-                     become ineligible or have not completed the re-
+erage purchased through the Marketplaces. An-                        determination process, 9.3 million will transi-
+other portion of the 15.5 million in additional                      tion to other forms of coverage. Of these, the
+enrollment may remain income eligible but be                         4.6 million simultaneously enrolled in Medicaid
+disenrolled because of administrative require-                       and employment-based coverage will remain in
+ments associated with the redetermination proc-                      employment-based coverage, and 3.2 million
+ess and periodic eligibility checks, such as the                     will newly enroll in employment-based coverage.
+requirement to respond to a state Medicaid                           Another 1.6 million are projected to enroll in
+agency’s request for information.                                    nongroup coverage, the vast majority of whom
+   As a direct result of the continuous eligibility                  are estimated to receive a subsidy and to enroll in
+provisions, the number of people with multiple                       that coverage through a Marketplace (exhibit 4).
+
+                                                                                                           J u n e 202 3     4 2 :6       H ea lt h A f fai r s   747
+Health Insurance
+
+                    The number of people transitioning to Market-
+                    place coverage depends on state policies regard-       Several policy changes
+                    ing the transition, such as automatically enroll-
+                    ing low-income people who are determined to            have contributed to
+                    be eligible for Marketplace coverage. The re-
+                    maining 6.2 million no longer enrolled in Med-
+                                                                           the growth in
+                    icaid (some of whom will be eligible on the basis
+                    of their income but will not recertify their eligi-
+                                                                           Marketplace
+                    bility) are projected to be uninsured, largely be-     enrollment and will
+                    cause they are not eligible for subsidized cover-
+                    age through a Marketplace, choose not to pay           continue to have a
+                    for unsubsidized insurance, or lack access to
+                    employment-based coverage.                             significant impact.
+                       In the CBO’s projections, the reduction in
+                    Medicaid enrollment resulting from the ending
+                    of the continuous eligibility provisions is partial-
+                    ly offset by two factors. First, a proposed regula-
+                    tion will, the CBO estimates, increase enrollment
+                    by simplifying procedures for enrollment and           enrollment period.
+                    renewal and by creating more uniform processes            Another important policy change affecting
+                    for eligibility determinations among states.21         Marketplace coverage beginning in 2023 was a
+                    Second, the Consolidated Appropriations Act            regulation that permanently changed the calcu-
+                    of 2022 requires all states to permanently adopt       lation used to determine whether a plan offered
+                    continuous eligibility in Medicaid and CHIP for        by an employer is affordable for the purpose of
+                    children up to age nineteen, allowing them to          determining eligibility for Marketplace subsi-
+                    remain enrolled for a full year regardless of          dies for an employee’s family members.22 Under
+                    changes in household income or other circum-           the regulation, designed to address an issue of-
+                    stances that affect eligibility.                       ten referred to as the “family glitch,” the afford-
+                       Projected Effects Of Recent Policy                  ability of an employer’s offer of insurance for
+                    Changes On Marketplace Enrollment The                  dependents is determined by the cost of the fam-
+                    CBO projects that Marketplace enrollment of            ily premium, rather than the employee’s self-
+                    people younger than age sixty-five will be             only premium. That regulatory change extended
+                    15.1 million in 2023 (exhibit 1), which is 1.8 mil-    eligibility for Marketplace subsidies to some
+                    lion more than in 2022 and the highest enroll-         spouses and dependents of employees with ac-
+                    ment level since the Marketplaces were estab-          cess to employment-based coverage who would
+                    lished in 2014. About 93 percent of these              have previously been ineligible.
+                    enrollees will receive premium tax credits that           Of the estimated 15.1 million people enrolled
+                    subsidize their coverage, a share that has also        in the Marketplace in 2023, the CBO estimates
+                    grown in recent years.                                 that 4 million are enrolled because of the en-
+                       Several policy changes have contributed to the      hanced subsidies (exhibit 5). Record-high en-
+                    growth in Marketplace enrollment and will con-         rollment is projected to continue in the next
+                    tinue to have a significant impact for the next        two years, and enrollment attributable to the
+                    several years. First, the 2022 reconciliation act      enhanced subsidies is projected to increase to
+                    extended the enhancement of Marketplace sub-           4.9 million people by 2025. Part of the growth
+                    sidies through 2025. Previously, the American          from 2023 to 2025 stems from an increasing
+                    Rescue Plan Act of 2021 put those enhanced sub-        awareness of the policy that leads fewer employ-
+                    sidies in place for 2021 and 2022. Eligibility for     ers to offer health insurance and, therefore, to
+                    premium tax credits was extended to people with        higher enrollment in the Marketplaces. After the
+                    income more than 400 percent of poverty, and           enhanced subsidies expire, 1.8 million people
+                    the magnitude of the subsidies for people who          will remain temporarily enrolled in a Market-
+                    were previously eligible increased. For example,       place plan in 2026, the CBO projects, because
+                    under the policy, enrollees with income at or          of inertia and policies such as automatic renewal.
+                    below 150 percent of poverty can enroll in a              The increased enrollment attributable to the
+                    benchmark plan without having to contribute            enhanced subsidies is especially large among
+                    toward their premium. Moreover, beginning in           low-income people for three reasons. First, en-
+                    2022, the administration implemented a special         rollees with income below 200 percent of poverty
+                    enrollment period that enables low-income en-          are required to pay no more than 2 percent of
+                    rollees who are eligible for a plan with a zero out-   their income toward their premium (zero per-
+                    of-pocket premium to enroll outside of the open        cent for enrollees with income at or below
+
+74 8   Health A ffairs   June 2023     4 2: 6
+ Exhibit 5
+
+Effects of policy changes on total Marketplace enrollment, 2023–27
+
+
+
+
+SOURCE Congressional Budget Office (CBO). NOTES People whose enrollment is affected by the affordability calculation but who
+obtain coverage under the enhanced subsidies are counted as enrollment attributable to the enhanced subsidies. Increases in enroll-
+ment after the end of continuous eligibility and Medicaid disenrollment fall in all three categories. If the CBO projects that a person
+would have taken up coverage in the absence of the enhanced subsidies or the change to the affordability calculation, the person is
+included in the share whose enrollment is attributable to all other factors.
+
+
+
+150 percent of poverty), and they are eligible to                    projects that 0.3 million additional people will
+enroll in plans that cover a higher share of medi-                   enroll in the Marketplaces in 2023 because of the
+cal expenses. Second, the regulatory change to                       change and that this figure will increase to about
+the special enrollment period facilitated enroll-                    0.8 million by 2027 (exhibit 5) and in later years
+ment for those with a zero out-of-pocket premi-                      (data not shown).
+um, who are generally low-income people. Third,                        The enrollment levels shown in exhibit 5 that
+low-income workers are less likely than high-                        are not attributable to the enhanced subsidies
+income workers to have an affordable offer of                        and the revised affordability test are the net effect
+insurance from their employer (which would                           of all other factors affecting eligibility for and the
+disqualify them from getting a subsidized Mar-                       take-up of Marketplace coverage.
+ketplace plan), so they are more likely to be eli-                     Increases in Marketplace enrollment after
+gible for subsidized Marketplace coverage.                           the end of continuous eligibility and Medicaid
+  People who would have enrolled in Market-                          disenrollment are attributable both to policy
+place or other coverage absent the enhanced                          changes that the CBO considered (the result of
+subsidies also receive those additional subsidies,                   enhanced subsidies and the change in the afford-
+which lowers the cost of their out-of-pocket pre-                    ability test for employment-based insurance for
+mium in the CBO’s projections. Thus, both the                        dependents) and to other factors. If the CBO
+federal cost of net increases in coverage and the                    projects that a person would have taken up cov-
+federal cost of lowering out-of-pocket premiums                      erage in the absence of the enhanced subsidies or
+for people who would have been insured other-                        the change to the affordability calculation, the
+wise boost the amount calculated as the federal                      person is included in the share whose enroll-
+cost per newly insured person that is attributable                   ment is attributable to all other factors.
+to the enhanced subsidies (data not shown).                            In recent years, several other administrative
+  The enrollment increase from the change to                         and judicial actions have also affected enroll-
+the affordability calculation is smaller but will                    ment in the Marketplaces, although to a lesser
+grow over time as awareness of the policy and, in                    extent than the two policies just discussed, by
+turn, people’s responsiveness increase. The CBO                      increasing awareness of subsidies for Market-
+
+                                                                                                          June 2023          42:6     Health Affa irs   74 9
+Health Insurance
+
+                    place plans and by easing enrollment processes.       states’ resuming disenrollment from Medicaid
+                    For example, funding for “navigator” programs         after the end of the continuous eligibility provi-
+                    increased significantly in advance of the 2022        sions. Enrollment is projected to continue to
+                    and 2023 open enrollment periods, and for             decline through 2025, when states are estimated
+                    states using HealthCare.gov, that period was          to have completed redeterminations. The decline
+                    lengthened.23 (States that operate their own          is partially offset by the increased enrollment
+                    Marketplaces generally had longer open enroll-        attributable to the proposed rule to streamline
+                    ment periods already.) In addition, income veri-      Medicaid enrollment and the new requirement
+                    fication requirements for low-income Market-          for continuous coverage for children in Medic-
+                    place enrollees were loosened in 2021, after a        aid. In 2025, an estimated seventy-one million
+                    federal district court overruled changes that         people are projected to enroll in Medicaid or
+                    had made the requirements stricter. Under cur-        CHIP, and that number is estimated to stay rela-
+                    rent regulations, if a person attests to having an    tively stable for the remainder of the projection
+                    income above the federal poverty level but ad-        period. CHIP enrollment is projected to decline
+                    ministrative data sources suggest that the person     in 2032 and 2033, as, the CBO estimates, current
+                    has an income too low to qualify for Marketplace      levels of funding will not be sufficient to cover all
+                    subsidies (that is, below the federal poverty lev-    children who are eligible.
+                    el), then the person is not required to provide          ▸ NONGROUP COVERAGE : Over the course of
+                    further information to verify income before be-       the next several years, trends in nongroup cov-
+                    ing allowed to enroll in subsidized coverage.24       erage are driven by the policy changes previously
+                       Projected Coverage: 2023–33 Having de-             described. In 2023, nongroup enrollment is es-
+                    scribed policy changes and their coverage effects     timated to total nineteen million, an increase
+                    in the next few years, we now turn to our pro-        from seventeen million in 2022. It is projected
+                    jections of the health insurance coverage of the      to peak in 2025, the last year the enhanced sub-
+                    nonelderly population over the entire 2023–33         sidies are scheduled to be available, at twenty-
+                    period (exhibit 1). As policies are scheduled to      two million enrollees. Enrollment is projected to
+                    expire or take effect, the distribution of coverage   decline in 2026 and 2027, resulting from the
+                    by income and by race and ethnicity in later years    expiration of the enhanced subsidies, partially
+                    may differ from the distribution in 2023, as pre-     offset by the estimated effect of administrative
+                    viously discussed. Here we focus on the three         actions. Those administrative actions change the
+                    largest categories of coverage and on the un-         affordability calculation for determining eligibil-
+                    insured.                                              ity for subsidized coverage and establish what is
+                       ▸ EMPLOYMENT - BASED COVERAGE : In 2023,           termed the Individual Coverage Health Re-
+                    155 million people are projected to be enrolled in    imbursement Arrangement rule, which allows
+                    employment-based coverage, a decrease from            employers to contribute funds for employees
+                    2022, when enrollment was 157 million. Enroll-        to purchase nongroup coverage. Over the course
+                    ment is estimated to remain at 155 million            of the 2027–33 period, enrollment is projected to
+                    through 2025. That decline is explained both          stabilize at about eighteen million in each year.
+                    by lower employment projected in the CBO’s               ▸ UNINSURED : Both in terms of the number of
+                    macroeconomic forecast, causing a decrease in         people and as a share of the population younger
+                    employers’ offers of insurance, and by employ-        than age sixty-five, the uninsured population in
+                    ees’ enrollment in nongroup coverage in re-           2023 will be at a historic low, at twenty-three
+                    sponse to the availability of the enhanced Mar-       million, or 8.3 percent. That estimate is one mil-
+                    ketplace subsidies through 2025. Beginning in         lion lower than the previous historic low of
+                    2026, projected employment growth and the end         twenty-four million in 2022. Those numbers re-
+                    of those enhanced subsidies increase employ-          sult from the temporary policies that increased
+                    ment-based coverage. In 2027, enrollment is           enrollment in Medicaid and the Marketplaces.
+                    projected to return to 2022 levels and thereafter     But as the temporary policies expire, the number
+                    to continue to increase each year through 2033,       of uninsured people will increase from 2024
+                    when 159 million people will have employment-         through 2027, the CBO projects, and thereafter
+                    based coverage, the CBO estimates. The in-            will stabilize at around twenty-eight million
+                    creases in the later years of the projection period   through 2033. Although higher than the current
+                    are the result of population, employment, and         rate, the corresponding uninsurance rate—
+                    income growth over time.                              10.1 percent of the population in 2033—is still
+                       ▸ MEDICAID AND CHIP COVERAGE : Enroll-             below the prepandemic rate of about 12 percent
+                    ment in Medicaid and CHIP in 2023 is estimated        in 2019 (data not shown).
+                    to be eighty-three million, a decline from an es-        Projected Premiums For Private Health
+                    timated enrollment of eighty-four million in          Insurance The CBO projects that private health
+                    2022. That decline is largely attributable to         insurers’ spending on per enrollee private health
+
+750    Health A ffairs   June 2023     4 2: 6
+insurance premiums, which reflect paid claims                     4.8 percent during the 2028–33 period (data
+and administration, will grow by 6.5 percent in                   not shown). The enrollment of healthier-than-
+2023, an average of 5.9 percent during the 2024–                  average people via the Marketplaces because of
+25 period, an average of 5.7 percent during the                   the enhanced subsidies will slightly dampen the
+2026–27 period, and an average of 4.6 percent                     growth of benchmark premiums relative to that
+during the 2028–33 period (data not shown).                       of private health insurance premiums until those
+The higher short-term growth rates partly reflect                 subsidies expire in 2026. The growth of bench-
+a bouncing back of medical spending from the                      mark premiums in 2026 and 2027 will exceed
+suppressed levels of utilization during the initial               the growth of private health insurance premiums
+months of the COVID-19 pandemic in 2020. Af-                      as insurers respond to the exit of those healthier
+ter a decline of 1.1 percent in 2020, private health              enrollees by raising premiums in excess of that
+insurance expenditures (as reported in the Na-                    underlying trend. Subsequently, the growth of
+tional Health Expenditure Accounts) increased                     benchmark premiums is projected to roughly
+5.8 percent in 2021.4 In addition, relatively high                follow the path of private insurance premiums.
+rates of inflation experienced in many sectors in
+2022 will, the CBO anticipates, affect health in-
+surance premiums in the coming years.                             Conclusion
+   The CBO expects that the trends in Market-                     Temporary policies enacted in response to the
+place benchmark premiums will differ somewhat                     COVID-19 pandemic have increased Medicaid
+from overall private health insurance premiums.                   and nongroup coverage and decreased the num-
+(The benchmark premium is the premium of the                      ber of uninsured people. The CBO estimates, as a
+second-lowest-cost silver plan available in the                   result of those increases in overall enrollment,
+Marketplace and is used for determining the                       which continue into 2023, that the uninsurance
+amount of the premium tax credit for subsidized                   rate will reach a record low of 8.3 percent this
+Marketplace coverage.) From 2022 to 2023,                         year. In 2033, after the temporary policies have
+benchmark premiums increased by an average                        expired, enrollment in the coverage categories
+of 4.0 percent, the first year of positive premium                most affected by the temporary policies will be
+growth since 2019.25 That premium growth is                       lower, and the uninsurance rate will increase to
+explained by the growth in utilization discussed                  10.1 percent, the CBO estimates. Importantly,
+previously, as well as by a policy change that                    those projections take into account many esti-
+increased the minimum allowable actuarial val-                    mated components, including demographic,
+ue of silver plans.26 The CBO estimates that                      economic, and behavioral variables, and are con-
+benchmark premiums will grow by an average                        ditioned on the assumption that current laws
+of 5.4 percent during the 2024–25 period,                         stay in place. ▪
+9.3 percent during the 2026–27 period, and
+
+
+The authors thank Carrie Colla, Chad        addition to the authors, Jessica Hale,      others to distribute, remix, adapt, and
+Chirico, Chapin White, and Jeff Kling for   Stuart Hammond, Christian Henry,            build upon this work, for commercial
+their comments on an earlier version of     Nianyi Hong, Ben Hopkins, Robert            use, provided the original work is
+the article; Casey Labrack for his          Lindsay, Sean Lyons, Sarah Masi, Eamon      properly cited. See https://creative
+graphical assistance; John Skeen for his    Molloy, Romain Parsad, Robert Stewart,      commons.org/licenses/by/4.0/. To access
+editorial assistance; and two anonymous     Carolyn Ugolino, Katie Zhang, and Chris     Alexandra Minicozzi’s disclosures, click
+reviewers for their constructive            Zogby. This is an open access article       on the Details tab of the article online.
+feedback. The analysis was completed        distributed in accordance with the terms    [Published online May 24, 2023.]
+by the entire Congressional Budget          of the Creative Commons Attribution
+Office Coverage Team, consisting of, in     (CC BY 4.0) license, which permits
+
+
+NOTES
+ 1 The Congressional Budget Office             penditure Accounts Team. National           Available from: https://www.shadac
+   projects that Medicaid enrollment           health care spending in 2021: de-           .org/sites/default/files/
+   peaked in March 2023. On an annual          cline in federal spending outweighs         publications/Medicaid_Undercount
+   basis, it peaked in 2022.                   greater use of health care. Health Aff      %202020-2021.pdf
+ 2 This population excludes people who         (Millwood). 2023;42(1):6–17.              7 Artiga S, Hill L, Damico A. Health
+   reside in institutions (such as a         5 Lurie IZ, Pearce J. Health insurance        coverage by race and ethnicity,
+   correctional institution or a resi-         coverage in tax and survey data. Am J       2010–2021 [Internet]. San Francisco
+   dential nursing or mental health            Health Econ. 2021;7(2):164–84.              (CA): Henry J. Kaiser Family Foun-
+   care facility) and those who are on       6 Hest R, Lukanen E, Blewett L. Med-          dation; 2022 Dec 20 [cited 2023 Apr
+   active duty in the armed forces.            icaid undercount doubles, likely tied       13]. Available from: https://www
+ 3 To access the appendix, click on the        to enrollee misreporting of coverage        .kff.org/racial-equity-and-health-
+   Details tab of the article online.          [Internet]. Minneapolis (MN): State         policy/issue-brief/health-coverage-
+ 4 Martin AB, Hartman M, Benson J,             Health Access Data Assistance Cen-          by-race-and-ethnicity/
+   Catlin A, The National Health Ex-           ter; 2022 Dec [cited 2023 Apr 13].        8 Sorbero ME, Euller R, Kofner A,
+
+
+
+                                                                                                      J un e 2 0 2 3    4 2: 6      H e a lt h A f fai r s   751
+Health Insurance
+
+                        Elliott MN. Imputation of race and         https://www.medicaid.gov/federal-           enrollment in employment-based
+                        ethnicity in health insurance Mar-         policy-guidance/downloads/                  coverage does not affect eligibility
+                        ketplace enrollment data, 2015–            sho23002.pdf                                for Medicaid.
+                        2022 open enrollment periods [In-       14 For information on the effect of         20 The Congressional Budget Office’s
+                        ternet]. Santa Monica (CA): RAND           continuous eligibility on “churn,”          estimates are based on a nationwide
+                        Corporation; 2022 [cited 2023 Apr          see Buettgens M, Green A. What will         analysis of third-party liability cov-
+                        13]. Available from: https://aspe          happen to unprecedented high                erage in the Transformed Medicaid
+                        .hhs.gov/sites/default/files/              Medicaid enrollment after the public        Statistical Information System Med-
+                        documents/931e1e3edec745ea7fdd             health emergency? [Internet].               icaid claims data.
+                        364f9e28d6c6/aspe-rand-                    Washington (DC): Urban Institute;        21 Streamlining the Medicaid, Chil-
+                        imputation-race-ethnicity-mktplc-          2021 Sep 15 [cited 2023 Apr 13].            dren’s Health Insurance Program,
+                        rpt.pdf                                    Available from: https://www.urban           and Basic Health Program applica-
+                     9 Medicaid and CHIP Payment and               .org/research/publication/what-             tion, eligibility determination, en-
+                        Access Commission. Availability of         will-happen-unprecedented-high-             rollment, and renewal processes,
+                        race and ethnicity data for Medicaid       medicaid-enrollment-after-public-           proposed rule, 42 C.F.R. Parts 431,
+                        beneficiaries [Internet]. Washington       health-emergency                            435, 457, and 600 (2022). The
+                        (DC): MACPAC; 2022 Mar [cited           15 Department of Health and Human              Congressional Budget Office’s base-
+                        2023 Apr 13]. Available from:              Services, Office of the Assistant           line projections reflect the assump-
+                        https://www.macpac.gov/                    Secretary for Planning and Evalua-          tion that there is a 50 percent chance
+                        publication/availability-of-race-and-      tion. Unwinding the Medicaid con-           that the final issued regulation will
+                        ethnicity-data-for-medicaid-               tinuous enrollment provision: pro-          be the same as the proposed one and
+                        beneficiaries/                             jected enrollment effects and policy        a 50 percent probability that no rule
+                    10 Department of Health and Human              approaches [Internet]. Washington           similar to the proposed one will be
+                        Services, Office of the Assistant          (DC): HHS; 2022 Aug 19 [cited 2023          issued.
+                        Secretary for Planning and Evalua-         Apr 13]. Available from: https://        22 Internal Revenue Service. Afford-
+                        tion. Health insurance coverage and        aspe.hhs.gov/reports/unwinding-             ability of employer coverage for
+                        access to care among Black Ameri-          medicaid-continuous-enrollment-             family members of employees. Fed
+                        cans: recent trends and key chal-          provision                                   Regist. 2022;87(197):61979–2003.
+                        lenges [Internet]. Washington (DC):     16 Williams E, Rudowitz R, Corallo B.       23 Centers for Medicare and Medicaid
+                        HHS; 2022 Feb 22 [cited 2023 Apr           Fiscal and enrollment implications          Services [Internet]. Baltimore (MD):
+                        13]. Available from: https://aspe          of Medicaid continuous coverage             CMS. Press release, Biden-Harris
+                        .hhs.gov/reports/health-insurance-         requirement during and after the            administration makes largest in-
+                        coverage-access-care-among-black-          PHE ends [Internet]. San Francisco          vestment ever in navigators ahead of
+                        americans                                  (CA): Henry J. Kaiser Family Foun-          HealthCare.gov open enrollment
+                     11 The Congressional Budget Office            dation; 2022 May 10 [cited 2023 Apr         period; 2022 Aug 26 [cited 2023 Apr
+                        groups all people reporting Hispanic       13]. Available from: https://www.kff        13]. Available from: https://www
+                        ethnicity in the category “Hispanic”       .org/medicaid/issue-brief/fiscal-           .cms.gov/newsroom/press-releases/
+                        and all other people in categories         and-enrollment-implications-of-             biden-harris-administration-makes-
+                        using what they report about race.         medicaid-continuous-coverage-               largest-investment-ever-navigators-
+                        The categories “White,” “Black,” and       requirement-during-and-after-the-           ahead-healthcaregov-open
+                        “Asian” group people who report a          phe-ends/                                24 Keith K. The final 2022 payment
+                        single one of those races. “Another     17 The enrollment of blind and disabled        notice: exchanges, medical loss ra-
+                        race or multiracial” groups people         people in Medicaid increased                tios, special enrollment periods, and
+                        who report a race of American In-          slightly because of the continuous          more. Health Affairs Blog [blog on
+                        dian, Alaska Native, Hawaiian/             eligibility provisions, but the in-         the Internet]. 2021 May 1 [cited
+                        Pacific Islander, or multiple races.       crease is much smaller than that for        2023 Apr 13]. Available from:
+                    12 Capps R, Gelatt J, Ruiz Soto AG,            other eligibility groups because            https://www.healthaffairs.org/do/
+                        Van Hook J. Unauthorized immi-             blind and disabled people remain            10.1377/forefront.20210501
+                        grants in the United States: stable        eligible for longer periods, and their      .979745/full/
+                        numbers, changing origins [Inter-          enrollment churns to a lesser degree.    25 That estimate is based on the Con-
+                        net]. Washington (DC): Migration        18 Brooks T, Gardner A, Yee P, Tolbert         gressional Budget Office’s analysis
+                        Policy Institute; 2020 Dec [cited          J, Corallo B, Moreno S, et al. Med-         of data from Robert Wood Johnson
+                        2023 Apr 13]. Available from:              icaid and CHIP eligibility, enroll-         Foundation. HIX Compare datasets
+                        https://www.migrationpolicy.org/           ment, and renewal policies as states        2014 to 2023 [Internet]. Princeton
+                        research/unauthorized-immigrants-          prepare for the unwinding of the            (NJ): RWJF; [cited 2023 Apr 13].
+                        united-states-stable-numbers-              pandemic-era continuous enroll-             Available from: https://hixcompare
+                        changing-origins                           ment provision [Internet]. San              .org/
+                    13 Centers for Medicare and Medicaid           Francisco (CA): Henry J. Kaiser          26 Keith K. Final 2023 payment rule,
+                        Services. Medicaid continuous en-          Family Foundation; 2023 Apr 4               part 1: essential health benefits and
+                        rollment condition changes, condi-         [cited 2023 Apr 13]. Available from:        other market reforms. Health Affairs
+                        tions for receiving the FFCRA tem-         https://www.kff.org/medicaid/               Forefront [blog on the Internet].
+                        porary FMAP increase, reporting            report/medicaid-and-chip-                   2022 Apr 29 [cited 2023 Apr 13].
+                        requirements, and enforcement              eligibility-enrollment-and-renewal-         Available from: https://www.health
+                        provisions in the Consolidated Ap-         policies-as-states-prepare-for-the-         affairs.org/do/10.1377/forefront
+                        propriations Act, 2023 [Internet].         unwinding-of-the-pandemic-era-              .20220429.865892/
+                        Baltimore (MD): CMS; 2023 Jan 27           continuous-enrollment-provision/
+                        [cited 2023 Apr 13]. Available from:    19 Under current law, an offer of or
+
+
+
+
+752    Health A ffairs   June 2023         4 2: 6
+

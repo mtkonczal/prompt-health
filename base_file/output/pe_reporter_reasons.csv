@@ -1,0 +1,6 @@
+reason,people_m
+income 138-250% FPL,6.29
+income 250-400% FPL,5.21
+income > 400% FPL,3.13
+"income <= 138% FPL, categorically ineligible (non-expansion state adult etc.)",2.05
+immigration status,0.21

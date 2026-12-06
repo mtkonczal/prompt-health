@@ -1,0 +1,915 @@
+<title>HISIM2 Replica Checkpoint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (about 70ch) with full-width tables; a thin section index at top; data set in mono. */
+:root {
+  --bg: #f6f7f8; --surface: #ffffff; --fg: #1a2026; --muted: #5a6570; --rule: #d9dee3;
+  --accent: #1d6a85; --accent-soft: #e3eff4; --series-b: #a8651a;
+  --ok: #2f7d4f; --ok-soft: #e4f2e9; --mid: #1d6a85; --mid-soft: #e3eff4; --warn: #9a6a12; --warn-soft: #f6eedb; --off: #6b7580; --off-soft: #eceff2;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+/* Deliberately light-only (requested 2026-11-25): no dark-theme blocks; every color is set explicitly. */
+:root { color-scheme: light; --sky: #dfeef5; --skin: #f0c9a4; --green: #2f7d4f; --red: #b5452f; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 15.5px/1.6 var(--f-body); }
+.wrap { max-width: 880px; margin: 0 auto; padding-block: 2.5rem 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: grid; gap: .6rem; padding-bottom: 1.6rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px/1.2 var(--f-data); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 700 2.3rem/1.1 var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font: 600 1.5rem/1.2 var(--f-display); margin: 0; text-wrap: balance; }
+h3 { font: 600 1.05rem/1.3 var(--f-body); margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { font-size: 1.07rem; color: var(--fg); }
+.meta { color: var(--muted); font-size: .9rem; }
+nav.index { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding-block: 1rem; border-bottom: 1px solid var(--rule); font-size: .88rem; }
+nav.index a { color: var(--accent); text-decoration: none; }
+nav.index a:hover, nav.index a:focus-visible { text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section { display: grid; gap: 1rem; padding-block: 2.2rem; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: 0; }
+ul, ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .45rem; max-width: 68ch; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+.kpi { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; display: grid; gap: .25rem; align-content: start; }
+.kpi .v { font: 500 1.35rem/1.2 var(--f-data); font-variant-numeric: tabular-nums; }
+.kpi .v small { font-size: .8rem; color: var(--muted); }
+.kpi .l { font-size: .85rem; color: var(--muted); }
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { padding: .5rem .75rem; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 500 .78rem/1.3 var(--f-data); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-family: var(--f-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip { display: inline-block; font: 500 .72rem/1 var(--f-data); letter-spacing: .04em; text-transform: uppercase; padding: .3rem .45rem; border-radius: 4px; white-space: nowrap; }
+.c-ok { color: var(--ok); background: var(--ok-soft); } .c-mid { color: var(--mid); background: var(--mid-soft); }
+.c-warn { color: var(--warn); background: var(--warn-soft); } .c-off { color: var(--off); background: var(--off-soft); }
+.good { color: var(--ok); } .bad { color: var(--warn); }
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; counter-reset: s; }
+.flow div { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .7rem .8rem; font-size: .86rem; display: grid; gap: .2rem; }
+.flow b { font: 600 .92rem/1.25 var(--f-body); }
+.flow span { color: var(--muted); }
+.callout { background: var(--accent-soft); border-radius: 6px; padding: .9rem 1rem; display: grid; gap: .4rem; }
+.finding { display: grid; gap: .35rem; }
+.chart { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem; overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .85rem; color: var(--muted); margin-top: .5rem; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: .35rem; }
+code { font: .86em var(--f-data); background: var(--off-soft); padding: .05rem .3rem; border-radius: 3px; }
+.tabs { display: flex; flex-wrap: wrap; gap: .3rem; padding-block: 1rem .2rem; border-bottom: 1px solid var(--rule); }
+.tabs button { font: 500 .9rem/1.2 var(--f-body); color: var(--muted); background: transparent; border: 1px solid transparent; border-bottom: 0;
+  border-radius: 6px 6px 0 0; padding: .55rem .85rem; cursor: pointer; margin-bottom: -1px; }
+.tabs button:hover { color: var(--fg); }
+.tabs button[aria-selected="true"] { color: var(--fg); background: var(--surface); border-color: var(--rule); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tab-intro { padding-block: 1.6rem .2rem; display: grid; gap: .6rem; }
+.steps { display: grid; gap: .9rem; counter-reset: step; }
+.step { display: grid; grid-template-columns: 2.4rem 1fr; gap: .8rem; align-items: start; }
+.step::before { counter-increment: step; content: counter(step); font: 600 1rem/2.4rem var(--f-data); text-align: center; width: 2.4rem; height: 2.4rem;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.step div { display: grid; gap: .25rem; min-width: 0; }
+.who { font: 500 .72rem/1 var(--f-data); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; }
+.panel { background: var(--surface); border: 2px solid var(--fg); border-radius: 10px; padding: .8rem; display: grid; gap: .5rem; align-content: start; min-width: 0; }
+.panel svg { width: 100%; height: auto; display: block; }
+.panel p { font-size: .9rem; }
+.panel .cap { font: 600 .82rem/1.3 var(--f-data); text-transform: uppercase; letter-spacing: .04em; }
+.note { font-size: .82rem; color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; display: grid; gap: .4rem; align-content: start; min-width: 0; }
+.card ul { font-size: .92rem; }
+@media (max-width: 520px) { h1 { font-size: 1.85rem; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">cracking_HISIM2 · checkpoint · updated 27 November 2026</div>
+  <h1>Rebuilding CBO's health insurance model: where the replica stands</h1>
+  <p class="lede">The replica of HISIM2, CBO's microsimulation of health coverage for people under 65, now reproduces CBO's coverage estimates for both a permanent and a temporary extension of the enhanced premium tax credits, with one set of parameters. Its marketplace matches CMS enrollment data, employers can drop coverage in response to policy, and it now projects 2027-2036. Scored year by year, it matches CBO's insured path for a permanent extension, and most of the earlier premium gap turned out to come from scoring a single 2026 year. The open items are the cost side, which has not yet been checked against CBO, two smaller coverage components with diagnosed fixes, and the first years of temporary policies.</p>
+  <p class="meta">Updated 27 November 2026. The Latest version tab has the newest results; the other tabs were written on 26 November and are partly superseded. Earlier text: after three working days and about a dozen Claude Code sessions plus one DeepSeek session. Code, data provenance and logs are in the project's git repository.</p>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Write-up sections">
+  <button role="tab" id="t-latest" aria-controls="latest" aria-selected="true">Latest version</button>
+  <button role="tab" id="t-charts" aria-controls="charts" aria-selected="false">Match charts</button>
+  <button role="tab" id="t-current" aria-controls="current" aria-selected="false">Where it stands (26 Nov)</button>
+  <button role="tab" id="t-how-it-works" aria-controls="how-it-works" aria-selected="false">How it works</button>
+  <button role="tab" id="t-uses" aria-controls="uses" aria-selected="false">Ways to use it</button>
+  <button role="tab" id="t-reactions" aria-controls="reactions" aria-selected="false">Likely reactions</button>
+  <button role="tab" id="t-blending" aria-controls="blending" aria-selected="false">Urban and RAND</button>
+</div>
+
+<div class="tab" id="latest" role="tabpanel" aria-labelledby="t-latest">
+<nav class="index" aria-label="Sections">
+  <a href="#l-bottom">Bottom line</a><a href="#l-refit">Joint refit</a><a href="#l-scorecard">Scorecard</a><a href="#l-cost">Why dollars miss</a><a href="#l-glitch">Family glitch</a><a href="#l-premium">Premiums</a><a href="#l-projection">Projection years</a><a href="#l-transition">Temporary policies</a><a href="#l-running">Latest tests</a><a href="#l-caveats">Caveats</a>
+</nav>
+
+<section id="l-bottom">
+  <h2>Bottom line, 27 November 2026</h2>
+  <p class="lede">Coverage lines up with CBO; dollars and premiums do not yet. After another round of work (cost matching, two more held-out CBO scores, a transition layer, projection drift, a plan-generosity adjustment, and five diagnostics), every remaining miss has a specific, mostly non-structural cause. None of them points to a wrong choice structure. That is the case for finishing the replica before considering a fork. A joint refit under a protocol fixed in advance has now converged on all four fit targets and closed the cost, premium and family-glitch misses (see "The joint refit"), at the price of a worse marketplace and outside-marketplace match.</p>
+  <div class="kpis">
+    <div class="kpi"><span class="v">+3.41M <small>vs +3.4M</small></span><span class="l">more insured, permanent extension of the enhanced credits (fitted)</span></div>
+    <div class="kpi"><span class="v">+0.50M <small>vs +0.5M</small></span><span class="l">Medicaid/CHIP gain, permanent extension. Not fitted: closed by a consistency fix in session 14</span></div>
+    <div class="kpi"><span class="v">$49.8B <small>vs $38.0B</small></span><span class="l">added credit cost per year, 2026 dollars. About 31% high if CBO's decade total is divided by 9, 45% if by 10 (see Caveats)</span></div>
+    <div class="kpi"><span class="v">−4.9% <small>vs −7.6%</small></span><span class="l">benchmark premium response, permanent extension (model vs CBO 61734); temporary −5.6% vs −9.0%</span></div>
+  </div>
+  <ul>
+    <li><b>Works:</b> insured, employer and marketplace effects for both enhanced-credit scores; Medicaid/CHIP; the year-by-year path of a temporary policy once a transition layer is on (mean error 0.07M when fitted, 0.16M on the held-out permanent score, against 0.22M without the layer).</li>
+    <li><b>Misses:</b> credit dollars per person, the size of the family-glitch response, the benchmark premium response, and the sign of outside-marketplace coverage in projection years.</li>
+    <li><b>Changed defaults this round:</b> none. Every new piece is a switch that is off by default, and the defaults are bit-identical to the previous commit (checked).</li>
+  </ul>
+</section>
+
+<section id="l-refit">
+  <h2>The joint refit (D28 protocol, fixed before running)</h2>
+  <p>We refit the four free dials together on a base with three changes: premiums scaled to CBO's 2024 price level (0.89), spending scaled with them, and the segment calibration on. The targets were fixed in advance; everything else was held out. <b>All four fit targets converged together without adding a parameter.</b></p>
+  <div class="tbl"><table>
+    <thead><tr><th>Held out (never fitted)</th><th class="n">Before</th><th class="n">After</th><th class="n">CBO</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Total credit cost, per year ($B, 2026 dollars)</td><td class="n">49.8</td><td class="n">39.2</td><td class="n">38.0 (nine-year) / 34.2 (ten-year)</td><td><span class="chip c-ok">closed</span></td></tr>
+      <tr><td>Benchmark premium fall, permanent / through 2028</td><td class="n">−4.9% / −5.6%</td><td class="n">−7.1% / −7.8%</td><td class="n">−7.6% / −9.0%</td><td><span class="chip c-ok">mostly closed</span></td></tr>
+      <tr><td>Family glitch: uninsured, nongroup (millions)</td><td class="n">−0.84, +1.12</td><td class="n">−0.29, +0.93</td><td class="n">−0.4, +0.9</td><td><span class="chip c-ok">closed</span></td></tr>
+      <tr><td>Family glitch cost ($B per year)</td><td class="n">10.3</td><td class="n">5.1</td><td class="n">5.08</td><td><span class="chip c-ok">closed</span></td></tr>
+      <tr><td>Marketplace, permanent / through 2028 (millions)</td><td class="n">+6.60 / +5.96</td><td class="n">+6.34 / +5.72</td><td class="n">+6.9 / +6.2</td><td><span class="chip c-warn">slightly worse</span></td></tr>
+      <tr><td>Outside marketplace (millions)</td><td class="n">−0.19 / −0.23</td><td class="n">+0.07 / +0.02</td><td class="n">−0.5</td><td><span class="chip c-warn">wrong sign</span></td></tr>
+      <tr><td>Family glitch employer, Medicaid (millions)</td><td class="n">−0.77, +0.48</td><td class="n">−1.00, +0.35</td><td class="n">−0.6, +0.1</td><td><span class="chip c-warn">still off</span></td></tr>
+      <tr><td>Entrants below / above 400% FPL (millions)</td><td class="n">4.5 / 2.1</td><td class="n">4.6 / 1.7</td><td class="n">3.4 / 3.5</td><td><span class="chip c-warn">unchanged</span></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>The price of the fit:</b> the uninsured-cost dial rose from 0.030 to 0.0528 and the temporary employer dial fell by half. These are fitted values, not new knowledge, and they probably explain the marketplace and outside shortfalls.</li>
+    <li><b>Be careful with the cost match.</b> It is partly offsetting errors: too many cheaper entrants below 400% of poverty and too few expensive ones above. It is not yet evidence that the mix is right.</li>
+    <li><b>Sensitivity to the price scale (0.85, 0.89, 0.92, no refit):</b> insured stays within 0.07M; total cost vs CBO is 0.97, 1.03, 1.08 (nine-year). The 0.89 is a judgment from CBO's benchmark growth, not a fit.</li>
+    <li><b>Verdict:</b> leans toward finishing the replica. Nothing broke when the corrections were combined, and the two biggest earlier misses closed. The rest are specific missing channels: marketplace to outside coverage, the Medicaid channel for flagged children, and employer entry above 400%.</li>
+    <li><b>Not a default.</b> This is an analysis configuration. Adopting it is your decision: it changes the uninsured-cost dial, the temporary employer dial, ties spending to the price vintage, and changes the base for every scenario.</li>
+  </ul>
+</section>
+
+<section id="l-scorecard">
+  <h2>Scorecard against CBO</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Test</th><th>Type</th><th>Model</th><th>CBO</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Permanent extension (60437): insured, employer</td><td><span class="chip c-mid">fitted</span></td><td class="n">+3.41M, −3.50M</td><td class="n">+3.4M, −3.5M</td><td><span class="chip c-ok">match</span></td></tr>
+      <tr><td>Permanent extension: marketplace, Medicaid</td><td><span class="chip c-mid">out of sample</span></td><td class="n">+6.60M, +0.50M</td><td class="n">+6.9M, +0.5M</td><td><span class="chip c-ok">close</span></td></tr>
+      <tr><td>Extension through 2028 (S.3385), 2028: insured, marketplace, Medicaid</td><td><span class="chip c-mid">out of sample</span></td><td class="n">+4.04M, +5.96M, +0.41M</td><td class="n">+4.0M, +6.2M, +0.4M</td><td><span class="chip c-ok">close</span></td></tr>
+      <tr><td>Outside-marketplace coverage, same scores</td><td><span class="chip c-mid">out of sample</span></td><td class="n">−0.19M, −0.23M</td><td class="n">−0.5M</td><td><span class="chip c-warn">short</span></td></tr>
+      <tr><td>Cost of the credits (60437), per year</td><td><span class="chip c-mid">out of sample</span></td><td class="n">$49.8B</td><td class="n">$38.0B</td><td><span class="chip c-warn">high</span></td></tr>
+      <tr><td>Share of cost to new enrollees; to people under 400% FPL</td><td><span class="chip c-mid">out of sample</span></td><td class="n">87%; 72-75%</td><td class="n">89%; 69%</td><td><span class="chip c-ok">close</span></td></tr>
+      <tr><td>Family glitch fix (58313): nongroup, uninsured, employer, Medicaid</td><td><span class="chip c-mid">out of sample</span></td><td class="n">+1.12M, −0.84M, −0.77M, +0.48M</td><td class="n">+0.9M, −0.4M, −0.6M, +0.1M</td><td><span class="chip c-warn">too large</span></td></tr>
+      <tr><td>Family glitch cost, per year (steady-state comparator)</td><td><span class="chip c-mid">out of sample</span></td><td class="n">$10.3B</td><td class="n">$5.08B</td><td><span class="chip c-warn">2.0x</span></td></tr>
+      <tr><td>Premium adjustment methodology (61734): insured</td><td><span class="chip c-mid">out of sample</span></td><td class="n">+0.27M</td><td class="n">+0.2M</td><td><span class="chip c-ok">within rounding</span></td></tr>
+      <tr><td>Premium adjustment methodology: cost</td><td><span class="chip c-mid">out of sample</span></td><td class="n">$2.5B a year (about $31B over 10)</td><td class="n">$14.4B over 10</td><td><span class="chip c-warn">about 2x</span></td></tr>
+      <tr><td>Benchmark premium response</td><td><span class="chip c-mid">out of sample</span></td><td class="n">−4.9%, −5.6%</td><td class="n">−7.6%, −9.0%</td><td><span class="chip c-warn">short</span></td></tr>
+      <tr><td>S.3385 path 2026-2029, with the transition layer</td><td><span class="chip c-mid">fitted</span></td><td class="n">0.40, 3.06, 3.81, 1.07M</td><td class="n">0.4, 3.0, 4.0, 1.1M</td><td><span class="chip c-ok">match</span></td></tr>
+      <tr><td>Permanent path 2026-2035, with the layer</td><td><span class="chip c-mid">held out</span></td><td class="n">error 0.16M</td><td class="n">(static model: 0.22M)</td><td><span class="chip c-mid">modest gain</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The 2026 value of the transition layer is an input calibrated to CBO, not a prediction. The glitch comparator uses the FY2026-2032 average, not the 11-year average that includes phase-in.</p>
+</section>
+
+<section id="l-cost">
+  <h2>Why the dollars miss</h2>
+  <p>The cost miss is credit size per person, not who enrolls. Re-pricing CBO's own band counts at the model's per-person credits gives $43.5B, which is the model's own cost.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Finding</th><th>Number</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Average credit per new enrollee, below 400% FPL</td><td class="n">12% above CBO</td><td><span class="chip c-ok">established</span></td></tr>
+      <tr><td>Average credit per new enrollee, above 400% FPL</td><td class="n">$5,740 vs $3,271 (2.1x)</td><td><span class="chip c-ok">established</span></td></tr>
+      <tr><td>Why: entrants above 400% are older (52-69% aged 50-64; benchmark about $11,000)</td><td class="n">&nbsp;</td><td><span class="chip c-ok">established</span></td></tr>
+      <tr><td>Why: 2026 plan prices are above the level in CBO's June 2024 baseline</td><td class="n">15-30% would close it</td><td><span class="chip c-off">conjecture, being tested</span></td></tr>
+      <tr><td>Extra entrants under 400% FPL are previously uninsured</td><td class="n">72.5% of them</td><td><span class="chip c-ok">established</span></td></tr>
+      <tr><td>Above 400%: credit-positive uninsured and outside pool is small</td><td class="n">2.6M people</td><td><span class="chip c-ok">established</span></td></tr>
+      <tr><td>Above 400%: employer firewall bars all 92M employer-plan people unless the offer is dropped</td><td class="n">offer loss supplies 0.49M of 2.12M entrants</td><td><span class="chip c-ok">established</span></td></tr>
+      <tr><td>Entrants under 400% are healthier than the pool; those at 600%+ are sicker</td><td class="n">0.91 vs 1.035; 1.18-1.27</td><td><span class="chip c-ok">established</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>The income mix alone cannot close the premium gap: using CBO's band counts shrinks the first-order entry effect on the benchmark from −1.9 to −1.3 points. An earlier discrepancy in the cost runs ($89.1B vs $100.4B baseline) was a script edit that added the worker-employer-plus-family-marketplace alternatives, not a code or data change. $100.4B is right.</p>
+</section>
+
+<section id="l-glitch">
+  <h2>The family glitch: where the overshoot comes from</h2>
+  <ul>
+    <li><b>Segment misfit in the base.</b> Among the 3.08M people newly eligible (children 1.16M, non-working adults 1.92M; 83% observed on employer coverage), the base predicts 1.60M uninsured against 0.51M observed, and 1.12M on employer coverage against 2.56M observed. The calibration cells are too coarse for this segment. Adding intercepts for it (a static counterfactual) gives uninsured −0.33M (CBO −0.4), nongroup +0.91M (CBO +0.9) and a $7.3B cost instead of $9.3B. Employer comes out at −1.0M (CBO −0.6) and Medicaid at +0.41M (CBO +0.1).</li>
+    <li><b>The Medicaid gain is a labeling channel.</b> It is all children flagged as public-coverage eligible, who count as employer under any employer family plan and as Medicaid under any marketplace plan, so every family that leaves its employer plan moves its flagged children to Medicaid. The Medicaid-to-employer-decline ratio is 0.41-0.63 in the model against 0.17 implied by CBO.</li>
+    <li><b>Interpretation flag.</b> About 1.7M observed marketplace enrollees already live in exposed families, so the model's response is partly non-takers on top of realized take-up, not the full effect CBO scores.</li>
+  </ul>
+</section>
+
+<section id="l-premium">
+  <h2>Premiums: what we ruled out</h2>
+  <ul>
+    <li><b>Plan generosity does not replace the 11% spending scale-down.</b> Setting the scale to 1 raises the base loss ratio to 1.195 (1.243 with the generosity adjustment) against insurers' 1.03, because most silver enrollees are in the 94% cost-sharing variant, whose induced spending raises claims. Bringing it back to 1.04 needs a reference actuarial value tuned above any typical private plan, which is another stand-in.</li>
+    <li><b>The generosity variant's big premium response is an artifact.</b> The index-rate (selection) term is −4.2% to −4.8% in every configuration. The rest comes from the silver cost-sharing load, inflated because standard silver is scaled down while the cost-sharing variants are not. The model has 75% of silver enrollees in the 94% variant; CMS reports 75% in HealthCare.gov states, but about 62% nationally by income (our estimate), so the model likely overstates the load.</li>
+    <li><b>CBO's 2021 utility form still does not help.</b> With real plans and silver loading, it gives a smaller employer decline (−0.83M vs −1.20M; CBO −2.1M) and premium response (−5.6% vs −6.0%), and a weaker match to the open-enrollment income pattern. The 2019 form stays the default.</li>
+  </ul>
+</section>
+
+<section id="l-projection">
+  <h2>Projection years: drift and outside-marketplace coverage</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>2036 change since 2026, millions</th><th class="n">Uninsured</th><th class="n">Employer</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>CBO</td><td class="n">+6.8</td><td class="n">+3.7</td><td>&nbsp;</td></tr>
+      <tr><td>Both Medicaid and marketplace constants</td><td class="n">+10.5</td><td class="n">+2.0</td><td>current baseline</td></tr>
+      <tr><td>Medicaid constant only</td><td class="n">+11.9</td><td class="n">&nbsp;</td><td>drives almost all of the rise</td></tr>
+      <tr><td>Marketplace constant only</td><td class="n">+3.8</td><td class="n">&nbsp;</td><td>&nbsp;</td></tr>
+      <tr><td>Plus workers' premium share falling 1.1% a year, plus employment reweighted to CBO's path</td><td class="n">+7.1</td><td class="n">+5.6</td><td>employer overshoots: tuned, not validated</td></tr>
+      <tr><td>All four groups aligned (diagnostic only)</td><td class="n">+6.25</td><td class="n">+3.67</td><td>reproduces both, by construction</td></tr>
+    </tbody>
+  </table></div>
+  <p>Outside-marketplace coverage falls about 1.3M in the model and rises 1.4M in CBO's path, in every variant. CBO's path checks out against its own tables. In the model the loss is unsubsidized people responding to premiums growing faster than incomes (price accounts for −1.22M of −1.33M, nearly all among people with no credit), and the model has no channel moving marketplace losers into outside plans. No CBO document we hold explains why its line rises, so any explanation is conjecture.</p>
+</section>
+
+<section id="l-transition">
+  <h2>Temporary policies</h2>
+  <p>A filter on the static model's yearly effects (adjustment speeds fitted on S.3385, held out on the permanent extension) reproduces CBO's slow start and tail: 0.40, 3.06, 3.81, 1.07M against CBO's 0.4, 3.0, 4.0, 1.1M. It is off by default. Two cautions: the 2026 start is an input matched to CBO, and the model's coverage response has no premium-decline channel, so the layer cannot explain CBO's premium path, only its coverage path.</p>
+</section>
+
+<section id="l-running">
+  <h2>Latest tests (27 November, later)</h2>
+  <p>Four targeted tests, one per open cause. Each is a switch that is off by default; nothing changed the defaults.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Test</th><th>Result</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Is CBO's cost table per year or ten-year? (60437, Table 3)</td><td>Annual averages over FY2025-2034; cost is count x average x 10. The table does not say whether to divide the decade by 9 or 10. Model vs CBO: 1.31 total at 9, 1.45 at 10. Average credit 1.48 either way.</td><td><span class="chip c-ok">resolved, divisor judgment</span></td></tr>
+      <tr><td>Price vintage: rescale 2026 premiums toward CBO's June 2024 level (about 0.85-0.92)</td><td>At 0.85: average credit 1.23x CBO (from 1.48x), total cost 1.02x at nine years (from 1.31x). But it works mostly by removing entrants above 400% FPL (1.7M to 1.3M against CBO's 3.5M), and credits above 400% stay 1.6-1.8x CBO's. Entrants under 400% stay at 4.5M against CBO's 3.4M.</td><td><span class="chip c-mid">partly explains</span></td></tr>
+      <tr><td>Family glitch: segment-specific calibration</td><td>Uninsured -0.30M (CBO -0.4), nongroup +1.01M (+0.9), cost $6.5B (CBO $5.08B). Employer now overshoots (-1.10M vs -0.6M), Medicaid is still about 4x (+0.39M vs +0.1M). The enhanced-credit scores get worse with it on (permanent insured +3.41M to +3.08M).</td><td><span class="chip c-warn">fixes one, breaks another</span></td></tr>
+      <tr><td>Consistent cost-sharing rule using verified federal factors</td><td>Base loss ratio 1.17 at spend scale 1 (insurers 1.03); no value of the uninsured-cost parameter reaches 1.035. Benchmark response -5.9% / -6.5% (about 1 point nearer CBO, no overshoot). Insured falls about 0.35M.</td><td><span class="chip c-warn">does not replace the scale-down</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>What this adds up to</b><p>The cost gap is partly price vintage and partly who enters (too many under 400% FPL, too few above). The glitch gap is a base-calibration problem in one segment, but fixing it hurts the fitted scores, so the base cells and the choice parameters need a joint refit, not another switch. The premium gap stays 1.7-2.5 points under the best rule we tried. These are refit-level questions, not structural ones.</p></div>
+  <p class="note">The federal induced-utilization factors were checked against CMS's 2021 risk-adjustment technical paper; the values I had recalled for the cost-sharing variants were wrong (1.12 for 94% and 87%, 1.00 for 73%, not 1.03 / 1.08 / 1.15). CMS's own test found cost-sharing-reduction enrollees spend slightly less than standard silver, so there is no evidence of induced demand for them.</p>
+</section>
+
+<section id="l-caveats">
+  <h2>Caveats and open decisions</h2>
+  <ul>
+    <li><b>Comparator.</b> CBO's 60437 Table 3 is annual averages over a ten-year window, with cost equal to count x average x 10. Whether the decade total should be divided by 9 (the policy applies from 2026) or 10 is not settled by the document: the model's cost miss is +31% at nine and +45% at ten. The average credit overshoot (+48%) does not depend on the choice.</li>
+    <li><b>Price vintage.</b> CBO's June 2024 baseline predates the 2026 premium jump. Rescaling to CBO's level closes part of it (see Latest tests), not all.</li>
+    <li><b>Sources.</b> The generosity form is ours: CBO's documents give no functional form or elasticity. The RAND experiment's −0.2 elasticity was verified; the federal cost-sharing-variant utilization factors were verified against CMS's 2021 paper and differ from what had been recalled; Brot-Goldberg et al. remains from memory.</li>
+    <li><b>Owner decisions open.</b> Whether to return the spending scale to 1 (recommendation: no, not yet); whether to set the fitted transition speeds as defaults (changes nothing while the layer is off); whether to continue the replica or fork the choice module with external calibration (recommendation: one joint refit round on the vintage-scaled base, then decide).</li>
+    <li><b>Before any public number</b>, an outside review by a health-policy modeler is still recommended.</li>
+  </ul>
+</section>
+</div><!-- /latest -->
+
+<div class="tab" id="charts" role="tabpanel" aria-labelledby="t-charts" hidden>
+<nav class="index" aria-label="Sections"><a href="#c-scope">Predicts / does not</a><a href="#c-overview">Hits and misses</a><a href="#c-refit">After the refit</a><a href="#c-coverage">Coverage</a><a href="#c-cost">Dollars</a><a href="#c-premium">Premiums</a><a href="#c-glitch">Family glitch</a><a href="#c-paths">Year by year</a><a href="#c-projection">Projection years</a></nav>
+<section id="c-scope">
+  <h2>What the model predicts, and what it does not</h2>
+  <div class="two">
+    <div class="card"><h3>Predicts (produces itself)</h3><ul>
+      <li><b>Who is covered, and by what.</b> Employer, marketplace, outside-marketplace, Medicaid/CHIP and uninsured, for people under 65, when a policy changes.</li>
+      <li><b>Marketplace premiums</b>, from who enrolls (healthier people leaving raises them).</li>
+      <li><b>Premium tax credits.</b> What the credits cost per person and in total.</li>
+      <li><b>Employer drops.</b> Firms dropping coverage when workers value it less (optional).</li>
+      <li><b>Years 2027-2036</b>, on CBO's population and premium growth.</li>
+    </ul></div>
+    <div class="card"><h3>Does not predict (not in the model)</h3><ul>
+      <li><b>Total federal cost.</b> Only credit spending. Missing: the revenue effect of pay replacing employer coverage (about $101B in CBO's 60437 estimate), employer penalties, Medicaid and Basic Health Program lines, administration.</li>
+      <li><b>Medicaid policy itself.</b> CBO's separate enrollment model, work requirements, state responses, immigrant take-up and enrollment-period effects.</li>
+      <li><b>States, wages by percentile, labor supply, health outcomes.</b></li>
+      <li><b>First-year timing of temporary policies</b>, unless the optional transition layer is on (and its 2026 start is an input matched to CBO).</li>
+    </ul></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Match to CBO means</th><th>How to read it</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip c-mid">fitted</span></td><td>We set the model's free dials to hit this number. A match shows the model <i>can</i> match, not that it is right.</td></tr>
+      <tr><td><span class="chip c-ok">not fitted</span></td><td>We never tuned to this number. A match is real evidence. A miss is real information.</td></tr>
+      <tr><td><span class="chip c-warn">not CBO's code</span></td><td>CBO has not released HISIM2. We rebuilt its described structure; where CBO's inputs are private, we fit parameters. We replicate CBO's results, not its internals.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="c-overview"><h2>One picture: what we hit, and what we miss</h2><div class="finding"><h3>Model divided by CBO, every comparable result</h3><div class="chart"><div class="legend"><span><i style="background:#fff;border:2px solid #0d7a9c;border-radius:50%"></i>fitted to CBO (matches by construction)</span><span><i style="background:#0d7a9c;border-radius:50%"></i>not fitted (a real test)</span><span><i style="background:#0d7a9c22"></i>within 15% of CBO</span></div><svg viewBox="0 0 760 603" role="img" aria-label="Model divided by CBO for each comparable result" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><rect x="430.6" y="14" width="49.6" height="551" fill="#0d7a9c" fill-opacity=".10"/><line x1="290.0" x2="290.0" y1="14" y2="565" stroke="#d9dee3"/><text x="290.0" y="581" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0x</text><line x1="372.7" x2="372.7" y1="14" y2="565" stroke="#d9dee3"/><text x="372.7" y="581" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.5x</text><line x1="455.4" x2="455.4" y1="14" y2="565" stroke="#d9dee3"/><text x="455.4" y="581" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1x</text><line x1="538.1" x2="538.1" y1="14" y2="565" stroke="#d9dee3"/><text x="538.1" y="581" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.5x</text><line x1="620.8" x2="620.8" y1="14" y2="565" stroke="#d9dee3"/><text x="620.8" y="581" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2x</text><line x1="703.5" x2="703.5" y1="14" y2="565" stroke="#d9dee3"/><text x="703.5" y="581" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2.5x</text><line x1="455.4" x2="455.4" y1="14" y2="565" stroke="#b8650f" stroke-width="2"/><text x="455.4" y="598" text-anchor="middle" fill="#1a2026" style="font-size:11px">1.0 = CBO</text><text x="8" y="34" fill="#1a2026" style="font-weight:600;font-size:12.5px">Hits: who is covered</text><text x="280" y="56" text-anchor="end" fill="#1a2026">Insured, permanent extension (60437)</text><circle cx="455.9" cy="52" r="6" fill="#ffffff" stroke="#0d7a9c" stroke-width="2"><title>Insured, permanent extension (60437): model / CBO = 1.00 (fitted: matches by construction)</title></circle><text x="466.9" y="56" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.00x</text><text x="280" y="77" text-anchor="end" fill="#1a2026">Employer, permanent extension</text><circle cx="455.4" cy="73" r="6" fill="#ffffff" stroke="#0d7a9c" stroke-width="2"><title>Employer, permanent extension: model / CBO = 1.00 (fitted: matches by construction)</title></circle><text x="466.4" y="77" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.00x</text><text x="280" y="98" text-anchor="end" fill="#1a2026">Employer, through 2028 (S.3385)</text><circle cx="455.4" cy="94" r="6" fill="#ffffff" stroke="#0d7a9c" stroke-width="2"><title>Employer, through 2028 (S.3385): model / CBO = 1.00 (fitted: matches by construction)</title></circle><text x="466.4" y="98" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.00x</text><text x="280" y="119" text-anchor="end" fill="#1a2026">Marketplace, permanent extension</text><circle cx="448.2" cy="115" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Marketplace, permanent extension: model / CBO = 0.96</title></circle><text x="459.2" y="119" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.96x</text><text x="280" y="140" text-anchor="end" fill="#1a2026">Medicaid/CHIP, permanent extension</text><circle cx="455.4" cy="136" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Medicaid/CHIP, permanent extension: model / CBO = 1.00. closed by a consistency fix, not a fit</title></circle><text x="466.4" y="140" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.00x</text><text x="280" y="161" text-anchor="end" fill="#1a2026">Insured, through 2028 (S.3385)</text><circle cx="457.0" cy="157" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Insured, through 2028 (S.3385): model / CBO = 1.01</title></circle><text x="468.0" y="161" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.01x</text><text x="280" y="182" text-anchor="end" fill="#1a2026">Marketplace, through 2028</text><circle cx="449.0" cy="178" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Marketplace, through 2028: model / CBO = 0.96</title></circle><text x="460.0" y="182" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.96x</text><text x="280" y="203" text-anchor="end" fill="#1a2026">Medicaid/CHIP, through 2028</text><circle cx="459.5" cy="199" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Medicaid/CHIP, through 2028: model / CBO = 1.02</title></circle><text x="470.5" y="203" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.02x</text><text x="8" y="228" fill="#1a2026" style="font-weight:600;font-size:12.5px">Close, within rounding: a small policy</text><text x="280" y="250" text-anchor="end" fill="#1a2026">Premium-adjustment rule, insured (61734)</text><circle cx="513.3" cy="246" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Premium-adjustment rule, insured (61734): model / CBO = 1.35. CBO&#x27;s 0.2M is within rounding of 0.15-0.25M</title></circle><text x="524.3" y="250" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.35x</text><text x="8" y="275" fill="#1a2026" style="font-weight:600;font-size:12.5px">Misses: prices and dollars</text><text x="280" y="297" text-anchor="end" fill="#1a2026">Outside marketplace, permanent</text><circle cx="352.8" cy="293" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Outside marketplace, permanent: model / CBO = 0.38</title></circle><text x="363.8" y="297" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.38x</text><text x="280" y="318" text-anchor="end" fill="#1a2026">Outside marketplace, through 2028</text><circle cx="366.1" cy="314" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Outside marketplace, through 2028: model / CBO = 0.46</title></circle><text x="377.1" y="318" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.46x</text><text x="280" y="339" text-anchor="end" fill="#1a2026">Benchmark premium fall, permanent</text><circle cx="396.6" cy="335" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Benchmark premium fall, permanent: model / CBO = 0.64. model -4.9%, CBO -7.6%</title></circle><text x="407.6" y="339" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.64x</text><text x="280" y="360" text-anchor="end" fill="#1a2026">Benchmark premium fall, through 2028</text><circle cx="392.9" cy="356" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Benchmark premium fall, through 2028: model / CBO = 0.62. model -5.6%, CBO -9.0%</title></circle><text x="403.9" y="360" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.62x</text><text x="280" y="381" text-anchor="end" fill="#1a2026">Credit cost per year (CBO total / 9 years)</text><circle cx="506.7" cy="377" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Credit cost per year (CBO total / 9 years): model / CBO = 1.31</title></circle><text x="517.7" y="381" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.31x</text><text x="280" y="402" text-anchor="end" fill="#1a2026">Credit cost per year (CBO total / 10 years)</text><circle cx="529.8" cy="398" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Credit cost per year (CBO total / 10 years): model / CBO = 1.45</title></circle><text x="540.8" y="402" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.45x</text><text x="280" y="423" text-anchor="end" fill="#1a2026">Average credit per new enrollee</text><circle cx="534.8" cy="419" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Average credit per new enrollee: model / CBO = 1.48. does not depend on the divisor</title></circle><text x="545.8" y="423" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.48x</text><text x="280" y="444" text-anchor="end" fill="#1a2026">Premium-adjustment rule, cost (61734)</text><circle cx="646.0" cy="440" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Premium-adjustment rule, cost (61734): model / CBO = 2.15. about $31B over 10 years against $14.4B (the 10-year scaling is crude)</title></circle><text x="657.0" y="444" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2.15x</text><text x="8" y="469" fill="#1a2026" style="font-weight:600;font-size:12.5px">Misses: the family glitch fix (58313)</text><text x="280" y="491" text-anchor="end" fill="#1a2026">Uninsured decline</text><circle cx="637.3" cy="487" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Uninsured decline: model / CBO = 2.10</title></circle><text x="648.3" y="491" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2.10x</text><text x="280" y="512" text-anchor="end" fill="#1a2026">Nongroup gain</text><circle cx="495.8" cy="508" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Nongroup gain: model / CBO = 1.24</title></circle><text x="506.8" y="512" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.24x</text><text x="280" y="533" text-anchor="end" fill="#1a2026">Credit cost per year</text><circle cx="625.3" cy="529" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Credit cost per year: model / CBO = 2.03</title></circle><text x="636.3" y="533" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2.03x</text><text x="280" y="554" text-anchor="end" fill="#1a2026">Medicaid/CHIP gain</text><circle cx="720.0" cy="550" r="6" fill="#0d7a9c" stroke="#0d7a9c" stroke-width="2"><title>Medicaid/CHIP gain: model / CBO = 4.80. 4.8x, off the scale</title></circle><text x="709.0" y="554" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">4.80x (off scale)</text></svg></div><p class="note"><b>Reading:</b> A dot on the line is a match. The shaded band is within 15%. Open dots were fitted, so they match by construction; solid dots are real tests. Coverage lines up. Dollars, premiums and the family-glitch response do not.</p></div></section>
+<section id="c-refit"><h2>After the joint refit: held-out results, before and after</h2><div class="finding"><h3>Model divided by CBO, never fitted (1.0 = CBO)</h3><div class="chart"><div class="legend"><span><i style="background:#0d7a9c22;border:2px solid #0d7a9c"></i>Before: current defaults</span><span><i style="background:#0d7a9c"></i>After: joint refit (config A)</span></div><svg viewBox="0 0 760 628" role="img" aria-label="model / CBO" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="353.0" x2="353.0" y1="22" y2="598" stroke="#d9dee3" stroke-width="1"/><text x="353.0" y="614" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.00x</text><line x1="430.9" x2="430.9" y1="22" y2="598" stroke="#d9dee3" stroke-width="1"/><text x="430.9" y="614" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.50x</text><line x1="508.9" x2="508.9" y1="22" y2="598" stroke="#d9dee3" stroke-width="1"/><text x="508.9" y="614" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.00x</text><line x1="586.9" x2="586.9" y1="22" y2="598" stroke="#d9dee3" stroke-width="1"/><text x="586.9" y="614" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.50x</text><line x1="664.8" x2="664.8" y1="22" y2="598" stroke="#d9dee3" stroke-width="1"/><text x="664.8" y="614" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2.00x</text><line x1="353.0" x2="353.0" y1="22" y2="598" stroke="#5a6570" stroke-width="1"/><text x="485.5" y="627" text-anchor="middle" fill="#5a6570" style="font-size:11px">model / CBO</text><text x="265" y="46.5" text-anchor="end" fill="#1a2026">Total credit cost (CBO /9)</text><rect x="353.0" y="30.0" width="204.3" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Total credit cost (CBO /9) | Before: current defaults: 1.31x</title></rect><text x="562.2" y="39.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.31x</text><rect x="353.0" y="44.0" width="160.6" height="11" rx="2" fill="#0d7a9c"><title>Total credit cost (CBO /9) | After: joint refit (config A): 1.03x</title></rect><text x="518.6" y="53.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.03x</text><text x="265" y="90.5" text-anchor="end" fill="#1a2026">Average credit per entrant</text><rect x="353.0" y="74.0" width="230.8" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Average credit per entrant | Before: current defaults: 1.48x</title></rect><text x="588.7" y="83.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.48x</text><rect x="353.0" y="88.0" width="194.9" height="11" rx="2" fill="#0d7a9c"><title>Average credit per entrant | After: joint refit (config A): 1.25x</title></rect><text x="552.9" y="97.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.25x</text><text x="265" y="134.5" text-anchor="end" fill="#1a2026">Benchmark premium fall, permanent</text><rect x="353.0" y="118.0" width="99.9" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Benchmark premium fall, permanent | Before: current defaults: 0.64x</title></rect><text x="457.9" y="127.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.64x</text><rect x="353.0" y="132.0" width="144.6" height="11" rx="2" fill="#0d7a9c"><title>Benchmark premium fall, permanent | After: joint refit (config A): 0.93x</title></rect><text x="502.6" y="141.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.93x</text><text x="265" y="178.5" text-anchor="end" fill="#1a2026">Benchmark premium fall, through 2028</text><rect x="353.0" y="162.0" width="96.5" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Benchmark premium fall, through 2028 | Before: current defaults: 0.62x</title></rect><text x="454.5" y="171.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.62x</text><rect x="353.0" y="176.0" width="135.8" height="11" rx="2" fill="#0d7a9c"><title>Benchmark premium fall, through 2028 | After: joint refit (config A): 0.87x</title></rect><text x="493.8" y="185.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.87x</text><text x="265" y="222.5" text-anchor="end" fill="#1a2026">Glitch: uninsured decline</text><rect x="353.0" y="206.0" width="327.4" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Glitch: uninsured decline | Before: current defaults: 2.10x</title></rect><text x="685.4" y="215.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2.10x</text><rect x="353.0" y="220.0" width="113.0" height="11" rx="2" fill="#0d7a9c"><title>Glitch: uninsured decline | After: joint refit (config A): 0.72x</title></rect><text x="471.0" y="229.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.72x</text><text x="265" y="266.5" text-anchor="end" fill="#1a2026">Glitch: nongroup gain</text><rect x="353.0" y="250.0" width="194.0" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Glitch: nongroup gain | Before: current defaults: 1.24x</title></rect><text x="552.0" y="259.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.24x</text><rect x="353.0" y="264.0" width="161.1" height="11" rx="2" fill="#0d7a9c"><title>Glitch: nongroup gain | After: joint refit (config A): 1.03x</title></rect><text x="519.1" y="273.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.03x</text><text x="265" y="310.5" text-anchor="end" fill="#1a2026">Glitch: credit cost</text><rect x="353.0" y="294.0" width="316.1" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Glitch: credit cost | Before: current defaults: 2.03x</title></rect><text x="674.1" y="303.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2.03x</text><rect x="353.0" y="308.0" width="157.2" height="11" rx="2" fill="#0d7a9c"><title>Glitch: credit cost | After: joint refit (config A): 1.01x</title></rect><text x="515.1" y="317.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.01x</text><text x="265" y="354.5" text-anchor="end" fill="#1a2026">Glitch: employer decline</text><rect x="353.0" y="338.0" width="200.1" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Glitch: employer decline | Before: current defaults: 1.28x</title></rect><text x="558.1" y="347.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.28x</text><rect x="353.0" y="352.0" width="259.9" height="11" rx="2" fill="#0d7a9c"><title>Glitch: employer decline | After: joint refit (config A): 1.67x</title></rect><text x="617.8" y="361.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.67x</text><text x="265" y="398.5" text-anchor="end" fill="#1a2026">Glitch: Medicaid/CHIP gain</text><rect x="353.0" y="382.0" width="343.0" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Glitch: Medicaid/CHIP gain | Before: current defaults: 4.80x</title></rect><text x="701.0" y="391.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">4.80x</text><rect x="353.0" y="396.0" width="343.0" height="11" rx="2" fill="#0d7a9c"><title>Glitch: Medicaid/CHIP gain | After: joint refit (config A): 3.50x</title></rect><text x="701.0" y="405.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">3.50x</text><text x="265" y="442.5" text-anchor="end" fill="#1a2026">Marketplace, permanent</text><rect x="353.0" y="426.0" width="149.1" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Marketplace, permanent | Before: current defaults: 0.96x</title></rect><text x="507.1" y="435.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.96x</text><rect x="353.0" y="440.0" width="143.3" height="11" rx="2" fill="#0d7a9c"><title>Marketplace, permanent | After: joint refit (config A): 0.92x</title></rect><text x="501.2" y="449.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.92x</text><text x="265" y="486.5" text-anchor="end" fill="#1a2026">Marketplace, through 2028</text><rect x="353.0" y="470.0" width="149.9" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Marketplace, through 2028 | Before: current defaults: 0.96x</title></rect><text x="507.9" y="479.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.96x</text><rect x="353.0" y="484.0" width="143.9" height="11" rx="2" fill="#0d7a9c"><title>Marketplace, through 2028 | After: joint refit (config A): 0.92x</title></rect><text x="501.8" y="493.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.92x</text><text x="265" y="530.5" text-anchor="end" fill="#1a2026">Outside marketplace, permanent</text><rect x="353.0" y="514.0" width="59.3" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Outside marketplace, permanent | Before: current defaults: 0.38x</title></rect><text x="417.2" y="523.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.38x</text><rect x="331.1" y="528.0" width="21.8" height="11" rx="2" fill="#0d7a9c"><title>Outside marketplace, permanent | After: joint refit (config A): -0.14x</title></rect><text x="326.1" y="537.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.14x</text><text x="265" y="574.5" text-anchor="end" fill="#1a2026">Outside marketplace, through 2028</text><rect x="353.0" y="558.0" width="71.7" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Outside marketplace, through 2028 | Before: current defaults: 0.46x</title></rect><text x="429.7" y="567.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.46x</text><rect x="346.7" y="572.0" width="6.2" height="11" rx="2" fill="#0d7a9c"><title>Outside marketplace, through 2028 | After: joint refit (config A): -0.04x</title></rect><text x="341.7" y="581.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.04x</text><line x1="508.9" x2="508.9" y1="18" y2="598" stroke="#b8650f" stroke-width="2" stroke-dasharray="5 4"/><text x="508.9" y="14" text-anchor="middle" fill="#1a2026" style="font-size:11px">= CBO</text></svg></div><p class="note"><b>Reading:</b> Hollow bars are today's defaults; solid bars are after refitting the four dials together on a vintage-scaled base with the segment calibration on. Cost, the premium response and most of the glitch response move to CBO. Marketplace gets a little worse, outside marketplace flips to the wrong sign (below zero), and the glitch employer decline overshoots. The Medicaid bar is cut off at the edge (3.5x after, 4.8x before). A negative bar means the model moves the opposite way to CBO.</p></div><p class="note">Fitted, so not shown: insured and employer on 60437, employer on S.3385, and the base loss ratio. Fitted values: theta 0.0528 (from 0.030), beta 1.085e-3, permanent offer parameter 2.304e-4, temporary offer parameter 5.17e-5 (from 9.75e-5), at premium scale 0.89. This is an analysis configuration, not the default.</p></section>
+<section id="c-coverage"><h2>Coverage effects of the enhanced credits</h2><div class="finding"><h3>Permanent extension (CBO 60437), change in people, millions</h3><div class="chart"><div class="legend"><span><i style="background:#b8650f"></i>CBO</span><span><i style="background:#0d7a9c"></i>Model</span></div><svg viewBox="0 0 760 262" role="img" aria-label="millions of people (change from current law)" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="238.2" x2="238.2" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="238.2" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-4.0M</text><line x1="314.5" x2="314.5" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="314.5" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-2.0M</text><line x1="390.8" x2="390.8" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="390.8" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.0M</text><line x1="467.1" x2="467.1" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="467.1" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+2.0M</text><line x1="543.4" x2="543.4" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="543.4" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+4.0M</text><line x1="619.7" x2="619.7" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="619.7" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+6.0M</text><line x1="696.0" x2="696.0" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="696.0" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+8.0M</text><line x1="390.8" x2="390.8" y1="8" y2="232" stroke="#5a6570" stroke-width="1"/><text x="448.0" y="261" text-anchor="middle" fill="#5a6570" style="font-size:11px">millions of people (change from current law)</text><text x="190" y="32.5" text-anchor="end" fill="#1a2026">Insured</text><rect x="390.8" y="16.0" width="129.7" height="11" rx="2" fill="#b8650f"><title>Insured | CBO: +3.4M</title></rect><text x="525.5" y="25.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+3.4M</text><rect x="390.8" y="30.0" width="130.1" height="11" rx="2" fill="#0d7a9c"><title>Insured | Model: +3.4M</title></rect><text x="525.9" y="39.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+3.4M</text><text x="190" y="76.5" text-anchor="end" fill="#1a2026">Employer</text><rect x="257.2" y="60.0" width="133.5" height="11" rx="2" fill="#b8650f"><title>Employer | CBO: -3.5M</title></rect><text x="252.2" y="69.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-3.5M</text><rect x="257.2" y="74.0" width="133.5" height="11" rx="2" fill="#0d7a9c"><title>Employer | Model: -3.5M</title></rect><text x="252.2" y="83.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-3.5M</text><text x="190" y="120.5" text-anchor="end" fill="#1a2026">Marketplace</text><rect x="390.8" y="104.0" width="263.3" height="11" rx="2" fill="#b8650f"><title>Marketplace | CBO: +6.9M</title></rect><text x="659.0" y="113.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+6.9M</text><rect x="390.8" y="118.0" width="251.8" height="11" rx="2" fill="#0d7a9c"><title>Marketplace | Model: +6.6M</title></rect><text x="647.6" y="127.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+6.6M</text><text x="190" y="164.5" text-anchor="end" fill="#1a2026">Medicaid/CHIP</text><rect x="390.8" y="148.0" width="19.1" height="11" rx="2" fill="#b8650f"><title>Medicaid/CHIP | CBO: +0.5M</title></rect><text x="414.8" y="157.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.5M</text><rect x="390.8" y="162.0" width="19.1" height="11" rx="2" fill="#0d7a9c"><title>Medicaid/CHIP | Model: +0.5M</title></rect><text x="414.8" y="171.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.5M</text><text x="190" y="208.5" text-anchor="end" fill="#1a2026">Outside marketplace</text><rect x="371.7" y="192.0" width="19.1" height="11" rx="2" fill="#b8650f"><title>Outside marketplace | CBO: -0.5M</title></rect><text x="366.7" y="201.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.5M</text><rect x="383.5" y="206.0" width="7.2" height="11" rx="2" fill="#0d7a9c"><title>Outside marketplace | Model: -0.2M</title></rect><text x="378.5" y="215.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.2M</text></svg></div><p class="note"><b>Reading:</b> Insured and employer were fitted; marketplace and Medicaid/CHIP were not, and land close. Outside marketplace is the one coverage miss: the model moves about 0.2M, CBO 0.5M.</p></div><div class="finding"><h3>Extension through 2028 (CBO S.3385), change in people, millions</h3><div class="chart"><div class="legend"><span><i style="background:#b8650f"></i>CBO</span><span><i style="background:#0d7a9c"></i>Model</span></div><svg viewBox="0 0 760 262" role="img" aria-label="millions of people (change from current law)" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="238.2" x2="238.2" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="238.2" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-4.0M</text><line x1="314.5" x2="314.5" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="314.5" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-2.0M</text><line x1="390.8" x2="390.8" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="390.8" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.0M</text><line x1="467.1" x2="467.1" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="467.1" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+2.0M</text><line x1="543.4" x2="543.4" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="543.4" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+4.0M</text><line x1="619.7" x2="619.7" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="619.7" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+6.0M</text><line x1="696.0" x2="696.0" y1="8" y2="232" stroke="#d9dee3" stroke-width="1"/><text x="696.0" y="248" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+8.0M</text><line x1="390.8" x2="390.8" y1="8" y2="232" stroke="#5a6570" stroke-width="1"/><text x="448.0" y="261" text-anchor="middle" fill="#5a6570" style="font-size:11px">millions of people (change from current law)</text><text x="190" y="32.5" text-anchor="end" fill="#1a2026">Insured</text><rect x="390.8" y="16.0" width="152.6" height="11" rx="2" fill="#b8650f"><title>Insured | CBO: +4.0M</title></rect><text x="548.4" y="25.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+4.0M</text><rect x="390.8" y="30.0" width="154.1" height="11" rx="2" fill="#0d7a9c"><title>Insured | Model: +4.0M</title></rect><text x="549.9" y="39.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+4.0M</text><text x="190" y="76.5" text-anchor="end" fill="#1a2026">Employer</text><rect x="310.6" y="60.0" width="80.1" height="11" rx="2" fill="#b8650f"><title>Employer | CBO: -2.1M</title></rect><text x="305.6" y="69.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-2.1M</text><rect x="310.6" y="74.0" width="80.1" height="11" rx="2" fill="#0d7a9c"><title>Employer | Model: -2.1M</title></rect><text x="305.6" y="83.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-2.1M</text><text x="190" y="120.5" text-anchor="end" fill="#1a2026">Marketplace</text><rect x="390.8" y="104.0" width="236.6" height="11" rx="2" fill="#b8650f"><title>Marketplace | CBO: +6.2M</title></rect><text x="632.3" y="113.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+6.2M</text><rect x="390.8" y="118.0" width="227.4" height="11" rx="2" fill="#0d7a9c"><title>Marketplace | Model: +6.0M</title></rect><text x="623.2" y="127.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+6.0M</text><text x="190" y="164.5" text-anchor="end" fill="#1a2026">Medicaid/CHIP</text><rect x="390.8" y="148.0" width="15.3" height="11" rx="2" fill="#b8650f"><title>Medicaid/CHIP | CBO: +0.4M</title></rect><text x="411.0" y="157.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.4M</text><rect x="390.8" y="162.0" width="15.6" height="11" rx="2" fill="#0d7a9c"><title>Medicaid/CHIP | Model: +0.4M</title></rect><text x="411.4" y="171.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.4M</text><text x="190" y="208.5" text-anchor="end" fill="#1a2026">Outside marketplace</text><rect x="371.7" y="192.0" width="19.1" height="11" rx="2" fill="#b8650f"><title>Outside marketplace | CBO: -0.5M</title></rect><text x="366.7" y="201.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.5M</text><rect x="382.0" y="206.0" width="8.8" height="11" rx="2" fill="#0d7a9c"><title>Outside marketplace | Model: -0.2M</title></rect><text x="377.0" y="215.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.2M</text></svg></div><p class="note"><b>Reading:</b> Only employer was fitted here. Insured, marketplace and Medicaid/CHIP come out within 0.25M of CBO without being fitted.</p></div></section>
+<section id="c-cost"><h2>Dollars: credit cost per person and in total</h2><div class="finding"><h3>Model divided by CBO as premiums are scaled toward CBO&#x27;s 2024 price level</h3><div class="chart"><div class="legend"><span><i style="background:none;border-radius:0;border-top:2px solid #0d7a9c;height:0;width:18px;vertical-align:4px"></i>Average credit per new enrollee</span><span><i style="background:none;border-radius:0;border-top:2px dashed #0d7a9c;height:0;width:18px;vertical-align:4px"></i>Total credit cost (CBO / 9 years)</span></div><svg viewBox="0 0 760 270" role="img" aria-label="model / CBO" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="52" x2="690" y1="234.0" y2="234.0" stroke="#d9dee3"/><text x="44" y="238.0" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.8x</text><line x1="52" x2="690" y1="179.0" y2="179.0" stroke="#d9dee3"/><text x="44" y="183.0" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.0x</text><line x1="52" x2="690" y1="124.0" y2="124.0" stroke="#d9dee3"/><text x="44" y="128.0" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.2x</text><line x1="52" x2="690" y1="69.0" y2="69.0" stroke="#d9dee3"/><text x="44" y="73.0" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.4x</text><line x1="52" x2="690" y1="14.0" y2="14.0" stroke="#d9dee3"/><text x="44" y="18.0" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.6x</text><text x="52.0" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.00</text><text x="264.7" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.90</text><text x="477.3" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.85</text><text x="690.0" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.80</text><line x1="52" x2="690" y1="179.0" y2="179.0" stroke="#5a6570" stroke-width="1.5"/><text x="696" y="183.0" fill="#5a6570" style="font-size:11px">= CBO</text><text x="14" y="124" transform="rotate(-90 14 124)" text-anchor="middle" fill="#5a6570" style="font-size:11px">model / CBO</text><path d="M52.0,47.0 L264.7,93.8 L477.3,115.8 L690.0,137.8" fill="none" stroke="#0d7a9c" stroke-width="2" stroke-linejoin="round"/><circle cx="52.0" cy="47.0" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Average credit per new enrollee, 1.00: 1.5x</title></circle><circle cx="264.7" cy="93.8" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Average credit per new enrollee, 0.90: 1.3x</title></circle><circle cx="477.3" cy="115.8" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Average credit per new enrollee, 0.85: 1.2x</title></circle><circle cx="690.0" cy="137.8" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Average credit per new enrollee, 0.80: 1.1x</title></circle><path d="M52.0,93.8 L264.7,148.7 L477.3,173.5 L690.0,195.5" fill="none" stroke="#0d7a9c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/><circle cx="52.0" cy="93.8" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Total credit cost (CBO / 9 years), 1.00: 1.3x</title></circle><circle cx="264.7" cy="148.7" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Total credit cost (CBO / 9 years), 0.90: 1.1x</title></circle><circle cx="477.3" cy="173.5" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Total credit cost (CBO / 9 years), 0.85: 1.0x</title></circle><circle cx="690.0" cy="195.5" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Total credit cost (CBO / 9 years), 0.80: 0.9x</title></circle></svg></div><p class="note"><b>Reading:</b> Scale 1.00 is today's 2026 prices. CBO's older price level is about 0.85 to 0.92. Rescaling closes much of the cost gap but works mostly by removing entrants above 400% of poverty, and the loss ratio was not refit (see next chart). Scaling premiums alone is a test, not a fix.</p></div><div class="finding"><h3>Base loss ratio (claims per premium dollar) as premiums are scaled, claims unchanged</h3><div class="chart"><div class="legend"><span><i style="background:none;border-radius:0;border-top:2px solid #0d7a9c;height:0;width:18px;vertical-align:4px"></i>Model base loss ratio</span></div><svg viewBox="0 0 760 270" role="img" aria-label="claims / premiums" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="52" x2="690" y1="234.0" y2="234.0" stroke="#d9dee3"/><text x="44" y="238.0" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.00</text><line x1="52" x2="690" y1="171.1" y2="171.1" stroke="#d9dee3"/><text x="44" y="175.1" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.10</text><line x1="52" x2="690" y1="108.3" y2="108.3" stroke="#d9dee3"/><text x="44" y="112.3" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.20</text><line x1="52" x2="690" y1="45.4" y2="45.4" stroke="#d9dee3"/><text x="44" y="49.4" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.30</text><text x="52.0" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.00</text><text x="264.7" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.90</text><text x="477.3" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.85</text><text x="690.0" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.80</text><line x1="52" x2="690" y1="215.1" y2="215.1" stroke="#5a6570" stroke-width="1.5"/><text x="696" y="219.1" fill="#5a6570" style="font-size:11px">insurers 1.03</text><text x="14" y="124" transform="rotate(-90 14 124)" text-anchor="middle" fill="#5a6570" style="font-size:11px">claims / premiums</text><path d="M52.0,212.0 L264.7,140.3 L477.3,98.2 L690.0,51.7" fill="none" stroke="#0d7a9c" stroke-width="2" stroke-linejoin="round"/><circle cx="52.0" cy="212.0" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model base loss ratio, 1.00: 1.03</title></circle><circle cx="264.7" cy="140.3" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model base loss ratio, 0.90: 1.15</title></circle><circle cx="477.3" cy="98.2" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model base loss ratio, 0.85: 1.22</title></circle><circle cx="690.0" cy="51.7" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model base loss ratio, 0.80: 1.29</title></circle></svg></div><p class="note"><b>Reading:</b> Lower premiums with the same claims push the loss ratio far above what insurers report. A fair version scales claims too, which is what the joint refit now underway does.</p></div><div class="finding"><h3>Who enters: under and above 400% of poverty (permanent extension, base year)</h3><div class="chart"><div class="legend"><span><i style="background:#b8650f"></i>CBO</span><span><i style="background:#0d7a9c"></i>Model</span></div><svg viewBox="0 0 760 130" role="img" aria-label="millions of new marketplace enrollees" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="200.0" x2="200.0" y1="8" y2="100" stroke="#d9dee3" stroke-width="1"/><text x="200.0" y="116" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0.0M</text><line x1="290.2" x2="290.2" y1="8" y2="100" stroke="#d9dee3" stroke-width="1"/><text x="290.2" y="116" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1.0M</text><line x1="380.4" x2="380.4" y1="8" y2="100" stroke="#d9dee3" stroke-width="1"/><text x="380.4" y="116" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2.0M</text><line x1="470.5" x2="470.5" y1="8" y2="100" stroke="#d9dee3" stroke-width="1"/><text x="470.5" y="116" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">3.0M</text><line x1="560.7" x2="560.7" y1="8" y2="100" stroke="#d9dee3" stroke-width="1"/><text x="560.7" y="116" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">4.0M</text><line x1="650.9" x2="650.9" y1="8" y2="100" stroke="#d9dee3" stroke-width="1"/><text x="650.9" y="116" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">5.0M</text><line x1="200.0" x2="200.0" y1="8" y2="100" stroke="#5a6570" stroke-width="1"/><text x="448.0" y="129" text-anchor="middle" fill="#5a6570" style="font-size:11px">millions of new marketplace enrollees</text><text x="190" y="32.5" text-anchor="end" fill="#1a2026">New enrollees below 400% FPL</text><rect x="200.0" y="16.0" width="306.6" height="11" rx="2" fill="#b8650f"><title>New enrollees below 400% FPL | CBO: 3.4M</title></rect><text x="511.6" y="25.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">3.4M</text><rect x="200.0" y="30.0" width="404.9" height="11" rx="2" fill="#0d7a9c"><title>New enrollees below 400% FPL | Model: 4.5M</title></rect><text x="609.9" y="39.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">4.5M</text><text x="190" y="76.5" text-anchor="end" fill="#1a2026">New enrollees at 400% FPL and above</text><rect x="200.0" y="60.0" width="315.6" height="11" rx="2" fill="#b8650f"><title>New enrollees at 400% FPL and above | CBO: 3.5M</title></rect><text x="520.6" y="69.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">3.5M</text><rect x="200.0" y="74.0" width="191.2" height="11" rx="2" fill="#0d7a9c"><title>New enrollees at 400% FPL and above | Model: 2.1M</title></rect><text x="396.2" y="83.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2.1M</text></svg></div><p class="note"><b>Reading:</b> The model has too many entrants below 400% (mostly people who were uninsured) and too few above. CBO's figures are its decade-average counts.</p></div><div class="finding"><h3>Average credit per new enrollee at 400% FPL and above (2026 dollars)</h3><div class="chart"><div class="legend"><span><i style="background:#b8650f"></i>CBO</span><span><i style="background:#0d7a9c"></i>Model</span></div><svg viewBox="0 0 760 86" role="img" aria-label="dollars per year" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="200.0" x2="200.0" y1="8" y2="56" stroke="#d9dee3" stroke-width="1"/><text x="200.0" y="72" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$0</text><line x1="341.7" x2="341.7" y1="8" y2="56" stroke="#d9dee3" stroke-width="1"/><text x="341.7" y="72" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$2,000</text><line x1="483.4" x2="483.4" y1="8" y2="56" stroke="#d9dee3" stroke-width="1"/><text x="483.4" y="72" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$4,000</text><line x1="625.1" x2="625.1" y1="8" y2="56" stroke="#d9dee3" stroke-width="1"/><text x="625.1" y="72" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$6,000</text><line x1="200.0" x2="200.0" y1="8" y2="56" stroke="#5a6570" stroke-width="1"/><text x="448.0" y="85" text-anchor="middle" fill="#5a6570" style="font-size:11px">dollars per year</text><text x="190" y="32.5" text-anchor="end" fill="#1a2026">Credit above 400% FPL</text><rect x="200.0" y="16.0" width="231.8" height="11" rx="2" fill="#b8650f"><title>Credit above 400% FPL | CBO: $3,271</title></rect><text x="436.8" y="25.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$3,271</text><rect x="200.0" y="30.0" width="406.7" height="11" rx="2" fill="#0d7a9c"><title>Credit above 400% FPL | Model: $5,740</title></rect><text x="611.7" y="39.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$5,740</text></svg></div><p class="note"><b>Reading:</b> Entrants above 400% are older in the model, with benchmark premiums near $11,000, so each gets about twice CBO's credit. Part of this is price vintage (above).</p></div></section>
+<section id="c-premium"><h2>Premiums: the benchmark response</h2><div class="finding"><h3>Permanent extension: change in benchmark premium</h3><div class="chart"><div class="legend"><span><i style="background:#b8650f"></i>CBO</span><span><i style="background:#0d7a9c"></i>Model</span></div><svg viewBox="0 0 760 154" role="img" aria-label="Benchmark premium change" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="272.7" x2="272.7" y1="10" y2="122" stroke="#d9dee3"/><text x="272.7" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-10%</text><line x1="358.2" x2="358.2" y1="10" y2="122" stroke="#d9dee3"/><text x="358.2" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-8%</text><line x1="443.6" x2="443.6" y1="10" y2="122" stroke="#d9dee3"/><text x="443.6" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-6%</text><line x1="529.1" x2="529.1" y1="10" y2="122" stroke="#d9dee3"/><text x="529.1" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-4%</text><line x1="614.5" x2="614.5" y1="10" y2="122" stroke="#d9dee3"/><text x="614.5" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-2%</text><line x1="700.0" x2="700.0" y1="10" y2="122" stroke="#d9dee3"/><text x="700.0" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0%</text><line x1="700.0" x2="700.0" y1="10" y2="122" stroke="#5a6570"/><text x="220" y="27" text-anchor="end" fill="#1a2026">CBO</text><rect x="375.3" y="14" width="324.7" height="16" rx="2" fill="#b8650f"><title>CBO: -7.6%</title></rect><text x="370.3" y="27" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-7.6%</text><text x="220" y="53" text-anchor="end" fill="#1a2026">Current defaults</text><rect x="490.6" y="40" width="209.4" height="16" rx="2" fill="#0d7a9c"><title>Current defaults: -4.9%</title></rect><text x="485.6" y="53" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-4.9%</text><text x="220" y="79" text-anchor="end" fill="#1a2026">Consistent cost-sharing rule</text><rect x="449.6" y="66" width="250.4" height="16" rx="2" fill="#0d7a9c"><title>Consistent cost-sharing rule: -5.9%</title></rect><text x="444.6" y="79" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-5.9%</text><text x="220" y="105" text-anchor="end" fill="#1a2026">Generosity variant V2 (tuned)</text><rect x="315.5" y="92" width="384.5" height="16" rx="2" fill="#0d7a9c"><title>Generosity variant V2 (tuned): -9.0%</title></rect><text x="310.5" y="105" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-9.0%</text></svg></div><p class="note"><b>Reading:</b> Every variant we tried leaves the model short of CBO except the tuned generosity variant, which overshoots when pushed and only matches when its reference plan is set above any typical plan. The consistent cost-sharing rule moves about 1 point toward CBO.</p></div><div class="finding"><h3>Extension through 2028: change in benchmark premium</h3><div class="chart"><div class="legend"><span><i style="background:#b8650f"></i>CBO</span><span><i style="background:#0d7a9c"></i>Model</span></div><svg viewBox="0 0 760 154" role="img" aria-label="Benchmark premium change" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="272.7" x2="272.7" y1="10" y2="122" stroke="#d9dee3"/><text x="272.7" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-10%</text><line x1="358.2" x2="358.2" y1="10" y2="122" stroke="#d9dee3"/><text x="358.2" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-8%</text><line x1="443.6" x2="443.6" y1="10" y2="122" stroke="#d9dee3"/><text x="443.6" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-6%</text><line x1="529.1" x2="529.1" y1="10" y2="122" stroke="#d9dee3"/><text x="529.1" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-4%</text><line x1="614.5" x2="614.5" y1="10" y2="122" stroke="#d9dee3"/><text x="614.5" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-2%</text><line x1="700.0" x2="700.0" y1="10" y2="122" stroke="#d9dee3"/><text x="700.0" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0%</text><line x1="700.0" x2="700.0" y1="10" y2="122" stroke="#5a6570"/><text x="220" y="27" text-anchor="end" fill="#1a2026">CBO</text><rect x="315.5" y="14" width="384.5" height="16" rx="2" fill="#b8650f"><title>CBO: -9.0%</title></rect><text x="310.5" y="27" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-9.0%</text><text x="220" y="53" text-anchor="end" fill="#1a2026">Current defaults</text><rect x="460.7" y="40" width="239.3" height="16" rx="2" fill="#0d7a9c"><title>Current defaults: -5.6%</title></rect><text x="455.7" y="53" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-5.6%</text><text x="220" y="79" text-anchor="end" fill="#1a2026">Consistent cost-sharing rule</text><rect x="422.3" y="66" width="277.7" height="16" rx="2" fill="#0d7a9c"><title>Consistent cost-sharing rule: -6.5%</title></rect><text x="417.3" y="79" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-6.5%</text><text x="220" y="105" text-anchor="end" fill="#1a2026">Generosity variant V2 (tuned)</text><rect x="294.1" y="92" width="405.9" height="16" rx="2" fill="#0d7a9c"><title>Generosity variant V2 (tuned): -9.5%</title></rect><text x="289.1" y="105" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-9.5%</text></svg></div><p class="note"><b>Reading:</b> Same pattern. The 2021 utility form was also tried and did worse (-5.6%). The remaining gap is 1.7 to 2.5 points.</p></div></section>
+<section id="c-glitch"><h2>The family glitch fix (CBO 58313)</h2><div class="finding"><h3>Change in people, millions (fix vs the old rule)</h3><div class="chart"><div class="legend"><span><i style="background:#b8650f"></i>CBO</span><span><i style="background:#0d7a9c22;border:2px solid #0d7a9c"></i>Model before</span><span><i style="background:#0d7a9c"></i>Model with segment calibration</span></div><svg viewBox="0 0 760 274" role="img" aria-label="millions of people" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="280.0" x2="280.0" y1="8" y2="244" stroke="#d9dee3" stroke-width="1"/><text x="280.0" y="260" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-1.00</text><line x1="360.0" x2="360.0" y1="8" y2="244" stroke="#d9dee3" stroke-width="1"/><text x="360.0" y="260" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.50</text><line x1="440.0" x2="440.0" y1="8" y2="244" stroke="#d9dee3" stroke-width="1"/><text x="440.0" y="260" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.00</text><line x1="520.0" x2="520.0" y1="8" y2="244" stroke="#d9dee3" stroke-width="1"/><text x="520.0" y="260" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.50</text><line x1="600.0" x2="600.0" y1="8" y2="244" stroke="#d9dee3" stroke-width="1"/><text x="600.0" y="260" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+1.00</text><line x1="680.0" x2="680.0" y1="8" y2="244" stroke="#d9dee3" stroke-width="1"/><text x="680.0" y="260" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+1.50</text><line x1="440.0" x2="440.0" y1="8" y2="244" stroke="#5a6570" stroke-width="1"/><text x="448.0" y="273" text-anchor="middle" fill="#5a6570" style="font-size:11px">millions of people</text><text x="190" y="39.5" text-anchor="end" fill="#1a2026">Uninsured</text><rect x="376.0" y="16.0" width="64.0" height="11" rx="2" fill="#b8650f"><title>Uninsured | CBO: -0.40</title></rect><text x="371.0" y="25.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.40</text><rect x="305.6" y="30.0" width="134.4" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Uninsured | Model before: -0.84</title></rect><text x="300.6" y="39.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.84</text><rect x="392.0" y="44.0" width="48.0" height="11" rx="2" fill="#0d7a9c"><title>Uninsured | Model with segment calibration: -0.30</title></rect><text x="387.0" y="53.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.30</text><text x="190" y="97.5" text-anchor="end" fill="#1a2026">Nongroup</text><rect x="440.0" y="74.0" width="144.0" height="11" rx="2" fill="#b8650f"><title>Nongroup | CBO: +0.90</title></rect><text x="589.0" y="83.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.90</text><rect x="440.0" y="88.0" width="179.2" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Nongroup | Model before: +1.12</title></rect><text x="624.2" y="97.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+1.12</text><rect x="440.0" y="102.0" width="161.6" height="11" rx="2" fill="#0d7a9c"><title>Nongroup | Model with segment calibration: +1.01</title></rect><text x="606.6" y="111.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+1.01</text><text x="190" y="155.5" text-anchor="end" fill="#1a2026">Employer</text><rect x="344.0" y="132.0" width="96.0" height="11" rx="2" fill="#b8650f"><title>Employer | CBO: -0.60</title></rect><text x="339.0" y="141.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.60</text><rect x="316.8" y="146.0" width="123.2" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Employer | Model before: -0.77</title></rect><text x="311.8" y="155.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-0.77</text><rect x="264.0" y="160.0" width="176.0" height="11" rx="2" fill="#0d7a9c"><title>Employer | Model with segment calibration: -1.10</title></rect><text x="259.0" y="169.0" text-anchor="end" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">-1.10</text><text x="190" y="213.5" text-anchor="end" fill="#1a2026">Medicaid/CHIP</text><rect x="440.0" y="190.0" width="16.0" height="11" rx="2" fill="#b8650f"><title>Medicaid/CHIP | CBO: +0.10</title></rect><text x="461.0" y="199.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.10</text><rect x="440.0" y="204.0" width="76.8" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Medicaid/CHIP | Model before: +0.48</title></rect><text x="521.8" y="213.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.48</text><rect x="440.0" y="218.0" width="62.4" height="11" rx="2" fill="#0d7a9c"><title>Medicaid/CHIP | Model with segment calibration: +0.39</title></rect><text x="507.4" y="227.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+0.39</text></svg></div><p class="note"><b>Reading:</b> A segment-specific calibration pulls uninsured and nongroup toward CBO but makes employer overshoot, and Medicaid stays about four times CBO's. It also worsens the fitted enhanced-credit scores, which is why it is off by default.</p></div><div class="finding"><h3>Credit cost, billions per year (steady-state comparator)</h3><div class="chart"><div class="legend"><span><i style="background:#b8650f"></i>CBO</span><span><i style="background:#0d7a9c22;border:2px solid #0d7a9c"></i>Model before</span><span><i style="background:#0d7a9c"></i>Model with segment calibration</span></div><svg viewBox="0 0 760 100" role="img" aria-label="billions of dollars per year" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="200.0" x2="200.0" y1="8" y2="70" stroke="#d9dee3" stroke-width="1"/><text x="200.0" y="86" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$0.0B</text><line x1="324.0" x2="324.0" y1="8" y2="70" stroke="#d9dee3" stroke-width="1"/><text x="324.0" y="86" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$3.0B</text><line x1="448.0" x2="448.0" y1="8" y2="70" stroke="#d9dee3" stroke-width="1"/><text x="448.0" y="86" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$6.0B</text><line x1="572.0" x2="572.0" y1="8" y2="70" stroke="#d9dee3" stroke-width="1"/><text x="572.0" y="86" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$9.0B</text><line x1="696.0" x2="696.0" y1="8" y2="70" stroke="#d9dee3" stroke-width="1"/><text x="696.0" y="86" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$12.0B</text><line x1="200.0" x2="200.0" y1="8" y2="70" stroke="#5a6570" stroke-width="1"/><text x="448.0" y="99" text-anchor="middle" fill="#5a6570" style="font-size:11px">billions of dollars per year</text><text x="190" y="39.5" text-anchor="end" fill="#1a2026">Credit cost</text><rect x="200.0" y="16.0" width="210.0" height="11" rx="2" fill="#b8650f"><title>Credit cost | CBO: $5.1B</title></rect><text x="415.0" y="25.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$5.1B</text><rect x="200.0" y="30.0" width="425.7" height="11" rx="2" fill="#0d7a9c" fill-opacity=".14" stroke="#0d7a9c" stroke-width="1.5"><title>Credit cost | Model before: $10.3B</title></rect><text x="630.7" y="39.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$10.3B</text><rect x="200.0" y="44.0" width="268.7" height="11" rx="2" fill="#0d7a9c"><title>Credit cost | Model with segment calibration: $6.5B</title></rect><text x="473.7" y="53.0" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">$6.5B</text></svg></div><p class="note"><b>Reading:</b> The segment calibration brings cost from twice CBO's to about 1.3 times.</p></div></section>
+<section id="c-paths"><h2>Year by year</h2><div class="finding"><h3>Temporary extension through 2028 (S.3385): more insured, millions</h3><div class="chart"><div class="legend"><span><i style="background:none;border-radius:0;border-top:2px solid #b8650f;height:0;width:18px;vertical-align:4px"></i>CBO</span><span><i style="background:none;border-radius:0;border-top:2px solid #0d7a9c;height:0;width:18px;vertical-align:4px"></i>Model with transition layer</span><span><i style="background:none;border-radius:0;border-top:2px dashed #0d7a9c;height:0;width:18px;vertical-align:4px"></i>Model, static (no layer)</span></div><svg viewBox="0 0 760 270" role="img" aria-label="more insured (millions)" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="52" x2="690" y1="234.0" y2="234.0" stroke="#d9dee3"/><text x="44" y="238.0" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0M</text><line x1="52" x2="690" y1="185.1" y2="185.1" stroke="#d9dee3"/><text x="44" y="189.1" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">1M</text><line x1="52" x2="690" y1="136.2" y2="136.2" stroke="#d9dee3"/><text x="44" y="140.2" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2M</text><line x1="52" x2="690" y1="87.3" y2="87.3" stroke="#d9dee3"/><text x="44" y="91.3" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">3M</text><line x1="52" x2="690" y1="38.4" y2="38.4" stroke="#d9dee3"/><text x="44" y="42.4" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">4M</text><text x="52.0" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2026</text><text x="264.7" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2027</text><text x="477.3" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2028</text><text x="690.0" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2029</text><text x="14" y="124" transform="rotate(-90 14 124)" text-anchor="middle" fill="#5a6570" style="font-size:11px">more insured (millions)</text><path d="M52.0,214.4 L264.7,87.3 L477.3,38.4 L690.0,180.2" fill="none" stroke="#b8650f" stroke-width="2" stroke-linejoin="round"/><circle cx="52.0" cy="214.4" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2026: 0M</title></circle><circle cx="264.7" cy="87.3" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2027: 3M</title></circle><circle cx="477.3" cy="38.4" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2028: 4M</title></circle><circle cx="690.0" cy="180.2" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2029: 1M</title></circle><path d="M52.0,214.4 L264.7,84.3 L477.3,47.8 L690.0,181.9" fill="none" stroke="#0d7a9c" stroke-width="2" stroke-linejoin="round"/><circle cx="52.0" cy="214.4" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2026: 0M</title></circle><circle cx="264.7" cy="84.3" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2027: 3M</title></circle><circle cx="477.3" cy="47.8" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2028: 4M</title></circle><circle cx="690.0" cy="181.9" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2029: 1M</title></circle><path d="M52.0,36.4 L264.7,33.8 L477.3,33.8 L690.0,234.0" fill="none" stroke="#0d7a9c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/><circle cx="52.0" cy="36.4" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2026: 4M</title></circle><circle cx="264.7" cy="33.8" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2027: 4M</title></circle><circle cx="477.3" cy="33.8" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2028: 4M</title></circle><circle cx="690.0" cy="234.0" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2029: 0M</title></circle></svg></div><p class="note"><b>Reading:</b> The static model gives the full effect in 2026 and nothing after 2028. The optional layer reproduces CBO's slow start and tail, but it was fitted to this policy, and its 2026 value is an input matched to CBO.</p></div><div class="finding"><h3>Permanent extension (61734): more insured, millions (layer held out)</h3><div class="chart"><div class="legend"><span><i style="background:none;border-radius:0;border-top:2px solid #b8650f;height:0;width:18px;vertical-align:4px"></i>CBO</span><span><i style="background:none;border-radius:0;border-top:2px solid #0d7a9c;height:0;width:18px;vertical-align:4px"></i>Model with transition layer</span><span><i style="background:none;border-radius:0;border-top:2px dashed #0d7a9c;height:0;width:18px;vertical-align:4px"></i>Model, static (no layer)</span></div><svg viewBox="0 0 760 270" role="img" aria-label="more insured (millions)" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="52" x2="690" y1="197.3" y2="197.3" stroke="#d9dee3"/><text x="44" y="201.3" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2M</text><line x1="52" x2="690" y1="124.0" y2="124.0" stroke="#d9dee3"/><text x="44" y="128.0" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">3M</text><line x1="52" x2="690" y1="50.7" y2="50.7" stroke="#d9dee3"/><text x="44" y="54.7" text-anchor="end" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">4M</text><text x="52.0" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2026</text><text x="122.9" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2027</text><text x="193.8" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2028</text><text x="264.7" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2029</text><text x="335.6" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2030</text><text x="406.4" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2031</text><text x="477.3" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2032</text><text x="548.2" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2033</text><text x="619.1" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2034</text><text x="690.0" y="254" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2035</text><text x="14" y="124" transform="rotate(-90 14 124)" text-anchor="middle" fill="#5a6570" style="font-size:11px">more insured (millions)</text><path d="M52.0,197.3 L122.9,87.3 L193.8,72.7 L264.7,80.0 L335.6,80.0 L406.4,87.3 L477.3,80.0 L548.2,72.7 L619.1,65.3 L690.0,65.3" fill="none" stroke="#b8650f" stroke-width="2" stroke-linejoin="round"/><circle cx="52.0" cy="197.3" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2026: 2M</title></circle><circle cx="122.9" cy="87.3" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2027: 4M</title></circle><circle cx="193.8" cy="72.7" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2028: 4M</title></circle><circle cx="264.7" cy="80.0" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2029: 4M</title></circle><circle cx="335.6" cy="80.0" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2030: 4M</title></circle><circle cx="406.4" cy="87.3" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2031: 4M</title></circle><circle cx="477.3" cy="80.0" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2032: 4M</title></circle><circle cx="548.2" cy="72.7" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2033: 4M</title></circle><circle cx="619.1" cy="65.3" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2034: 4M</title></circle><circle cx="690.0" cy="65.3" r="4" fill="#b8650f" stroke="#ffffff" stroke-width="2"><title>CBO, 2035: 4M</title></circle><path d="M52.0,161.1 L122.9,111.4 L193.8,98.8 L264.7,90.2 L335.6,85.4 L406.4,80.3 L477.3,75.3 L548.2,70.6 L619.1,67.6 L690.0,65.2" fill="none" stroke="#0d7a9c" stroke-width="2" stroke-linejoin="round"/><circle cx="52.0" cy="161.1" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2026: 2M</title></circle><circle cx="122.9" cy="111.4" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2027: 3M</title></circle><circle cx="193.8" cy="98.8" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2028: 3M</title></circle><circle cx="264.7" cy="90.2" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2029: 3M</title></circle><circle cx="335.6" cy="85.4" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2030: 4M</title></circle><circle cx="406.4" cy="80.3" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2031: 4M</title></circle><circle cx="477.3" cy="75.3" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2032: 4M</title></circle><circle cx="548.2" cy="70.6" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2033: 4M</title></circle><circle cx="619.1" cy="67.6" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2034: 4M</title></circle><circle cx="690.0" cy="65.2" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model with transition layer, 2035: 4M</title></circle><path d="M52.0,93.9 L122.9,93.2 L193.8,94.5 L264.7,87.1 L335.6,83.5 L406.4,78.3 L477.3,73.4 L548.2,68.9 L619.1,66.4 L690.0,64.5" fill="none" stroke="#0d7a9c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/><circle cx="52.0" cy="93.9" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2026: 3M</title></circle><circle cx="122.9" cy="93.2" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2027: 3M</title></circle><circle cx="193.8" cy="94.5" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2028: 3M</title></circle><circle cx="264.7" cy="87.1" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2029: 4M</title></circle><circle cx="335.6" cy="83.5" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2030: 4M</title></circle><circle cx="406.4" cy="78.3" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2031: 4M</title></circle><circle cx="477.3" cy="73.4" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2032: 4M</title></circle><circle cx="548.2" cy="68.9" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2033: 4M</title></circle><circle cx="619.1" cy="66.4" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2034: 4M</title></circle><circle cx="690.0" cy="64.5" r="4" fill="#0d7a9c" stroke="#ffffff" stroke-width="2"><title>Model, static (no layer), 2035: 4M</title></circle></svg></div><p class="note"><b>Reading:</b> The layer was not fitted to this policy. It improves the first years but overshoots 2026 (2.5M vs CBO's 2.0M). Mean error 0.16M against 0.22M for the static model.</p></div></section>
+<section id="c-projection"><h2>Projection years: how far the baseline drifts by 2036</h2><div class="finding"><h3>Change in uninsured, 2036 vs 2026, millions</h3><div class="chart"><div class="legend"><span><i style="background:#b8650f"></i>CBO</span><span><i style="background:#0d7a9c"></i>Model</span></div><svg viewBox="0 0 760 206" role="img" aria-label="2036 change since 2026" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="280.0" x2="280.0" y1="10" y2="174" stroke="#d9dee3"/><text x="280.0" y="190" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0M</text><line x1="379.2" x2="379.2" y1="10" y2="174" stroke="#d9dee3"/><text x="379.2" y="190" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">3M</text><line x1="478.5" x2="478.5" y1="10" y2="174" stroke="#d9dee3"/><text x="478.5" y="190" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">6M</text><line x1="577.7" x2="577.7" y1="10" y2="174" stroke="#d9dee3"/><text x="577.7" y="190" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">9M</text><line x1="676.9" x2="676.9" y1="10" y2="174" stroke="#d9dee3"/><text x="676.9" y="190" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">12M</text><text x="270" y="27" text-anchor="end" fill="#1a2026">CBO</text><rect x="280" y="14" width="224.9" height="16" rx="2" fill="#b8650f"><title>CBO: +6.80M</title></rect><text x="509.9" y="27" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+6.8M</text><text x="270" y="53" text-anchor="end" fill="#1a2026">Both Medicaid and marketplace constants</text><rect x="280" y="40" width="347.3" height="16" rx="2" fill="#0d7a9c"><title>Both Medicaid and marketplace constants: +10.50M</title></rect><text x="632.3" y="53" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+10.5M</text><text x="270" y="79" text-anchor="end" fill="#1a2026">Medicaid constant only</text><rect x="280" y="66" width="393.6" height="16" rx="2" fill="#0d7a9c"><title>Medicaid constant only: +11.90M</title></rect><text x="678.6" y="79" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+11.9M</text><text x="270" y="105" text-anchor="end" fill="#1a2026">Marketplace constant only</text><rect x="280" y="92" width="125.7" height="16" rx="2" fill="#0d7a9c"><title>Marketplace constant only: +3.80M</title></rect><text x="410.7" y="105" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+3.8M</text><text x="270" y="131" text-anchor="end" fill="#1a2026">+ premium share and employment (tuned)</text><rect x="280" y="118" width="234.8" height="16" rx="2" fill="#0d7a9c"><title>+ premium share and employment (tuned): +7.10M</title></rect><text x="519.8" y="131" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+7.1M</text><text x="270" y="157" text-anchor="end" fill="#1a2026">All four groups aligned (diagnostic)</text><rect x="280" y="144" width="206.7" height="16" rx="2" fill="#0d7a9c"><title>All four groups aligned (diagnostic): +6.25M</title></rect><text x="491.7" y="157" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+6.2M</text><line x1="504.9" x2="504.9" y1="10" y2="174" stroke="#b8650f" stroke-width="2" stroke-dasharray="5 4"/></svg></div><p class="note"><b>Reading:</b> The Medicaid constant drives almost all of the rise. Tuning the employer inputs gets uninsured close but overshoots employer coverage (next chart), so those switches stay off.</p></div><div class="finding"><h3>Change in employer coverage, 2036 vs 2026, millions</h3><div class="chart"><div class="legend"><span><i style="background:#b8650f"></i>CBO</span><span><i style="background:#0d7a9c"></i>Model</span></div><svg viewBox="0 0 760 154" role="img" aria-label="2036 change since 2026" style="font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px"><line x1="280.0" x2="280.0" y1="10" y2="122" stroke="#d9dee3"/><text x="280.0" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">0M</text><line x1="412.3" x2="412.3" y1="10" y2="122" stroke="#d9dee3"/><text x="412.3" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">2M</text><line x1="544.6" x2="544.6" y1="10" y2="122" stroke="#d9dee3"/><text x="544.6" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">4M</text><line x1="676.9" x2="676.9" y1="10" y2="122" stroke="#d9dee3"/><text x="676.9" y="138" text-anchor="middle" fill="#5a6570" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">6M</text><text x="270" y="27" text-anchor="end" fill="#1a2026">CBO</text><rect x="280" y="14" width="244.8" height="16" rx="2" fill="#b8650f"><title>CBO: +3.70M</title></rect><text x="529.8" y="27" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+3.7M</text><text x="270" y="53" text-anchor="end" fill="#1a2026">Both Medicaid and marketplace constants</text><rect x="280" y="40" width="132.3" height="16" rx="2" fill="#0d7a9c"><title>Both Medicaid and marketplace constants: +2.00M</title></rect><text x="417.3" y="53" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+2.0M</text><text x="270" y="79" text-anchor="end" fill="#1a2026">+ premium share and employment (tuned)</text><rect x="280" y="66" width="370.5" height="16" rx="2" fill="#0d7a9c"><title>+ premium share and employment (tuned): +5.60M</title></rect><text x="655.5" y="79" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+5.6M</text><text x="270" y="105" text-anchor="end" fill="#1a2026">All four groups aligned (diagnostic)</text><rect x="280" y="92" width="242.8" height="16" rx="2" fill="#0d7a9c"><title>All four groups aligned (diagnostic): +3.67M</title></rect><text x="527.8" y="105" fill="#1a2026" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px">+3.7M</text><line x1="524.8" x2="524.8" y1="10" y2="122" stroke="#b8650f" stroke-width="2" stroke-dasharray="5 4"/></svg></div><p class="note"><b>Reading:</b> Aligning all four groups reproduces CBO by construction, so it is a diagnostic, not a forecast. Outside-marketplace coverage has the wrong sign in every variant (model about -1.3M, CBO +1.4M).</p></div></section>
+<p class="note">Sources: model runs and CBO documents listed in the project repository (PROGRESS_PLAN.md, section 0). Hover a mark for its value. The comparison choices (9 or 10 years, price vintage, which results were fitted) are explained in the Latest version tab.</p>
+</div><!-- /charts -->
+
+<div class="tab" id="current" role="tabpanel" hidden aria-labelledby="t-current">
+<nav class="index" aria-label="Sections">
+  <a href="#bottom-line">Bottom line</a><a href="#replicated">Replicated?</a><a href="#have">Have and don't have</a><a href="#built">What is built</a><a href="#base">Base year</a><a href="#fit">Fitting</a>
+  <a href="#validation">Validation</a><a href="#years">Year by year</a><a href="#premiums">The premium gap</a><a href="#medicaid">Medicaid and off-exchange</a><a href="#findings">Findings</a><a href="#assumed">Assumptions</a><a href="#next">Next steps</a><a href="#cost">Time and cost</a>
+</nav>
+
+<section id="bottom-line">
+  <h2>Bottom line</h2>
+  <div class="kpis">
+    <div class="kpi"><span class="v">+3.64M <small>= CBO</small></span><span class="l">more insured per year, 2027-2035 average, permanent extension of the enhanced credits, scored year by year (CBO September 2025: the same average)</span></div>
+    <div class="kpi"><span class="v">+4.11M <small>vs +4.0M</small></span><span class="l">more insured in 2028 under an extension through 2028 (CBO, December 2025), scored year by year</span></div>
+    <div class="kpi"><span class="v">$648 <small>vs $650</small></span><span class="l">average monthly credit for marketplace enrollees, model vs CMS 2026 open enrollment</span></div>
+    <div class="kpi"><span class="v">−6.5% <small>vs −8.2%</small></span><span class="l">benchmark premiums, permanent extension, 2027-2035 average, model vs CBO (was −5.1% when scored on 2026 alone)</span></div>
+  </div>
+  <ul>
+    <li><b>Works:</b> one set of parameters reproduces CBO's coverage effects for a permanent and a temporary extension, in 2026 and year by year to 2036. The marketplace matches CBO's enrollment and CMS's income mix, and enrollees get the credits CMS reports.</li>
+    <li><b>Partly works:</b> premiums now fall 1-2 points less than CBO's, down from 3-5 points. Medicaid and off-exchange coverage still miss; both causes are found, and the fixes are sized but not built.</li>
+    <li><b>Not yet:</b> no dollar figure has been checked against CBO's cost estimates, and the model cannot reproduce the slow start and tail of a temporary policy, because people respond fully in the first year.</li>
+  </ul>
+</section>
+
+<section id="replicated">
+  <h2>Have we replicated anything?</h2>
+  <p>Yes, in two senses, and the difference matters. Where CBO released code, we reproduced its results exactly. Where it did not, which includes HISIM2 itself, we built CBO's described structure and fitted its free parameters to CBO's published estimates. A model fitted that way can match CBO's outputs without working the way CBO's does inside. The strongest evidence is the CBO numbers it matches without having been fitted to them.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Level</th><th>What</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip c-ok">exact</span></td><td>CBO's premium growth model</td><td>Every stage matches CBO's released code to rounding (largest gap 0.00002 percentage points); reproduces CBO's 7.1% for 2026.</td></tr>
+      <tr><td><span class="chip c-ok">exact</span></td><td>CBO's tax filing units</td><td>All 171 kinship rows and every income crosswalk match CBO for tax years 2022-2024, checked against CBO's own files.</td></tr>
+      <tr><td><span class="chip c-ok">exact</span></td><td>CBO's CPS age and sex index</td><td>Matches CBO to 1.3e-8.</td></tr>
+      <tr><td><span class="chip c-ok">exact</span></td><td>HISIM2's choice formulas</td><td>Our nested logit and generalized nested logit equal direct translations of CBO's released SAS code in unit tests. The formulas, not CBO's inputs or parameters.</td></tr>
+      <tr><td><span class="chip c-mid">fitted</span></td><td>2026 coverage baseline; permanent extension's insured and employer effects; extension through 2028's employer effect; insurers' loss ratio</td><td>Matched, because the base file and β, θ and κ were set to hit them. These show the model can match, not that it is right.</td></tr>
+      <tr><td><span class="chip c-mid">out of sample</span></td><td>Extension through 2028: insured in 2028</td><td>+4.0M (CBO) vs +4.03M scored on 2026, +4.11M year by year.</td></tr>
+      <tr><td><span class="chip c-mid">out of sample</span></td><td>Permanent extension: insured each year 2027-2036 (CBO, September 2025)</td><td>+3.42 to +3.91M vs +3.5 to +3.8M; 2027-2035 average equal (+3.64M). Partly independent: β was fitted to CBO's earlier score of the same policy.</td></tr>
+      <tr><td><span class="chip c-mid">out of sample</span></td><td>Marketplace effects; credit amounts (CMS data)</td><td>Marketplace +6.65M vs +6.9M (permanent), +6.06M vs +6.2M (through 2028). Credits $648 vs CMS's $650 a month.</td></tr>
+      <tr><td><span class="chip c-warn">not matched</span></td><td>Medicaid, off-exchange coverage, premiums, transition years, cost</td><td>Medicaid about half of CBO's; off-exchange flat vs −0.5M; premiums 1-2 points short; no first-year ramp or tail; dollars never compared.</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>So:</b> we have replicated four pieces of CBO's released code exactly, and we have a calibrated model that reproduces CBO's headline coverage effects for the enhanced credits, including numbers it was not fitted to. We have not replicated HISIM2 itself. That would require CBO's parameters, its IRS-based firm data and the code it has not released. Matching more CBO scores out of sample, especially on cost, is how to strengthen the claim.</p>
+</section>
+
+<section id="have">
+  <h2>What we have, and what we don't</h2>
+  <div class="two">
+    <div class="card"><h3>Have</h3><ul>
+      <li>CBO's 2026 coverage baseline, within about 1M in every category, on CBO's population</li>
+      <li>A marketplace matched to CBO's level and CMS's income mix; credits within 1% of CMS</li>
+      <li>Real 2026 plan prices and designs, and premiums that respond to who enrolls</li>
+      <li>An employer offer response that reproduces CBO's employer effects</li>
+      <li>Projection years 2027-2036 on CBO's population, premium growth and indexing</li>
+      <li>CBO's insured effects for both enhanced-credit scores, in 2026 and year by year</li>
+      <li>Diagnosed causes, with sized fixes, for the Medicaid and off-exchange misses</li>
+      <li>Urban's published estimates beside CBO's and ours</li>
+      <li>A ranked list of the next CBO scores to match</li>
+    </ul></div>
+    <div class="card"><h3>Don't have yet</h3><ul>
+      <li>Any check of dollars: the cost of the credits has not been compared with CBO's</li>
+      <li>The Medicaid and off-exchange fixes, built and refit together</li>
+      <li>A transition layer for the first and last years of temporary policies</li>
+      <li>A baseline that follows CBO's path without year-by-year alignment constants</li>
+      <li>A plan-generosity spending adjustment, so the 11% spending scale-down can go</li>
+      <li>Matches to CBO scores beyond the two enhanced-credit estimates</li>
+      <li>State estimates, Medicaid policy features such as work requirements, and outside review</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="built">
+  <h2>What is built</h2>
+  <div class="flow" aria-label="Pipeline">
+    <div><b>CPS ASEC 2026</b><span>134,729 records</span></div>
+    <div><b>Base file</b><span>taxes and eligibility (PolicyEngine), legal status, tax units, health spending, Medicaid undercount</span></div>
+    <div><b>CBO population, CMS marketplace</b><span>CBO's weights; marketplace enrollment and income matched to CBO and CMS</span></div>
+    <div><b>Household choice</b><span>singles: nested logit; families: generalized nested logit; real 2026 plans</span></div>
+    <div><b>Premium loop</b><span>premiums from who enrolls; cost-sharing reductions loaded on silver</span></div>
+    <div><b>Employer offers</b><span>firms drop coverage when workers value it less (optional)</span></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Piece</th><th>Status</th><th>How we know</th></tr></thead>
+    <tbody>
+      <tr><td>Premium growth model, tax filing units, CPS age/sex index</td><td><span class="chip c-ok">exact</span></td><td>Each matches CBO's published code to rounding.</td></tr>
+      <tr><td>Base file, population, marketplace</td><td><span class="chip c-mid">close</span></td><td>Coverage within about 1M of CBO in each category; marketplace 16.6M under 65 with CMS's 2026 income mix; credits within 1% of CMS.</td></tr>
+      <tr><td>Household choice, singles and families</td><td><span class="chip c-mid">close</span></td><td>CBO's choice sets and formulas, tested against its SAS code; parameters fitted to CBO scores, since CBO publishes none.</td></tr>
+      <tr><td>Plan designs and tier premiums</td><td><span class="chip c-mid">close</span></td><td>Real 2026 lowest-cost bronze, benchmark silver and gold by state, and CMS plan designs (HealthCare.gov states).</td></tr>
+      <tr><td>Nongroup premium loop</td><td><span class="chip c-mid">close</span></td><td>CBO's structure with silver loading; one national pool, CBO's is unpublished.</td></tr>
+      <tr><td>Employer offer model</td><td><span class="chip c-mid">close, optional</span></td><td>CBO's willingness-to-pay logic; firms built from public CPS cells, since CBO's use IRS data. Reproduces CBO's employer effects.</td></tr>
+      <tr><td>CBO's 2021 utility form, wealth-based uninsured cost</td><td><span class="chip c-mid">built, optional</span></td><td>Neither fits CBO better than the defaults; kept as alternatives.</td></tr>
+      <tr><td>Projection years 2027-2036</td><td><span class="chip c-mid">close</span></td><td>CBO's population and premium growth, indexed schedules; matches CBO's permanent-extension path. The baseline needs alignment constants on Medicaid and the marketplace.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="base">
+  <h2>The base year matches CBO</h2>
+  <p>Coverage of people under 65 in 2026, millions. The base file uses CBO's own adjustment to CPS weights, scales to CBO's population, corrects the CPS's Medicaid undercount, and matches marketplace enrollment to CBO's level with CMS's income mix.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Coverage</th><th class="n">CBO (2026)</th><th class="n">Replica</th><th class="n">Gap</th></tr></thead>
+    <tbody>
+      <tr><td>Employment-based</td><td class="n">162.2</td><td class="n">162.3</td><td class="n">+0.1</td></tr>
+      <tr><td>Medicaid and CHIP</td><td class="n">74.4</td><td class="n">74.4</td><td class="n">+0.1</td></tr>
+      <tr><td>Nongroup</td><td class="n">20.7</td><td class="n">20.5</td><td class="n">−0.2</td></tr>
+      <tr><td>&nbsp;&nbsp;of which marketplace</td><td class="n">16.9*</td><td class="n">16.6</td><td class="n">−0.3</td></tr>
+      <tr><td>&nbsp;&nbsp;of which outside the marketplace and Basic Health Program</td><td class="n">4.1*</td><td class="n">3.9</td><td class="n">−0.2</td></tr>
+      <tr><td>Medicare (under 65)</td><td class="n">6.3</td><td class="n">7.0</td><td class="n">+0.6</td></tr>
+      <tr><td>Other (military and VA)</td><td class="n">6.9</td><td class="n">8.3</td><td class="n">+1.4</td></tr>
+      <tr><td>Uninsured</td><td class="n">28.6</td><td class="n">27.6</td><td class="n">−1.0</td></tr>
+      <tr><td>Population</td><td class="n">283.0</td><td class="n">283.4</td><td class="n">+0.4</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">* CBO's marketplace split is published for all ages only. CMS's own count (about 21M effectuated) cannot fit inside CBO's nongroup total, so the replica follows CBO's level.</p>
+</section>
+
+<section id="fit">
+  <h2>How the free parameters were chosen</h2>
+  <p>CBO publishes HISIM2's structure but none of its parameters. Each one that matters is pinned by a different piece of evidence, and one set serves every result on this page.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Parameter</th><th>What it does</th><th class="n">Value</th><th>Pinned by</th></tr></thead>
+    <tbody>
+      <tr><td>β, price sensitivity</td><td>How much enrollment moves per dollar of premium</td><td class="n">1.05e-3</td><td>CBO's insured gain from a permanent extension (+3.4M). Finkelstein, Hendren and Shepard's Massachusetts estimate implies about twice this.</td></tr>
+      <tr><td>θ, cost of unpaid bills</td><td>How much the uninsured dislike medical debt they cannot pay; drives adverse selection</td><td class="n">0.027</td><td>Insurers' claims-to-premium ratio, 1.03 in 2024 rate filings (model 1.035).</td></tr>
+      <tr><td>κ, employer response</td><td>How readily firms drop coverage when workers value it less</td><td class="n">2.52e-4 / 1.07e-4</td><td>CBO's employer change: −3.5M for a permanent extension, −2.1M for one through 2028. CBO says temporary policies move fewer offers.</td></tr>
+      <tr><td>Spending level</td><td>Scale of expected health spending</td><td class="n">×0.889</td><td>Owner's decision: a stand-in for CBO's adjustment of spending to plan generosity, which is not built yet.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Fitted to data rather than chosen: what the uninsured pay out of pocket (MEPS 2023-24: about $625 a year), 2026 metal-tier shares (CMS: 40% bronze, 43% silver, 17% gold), state plan prices and designs (CMS Exchange files), and enrollees' incomes (CMS 2026 distribution).</p>
+</section>
+
+<section id="validation">
+  <h2>Validation against CBO and CMS</h2>
+  <h3>Two CBO scores of the enhanced credits</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Change, millions</th><th class="n">CBO permanent (2025-34 avg.)</th><th class="n">Replica</th><th class="n">CBO through 2028 (in 2028)</th><th class="n">Replica</th></tr></thead>
+    <tbody>
+      <tr><td>People insured</td><td class="n">+3.4</td><td class="n good">+3.40</td><td class="n">+4.0</td><td class="n good">+4.03</td></tr>
+      <tr><td>Marketplace enrollment</td><td class="n">+6.9</td><td class="n">+6.65</td><td class="n">+6.2</td><td class="n">+6.06</td></tr>
+      <tr><td>Medicaid and CHIP</td><td class="n">+0.5</td><td class="n bad">+0.22</td><td class="n">+0.4</td><td class="n bad">+0.14</td></tr>
+      <tr><td>Nongroup outside the marketplace</td><td class="n">−0.5</td><td class="n bad">+0.04</td><td class="n">−0.5</td><td class="n bad">−0.07</td></tr>
+      <tr><td>Employment-based coverage</td><td class="n">−3.5</td><td class="n">−3.51 (fitted)</td><td class="n">−2.1</td><td class="n">−2.09 (fitted)</td></tr>
+      <tr><td>Benchmark premiums</td><td class="n">−7.6% (2025 score)</td><td class="n bad">−3.9%</td><td class="n">−9.0%</td><td class="n bad">−4.6%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The permanent extension uses the long-run employer response and CBO 60437 (June 2024); premiums for a permanent extension are from CBO 61734 (September 2025), which does not publish employer effects. The extension through 2028 is CBO's score of S. 3385 and uses the smaller, temporary employer response. Insured and employer for the permanent extension, and employer for the temporary one, were fitted; the rest are checks.</p>
+  <h3>What enrollees pay: model vs CMS</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Per enrollee per month, 2026</th><th class="n">CMS open enrollment</th><th class="n">Replica</th></tr></thead>
+    <tbody>
+      <tr><td>Gross premium</td><td class="n">$741</td><td class="n">$737</td></tr>
+      <tr><td>Credit, among those receiving one</td><td class="n">$650</td><td class="n">$648</td></tr>
+      <tr><td>Share receiving a credit</td><td class="n">86.6%</td><td class="n">87.8%</td></tr>
+      <tr><td>Net premium after the credit</td><td class="n">$178</td><td class="n">$168</td></tr>
+    </tbody>
+  </table></div>
+  <h3>What actually happened when the enhanced credits expired</h3>
+  <p>Change in marketplace plan selections from 2025 to 2026 by household income (CMS open-enrollment data), against the model's change from enhanced credits to current law. The real data are one year in and muted by automatic re-enrollment; the model is a steady state. Compare the pattern, not the level.</p>
+  <div class="chart" role="img" aria-label="Bar chart of percent change in marketplace enrollment by income band, model versus actual 2025 to 2026. Both show the smallest change at 100 to 150 percent of poverty and the largest at 400 to 500 percent; the model's drops between 150 and 400 percent are much larger than the actual ones.">
+    <svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11">
+      <!-- x scale: 0% at x=600, -70% at x=180 (6 px per point). Rows 34 px apart from y=30. -->
+      <g stroke="var(--rule)" stroke-width="1">
+        <line x1="600" y1="20" x2="600" y2="300"/><line x1="540" y1="20" x2="540" y2="300"/><line x1="480" y1="20" x2="480" y2="300"/><line x1="420" y1="20" x2="420" y2="300"/>
+        <line x1="360" y1="20" x2="360" y2="300"/><line x1="300" y1="20" x2="300" y2="300"/><line x1="240" y1="20" x2="240" y2="300"/><line x1="180" y1="20" x2="180" y2="300"/>
+      </g>
+      <g fill="var(--muted)" text-anchor="middle">
+        <text x="600" y="318">0%</text><text x="540" y="318">−10</text><text x="480" y="318">−20</text><text x="420" y="318">−30</text>
+        <text x="360" y="318">−40</text><text x="300" y="318">−50</text><text x="240" y="318">−60</text><text x="180" y="318">−70</text>
+      </g>
+      <g fill="var(--fg)" text-anchor="end">
+        <text x="168" y="40">Under 100% FPL</text><text x="168" y="74">100-150%</text><text x="168" y="108">150-200%</text><text x="168" y="142">200-250%</text>
+        <text x="168" y="176">250-300%</text><text x="168" y="210">300-400%</text><text x="168" y="244">400-500%</text><text x="168" y="278">Over 500%</text>
+      </g>
+      <!-- model, new defaults, household only (accent): x = 600 - 6*|pct| -->
+      <g fill="var(--accent)">
+        <rect x="504.6" y="26" width="95.4" height="11"/><rect x="522.0" y="60" width="78.0" height="11"/><rect x="433.8" y="94" width="166.2" height="11"/>
+        <rect x="388.2" y="128" width="211.8" height="11"/><rect x="378.0" y="162" width="222.0" height="11"/><rect x="390.6" y="196" width="209.4" height="11"/>
+        <rect x="226.2" y="230" width="373.8" height="11"/><rect x="360.6" y="264" width="239.4" height="11"/>
+      </g>
+      <!-- actual (series-b): first-year OEP change; 300-400% rose 7.4% -->
+      <g fill="var(--series-b)">
+        <rect x="333.0" y="38" width="267.0" height="11"/><rect x="589.2" y="72" width="10.8" height="11"/><rect x="569.4" y="106" width="30.6" height="11"/>
+        <rect x="568.2" y="140" width="31.8" height="11"/><rect x="547.8" y="174" width="52.2" height="11"/><rect x="600" y="208" width="44.4" height="11"/>
+        <rect x="332.4" y="242" width="267.6" height="11"/><rect x="438.0" y="276" width="162.0" height="11"/>
+      </g>
+      <text x="650" y="217" fill="var(--muted)" text-anchor="start" font-size="10">+7</text>
+    </svg>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Model: current law vs enhanced credits (steady state)</span><span><i style="background:var(--series-b)"></i>Actual: CMS plan selections 2025 to 2026 (first year)</span></div>
+  </div>
+  <p>Before the marketplace was matched to CMS, the model showed large drops at every income. It now gets the shape right: the smallest change at 100-150% of poverty and the largest at 400-500%, where the credit disappeared. Across income bands above 100% of poverty, the correlation between the model and the actual changes went from 0.19 to 0.79. The model's drops between 150% and 400% are still much larger than the first-year data, which automatic re-enrollment holds down. Below 100%, a 2025 integrity rule drove the actual drop, and the model does not include it.</p>
+</section>
+
+<section id="years">
+  <h2>Scored year by year, 2027-2036</h2>
+  <p>The model now re-weights to CBO's projected population each year, grows premiums with CBO's premium growth model and incomes with CBO's projections, and indexes the subsidy schedule. Each person's preferences stay as calibrated in 2026.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Enhanced credits</th><th class="n">CBO</th><th class="n">Replica</th></tr></thead>
+    <tbody>
+      <tr><td>Permanent: more insured, each year 2027-2036</td><td class="n">+3.5 to +3.8M</td><td class="n good">+3.42 to +3.91M</td></tr>
+      <tr><td>Permanent: average, 2027-2035</td><td class="n">+3.64M</td><td class="n good">+3.64M</td></tr>
+      <tr><td>Permanent: benchmark premiums, 2027-2035 average</td><td class="n">about −8.2%</td><td class="n">−6.5%</td></tr>
+      <tr><td>Through 2028: more insured in 2028</td><td class="n">+4.0M</td><td class="n good">+4.11M</td></tr>
+      <tr><td>Through 2028: employer coverage in 2028</td><td class="n">−2.1M</td><td class="n">−1.80M</td></tr>
+      <tr><td>Through 2028: marketplace in 2028</td><td class="n">+6.2M</td><td class="n bad">+5.49M</td></tr>
+      <tr><td>Through 2028: benchmark premiums in 2028</td><td class="n">−9.0%</td><td class="n">−7.7%</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Transition years:</b> the model has no inertia, so it gives the full effect in 2027 (+4.1M against CBO's +3.0M) and none in 2029, when CBO still has +1.1M. Year-by-year scores of temporary policies need a transition layer.</li>
+    <li><b>The baseline needs help:</b> CBO's 2026-2036 path is mostly P.L. 119-21's Medicaid changes and the end of the 2026 transition, which the choice model does not contain. Year-by-year constants on Medicaid and the marketplace reproduce CBO's path for those groups. Even with them, the model's uninsured rise by 2036 is larger than CBO's (+10.8M vs +6.8M), and its employer growth smaller (+2.0M vs +3.7M).</li>
+  </ul>
+</section>
+
+<section id="premiums">
+  <h2>The premium gap: mostly timing, the rest matters for cost</h2>
+  <p>CBO estimates that the enhanced credits lower benchmark premiums by 7.6% on average over ten years and by 9.0% in 2028, because they draw healthier people into the market. Scored on 2026 alone, the replica got 4-5%. Structural explanations did not close the gap; scoring the right years mostly did:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Tested</th><th class="n">Benchmark premiums</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Starting point (household only, representative plans)</td><td class="n">−4.9%</td><td></td></tr>
+      <tr><td>State risk pools instead of one national pool</td><td class="n">smaller</td><td>Not the cause</td></tr>
+      <tr><td>Age rating and the age mix of new enrollees</td><td class="n">under 0.2 pt</td><td>Not the cause</td></tr>
+      <tr><td>CBO's 2021 utility form</td><td class="n">−4.3%</td><td>Smaller</td></tr>
+      <tr><td>Employer offers dropping (people losing job coverage enter the market)</td><td class="n">−4.2%</td><td>Smaller: in the model, those who buy are the sicker ones</td></tr>
+      <tr><td>Cost-sharing reductions loaded on silver plans, as insurers do</td><td class="n">+0.7 to +1.6 pt</td><td>Helps; now the default</td></tr>
+      <tr><td>Real 2026 plan prices, refit</td><td class="n">−5.1%</td><td>Current default</td></tr>
+      <tr><td>Wealth-based cost of being uninsured (CBO 2021)</td><td class="n">+0.1 to +0.8 pt</td><td>Small</td></tr>
+      <tr><td><b>Scoring 2027-2029 instead of 2026</b></td><td class="n"><b>−7.7% in 2028</b></td><td><b>Explains most of it</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>Premiums grow faster than incomes after 2026, so the pool CBO projects for 2027-2029 is sicker than the 2026 pool, and a richer subsidy brings in relatively healthier people. About 3.1 of the 4.4-point gap for the extension through 2028 came from scoring 2026; CBO's 2028 peak above its own steady state explains about 0.8 more. What is left is 0.5-1.3 points in 2028, and 0.5-1.7 points for a permanent extension. The table below, from the 2026 scoring, shows what the gap meant when it was larger. With the smaller residual, the overstatement of credit outlays falls to roughly $1-3B a year.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Enhanced credits, household response only</th><th class="n">Benchmark premiums</th><th class="n">More insured</th><th class="n">Employer coverage</th><th class="n">Added credit outlays, per year</th></tr></thead>
+    <tbody>
+      <tr><td>Model's own premium response</td><td class="n">−5.1%</td><td class="n">+4.47M</td><td class="n">−1.08M</td><td class="n">+$38.3B</td></tr>
+      <tr><td>Premiums forced to CBO's ten-year average</td><td class="n">−7.6%</td><td class="n">+4.60M</td><td class="n">−1.29M</td><td class="n">+$34.1B</td></tr>
+      <tr><td>Premiums forced to CBO's 2028 figure</td><td class="n">−9.0%</td><td class="n">+4.68M</td><td class="n">−1.42M</td><td class="n">+$31.7B</td></tr>
+    </tbody>
+  </table></div>
+  <p>Closing the gap adds only 0.1-0.2M insured, but it cuts the added cost of the credits by $4-6.5B a year ($6-9B with the employer response). So the gap matters little for coverage estimates and a good deal for cost estimates. Until it is resolved, cost figures should be shown at both premium paths. Outlays here cover the modeled population, in 2026 dollars, against $88.6B under current law.</p>
+</section>
+
+<section id="medicaid">
+  <h2>Medicaid and off-exchange coverage: diagnosed, not yet fixed</h2>
+  <p>Two pieces of CBO's estimates were not fitted and still miss: the Medicaid and CHIP gain, about half of CBO's, and nongroup coverage bought outside the marketplace, which CBO has falling by 0.5M and the model leaves about flat. Both causes are found.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Change, millions</th><th class="n">CBO permanent</th><th class="n">Model now</th><th class="n">With the fix</th><th class="n">CBO through 2028</th><th class="n">Model now</th><th class="n">With the fix</th></tr></thead>
+    <tbody>
+      <tr><td>Medicaid and CHIP</td><td class="n">+0.5</td><td class="n bad">+0.22</td><td class="n good">+0.50</td><td class="n">+0.4</td><td class="n bad">+0.14</td><td class="n good">+0.42</td></tr>
+      <tr><td>Nongroup outside the marketplace</td><td class="n">−0.5</td><td class="n bad">+0.04</td><td class="n good">−0.45</td><td class="n">−0.5</td><td class="n bad">−0.07</td><td class="n good">−0.49</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Medicaid:</b> families already produce CBO's gain, as children join Medicaid or CHIP when parents buy marketplace coverage. Single adults offset it because of an inconsistency in our code: 3.9M single Medicaid reporters who fail the eligibility rules could also get marketplace credits, so richer credits pulled them out of Medicaid. Applying the family rule to singles closes the gap.</li>
+    <li><b>Off-exchange:</b> people who become eligible for a credit do leave off-exchange plans, but cheaper unsubsidized premiums and workers losing job coverage refill them. A rule that anyone who can get a credit buys the same plan on the exchange gives CBO's number.</li>
+    <li><b>Not done:</b> neither fix is built into the model, they were sized separately rather than together, and each needs a small refit (insured falls 0.1-0.2M until β, θ and κ are re-estimated).</li>
+  </ul>
+</section>
+
+<section id="findings">
+  <h2>What we learned about CBO's model</h2>
+  <div class="finding"><h3>1. The survey misses the low-income marketplace, and CBO's results depend on it</h3>
+    <p>The CPS shows 12.5M marketplace enrollees under 65 with mostly middle and upper incomes; CMS shows 46% of 2026 enrollees at 100-150% of poverty and over half in the ten states without the Medicaid expansion. Moving off-marketplace reporters into the marketplace and giving enrollees CMS's income distribution makes their credits match CMS within 1%, and it is what lets the model reproduce how enrollment actually changed by income in 2026.</p></div>
+  <div class="finding"><h3>2. Employer offers reconcile CBO's two scores</h3>
+    <p>CBO's permanent extension shows a smaller insured gain (+3.4M) than its extension through 2028 (+4.0M). A household-only model cannot produce that. With firms dropping coverage when subsidies make it less valuable to their workers, and doing so less for a temporary policy, as CBO says they do, one set of household parameters fits both. Willingness to pay for job coverage falls most for workers earning over $70,000, because the enhanced credits remove the 400% cliff, which matches CBO's statement that the people losing job coverage would have higher incomes.</p></div>
+  <div class="finding"><h3>3. CBO's premium response depends on the years it scores</h3>
+    <p>Premiums outgrow incomes after 2026, which makes the baseline pool sicker and the healthy people a richer subsidy attracts more valuable. Scoring 2026 alone understated the response by about 3 points; scoring CBO's years recovers most of it. Structural changes (state pools, age rating, utility form, employer offers, wealth) moved it by less than a point each.</p></div>
+  <div class="finding"><h3>4. Observed premiums argue against CBO's published spending level</h3>
+    <p>Scaling expected spending to CBO's published $6,700 (2015 dollars) puts the model's claims well above premiums; insurers report claims at 103% of premiums. We run spending 11% lower as a stand-in for CBO's plan-generosity adjustment.</p></div>
+  <div class="finding"><h3>6. Many of CBO's published coverage numbers are not HISIM2 output</h3>
+    <p>CBO's Medicaid enrollment losses, special-enrollment and verification effects, and immigrant take-up come from separate models, administrative data and off-model calculations. A HISIM2 replica can match only the parts HISIM2 produces, so which CBO numbers to target matters as much as the model.</p></div>
+  <div class="finding"><h3>5. CBO is less price-sensitive than the best quasi-experimental estimate</h3>
+    <p>The β that reproduces CBO's coverage gains is about half the one implied by Finkelstein, Hendren and Shepard (2019), where take-up fell about 25% per $40 a month in Massachusetts. Their population and setting differ.</p></div>
+</section>
+
+<section id="assumed">
+  <h2>Assumptions and departures from CBO</h2>
+  <ul>
+    <li><b>Marketplace level follows CBO, income mix follows CMS.</b> Enrollees' credits use income mapped to CMS's distribution, often well below their survey income; only enrollees get it. Part of CMS's concentration at 100-150% of poverty may reflect improper broker enrollment reported in 2024-25.</li>
+    <li><b>Employer firms are public-data cells</b> (size, industry, wage band, state group) rather than CBO's IRS-sampled synthetic firms; one response parameter, no switching costs or year-to-year dynamics.</li>
+    <li><b>Added family option not in CBO's released code:</b> a worker on self-only employer coverage while the rest of the family buys marketplace coverage, which the 2023 family-glitch rule made real.</li>
+    <li><b>Spending scaled down 11%</b> inside the choice model, by the owner's decision, until a plan-generosity adjustment exists.</li>
+    <li><b>One national premium pool;</b> real plan prices come from HealthCare.gov states.</li>
+    <li><b>Intermediate decisions</b> since 26 November were delegated to the AI and are logged with reasons in the project's <code>PROGRESS_PLAN.md</code>; the owner can reverse any of them.</li>
+    <li><b>Not knowable from public sources:</b> CBO's parameter values, its calibration targets by cell, its firm data, and the code it never released.</li>
+  </ul>
+</section>
+
+<section id="next">
+  <h2>Next steps</h2>
+  <ol>
+    <li><b>Build the Medicaid and off-exchange fixes together and refit</b> β, θ and κ once.</li>
+    <li><b>Check dollars against CBO:</b> the cost of the credits and its split between new and existing enrollees, which CBO publishes for the permanent extension. A pre-score needs dollars, and none have been compared yet.</li>
+    <li><b>Match more CBO scores,</b> starting with the family-glitch fix and changes to how the applicable percentages are indexed (ranked list in <code>references/score_matching_inventory.md</code>).</li>
+    <li><b>Add a transition layer</b> (enrollment inertia, premiums set a year ahead) for year-by-year scores of temporary policies.</li>
+    <li><b>Plan-generosity spending adjustment,</b> so the 11% spending scale-down can go.</li>
+    <li><b>Outside review</b> by a health-policy modeler before any public number.</li>
+  </ol>
+</section>
+
+<section id="cost">
+  <h2>Time and cost</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Measure</th><th class="n">Value</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>Claude work, API-equivalent cost</td><td class="n">about $230-390</td><td>Estimate from model calls and context size at list prices, across about fifteen Claude Code sessions; most is re-reading long conversations.</td></tr>
+      <tr><td>Actually billed</td><td class="n">≤ $45.71</td><td>Team plan extra usage this month, shared with other projects; unchanged since 25 November as of midday 26 November.</td></tr>
+      <tr><td>DeepSeek</td><td class="n">not measured</td><td>One audit session on 25 November.</td></tr>
+      <tr><td>Elapsed</td><td class="n">3 days</td><td>24-26 November 2026; script runs are now minutes, not hours.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="meta">Details: <code>timeline.md</code>, <code>PROGRESS_PLAN.md</code>, <code>choice_model/README.md</code>, <code>base_file/README.md</code>.</p>
+</section>
+</div><!-- /current -->
+
+<!-- ============================== HOW IT WORKS ============================== -->
+<div class="tab" id="how-it-works" role="tabpanel" aria-labelledby="t-how-it-works" hidden>
+<div class="tab-intro">
+  <h2>How the model works, in plain language</h2>
+  <p>When Congress considers a health insurance bill, the Congressional Budget Office estimates how many people would gain or lose coverage. CBO does this with a computer model called HISIM2. CBO has explained how the model works but has not released the whole thing, so we rebuilt it from what it did publish. Here is what the model does, and what we had to do to build it.</p>
+</div>
+
+<section>
+  <h2>Part 1. Building a simulated country (done once)</h2>
+  <div class="steps">
+    <div class="step"><div><span class="who">We did this</span><h3>Start with a real survey of Americans</h3><p>Every year the Census Bureau's Current Population Survey interviews about 135,000 people about their income, jobs, families and health insurance. Each person stands in for a few thousand similar people, so together they represent the whole country.</p></div></div>
+    <div class="step"><div><span class="who">We did this</span><h3>Fill in what the survey does not ask</h3><p>The survey does not say who qualifies for Medicaid or for help paying premiums, so we run each household's income through the tax and benefit rules. It does not ask about immigration status, so we estimate it the way CBO does. It does not ask about medical bills, so we borrow those patterns from a separate federal survey of health spending. Each person ends up with a range of possible medical costs for the year: probably small, occasionally large.</p></div></div>
+    <div class="step"><div><span class="who">We did this</span><h3>Group people into the units that buy insurance</h3><p>A family plan can cover a couple and their children, so the model groups people that way. A 24-year-old living at home can either join a parent's plan or buy his own.</p></div></div>
+    <div class="step"><div><span class="who">We did this</span><h3>Match the population to CBO's count</h3><p>The survey misses some people, such as recent immigrants and people living in institutions. CBO publishes the adjustments it uses, so we apply them. Our simulated country now has 283.4 million people under 65, the same as CBO's.</p></div></div>
+    <div class="step"><div><span class="who">We did this</span><h3>Check the survey against government records</h3><p>People often do not know whether the plan they bought came from the marketplace, and the survey catches too few low-income enrollees. We match marketplace enrollment to CBO's 2026 count and give enrollees the income mix that CMS, which runs the marketplaces, reports. After that, the subsidies the model hands out match what CMS paid to within 1%.</p></div></div>
+    <div class="step"><div><span class="who">We did this</span><h3>Tune the model to today</h3><p>The model has to reproduce who has what coverage right now before we trust it with a change. People choose coverage partly for reasons money does not capture: some do not know they qualify, some find sign-up a hassle, some value a particular doctor. The model gives each option a "taste" adjustment, set so that today's simulated coverage matches today's real coverage.</p></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Part 2. What happens when we test a policy (every run, a few minutes)</h2>
+  <div class="steps">
+    <div class="step"><div><span class="who">The model does this</span><h3>Give every household a menu</h3><p>Go uninsured, enroll in Medicaid if eligible, take a plan from a job, or buy a bronze, silver or gold plan on the marketplace. A family can mix: one parent on a work plan, the children on Medicaid. CBO's model lists up to 36 combinations for a family.</p></div></div>
+    <div class="step"><div><span class="who">The model does this</span><h3>Score each option</h3><p>For each option: what it costs each month after any subsidy, what you would pay out of pocket if you got sick, how much risk of a huge bill you are left with, and the "taste" adjustment from tuning.</p></div></div>
+    <div class="step"><div><span class="who">The model does this</span><h3>Turn scores into odds, not single choices</h3><p>Real people with the same income and health still choose differently. So the model does not say "this family buys silver." It says "this family has a 60% chance of silver, 25% of going without," and so on, like a weighted coin.</p></div></div>
+    <div class="step"><div><span class="who">The model does this</span><h3>Change the policy and add it up</h3><p>Make subsidies bigger and some options get cheaper, so the odds shift toward them. Add up the shifted odds across everyone and you get the change in coverage: so many more insured, so many fewer on job plans, and so on.</p></div></div>
+    <div class="step"><div><span class="who">The model does this</span><h3>Let insurers re-price</h3><p>If the people who sign up are healthier than before, insurers' costs per person fall and premiums come down, which draws in a few more people. The model repeats this until premiums settle.</p></div></div>
+    <div class="step"><div><span class="who">The model does this</span><h3>Let employers respond</h3><p>When subsidies make marketplace coverage a better deal, some workers value their job's plan less, and some employers stop offering one. The model estimates how much each worker's household would lose without the job plan, averages that over similar coworkers, and lowers the chance that their employer keeps offering coverage. Workers who lose an offer then choose again from what is left.</p></div></div>
+    <div class="step"><div><span class="who">We do this</span><h3>Check the answer against reality</h3><p>We compare our results with CBO's own published estimates, including some we never used for tuning, and with what actually happened when the extra subsidies ended in 2026.</p></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Cartoon examples</h2>
+  <p class="note">These people are invented for illustration. Their premiums follow the model's actual rules for 2026; the odds are illustrative.</p>
+
+  <h3>1. Dana and the size of the subsidy</h3>
+  <div class="strip">
+    <div class="panel"><span class="cap">Dana, 29, single, earns $39,125</span>
+      <svg viewBox="0 0 240 150" role="img" aria-label="Dana thinking about a $275 a month silver plan">
+        <rect x="0" y="0" width="240" height="150" fill="var(--sky)"/>
+        <circle cx="60" cy="68" r="17" fill="var(--skin)" stroke="var(--fg)" stroke-width="2"/>
+        <path d="M44 62 q16 -22 32 0" fill="var(--fg)"/>
+        <rect x="42" y="88" width="36" height="46" rx="10" fill="var(--accent)" stroke="var(--fg)" stroke-width="2"/>
+        <circle cx="54" cy="68" r="2" fill="var(--fg)"/><circle cx="66" cy="68" r="2" fill="var(--fg)"/><path d="M54 77 q6 -3 12 0" stroke="var(--fg)" stroke-width="2" fill="none"/>
+        <rect x="96" y="14" width="136" height="70" rx="12" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/>
+        <path d="M100 70 L80 74 L104 82" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/>
+        <text x="164" y="38" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="var(--fg)">Silver plan:</text>
+        <text x="164" y="56" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="600" fill="var(--fg)">$275 a month?</text>
+        <text x="164" y="73" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--muted)">Or risk it?</text>
+      </svg>
+      <p>Under 2026 law Dana pays 8.44% of her income for a benchmark silver plan, and the subsidy covers the rest.</p></div>
+    <div class="panel"><span class="cap">The model gives her odds</span>
+      <svg viewBox="0 0 240 150" role="img" aria-label="Bar chart: uninsured 55 percent, marketplace 40 percent, other 5 percent">
+        <rect x="0" y="0" width="240" height="150" fill="var(--surface)"/>
+        <g font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--fg)">
+          <text x="8" y="40">Uninsured</text><text x="8" y="80">Marketplace</text><text x="8" y="120">Other</text></g>
+        <rect x="86" y="28" width="82.5" height="16" fill="var(--off)"/><rect x="86" y="68" width="60" height="16" fill="var(--accent)"/><rect x="86" y="108" width="7.5" height="16" fill="var(--series-b)"/>
+        <g font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--fg)"><text x="174" y="40">55%</text><text x="152" y="80">40%</text><text x="99" y="120">5%</text></g>
+      </svg>
+      <p>Not a single decision but a weighted coin. Thousands of people like Dana in the survey each get their own coin.</p></div>
+    <div class="panel"><span class="cap">Bigger subsidy, new odds</span>
+      <svg viewBox="0 0 240 150" role="img" aria-label="Bar chart after a bigger subsidy: uninsured 35 percent, marketplace 60 percent, other 5 percent">
+        <rect x="0" y="0" width="240" height="150" fill="var(--surface)"/>
+        <g font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--fg)">
+          <text x="8" y="40">Uninsured</text><text x="8" y="80">Marketplace</text><text x="8" y="120">Other</text></g>
+        <rect x="86" y="28" width="52.5" height="16" fill="var(--off)"/><rect x="86" y="68" width="90" height="16" fill="var(--accent)"/><rect x="86" y="108" width="7.5" height="16" fill="var(--series-b)"/>
+        <g font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--fg)"><text x="144" y="40">35%</text><text x="182" y="80">60%</text><text x="99" y="120">5%</text></g>
+        <text x="120" y="144" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--muted)">Silver now costs her $130 a month</text>
+      </svg>
+      <p>With the enhanced credits she would pay 4% of income. Add up every Dana's shift and you have the coverage change.</p></div>
+  </div>
+
+  <h3>2. The Lins and the subsidy cliff</h3>
+  <div class="strip">
+    <div class="panel"><span class="cap">The Lins, 62 and 60, earn $90,000</span>
+      <svg viewBox="0 0 240 150" role="img" aria-label="An older couple facing a $34,700 premium">
+        <rect x="0" y="0" width="240" height="150" fill="var(--sky)"/>
+        <g stroke="var(--fg)" stroke-width="2">
+          <circle cx="42" cy="66" r="15" fill="var(--skin)"/><rect x="26" y="84" width="32" height="44" rx="9" fill="var(--series-b)"/>
+          <circle cx="86" cy="68" r="15" fill="var(--skin)"/><rect x="70" y="86" width="32" height="42" rx="9" fill="var(--accent)"/></g>
+        <path d="M28 60 q14 -18 28 0" fill="var(--off)"/><path d="M72 62 q14 -18 28 0" fill="var(--off)"/>
+        <rect x="118" y="20" width="114" height="64" rx="12" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/>
+        <path d="M122 70 L104 76 L128 80" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/>
+        <text x="175" y="42" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--fg)">Our premium:</text>
+        <text x="175" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="var(--red)">$34,700/year</text>
+        <text x="175" y="76" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--muted)">No help at all</text>
+      </svg>
+      <p>They earn 425% of the poverty line. Under 2026 law the subsidy stops at 400%, so they pay the full price: 39% of their income.</p></div>
+    <div class="panel"><span class="cap">With the enhanced credits</span>
+      <svg viewBox="0 0 240 150" role="img" aria-label="The same couple paying at most $7,650">
+        <rect x="0" y="0" width="240" height="150" fill="var(--sky)"/>
+        <g stroke="var(--fg)" stroke-width="2">
+          <circle cx="42" cy="66" r="15" fill="var(--skin)"/><rect x="26" y="84" width="32" height="44" rx="9" fill="var(--series-b)"/>
+          <circle cx="86" cy="68" r="15" fill="var(--skin)"/><rect x="70" y="86" width="32" height="42" rx="9" fill="var(--accent)"/></g>
+        <path d="M28 60 q14 -18 28 0" fill="var(--off)"/><path d="M72 62 q14 -18 28 0" fill="var(--off)"/>
+        <path d="M36 70 q6 5 12 0" stroke="var(--fg)" stroke-width="2" fill="none"/><path d="M80 72 q6 5 12 0" stroke="var(--fg)" stroke-width="2" fill="none"/>
+        <rect x="118" y="20" width="114" height="64" rx="12" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/>
+        <path d="M122 70 L104 76 L128 80" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/>
+        <text x="175" y="42" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--fg)">At most</text>
+        <text x="175" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="var(--green)">$7,650/year</text>
+        <text x="175" y="76" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--muted)">8.5% of income</text>
+      </svg>
+      <p>The enhanced credits capped premiums at 8.5% of income with no cliff. When they ended, enrollment just above 400% of poverty fell by about 45% in one year.</p></div>
+  </div>
+
+  <h3>3. Why premiums fall when more people sign up</h3>
+  <div class="strip">
+    <div class="panel"><span class="cap">The insurer's pool today</span>
+      <svg viewBox="0 0 240 130" role="img" aria-label="A pool of ten people, four with high costs">
+        <rect x="0" y="0" width="240" height="130" fill="var(--surface)"/>
+        <g stroke="var(--fg)" stroke-width="1.5">
+          <circle cx="30" cy="40" r="11" fill="var(--red)"/><circle cx="70" cy="40" r="11" fill="var(--green)"/><circle cx="110" cy="40" r="11" fill="var(--red)"/><circle cx="150" cy="40" r="11" fill="var(--green)"/><circle cx="190" cy="40" r="11" fill="var(--red)"/>
+          <circle cx="30" cy="80" r="11" fill="var(--green)"/><circle cx="70" cy="80" r="11" fill="var(--red)"/><circle cx="110" cy="80" r="11" fill="var(--green)"/><circle cx="150" cy="80" r="11" fill="var(--green)"/><circle cx="190" cy="80" r="11" fill="var(--green)"/></g>
+        <text x="120" y="116" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--fg)">4 of 10 have big medical bills</text>
+      </svg>
+      <p>Premiums are set to cover the pool's average cost. Red: people with high expected bills. Green: people who rarely see a doctor.</p></div>
+    <div class="panel"><span class="cap">Bigger subsidies bring in healthier people</span>
+      <svg viewBox="0 0 240 130" role="img" aria-label="Six more low-cost people join the pool">
+        <rect x="0" y="0" width="240" height="130" fill="var(--surface)"/>
+        <g stroke="var(--fg)" stroke-width="1.5">
+          <circle cx="22" cy="34" r="9" fill="var(--red)"/><circle cx="50" cy="34" r="9" fill="var(--green)"/><circle cx="78" cy="34" r="9" fill="var(--red)"/><circle cx="106" cy="34" r="9" fill="var(--green)"/><circle cx="134" cy="34" r="9" fill="var(--red)"/><circle cx="162" cy="34" r="9" fill="var(--green)"/><circle cx="190" cy="34" r="9" fill="var(--green)"/><circle cx="218" cy="34" r="9" fill="var(--green)"/>
+          <circle cx="22" cy="72" r="9" fill="var(--green)"/><circle cx="50" cy="72" r="9" fill="var(--red)"/><circle cx="78" cy="72" r="9" fill="var(--green)"/><circle cx="106" cy="72" r="9" fill="var(--green)"/><circle cx="134" cy="72" r="9" fill="var(--green)"/><circle cx="162" cy="72" r="9" fill="var(--green)"/><circle cx="190" cy="72" r="9" fill="var(--green)"/><circle cx="218" cy="72" r="9" fill="var(--green)"/></g>
+        <text x="120" y="112" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--fg)">Now 4 of 16 have big bills</text>
+      </svg>
+      <p>People who rarely need care are the ones most likely to skip insurance when it is expensive, so cheaper premiums draw in mostly green dots.</p></div>
+    <div class="panel"><span class="cap">The average cost falls, so premiums fall</span>
+      <svg viewBox="0 0 240 130" role="img" aria-label="A price tag falling from 100 to 92">
+        <rect x="0" y="0" width="240" height="130" fill="var(--surface)"/>
+        <g font-family="IBM Plex Mono, monospace" font-weight="600">
+          <path d="M30 30 h70 l14 18 l-14 18 h-70 z" fill="var(--off-soft)" stroke="var(--fg)" stroke-width="2"/><text x="64" y="54" text-anchor="middle" font-size="16" fill="var(--fg)">100</text>
+          <path d="M136 52 h70 l14 18 l-14 18 h-70 z" fill="var(--accent-soft)" stroke="var(--fg)" stroke-width="2"/><text x="170" y="76" text-anchor="middle" font-size="16" fill="var(--fg)">92</text></g>
+        <path d="M108 44 q14 2 22 16" stroke="var(--fg)" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--fg)"/></marker></defs>
+        <text x="120" y="116" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--fg)">CBO: about 8% lower</text>
+      </svg>
+      <p>Lower premiums draw in a few more people, which lowers costs a little more. The model repeats this until it settles.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Three words worth knowing</h2>
+  <div class="two">
+    <div class="card"><h3>Microsimulation</h3><p>Simulating each person or family separately and adding them up, instead of working with averages for the whole country.</p></div>
+    <div class="card"><h3>Calibration</h3><p>Tuning the model so it reproduces today's real coverage before asking it about a change.</p></div>
+    <div class="card"><h3>Validation</h3><p>Checking the model against results it was not tuned to. This is the real test, and it is where our replica still falls short in places.</p></div>
+  </div>
+</section>
+</div><!-- /how-it-works -->
+
+<!-- ============================== USES ============================== -->
+<div class="tab" id="uses" role="tabpanel" aria-labelledby="t-uses" hidden>
+<div class="tab-intro">
+  <h2>Ways to use what we have</h2>
+  <p>A scenario now runs in a few minutes on a laptop. What it can be trusted for depends on how far the question sits from what we have validated.</p>
+</div>
+<section>
+  <h2>Ready now, with stated caveats</h2>
+  <div class="two">
+    <div class="card"><h3>Explain a CBO score</h3><p>Break a CBO coverage estimate into its channels: newly subsidized people, insurers re-pricing, people leaving job coverage. Show which assumption drives the number. Good for briefings, Substack posts and answering "why is CBO's number so big (or small)?"</p></div>
+    <div class="card"><h3>Test design variants quickly</h3><p>Compare dozens of versions of a premium tax credit in an afternoon: where the cliff sits, how steeply help phases out, the percentage of income people pay at each level. Report relative differences between designs, which are more reliable than any single level.</p></div>
+    <div class="card"><h3>Who gains and who loses</h3><p>Tables by income band, age, family type and immigration status for marketplace policies. These come straight from the household-level simulation.</p></div>
+    <div class="card"><h3>Show the range of reasonable answers</h3><p>Run the same policy with CBO-consistent price sensitivity and with the much higher responsiveness found in Massachusetts. A range with stated reasons is more useful than a single number, and harder to dismiss.</p></div>
+  </div>
+</section>
+<section>
+  <h2>Ready after the next steps</h2>
+  <ul>
+    <li><b>A pre-score of a bill before CBO publishes:</b> after the projection years, and once the model matches more CBO scores beyond the two enhanced-credit estimates it now reproduces.</li>
+    <li><b>Ten-year coverage paths:</b> available for permanent policies; temporary policies need a transition layer for their first and last years.</li>
+    <li><b>Federal cost estimates:</b> the model computes subsidy amounts per household, but no total has been checked against CBO's cost estimates yet, and its premium response is still 1-2 points smaller than CBO's.</li>
+    <li><b>Policies working through employers:</b> the employer offer model exists and reproduces CBO's employer effects for the enhanced credits; test it on other employer policies before relying on it.</li>
+  </ul>
+</section>
+<section>
+  <h2>Not suitable</h2>
+  <ul>
+    <li><b>State-by-state estimates.</b> The CPS sample is too thin in most states and our premium pool is national. Urban's model is built for this.</li>
+    <li><b>Any number presented as "CBO's estimate."</b> This is our estimate using CBO's published methods.</li>
+    <li><b>Medicare and people over 65,</b> which HISIM2 does not cover.</li>
+  </ul>
+</section>
+</div><!-- /uses -->
+
+<!-- ============================== REACTIONS ============================== -->
+<div class="tab" id="reactions" role="tabpanel" aria-labelledby="t-reactions" hidden>
+<div class="tab-intro">
+  <h2>How people are likely to react to our using it</h2>
+  <p>An outside replica of CBO's model will draw interest and suspicion in roughly equal measure. The reactions below are judgments about likely responses, not predictions from evidence; each comes with what we would do about it.</p>
+</div>
+<section>
+  <div class="two">
+    <div class="card"><h3>CBO staff</h3><p><b>Likely:</b> professional reserve. CBO publishes its methods so outsiders can understand its work, but it does not comment on other estimates and will not endorse ours. Some findings, such as premiums arguing against the $6,700 spending level, could read as criticism.</p><p><b>Our move:</b> never call our numbers CBO's; frame findings as questions about published inputs; share technical notes before anything public.</p></div>
+    <div class="card"><h3>Congressional staff</h3><p><b>Likely:</b> strong interest from offices wanting early estimates, and skepticism from offices that disagree with the conclusions, who will call it advocacy modeling.</p><p><b>Our move:</b> publish the validation table with every number, run requests from both sides on the same terms, and keep a record of how our pre-scores compared with CBO's final ones.</p></div>
+    <div class="card"><h3>Health policy modelers</h3><p><b>Likely:</b> technical curiosity and close questions about parameters and validation, from Urban, RAND, KFF, actuarial firms and universities. This is the audience most able to find real problems.</p><p><b>Our move:</b> invite review before public release; publish documentation of methods and fits; consider releasing code.</p></div>
+    <div class="card"><h3>Journalists</h3><p><b>Likely:</b> they will want one number and a "think tank says CBO is wrong" frame.</p><p><b>Our move:</b> lead with ranges and with what drives them; supply plain explanations like the How it works tab; decline the CBO-is-wrong frame unless a finding truly supports it.</p></div>
+    <div class="card"><h3>Opponents of the policies we study</h3><p><b>Likely:</b> attacks on assumptions, on placeholders, and on ESP's motives.</p><p><b>Our move:</b> list every assumption and departure from CBO, show sensitivity to each, and release only in areas marked ready.</p></div>
+    <div class="card"><h3>Skeptics of AI-built work</h3><p><b>Likely:</b> some will discount anything built with AI assistance.</p><p><b>Our move:</b> say plainly how it was built and point to what can be checked: exact replications of CBO's published code, unit tests against CBO's formulas, and held-out validation. Every number traces to code and data in the repository.</p></div>
+  </div>
+</section>
+<section>
+  <h2>Ground rules we would suggest</h2>
+  <ol>
+    <li>Call it "our estimate using CBO's published methods," never "CBO's estimate."</li>
+    <li>Publish no number from an area marked not yet ready on the Ways to use it tab.</li>
+    <li>Every public number comes with a range and the assumption that drives it.</li>
+    <li>Get one outside modeler to review before the first public release.</li>
+    <li>Track pre-scores against CBO's later scores and publish the record, misses included.</li>
+  </ol>
+</section>
+</div><!-- /reactions -->
+
+<!-- ============================== BLENDING ============================== -->
+<div class="tab" id="blending" role="tabpanel" aria-labelledby="t-blending" hidden>
+<div class="tab-intro">
+  <h2>Should we blend in Urban's and RAND's models?</h2>
+  <p>Two other well-known microsimulation models cover the same ground: the Urban Institute's Health Insurance Policy Simulation Model (HIPSM) and RAND's COMPARE. Both, like HISIM2, simulate households choosing coverage to get the most value. CBO's own staff described the differences in a 2023 Health Affairs appendix, noting that HISIM2 alone projects 11 years ahead and is national only.</p>
+</div>
+<section>
+  <h2>Published estimates side by side</h2>
+  <p>Extending the enhanced credits, change in millions of people under 65 (nonelderly for Urban). Urban's 2026 figures are its estimate of expiration with the sign flipped. RAND has published no estimate of the 2025-26 credits.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Source</th><th>Year</th><th class="n">Insured</th><th class="n">Marketplace</th><th class="n">Employer</th><th class="n">Medicaid</th><th class="n">Premiums</th></tr></thead>
+    <tbody>
+      <tr><td>CBO, permanent (June 2024; premiums September 2025)</td><td>2025-34 average</td><td class="n">+3.4</td><td class="n">+6.9</td><td class="n">−3.5</td><td class="n">+0.5</td><td class="n">−7.6%</td></tr>
+      <tr><td>CBO, through 2028 (December 2025)</td><td>2028</td><td class="n">+4.0</td><td class="n">+6.2</td><td class="n">−2.1</td><td class="n">+0.4</td><td class="n">−9.0%</td></tr>
+      <tr><td>Replica, permanent</td><td>2027-35 average</td><td class="n">+3.64</td><td class="n">+6.65*</td><td class="n">−3.51*</td><td class="n">+0.22*</td><td class="n">−6.5%</td></tr>
+      <tr><td>Urban HIPSM (September 2025)</td><td>2026</td><td class="n">+4.9</td><td class="n">+7.3 subsidized</td><td class="n">−3.2</td><td class="n">+0.4</td><td class="n">about −6%</td></tr>
+      <tr><td>Urban HIPSM (June 2024)</td><td>2025</td><td class="n">+4.1</td><td class="n">+7.2 subsidized</td><td class="n">−4.0</td><td class="n">+0.2</td><td class="n">−5%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">* Scored on 2026. Sources and page references are in <code>references/other_model_estimates.md</code>. Urban's insured gain is larger than CBO's; its employer, marketplace and Medicaid effects are close to CBO's. Urban's premium effect is also smaller than CBO's.</p>
+</section>
+
+<section>
+  <h2>How the three models differ</h2>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>CBO HISIM2</th><th>Urban HIPSM</th><th>RAND COMPARE</th></tr></thead>
+    <tbody>
+      <tr><td>People</td><td>CPS, plus administrative data outsiders cannot get</td><td>Two pooled years of the American Community Survey</td><td>CPS, with SIPP, MEPS and KFF employer data</td></tr>
+      <tr><td>Employers</td><td>Synthetic firms built from tax and claims data</td><td>Firm data from MEPS-IC</td><td>Workers matched to firms in KFF's employer survey</td></tr>
+      <tr><td>Behavior</td><td>Most parameters fitted to coverage targets and employer offer rates</td><td>Fitted in a similar way, from public data only</td><td>Choice parameters fitted to coverage by age and income; firm and spending behavior set externally</td></tr>
+      <tr><td>Geography</td><td>National only</td><td>National, state and some substate</td><td>National and state</td></tr>
+      <tr><td>Code available</td><td>Partial (2019 and 2020 releases)</td><td>Not public</td><td>Not public</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Sources: Hanson et al., Health Affairs 2023 appendix; Urban HIPSM methodology (2020) and update (Buettgens and Banthin, 2022); RAND WR-650 (2009). Jessica Banthin, lead author of CBO's HISIM2 data paper, co-authored Urban's 2022 update, so HIPSM and HISIM2 share some lineage.</p>
+</section>
+<section>
+  <h2>Four ways to "blend," from easiest to hardest</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>What it means</th><th>Feasible?</th><th>Recommendation</th></tr></thead>
+    <tbody>
+      <tr><td>A. Side-by-side ranges</td><td>For each policy, show CBO, our replica, Urban and RAND published estimates in one table</td><td><span class="chip c-ok">now</span></td><td>Do it. The spread across models is honest information about uncertainty, and it costs a literature search.</td></tr>
+      <tr><td>B. Borrow published methods</td><td>Use Urban's calibration to state enrollment data and RAND's public-data approach to firms for the pieces CBO keeps private</td><td><span class="chip c-ok">yes</span></td><td>Done in part. We calibrated marketplace enrollment to CMS data, as Urban does, and built our employer model from public data, closer in spirit to RAND's firm matching than to CBO's IRS-based firms.</td></tr>
+      <tr><td>C. "Settings" for each model</td><td>Tune our one code base to reproduce Urban's or RAND's published responses, giving CBO-like, Urban-like and RAND-like versions</td><td><span class="chip c-mid">later</span></td><td>Worth trying once we have several published estimates for the same policies. Matching one or two numbers does not make it their model, and we should say so.</td></tr>
+      <tr><td>D. One merged model</td><td>Combine the three into a single new model</td><td><span class="chip c-warn">not really</span></td><td>No. Their code is not public, they start from different surveys, and the result would be nobody's model: harder to defend and no longer able to answer "what would CBO say?"</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section>
+  <h2>Bottom line</h2>
+  <p>Keep the CBO replica as the core product: its value is predicting and explaining CBO, which matters because CBO's numbers decide legislation. Add Urban and RAND as outside reference points (option A) now, borrow their published methods where CBO's are private (option B), and consider model settings (option C) later. For state-level questions, Urban's model is the right tool, and we should cite it rather than imitate it.</p>
+  <div class="callout"><b>Gathered</b><p>Urban's published estimates for the enhanced credits are in the table at the top of this tab; RAND has none for these credits. Sources and gaps are listed in the project's <code>references/other_model_estimates.md</code>.</p></div>
+</section>
+</div><!-- /blending -->
+</div><!-- /wrap -->
+
+<script>
+(function () {
+  var ids = ["latest", "charts", "current", "how-it-works", "uses", "reactions", "blending"];
+  function show(id, target) {
+    ids.forEach(function (t) {
+      var on = t === id;
+      document.getElementById(t).hidden = !on;
+      var b = document.getElementById("t-" + t);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+    });
+    if (target) { var el = document.getElementById(target); if (el) el.scrollIntoView(); }
+  }
+  function route() {
+    var h = decodeURIComponent(location.hash.slice(1));
+    if (ids.indexOf(h) >= 0) { show(h); return; }
+    var el = h ? document.getElementById(h) : null;
+    var panel = el ? el.closest(".tab") : null;
+    show(panel ? panel.id : "latest", el ? h : null);
+  }
+  document.querySelectorAll(".tabs button").forEach(function (b, i, all) {
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("aria-controls");
+      if (location.hash !== "#" + id) { location.hash = id; } else { show(id); }
+      var tabs = document.querySelector(".tabs"); if (tabs) tabs.scrollIntoView({ block: "start" });
+    });
+    b.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var n = all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
+      n.focus(); n.click();
+    });
+  });
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+

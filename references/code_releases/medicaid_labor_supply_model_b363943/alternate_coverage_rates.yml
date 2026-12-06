@@ -1,0 +1,61 @@
+fields:
+  marketplace_ee:
+    description: Share gaining Marketplace coverage after losing Medicaid due to eligibility ending.
+    type: number
+    units: percent (decimal)
+    permitted_values: [0, 1]
+
+  esi_ee:
+    description: Share gaining employer-sponsored insurance after losing Medicaid due to eligibility ending.
+    type: number
+    units: percent (decimal)
+    permitted_values: [0, 1]
+
+  marketplace_wr:
+    description: Share gaining Marketplace coverage after losing Medicaid due to failing a work requirement.
+    type: number
+    units: percent (decimal)
+    permitted_values: [0, 1]
+
+  esi_wr:
+    description: Share gaining employer-sponsored insurance after losing Medicaid due to failing a work requirement.
+    type: number
+    units: percent (decimal)
+    permitted_values: [0, 1]
+
+params:
+  0-50% FPL:
+    marketplace_ee: 0
+    esi_ee: 0.065853585
+    marketplace_wr: 0
+    esi_wr: 0.017347948
+
+  50-100% FPL:
+    marketplace_ee: 0.367943602
+    esi_ee: 0.185467243
+    marketplace_wr: 0
+    esi_wr: 0.080523239
+
+  100-138% FPL:
+    marketplace_ee: 0.367724588
+    esi_ee: 0.237073786
+    marketplace_wr: 0
+    esi_wr: 0.144360387
+
+  138-200% FPL:
+    marketplace_ee: 0.352482202
+    esi_ee: 0.243304071
+    marketplace_wr: 0
+    esi_wr: 0.045427973
+
+  50-200% FPL:
+    marketplace_ee: 0.362716797
+    esi_ee: 0.221948367
+    marketplace_wr: 0
+    esi_wr: 0.090103866
+
+  200+% FPL:
+    marketplace_ee: 0.233197205
+    esi_ee: 0.273535458
+    marketplace_wr: 0
+    esi_wr: 0.044378355

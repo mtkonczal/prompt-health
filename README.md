@@ -1,0 +1,53 @@
+# VHIM (Vibe-coded Health Insurance Model)
+
+An experimental, open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
+
+**Status: Experimental prototype.** VHIM is not CBO's internal code, does not use confidential IRS or claims data, and is not an official CBO product. It combines CBO's published open-source components (Premium Growth Model, CPS tax-unit builder, legal-status framework) with an R implementation of a HISIM2-style household choice engine (nested logit for single-person HIUs, generalized nested logit for families), insurer risk-pool repricing with silver-only CSR loading, employer offer responses, and a 2026-2036 multi-year projection layer. Policy modules currently include enhanced ACA tax credits, MediKids (S. 5037), an ACA Marketplace Public Option, and a Medicare Buy-In at 55.
+
+## Honest Validation Summary
+
+- **Strong:** 2026 under-65 baseline coverage totals; aggregate insured gains for temporary and permanent enhanced-PTC extensions (`+4.04M` vs CBO `+4.0M` on S. 3385; `+3.64M` vs `+3.64M` on CBO 61734); work-requirement Medicaid-loss blind test (Switch B PASS, uninsured share `0.880`); bit-identical default-OFF switch discipline.
+- **Not yet publishable for federal dollar tables (D34):** Gross PTC outlays for enhanced credits run 27-33% above CBO because the model produces too few above-400% FPL entrants (~32% vs CBO ~50%) with higher average credits. ACA-expansion repeal blind test failed (Switch A `s_UN = 0.634` vs CBO band `0.38-0.56`). MediKids (S. 5037) Stage 1 and Stage 2 runs are static CY2026 first scores with a wide taste-shifter range (`$43.7B` to `$215.3B`), not CBO-equivalent 10-year scores.
+
+## Repository Map
+
+| Path | Role |
+|---|---|
+| `base_file/` | CPS ASEC 2026 base-file pipeline (`R/01`–`R/12`), PolicyEngine tax/eligibility cache, health spending, legal status, wealth imputation, and `v4`/`v5a` diagnostics |
+| `choice_model/` | Household choice engine (`R/00`–`R/26`), configs (`s14.R`, `configA.R`), CMS PY2026 & KFF lookup CSVs, policy modules (MediKids, Public Option, Medicare Buy-In), unit/identity tests, and `ops/run_gates.sh` |
+| `tax_units/` | R translation of CBO's CPS tax-filing-unit builder (exact replication) |
+| `targets/` | CBO under-65 coverage targets across baseline editions |
+| `pgm_r/` | R translation of CBO's Premium Growth Model |
+| `data_pipeline/` | IPUMS CPS extraction helper |
+| `hisim2_spec/` | Formal HISIM2 household choice, employer offer, and base-file specifications |
+| `references/` | Curated CBO documentation (`MANIFEST.md`, `reading_notes/SYNTHESIS.md`, `text_extracts/`, `code_releases/`) |
+| `docs/` | Plan of record (`NewPath.md`), narrative (`PROJECT_STORY.md`), research memos (`docs/research/`), and archived logs (`docs/archive/`) |
+| `results/` | Curated tracked summary tables (MediKids, Public Option, Medicare Buy-In) |
+| `reports/` | Active HTML briefs (`hisim2_public_memo.html`, `index.html`, `medikids_memo.html` at root) and historical checkpoints (`reports/archive/`) |
+| `reviews/` | Independent technical reviews |
+| `data/` | Gitignored raw and processed datasets (`download_info.txt` provenance tracked) |
+
+## Prerequisites & Quickstart
+
+- **R** (`data.table`, `tidyverse`, `fixest`, `ggplot2`) and **Python 3** (for `base_file/policyengine/.venv`, rebuilt from `requirements.txt`).
+- **Data:** Raw public data (CPS ASEC, MEPS, SCF, CMS OEP/Exchange/URR PUFs, KFF EHBS, CBO Demographic Projections) are gitignored in `data/raw/` with download URLs and SHA256 hashes recorded in `data/raw/*/download_info.txt` and `references/MANIFEST.md`.
+- **CBO reference clones:** `references/code_releases/github/` (pinned in `references/code_releases/github_clones.txt`); `premium-growth-model` is required by `test_homogeneity.R` and `check_projection_identity.R`.
+
+```bash
+# 1. Verify parameter/config invariants (~2 sec)
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_params.R
+
+# 2. Run the full identity and unit gate suite (~40 min, one R process, thread-pinned)
+bash choice_model/ops/run_gates.sh
+
+# 3. Run the 2026-2036 projection with Session 14 defaults
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R --config=choice_model/config/s14.R
+```
+
+## Key Docs
+
+- **`PROJECT_STATE.md`** — Current phase, active switches, open owner decisions, and next steps.
+- **`DECISIONS.md`** — Compact index of all design and empirical rulings (D1–D63).
+- **`AGENTS.md`** — Working rules, pre-registration protocol, compute limits, and known code traps.
+- **`choice_model/README.md`** — Choice-model module map, presets, and CLI usage.
+- **`docs/NewPath.md`** — Plan of record for the HISIM2-grounded policy simulator.

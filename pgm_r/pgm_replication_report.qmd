@@ -1,0 +1,220 @@
+---
+title: "Replicating CBO's Premium Growth Model"
+subtitle: "Winter 2026 baseline, translated from Stata to R"
+date: today
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 2
+    theme: cosmo
+    fontsize: "11pt"
+    page-layout: article
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+# Rerun the full pipeline so this report always reflects the current code.
+# run_pgm.R validates every stage against CBO's committed files and stops if
+# anything is off, so a rendered report implies a passing validation.
+invisible(capture.output(source("run_pgm.R", chdir = FALSE)))
+library(knitr)
+fmt_pct <- function(x, d = 2) formatC(100 * x, format = "f", digits = d)
+```
+
+## What this is
+
+CBO's health insurance simulation model, HISIM2, needs to know how fast private health insurance premiums grow in every projection year. It gets that number from a separate model, the **premium growth model (PGM)**. HISIM2 applies the PGM's growth factor to employer premiums, nongroup premiums, deductibles, out-of-pocket limits, and HSA/HRA contributions.
+
+CBO published the PGM's Stata code, its prepared input data, and its outputs on [GitHub](https://github.com/US-CBO/premium-growth-model). This report documents an R translation of that code and checks it against CBO's own output. It is the first piece of HISIM2 that has been rebuilt outside CBO.
+
+## Did it replicate?
+
+Yes. Each stage of the R code was checked against the file CBO committed for that stage.
+
+```{r validation}
+validation |>
+  dplyr::group_by(Stage = stage) |>
+  dplyr::summarise(
+    `Columns checked` = dplyr::n(),
+    `Missing-value mismatches` = sum(n_missing_mismatch),
+    `Largest relative gap` = formatC(max(max_rel_diff, na.rm = TRUE), format = "e", digits = 1),
+    .groups = "drop"
+  ) |>
+  kable()
+```
+
+```{r gap-stats}
+s4 <- dplyr::filter(validation, stage == "4 forecast")
+max_growth_gap_pp <- 100 * max(s4$max_abs_diff[grepl("^pchange", s4$column)])
+max_level_gap <- max(s4$max_abs_diff[!grepl("^pchange", s4$column)])
+```
+
+The largest gap in any forecast growth rate is `r formatC(max_growth_gap_pp, format = "e", digits = 1)` percentage points, and the largest gap in a premium level is `r formatC(max_level_gap, format = "f", digits = 3)` dollars. Those are rounding differences: Stata stores several intermediate series and all of its CSV files in single precision (about seven significant digits).
+
+## How the model works
+
+The PGM runs in four stages. Each R file mirrors one of CBO's Stata programs.
+
+| Stage | What it does | R file | CBO program |
+|---|---|---|---|
+| 1. Premium history | Private insurance spending per enrollee from the National Health Expenditure Accounts (NHEA), excluding Medigap and the ACA health insurance tax. A second version divides out an age/sex cost index. | `R/01_generate_premiums.R` | `generate_premiums.do` |
+| 2. Merge | One row per year, 1987 to 2036, with every input in its previous and current version. | `R/02_merge.R` | `merge.do` |
+| 3. Nowcast | NHEA data end in 2023. A regression of NHEA growth on KFF and BLS survey growth fills in 2024 and 2025. | `R/03_current_year.R` | `pgm_current_yr.do` |
+| 4. Forecast | A regression of real premium growth on its own lag and six-year income growth, run forward to 2036, plus judgmental adjustments. | `R/04_forecast.R` | `pgm.do` |
+
+### The forecasting equation
+
+$$
+g_t = \alpha + \beta\, g_{t-1} + \gamma\, \bar{y}^{(6)}_t + \varepsilon_t
+$$
+
+where $g_t$ is growth in age/sex-adjusted premiums per enrollee minus growth in the PCE medical price index (PCEMED), and $\bar{y}^{(6)}_t = [\ln Y_t - \ln Y_{t-6}]/6$ is average annual growth in real disposable income per person over the previous six years. It is estimated by OLS on 1999 to 2023. Nominal growth is then $\exp(g_t + \Delta \ln \text{PCEMED}_t) - 1$, using CBO's medical price forecast.
+
+```{r coefs}
+est <- dplyr::filter(coef_table, model == "est3a")
+b <- setNames(est$estimate, est$term)
+se <- setNames(est$std_error, est$term)
+lr <- b[["pdi_real_6yr"]] / (1 - b[["g_lag"]])
+est |>
+  dplyr::transmute(
+    Term = dplyr::recode(term, "(Intercept)" = "Constant", g_lag = "Lagged real premium growth",
+                         pdi_real_6yr = "Six-year real income growth per person"),
+    Estimate = formatC(estimate, format = "f", digits = 3),
+    `Std. error` = formatC(std_error, format = "f", digits = 3)
+  ) |>
+  kable()
+```
+
+*N* = `r est$n[1]`, $R^2$ = `r formatC(est$r_squared[1], format = "f", digits = 2)`.
+
+In steady state, $g^* = (\alpha + \gamma\,\bar{y})/(1-\beta)$. So each percentage point of sustained real income growth per person adds about **`r formatC(lr, format = "f", digits = 2)`** points to real premium growth above medical price inflation. That long-run multiplier drives CBO's projected growth after 2030. It rests on 25 annual observations, and the income coefficient has a *t*-statistic of about `r formatC(b[["pdi_real_6yr"]] / se[["pdi_real_6yr"]], format = "f", digits = 1)`.
+
+## What it shows
+
+![](output/baseline_2026/premium_growth_2026.png)
+
+```{r headline}
+headline |>
+  dplyr::filter(year %in% c(2023:2030, 2033, 2036)) |>
+  dplyr::transmute(
+    Year = year,
+    `Winter 2026 baseline (%)` = formatC(growth_b2026_pct, format = "f", digits = 2),
+    `Spring 2025 baseline (%)` = ifelse(is.na(growth_b2025_pct), "", formatC(growth_b2025_pct, format = "f", digits = 2)),
+    `Winter 2026, no age/sex adjustment (%)` = formatC(growth_b2026_no_demo_pct, format = "f", digits = 2),
+    `Premium per enrollee, Winter 2026 ($)` = formatC(level_b2026_dollars, format = "f", digits = 0, big.mark = ",")
+  ) |>
+  kable(align = "rrrrr")
+```
+
+Premiums per enrollee here are in age/sex-adjusted dollars, normalized to the 2024 insured population. They are NHEA spending per enrollee, which is what premiums must cover, not a quoted premium.
+
+### Why the 2026 forecast went up
+
+CBO's code moves from the previous baseline to the current one by changing one thing at a time. For 2026 premium growth:
+
+```{r bridge}
+fcw <- fc$forecasts
+bridge_years <- 2024:2028
+steps <- c(
+  "Spring 2025 baseline" = "pchange_prem_demo_b2025",
+  "+ new premium history" = "pchange_prem_demo_b2025_step1",
+  "+ new CBO macro forecast" = "pchange_prem_demo_b2025_step2",
+  "+ re-estimated coefficients" = "pchange_prem_demo_b2025_step3",
+  "+ new judgmental adjustments = Winter 2026" = "pchange_prem_demo_b2026"
+)
+bridge <- purrr::imap_dfr(steps, function(col, label) {
+  vals <- fcw[[col]][match(bridge_years, fcw$year)]
+  tibble::tibble(Step = label, !!!setNames(as.list(fmt_pct(vals)), bridge_years))
+})
+kable(bridge, align = c("l", rep("r", length(bridge_years))))
+v26 <- function(col) fcw[[col]][fcw$year == 2026]
+```
+
+Of the `r fmt_pct(v26("pchange_prem_demo_b2026") - v26("pchange_prem_demo_b2025"))`-point upward revision to 2026, `r fmt_pct(v26("pchange_prem_demo_b2026") - v26("pchange_prem_demo_b2025_step3"))` points come from the change in judgmental adjustments. CBO's step 4 (switching to the current specification) is identical to step 3 this year, so it is not shown.
+
+### What the model says without the judgmental adjustments
+
+CBO adds 2.0, 1.5, and 1.5 percentage points to real growth in 2024, 2025, and 2026. Its report attributes these to stakeholder interviews about specialty drugs, GLP-1s, behavioral health, and hospital prices. They are not estimated. The counterfactual below is ours, not CBO's: the same estimated model and data with no adjustments.
+
+```{r no-adjust}
+v_cur <- build_vars(fc$data, p$phi_vintage, p$mad_vintage)
+noadj <- forecast_pgm(fc$fits$est3a, fc$data$year, v_cur$real_demo, v_cur$pdi_real_6yr,
+                      v_cur$lndiff_pcmed, fc$data[[paste0("prem_demo_", p$phi_vintage)]], 2026:2036)
+yrs <- c(2024:2028, 2030, 2036)
+idx <- match(yrs, fc$data$year)
+cmp <- tibble::tibble(
+  Year = yrs,
+  `CBO Winter 2026 (%)` = fmt_pct(fcw$pchange_prem_demo_b2026[match(yrs, fcw$year)]),
+  `No adjustments (%)` = fmt_pct(noadj$pchange[idx])
+)
+kable(cmp, align = "rrr")
+lvl36_cbo <- fcw$prem_demo_b2026[fcw$year == 2036]
+lvl36_no <- noadj$level[fc$data$year == 2036]
+```
+
+Because the model carries each year's growth into the next through the lagged term, and because levels compound, the adjustments leave 2036 premiums per enrollee **`r formatC(100 * (lvl36_cbo / lvl36_no - 1), format = "f", digits = 1)`% higher** than the unadjusted model path. In HISIM2, higher premiums mean larger marketplace subsidies and a larger tax exclusion for employer coverage, so this judgment carries into CBO's budget numbers.
+
+## What was replicated, and what was taken as given
+
+```{r inputs}
+tibble::tribble(
+  ~Input, ~Source, ~`What we used`,
+  "Private insurance spending and enrollment, Medigap, Medicare per enrollee", "CMS NHEA Table 21", "CBO's processed CSV",
+  "ACA health insurance tax, 2014-2020", "Hardcoded by CBO", "CBO's CSV",
+  "Age and sex of the privately insured", "CPS ASEC via IPUMS", "Rebuilt from raw IPUMS microdata (see below)",
+  "Relative health costs by age and sex", "Yamamoto (2013), Society of Actuaries", "CBO's CSV",
+  "Employer premium growth, single and family", "KFF Employer Health Benefits Survey", "CBO's processed growth rates",
+  "Health insurance cost growth", "BLS monthly series (ID not named)", "CBO's processed growth rates",
+  "Income, population, PCE prices, PCE medical prices", "CBO internal macro forecast", "CBO's processed CSV (raw files not public)",
+  "Judgmental adjustments", "CBO analysts", "Hardcoded, as in CBO's code"
+) |> kable()
+```
+
+Every calculation from these inputs to the final forecast was rebuilt in R and matches CBO. Of the steps that turn raw source files into inputs, the CPS age/sex index has been rebuilt from raw data (below). The NHEA, KFF, and BLS steps use public data and could be rebuilt next; CBO's macro forecast is internal.
+
+### The CPS age/sex index, rebuilt from raw IPUMS data
+
+```{r cps-index}
+iv_path <- file.path(root, "pgm_r/output/cps_index/index_validation.csv")
+sv_path <- file.path(root, "pgm_r/output/cps_index/share_validation.csv")
+fc_path <- file.path(root, "pgm_r/output/cps_index/forecast_comparison.csv")
+have_cps <- all(file.exists(c(iv_path, sv_path, fc_path)))
+if (have_cps) {
+  iv <- readr::read_csv(iv_path, show_col_types = FALSE)
+  sv <- readr::read_csv(sv_path, show_col_types = FALSE)
+  fcc <- readr::read_csv(fc_path, show_col_types = FALSE)
+  meta <- readLines(file.path(root, "pgm_r/output/cps_index/run_metadata.txt"))
+}
+```
+
+```{r cps-index-text, results = "asis"}
+if (have_cps) {
+  cat(sprintf(paste0(
+    "CBO builds the index from CPS ASEC microdata it downloads from IPUMS, but commits only the result. ",
+    "We pulled the same variables from IPUMS for survey years 1988 to 2026 (%s) and translated CBO's ",
+    "`create_age_sex_index.do` into `R/01a_age_sex_index.R`. For each survey year it takes the privately ",
+    "insured ages 0 to 64, computes each single-year age and sex group's share of the weighted total, and ",
+    "weights those shares by Yamamoto's (2013) relative cost factors.\n\n",
+    "Our index matches CBO's in every year of both published vintages, to within %s (relative). ",
+    "Every one of the 130 age and sex shares matches to within %s. Rerunning the full model on our index changes ",
+    "no forecast year by more than %s percentage points. The extract also covers the 2026 ASEC, which the next ",
+    "baseline will need.\n"),
+    sub("IPUMS extract: ", "", meta[grepl("^IPUMS extract", meta)]),
+    formatC(max(abs(iv$rel_diff_index)), format = "e", digits = 1),
+    formatC(max(sv$max_abs_diff_share), format = "e", digits = 1),
+    formatC(max(abs(fcc$growth_gap_pp), na.rm = TRUE), format = "f", digits = 6)
+  ))
+} else {
+  cat("Run `Rscript pgm_r/run_cps_index.R` to rebuild the index from IPUMS and fill in this section.\n")
+}
+```
+
+## Sources
+
+- CBO, [premium-growth-model repository](https://github.com/US-CBO/premium-growth-model), commit `r substr(cbo_commit, 1, 7)`.
+- CBO, *Premium Growth Model Annual Report: 2026* (Quarto report in the repository, `docs/report/baseline_2026/report.html`).
+- Dale H. Yamamoto, [*Health Care Costs: From Birth to Death*](https://www.soa.org/resources/research-reports/2013/research-health-care-birth-death/), Society of Actuaries (2013).

@@ -1,0 +1,69 @@
+# --- Large raw and processed data (2.6 GB). Re-download / rebuild with the scripts. ---
+data/**
+!data/**/
+# keep provenance notes for every download
+!data/**/download_info.txt
+
+# --- Python virtualenv for PolicyEngine (900 MB). Rebuild from requirements.txt. ---
+base_file/policyengine/.venv/
+
+# --- Regenerable model outputs (rebuild with tax_units/run_tax_units.R) ---
+tax_units/output/*.rds
+
+# --- Third-party clones of US-CBO repos (own git history). Pinned in
+#     references/code_releases/github_clones.txt ---
+references/code_releases/github/
+
+# --- Hand-downloaded binary source documents (PDF/Excel/zip). Listed in
+#     references/MANIFEST.md; back up separately if needed. ---
+references/**/*.pdf
+references/**/*.xlsx
+references/**/*.xls
+references/**/*.zip
+manual_downloads/
+
+# --- Scratch copies of downloaded data ---
+scratch/downloads/
+scratch/NHE2024_utf8.csv
+
+# --- OS / editor / R / Python cruft ---
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+__pycache__/
+*.pyc
+.claude/settings.local.json
+
+# Saved webpages and assets (HTML/JS/CSS/icons)
+references/**/*.html
+references/**/page_files/
+references/**/*_files/
+
+# --- Large per-run unit tables and runtime outputs in choice_model/output/ (regenerable; curated tables live in results/) ---
+choice_model/output/**/*.rds
+choice_model/output/**/*.csv
+choice_model/output/**/*.log
+choice_model/output/**/*.txt
+choice_model/output/**/*.progress
+choice_model/output/**/*.time
+choice_model/output/**/*.done
+choice_model/output/**/DONE
+choice_model/output/**/*.sh
+choice_model/output/**/*.md
+choice_model/output/**/*.png
+choice_model/output/logs/
+
+# --- Base-file ephemeral check & seed-noise outputs ---
+base_file/output/chk/
+base_file/output/s50*/
+base_file/output/logs/
+base_file/output/wealth_impute.log
+
+# --- Scratch logs & completion markers ---
+scratch/*.log
+scratch/*_done
+scratch/anch_last.csv
+
+# --- Regenerable rendered Quarto report (rebuild via quarto render) ---
+pgm_r/pgm_replication_report.html

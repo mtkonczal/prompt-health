@@ -1,0 +1,425 @@
+# source: references/baselines/2026-02_62380_baseline_subsidies_presentation.pdf | sha256: 824c9e4984b511c13bb8b47a9bdd551b275bc0bc4b081e1f10b6bd73269f183b | cmd: pdftotext -layout references/baselines/2026-02_62380_baseline_subsidies_presentation.pdf -
+CBO’s Baseline Projections
+of Federal Subsidies for
+Health Insurance                                                                  May 11, 2026
+
+
+
+
+Presentation to Congressional Staff
+
+
+
+Phillip L. Swagel, Director
+
+Sean Dunbar, Sarah Masi, and Sarah Sajewski
+Budget Analysis Division
+
+This material was presented at an event hosted by the Paragon Health Institute.
+                                     Overview of Federal Subsidies for
+                                     Health Insurance and Sources of
+                                        Health Insurance Coverage
+
+
+
+
+Unless this document indicates otherwise, all years are federal fiscal years, which run from October 1 to September 30 and are designated by the calendar year in which they end.
+Numbers in the tables and figures may not add up to totals because of rounding.                                                                                                     1
+Composition of Federal Subsidies for Health Insurance,
+2026 to 2036
+                                                 Total cost of federal          Share of total             Share of gross
+Source                                                  subsidies                subsidies                domestic product
+                                                 (trillions of dollars)           (percent)                  (percent)
+Medicare                                                   16.1                        47.9                        3.7                       In CBO’s
+Medicaid and the Children’s Health                                                                                                           projections,
+Insurance Program (CHIP)                                    8.4                        24.9                        2.0                       Medicare accounts
+Employment-based coverage                                   7.2                        21.4                        1.7                       for nearly half of
+Premium tax credits and                                                                                                                      federal subsidies
+related spendinga                                           1.2                        3.7                         0.3                       for health insurance
+Other federal subsidies associated                                                                                                           and covers roughly
+with supplemental or partial benefits                       0.7                        2.2                         0.2                       20 percent of the
+                                                           ——                          ——                          ——                        population.
+Net subsidiesb                                             33.5                        100                         7.8
+
+
+
+
+Data source: Congressional Budget Office, “Federal Subsidies for Health Insurance” (February 2026), www.cbo.gov/data/baseline-projections-selected-programs#6.
+a. Premium tax credits subsidize the purchase of health insurance through the marketplaces established under the Affordable Care Act. Related spending includes programs to
+   subsidize health insurance provided through the Basic Health Program and to stabilize premiums for health insurance purchased by individuals and small employers.
+b. Net subsidies include outlays and revenues but exclude discretionary outlays (such as spending on veterans’ health programs) or outlays made by the federal government in its
+   capacity as an employer (such as spending on the Federal Employees Health Benefits program and the military’s TRICARE health program).                                          2
+Average Annual Enrollment in Health Insurance, Calendar Years
+2026 to 2036
+
+
+                                                     Number of                            Share of
+ Source of coverage                                  enrollees                         the population
+                                                     (millions)                           (percent)                                   Nearly half of the
+                                                                                                                                      population has
+ Medicare                                                 69.6                                19.7                                    employment-based
+                                                                                                                                      coverage, which
+ Medicaid and CHIP                                        73.0                                20.6
+                                                                                                                                      accounts for about
+ Employment-based coverage                               169.0                                47.7
+                                                                                                                                      20 percent of
+ Nongroup coverage and the                                                                                                            federal subsidies.
+ Basic Health Program                                     19.3                                5.5
+ Other                                                    7.0                                 2.0
+ Uninsured                                                36.1                                10.2
+
+
+
+
+Data source: Congressional Budget Office, “Federal Subsidies for Health Insurance” (February 2026), www.cbo.gov/data/baseline-projections-selected-programs#6.
+Estimates of health insurance coverage reflect average monthly enrollment during a calendar year and include spouses and dependents covered under family policies. Estimates
+for each source of health insurance exclude people with supplemental or partial coverage that, on its own, would not provide financial protection against major medical expenses. In
+addition, to better align estimates with underlying data about coverage, the agency does not assign people reporting multiple sources of coverage to a primary source. As a result, the
+sum of enrollment in each source and the number of uninsured people exceeds the total population.                                                                                         3
+Enrollment in Health Insurance, Calendar Years 2026 and 2036
+
+
+
+                                                                                                                                   In CBO’s projections,
+                                                                                                                                   enrollment in Medicare
+                                                                                                                                   grows, driven by an
+                                                                                                                                   increase in the population
+                                                                                                                                   age 65 or older.
+                                                                                                                                   By contrast, enrollment in
+                                                                                                                                   Medicaid and CHIP
+                                                                                                                                   declines, mainly because of
+                                                                                                                                   provisions of the 2025
+                                                                                                                                   reconciliation act (Public
+                                                                                                                                   Law 119-21) that are
+                                                                                                                                   scheduled to take effect
+                                                                                                                                   over the next several years.
+
+
+
+Data source: Congressional Budget Office, “Federal Subsidies for Health Insurance” (February 2026), www.cbo.gov/data/baseline-projections-selected-programs#6.
+Estimates of health insurance coverage reflect average monthly enrollment during a calendar year and include spouses and dependents covered under family policies. Estimates for
+each source of health insurance exclude people with supplemental or partial coverage that, on its own, would not provide financial protection against major medical expenses.      4
+Growth in Projections of Mandatory Outlays From 2026 to 2036
+
+
+
+                                                                Billions of dollars
+                                                                                                       Total
+                                                                                     Total            growth
+                                                           2026         2036        change           (percent)
+                                                                                                                                          In CBO’s projections,
+                                                                                                                                          Medicare is the
+   Mandatory outlays                                                                                                                      fastest-growing
+      Social Security benefits                             1,659        2,739        1,080                65                              component of
+      Medicare                                             1,287        2,421        1,134                88                              mandatory outlays.
+      Medicaid                                               708          981          273                39
+                                                                                                                                          Spending on Medicare
+      Premium tax credits                                    100          132           31                31
+                                                                                                                                          is estimated to
+      Veterans’ income security                              231          370          139                60
+                                                                                                                                          increase by 88 percent
+      Federal civilian and military retirement               197          259           62                31
+                                                                                                                                          from 2026 to 2036.
+      Other                                                  759          802           43                 6
+
+
+
+
+Data source: Congressional Budget Office, The Budget and Economic Outlook: 2026 to 2036 (February 2026). For notes about this table, see the online version at
+https://tinyurl.com/y9aawskk.                                                                                                                                      5
+Baseline Projections: Medicare
+
+
+
+
+                                 6
+Components of Medicare Outlays and Receipts
+
+
+ Billions of dollars
+
+                                                                                           Projected
+
+                                                                    2025                2036         2026–2036
+ Medicare benefit spending
+      Part A fee-for-service                                          234                373              3,322                     Medicare spending
+      Part A group plans                                              207                416              3,502                     exceeds $16 trillion
+      Part B fee-for-service                                          259                445              3,729                     over the 2026–2036
+      Part B group plans                                              315                833              6,229                     period, in CBO’s
+      Part D                                                          163                352              2,972                     February 2026
+ Mandatory outlays for administration                                   3                  3                 29                     projections.
+ Discretionary outlays                                                9                  12                 113
+ Offsetting receipts                                               -192                -451              -3,556
+                                                                  ———                 ———                ———
+ Net mandatory outlays                                              988               1,970              16,227
+
+
+
+
+Data source: Congressional Budget Office, “Medicare” (February 2026), www.cbo.gov/data/baseline-projections-selected-programs#10.                          7
+Changes in Projections of Net Mandatory Outlays for Medicare,
+2026 to 2035
+
+
+
+
+                                               Technical changes are the
+                                               main driver of the projected
+                                               increase in net mandatory
+                                               outlays for Medicare.
+                                               Legislative and economic
+                                               changes have comparatively
+                                               small effects on CBO’s
+                                               projections.
+
+
+
+
+Data source: Congressional Budget Office.                                     8
+Technical Changes to Projections of Net Mandatory Outlays
+for Medicare, 2026 to 2035
+
+
+
+
+                                                                                                             An increase in projected
+                                                                                                             Part D spending is the
+                                                                                                             main driver of the technical
+                                                                                                             changes to CBO’s
+                                                                                                             baseline projections since
+                                                                                                             January 2025.
+
+
+
+
+Data source: Congressional Budget Office. FFS = Medicare fee-for-service program; MA = Medicare Advantage.                                  9
+Medicare Part D Spending per Beneficiary
+
+                                                                                                                                   Bids from private insurance
+                                                                                                                                   plans that administer the
+                                                                                                                                   Part D benefit anticipated a
+                                                                                                                                   35 percent increase in their
+                                                                                                                                   annual per-enrollee costs in
+                                                                                                                                   2026—which was higher
+                                                                                                                                   than CBO expected.
+                                                                                                                                   CBO therefore increased its
+                                                                                                                                   projection of Medicare
+                                                                                                                                   spending on prescription
+                                                                                                                                   drugs over the 2026–2035
+                                                                                                                                   period by $0.6 trillion.
+                                                                                                                                   Part D spending per
+                                                                                                                                   beneficiary in 2035 is now
+                                                                                                                                   projected to exceed $4,000,
+                                                                                                                                   up from less than $3,000 in
+                                                                                                                                   the January 2025 baseline
+                                                                                                                                   projections.
+
+
+Data source: Congressional Budget Office, The Budget and Economic Outlook: 2026 to 2036 (February 2026). For notes about this figure, see the online version at
+https://tinyurl.com/4xbyrek8.                                                                                                                                     10
+Baseline Projections: Medicaid
+
+
+
+
+                                 11
+Medicaid Spending
+
+
+
+
+                                            CBO's February 2026
+                                            projections of Medicaid
+                                            spending are lower than the
+                                            agency's January 2025
+                                            projections. The estimated
+                                            effects of the 2025
+                                            reconciliation act are the
+                                            main driver of that
+                                            decrease. Those effects are
+                                            partly offset by technical
+                                            changes.
+
+
+
+
+Data source: Congressional Budget Office.                                 12
+Changes in Projections of Medicaid Outlays, 2026 to 2035
+
+
+
+
+                                               Projected Medicaid
+                                               spending decreased
+                                               mainly because of
+                                               legislative changes
+                                               resulting from the 2025
+                                               reconciliation act.
+
+
+
+
+Data source: Congressional Budget Office.                                13
+Annual Growth in Medicaid Spending
+
+
+
+
+Data source: Congressional Budget Office.   14
+Changes in Projections of Medicaid Outlays, 2026 to 2035
+
+
+
+
+                                                 Projected spending on
+                                                 Medicaid is also
+                                                 influenced by
+                                                 technical changes that
+                                                 reflect underlying
+                                                 program growth.
+
+
+
+
+Data source: Congressional Budget Office.                                 15
+Historical Medicaid Spending and Enrollment
+
+
+
+
+                           Spending         Enrollment
+                                                         Medicaid
+                                                         spending
+                                                         continued to
+                                                         grow even as
+                                                         enrollment in
+                                                         the program
+                                                         declined.
+
+
+
+
+Data source: Congressional Budget Office.                                16
+Average Monthly Enrollment in Medicaid, by Eligibility Category
+
+
+
+                                                       Millions of people
+                                                                                 Total     In CBO’s February
+Eligibility category                                                   Total    growth     2026 projections,
+                                                     2026     2036    change   (percent)   enrollment in Medicaid
+                                                                                           continues to decline
+   Aged                                                8        9         1       18       from 2026 to 2036,
+   Blind and disabled                                  9       10         1        9       driven mainly by
+   Children                                           31       29        -3       -9       provisions in the 2025
+   Adults in traditional eligibility categories       17       16        -1       -9       reconciliation act that
+   Adults made eligible by the Affordable Care Act    17       10        -7      -40       affect the Medicaid
+                                                     ——       ——        ——                 expansion population.
+   Total, average monthly enrollment                  82       73        -9
+
+
+
+
+Data source: Congressional Budget Office.                                                                            17
+Continued Growth in Medicaid Spending
+
+Data from Monthly Treasury Statements, which track monthly Medicaid spending, indicate
+that fiscal year 2026 has seen two months with the greatest amount of Medicaid spending
+then on record. (The previous high-water mark was March 2023.)
+
+The five highest amounts of Medicaid spending in a single month:
+   ▪ $67.8 billion (March 2026)
+   ▪ $65.3 billion (December 2025)
+   ▪ $64.4 billion (March 2023)
+   ▪ $62.1 billion (July 2025)
+   ▪ $60.4 billion (September 2025)
+
+CBO’s analysis and anecdotal feedback from industry stakeholders suggest that key drivers
+of spending include prescription drugs, home- and community-based services, and
+behavioral health services (in particular, Applied Behavioral Analysis services).
+
+
+
+Data sources: Congressional Budget Office; Department of the Treasury.                      18
+  Baseline Projections:
+Premium Tax Credits and
+   Related Spending
+
+
+
+
+                          19
+Components of Premium Tax Credits and Related Spending in
+CBO’s February 2026 Baseline Projections
+
+Billions of dollars
+
+                                                                             2026                           2036                       2026–2036
+  Outlays for the premium tax credit                                            88                           116                              967
+  Revenue reductions from the premium tax credit                                17                           12                               119
+
+  Outlays for ACA section 1332 waivers
+  and the Basic Health Programa,b                                               12                            16                              142
+  Collections for risk adjustmentc                                              -13                           -18                             -157
+  Payments for risk adjustmentc                                                12                             18                              155
+                                                                               ——                            ——                              ——
+  Total                                                                        117                           144                             1,227
+
+Data source: Congressional Budget Office, “Premium Tax Credit and Related Spending” (February 2026), www.cbo.gov/data/baseline-projections-selected-programs#29.
+a. Section 1332 of the ACA allows states to apply for federal waivers for some of the act’s rules governing insurance markets and to receive federal assistance in paying for programs
+that offer health insurance. To obtain a waiver, a state’s proposal must be budget neutral and must provide insurance coverage that is comparable to coverage required by the ACA.
+b. The Basic Health Program allows states to establish a coverage program primarily for people whose income is between 138 and 200 percent of the federal poverty level. The
+federal government provides states with funding equal to 95 percent of the amount in subsidies for which enrollees would otherwise have been eligible through a marketplace. Only
+the District of Columbia, Minnesota, and Oregon currently operate such programs. Estimates include enrollment in New York’s Essential Plan, which is funded through a section 1332
+waiver and mirrors the Basic Health Program, with eligibility up to 250 percent of the federal poverty level. New York’s Essential Plan is anticipated to transition to the Basic Health
+Program in 2026.
+c. The risk adjustment program is intended to stabilize premiums in the nongroup and small-group markets. The federal government collects fees from insurers with enrollees who are
+relatively more healthy and makes roughly offsetting payments to insurers with enrollees who are relatively less healthy.                                                                  20
+Changes in Projections of the Net Deficit Effects of Premium
+Tax Credits and Related Spending, 2026 to 2035
+
+                                                                                          In CBO's February 2026
+                                                                                          projections, costs for
+                                                                                          premium tax credits and
+                                                                                          related spending are lower
+                                                                                          than previously estimated.
+                                                                                          Finalized in June 2025, the
+                                                                                          marketplace rule changed
+                                                                                          enrollees’ premium
+                                                                                          contributions, enrollment
+                                                                                          periods, verification
+                                                                                          procedures, and payment
+                                                                                          requirements for
+                                                                                          purchasing health
+                                                                                          insurance through the
+                                                                                          marketplaces established
+                                                                                          by the ACA.
+
+
+
+Data sources: Congressional Budget Office and staff of the Joint Committee on Taxation.                                 21
+Changes in Projections of Average Enrollment in the ACA Market-
+places and Basic Health Program, Calendar Years 2026 to 2035
+
+                                               The marketplace rule is
+                                               projected to reduce
+                                               average annual
+                                               enrollment in the ACA
+                                               marketplaces.
+                                               Legislative changes
+                                               from provisions in the
+                                               2025 reconciliation act
+                                               are projected to reduce
+                                               enrollment in the ACA
+                                               marketplaces and the
+                                               Basic Health Program—
+                                               particularly provisions
+                                               related to immigration
+                                               and modifying
+                                               processes to reduce
+                                               improper enrollments.
+
+
+
+Data source: Congressional Budget Office.                                22
+

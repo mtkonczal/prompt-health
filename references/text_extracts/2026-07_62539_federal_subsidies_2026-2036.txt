@@ -1,0 +1,1847 @@
+# source: references/baselines/2026-07_62539_federal_subsidies_2026-2036.pdf | sha256: ef8b15574d082243506115a5e4f70d666f8f71d8ab07ea3053d3c32ff41db5cf | cmd: pdftotext -layout references/baselines/2026-07_62539_federal_subsidies_2026-2036.pdf -
+                                Federal Subsidies for Health
+                                   Insurance, 2026 to 2036
+
+
+
+
+© Garun.Prdt/Shutterstock.com
+
+
+
+
+                                                      JULY | 2026
+At a Glance
+
+The federal government subsidizes health insurance for most Americans through various programs
+and tax provisions. The Congressional Budget Office and the staff of the Joint Committee on
+Taxation (JCT) regularly prepare projections of the federal costs of those subsidies and the number of
+people with health insurance coverage through different sources. This report presents details under-
+lying the projections released in February 2026, including details about health insurance coverage
+by age and income, factors underlying growth in federal subsidies, and the effects of legislation and
+administrative actions.
+
+Federal Subsidies. In 2026, federal subsidies for health insurance, net of related payments to
+the government, are projected to equal $2.4 trillion, or 7.4 percent of gross domestic product
+(GDP). In CBO and JCT’s projections, those subsidies grow by 65 percent, reaching $3.9 trillion,
+or 8.4 percent of GDP, in 2036. Subsidies for Medicare contribute most to that overall growth,
+increasing by $900 billion.
+Over the entire 2026–2036 period, federal subsidies for health insurance total $33.6 trillion,
+distributed as follows:
+• Medicare—$16.1 trillion (48 percent),
+• Medicaid and the Children’s Health Insurance Program (CHIP)—$8.4 trillion (25 percent),
+• Employment-based coverage—$7.2 trillion (21 percent),
+• The premium tax credit and related spending—$1.2 trillion (4 percent), and
+• Supplemental or partial benefits—$0.7 trillion (2 percent).
+Health Insurance Coverage. An average of 318 million people are projected to have health insurance
+in any given month from 2026 to 2036; nearly 50 percent of the total population would be enrolled
+in employment-based coverage. An average of 36 million people—10 percent of the population—are
+projected to be uninsured in any given month over that period.
+
+The number of uninsured people in CBO’s projections grows from 30 million in 2026 to 37 mil-
+lion in 2036, largely because of provisions of the 2025 reconciliation act that are expected to reduce
+enrollment in Medicaid and CHIP and, to a lesser extent, in the health insurance marketplaces
+established by the Affordable Care Act and the Basic Health Program. About 60 percent of uninsured
+people in 2036 would be eligible for subsidized coverage.
+
+
+
+
+                                                                      www.cbo.gov/publication/62539
+Contents
+
+
+Federal Subsidies for Health Insurance, 2026 to 2036                                                   1
+
+Overview of Sources of and Subsidies for Health Insurance                                             2
+
+Composition of Federal Subsidies for and Enrollment in Health Insurance Coverage                       3
+
+Growth in Federal Subsidies for Health Insurance                                                       4
+
+Factors Underlying Growth in Federal Subsidies for Health Insurance                                   5
+
+Average Federal Subsidies for People With Subsidized Coverage                                         6
+
+Changes in Coverage Among Age Groups                                                                   7
+
+Differences in Coverage Among Income Groups for People Younger Than 65                                8
+
+Medicare                                                                                              9
+
+Medicaid and CHIP                                                                                     10
+Policy Changes                                                                                        10
+Changes in Enrollment and Spending                                                                    11
+Enrollment and Federal Spending, by Eligibility Category                                              12
+
+The Premium Tax Credit and Related Spending                                                           13
+Policy Changes                                                                                        13
+Changes in Enrollment and Spending                                                                    14
+
+Private Health Insurance Premiums                                                                     15
+
+The Uninsured Population                                                                              16
+Eligibility for Subsidized Coverage                                                                   16
+Access to Coverage Among Uninsured People Younger Than 65, by Income                                  17
+
+Uncertainty                                                                                           18
+
+Appendix A: Details of CBO and JCT’s Projections of Health Insurance Coverage and Federal Subsidies   19
+
+Appendix B: Data and Methods Underlying CBO’s Projections                                             23
+
+Appendix C: Projections of Per-Beneficiary Spending in Medicare Advantage and the
+  Medicare Fee-for-Service Program                                                                    27
+
+Appendix D: Related Publications                                                                      33
+
+About This Document                                                                                   34
+Notes About This Report
+
+The estimates presented in this report underlie the Congressional Budget Office’s February 2026
+baseline budget projections. They are based on CBO’s February 2026 economic projections and
+incorporate the effects of legislation enacted through January 14, 2026. The baseline projections,
+which reflect the assumption that current laws governing taxes and spending would generally remain
+unchanged, serve as a benchmark for assessing proposed policy changes.
+
+The population referred to in this report is the Social Security area population, which includes all
+residents of the 50 states and of the District of Columbia, as well as civilian residents of U.S. ter-
+ritories. It also includes federal civilian employees and members of the U.S. Armed Forces living
+abroad and their dependents, U.S. citizens living abroad, and noncitizens living abroad who are
+eligible for Social Security benefits.
+
+Estimates of health insurance coverage reflect average monthly enrollment during a calendar year.
+Those estimates include spouses and dependents covered under family policies and exclude people
+with supplemental or partial coverage that, on its own, would not provide financial protection against
+major medical expenses. Estimates of employment-based coverage include people enrolled in veterans’
+health care programs, the Federal Employees Health Benefits (FEHB) program, and the military’s
+TRICARE health care program.
+
+Federal subsidies for health insurance include both outlays (also referred to as spending in this report)
+and reductions in revenues. Estimates exclude discretionary outlays (such as spending on veterans’ health
+care programs), outlays made by the federal government in its capacity as an employer (such as spending
+on FEHB and TRICARE), and certain reductions in revenues (such as the medical expense deduction).
+In 2026, discretionary outlays for veterans’ health care programs, FEHB, and TRICARE are estimated
+to total $196 billion; mandatory outlays for those programs are estimated to total $91 billion.
+
+Estimates of average subsidies per enrollee are for calendar years. All other estimates of federal
+spending and revenues are for federal fiscal years, which run from October 1 to September 30 and are
+designated by the calendar year in which they end.
+
+Income in this report is measured as a percentage of the federal poverty guidelines, commonly known as
+the federal poverty level (FPL). In most states, the FPL in 2026 begins at $15,960 of modified adjusted
+gross income for a single person and increases by $5,680 for each additional person in a household.
+
+Numbers may not add up to totals because of rounding.
+
+All figures related to enrollment, spending on Medicare, and spending on Medicaid and the
+Children’s Health Insurance Program are based on estimates by CBO. All other figures are based on
+estimates by CBO and the staff of the Joint Committee on Taxation.
+Federal Subsidies for Health Insurance,
+2026 to 2036
+
+Most Americans’ health insurance is subsidized by the federal government, either through a program such as Medicare
+or Medicaid or through tax provisions.
+
+This report, the latest in a regular series, presents the Congressional Budget Office and the staff of the Joint Committee
+on Taxation’s (JCT’s) projections of what health insurance coverage and the federal costs of that coverage would look
+like over the next 10 years if current laws governing taxes and spending generally remained unchanged.
+
+These projections underlie CBO’s baseline budget projections, which serve as a benchmark for assessing the budget-
+ary effects of proposed policy changes. They reflect CBO’s economic and demographic projections as well as data
+on health insurance enrollment and premiums; they also incorporate the effects of enacted legislation, including the
+2025 reconciliation act (Public Law 119-21), which made significant changes to Medicaid and to the health insurance
+marketplaces established under the Affordable Care Act (ACA).
+
+For a list of CBO’s recent publications on policies that affect health insurance coverage, including provisions of the
+2025 reconciliation act and a final rule related to the marketplaces that was published by the Department of Health
+and Human Services in June 2025, see Appendix D.
+2   Federal Subsidies for Health Insurance, 2026 to 2036                                                                                             July 2026
+
+
+
+
+    Overview of Sources of and Subsidies for Health Insurance
+    Eligibility to enroll in coverage and federal subsidies for that coverage differ among sources of
+    health insurance. The sources in the table below are listed in descending order by total federal
+    subsidies in 2026.
+
+
+                                                      Eligibility                                                 Federal subsidies
+
+    Medicare                  People typically become eligible for Medicare at age         The federal government pays for most of the cost of
+                              65. About one-tenth of enrollees are people younger          Medicare coverage through the Hospital Insurance Trust
+                              than 65 who receive benefits from the Social Security        Fund, which is financed largely through payroll taxes, and
+                              Disability Insurance program or have certain medical         the Supplementary Medical Insurance Trust Fund, which is
+                              conditions.                                                  financed through payments from the Treasury’s general fund
+                                                                                           and covers outpatient services and prescription drugs.
+
+    Medicaid and the          Eligibility for both Medicaid and CHIP varies by state.      The federal government provides about two-thirds of all
+    Children’s Health                                                                      funding, and states finance the remainder.
+                              Medicaid generally covers children, parents, pregnant
+    Insurance Program         women, older adults, people with disabilities, and some
+    (CHIP)                    childless adults, particularly in states that expanded
+                              Medicaid eligibility under the ACA.
+                              CHIP primarily covers children in families with income
+                              above their state’s Medicaid eligibility threshold but
+                              below a state-determined limit. States may operate their
+                              CHIP program as an expansion of Medicaid, a separate
+                              program, or a combination of those two approaches.
+
+
+    Employment-based          Full-time workers, workers employed by large                 The federal government subsidizes employment-based
+    coverage                  employers, and workers with higher income are more           coverage by generally excluding amounts paid by employers
+                              likely to have an offer of employment-based coverage         and employees for health insurance premiums from income
+                              than part-time or seasonal workers, workers employed         and payroll taxes. That exclusion subsidizes about 30 percent
+                              by small employers, and workers with lower income.           of the cost of premiums, on average.
+                              Most full-time workers and their dependents are enrolled     People with higher income, who are taxed at higher rates
+                              in employment-based coverage.                                on the additional dollars they earn, generally receive larger
+                                                                                           subsidies for a given premium.
+
+
+    Nongroup coverage         Nongroup health insurance is private health coverage         For eligible enrollees in the marketplaces, the federal
+    and the Basic Health      that is purchased by an individual through the               government offers a premium tax credit that reduces out-of-
+    Program                   marketplaces established by the ACA or outside the           pocket costs for premiums.
+                              marketplaces, rather than being obtained through             For states that modify their nongroup market through
+                              an employer.                                                 waivers under section 1332 of the ACA, the federal
+                              People purchasing coverage through the marketplaces          government provides funding equal to any reductions in the
+                              may qualify for the premium tax credit, which subsidizes     premium tax credit that result from the waiver.
+                              that coverage, if they are within certain income ranges,     For states that establish a Basic Health Program, the federal
+                              are ineligible for other sources of subsidized coverage,     government provides much of the cost of coverage.
+                              and meet other eligibility criteria.
+                                                                                           Altogether, the federal government subsidizes about
+                              In addition, under the ACA, states have the option to        50 percent of the costs of nongroup coverage and the Basic
+                              establish a Basic Health Program intended primarily          Health Program.
+                              for people with income between 138 and 200 percent
+                              of the federal poverty level (FPL). Three states and the
+                              District of Columbia have established such programs.
+
+
+    Other coverage            Other sources of coverage include student health plans,      Federal funding for correctional facilities and the Indian
+                              state-sponsored health plans, correctional facilities, the   Health Service is excluded from this report because it mostly
+                              Indian Health Service, and foreign sources of coverage.      takes the form of discretionary outlays, which are subject to
+                                                                                           future appropriation action by lawmakers.
+July 2026                                                                                             Federal Subsidies for Health Insurance, 2026 to 2036   3
+
+
+
+
+Composition of Federal Subsidies for and Enrollment in
+Health Insurance Coverage
+Total federal subsidies are larger for Medicare than for other types of coverage. Although the
+program does not cover the largest number of people, the federal government subsidizes a
+larger share of health care costs for its enrollees, who use more health care services, on average,
+than people with other types of coverage. Employment-based coverage has the largest number
+of enrollees, but subsidies for that coverage tend to be smaller because the tax benefit amounts
+to only a portion of the cost of the premium based on a person’s marginal tax rate. The federal
+costs of subsidies are smallest for nongroup coverage and coverage through the Basic Health
+Program because relatively few people receive those subsidies (which are provided through the
+premium tax credit and related spending).
+
+CBO’s estimates of enrollment and subsidies for a given source of coverage exclude supplemental
+or partial coverage that, on its own, would not provide financial protection against major medical
+expenses. In addition, to better align its estimates with underlying data on coverage, CBO does
+not assign people reporting multiple sources of coverage to a primary source. As a result, the sum
+of enrollment in each source and the number of uninsured people exceeds the total population.
+Total Federal Subsidies for Health Insurance Over the 2026–2036 Period
+Trillions of dollars
+                                                   Total = 33.6
+
+
+                                                                                                                         In CBO’s projections, over
+                                                                                                                         the 2026–2036 period,
+                                                                                                                         subsidies for Medicare
+                                                                        Medicaid        Employment-based                 represent nearly half of
+                                          Medicare                      and CHIP                coverage
+                                                                                                                         federal subsidies for health
+                                               16.1                          8.4                      7.2
+                                           (47.9%)                       (24.9%)                  (21.4%)                insurance. Subsidies for
+                                                                                                                         Medicaid and employment-
+                                                                          Premium tax credit                             based coverage account for
+                                                                        and related spending
+                                                                                          1.2     Supplemental or        most of the rest.
+                                                                                       (3.7%)      partial benefits
+                                                                                                               0.7
+                                                                                                            (2.2%)
+
+
+Average Annual Enrollment in Health Insurance Over the 2026–2036 Period, by Source of Coverage
+Millions of people
+
+
+                                        Medicare                             70
+                                                                                                                         In each year, the average
+                               Medicaid and CHIP                              73                                         number of people enrolled
+                                                                                                                         in employment-based
+                       Employment-based coverage                                                                 169     coverage, 169 million, is
+                                                                                                                         about equal to the sum
+ Nongroup coverage and the Basic Health Program               19
+                                                                                                                         of enrollees in all other
+                                  Other coverage          7                                                              sources of coverage. An
+                                                                                                                         average of 36 million
+                                       Uninsured                   36                                                    people are uninsured.
+
+                                                      0       30        60         90       120        150        180
+4   Federal Subsidies for Health Insurance, 2026 to 2036                                                                                    July 2026
+
+
+
+
+    Growth in Federal Subsidies for Health Insurance
+    Total federal subsidies for health insurance are projected to grow faster than the overall econ-
+    omy over the next decade. In CBO’s projections, those subsidies grow by 65 percent between
+    2026 and 2036, from $2.4 trillion to $3.9 trillion. Gross domestic product (GDP), a mea-
+    sure of the size of the economy, increases by 46 percent over the same period. Because total
+    subsidies grow faster than the overall economy, subsidies as a percentage of GDP increase by
+    about 1 percentage point.
+
+
+
+    Federal Subsidies for Health Insurance, 2026 and 2036
+    Billions of dollars
+
+                                                                                                            Total
+
+                                                                         2026                          Total Subsidies
+                                         Medicare
+                                                                                                2036
+                                                                                                               3,913     More than half of the
+                                                                                                                         projected $1.5 trillion
+                              Medicaid and CHIP                                                                          increase in total federal
+                                                                                                                         subsidies stems from
+                                                                                                       2,365             Medicare. Subsidies for
+                    Employment-based coverage
+                                                                                                                         Medicare are projected to
+       Premium tax credit and related spending
+                                                                                                                         nearly double over the next
+                                                                                                                         decade, increasing by about
+                                                                                                                         $900 billion, or 86 percent.
+                 Supplemental or partial benefits
+
+                                                     0     500       1,000       1,500     2,000         2026 2036
+
+
+    Federal Subsidies for Health Insurance as a Percentage of GDP, 2026 and 2036
+    Percent
+                                                                                                           Total
+
+                                                                                 2026                  Total Subsidies   From 2026 to 2036, total
+                                         Medicare
+                                                                                         2036                            federal subsidies are
+                                                                                                               8.4       projected to increase by
+                               Medicaid and CHIP                                                         7.4             about 1 percentage point as
+                                                                                                                         a percentage of GDP.
+                    Employment-based coverage
+                                                                                                                         Subsidies for Medicare
+                                                                                                                         and employment-based
+       Premium tax credit and related spending
+                                                                                                                         coverage are projected to
+                                                                                                                         grow the most quickly in
+                 Supplemental or partial benefits                                                                        relation to GDP.
+
+                                                     0     1     2           3      4       5            2026 2036
+July 2026                                                                                     Federal Subsidies for Health Insurance, 2026 to 2036   5
+
+
+
+
+Factors Underlying Growth in Federal Subsidies for
+Health Insurance
+CBO attributed the projected growth in federal subsidies to three factors.
+
+Growth in prices for health care services contributes to growth in subsidies for each source of
+health insurance.
+
+Growth in the average real subsidy per beneficiary, largely due to beneficiaries’ greater use of
+medical care, also contributes to growth in subsidies for each source of health insurance. (Real
+subsidies are nominal subsidies that have been adjusted to remove the effects of price growth.)
+
+Increases in enrollment are expected to increase subsidies for Medicare and
+employment-based coverage over the next decade.
+
+For more information about the methods underlying CBO’s estimates, see Appendix B.
+Composition of Growth in Federal Subsidies for Health Insurance Over the 2026–2036 Period
+Percentage points
+                                 Medicare                               Medicaid and CHIP
+
+
+     Total
+  Total    growth
+        growth                                             85.7                        33.6
+         (percent)
+                                                                                                                 From 2026 to 2036,
+                                                                                                                 total federal subsidies are
+      Growth from
+  Price growth                      27.2                                               33.8                      projected to increase by
+   price increases
+                                                                                                                 86 percent for Medicare
+ Growth from real                                                                                                and by 75 percent for
+  Real subsidy
+   per-beneficiary
+per beneficiary
+                                           39.1                                 17.5                             employment-based
+        subsidies                                                                                                coverage. In both cases,
+                                                                                                                 growth in the average
+     Growth from
+    Enrollment                   19.4                                   −17.8                                    real subsidy per enrollee
+       enrollment
+                                                                                                                 contributes the most to
+                                                                                                                 the increase, and growth
+                                                                        Premium tax credit                       in enrollment contributes
+                     Employment-based coverage                          and related spending                     the least.
+
+                                                                                                                 Policy changes are
+     Total
+  Total    growth
+        growth                                          75.5                      23.2                           projected to reduce
+         (percent)
+                                                                                                                 enrollment in Medicaid
+                                                                                                                 and CHIP and in coverage
+      Growth from
+  Price growth                       29.3                                         24.2                           subsidized through the
+   price increases
+                                                                                                                 premium tax credit, but the
+ Growth  from real                                                                                               resulting reductions in total
+  Real subsidy
+   per-beneficiary
+per beneficiary
+                                            42.7                                   27.8                          subsidies are more than
+        subsidies                                                                                                offset by growth in prices
+                                                                                                                 and per-enrollee subsidies.
+     Growth from
+    Enrollment             3.5                                          −28.9
+       enrollment
+
+               −30     0           30              60      90 −30   0             30           60          90
+6   Federal Subsidies for Health Insurance, 2026 to 2036                                                                             July 2026
+
+
+
+
+    Average Federal Subsidies for People With
+    Subsidized Coverage
+    Average federal subsidies for health insurance per subsidized enrollee vary, both among the
+    sources of health insurance and within the group of people enrolled in coverage through a
+    given source. Among the sources of coverage, subsidies vary because of factors such as
+    enrollees’ demographic characteristics, the share of costs borne by the federal government,
+    and the prices paid to providers. Among people with the same source of coverage, subsidies
+    vary because of factors including age, health status, income, and disability status. For exam-
+    ple, in CBO’s projections, the average subsidy per Medicare enrollee in 2036 is $26,030 for
+    those age 65 or older and $35,590 for those younger than 65 (who qualify because they have
+    a disability or certain medical conditions).
+    Average Federal Subsidy per Subsidized Enrollee, by Source of Coverage, 2036
+    Dollars
+
+    30,000
+                           26,920                                                                                 On a per-enrollee basis, the
+                                                                                                                  largest federal subsidies
+    25,000
+                                                                                                                  for health insurance are for
+                                                                                                                  Medicare, and the smallest
+    20,000                                                                                                        are for employment-
+                                                                                                                  based coverage. Medicare
+    15,000                                            13,070                                                      enrollees tend to use more
+                                                                                               11,500             services, and the federal
+    10,000                                                                                                        government subsidizes most
+                                                                                                                  of the program’s costs. By
+                                                                         4,990
+     5,000                                                                                                        comparison, the federal
+                                                                                                                  government subsidizes about
+                                                                                                                  30 percent of the cost of
+          0
+                          Medicare              Medicaid and CHIP   Employment−based
+                                                                    Employment-based      Premiumcoverage
+                                                                                        Nongroup   tax credit
+                                                                                                            and   premiums for employment-
+                                                                        coverage         and
+                                                                                       the   related
+                                                                                           Basic     spending
+                                                                                                 Health Program   based coverage.
+July 2026                                                                                                               Federal Subsidies for Health Insurance, 2026 to 2036   7
+
+
+
+
+Changes in Coverage Among Age Groups
+To estimate federal subsidies for health insurance, CBO projects the number of people with
+coverage through the different sources as well as the number of uninsured people. Those
+estimates reflect both access to and take-up of coverage.
+
+For insured people under age 65, employment-based coverage is the predominant source of
+coverage, followed by Medicaid and CHIP. For those age 65 and older, the vast majority are
+enrolled in Medicare.
+
+Most uninsured people are estimated to be between ages 19 and 64. Children are less likely
+to be uninsured, in part because they have more access to Medicaid and CHIP.
+The un­insured rate is the lowest among adults age 65 or older because of their high levels of
+access to and take-up of Medicare. (For details about CBO’s projections of health insurance
+coverage, see Appendix B.)
+Health Insurance Coverage, by Age, 2026 and 2036
+Millions of people
+
+
+
+
+                                                                           medicare MedicaidCHIP
+                                                                                              Emp−baseCvrgnongroup
+              2026                        2026                                                                                             From 2026 to 2036, an
+            Medicare
+              2036                          2036                                                                                           increase in the population
+                                                                                                                                           age 65 or older is projected
+                                                                                                                     Total population
+             2026                                                                                                                          to boost Medicare
+  Medicaid and CHIP
+                                                                                                                       349 358             enrollment.
+             2036
+                                                    Ages
+                                                   19 to 64                                                                                By contrast, the population
+            2026
+  Employment-based                                                                                                                         age 18 or younger is
+          coverage
+            2036                                                                                                                           projected to fall, which
+                                                                                                                                           contributes to estimated
+Nongroup coverage             Age 18                          Age 65                                                                       decreases in enrollment in
+              2026          or younger                        or older
+and the Basic Health                                                                                                                       Medicaid and CHIP.
+              2036
+           Program
+                                                                                                                                           For adults ages 19 to 64,
+             2026                                                                                                                          enrollment in Medicaid and
+     Other coverage                                                        other                                                           CHIP is projected to decline,
+             2036
+                                                                                                                      2026 2036
+                                                                                                                                           and rates of uninsurance
+                                                                                                                                           are projected to increase,
+
+                                                                           uninsured
+               2026
+            Uninsured                                                                                                                      because of provisions of the
+               2036                                                                                                                        2025 reconciliation act.
+                        0            60                 120              180
+8   Federal Subsidies for Health Insurance, 2026 to 2036                                                                July 2026
+
+
+
+
+    Differences in Coverage Among Income Groups for
+    People Younger Than 65
+    For people younger than 65, sources of health insurance coverage are strongly associated
+    with income. Those with lower income are more likely to be uninsured, and when they have
+    insurance, it is often through Medicaid or CHIP. Those with higher income are predomi-
+    nantly insured through employment-based coverage. (To focus on how people’s sources of
+    health insurance coverage vary by income, this figure excludes people age 65 or older, nearly
+    all of whom are covered by Medicare.)
+
+    Some Medicaid and CHIP enrollees in the underlying data have annual income that exceeds
+    the upper limit for their eligibility category. That can occur in any year when, for example,
+    people’s income and enrollment status changed during the year and their income exceeded
+    the eligibility thresholds when they were not enrolled in one of those programs.
+    Health Insurance Coverage for People Younger Than 65, by Income, 2036
+    Millions of people
+
+                                                                Less than 150% of the FPL
+                                                                    (Total: 78 million)
+                                                                                                    In CBO’s projections, of the
+                                          Medicare                                                  78 million people younger
+                                Medicaid and CHIP                                                   than 65 with income below
+                       Employment-based coverage                                                    150 percent of the federal
+    Nongroup coverage and the Basic Health Program                                                  poverty level in 2036,
+                                    Other coverage                                                  44 million are enrolled in
+                                         Uninsured                                                  Medicaid or CHIP.
+
+                                                                                                    Coverage for the 93 million
+                                                                                                    people younger than
+                                                                150% to 400% of the FPL
+                                                                   (Total: 93 million)              65 with income between
+                                          Medicare                                                  150 and 400 percent
+                                Medicaid and CHIP
+                                                                                                    of the FPL is more
+                                                                                                    varied: 55 million have
+                       Employment-based coverage
+                                                                                                    employment-based
+    Nongroup coverage and the Basic Health Program
+                                                                                                    coverage, 16 million are
+                                    Other coverage
+                                                                                                    enrolled in Medicaid or
+                                         Uninsured
+                                                                                                    CHIP, and 9 million have
+                                                                                                    nongroup coverage or
+                                                                                                    coverage through the Basic
+                                                               More than 400% of the FPL
+                                                                  (Total: 109 million)              Health Program (almost all
+                                                                                                    of it subsidized).
+                                          Medicare
+                                Medicaid and CHIP                                                   Nearly all people younger
+                       Employment-based coverage                                                    than 65 with income above
+    Nongroup coverage and the Basic Health Program                                                  400 percent of the FPL
+                                    Other coverage                                                  have employment-based
+                                         Uninsured                                                  coverage.
+                                                           0   25          50          75   100
+July 2026                                                                                 Federal Subsidies for Health Insurance, 2026 to 2036   9
+
+
+
+
+Medicare
+Medicare has three components available to enrollees in the traditional fee-for-service (FFS) program:
+Part A (Hospital Insurance), Part B (Medical Insurance, which covers doctors’ services, outpatient care, and
+other medical services), and Part D (which covers outpatient prescription drugs). Medicare Part C, known
+as Medicare Advantage (MA), allows people to enroll in private plans for their Part A and Part B coverage;
+many MA plans also provide Part D benefits and offer supplemental benefits such as dental, vision, and
+hearing coverage. More than 90 percent of Medicare enrollees participate in both Part A and Part B, either
+directly or through MA. The remaining enrollees typically have only Part A coverage and often have an alter-
+native source of primary coverage. Estimates of enrollment and total spending in this section include people
+enrolled in Part A, Part B, or both; elsewhere in the report, only people who are enrolled in both Part A and
+Part B are included.
+
+The share of Medicare beneficiaries enrolled in MA rose from about 30 percent to about 50 percent between
+2015 and 2024, but that growth slowed in 2025 and is projected to slow further. Nevertheless, CBO
+projects that MA will account for an increasing share of spending for Part A and Part B benefits, from
+54 percent in 2026 to 61 percent in 2036. Over that period, annual spending per MA enrollee is projected
+to be 7 percent higher, on average, than spending per FFS enrollee with both Part A and Part B coverage.
+(That estimate excludes categories of spending that are always paid through FFS, such as hospice, and
+includes supplemental MA benefits that are federally financed through plan rebates.) On the basis of
+historical trends, CBO projects that the gap in per-beneficiary spending between FFS and MA will grow
+over time. For more details about MA and potential reasons for that spending differential, see Appendix C.
+Enrollment in the Medicare Fee-for-Service Program and Medicare Advantage, 2015 to 2036
+Millions of people
+90
+
+
+
+60                                                       Medicare Advantage             In CBO’s projections, the share of Medicare
+                                                                                        enrollees who opt for MA continues to increase
+                                                                                        over the next decade, though at a slower pace.
+30                                                                                      That share rises from 51 percent in 2026 to
+                                                                                        57 percent in 2036.
+                                                              Fee-for-service
+
+ 0
+          2016          2021            2026              2031                  2036
+
+
+Average Federal Subsidy per Enrollee in the Medicare Fee-for-Service Program and
+Medicare Advantage, 2026 to 2036
+Dollars
+30,000
+                                                           Medicare Advantage
+25,000                                                                                 When categories of spending that are always
+                                                                                       paid through FFS are excluded, average
+                                                                 Fee-for-service
+                                                                                       spending is about 5 to 10 percent higher for
+20,000                                                                                 MA beneficiaries than for FFS beneficiaries
+                                                                                       with both Part A and Part B coverage. That
+15,000                                                                                 differential is projected to grow over the next
+                                                                                       10 years.
+10,000
+          2026       2028        2030          2032          2034               2036
+10   Federal Subsidies for Health Insurance, 2026 to 2036                                                                   July 2026
+
+
+
+
+     Medicaid and CHIP
+     Together, Medicaid and CHIP provide coverage to a broad range of low-income populations, including
+     children, parents, pregnant women, older adults, and people with disabilities. The ACA allows states to
+     expand Medicaid eligibility to all nondisabled adults with income less than or equal to 138 percent of
+     the FPL. Children may qualify for Medicaid or CHIP at higher income levels than adults, with eligibility
+     thresholds that vary by state.
+
+     Policy Changes
+     The 2025 reconciliation act made major changes to Medicaid that, on net, are expected to decrease enroll-
+     ment and reduce the federal deficit. This discussion focuses on the provisions of the law most relevant to
+     those effects.
+
+     Some provisions directly affect eligibility and enrollment:
+     • Community engagement requirements, which stipulate that certain adults made eligible for Medicaid
+         under the ACA expansion or under a similar waiver-based expansion must document their participation
+         in work or other qualifying activities (such as education or community service) to maintain coverage;
+     • Moratoria on certain regulations, which pause the implementation of rules finalized near the end of the
+         previous Administration that affect application, enrollment, and renewal procedures, including rules
+         related to returned mail and limits on the frequency of redeterminations for certain groups; and
+     • More frequent redeterminations for adults made eligible for Medicaid under the ACA expansion or
+         under a similar waiver-based expansion, which require states to reassess their eligibility every six months.
+
+     Other provisions modify federal financing arrangements:
+     • Changes to provider taxes, which limit states’ ability to use taxes on providers to finance their Medicaid
+         programs; and
+     • Changes to state directed payments, which limit states’ ability to direct Medicaid managed care plans to
+         pay providers at rates above Medicare levels.
+
+     Those modifications lead to lower enrollment indirectly, through states’ responses. For example, states may
+     respond to reduced resources for financing their share of Medicaid by tightening their eligibility require-
+     ments or scaling back optional coverage.
+     Timelines of Selected Policies Affecting Medicaid, 2026 to 2036
+
+                                                     Policy
+                                                    effective
+                                                                          Policy fully                  Provisions of the 2025
+                                                                           phased in
+     Community engagement requirements                                                                  reconciliation act related to
+                                                                                                        Medicaid will take effect at
+                                                                                                        different times over the next
+            Moratoria on certain regulations
+                                                                                                        several years. CBO expects
+      Six-month eligibility redeterminations                                                            that some policies will be
+                                                                                                        implemented gradually,
+                                                                                                        as states prepare for and
+                  Changes to provider taxes
+                                                                                                        phase in new requirements.
+                                                                                                        As a result, their effects
+       Changes to state directed payments                                                               on enrollment and federal
+                                                                                                        spending will emerge
+                                                 2026           2028   2030        2032   2034   2036
+                                                                                                        over time.
+July 2026                                                                          Federal Subsidies for Health Insurance, 2026 to 2036   11
+
+
+
+Changes in Enrollment and Spending
+Medicaid enrollment is projected to decline over the coming decade, largely because of policy
+changes under the 2025 reconciliation act. That decline also reflects reductions in enroll-
+ment among children, in part because lower fertility rates in CBO’s demographic projections
+reduce the number of children eligible for Medicaid. At the same time, federal spending on
+Medicaid is projected to increase as per-enrollee health care costs rise.
+
+CHIP enrollment is projected to decline as well. Over the next few years, those reductions in
+enrollment are slow and are driven by lower fertility rates. Reductions in later years are more
+substantial because of how CBO has to project CHIP’s funding. Through 2029, federal
+funding for CHIP is provided through state-specific allotments, which reflect recent spend-
+ing and allow for annual increases based on a statutory formula. As required by statute, CBO
+constructs its baseline projections so that in later years, funding for CHIP continues at a
+fixed lower level. In the baseline projections, states use their unspent balances to temporarily
+supplement that funding, but those balances are not sufficient to sustain the enrollment that
+would be projected under full funding levels.
+Enrollment in Medicaid and CHIP, 2026 to 2036
+Millions of people
+
+                                                                                                   Projected declines in Medicaid
+90                                                                                                 enrollment are mainly due
+                                                                                                   to policy changes under the
+                                                                                                   2025 reconciliation act. Most
+                                                                                                   people who disenroll are
+80
+                                                                                                   expected to become uninsured,
+                                                                                                   but some would obtain
+                                                                                                   coverage through employment-
+70                                                                                                 based insurance, the health
+                                                                                                   insurance marketplaces,
+                                                                                                   or other sources. Projected
+                                                                                                   declines in CHIP enrollment are
+60                                                                                                 largest after authorized funding
+     2026             2028            2030              2032              2034                2036
+                                                                                                   for the program expires.
+
+
+
+Federal Spending for Medicaid and CHIP, 2026 to 2036
+Billions of dollars
+
+1,000                                                                                             Federal spending for
+                                                                                                  Medicaid and CHIP is
+  900                                                                                             projected to rise from
+                                                                                                  $668 billion in 2026 to
+                                                                                                  $892 billion in 2036. That
+  800
+                                                                                                  change reflects growing
+                                                                                                  health care costs and
+  700                                                                                             increases in the severity
+                                                                                                  and complexity of enrollees’
+  600                                                                                             health needs, partly offset
+                                                                                                  by declines in enrollment
+  500                                                                                             stemming from the 2025
+        2026           2028            2030              2032             2034               2036 reconciliation act.
+12   Federal Subsidies for Health Insurance, 2026 to 2036                                                                   July 2026
+
+
+
+
+     Enrollment and Federal Spending, by Eligibility Category
+     The federal government pays a portion of the cost of medical services for Medicaid enrollees,
+     and states pay the remainder. For most enrollees—those who would be eligible without the
+     ACA—that share varies by state and is generally larger in states with lower per capita income.
+     On average, the federal government pays about 60 percent of the cost of Medicaid services
+     for that group. Within that group, per-person and total federal spending vary widely by eligi-
+     bility category; spending is lowest for children and highest for blind and disabled people. By
+     contrast, for enrollees who became eligible for Medicaid under the ACA, the federal govern-
+     ment pays a fixed 90 percent of the cost of Medicaid services.
+
+     For CHIP, the federal government pays roughly 70 percent of the cost of covered services, on
+     average, though that share varies among states.
+     Enrollment in and Federal Spending for Medicaid and CHIP, by Eligibility Category, 2036
+     Percent
+                Enrollment                                                             Spending
+                        12                                       Blind and
+                                                              disabled people
+                                                                                                       Some groups of enrollees
+                        10                                                                34
+                                                                                                       in Medicaid and CHIP
+                                                                                                       account for much different
+                        14                                     Adults age 65
+                                                                                                       shares of enrollment
+                                                                 or older
+                                                                                                       and spending in those
+                                                                                                       programs. For example, in
+
+     Medicaid
+                        19                                  Adults made eligible          23
+                                                                                                       CBO’s projections, adults
+                                                                by the ACA
+                                                                                                       age 65 or older and people
+                                                                                                       with disabilities account for
+                                                                  Adults
+                                                             otherwise eligible           17           22 percent of enrollment
+                                                                                                       and 57 percent of spending
+                        41                                                                             in 2036. Children account
+                                                                                          11           for 41 percent of Medicaid
+                                                                 Children                              enrollment but only
+                                                                                          14           14 percent of spending.
+                         4                                         CHIP                    2
+                 Total enrollees
+                   Enrollment                                                         Total spending
+                                                                                        Spending
+                   69 million                                                         $892 billion
+July 2026                                                                               Federal Subsidies for Health Insurance, 2026 to 2036   13
+
+
+
+
+The Premium Tax Credit and Related Spending
+The premium tax credit was established under the ACA to lower the out-of-pocket cost of
+premiums for eligible people who obtain health insurance through the marketplaces.
+
+Related spending includes subsidies for health insurance that states provide through the Basic
+Health Program; funding for states that modify the nongroup market through waivers under
+section 1332 of the ACA; and net collections and payments for the risk adjustment program.
+
+Policy Changes
+Several provisions of the 2025 reconciliation act are projected to reduce enrollment in the
+marketplaces and the Basic Health Program, including the following:
+• Removal of eligibility for the premium tax credit from certain immigrants with income
+    below the FPL and several other groups of immigrants;
+• Effective elimination of a special enrollment period that allowed people with income at or
+    below 150 percent of the FPL to enroll in coverage at any time in the year; and
+• Modifications of enrollment processes, with the intent to reduce improper enrollments, and
+    limits on beneficiaries’ ability to receive the premium tax credit without filing a tax return.
+
+In 2026, a final rule governing the marketplaces that was published by the Department of
+Health and Human Services in June 2025 changed enrollees’ premium contributions, enroll-
+ment periods, verification procedures, and payment requirements for purchasing coverage.
+That rule is projected to reduce enrollment about equally in all years over the next decade.
+Timelines of Selected Policies Affecting the Health Insurance Marketplaces and the
+Basic Health Program, 2026 to 2036
+
+                                             Policy
+                                            eﬀective   Policy fully
+                                                        phased in
+Removal of eligibility for certain immigrants                                                              Several policies under the 2025
+                                                                                                           reconciliation act that are related to
+     Effective elimination of income-based
+                 special enrollment periods                                                                the health insurance marketplaces
+                                                                                                           and the Basic Health Program are
+     Modifications of enrollment processes                                                                 scheduled to take effect through
+                                                                                                           2028. CBO expects their effects on
+                       June 2025 final rule                                                                enrollment to be concentrated in the
+                                                                                                           marketplaces. Because the policies
+  Expiration of authorized funding for CHIP                                                                change eligibility and enrollment
+                                                                                                           processes, CBO expects that their
+                                                2026     2028         2030   2032    2034        2036
+                                                                                                           full effects will be realized quickly.
+14   Federal Subsidies for Health Insurance, 2026 to 2036                                                                         July 2026
+
+
+
+
+     Changes in Enrollment and Spending
+     In CBO’s projections, enrollment in the marketplaces and the Basic Health Program totals
+     17.9 million in 2026 and 16.0 million in 2036. In both years, the majority of those enrollees
+     receive a subsidy. Declines in enrollment chiefly reflect responses to the implementation of
+     provisions of the 2025 reconciliation act and the expiration of the expanded premium tax
+     credit, which was in place from 2021 to 2025. (The American Rescue Plan Act of 2021,
+     P.L. 117-2, and the 2022 reconciliation act, P.L. 117-169, expanded eligibility for the
+     premium tax credit to include people with income above 400 percent of the FPL and
+     reduced the maximum out-of-pocket contribution toward marketplace premiums.) The
+     declines in enrollment are partly offset by other factors, particularly an increase in market-
+     place enrollment after the authorized funding for CHIP expires.
+     Subsidized Enrollment in the Health Insurance Marketplaces and the Basic Health Program,
+     2026 to 2036
+     Millions of people
+     16
+
+                                                                                         Subsidized enrollment in the marketplaces
+     12                                                                                  and the Basic Health Program is projected
+                                                                                         to decline through 2028 as policies of the
+                                                                                         2025 reconciliation act are implemented
+      8
+                                                                                         and the effects of the expanded premium tax
+                                                                                         credit dissipate. Starting in 2029, enrollment
+                                                                                         increases—largely because CHIP funding falls
+      4
+                                                                                         to a fixed lower level in CBO’s baseline, shifting
+                                                                                         people into the marketplaces.
+      0
+          2026             2028               2030          2032   2034          2036
+
+
+
+     Federal Cost of the Premium Tax Credit and Related Spending, 2026 to 2036
+     Billions of dollars
+     160
+
+
+     140
+                                                                                        In CBO and JCT’s projections, the federal cost
+                                                                                        of the premium tax credit and related spending
+     120
+                                                                                        grows from $117 billion in 2026 to $144 billion
+                                                                                        in 2036. That growth is the net result of factors
+     100                                                                                that increase costs, including rising premiums,
+                                                                                        and factors that decrease costs, including
+      80                                                                                reduced enrollment.
+
+      60
+           2026             2028              2030          2032   2034          2036
+July 2026                                                                          Federal Subsidies for Health Insurance, 2026 to 2036   15
+
+
+
+
+Private Health Insurance Premiums
+Federal subsidies for employment-based and nongroup coverage depend on the premiums
+in those markets. Premiums for employment-based coverage are typically paid by both
+the employer and the employee. The employer’s portion is excluded from federal income
+and payroll taxes, and in most cases, the employee’s portion is as well. In general, people
+with higher income, and thus higher marginal tax rates, receive a larger federal subsidy for
+employment-based coverage. For nongroup coverage, federal subsidies take the form of the
+premium tax credit. The amount of the credit is the difference between the benchmark pre-
+mium (that is, the premium for the second-lowest-cost silver plan available in a region) and
+the percentage of income that an enrollee is expected to pay toward premiums.
+
+From 2026 to 2036, spending per enrollee in private health insurance is projected to grow by
+an average of 5 percent per year. That growth generally reflects trends in the prices of medical
+care and in personal income, which affects the amount people spend on medical care. CBO
+uses the projected growth in private health insurers’ per-enrollee spending to forecast premi-
+ums for employment-based and nongroup health insurance. CBO’s projections of the average
+marketplace benchmark premium are based on that per-enrollee spending in the broader
+private market and on factors unique to the marketplaces, such as policies that are expected
+to affect the relative health of enrollees.
+
+The average benchmark premium increased sharply in 2026, largely driven by the dispropor-
+tionate disenrollment of healthier marketplace enrollees after the expiration of the expanded
+premium tax credit, higher-than-expected recent claims costs, and insurers’ uncertainty about
+policy changes and their effects on average health spending among enrollees.
+
+Annual Changes in Private Health Insurers’ Spending per Enrollee and in the
+Average Benchmark Premium in the Marketplaces, 2015 to 2036
+Percent
+ 50
+
+
+ 40
+
+                                                                                                      Growth in the average
+ 30                                       Average benchmark premium                                   benchmark premium is
+                                               in the marketplaces
+                                                                                                      projected to be modest
+ 20                                                                                                   in 2027, similar to trends
+                                  Private health
+                                insurers’ spending                                                    observed in 2019, and then
+                                   per enrollee                                                       to roughly follow the growth
+ 10
+                                                                                                      in per-enrollee spending in
+                                                                                                      private health insurance.
+  0
+
+
+−10
+            2016             2021                    2026                2031                2036
+16   Federal Subsidies for Health Insurance, 2026 to 2036                                                                              July 2026
+
+
+
+
+     The Uninsured Population
+     CBO counts people as uninsured if they are not covered by an insurance plan or enrolled in
+     a government program that provides financial protection against major medical expenses.
+     Many uninsured people receive some health care and often are not required to pay the full
+     cost of that care, but they have substantially less access to care and financial protection from
+     major medical expenses than insured people. Uninsured people who are eligible for Medicaid
+     have more financial protection than others because they can enroll throughout the year—in
+     some cases, as they are seeking care in hospitals or other settings—and may receive coverage
+     retroactively. People who are enrolled only in Medicare Part A or Part B, whom CBO counts
+     as uninsured, also have some financial protection because they receive coverage for inpatient
+     hospital services or for nonhospital services, such as physicians’ services, respectively.
+
+     Eligibility for Subsidized Coverage
+     CBO classified people who lack insurance into groups based on the most heavily subsidized
+     option available to them or the main reason they were ineligible for subsidized coverage.
+     Some uninsured people are eligible for one or more sources of coverage but have not
+     enrolled—for example, because they did not complete application processes or had difficulty
+     providing sufficient evidence that they met eligibility requirements.
+
+     Eligibility for Subsidized Coverage Among the Uninsured Population, 2036
+     Millions of people
+
+                                                                  3.3
+                                                                        Made eligible for Medicaid by the ACA
+
+
+                                                                  2.8
+                                                                        Otherwise eligible for Medicaid or CHIP
+
+                                       Eligible for
+                                         Medicaid      6.1        9.5
+                                           or CHIP                                                                Of the 37.4 million people
+                                                                        Eligible for the premium tax credit
+                                                                                                                  projected to be uninsured
+                                                                                                                  in 2036, 23.0 million would
+                                      Eligible for                5.3                                             be eligible for subsidized
+                                      subsidized 16.9                   Eligible for subsidized                   coverage. Of those,
+        Total uninsured           coverage other                        employment-based coverage
+          population               than Medicaid                                                                  9.5 million would be eligible
+              37.4                        or CHIP                                                                 for the premium tax credit.
+                                                                  2.0
+          (10.4% of the                                                 Eligible for Medicare Part B              The remaining 14.5 million
+        total population)                                                                                         uninsured people would
+                                                                  2.4 Income below the FPL and                    be ineligible for subsidized
+                                                                      living in a state that has                  coverage. Of those,
+                                      Not eligible                    not expanded Medicaid
+                                   for subsidized                                                                 5.8 million would be
+                                        coverage 14.5             4.3                                             ineligible because of their
+                                                                        Not eligible for Medicaid because of      immigration status.
+                                                                        community engagement requirements
+
+                                                                  2.0
+                                                                        Not eligible for the premium tax credit
+
+                                                                  5.8
+                                                                        Not eligible for subsidized coverage
+                                                                        because of immigration status
+July 2026                                                                                        Federal Subsidies for Health Insurance, 2026 to 2036   17
+
+
+
+Access to Coverage Among Uninsured People Younger Than 65, by Income
+Rates of uninsurance and access to health insurance among the uninsured vary by income.
+That variation reflects both access to and take-up of coverage. People with lower income are
+more likely to be uninsured, though most uninsured people with income up to 400 percent
+of the FPL have access to subsidized coverage. A smaller share of uninsured people with
+income over 400 percent of the FPL have access to subsidized coverage, in part because of
+income eligibility limits for Medicaid, CHIP, and the premium tax credit.
+Eligibility for Subsidized Coverage Among Uninsured People Younger Than 65, by Income, 2036
+Percent
+
+                         Less than                             150% to 400%     More than
+                       150% of the FPL                           of the FPL   400% of the FPL
+100
+                                                                                                                    In CBO’s projections,
+                                                                   20.8                                             about 80 percent of
+                                                                                                                    uninsured people with
+                                                                                                                    income between 150 and
+ 75                          49.2                                                                                   400 percent of the federal
+                                                                                          Not eligible
+                                                                                          for subsidized            poverty level have access
+                                                                                          coverage                  to, but are not enrolled
+                                                                                  71.4
+                                                                                                                    in, subsidized health
+                                                                                                                    insurance in 2036.
+
+ 50                                                                                                               By comparison, about
+                                                                                                                  50 percent of uninsured
+                                                                   69.7
+                                                                                                                  people with income below
+                             20.7
+                                                                                                                  that range and about
+                                                                                                                  30 percent of those with
+                                                                                                                  income above it have
+ 25                                                                                                               access to subsidized
+                                                                                          Eligible for subsidized coverage.
+                                                                                          coverage other than
+                             30.0                                                 27.5    Medicaid or CHIP
+
+
+                                                                   9.6                    Eligible for
+                                                                                   1.0    Medicaid or CHIP
+   0
+          Income group width = share of the uninsured population
+18   Federal Subsidies for Health Insurance, 2026 to 2036                                                  July 2026
+
+
+
+
+     Uncertainty
+     The projections in this report are based on CBO’s best assessment of the available evidence.
+     Nevertheless, they are subject to uncertainty because they reflect complex interactions among
+     many entities, including federal and state policymakers, employers, households, and insurers.
+     They depend on economic conditions, which depend, in turn, on a wide variety of national
+     and global forces, and they reflect the assumption that current laws and regulations will
+     remain in place. Beyond those general sources of uncertainty, specific sources of uncertainty
+     apply to particular programs.
+
+     Medicare. Projections of Medicare enrollment and spending are inherently uncertain. Future
+     health care utilization, costs, and enrollment in Medicare Advantage may all diverge—
+     upward or downward—from CBO’s projections, driven by factors such as changes in admin-
+     istrative policy, shifts in demographics, and advances in technology.
+
+     Medicaid. Uncertainty about projections of Medicaid enrollment and spending primarily
+     relates to the implementation of provisions of the 2025 reconciliation act. To the extent that
+     the implementation of those provisions differs from CBO’s estimates, enrollment and spend-
+     ing will diverge from the baseline projections.
+
+     The changes in policy will also elicit reactions from states, employers, insurers, and individ-
+     ual Medicaid enrollees, and those responses are generally uncertain. For example, CBO’s
+     estimates incorporate the assumption that no additional states will expand Medicaid in the
+     future, mainly because, starting in 2028, the 2025 reconciliation act will limit the ability of
+     states that have expanded Medicaid to finance the program’s costs through taxes on provid-
+     ers. If additional states did expand Medicaid under the ACA, the federal savings associated
+     with that provision of the law would be smaller than estimated; if more states withdrew their
+     Medicaid expansions than CBO expects, those savings would be larger. In addition, con-
+     siderable uncertainty surrounds responses by states and providers to provisions that modify
+     Medicaid’s federal financing arrangements and provisions that change the program’s eligibil-
+     ity and enrollment processes, such as community engagement requirements.
+
+     Health Insurance Marketplaces. CBO projects that average monthly enrollment in the
+     marketplaces will decline from 22 million in 2025 to 17 million in 2026. That projected
+     near-term decline is subject to considerable uncertainty because it reflects expected responses
+     by insurers and individuals to the expiration of the expanded premium tax credit and to the
+     implementation of provisions of the 2025 reconciliation act. From 2021 to 2025, when the
+     expanded premium tax credit was in place, marketplace enrollment increased significantly,
+     but administrative actions also contributed to increases in enrollment. Because those changes
+     overlapped, isolating their effects on enrollment is difficult. Estimating the pace at which
+     people will respond to policy changes is also difficult. If enrollment in 2026 is higher than
+     projected, the federal costs of the premium tax credit and related spending will be, too.
+
+     CBO projects that marketplace benchmark premiums will grow modestly in 2027, after a
+     double-digit percentage increase, following a pattern similar to that observed from 2017 to 2019.
+     Two factors make that projection uncertain. First, uncertainty about enrollment translates directly
+     to uncertainty about premiums because marketplace premiums depend on how many people
+     remain enrolled in the marketplaces and how their health care utilization compares with that
+     of people who have disenrolled. Second, insurers are developing and submitting premiums for
+     2027 on the basis of only a few months of 2026 data and amid regulatory uncertainty. Incomplete
+     data and continued uncertainty could place upward pressure on premiums in 2027, causing pre-
+     miums—and the federal costs of the premium tax credit—to exceed CBO’s projections.
+Appendix A: Details of CBO and JCT’s
+Projections of Health Insurance Coverage
+and Federal Subsidies
+
+The tables in this appendix show the Congressional           year from 2025 to 2036. Those projections were pro-
+Budget Office and the staff of the Joint Committee on        duced in February 2026. For the projections of net fed-
+Taxation’s current projections of health insurance cover-    eral subsidies for health insurance, see Table A-1; for the
+age and of federal subsidies for health insurance for each   projections of health insurance coverage, see Table A-2.
+20   Federal Subsidies for Health Insurance, 2026 to 2036                                                                                    July 2026
+
+
+
+
+     Table A-1 .
+
+     CBO and JCT’s February 2026 Projections of Net Federal Subsidies for Health Insurance
+     Billions of dollars, by fiscal year
+                                                                                                                                            Total,
+                                                                                                                                            2026–
+                                           2025a   2026     2027    2028    2029    2030    2031    2032    2033    2034    2035    2036     2036
+     Medicareb                              977    1,051    1,128   1,190   1,272   1,342   1,422   1,511   1,622   1,735   1,841   1,952   16,066
+     Medicaid and CHIPc
+        Blind and disabled people
+        in Medicaid                         187     197      206     215     223     233     242     253     265     278     290     303     2,707
+        Adults age 65 or older in
+        Medicaid                            123     131      139     146     152     158     164     171     178     186     194     202     1,821
+        Adults made eligible for
+        Medicaid by the ACA                 144     153      148     145     134     132     131     132     137     141     145     150     1,549
+        Adults otherwise eligible
+        for Medicaid                         68      73       75      76      75      77      79      83      86      90      94      98       907
+        Children in Medicaid                 85      88       91      93      95      99     105     109     113     116     119     124     1,152
+        CHIP                                 23      25       26      27      28      24      15      15      15      15      15      15       223
+           Subtotal                         629     668      685     702     708     723     737     763     796     826     858     892     8,359
+     Employment-based coveragea
+        Tax exclusion for
+        employment-based
+        coveraged,e                         n.a.    471      508     540     572     603     636     670     705     743     784     827     7,058
+        Income tax deduction for
+        self-employment health
+        insurance                           n.a.      7        8       8       9       9      10      10      11      12      12      13        111
+        Small business health
+        insurance tax credite               n.a.       *        *       *       *       *       *       *       *       *       *       *            *
+        Gross collections of penalty
+        payments by employersf              n.a.      **       **      **      **      **      **      **      **      **      **      **       -4
+           Subtotal                         n.a.    478      515     548     580     612     645     680     716     755     796     840     7,166
+     Premium tax credit and
+     related spending
+        Outlays for the premium
+        tax credita                         111      88       69      66      70      77      86      92      95     101     108     116        967
+        Revenue reductions from
+        the premium tax credita             n.a.     17        9       8       8       9      10      11      11      12      12      12        119
+        Outlays for ACA
+        section 1332 waivers and
+        the Basic Health Programg            18      12       11      11      11      12      12      13      14      15      15      16        142
+        Collections for risk
+        adjustmenth                         -11      -13      -12     -11     -12     -12     -14     -15     -16     -16     -17     -18      -157
+        Payments for risk
+        adjustmenth                          11      12       13      12      11      12      13      15      16      16      17      18       155
+           Subtotal                         n.a.    117       90      85      89      97     108     116     120     127     135     144     1,227
+                                                                                                                                            Continued
+July 2026                                                                                                      Federal Subsidies for Health Insurance, 2026 to 2036   21
+
+
+
+Table A-1.                                                                                                                                            Continued
+
+CBO and JCT’s February 2026 Projections of Net Federal Subsidies for Health Insurance
+Billions of dollars, by fiscal year
+                                                                                                                                                        Total,
+                                                                                                                                                        2026–
+                                      2025a
+                                              2026      2027   2028      2029      2030     2031      2032      2033     2034      2035      2036        2036
+Other federal subsidies                n.a.     51        54      56        59        62       65        69         73       77       81        86           733
+associated with supplemental
+or partial benefits i
+Net subsidies                          n.a. 2,365 2,471 2,581 2,708 2,837 2,978 3,139 3,328 3,520 3,711 3,913                                           33,550
+
+Addendum:
+Net subsidies as a percentage
+of GDP                                 n.a.   7.41      7.42    7.45      7.52      7.59     7.67      7.79      7.96     8.11      8.24      8.38          7.82
+
+Data source: Congressional Budget Office; staff of the Joint Committee on Taxation. See www.cbo.gov/publication/62539#data.
+The table shows federal subsidies for the Social Security area population—the relevant population for the calculation of Social Security payroll taxes and
+benefits. The table excludes discretionary outlays and outlays made by the federal government in its capacity as an employer. Positive numbers indicate an
+increase in the deficit, and negative numbers indicate a decrease in the deficit.
+ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program; GDP = gross domestic product; JCT = Joint Committee on Taxation; n.a. = not available;
+* = between zero and $500 million; ** = between -$500 million and zero.
+a. Estimates are preliminary and subject to revision.
+b. Spending for Medicare beneficiaries enrolled in both Part A and Part B. Estimates include Part D benefits, which are calculated net of premiums and certain
+   other payments to the government, and have been adjusted to exclude the effects of shifts that occur in the timing of monthly payments when October 1 (the
+   first day of the fiscal year) falls on a weekend.
+c. For Medicaid, estimates reflect spending for medical services only for those enrollees who have full benefits.
+d. The estimates shown, produced by JCT, reflect the tax value of the exclusion of employment-based health insurance from federal income and payroll taxes,
+   as well as penalty payments by employers, but not the tax value of the exclusion associated with Medicare wraparound coverage for former employees.
+   The tax value is the change in tax revenues that would result if the exclusion of employment-based health insurance were repealed and employees’ wages
+   and employers’ payroll taxes were increased so that employers’ total compensation costs remained constant. The estimates differ from those of the tax
+   expenditure for the exclusion. The tax expenditure is the change in tax revenues that would result if the amount of excluded compensation was taxed and
+   was larger than the tax value.
+e. Estimates include increases in outlays and reductions in revenues.
+f. Estimates exclude the associated effects on revenues of changes in taxable compensation, which are included in the estimates of the tax exclusion for
+   employment-based insurance. If those effects were included, net revenues from penalty payments by employers would total $3 billion over the 2026–2036 period.
+g. Section 1332 of the ACA allows states to apply for federal waivers of some of the law’s rules governing insurance markets and to receive federal assistance
+   in paying for programs that offer health insurance. To obtain a waiver, a state must submit a proposal that is budget neutral and must provide insurance
+   coverage that is comparable to coverage required by the ACA. The Basic Health Program allows states to establish a coverage program primarily for people
+   with income between 138 and 200 percent of the federal poverty level. The federal government provides states with funding equal to 95 percent of the
+   amount of subsidies for which enrollees would otherwise have been eligible through a marketplace. Only the District of Columbia, Minnesota, New York, and
+   Oregon currently operate such programs.
+h. The risk adjustment program is intended to stabilize premiums in the nongroup and small-group markets. The federal government collects fees from insurers
+   with healthier enrollees and makes roughly offsetting payments to insurers with less healthy enrollees.
+i. Federal subsidies in this category are for people with supplemental or partial coverage that, on its own, would not provide financial protection against major
+   medical expenses and thus would not meet CBO’s definition of health insurance. Estimates include the tax value of the exclusion associated with Medicare
+   wraparound coverage provided to former employees; Medicare spending on enrollees who receive only Part A or Part B benefits; and Medicaid spending
+   on enrollees who receive partial benefits, such as beneficiaries who are also eligible for Medicare and for whom Medicaid pays only Medicare premiums
+   or cost sharing.
+22   Federal Subsidies for Health Insurance, 2026 to 2036                                                                                                         July 2026
+
+
+
+
+     Table A-2 .
+
+     CBO’s February 2026 Projections of Health Insurance Coverage, by Source
+     Millions of people, on average in each month, by calendar year
+                                                                   2025a 2026 2027 2028 2029 2030 2031 2032 2033 2034 2035 2036
+     Total population                                      348.6 349.4 350.3 351.2 352.2 353.3 354.3 355.2 356.1 356.9 357.7 358.5
+        Insured                                            322.0 319.4 316.2 315.9 315.6 316.5 317.0 318.0 318.9 319.6 320.3 321.0
+        Uninsuredb                                          26.6 30.0 34.1 35.3 36.6 36.8 37.2 37.2 37.2 37.3 37.4 37.4
+     Medicarec                                              62.8 64.2 65.6 67.0 68.3 69.3 70.1 70.8 71.5 72.3 73.0 73.6
+     Medicaid and CHIP d
+        Blind and disabled people in Medicaid                7.5   7.6   7.7   7.8   7.9   7.9   8.0   8.1   8.1   8.2   8.3   8.3
+        Adults age 65 or older in Medicaid                   6.0   6.2   6.3   6.4   6.5   6.5   6.6   6.6   6.7   6.7   6.8   6.9
+        Adults made eligible for Medicaid by the ACA        15.5 15.3 13.8 12.6 11.1 10.5 10.1         9.9   9.8   9.7   9.6   9.4
+        Adults otherwise eligible for Medicaid              14.0 14.3 14.0 13.7 13.3 13.1 13.0 13.0 13.0 13.0 12.9 12.9
+        Children in Medicaid                                30.2 29.9 29.3 28.8 28.6 29.1 29.8 29.6 29.3 28.9 28.6 28.3
+        CHIP                                                 7.3   7.3   7.2   7.1   6.8   5.5   3.6   3.5   3.4   3.3   3.2   3.1
+              Subtotal                                      80.5 80.5 78.4 76.5 74.3 72.7 71.1 70.7 70.4 69.9 69.4 69.0
+     Employment-based coveragee                            165.5 166.5 167.2 168.1 168.4 168.9 169.2 169.5 169.8 170.1 170.5 170.7
+     Nongroup coveragef
+        Purchased through ACA marketplaces
+           Subsidized                                       20.9 13.4 10.3     9.7 10.0 10.3 11.1 11.4 11.3 11.5 11.6 11.7
+           Unsubsidized                                      1.6   3.5   2.8   2.7   2.8   2.9   3.0   3.0   3.2   3.1   3.2   3.2
+              Subtotal, purchased through ACA marketplaces 22.4 16.9 13.1 12.5 12.8 13.3 14.1 14.4 14.5 14.6 14.8 14.9
+        Purchased outside ACA marketplaces                   3.0   3.1   3.8   4.0   4.1   4.2   4.3   4.3   4.5   4.4   4.5   4.6
+                Subtotal, nongroup coverage                 25.4 20.0 16.9 16.4 16.9 17.5 18.4 18.7 19.0 19.1 19.3 19.5
+     Basic Health Programg                                   1.8   1.0   1.0   1.0   1.0   1.0   1.0   1.0   1.0   1.0   1.0   1.0
+     Other coverageh                                         8.4   8.0   7.4   7.0   6.9   6.8   6.8   6.8   6.8   6.8   6.8   6.8
+
+     Addendum:
+     People with multiple sources of coverage i                     22.5     20.8     20.2    20.1     20.2     19.8    19.6     19.6    19.6     19.6     19.6      19.6
+     Uninsured people with Medicare Part A or Part B only            0.7      0.7      0.7     0.7      0.7      0.8     0.8      0.8     0.8      0.8      0.8       0.8
+     Share of the population that is uninsured (percent)             7.6      8.6      9.7    10.1     10.4     10.4    10.5     10.5    10.4     10.5     10.5      10.4
+
+     Data source: Congressional Budget Office. See www.cbo.gov/publication/62539#data.
+     The table shows coverage for the Social Security area population—the relevant population for the calculation of Social Security payroll taxes and benefits.
+     Estimates reflect average monthly enrollment over the course of a year and include spouses and dependents covered under family policies. Estimates for each
+     source of health insurance exclude people with supplemental or partial coverage that, on its own, would not provide financial protection against major medical
+     expenses and thus would not meet CBO’s definition of health insurance. The sum of enrollment in each source and the number of uninsured people exceeds the
+     total population because some people have multiple sources of coverage, and CBO did not assign them to a primary source.
+     ACA = Affordable Care Act; CHIP = Children’s Health Insurance Program.
+     a. Estimates are preliminary and subject to revision.
+     b. CBO considers people uninsured if they are not covered by an insurance plan or enrolled in a government program that provides financial protection from
+        major medical expenses. Estimates include people enrolled only in Medicare Part A or Part B, people receiving only partial Medicaid benefits, and people
+        enrolled in some short-term plans.
+     c. Estimates include only people who are enrolled in both Medicare Part A and Part B.
+     d. Medicaid enrollment includes only enrollees with full benefits. Estimates have been adjusted so that people enrolled in more than one state are counted only once.
+     e. Estimates include enrollees in the military’s TRICARE program and veterans’ health care programs but not people with Medicare wraparound coverage
+        provided through a former employer.
+     f. The marketplaces established under the ACA are operated by the federal government, state governments, or partnerships between the two. Estimates do not
+        include enrollees in supplemental medigap plans.
+     g. The Basic Health Program allows states to establish a coverage program primarily for people with income between 138 and 200 percent of the federal
+        poverty level. The federal government provides states with funding equal to 95 percent of the amount of subsidies for which enrollees would otherwise have
+        been eligible through a marketplace. Only the District of Columbia, Minnesota, New York, and Oregon currently operate such programs.
+     h. In 2026, the other sources that cover the most people are student health plans (3 million people), correctional facilities (2 million people), and state-sponsored
+        health plans (2 million people). The Indian Health Service and foreign sources of coverage account for most of the remaining people in this category.
+     i. Estimates are calculated as the sum of enrollment in each source of coverage and the uninsured population, minus the total population.
+Appendix B: Data and Methods
+Underlying CBO’s Projections
+
+To prepare its projections of health insurance coverage            does not assign people with multiple sources of coverage
+and federal subsidies for that coverage, the Congressional         to a primary source. The agency’s approach better aligns
+Budget Office uses data from many sources as inputs to             the projections with administrative and survey data on
+models that it has developed. This appendix describes              enrollment and subsidies than would assigning such
+those data and the methods underlying the projections              people to a single category.
+of health insurance coverage in this report, as well as
+how growth in each program was measured, how health                Projections of health insurance coverage for the Social
+insurance coverage was projected for different age and             Security area population comprise projections for three
+income groups, and how annual changes in the average               smaller populations: the civilian noninstitutionalized
+benchmark premium were calculated.                                 population younger than 65, the rest of the population
+                                                                   younger than 65, and people age 65 or older.
+Projections of Health Insurance
+Coverage for the Social Security                                   The Civilian Noninstitutionalized Population
+Area Population                                                    Younger Than 65
+This report presents projections of health insurance               Over the 2026–2036 period, an average of 275 million
+coverage for the entire population, which is defined as            noninstitutionalized civilians younger than 65 will reside
+the Social Security area population used to project Social         in the 50 states and the District of Columbia, CBO
+Security payroll taxes and benefits. That population               estimates. To project that population’s health insurance
+includes all residents of the 50 states and the District of        coverage, CBO primarily relies on its health insurance
+Columbia, as well as civilian residents of U.S. territories.       simulation model, HISIM2.2 The agency augments esti-
+It also includes federal civilian employees and members            mates from HISIM2 with estimates from other models,
+of the U.S. Armed Forces living abroad and their depen-            such as Medicaid and Medicare models.3
+dents, U.S. citizens living abroad, and noncitizens living
+abroad who are eligible for Social Security benefits.              The Rest of the Population Younger Than 65
+                                                                   CBO estimates that in each year over the 2026–
+CBO combines output from multiple models to pro-                   2036 period, 6 million to 7 million members of the
+duce projections of health insurance coverage for that             Social Security area population who are younger than
+population. Those models are updated at least annually             65 will live in U.S. territories, serve on active duty in
+to incorporate the most recent survey and administrative           the armed forces, reside in correctional facilities or
+data on enrollment, premiums, and subsidies; the effects           other institutions, be federal civilian employees or other
+of recently enacted legislation, judicial decisions, and reg-
+ulatory changes; and CBO’s most recent macroeconomic               2. For details about HISIM2, see Caroline Hanson and others,
+and demographic forecasts.1 The sum of the projected                  “Health Insurance for People Younger Than Age 65: Expiration
+                                                                      of Temporary Policies Projected to Reshuffle Coverage, 2023–
+number of people with coverage through each source and
+                                                                      33,” Health Affairs, vol. 42, no. 6 (May 2023), Supplemental
+the projected number of uninsured people exceeds the                  Appendix, https://doi.org/10.1377/hlthaff.2023.00325.
+total projected population. That occurs because CBO
+                                                                   3. For more information, see Congressional Budget Office,
+                                                                      How CBO and JCT Analyze Major Proposals That Would
+1. For CBO’s latest macroeconomic and demographic forecasts, see      Affect Health Insurance Coverage (February 2018),
+   Congressional Budget Office, The Budget and Economic Outlook:      www.cbo.gov/publication/53571; and Joint Committee on
+   2026 to 2036 (February 2026), www.cbo.gov/publication/61882,       Taxation, Estimating Changes in the Federal Individual Income Tax:
+   and The Demographic Outlook: 2026 to 2056 (January 2026),          Description of the Individual Tax Model, JCX-75-15 (April 23,
+   www.cbo.gov/publication/61879.                                     2015), www.jct.gov/publications/2015/jcx-75-15.
+24   Federal Subsidies for Health Insurance, 2026 to 2036                                                                                   July 2026
+
+
+
+
+     U.S. citizens living overseas, or be noncitizens living                    with nongroup coverage is projected using a combina-
+     overseas who are eligible for Social Security benefits. To                 tion of data from CMS’s Marketplace Open Enrollment
+     produce that estimate, CBO subtracted its projections                      Period Public Use Files and Enrollee-Level External Data
+     of the civilian noninstitutionalized population younger                    Gathering Environment (EDGE) Limited Data Set;
+     than 65 from its projections of the Social Security area                   the number of people with other coverage is projected
+     population in that age group. The agency then used data                    using HISIM2 and data from the Census Bureau and
+     from the Census Bureau, the Centers for Disease Control                    the Social Security Administration; and the uninsured
+     and Prevention, the Department of Defense, and the                         population is projected using data from HISIM2 and
+     Social Security Administration to estimate the relative                    the National Health Interview Survey conducted by the
+     size of each subpopulation.                                                National Center for Health Statistics, which is a part of
+                                                                                the Centers for Disease Control and Prevention.
+     In some cases, CBO assigned one source of health insur-
+     ance coverage to an entire subpopulation. Specifically,                    Growth in Federal Subsidies for
+     employment-based coverage was assigned to members                          Health Insurance
+     of the armed forces on active duty and to federal civil-                   CBO and the staff of the Joint Committee on Taxation
+     ian employees and their dependents living overseas, and                    project that over the 2026–2036 period, federal subsidies
+     “other coverage” was assigned to other people living                       for health insurance will increase from $2.4 trillion to
+     overseas and to people residing in correctional facilities.4               $3.9 trillion, or by a total of 65 percent.
+     To estimate the distribution of health insurance coverage
+     for the remaining subpopulations, CBO used a combi-                        For a given program, estimates of federal subsidies reflect
+     nation of data from the American Community Survey,                         subsidies for enrollees whose coverage meets CBO’s defi-
+     the Centers for Medicare & Medicaid Services’ (CMS’s)                      nition of health insurance (that is, coverage that provides
+     Transformed Medicaid Statistical Information System,                       financial protection against major medical expenses):
+     CMS’s form CMS-64 regarding monthly Medicaid
+     enrollment, the Medicare Current Beneficiary Survey,                       • Subsidies for Medicare include spending on Part A
+                                                                                   and Part B benefits for beneficiaries enrolled in both
+     the Medicare Beneficiary Summary File, and the Health
+                                                                                   parts and spending on Part D benefits. Spending
+     Coverage PortalTM by Mark Farrah Associates.
+                                                                                   is calculated net of premiums and certain other
+                                                                                   payments to the government.
+     People Age 65 or Older
+     Over the 2026–2036 period, the Social Security area                        • Subsidies for Medicaid and the Children’s Health
+     population will include an average of 73 million people                       Insurance Program (CHIP) reflect spending for
+     who are age 65 or older, CBO estimates. Most people in                        enrollees with full benefits in either program.
+     that age group will be enrolled in Medicare, including
+     nearly all of those who are enrolled in Medicaid.                          • Subsidies for employment-based coverage consist
+                                                                                   of the tax exclusion for such coverage, the income
+                                                                                   tax deduction for health insurance premiums paid
+     CBO’s projections of Medicare and Medicaid enrollment
+                                                                                   by self-employed people, the small business health
+     are based on administrative data. To project the number
+                                                                                   insurance tax credit, and collections of penalty
+     of people age 65 or older with employment-based cover-
+                                                                                   payments by employers.5 Estimates reflect both
+     age, the agency uses HISIM2 and makes minor adjust-
+                                                                                   outlays and revenues.
+     ments to the model’s output to account for populations
+     that the model does not simulate. The number of people                     • Subsidies for premium tax credits and related
+                                                                                   spending support nongroup coverage and coverage
+     4. Consistent with its definition of health insurance coverage, CBO
+        classifies the coverage of people residing in correctional facilities
+        by considering the extent to which they bear health care costs. In      5. The estimate of the tax exclusion for employment-based coverage
+        CBO’s estimation, most of their cost of care is paid by state or           reflects the tax value of the exclusion of such coverage from
+        local governments, contracted vendors, or a combination of the             federal income and payroll taxes and penalty payments by
+        two, so incarcerated people are largely protected from medical             employers. The tax value is the change in tax revenues that would
+        expenses. Thus, CBO classified them as having “other coverage”             result if the exclusion were repealed and employees’ wages and
+        rather than as being uninsured. For more information about                 employers’ payroll taxes were increased so that employers’ total
+        the coverage of people in correctional facilities, see Kil Huh and         compensation costs remained constant. Employers with more
+        others, State Prisons and the Delivery of Hospital Care: How States        than 50 full-time-equivalent employees face a penalty if they do
+        Set Up and Finance Off-Site Care for Incarcerated Individuals (Pew         not offer health insurance that meets certain standards under the
+        Charitable Trusts, July 2018), https://tinyurl.com/ac3ffnvd.               Affordable Care Act.
+July 2026                                                                                   Federal Subsidies for Health Insurance, 2026 to 2036   25
+
+
+
+    through the Basic Health Program. Related spending                   as well as those enrolled in the military’s TRICARE
+    includes section 1332 waiver payments to states and                  program or receiving care through the Department
+    net collections and payments for the risk adjustment                 of Veterans Affairs. Estimates do not include people
+    program.6 Estimates of subsidies in this category                    with Medicare wraparound coverage provided
+    reflect both outlays and revenues.                                   through a former employer.
+
+CBO used different measures to isolate the effects of                • Enrollment in nongroup coverage subsidized through
+                                                                         the premium tax credit and related spending includes
+price growth in each program because the composition
+                                                                         people enrolled in the health insurance marketplaces
+of spending varies by program. For Medicare and for
+                                                                         receiving the premium tax credit and people enrolled
+Medicaid and CHIP, CBO used a weighted average of
+                                                                         in the Basic Health Program.
+estimated changes in prices for the services those pro-
+grams provide. For subsidies related to employment-based
+                                                                     CBO allocated the total growth in federal subsidies for
+coverage and the premium tax credit, CBO used increases
+                                                                     each program to three factors: price growth, the average
+in the price index for personal consumption expenditures
+                                                                     real subsidy per beneficiary, and enrollment. For each
+for medical services, which measures changes in prices for
+                                                                     program, those components of growth sum to the total
+all health care goods and services. After estimating how
+                                                                     nominal growth in federal subsidies, and the weight for
+price growth affected subsidies for each program, CBO
+                                                                     each factor equals the natural logarithm of the growth
+estimated changes in the average real subsidy per benefi-
+                                                                     rate of that factor divided by the natural logarithm of the
+ciary.7 (Real subsidies are nominal subsidies adjusted to
+                                                                     growth in total nominal subsidies.
+remove the effects of price growth.)
+
+Estimates of enrollment for each program include
+                                                                     Health Insurance Coverage
+enrollees whose coverage meets CBO’s definition of
+                                                                     by Age and Income
+                                                                     Projections of health insurance coverage for different age
+health insurance:
+                                                                     and income groups in the noninstitutionalized civilian
+• Enrollment in Medicare includes only people enrolled               population under age 65 rely on the projected age and
+    in both Part A and Part B.                                       income distributions from HISIM2. Both distributions
+                                                                     are based on age and income reported by respondents
+• Enrollment in Medicaid and CHIP includes only                      to the Current Population Survey; the distributions are
+    enrollees with full benefits. Estimates are adjusted
+                                                                     adjusted to match CBO’s demographic and income
+    so that people enrolled in more than one state are
+                                                                     projections and are extended over the projection period
+    counted only once.
+                                                                     in a way that is consistent with CBO’s demographic and
+• Enrollment in employment-based coverage includes                   macroeconomic forecasts.
+    people with coverage through a current employer,
+                                                                     For subpopulations under age 65 that are not included
+6. States may modify the nongroup market through waivers under       in HISIM2, CBO considered whether the age and
+   section 1332 of the Affordable Care Act and receive federal       income distributions of people with different sources
+   funding equal to the amount of the premium tax credit that        of coverage would differ from the distributions for the
+   enrollees in that state would have received in the absence of     noninstitutionalized civilian population under age 65.
+   the waiver. States may also establish a Basic Health Program,
+                                                                     For example, when incorporating income for people
+   intended primarily for people with income between 138 and
+   200 percent of the federal poverty level, and have much of the    younger than 65 in correctional facilities, CBO relied
+   cost of coverage through that program provided by the federal     on research from the Brookings Institution and the
+   government. The risk adjustment program is intended to            Prison Policy Initiative.8
+   stabilize premiums in the nongroup and small-group markets
+   by transferring money from insurers with healthier enrollees to
+   insurers with less healthy enrollees.
+7. Estimated changes in the average real subsidy per beneficiary
+   include the effects of some policy and economic changes between   8. See Adam Looney and Nicholas Turner, Work and Opportunity
+   2026 and 2036. For example, average subsidies for employment-        Before and After Incarceration (Brookings Institution, 2018),
+   based coverage increase in part because of anticipated income        https://tinyurl.com/4tp8mttz; and Bernadette Rabuy and
+   growth, while growth in average subsidies for Medicaid and           Daniel Kopf, Detaining the Poor: How Money Bail Perpetuates an
+   CHIP is dampened by states’ anticipated responses to provisions      Endless Cycle of Poverty and Jail Time (Prison Policy Initiative,
+   of the 2025 reconciliation act.                                      May 2016), www.prisonpolicy.org/reports/incomejails.html.
+26   Federal Subsidies for Health Insurance, 2026 to 2036                                                              July 2026
+
+
+
+
+     Annual Changes in the Average                             CBO’s premium growth model and in part on estimated
+     Benchmark Premium                                         changes in the relative health of marketplace enrollees
+     Premium growth rates are calculated as the percentage     over time.9 The national average marketplace benchmark
+     change in CBO’s estimate of the national average bench-   premium is estimated on the basis of the geographic dis-
+     mark premium for marketplace plans. CBO relies on its     tribution of simulated marketplace coverage. Technical
+     health insurance simulation model, HISIM2, to pro-        changes to HISIM2 can cause CBO’s historical estimates
+     duce estimates of the annual change in the marketplace    of premium growth to change slightly from year to year.
+     benchmark premium for a 21-year-old from calendar
+     year 2018 onward. For years in that period for which      Because HISIM2 does not contain the data needed to
+     data on marketplace premiums are available (2018 to       estimate growth rates for marketplace benchmark premi-
+     2026), population-weighted estimates of states’ aver-     ums over the 2015–2017 period, CBO bases its esti-
+     age benchmark premiums are constructed using health       mates for those years on data from KFF.10 KFF estimates
+     plan data from the Robert Wood Johnson Foundation’s       the average annual marketplace benchmark premium on
+     HIX Compare datasets. For later years, projections of     the basis of a weighted average of county-level CMS data
+     growth in marketplace premiums depend in part on          from the prior year’s open enrollment period.
+
+
+                                                               9. See Congressional Budget Office, “CBO’s Private
+                                                                  Health Insurance Premium Growth Model” (GitHub,
+                                                                  updated February 2026), https://github.com/US-CBO/
+                                                                  premium-growth-model.
+                                                               10. KFF, “Marketplace Average Monthly Benchmark Premiums”
+                                                                   (accessed May 4, 2026), https://tinyurl.com/3apnvfam.
+Appendix C: Projections of
+Per-Beneficiary Spending in
+Medicare Advantage and the
+Medicare Fee-for-Service Program
+
+The Congressional Budget Office projects that over the       by the two programs. As a result, to the extent that MA
+next 10 years, average per-beneficiary spending will be      beneficiaries are healthier than FFS beneficiaries, those
+5 to 10 percent higher for Medicare Advantage (MA)           differences will contribute to differences in the programs’
+enrollees than for enrollees in the Medicare fee-for-        total spending. Likewise, MA plans provide supplemen-
+service (FFS) program with both Part A and Part B            tal benefits that are not provided through Medicare FFS,
+coverage. This appendix describes how CBO estimated          such as dental, vision, or hearing benefits, transportation
+per-beneficiary spending in MA and Medicare FFS in           services, or reduced cost sharing. The federal payments
+this report, how payments are determined in the two          that support those benefits also contribute to differences
+programs, and the factors that contribute to differences     in total spending.
+in their per-beneficiary spending.
+                                                             Federal Payments to MA Plans
+Per-Beneficiary Spending                                     Federal subsidies are determined differently in Medicare
+CBO’s projections of per-beneficiary spending in this        FFS and MA. In Medicare FFS, spending primarily
+report were developed from the total amounts the gov-        consists of payments to hospitals, physicians, and other
+ernment spends on Medicare FFS and MA under current          health care providers for services provided to beneficia-
+law. To estimate per-person spending in Medicare FFS,        ries. Spending is therefore driven by the quantity of ser-
+the agency used its baseline projections of per-person       vices used and the prices paid for those services. In MA,
+spending for Medicare Parts A and B. Part A spending         by contrast, the federal government pays private insurers
+was adjusted downward to account for three categories of     a fixed amount per enrollee, and insurers bear the cost of
+spending that benefit both MA and FFS enrollees but are      covered services provided to beneficiaries.
+always paid for through Medicare Part A: hospice, indi-
+rect medical education spending, and graduate medical        The amount paid to insurers for a particular enrollee in
+education spending. Part A spending was then adjusted        a given plan is determined by a formula. That formula is
+upward to reflect the fact that some FFS beneficiaries are   based on three key factors:
+enrolled only in Part A, and those beneficiaries typically
+spend less than the average FFS beneficiary because they     • A benchmark set by the federal government. The
+                                                                benchmark is the maximum amount that the
+have an alternative source of primary coverage, such as
+                                                                government will pay for an MA beneficiary with the
+an employment-based plan. That upward adjustment
+                                                                same health status as the average FFS beneficiary.
+made CBO’s estimates of FFS spending more represen-
+                                                                Benchmarks are adjusted on the basis of relative FFS
+tative of enrollees in both Parts A and B, and therefore
+                                                                spending levels across counties and are increased
+more comparable to spending for MA beneficiaries.
+                                                                for MA plans whose quality metrics meet a certain
+                                                                threshold under the Quality Bonus Program.
+CBO’s projections of per-beneficiary spending in MA
+reflect total spending on the program, divided by enroll-    • A bid submitted by an insurer. A bid indicates the
+ment. Those spending totals are not adjusted to reflect         amount that the insurer agrees to accept for providing
+the relative health of MA beneficiaries compared with           the benefits covered by Medicare Part A and Part
+FFS beneficiaries or differences in the benefits covered        B for an MA beneficiary with the same expected
+28   Federal Subsidies for Health Insurance, 2026 to 2036                                                                          July 2026
+
+
+
+
+         health status as the average FFS beneficiary. The bid       coding intensity, CMS applies a statutorily mandated
+         incorporates the MA plan’s projected payments to            adjustment to risk scores—a decrease of 5.9 percent—in
+         providers, administrative costs, and profits.               its calculation of payments for MA plans. However, most
+                                                                     estimates suggest that, even after that adjustment, risk
+     • A risk score assigned to the enrollee. Risk scores            scores are about 4 percent higher for a given MA enrollee
+         are designed to capture how much more or less
+                                                                     than they would be for an FFS enrollee with similar
+         covered medical spending a beneficiary is expected
+                                                                     health. Higher risk scores contribute to higher spending
+         to incur, compared with the average beneficiary in
+                                                                     per enrollee in MA than in Medicare FFS.2
+         Medicare FFS.
+                                                                     Although risk scores are higher in MA than in FFS
+     For each enrollee, the insurer receives a base payment
+                                                                     because of greater coding intensity, the difference is
+     multiplied by that enrollee’s risk score. How the base
+                                                                     partly offset by differences in health between enrollees in
+     payment is set depends on whether the plan’s bid is
+                                                                     the two programs. Many studies comparing the health
+     below or above the benchmark in the enrollee’s county of
+                                                                     of FFS and MA enrollees suggest that those in MA are
+     residence. If the bid is below the benchmark, the insurer
+                                                                     healthier. To the degree that better health is reflected
+     receives the bid amount plus a “rebate”—a percentage
+                                                                     in lower risk scores, Medicare will pay MA plans less
+     (between 50 and 70 percent) of the difference between
+                                                                     for covering healthier enrollees, reducing per-enrollee
+     the bid and the benchmark. Plans are required to spend
+                                                                     spending in MA.3
+     those rebates on supplemental benefits for enrollees. If
+     the bid is above the benchmark, the insurer receives only
+                                                                     Differences between county-level MA benchmarks and
+     the benchmark amount and collects an additional pre-
+                                                                     average spending in Medicare FFS also contribute to
+     mium from enrollees to cover the difference between the
+                                                                     differences between the two programs in per-beneficiary
+     bid and the benchmark. In 2026, nearly all MA plans
+                                                                     spending. For example, benchmarks are set as a percent-
+     bid below their benchmarks.
+                                                                     age of local Medicare FFS spending, ranging from 95 to
+                                                                     115 percent; higher percentages are assigned to counties
+     Factors Contributing to Differences                             whose FFS spending is lower than the national average.
+     Between MA and Medicare FFS in                                  That geographic variation in benchmarks generally leads
+     Per-Beneficiary Spending                                        plans to enter counties with higher benchmarks at higher
+     Differences between MA and Medicare FFS in
+                                                                     rates than they would otherwise, thereby increasing
+     per-beneficiary spending reflect differences between MA
+                                                                     spending.4 Benchmarks are also increased by 5 or 10 per-
+     and FFS beneficiaries’ risk scores, features of the MA
+                                                                     centage points above the county-level FFS spending as a
+     payment system, and differences in the benefits covered
+     by the two programs.
+                                                                         Services Research, vol. 60, no. 5 (October 2025), article e14628,
+     One factor contributing to higher per-beneficiary                   https://doi.org/10.1111/1475-6773.14628; Richard Kronick and
+     spending in MA is higher average risk scores among MA               F. Michael Chua, “Industry-Wide and Sponsor-Specific Estimates
+     enrollees compared with Medicare FFS beneficiaries.                 of Medicare Advantage Coding Intensity,” SSRN (November 17,
+     Those higher average risk scores among MA beneficia-                2021), https://doi.org/10.2139/ssrn.3959446; and David J.
+                                                                         Meyers and Amal N. Trivedi, “Medicare Advantage Chart
+     ries are partly due to different coding behaviors of MA             Reviews Are Associated With Billions in Additional Payments
+     plans and FFS providers (that is, differences in how                for Some Plans,” Medical Care, vol. 59, no. 2 (February 2021),
+     MA plans and FFS providers document beneficiaries’                  pp. 96–100, https://doi.org/10.1097/MLR.0000000000001412.
+     diagnoses). Because risk scores increase on the basis of
+                                                                     2. In CBO’s assessment, all published studies of differential coding
+     enrollees’ recorded diagnoses, and payments to plans               show that the CMS adjustment does not fully correct for coding
+     increase on the basis of enrollees’ risk scores, MA plans          differences. For relevant research, see “Effects of Coding Intensity
+     have stronger incentives than FFS providers to docu-               on Risk Scores and Spending for MA Beneficiaries" in the final
+     ment diagnoses completely. That difference in coding               section of this appendix.
+     behavior, referred to as coding intensity, can cause MA         3. For relevant research, see “Health Differences Between MA and
+     beneficiaries to have higher risk scores than FFS bene-            FFS Beneficiaries and Their Effects on Spending” in the final
+     ficiaries with similar underlying health.1 To account for          section of this appendix.
+                                                                     4. Medicare Payment Advisory Commission, Report to the Congress:
+     1. Paul D. Jacobs and Timothy J. Layton, “Identifying Coding       Medicare and the Health Care Delivery System (June 2021),
+        Intensity in Medicare Advantage Through Switchers,” Health      Chapter 1, https://tinyurl.com/mwsd88da.
+July 2026                                                                                     Federal Subsidies for Health Insurance, 2026 to 2036   29
+
+
+
+bonus for plans with high quality ratings in the Quality                beneficiaries were enrolled in plans that provided supple-
+Bonus Program.                                                          mental benefits; more than 90 percent were in plans that
+                                                                        provided eye exams or glasses, dental coverage, hearing
+Differences in per-beneficiary spending between MA and                  exams or hearing aids, or fitness benefits.8
+FFS also reflect the bidding process in MA. Most plans
+bid below the benchmark and receive their bid plus the                  Implications for CBO’s Cost Estimates
+rebate. All else being equal, lower bids reduce federal                 For the purposes of this report, CBO reported per-person
+spending on MA because the rebate is only a percentage                  spending amounts with minimal adjustments. In esti-
+of the difference between the bid and the benchmark.                    mating the effects of policy proposals, CBO considers
+Plans bid below the benchmark if they expect to provide                 how Medicare’s payments would change if beneficiaries
+covered benefits at a lower cost than FFS. That can occur               switched between MA and FFS. Those changes cannot
+if plans use prior authorization (which limits coverage to              be determined from the projected differences in spending
+cases that meet the plan’s standards of review) or other                for the programs in this report, which reflect payments
+utilization management tools to reduce service use.5                    for different populations rather than payments for the
+Plans’ bids will also be lower because MA enrollees are                 same beneficiaries under different sources of coverage.
+healthier and have lower expected health care costs, on                 Because beneficiaries are not observed in both MA and
+average, than FFS beneficiaries with the same risk scores.              FFS simultaneously, estimating the federal cost of their
+Evidence suggests that beneficiaries who incur less spend-              coverage in each program requires statistical methods.
+ing than their risk scores would predict are more likely
+to enroll in MA—a pattern called favorable selection.6                  Currently, CBO estimates that if a beneficiary switched
+However, MA plans might not fully adjust their bids to                  from Medicare FFS to MA, federal spending on that
+reflect the lower costs of healthier enrollees, so the sav-             enrollee would increase by roughly 15 percent. That
+ings from favorable selection will not necessarily accrue               increase would be driven primarily by coding inten-
+to the government or beneficiaries.                                     sity and favorable selection. Other factors, such as the
+                                                                        Quality Bonus Program and geographic differences in
+Finally, differences in per-beneficiary spending reflect the            benchmarks, would have smaller or offsetting effects.
+fact that most MA plans are paid to provide benefits that
+Medicare FFS does not. Plans that bid below the bench-                  CBO’s estimate is based on its assessment of the empir-
+mark are required to spend their rebates on such benefits,              ical literature. CBO regularly reviews the literature,
+which contributes to higher federal spending. Plans can                 monitors regulatory changes made to risk adjustment,
+reduce beneficiaries’ out-of-pocket expenses for services               and reassesses its methods in light of new evidence.
+covered by MA, lower limits on such expenses, reduce
+beneficiaries’ Part B or Part D premiums, or provide                    Research on Spending, Risk
+supplemental benefits, such as dental, vision, hearing,                 Scores, and Beneficiaries’ Health
+or transportation services.7 In 2025, virtually all MA                  in Medicare Advantage
+                                                                        To support its analysis of per-beneficiary spending in
+5. For instance, evidence suggests that MA plans are successful at      MA, CBO drew on several intersecting bodies of research.
+   reducing spending on post-acute care, inpatient hospitalizations,    This section presents some of CBO’s sources, organized
+   and physician-administered drugs. For relevant research, see
+   “MA Plans’ Utilization Management Tools and Their Effects on
+                                                                        by topic and in reverse chronological order. Studies that
+   Costs” in the final section of this appendix.                        address multiple topics are listed under each one.
+6. For relevant research, see “Health Differences Between MA and
+   FFS Beneficiaries and Their Effects on Spending” in the final
+   section of this appendix.
+                                                                            For information about supplemental benefits in MA plans,
+7. In 2025, the statutory limit on beneficiaries’ out-of-pocket             see Government Accountability Office, Medicare Advantage:
+   spending in MA plans was $9,350 for in-network care and                  Plans Generally Offered Some Supplemental Benefits, but CMS Has
+   $14,000 for out-of-network care. In Medicare FFS, there is no            Limited Data on Utilization, GAO-23-105527 (January 2023),
+   such limit for Parts A and B services, but legislation was enacted       www.gao.gov/products/gao-23-105527.
+   to cap out-of-pocket Part D spending at $2,000 in 2025; for
+   details, see Nancy Ochieng and others, “Medicare Advantage           8. Nancy Ochieng and others, “Medicare Advantage in 2025:
+   in 2025: Premiums, Out-of-Pocket Limits, Supplemental                   Premiums, Out-of-Pocket Limits, Supplemental Benefits, and
+   Benefits, and Prior Authorization,” KFF (July 28, 2025;                 Prior Authorization,” KFF (July 28, 2025; archived August 25,
+   archived August 25, 2025), https://tinyurl.com/57r3dp3d.                2025), https://tinyurl.com/57r3dp3d.
+30   Federal Subsidies for Health Insurance, 2026 to 2036                                                         July 2026
+
+
+
+
+     Health Differences Between MA and FFS                     Effects of Coding Intensity on Risk Scores and
+     Beneficiaries and Their Effects on Spending               Spending for MA Beneficiaries
+     Stuart Hammond and others, “The Medicare                  Stuart Hammond and others, “The Medicare
+     Advantage Program: Status Report” (Medicare Payment       Advantage Program: Status Report” (Medicare Payment
+     Advisory Commission, January 16, 2026), slide 18,         Advisory Commission, January 16, 2026), slide 18,
+     www.medpac.gov/wp-content/uploads/2026/01/Tab-            www.medpac.gov/wp-content/uploads/2026/01/Tab-
+     N-MA_Status-Jan-2026.pdf.                                 N-MA_Status-Jan-2026.pdf.
+
+     Daria Pelech and others, “Favorable Selection Among       Joe Albanese and others, “An Updated Analysis of Coding
+     Dually Enrolled Beneficiaries in Private Medicare         Pattern Differences in Medicare Advantage,” Health Affairs
+     Plans,” Health Affairs, vol. 44, no. 10 (October 2025),   Scholar, vol. 4, no. 1 (January 2026), article qxag010,
+     pp. 1256–1265, https://doi.org/10.1377/                   https://doi.org/10.1093/haschl/qxag010.
+     hlthaff.2025.00330.
+                                                               Kyle J. Caswell, Timothy A. Waidmann, and Keqin Wei,
+     Grace McCormack and Erin Trish, “Out-of-Network           Upcoding in Medicare Advantage Among Dual Medicare-
+     Utilization and Plan Selection Among Medicare             Medicaid Enrollees (Urban Institute, December 2025),
+     Advantage Cost Plan Enrollees,” Health Services           https://tinyurl.com/yfvsydvk.
+     Research, vol. 60, no. S2 (April 2025), article e14438,
+     https://doi.org/10.1111/1475-6773.14438.                  Paul D. Jacobs and Timothy J. Layton, “Identifying
+                                                               Coding Intensity in Medicare Advantage
+     Medicare Payment Advisory Commission, Report to the       Through Switchers,” Health Services Research,
+     Congress: Medicare and the Health Care Delivery System    vol. 60, no. 5 (October 2025), article e14628,
+     (June 2023), Chapter 4, www.medpac.gov/document/          https://doi.org/10.1111/1475-6773.14628.
+     june-2023-report-to-the-congress-medicare-and-the-
+     health-care-delivery-system.                              Medicare Payment Advisory Commission, Report to
+                                                               the Congress: Medicare Payment Policy (March 2024),
+     Joseph P. Newhouse and others, “Adjusted Mortality        Chapter 13, www.medpac.gov/document/march-2024-
+     Rates Are Lower for Medicare Advantage Than               report-to-the-congress-medicare-payment-policy.
+     Traditional Medicare, but the Rates Converge Over
+     Time,” Health Affairs, vol. 38, no. 4 (April 2019),       Richard Kronick and F. Michael Chua, “Industry-Wide
+     pp. 554–560, https://doi.org/10.1377/                     and Sponsor-Specific Estimates of Medicare Advantage
+     hlthaff.2018.05390.                                       Coding Intensity,” SSRN (November 17, 2021),
+                                                               https://doi.org/10.2139/ssrn.3959446.
+     David J. Meyers and others, “Analysis of Drivers
+     of Disenrollment and Plan Switching Among                 Richard Kronick and F. Michael Chua, “Estimating the
+     Medicare Advantage Beneficiaries,” JAMA Internal          Magnitude of Medicare Advantage Coding Intensity
+     Medicine, vol. 179, no. 4 (April 2019), pp. 524–532,      and of the Budgetary Effects of Fully Adjusting for
+     https://doi.org/10.1001/jamainternmed.2018.7639.          Differential MA Coding,” SSRN (April 5, 2021),
+                                                               https://doi.org/10.2139/ssrn.3792038.
+     Momotazur Rahman and others, “High-Cost Patients
+     Had Substantial Rates of Leaving Medicare Advantage       David J. Meyers and Amal N. Trivedi, “Medicare
+     and Joining Traditional Medicare,” Health Affairs,        Advantage Chart Reviews Are Associated With Billions
+     vol. 34, no. 10 (October 2015), pp. 1675–1681,            in Additional Payments for Some Plans,” Medical
+     https://doi.org/10.1377/hlthaff.2015.0272.                Care, vol. 59, no. 2 (February 2021), pp. 96–100,
+                                                               https://doi.org/10.1097/MLR.0000000000001412.
+     Alicia L. Cooper and Amal N. Trivedi, “Fitness
+     Memberships and Favorable Selection in Medicare           Michael Geruso and Timothy Layton, “Upcoding:
+     Advantage Plans,” New England Journal of Medicine,        Evidence From Medicare on Squishy Risk
+     vol. 366, no. 2 (January 2012), pp. 150–157,              Adjustment,” Journal of Political Economy,
+     https://doi.org/10.1056/NEJMsa1104273.
+July 2026                                                                   Federal Subsidies for Health Insurance, 2026 to 2036   31
+
+
+
+vol. 128, no. 3 (March 2020), pp. 984–1026,              Fee-for-Service, INO-25-0592 (Inovalon, 2025),
+https://doi.org/10.1086/704756.                          https://tinyurl.com/3xch456j.
+
+Paul D. Jacobs and Richard Kronick, “Getting What        Ravi Gupta and others, “Comparison of Prior
+We Pay For: How Do Risk-Based Payments to Medicare       Authorization Across Insurers: Cross Sectional
+Advantage Plans Compare With Alternative Measures        Evidence From Medicare Advantage,” British Medical
+of Beneficiary Health Risk?” Health Services Research,   Journal, vol. 384 (March 2024), article e077797,
+vol. 53, no. 6 (December 2018), pp. 4997–5015,           https://doi.org/10.1136/bmj-2023-077797.
+https://doi.org/10.1111/1475-6773.12977.
+                                                         Aaron L. Schwartz and others, “Health Care Utilization
+Tamara Beth Hayford and Alice Levy Burns, “Medicare      and Spending in Medicare Advantage vs Traditional
+Advantage Enrollment and Beneficiary Risk Scores:        Medicare: A Difference-in-Differences Analysis,”
+Difference-in-Differences Analyses Show Increases        JAMA Health Forum, vol. 2, no. 12 (December 2021),
+for All Enrollees on Account of Market-Wide              article e214001, https://doi.org/10.1001/
+Changes,” Inquiry, vol. 55 (January–December 2018),      jamahealthforum.2021.4001.
+https://doi.org/10.1177/0046958018788640.
+                                                         Vilsa Curto and others, “Health Care Spending
+MA Plans’ Utilization Management Tools                   and Utilization in Public and Private Medicare,”
+and Their Effects on Costs                               American Economic Journal: Applied Economics,
+Christie Teigland and others, Harvard-Inovalon           vol. 11, no. 2 (April 2019), pp. 302–332,
+Medicare Study: Utilization and Efficiency               https://doi.org/10.1257/app.20170295.
+Under Medicare Advantage vs. Medicare
+Appendix D: Related Publications
+
+The following publications provide additional infor-          For CBO’s descriptions of mechanisms underly-
+mation about the Congressional Budget Office’s recent         ing states’ responses to Medicaid policies, see letter
+estimates and projections related to health insurance         to the Honorable Ron Wyden and the Honorable
+coverage and federal health care programs.                    Frank Pallone, Jr., about estimates for Medicaid
+                                                              policy options and state responses (May 7, 2025),
+For CBO’s analysis of provisions of the 2025 recon-           www.cbo.gov/publication/61377.
+ciliation act related to health insurance, see Estimated
+Budgetary Effects of Public Law 119-21, to Provide for        For CBO’s projections of federal spending on Medicare,
+Reconciliation Pursuant to Title II of H. Con. Res. 14,       see “Details About Baseline Projections for Selected
+Relative to CBO’s January 2025 Baseline (July 2025),          Programs: Medicare” (February 2026), www.cbo.gov/
+www.cbo.gov/publication/61570; letter to the Honorable        recurring-data/51298.
+Brendan F. Boyle and others about the distributional
+effects of Public Law 119-21 (August 11, 2025),               For CBO’s projections of federal spending on Medicaid,
+www.cbo.gov/publication/61367; and cost estimate              see “Details About Baseline Projections for Selected
+for Public Law 119-21, to Provide for Reconciliation          Programs: Medicaid” (February 2026), www.cbo.gov/
+Pursuant to Title II of H. Con. Res. 14 Title VII,            recurring-data/51298.
+Finance, Subtitle B, Health, Chapter 1, Medicaid
+(October 28, 2025), www.cbo.gov/publication/61837.            For CBO and the staff of the Joint Committee on
+                                                              Taxation’s projections of the premium tax credit and
+For CBO’s analysis of how the health insurance market­        related spending, see “Details About Baseline Projections
+places would be affected by the 2025 reconciliation           for Selected Programs: Premium Tax Credit and
+act and the final rule published by the Department of         Related Spending” (February 2026), www.cbo.gov/
+Health and Human Services in June 2025, see letter to         recurring-data/51298.
+the Honorable Jodey Arrington and others about clar-
+ifications of marketplace coverage and eligibility under      For a presentation delivered by CBO to Congressional
+Public Law 119-21 (H.R. 1) and the 2025 Marketplace           staff on projections of federal subsidies for health
+Integrity and Affordability Rule (August 25, 2025),           insurance, see Phill Swagel and others, Congressional
+www.cbo.gov/publication/61506; and letter to the              Budget Office, “CBO’s Baseline Projections of Federal
+Honorable Chuck Schumer and others about the esti-            Subsidies for Health Insurance” (May 11, 2026),
+mated effects of enacting selected health coverage policies   www.cbo.gov/publication/62380.
+on the federal budget and on the number of people with
+health insurance (September 18, 2025), www.cbo.gov/
+publication/61734.
+About This Document
+
+Each year, the Congressional Budget Office issues a series of publications describing its projections
+of the federal budget. This report provides background information that helps explain some of the
+projections in the most recent of those publications. In keeping with CBO’s mandate to provide
+objective, impartial analysis, the report makes no recommendations.
+
+Jessica Hale and Emily Vreeland prepared the report with contributions from Carolyn Burton,
+Caroline Hanson, Claire Hou, Daria Pelech, Allison Percy, and Noah Zwiefel (formerly of CBO) and
+with guidance from Berna Demiralp, Sean Dunbar, Sarah Masi, and Sarah Sajewski. Nianyi Hong,
+Ben Hopkins, Sean Lyons, Eamon Molloy, Romain Parsad, Aaron Pervin (formerly of CBO),
+Robert Stewart, Rajan Topiwala (formerly of CBO), Amy Zettle, and the staff of the Joint Committee
+on Taxation also contributed to the analysis. Chad Chirico, Tamara Hayford, John McClelland,
+Alexandra Minicozzi, Asha Saavoss, and Chapin White offered comments. Ravza Aykan,
+Cyrus Ekland, Ruth Payne, and Youstiena Shafeek fact-checked the report.
+
+Jeffrey Kling reviewed the report. Christine Browne edited it, and Jorge Salazar created the graphics
+and prepared the text for publication. The report is available at www.cbo.gov/publication/62539.
+
+CBO seeks feedback to make its work as useful as possible. Please send comments to
+communications@cbo.gov.
+
+
+
+
+Phillip L. Swagel
+Director
+July 2026
+

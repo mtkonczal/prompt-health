@@ -1,0 +1,34 @@
+concept,hisim2_code_variables,used_for,cbo_source,census_asec_public_use,ipums_cps,name_confidence,notes
+Household id,"h_seq, old_h_seq",Grouping people into households and HIUs,CPS,H_SEQ (household file); PH_SEQ (person file),SERIAL,high,"CBO's code uses Census-style names (h_seq), and CBO's CPS-tax-filing-units repo reads Census public-use files"
+Person id and line number,pid,Linking people,CPS,"PERIDNUM, A_LINENO, P_SEQ",PERNUM,high,
+Person weight,wgt,Everything,CPS (reweighted to CBO projections),MARSUPWT,ASECWT,high,CBO reweights to its demographic projections
+Age,age,"Choice sets, shifter cells, eligibility",CPS,A_AGE,AGE,high,
+Sex,(not in released code),"Health spending imputation, reweighting",CPS,A_SEX,SEX,high,
+Marital status and spouse,hiu_member_type,HIU construction,CPS,"A_MARITL, A_SPOUSE",MARST; SPLOC,high,
+Family relationships,"hiu_member_type, NONDEP_CHILD",HIU construction; nondependent children 19-26,CPS,"A_FAMREL, PEPAR1, PEPAR2, A_EXPRRP",RELATE; MOMLOC; POPLOC; FAMUNIT,medium,Parent pointer names changed across ASEC redesigns; verify for the chosen year
+State,(eligibility macros),"Medicaid/CHIP rules, marketplace premiums, state spending factors",CPS,GESTFIPS (household file),STATEFIP,high,
+Wages and salaries,"DISP_INC, MAGIinc",Income and taxes,CPS adjusted to IRS SOI,WSAL_VAL,INCWAGE,high,CBO adjusts CPS income to match tax data
+Self-employment income,"DISP_INC, SE_DED",Income; self-employed health insurance deduction,CPS imputed from SOI,"SEMP_VAL, FRSE_VAL",INCBUS; INCFARM,high,CBO re-imputes self-employment using IRS nonfiler research
+Social Security and SSI,"DISP_INC, eligibility",Income; Medicaid disability eligibility,CPS,"SS_VAL, SSI_VAL",INCSS; INCSSI,high,
+Interest dividends rent,DISP_INC,Income,CPS,"INT_VAL, DIV_VAL, RNT_VAL",INCINT; INCDIVID; INCRENT,high,
+Other income components,DISP_INC,Income,CPS,"UC_VAL, VET_VAL, PAW_VAL, ED_VAL, OI_VAL, DIS_VAL1, DIS_VAL2, RINT_VAL1, RINT_VAL2",INCUNEMP; INCVET; INCWELFR; INCEDUC; INCOTHER; INCDISAB; INCRETIR,medium,
+Capital gains,DISP_INC,Income,Imputed (JCT logit from SOI),CAP_VAL,CAPGAIN,medium,CBO imputes; the CPS value is a Census tax-model imputation
+Taxes and AGI,"DISP_INC, MAGIinc, MTRinc",Disposable income; marginal tax rate for post-tax premiums,NBER TAXSIM in 2019 paper,"AGI, FEDTAX_AC, STATETAX_A, FICA (Census tax model)",ADJGINC; FEDTAXAC; STATETAX; FICA; MARGTAX,low,Plan to compute ourselves (PolicyEngine-US or TAXSIM) on CBO-style tax units rather than use Census tax-model values
+Tax filing units,(tax unit build),"MAGI, premium tax credit, tax liability",CBO tax-unit model,Built from relationship and income variables,Built from relationship and income variables,high,CBO's CPS-tax-filing-units repo (Stata) does this on Census public-use files
+MAGI as share of poverty,"FPL, MAGI_pov",Marketplace subsidy and Medicaid eligibility; shifter cells,Derived,Derived from MAGI and HHS poverty guidelines,Derived,high,
+Employment status and hours,"lf_fulltime, worker_ignored",Firm assignment; employer mandate,CPS,"PEMLR, A_CLSWKR, WKSWORK, HRSWK, A_HRS1",EMPSTAT; CLASSWKR; WKSWORK1; UHRSWORKLY,medium,
+Firm size,"lf_firmsize, N_employees",Synthetic firms; employer mandate,CPS edited and re-imputed with MEPS-IC,NOEMP,FIRMSIZE,high,CBO replaces Census firm-size values with its own imputation
+Industry and occupation,(synthetic firms),Synthetic firm construction,CPS,"A_MJIND, A_MJOCC (or detailed codes)",IND; OCC,medium,
+ESI offer and eligibility,"offer_single_base, offer_family_base, h_esi_firmoffers_base",Base-year offers before simulation,Imputed from MEPS-HC regressions,Offer or eligibility questions vary by year; verify,verify,low,CBO imputes offers from MEPS-HC rather than relying on CPS
+Base-year coverage by source,"care_M, dual_M, caid_M, champ_M, other_M, esi_ph_s_M, esi_ph_f_M, esi_dep_M, offmarket_*, chip_M, unin_M","Held-constant groups, calibration, beta (2019)",CPS point-in-time coverage,"NOW_* coverage set (employer, direct, marketplace, Medicaid, Medicare, military, other); policyholder vs dependent items",HIMCAIDNW; HIMCARENW; HICHAMPNW; GRPCOVNW; ANYCOVNW and related,low,CBO uses coverage at interview (point in time); names changed with the 2019 ASEC redesign; verify for the chosen year
+Out-of-household ESI dependents,esi_dep_M (held constant),Held-constant group,CPS,Verify,Verify,low,
+Citizenship and nativity,undoc,Marketplace and Medicaid eligibility,Imputed (Borjas method in 2019; legal-status-model now),"PRCITSHP, PENATVTY, PEINUSYR",CITIZEN; BPL; YRIMMIG,high,CBO's legal-status-model repo does this; needs OHSS control totals
+Disability,"(held constant, eligibility)",Medicaid disability and Medicare under 65,CPS,"PEDISDRS, PEDISEAR, PEDISEYE, PEDISOUT, PEDISPHY, PEDISREM",DIFFANY and DIFF* series,medium,
+Self-reported health,"PROB*, SPEND*",Health spending imputation,CPS,HEA,HEALTH,high,
+Health spending distribution,"PROB<p>[1..16], SPEND<p>[1..16]",Expected OOP and variance,Imputed from MEPS-HC aligned to NHEA,Not in CPS,Not in CPS,n/a,"Regressions on MEPS-HC with 12 months private coverage, by age and sex; 16 spending groups (2019) or 14 health states (2021); state factors from NHEA"
+Wealth,theta(w) (2021 only),Uninsured OOP cap and bad-debt cost,Imputed,Not in CPS,Not in CPS,n/a,Source not documented; candidates are SCF or SIPP
+Medicaid/CHIP eligibility,"medicaid_CHIP_elig, pe_*, ne_*, chip_elig",Choice sets; enrollment split,Rules by state and year,Derived,Derived,n/a,Unreleased macro; needs state thresholds and immigrant eligibility rules
+Medicare eligibility,medicare_elig,Choice sets; held-constant groups,CPS plus SSA/CMS data,Derived (age 65+; SSDI receipt),Derived,n/a,
+Marketplace premiums and plan cost sharing,"prem_onmarket_*, ded_nongroup_*, coin_nongroup_*, moop_nongroup_*",Nongroup utilities,RWJF HIX Compare and CMS data by state and tier,Not in CPS,Not in CPS,n/a,
+ESI premiums and plan cost sharing,"esi_*_prem_*, deduct_esi_*, coins_*_esi_*, oopmax_esi_*, HSA_*",ESI utilities,MEPS-IC and KFF/HRET survey,Not in CPS,Not in CPS,n/a,
+Synthetic firm composition,"N_employees, co-worker arrays",Employer offers,CBO and JCT analysis of IRS administrative data,Not in CPS,Not in CPS,n/a,Confidential; see 02_employer_offers.md

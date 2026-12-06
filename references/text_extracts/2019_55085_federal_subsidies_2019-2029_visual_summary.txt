@@ -1,0 +1,260 @@
+# source: references/baselines/2019_55085_federal_subsidies_2019-2029_visual_summary.pdf | sha256: ee3a7cbc4d0afeb41e144c1027e6023278651a8aee9429a34ff11d4dcfdbd7f5 | cmd: pdftotext -layout references/baselines/2019_55085_federal_subsidies_2019-2029_visual_summary.pdf -
+A Visual Summary of
+Federal Subsidies for Health Insurance                                                                             Congressional Budget Office
+                                                                                                          Nonpartisan Analysis for the U.S. Congress
+
+Coverage for People Under Age 65:                                                                                                         May 2019
+
+
+2019 to 2029
+
+In a report issued each year, the Congressional Budget Office and the staff of the Joint Committee on Taxation provide pro-
+jections of health insurance coverage for noninstitutionalized civilians under age 65 and the federal costs of that coverage
+for that year and the following decade. Net federal subsidies for health insurance coverage for people under age 65 are
+projected to total $737 billion in 2019 and $9.9 trillion over the 2020–2029 period.
+
+
+
+
+Federal Health Insurance Subsidies
+Billions of Dollars
+
+                      567
+                                                  549
+
+
+                                                                                                                  In 2019, the federal
+                                                                                                                  government is projected
+                                                                                                                  to spend $314 billion for
+                                          314                                                                     Medicaid and the Children’s
+        287                                                                                                       Health Insurance Program
+                                                                                                                  (CHIP) and $287 billion on
+                                                                                                  2029            support for work-related
+                                                                                         2019                     coverage for people under
+                                                                                                   131
+                                                                                                                  age 65.
+                                                                          79              86
+                                                              62
+
+         Support for       Medicaid and Children’s   Nongroup Coverage                      Medicare
+    Work−Related Coverage Health Insurance Program and Basic Health Program
+
+
+Percentage of Gross Domestic Product
+
+
+
+                      1.83                       1.77
+
+                                          1.48
+       1.35                                                                                                       As a share of gross domestic
+                                                                                                                  product, total federal
+                                                                                                                  subsidies are projected
+                                                                                                                  to grow over the coming
+                                                                                                                  decade; subsidies for
+                                                                                                  2029            work-related coverage are
+                                                                                         2019
+                                                                                                                  projected to grow the fastest.
+                                                                                         0.40      0.42
+                                                             0.29        0.26
+
+         Support for                  Medicaid and CHIP     Nongroup Coverage               Medicare
+    Work−Related Coverage                                 and Basic Health Program
+See Figure 2-1 on page 18 of the report
+
+                                                             www.cbo.gov |      @uscbo
+A Visual Summary of Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2019 to 2029                                           May 2019
+
+
+
+
+Average Annual Percentage Change in Health Insurance Coverage and Federal Subsidies, 2020 to 2029
+Percent
+                            Real (Inflation-adjusted)               Number of                     Average Real Subsidy
+                                    Subsidies                 Subsidized Beneficiaries          per Subsidized Beneficiary
+    Employment−Based                                                                                                         Enrollment in employment-
+              Coverage                                                                                                       based coverage is projected
+                                                                                                                             to be stable over the next
+     Medicaid and CHIP
+                                                                                                                             decade, while the average
+Nongroup Coverage and                                                                                                        real subsidy per recipient
+  Basic Health Program
+                                                                                                                             is projected to grow by an
+              Medicare                                                                                                       average of 5 percent per year.
+                           −3       0        3        6      −3        0        3       6       −3          0   3      6
+
+
+
+
+    Employment−Based
+              Coverage                                                                                                       For Medicaid and CHIP,
+     Medicaid and CHIP                                                                                                       growth in the average real
+Nongroup Coverage and                                                                                                        subsidy per beneficiary
+  Basic Health Program                                                                                                       is projected to be slower
+              Medicare                                                                                                       than it is for private health
+                                                                                                                             insurance.
+                           −3       0        3        6      −3        0        3       6       −3          0   3      6
+
+
+                                                                                                                             Subsidized nongroup coverage
+    Employment−Based                                                                                                         and coverage by the Basic
+              Coverage
+                                                                                                                             Health Program are projected
+     Medicaid and CHIP                                                                                                       to decline by an average of
+Nongroup Coverage and                                                                                                        3 percent per year over the
+  Basic Health Program                                                                                                       next decade, while the average
+              Medicare                                                                                                       real subsidy per subsidized
+                                                                                                                             beneficiary is projected to
+                           −3       0        3        6      −3        0        3       6       −3          0   3      6     grow by 4 percent per year.
+
+
+
+    Employment−Based
+              Coverage                                                                                                       For Medicare, growth in the
+     Medicaid and CHIP                                                                                                       average real subsidy per
+Nongroup Coverage and                                                                                                        beneficiary is projected to be
+  Basic Health Program                                                                                                       slower than it is for private
+              Medicare                                                                                                       health insurance and for
+                                                                                                                             Medicaid and CHIP.
+                           −3       0        3        6      −3        0        3       6       −3          0   3      6
+See Figure 1-2 on page 8
+
+
+
+
+2                                                                  www.cbo.gov |       @uscbo
+May 2019                                           A Visual Summary of Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2019 to 2029
+
+
+
+
+Health Insurance Coverage by Type and Income
+Millions of People
+
+                                                                            All Incomes
+
+                  Employment−Based Coverage
+
+                           Medicaid and CHIP                                                                                Of the 273 million people
+                                                                                                                            under age 65 in 2019,
+Nongroup Coverage and Basic Health Program                                                                                  159 million are projected to
+                                                                                                                            have coverage through an
+                                   Medicare
+                                                                                                                            employer, and 30 million are
+                                      Other                                                                                 projected to be uninsured.
+                                                             2019
+                                  Uninsured                    2029
+                                               0               40                80                120              160
+
+
+
+                                                   Less Than 150% of the Federal Poverty Level (FPL) (2019)
+
+                  Employment−Based Coverage
+                                                                                                                            Of the 87 million people
+                           Medicaid and CHIP                                                                                under age 65 with income
+Nongroup Coverage and Basic Health Program                                                                                  below 150 percent of the
+                                   Medicare                                                                                 FPL in 2019, 58 percent are
+                                                                                                                            estimated to be enrolled in
+                                      Other                                                                                 Medicaid or CHIP.
+                                  Uninsured
+
+                                               0                     30                      60                      90
+
+
+
+                                                          Between 150% and 400% of the FPL (2019)
+
+                  Employment−Based Coverage                                                                                 Of the 93 million people
+                           Medicaid and CHIP                                                                                under age 65 with income
+                                                                                                                            between 150 percent and
+Nongroup Coverage and Basic Health Program
+                                                                                                                            400 percent of the FPL,
+                                   Medicare                                                                                 63 percent are estimated to
+                                      Other                                                                                 be enrolled in employment-
+                                  Uninsured                                                                                 based insurance.
+
+                                               0                     30                      60                      90
+
+
+
+                                                              Greater Than 400% of the FPL (2019)
+
+                  Employment−Based Coverage                                                                                 Of the 93 million people
+                           Medicaid and CHIP                                                                                under age 65 with income
+                                                                                                                            above 400 percent of the
+Nongroup Coverage and Basic Health Program
+                                                                                                                            FPL, the vast majority are
+                                   Medicare                                                                                 estimated to be enrolled
+                                      Other                                                                                 in employment-based
+                                  Uninsured                                                                                 insurance.
+
+                                               0                     30                      60                      90
+See Figure 1-1 on page 7
+
+
+                                                              www.cbo.gov |      @uscbo                                                                    3
+A Visual Summary of Federal Subsidies for Health Insurance Coverage for People Under Age 65: 2019 to 2029                                                 May 2019
+
+
+
+
+Average Federal Subsidies for Recipients by Type of Health Insurance, Calendar Year 2019
+Dollars
+
+
+                                                                                       10,620
+
+                                                                                                             The average federal subsidy for health insurance
+                                                                                                             costs per recipient varies substantially by type of
+                                                                                                             health insurance. The variation occurs because the
+                                                                                                             people who are eligible for each type of insurance
+                                                                                                             differ by age, health status, income, and disability
+                                                            6,490                                            status; because the federal government subsidizes
+                                                                                                             the coverage to different extents; and because the
+                                                                                                             prices paid to providers differ for different types
+                                    4,620                                                                    of coverage.
+
+                                                                                                             The amounts shown cannot be used to estimate
+                                                                                                             the costs of shifting a group of people from one
+                                                                                                             type of coverage to another because the average
+           1,810                                                                                             cost for each type of coverage depends on the
+                                                                                                             characteristics of the people who are eligible for
+                                                                                                             and enroll in it.
+
+
+    Employment−Based             Medicaid          Nongroup Coverage and           Medicare
+        Coverage                 and CHIP           Basic Health Program
+
+See Figure 2-2 on page 19
+
+
+
+
+Share of Enrollment in and Spending for Medicaid and CHIP by Eligibility Category, 2019
+Percentage of Total
+
+
+                               44                                                       Total enrollment: 69 million people
+                                                                                                 Total spending: $314 billion
+
+                   35                                                                                                              Different eligibility categories
+                                                                                                                                   for Medicaid and CHIP
+                                                                                                                                   account for very different
+                                                                                                                                   shares of enrollment and
+                                            24                                                                                     spending. For example,
+                                                                    21                                                             children in Medicaid are
+                                                       17                         18                                               projected to constitute
+                                                                                            15        Enrollment                   44 percent of enrollment but
+                                                                                                               Spending            only 24 percent of spending
+      10                                                                                                 10                        in 2019, whereas people
+                                                                                                                    6              with disabilities account for
+                                                                                                                                   10 percent of enrollment and
+    Blind and Disabled      Children in Medicaid     Made Eligible for       Otherwise Eligible              CHIP                  35 percent of spending.
+    People in Medicaid                                Medicaid by the          for Medicaid
+                                                    Affordable Care Act
+                                                                         Adults
+See Figure 2-3 on page 20
+
+4                                                                    www.cbo.gov |        @uscbo
+
