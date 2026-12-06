@@ -18,9 +18,10 @@ t0 <- proc.time()[["elapsed"]]
 
 # ---- 1. params ----
 p0 <- cm_params("s14")
-ok(identical(p0$mbi_on, FALSE) && identical(p0$mbi_cobra_retiree, FALSE), "mbi_on and mbi_cobra_retiree default FALSE")
+ok(identical(p0$mbi_on, FALSE) && identical(p0$mbi_cobra_retiree, FALSE) && identical(p0$mbi_ptc_peg, "aca_silver"), "mbi_on, mbi_cobra_retiree default FALSE; mbi_ptc_peg defaults to aca_silver")
 ok(inherits(try(cm_params("s14", mbi_design = "nope"), silent = TRUE), "try-error"), "invalid mbi_design rejected")
 ok(inherits(try(cm_params("s14", mbi_pool = "nope"), silent = TRUE), "try-error"), "invalid mbi_pool rejected")
+ok(inherits(try(cm_params("s14", mbi_ptc_peg = "nope"), silent = TRUE), "try-error"), "invalid mbi_ptc_peg rejected")
 
 # ---- 2. oop_medicare hand checks ----
 r <- p0$mbi_price_ratio
@@ -110,4 +111,18 @@ ok(max(abs(rowSums(e1$sP) - 1)) < 1e-10 && max(abs(rowSums(e1$fP) - 1)) < 1e-10,
 ok(e1$pool[["persons"]] > 0 && all(e1$Pi >= 0 & e1$Pi <= 1), sprintf("priced in at P_pop: take-up %.2fM (fw-weighted), AC $%.0f", e1$pool[["persons"]] / 1e6, e1$ac))
 cv <- mbi_coverage(B, e1); cv0 <- mbi_coverage(B, e0)
 ok(abs(sum(cv$total) - sum(cv0$total)) < 1e-8, "coverage adds up to the same modeled population")
+B_peg <- B; B_peg$prm <- cm_params("s14", mbi_on = TRUE, mbi_ptc_peg = "mbi_premium")
+e1_peg <- mbi_eval(B_peg, ref$factors, B_peg$P_pop, active = TRUE)
+ok(max(abs(rowSums(e1_peg$sP) - 1)) < 1e-10 && max(abs(rowSums(e1_peg$fP) - 1)) < 1e-10, "mbi_premium peg at P_pop: probabilities sum to 1")
+cv_peg <- mbi_coverage(B_peg, e1_peg)
+ok(abs(sum(cv_peg$total) - sum(cv0$total)) < 1e-8, "mbi_premium peg: coverage adds up to the same modeled population")
+idx_s <- B$MS$elig & e1$sp$elig_ptc & bc$S$d$magi_proj > 0 & (bc$S$d$bench_own * ref$factors[["S"]] > B$P_pop)
+ok(any(idx_s) && all(e1_peg$ptc_mbi_s[idx_s] <= e1$ptc_mbi_s[idx_s] + 1e-9) && any(e1_peg$ptc_mbi_s[idx_s] < e1$ptc_mbi_s[idx_s] - 100),
+   "mbi_premium peg cuts buy-in credit below silver peg for 55-64 singles whose silver benchmark exceeds P_pop")
+ok(all(B$P_pop - e1_peg$ptc_mbi_s[idx_s] > 0), "mbi_premium peg: no zero-premium arbitrage for current-law singles with positive MAGI")
+ok(all(e1_peg$fv$cred_mbi >= 0 & e1_peg$fv$cred_mbi <= e1_peg$fv$cred + 1e-9), "mbi_premium peg: family cred_mbi within [0, cred]")
+B_noptc_a <- B; B_noptc_a$prm <- cm_params("s14", mbi_on = TRUE, mbi_ptc_elig = FALSE, mbi_ptc_peg = "aca_silver")
+B_noptc_p <- B; B_noptc_p$prm <- cm_params("s14", mbi_on = TRUE, mbi_ptc_elig = FALSE, mbi_ptc_peg = "mbi_premium")
+ea <- mbi_eval(B_noptc_a, ref$factors, B$P_pop, active = TRUE); ep <- mbi_eval(B_noptc_p, ref$factors, B$P_pop, active = TRUE)
+ok(identical(ea$sP, ep$sP) && identical(ea$fP, ep$fP), "when mbi_ptc_elig = FALSE, mbi_premium and aca_silver pegs are bit-identical")
 cat(sprintf("ALL PASS (%.0f s)\n", proc.time()[["elapsed"]] - t0))

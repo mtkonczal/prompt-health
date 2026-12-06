@@ -250,6 +250,7 @@ mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fa
   J <- length(MBI_VAR_COLS)
   C <- V <- Cl <- Cl_std <- G1 <- cred <- cred_mbi <- matrix(0, H, J, dimnames = list(NULL, MBI_VAR_COLS))
   rate_on_x <- list(hu$rate_on_x1, hu$rate_on_x2); rate_el_x <- list(hu$rate_elig_x1, hu$rate_elig_x2); el_x <- list(hu$elig_x1, hu$elig_x2)
+  peg_mbi <- identical(prm$mbi_ptc_peg, "mbi_premium")
   for (a in MBI_VAR_COLS) {
     nB <- MF$nB[, a]; nBe <- MF$nBe[, a]; rF <- MF$rF[, a]; rFe <- MF$rFe[, a]; rUe <- MF$rUe[, a]
     mbi_prem <- P_mbi * nB; mbi_prem_e <- P_mbi * nBe
@@ -260,7 +261,17 @@ mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fa
       r_on <- if (k == 0) hu$rate_on else rate_on_x[[k]]; r_el <- if (k == 0) hu$rate_elig else rate_el_x[[k]]
       el <- if (k == 0) elig_h else (el_x[[k]] & hu$fpl_proj <= sched$max_fpl)
       g_mkt <- tier_gross(b21, fv, rat, r_on - rF)[, t]; g_el <- tier_gross(b21, fv, rat, r_el - rFe)[, t]
-      if (isTRUE(prm$mbi_ptc_elig)) { ptc <- ptcf(el, r_el + rUe); cap <- g_el + mbi_prem_e } else { ptc <- ptcf(el, r_el - rFe); cap <- g_el }
+      if (isTRUE(prm$mbi_ptc_elig)) {
+        if (peg_mbi) {
+          bench <- b21 * fv[["S"]] * pmax(r_el - rFe, 0) + mbi_prem_e
+          ptc <- ptc_amount(el & bench > 0, hu$fpl_proj, hu$magi_proj, bench, 1, sched)
+        } else {
+          ptc <- ptcf(el, r_el + rUe)
+        }
+        cap <- g_el + mbi_prem_e
+      } else {
+        ptc <- ptcf(el, r_el - rFe); cap <- g_el
+      }
       used <- pmin(ptc, cap)
       esi_part <- if (k == 0) 0 else fp$C[kk, paste0("S", k)]
       C[, a] <- esi_part + pmax(g_mkt + mbi_prem - used, 0)
@@ -271,7 +282,13 @@ mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fa
       G1[, a] <- tier_mult(b21 * (r_on - rF), rat)[, t]
       cred[, a] <- used; cred_mbi[, a] <- ifelse(cap > 0, used * mbi_prem_e / cap, 0)
     } else {
-      ptc <- if (isTRUE(prm$mbi_ptc_elig)) ptcf(elig_h, rFe + rUe) else numeric(H)
+      ptc <- if (!isTRUE(prm$mbi_ptc_elig)) {
+        numeric(H)
+      } else if (peg_mbi) {
+        ptc_amount(elig_h & nBe > 0, hu$fpl_proj, hu$magi_proj, mbi_prem_e, 1, sched)
+      } else {
+        ptcf(elig_h, rFe + rUe)
+      }
       used <- pmin(ptc, mbi_prem_e)
       if (substr(a, 1, 1) == "o") {
         g_off <- tier_gross(b21, fv, rat, hu$rate_off - rF)[, t]
@@ -302,7 +319,9 @@ mbi_eval <- function(B, fac, P_mbi, active = TRUE) {
   sp <- mbi_reprice_singles(cm_premiums(d, pc, sched, factor = fac), d, pc, prm)
   Vs <- cm_base_utility(d, pc, sp, S$mom) + (Sh <- cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau))
   As <- cm_availability(d, pc, sp)
-  ptc_mbi_s <- if (isTRUE(prm$mbi_ptc_elig)) pmin(sp$ptc, P_mbi) else numeric(nrow(d))
+  ptc_mbi_s <- if (!isTRUE(prm$mbi_ptc_elig)) numeric(nrow(d)) else if (identical(prm$mbi_ptc_peg, "mbi_premium")) {
+    ptc_amount(sp$elig_ptc, d$fpl_proj, d$magi_proj, rep(P_mbi, nrow(d)), d$bench_share, sched)
+  } else pmin(sp$ptc, P_mbi)
   C_mbi <- P_mbi - ptc_mbi_s
   V_mbi <- -(B$MS$e + pc$rho / 2 * B$MS$v) - C_mbi + Sh[, "mS"] + prm$mbi_delta
   A_mbi <- active & B$MS$elig & !(C_mbi >= pc$budget_frac * d$income & C_mbi > 0)
@@ -507,7 +526,7 @@ mbi_solve <- function(B, ref = NULL, verbose = FALSE) {
   st0 <- if (is.null(ref)) 1 else ref$phi_std
   if (identical(prm$mbi_pool, "pooled_65p")) {
     e <- mbi_solve_aca(B, B$P_pop, TRUE, start = st0, verbose = verbose)
-    e$outer <- list(P = B$P_pop, converged = TRUE, unraveled = FALSE, path = data.frame(iter = 0, P = B$P_pop, AC = e$ac, h = NA_real_))
+    e$outer <- list(P = B$P_pop, converged = TRUE, unraveled = FALSE, discontinuous = FALSE, path = data.frame(iter = 0, P = B$P_pop, AC = e$ac, h = NA_real_))
     e$pool_mode <- "pooled_65p"; return(e)
   }
   warm <- st0; Lw <- NULL
@@ -517,7 +536,7 @@ mbi_solve <- function(B, ref = NULL, verbose = FALSE) {
     e
   }
   o <- mbi_outer_solve(h_fun, B$P_pop, verbose = verbose)
-  e <- o$state; e$outer <- o[c("P", "converged", "unraveled", "path")]; e$pool_mode <- "standalone_55_64"
+  e <- o$state; e$outer <- o[c("P", "converged", "unraveled", "discontinuous", "path")]; e$pool_mode <- "standalone_55_64"
   if (!o$converged) warning("mbi_solve: buy-in premium did not converge (unraveled = ", o$unraveled, ").", call. = FALSE)
   e
 }

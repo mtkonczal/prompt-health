@@ -535,7 +535,10 @@ cm_params <- function(preset = c("s14", "p2"), ...) {
     #   no OOP cap on A/B), "ma_integrated" (A+B cost sharing capped at mbi_ma_moop; Part D separate). mbi_pool: "standalone_55_64"
     #   (premium = loaded average cost of buy-in enrollees, solved jointly with the ACA pool) or "pooled_65p" (premium fixed at the
     #   loaded average cost of ALL eligible 55-64 persons; selection losses are a federal Medicare cost). mbi_ptc_elig: premium tax
-    #   credits may be applied to the buy-in premium. mbi_cobra_retiree: reprice 55-64 ESI policyholders who are unemployed (PEMLR 3-4,
+    #   credits may be applied to the buy-in premium. mbi_ptc_peg: "aca_silver" (default, Wave 4 behavior; credit pegged to the
+    #   age-rated ACA silver benchmark) or "mbi_premium" (credit pegged to the community-rated buy-in premium P_mbi; in mixed family
+    #   nongroup variants, benchmark is ACA silver for marketplace-staying eligible members plus P_mbi * nBe for buy-in-eligible members).
+    #   mbi_cobra_retiree: reprice 55-64 ESI policyholders who are unemployed (PEMLR 3-4,
     #   COBRA proxy, mbi_cobra_mult x full premium) or retired (PEMLR 5, mbi_retiree_share x full premium), full premium = KFF EHBS 2025
     #   x esi_prem_growth_2026, both after tax; applied to reference and scenario alike, shifters NOT recalibrated.
     # Prices: commercial-to-Medicare payment ratios, CBO WP 2020-08 (56811) pp. 2219-2340 of the text extract: hospitals 203% (2020)
@@ -551,6 +554,7 @@ cm_params <- function(preset = c("s14", "p2"), ...) {
     mbi_design = "ffs_medigap",
     mbi_pool = "standalone_55_64",
     mbi_ptc_elig = TRUE,
+    mbi_ptc_peg = "aca_silver",
     mbi_cobra_retiree = FALSE,
     mbi_cobra_mult = 1.02,
     mbi_retiree_share = 0.50,
@@ -618,6 +622,7 @@ cm_params <- function(preset = c("s14", "p2"), ...) {
             is.character(prm$mbi_design), length(prm$mbi_design) == 1, prm$mbi_design %in% c("ffs_medigap", "ffs_bare", "ma_integrated"),
             is.character(prm$mbi_pool), length(prm$mbi_pool) == 1, prm$mbi_pool %in% c("standalone_55_64", "pooled_65p"),
             is.logical(prm$mbi_ptc_elig), length(prm$mbi_ptc_elig) == 1, !is.na(prm$mbi_ptc_elig),
+            is.character(prm$mbi_ptc_peg), length(prm$mbi_ptc_peg) == 1, prm$mbi_ptc_peg %in% c("aca_silver", "mbi_premium"),
             is.logical(prm$mbi_cobra_retiree), length(prm$mbi_cobra_retiree) == 1, !is.na(prm$mbi_cobra_retiree),
             is.numeric(prm$mbi_cobra_mult), length(prm$mbi_cobra_mult) == 1, prm$mbi_cobra_mult > 0,
             is.numeric(prm$mbi_retiree_share), length(prm$mbi_retiree_share) == 1, prm$mbi_retiree_share >= 0, prm$mbi_retiree_share <= 1.5,
