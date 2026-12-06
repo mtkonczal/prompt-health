@@ -1,5 +1,5 @@
 ---
-title: "VHIM: Vibe-coded Health Insurance Model"
+title: "PROMPT: Public Reform Outlay Microsimulation & Premium Testbed"
 subtitle: "An Experimental Under-65 U.S. Health Insurance Microsimulation Based on CBO's Published HISIM2 Docs (Version 1)"
 author: "Mike Konczal · Working Methodology Deck (Living Document)"
 date: last-modified
@@ -8,7 +8,7 @@ format:
   revealjs:
     theme: [default, slides_assets/healthcare_slides.scss]
     slide-number: true
-    footer: "VHIM (Vibe-coded Health Insurance Model) · Version 1 (Experimental Prototype)"
+    footer: "PROMPT (Public Reform Outlay Microsimulation & Premium Testbed) · Version 1 (Experimental Prototype)"
     embed-resources: true
     transition: fade
     width: 1280
@@ -19,7 +19,7 @@ execute:
   message: false
 ---
 
-## [Overview]{.kicker} Why build VHIM from CBO's published HISIM2 docs? {#why}
+## [Overview]{.kicker} Why build PROMPT from CBO's published HISIM2 docs? {#why}
 
 ::: {.lead-box}
 When Congress considers major health legislation—extending ACA tax credits, adding Medicaid work requirements, or creating a public option—the **Congressional Budget Office (CBO)** scores coverage, premiums, and federal costs using **HISIM2** (Health Insurance Simulation Model 2).
@@ -27,7 +27,7 @@ When Congress considers major health legislation—extending ACA tax credits, ad
 
 CBO publishes methodological decks and a few standalone modules, but does not release the full HISIM2 model or the confidential IRS and claims data behind it.
 
-- **Our goal:** Build **VHIM** (Vibe-coded Health Insurance Model), an experimental, transparent, open-data R microsimulation of the under-65 U.S. population (283.4M people in 2026) grounded in CBO's documented structure, so we can score proposals independently and see *why* CBO's numbers land where they do.
+- **Our goal:** Build **PROMPT** (Public Reform Outlay Microsimulation & Premium Testbed), an experimental, transparent, open-data R health insurance microsimulation of the under-65 U.S. population (283.4M people in 2026) grounded in CBO's documented structure, so we can score proposals independently and see *why* CBO's numbers land where they do.
 - **Two standards of evaluation:** *Exact replication* where CBO publishes code (premium growth, tax units, legal status), and *out-of-sample validation* against published CBO scores where parameters must be calibrated.
 - **Living Version 1:** This deck documents what works today, where the model still diverges from CBO, and what we are upgrading next.
 
@@ -329,7 +329,7 @@ When enhanced ACA tax credits take effect, households don't jump deterministical
 
 ```{=html}
 <div class="svg-wrap">
-<svg viewBox="0 0 1140 370" role="img" aria-label="Actual 2026 VHIM probability shifts for three household archetypes before and after enhanced ACA tax credits">
+<svg viewBox="0 0 1140 370" role="img" aria-label="Actual 2026 PROMPT probability shifts for three household archetypes before and after enhanced ACA tax credits">
   <!-- Legend -->
   <rect x="330" y="4" width="14" height="14" fill="#0f5c66"/>
   <text x="350" y="16" font-size="13" font-weight="600" fill="#16191d">Employer / Public</text>
@@ -442,7 +442,7 @@ When enhanced ACA tax credits take effect, households don't jump deterministical
 ```
 
 ::: {.chart-note}
-**Source:** Actual survey-weighted cell averages from VHIM's 2026 equilibrium ePTC run (`s15_t7a_units`, static employer offers, $\phi = 0.951$). Family row reports person-weighted coverage shares (Marketplace includes members splitting off unaffordable family ESI). Multiplying each HIU's shift by its weight and summing across 135,000 records produces the national score.
+**Source:** Actual survey-weighted cell averages from PROMPT's 2026 equilibrium ePTC run (`s15_t7a_units`, static employer offers, $\phi = 0.951$). Family row reports person-weighted coverage shares (Marketplace includes members splitting off unaffordable family ESI). Multiplying each HIU's shift by its weight and summing across 135,000 records produces the national score.
 :::
 
 ## [Choice Model]{.kicker} What drives a household's insurance choice? {#utility}
@@ -595,7 +595,7 @@ The real test of a policy model is predicting legislation it was **not** fitted 
 ```
 
 ::: {.chart-note}
-Source: VHIM benchmark runs vs. CBO 60437, 61734, 61837, S. 3385, and Urban HIPSM (2025). On ACA expansion repeal, annual Census incomes understate mid-year earnings that let some displaced 50–100% FPL adults qualify for marketplace credits.
+Source: PROMPT benchmark runs vs. CBO 60437, 61734, 61837, S. 3385, and Urban HIPSM (2025). On ACA expansion repeal, annual Census incomes understate mid-year earnings that let some displaced 50–100% FPL adults qualify for marketplace credits.
 :::
 
 ## [Validation]{.kicker} Where the model diverges: the above-400% FPL cost miss {#val-misses}
@@ -716,7 +716,7 @@ Even while dollar-table upgrades are underway, the model already lets us test st
 
 ## [Roadmap]{.kicker} Living model: what we are upgrading next {#roadmap-next}
 
-This deck describes **Version 1** of **VHIM**, an active experimental codebase. Drawing lessons from CBO HISIM2, **Urban HIPSM**, and **RAND COMPARE**, six targeted upgrades govern Version 2:
+This deck describes **Version 1** of **PROMPT**, an active experimental codebase. Drawing lessons from CBO HISIM2, **Urban HIPSM**, and **RAND COMPARE**, six targeted upgrades govern Version 2:
 
 ::: {.grid-2}
 ::: {.card-col}

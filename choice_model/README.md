@@ -1,6 +1,6 @@
-# VHIM Choice Model (`choice_model/`)
+# PROMPT Choice Model (`choice_model/`)
 
-Core household insurance choice, risk-pool repricing, employer offer response, policy-scoring, and multi-year projection engine for **VHIM** (Vibe-coded Health Insurance Model).
+Core household health insurance choice, risk-pool repricing, employer offer response, policy-scoring, and multi-year projection engine for **PROMPT** (Public Reform Outlay Microsimulation & Premium Testbed).
 
 > The chronological Sessions 1–15d lab notebook previously in this file is archived at `docs/archive/logs/choice_model_lab_notebook_s1_p3.md`.
 

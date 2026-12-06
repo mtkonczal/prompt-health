@@ -1,6 +1,6 @@
 # Architectural & Empirical Decisions (`DECISIONS.md`)
 
-Compact index of rulings D1–D63. Full historical narrative is archived in `docs/archive/logs/PROGRESS_PLAN_v1_2026-12-01.md`.
+Compact index of rulings D1–D67. Full historical narrative is archived in `docs/archive/logs/PROGRESS_PLAN_v1_2026-12-01.md`.
 
 | ID | Date | Authority | Topic | Ruling (Summary) | Source / Doc |
 |---|---|---|---|---|---|
@@ -42,3 +42,4 @@ Compact index of rulings D1–D63. Full historical narrative is archived in `doc
 | D64 | 2026-12-02 | Lead | EE+1 ratios | MEPS-IC 2025 verified: EE+1 / family contribution 0.653, premium 0.681 (were 0.70 assumed); defaults updated, apply only when `esi_ee1_tier = TRUE`. Phase A/B ruled post-hoc (D28 addendum). | `docs/research/preregistrations/p5_medikids_phase_ab_addendum_2026-12-02.md` |
 | D65 | 2026-12-02 | Lead | Medicare Buy-In at 55 | Built `R/26_medicare_buyin.R` (default OFF) and ran a pre-registered 16-cell grid; v1 had a duplicate-variant code error (disclosed, rerun once as v2). Headline: 2.53M enrollees, net federal +$3.2B/yr, driven by the credit peg. Diagnostic only (D34). | `docs/research/results/mbi_55_results.md` |
 | D66 | 2026-12-02 | Owner | Identity reference | Re-baselined `ident_legacy`, `ident_new`, and `projid` reference to `a6a3986` (accepting the two Wave 1 statutory fixes: `03_singles_data.R` `bench_share` and `08_family_utility.R` IRC 36B(b)(2)(A) family PTC cap; Wave 1-2 speedup verified bit-identical to `aa74f84`). `test_params.R` stays anchored on `aa74f84`. Updated `test_scenario_state.R` perm-offer PTC snapshot to `50.246B` / `37.307B` (shift driven by `03_singles_data.R` `bench_share`). | `wave4_errors_handoff.md`, `choice_model/ops/run_gates.sh` |
+| D67 | 2026-12-06 | Owner | Project branding | Renamed project branding from VHIM (Vibe-coded Health Insurance Model) to **PROMPT** (Public Reform Outlay Microsimulation & Premium Testbed), an experimental U.S. health insurance microsimulation. | `README.md`, `AGENTS.md`, `PROJECT_STATE.md` |

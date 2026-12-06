@@ -1,6 +1,6 @@
 # =============================================================================
 # 25_public_option_struct.R
-# Tier-2 Structural Public Option module for VHIM (Vibe-coded Health Insurance Model).
+# Tier-2 Structural Public Option module for PROMPT (Public Reform Outlay Microsimulation & Premium Testbed).
 #
 # Key structural upgrades over Tier-1 (24_public_option_rf.R):
 #   1. Separates on-exchange Marketplace (`MKT`: mB/mS/mG, SM1*/SM2*) from

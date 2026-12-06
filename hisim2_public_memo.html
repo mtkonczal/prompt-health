@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VHIM (Vibe-coded Health Insurance Model): Overview and Policy Cost Estimates</title>
+  <title>PROMPT (Public Reform Outlay Microsimulation &amp; Premium Testbed): Overview and Policy Cost Estimates</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -420,8 +420,8 @@
 <body>
   <header class="masthead">
     <div class="masthead-inner">
-      <h1 class="site-title">VHIM: Vibe-coded Health Insurance Model</h1>
-      <p class="site-subtitle">An experimental, open-source R microsimulation inspired by CBO's published HISIM2 documentation, with cost estimates for enhanced tax credits, MediKids, a marketplace public option, and a Medicare buy-in</p>
+      <h1 class="site-title">PROMPT: Public Reform Outlay Microsimulation &amp; Premium Testbed</h1>
+      <p class="site-subtitle">An experimental, open-source R health insurance microsimulation inspired by CBO's published HISIM2 documentation, with cost estimates for enhanced tax credits, MediKids, a marketplace public option, and a Medicare buy-in</p>
     </div>
   </header>
 
@@ -449,7 +449,7 @@
 
       <p>When Congress considers a major health care bill, the Congressional Budget Office (CBO) estimates how many people will gain or lose coverage, how premiums will shift, and what the federal government will spend. CBO does this with a microsimulation model called HISIM2. Because CBO does not publish its full simulation code or its confidential tax data, outside analysts usually have to treat CBO scores as a black box.</p>
 
-      <p>We built <strong>VHIM (Vibe-coded Health Insurance Model)</strong>, an experimental, open-source R microsimulation grounded in public Census data, public federal medical expenditure surveys, and CBO's published HISIM2 documentation. VHIM is not CBO's internal code or an official CBO product. The goal is simple: simulate how roughly 283 million Americans under age 65 choose health insurance when Congress changes subsidies, Medicaid rules, or marketplace plans, and test our numbers head-to-head against CBO's published scores.</p>
+      <p>We built <strong>PROMPT (Public Reform Outlay Microsimulation &amp; Premium Testbed)</strong>, an experimental, open-source R health insurance microsimulation grounded in public Census data, public federal medical expenditure surveys, and CBO's published HISIM2 documentation. PROMPT is not CBO's internal code or an official CBO product. The goal is simple: simulate how roughly 283 million Americans under age 65 choose health insurance when Congress changes subsidies, Medicaid rules, or marketplace plans, and test our numbers head-to-head against CBO's published scores.</p>
 
       <h2>Five Steps From Census Data to a Federal Budget Score</h2>
 
@@ -518,7 +518,7 @@
           <text x="764" y="124" fill="#4e5c5e" font-size="11">Medicaid, tax credits,</text>
           <text x="764" y="140" fill="#4e5c5e" font-size="11">and payroll taxes.</text>
         </svg>
-        <figcaption class="chart-source">Source: VHIM architecture adapted from CBO Working Paper 2019-06 and Hanson et al. (2023).</figcaption>
+        <figcaption class="chart-source">Source: PROMPT architecture adapted from CBO Working Paper 2019-06 and Hanson et al. (2023).</figcaption>
       </figure>
 
       <h2>How Close Does Our Model Get to CBO?</h2>
@@ -603,7 +603,7 @@
           <text x="735" y="286" text-anchor="middle" font-size="11" fill="#4e5c5e">50%</text>
           <text x="870" y="286" text-anchor="middle" font-size="11" fill="#4e5c5e">100%</text>
         </svg>
-        <figcaption class="chart-source">Source: VHIM benchmark runs compared against CBO letters 60437, 61734, 61837, S. 3385, and Urban Institute HIPSM (2025). CBO blind test bars show midpoints of CBO's published ranges (92% to 93% for work requirements; 44% to 50% for expansion repeal).</figcaption>
+        <figcaption class="chart-source">Source: PROMPT benchmark runs compared against CBO letters 60437, 61734, 61837, S. 3385, and Urban Institute HIPSM (2025). CBO blind test bars show midpoints of CBO's published ranges (92% to 93% for work requirements; 44% to 50% for expansion repeal).</figcaption>
       </figure>
 
       <h2>Where the Model Still Diverges</h2>
@@ -718,7 +718,7 @@
           <text x="743.3" y="242" text-anchor="middle" font-size="11" fill="#4e5c5e">$200B</text>
           <text x="850" y="242" text-anchor="middle" font-size="11" fill="#4e5c5e">$240B</text>
         </svg>
-        <figcaption class="chart-source">Source: VHIM MediKids Phase A and Phase B static CY2026 runs (offers held fixed). Error brackets on Phase B bars span 15% to 35% secondary-payer wraparound pricing.</figcaption>
+        <figcaption class="chart-source">Source: PROMPT MediKids Phase A and Phase B static CY2026 runs (offers held fixed). Error brackets on Phase B bars span 15% to 35% secondary-payer wraparound pricing.</figcaption>
       </figure>
     </article>
 
@@ -857,7 +857,7 @@
           <text x="700" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">4M</text>
           <text x="820" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">5M</text>
         </svg>
-        <figcaption class="chart-source">Source: VHIM permanent enhanced-credit decomposition vs. CBO letter 60437 / 61734 distributional breakdown.</figcaption>
+        <figcaption class="chart-source">Source: PROMPT permanent enhanced-credit decomposition vs. CBO letter 60437 / 61734 distributional breakdown.</figcaption>
       </figure>
 
       <div class="callout caution">
@@ -984,7 +984,7 @@
           <text x="720" y="216" text-anchor="middle" font-size="10.5" fill="#4e5c5e">75%</text>
           <text x="895" y="216" text-anchor="middle" font-size="10.5" fill="#4e5c5e">100%</text>
         </svg>
-        <figcaption class="chart-source">Source: VHIM CY2026 baseline population and Phase B central coverage shifts applied to the 0-18 (77.8M) and 0-25 (109.0M) cohorts.</figcaption>
+        <figcaption class="chart-source">Source: PROMPT CY2026 baseline population and Phase B central coverage shifts applied to the 0-18 (77.8M) and 0-25 (109.0M) cohorts.</figcaption>
       </figure>
 
       <!-- 3. REPRESENTATIVE EXAMPLES & POCKETBOOK TABLE -->
@@ -1034,7 +1034,7 @@
           </tbody>
         </table>
       </div>
-      <p class="table-caption">Source: VHIM CY2026 household pocketbook calculations using 2026-inflated KFF employer premiums, 25% marginal income plus payroll tax rate for the ~$95k family, national weighted-mean 2026 Silver benchmarks ($6,309 age 22; $8,063 age 40), and Phase B risk-pool shifts.</p>
+      <p class="table-caption">Source: PROMPT CY2026 household pocketbook calculations using 2026-inflated KFF employer premiums, 25% marginal income plus payroll tax rate for the ~$95k family, national weighted-mean 2026 Silver benchmarks ($6,309 age 22; $8,063 age 40), and Phase B risk-pool shifts.</p>
 
       <div class="vignette-list">
         <div class="vignette">
@@ -1144,7 +1144,7 @@
           <circle cx="545" cy="205" r="4.5" fill="#d55e00"/>
           <text x="555" y="209" font-size="10.5" fill="#16191d">Higher crowd-out sensitivity (donor preferences)</text>
         </svg>
-        <figcaption class="chart-source">Source: VHIM CY2026 Phase B runs and base-file risk-pool decomposition. Panel B shows per-enrollee employer risk-pool cost before accounting for families stepping down from Family to Employee-Plus-One tiers.</figcaption>
+        <figcaption class="chart-source">Source: PROMPT CY2026 Phase B runs and base-file risk-pool decomposition. Panel B shows per-enrollee employer risk-pool cost before accounting for families stepping down from Family to Employee-Plus-One tiers.</figcaption>
       </figure>
 
       <!-- 5. FEDERAL BUDGET SCORE & CONFIDENCE INTERVALS -->
@@ -1273,7 +1273,7 @@
           <text x="720" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">$80B</text>
           <text x="850" y="168" text-anchor="middle" font-size="11" fill="#4e5c5e">$100B</text>
         </svg>
-        <figcaption class="chart-source">Source: VHIM Phase B CY2026 runs. On-budget net deficit is $40.4B (Stage 1) and $67.2B (Full Bill) after separating off-budget Social Security payroll taxes.</figcaption>
+        <figcaption class="chart-source">Source: PROMPT Phase B CY2026 runs. On-budget net deficit is $40.4B (Stage 1) and $67.2B (Full Bill) after separating off-budget Social Security payroll taxes.</figcaption>
       </figure>
 
       <!-- 6. BASIS OF ESTIMATE / KEY SOURCES OF UNCERTAINTY -->
@@ -1387,7 +1387,7 @@
           <text x="686" y="244" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+$200B</text>
           <text x="802" y="244" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+$300B</text>
         </svg>
-        <figcaption class="chart-source">Source: VHIM Tier-2 structural percentage savings mapped onto the CBO-anchored FY2027-2036 enhanced-credit baseline ($339B). Negative numbers indicate net 10-year federal deficit reduction after paying for enhanced credits. *Our central savings range brackets recent independent estimates, including Neale Mahoney's 2026 analysis.</figcaption>
+        <figcaption class="chart-source">Source: PROMPT Tier-2 structural percentage savings mapped onto the CBO-anchored FY2027-2036 enhanced-credit baseline ($339B). Negative numbers indicate net 10-year federal deficit reduction after paying for enhanced credits. *Our central savings range brackets recent independent estimates, including Neale Mahoney's 2026 analysis.</figcaption>
       </figure>
 
       <!-- 3. REAL-WORLD HOUSEHOLD & WORKER IMPACTS -->
@@ -1444,7 +1444,7 @@
           </tbody>
         </table>
       </div>
-      <p class="table-caption">Source: VHIM Tier-2 structural model (2026 dollars, statutory benchmark rule active). Ranges span base utilization to +6% higher utilization offset.</p>
+      <p class="table-caption">Source: PROMPT Tier-2 structural model (2026 dollars, statutory benchmark rule active). Ranges span base utilization to +6% higher utilization offset.</p>
 
       <figure class="chart-figure">
         <p class="chart-title">Annual Premium Savings for Unsubsidized Marketplace Households by Age</p>
@@ -1506,7 +1506,7 @@
           <text x="740" y="206" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$10,000</text>
           <text x="845" y="206" text-anchor="middle" font-size="10.5" fill="#4e5c5e">$12,000</text>
         </svg>
-        <figcaption class="chart-source">Source: VHIM Tier-2 structural model, 2026 national weighted-mean Silver benchmarks with ACA 3:1 age rating. Bars show base-utilization savings; labels show the full range from +6% utilization to base utilization.</figcaption>
+        <figcaption class="chart-source">Source: PROMPT Tier-2 structural model, 2026 national weighted-mean Silver benchmarks with ACA 3:1 age rating. Bars show base-utilization savings; labels show the full range from +6% utilization to base utilization.</figcaption>
       </figure>
 
       <div class="callout caution">
@@ -1571,7 +1571,7 @@
           </tbody>
         </table>
       </div>
-      <p class="table-caption">Source: VHIM Tier-2 structural grid (permanent employer offers, off-exchange plans held at private rates). Ranges span +6% utilization offset to base utilization.</p>
+      <p class="table-caption">Source: PROMPT Tier-2 structural grid (permanent employer offers, off-exchange plans held at private rates). Ranges span +6% utilization offset to base utilization.</p>
 
       <h3>Three Takeaways for Lawmakers</h3>
       <ul>
@@ -1659,7 +1659,7 @@
           </tbody>
         </table>
       </div>
-      <p class="table-caption">Source: VHIM CY2026 static runs (results/medicare_buyin_2026-12/). Millions of people; positive cost increases the deficit. No employer response is modeled.</p>
+      <p class="table-caption">Source: PROMPT CY2026 static runs (results/medicare_buyin_2026-12/). Millions of people; positive cost increases the deficit. No employer response is modeled.</p>
       <p>Leaner plans attract healthier enrollees, so their premiums fall well below the cohort's average cost. Those healthier people leave the ACA market, and ACA premiums rise. With no tax credit, the richer plans attract sicker enrollees faster than the premium can rise to cover them, and the model finds no stable premium at all.</p>
 
       <h3>Limits of this estimate</h3>
@@ -1672,7 +1672,7 @@
   </main>
 
   <footer class="page-footer">
-    VHIM (Vibe-coded Health Insurance Model) Briefing (December 2026). All figures reflect verified model outputs and published CBO / Urban Institute benchmarks. Standalone HTML with inline CSS, JS, and SVG graphics.
+    PROMPT (Public Reform Outlay Microsimulation &amp; Premium Testbed) Briefing (December 2026). All figures reflect verified model outputs and published CBO / Urban Institute benchmarks. Standalone HTML with inline CSS, JS, and SVG graphics.
   </footer>
 
   <script>

@@ -1,6 +1,6 @@
 # =============================================================================
 # 24_public_option_rf.R
-# Tier-1 reduced-form Public Option module for VHIM (Vibe-coded Health Insurance Model).
+# Tier-1 reduced-form Public Option module for PROMPT (Public Reform Outlay Microsimulation & Premium Testbed).
 #
 # Purpose:
 #   Score ACA Marketplace Public Option scenarios (including replication and

@@ -1,12 +1,12 @@
-# VHIM (Vibe-coded Health Insurance Model)
+# PROMPT (Public Reform Outlay Microsimulation & Premium Testbed)
 
 An experimental, open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
 
 > **Start here: Model Overview Slideshow (18 slides)**
-> - **PDF slideshow:** [View on GitHub](healthcare_model_slides.pdf) | [Direct raw PDF](https://raw.githubusercontent.com/mtkonczal/vhim_model/main/healthcare_model_slides.pdf)
-> - **HTML slideshow (interactive):** [Open rendered deck in browser](https://htmlpreview.github.io/?https://github.com/mtkonczal/vhim_model/blob/main/healthcare_model_slides.html) | [Direct raw HTML](https://raw.githubusercontent.com/mtkonczal/vhim_model/main/healthcare_model_slides.html) | [Source (`.qmd`)](healthcare_model_slides.qmd)
+> - **PDF slideshow:** [View on GitHub](healthcare_model_slides.pdf) | [Direct raw PDF](https://raw.githubusercontent.com/mtkonczal/prompt-health/main/healthcare_model_slides.pdf)
+> - **HTML slideshow (interactive):** [Open rendered deck in browser](https://htmlpreview.github.io/?https://github.com/mtkonczal/prompt-health/blob/main/healthcare_model_slides.html) | [Direct raw HTML](https://raw.githubusercontent.com/mtkonczal/prompt-health/main/healthcare_model_slides.html) | [Source (`.qmd`)](healthcare_model_slides.qmd)
 
-**Status: Experimental prototype.** VHIM is not CBO's internal code, does not use confidential IRS or claims data, and is not an official CBO product. It combines CBO's published open-source components (Premium Growth Model, CPS tax-unit builder, legal-status framework) with an R implementation of a HISIM2-style household choice engine (nested logit for single-person HIUs, generalized nested logit for families), insurer risk-pool repricing with silver-only CSR loading, employer offer responses, and a 2026-2036 multi-year projection layer. Policy modules currently include enhanced ACA tax credits, MediKids (S. 5037), an ACA Marketplace Public Option, and a Medicare Buy-In at 55.
+**Status: Experimental prototype.** PROMPT is not CBO's internal code, does not use confidential IRS or claims data, and is not an official CBO product. It combines CBO's published open-source components (Premium Growth Model, CPS tax-unit builder, legal-status framework) with an R implementation of a HISIM2-style household choice engine (nested logit for single-person HIUs, generalized nested logit for families), insurer risk-pool repricing with silver-only CSR loading, employer offer responses, and a 2026-2036 multi-year projection layer. Policy modules currently include enhanced ACA tax credits, MediKids (S. 5037), an ACA Marketplace Public Option, and a Medicare Buy-In at 55.
 
 ## Honest Validation Summary
 

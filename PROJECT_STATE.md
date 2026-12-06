@@ -1,6 +1,6 @@
-# Project State (`VHIM`)
+# Project State (`PROMPT`)
 
-**Last updated:** 2026-12-06 (Renamed to **VHIM**, Vibe-coded Health Insurance Model; Wave 3 committed `5516479`; Buy-In pre-registration `965a49d`; Wave 4 committed after gates, see `git log`)
+**Last updated:** 2026-12-06 (Renamed to **PROMPT**, Public Reform Outlay Microsimulation & Premium Testbed, an experimental U.S. health insurance microsimulation; Wave 3 committed `5516479`; Buy-In pre-registration `965a49d`; Wave 4 committed after gates, see `git log`)
 **Plan of record:** `docs/NewPath.md`
 **Active goal:** Experimental, HISIM2-grounded policy simulator (MediKids S. 5037, ACA subsidies, Public Option, Medicare Buy-In).
 

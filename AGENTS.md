@@ -1,4 +1,4 @@
-# Agent & Developer Working Rules (`VHIM`)
+# Agent & Developer Working Rules (`PROMPT`)
 
 Read `PROJECT_STATE.md` next, then `DECISIONS.md` if you need prior rulings, and `choice_model/README.md` before editing model code.
 
@@ -13,7 +13,7 @@ Read `PROJECT_STATE.md` next, then `DECISIONS.md` if you need prior rulings, and
 ## 2. Compute & Git Rules
 
 - **One R process at a time, thread-pinned:** always prefix R commands with `OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1` (and `data.table::setDTthreads(1)` inside scripts). On 16 GB RAM, >3 concurrent R model processes cause heavy swapping.
-- **Single checkout only (no git worktrees).** Work in `/Users/mtkonczal/Documents/GitHub/vhim_model` on `main` or a short-lived branch (`git switch -c <name>`), run gates, merge, and delete the branch.
+- **Single checkout only (no git worktrees).** Work in `/Users/mtkonczal/Documents/GitHub/prompt-health` on `main` or a short-lived branch (`git switch -c <name>`), run gates, merge, and delete the branch.
 - **Never edit a running R script** (Rscript reads incrementally and crashes with a parse error).
 - **File hygiene:**
   - Never commit `.rds`, `.log`, `.txt`, `.progress`, `.time`, `.done`, or raw run `.csv` files in `choice_model/output/` (all gitignored).
