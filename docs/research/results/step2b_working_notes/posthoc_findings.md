@@ -86,3 +86,53 @@ Across cells, the shifter excess (d_delta - d_net_prem) is weighted-correlated w
 - D3->D4: r = 0.40, R2 0.16. Slope $8.3k; about $179 of $747 (~24%).
 
 Verdict: the hypothesis is rejected as the main driver. OFF re-entry is real and lines up with the excess across cells, but it accounts for roughly 20-25% of the excess. Net premium accounts for 13-19% of the shifter rise. About 60% remains unexplained by either price or availability. Because D3/D4 hold cell membership fixed and the shifters still rise more, this remainder is not cell reassignment. Candidate, not tested: the required shift is nonlinear when large credit losses fall on a minority of high-P enrollees within a cell, so the cell-mean price change understates the needed shifter.
+
+# Follow-up 2: step2b_posthoc_tau.R (POST HOC; Neon item 1; 300 s, exit 0, no solve)
+Checks: shifters value-identical in A3, A4, A4p, D3 and D4.
+
+## (1) tau ($; tau_S = 0)
+| arm | single B | single G | family B | family G |
+|---|---:|---:|---:|---:|
+| A3 | 610 | 191 | 3,743 | 2,115 |
+| A4 | 144 | -124 | 2,219 | 907 |
+| A4p | 296 | -37 | 2,544 | 1,035 |
+| D3 | 146 | -129 | 2,841 | 1,277 |
+| D4 | -265 | -489 | 954 | -799 |
+
+The trim lowers tau_B and tau_G in every pair. For A3->A4 the drop is about $300-470 for singles and $1,200-1,500 for families.
+
+## (3) Which alternatives receive tau
+Every tiered alternative: singles mB/mS/mG and oB/oS/oG (cm_tier, 03:27); families mX, oX, SM1X, SM2X (fm_tier, 08:39). tau is added once per HIU (09:140); delta is multiplied by N_t (09:134).
+
+## (2) MKT cells: change in delta vs change in delta + tau (mass-weighted; step2b_posthoc_tau_cells_summary.csv)
+| pair | unit | d_delta (= silver) | bronze per member | gold per member | tier-weighted per member* | family per HIU (B/S/G) at mean N |
+|---|---|---:|---:|---:|---:|---|
+| A3->A4 | single | +226 | -239 | -89 | **-14** | |
+| A3->A4 | family (Nbar 1.93) | +778 | -140 | +70 | **+290** | +330 / +1,854 / +646, tier-weighted +1,038 |
+| A3->A4p | single | +218 | -96 | -10 | **+54** | |
+| A3->A4p | family | +683 | -46 | +48 | **+283** | |
+| D3->D4 | single | +487 | +76 | +127 | **+261** | |
+| D3->D4 | family | +1,368 | +316 | +264 | **+758** | |
+
+*Weighted by tier_share_target (B 0.3985, S 0.4287, G 0.1728).
+
+Comparison with the current-law net-premium change per member (P(MKT)-weighted / observed-chooser-weighted):
+- Singles: A3->A4 +109 / +171; D3->D4 +286 / +372.
+- Families: A3->A4 +98 / +123; D3->D4 +246 / +349.
+
+## (4) Holder dW by N_MKT of the mS alternative (wtp_w-weighted)
+| | singles | fam N=1 | N=2 | N=3 | N>=4 | all families |
+|---|---:|---:|---:|---:|---:|---:|
+| holders, M | 37.5 | 8.1 | 29.0 | 10.6 | 13.1 | 64.4 |
+| A3->A4, d dW | -71 (+14%) | -37 (+6%) | -240 (+54%) | -276 (+88%) | -573 (+257%) | -285 (+76%) |
+| A3->A4p, d dW | -7 (+1%) | +21 (-3%) | -92 (+21%) | -121 (+39%) | -275 (+123%) | -120 (+32%) |
+
+## Read 1 weighting (Neon item 2)
+Confirmed: step2b_posthoc_reads.R weights by base predicted P(MKT) over all cell units, not observed MKT choosers. Results memo line 80 should say "probability-weighted". Weighting by observed choosers gives larger price rises (singles A3->A4 +171 vs +109; families +123 vs +98) but does not change the conclusion.
+
+## Verdict
+Neon's mechanism is confirmed.
+- Singles: the "MKT shifter rise" is a tier reallocation. delta rises while tau_B and tau_G fall, so the tier-weighted net shifter change per member is about zero (A3->A4 -$14), inside the price change. There is no excess for singles.
+- Families: tau falls once per HIU but delta scales with N_MKT. The tier-weighted net shifter per member rises +$290 against a +$98-123 price change, and at mean N the per-HIU rise is about +$1,040.
+- Holder dW: the dW change scales steeply with N_MKT (A3->A4: +6% at N=1 up to +257% at N>=4; A4p: +123% at N>=4, singles +1%). This matches the family N-scaling artifact.
+- So the previous "~60% unexplained" is largely the tau/N_MKT asymmetry in family shifters, not composition.

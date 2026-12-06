@@ -1,6 +1,6 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-06 (Step 2b complete: OEP-trim decomposition, `D70`)
+**Last updated:** 2026-12-06 (Step 2b complete with end-of-cycle review: `D70`, `D71`; next: family `tau` size check, then Step 3)
 **Plan of record:** `docs/NewPath.md` (extended by Owner-approved 5-step roadmap `D68`)
 **Active goal:** Experimental, HISIM2-grounded policy simulator (MediKids S. 5037, ACA subsidies, Public Option, Medicare Buy-In).
 
@@ -54,8 +54,8 @@
 
 1. **Step 1 (Done):** Buy-In credit-peg arm (`mbi_ptc_peg = "mbi_premium"` + `enhanced` PTC comparison).
 2. **Step 2 (Done, D69) and 2b (Done, D70):** `v5` + `p4` built and scored; OEP-trim effect decomposed and ruled an artifact (no trim in headline runs). D34 open. 2025-2026 income uprating still deferred (protected `06_taxes_eligibility.R`). Optional follow-on: a "remove" trim variant (memo section 5).
-3. **Step 3 (Next):** MediKids Phase C on `v4` headline + `v5_notrim` sensitivity (parent `+0.27M` decomposition, 19-25 single `DUAL`, rebuild `v5_notrim` noise seeds + 3-5 seed check, 10-year FY2027-2036 phase-in ledger, `2021` log-utility sensitivity).
-4. **Step 4:** Buy-In employer offer response, induced utilization, and 10-year FY2027-2036 path on unified `v5`/`p4`.
+3. **Step 3 (Next):** first the pre-registered family `tau` normalization size check (`D71`), then MediKids Phase C on `v4` headline + `v5_notrim` sensitivity (parent `+0.27M` decomposition, 19-25 single `DUAL`, rebuild `v5_notrim` noise seeds + 3-5 seed check, 10-year FY2027-2036 phase-in ledger, `2021` log-utility sensitivity).
+4. **Step 4:** Buy-In employer offer response, induced utilization, and 10-year FY2027-2036 path on `v4` headline with `v5_notrim` sensitivity (`D70`); before it, firm-size offer elasticities vs. Gruber and Lettau (2004) and the "remove" trim variant (`D71`).
 5. **Step 5:** Phase 5 governance package. Drafts exist (`docs/research/designs/p5_governance_*.md`); they flag 10 possible statutory discrepancies (e.g., CSR keyed on `ptc > 0`, PCE vs. CPI-U poverty indexing, EE+1 firewall tier) and `test_core.R` / `test_ledger.R` missing from `run_gates.sh`. Human verification not done.
 
 ## 4. Where things are

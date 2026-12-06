@@ -1,0 +1,6 @@
+arm,check,pass
+A3,shifters_value_identical,TRUE
+A4,shifters_value_identical,TRUE
+A4p,shifters_value_identical,TRUE
+D3,shifters_value_identical,TRUE
+D4,shifters_value_identical,TRUE
