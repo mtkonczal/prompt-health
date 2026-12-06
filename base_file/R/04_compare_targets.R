@@ -34,6 +34,7 @@ cps_coverage_counts <- function(p, suffix = "") {
     vals <- c(
       vapply(cats, function(v) sum(w * p[[v]][in_group]) / 1e6, numeric(1)),
       population_total = sum(w) / 1e6,
+      employment_based_incl_mil = sum(w * pmax(p[[cats["employment_based"]]][in_group], p$cov_other_military[in_group])) / 1e6,
       multiple_sources = sum(w * (p$n_sources[in_group] >= 2)) / 1e6,
       other_military_only = sum(w * p$cov_other_military[in_group]) / 1e6,
       marketplace = sum(w * p$cov_marketplace[in_group]) / 1e6,

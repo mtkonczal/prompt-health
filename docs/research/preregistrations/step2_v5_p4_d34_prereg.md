@@ -50,3 +50,5 @@ What would surprise me: `A4` reaching `3.0M+` 400%+ entrants or `dPTC` at or bel
 
 ---
 Addenda (dated, below this line only).
+
+**Addendum 1 (2026-12-06, after the run).** Expectation 2 rested on a wrong mechanism. The text says the OEP trim "does not touch the above-400% pool". In fact `cms_marketplace_targets()` scales the 100-150% bands down and renormalizes, so every other income band's marketplace target, 400%+ included, rises by about 1.30x. The windfall sign in expectation 2 was also wrong: ePTC dollar gains per enrollee rise with FPL up to about 300%, so moving enrollees up the income scale raises infra-marginal `dPTC`. Expectations are not rewritten; outcomes and the corrected mechanism are in `docs/research/results/step2_v5_p4_d34_results.md`, sections 3 and 6.

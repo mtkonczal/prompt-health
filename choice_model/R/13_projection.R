@@ -92,7 +92,6 @@ proj_inputs <- function(p26, prm26, sched26, ix, pop) {
   if (!cm_esi_is_flat(prm26)) stop("Projection years: esi_contrib_mode must be \"flat\" (T2b contributions are not projected yet).", call. = FALSE)
   if (isTRUE(prm26$sg_par)) stop("Projection years: sg_par must be FALSE (Stage 2 Route S is a base-year switch, not projected yet).", call. = FALSE)
   if (isTRUE(prm26$fam_ecd_shifter)) stop("Projection years: fam_ecd_shifter must be FALSE (T3d is a base-year switch, not projected yet).", call. = FALSE)
-  if (isTRUE(prm26$esi_passthrough)) stop("Projection years: esi_passthrough must be FALSE (T2a is a base-year switch, not projected yet).", call. = FALSE)
   parts <- prm26$proj_parts   # NewPath Phase 1: was HISIM_PROJ_PARTS
   stopifnot(all(parts %in% c("pop", "price", "income")))
   ix <- data.table::copy(ix)
@@ -137,6 +136,7 @@ proj_inputs <- function(p26, prm26, sched26, ix, pop) {
   sh_f <- (1 - sh_g)^(as.integer(yr) - 2026L)
   prm$esi_ee_contrib_single <- prm26$esi_ee_contrib_single * ix$r * sh_f   # worker share of premiums held at 2026 unless HISIM_ESI_SHARE_G
   prm$esi_ee_contrib_family <- prm26$esi_ee_contrib_family * ix$r * sh_f
+  if (isTRUE(prm26$esi_passthrough)) prm$esi_prem_growth_2026 <- prm26$esi_prem_growth_2026 * ix$r
   prm$affordability_pct <- prm26$affordability_pct * ix$a
   cl <- sched26$current_law_2026
   cl$pct <- cl$pct * ix$a; cl$below_pct <- cl$below_pct * ix$a

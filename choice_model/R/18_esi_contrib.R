@@ -168,7 +168,16 @@ cm_esi_ee_fam <- function(hu, prm) {
 # =============================================================================
 cm_esi_pt_on <- function(prm) isTRUE(prm$esi_passthrough)
 
-cm_esi_pt_wage <- function(er, prm) er / (1 + prm$esi_passthrough_fica)
+cm_esi_pt_wage <- function(er, prm, wages = NULL) {
+  if (!isTRUE(prm$esi_passthrough_oasdi_cap) || is.null(wages)) return(er / (1 + prm$esi_passthrough_fica))
+  r_full <- prm$esi_passthrough_fica
+  r_hi <- if (exists("LEDGER_HI_RATE")) LEDGER_HI_RATE else 0.0145
+  oasdi_cap <- if (exists("LEDGER_OASDI_CAP_2026")) LEDGER_OASDI_CAP_2026 else 184500
+  w0 <- pmax(data.table::fcoalesce(as.numeric(wages), 0), 0)
+  room <- pmax(oasdi_cap - w0, 0)
+  er_oasdi_max <- room * (1 + r_full)
+  ifelse(er <= er_oasdi_max, er / (1 + r_full), room + (er - er_oasdi_max) / (1 + r_hi))
+}
 
 # Flat-mode employer-paid premium (2026 dollars) by tier: list(single, family), from the All Firms row of the same CSV and inflator.
 cm_esi_pt_er_flat <- function(prm) {
@@ -183,7 +192,7 @@ cm_esi_pt_singles_w <- function(d, prm) {
   er <- if (cm_esi_is_flat(prm)) cm_esi_pt_er_flat(prm)$single else d$esi_er_s
   ok <- d$elig_esi %in% TRUE & d$esi_own %in% TRUE
   if (!isTRUE(prm$esi_passthrough_reporters)) ok <- ok & !(d$ptc_reporter %in% TRUE)   # sensitivity: no wage gain for reporter units
-  ifelse(ok, cm_esi_pt_wage(er, prm), 0)
+  ifelse(ok, cm_esi_pt_wage(er, prm, wages = d$WSAL_VAL), 0)
 }
 
 # d0: the no-offer copy of d; modified by reference. Needs magi, magi_proj, fpl, fpl_proj, income, mtr, tax_unit_size, GESTFIPS.
@@ -211,7 +220,8 @@ cm_esi_pt_hiu_w <- function(fam, prm, k) {
   er <- if (cm_esi_is_flat(prm)) { e <- cm_esi_pt_er_flat(prm); ifelse(fam_tier, e$family, e$single) }
         else ifelse(fam_tier, hu[[paste0("esi_er_f", k)]], hu[[paste0("esi_er_s", k)]])
   if (!isTRUE(prm$esi_passthrough_reporters)) enrolled <- enrolled & !(hu$ptc_reporter %in% TRUE)   # sensitivity: no wage gain for reporter units
-  ifelse(enrolled, cm_esi_pt_wage(er, prm), 0)
+  wk_wages <- mem$WSAL_VAL[match(hu[[paste0("pid", k)]], mem$pid)]
+  ifelse(enrolled, cm_esi_pt_wage(er, prm, wages = wk_wages), 0)
 }
 
 # hiu: the variant's (copied) HIU table, modified by reference; fam: the ORIGINAL family object (offers before the drop).

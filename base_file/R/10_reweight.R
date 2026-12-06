@@ -26,7 +26,7 @@
 # Health coverage, eligibility and spending are unchanged; only weights move.
 # =============================================================================
 
-reweight_to_cbo <- function(p, proj_dir, yr = 2026L, factor_year = 2025L, factor_month = 7L) {
+reweight_to_cbo <- function(p, proj_dir, yr = 2026L, factor_year = 2025L, factor_month = 7L, stage2_ss_area = TRUE) {
   stopifnot(all(c("A_AGE", "A_SEX", "PRDTRACE", "PEHSPNON", "wgt") %in% names(p)))
   p <- data.table::copy(p)
   w <- data.table::fread(file.path(proj_dir, "Adjusted CPS Weights/Census_Through_2020_Plus_CBO_Projection.csv"))
@@ -50,9 +50,17 @@ reweight_to_cbo <- function(p, proj_dir, yr = 2026L, factor_year = 2025L, factor
   p[, g := age5(A_AGE)]
   p[r2, on = c("g", "A_SEX"), r2 := i.r2]
   p[, g := NULL]
-  p[, wgt := wgt_cbo_civ * r2]
+  if (isTRUE(stage2_ss_area)) {
+    p[, wgt := wgt_cbo_civ * r2]
+  } else {
+    # D39a: keep CPS behavioral weights at the CBO civilian noninstitutionalized total; record the non-HISIM2 SS-area residual separately.
+    p[, wgt := wgt_cbo_civ]
+  }
   p[, k := NULL]
+  non_hisim_ss_pop <- r2[, .(g, A_SEX, cps_pop, ss_pop, non_hisim_pop = ss_pop - cps_pop)][order(A_SEX, g)]
   data.table::setattr(p, "reweight_meta", list(year = yr, factors = sprintf("%d-%02d", factor_year, factor_month),
-                                               stage2 = r2[order(A_SEX, g)]))
+                                               stage2_ss_area = isTRUE(stage2_ss_area),
+                                               stage2 = r2[order(A_SEX, g)],
+                                               non_hisim_ss_pop = non_hisim_ss_pop))
   p
 }

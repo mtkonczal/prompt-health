@@ -1,0 +1,9 @@
+age_group,stratum,eligible_nonreporters_m,imputation_rate,esi_replace_share
+age_0_18,uninsured,2.8,0.418,
+age_0_18,nongroup,1.77,1,
+age_0_18,other,0.94,1,
+age_0_18,esi,8.54,1,0.411
+age_19_64,uninsured,4.23,0.196,
+age_19_64,nongroup,2.17,0.488,
+age_19_64,other,0.72,1,
+age_19_64,esi,6.04,1,0.092

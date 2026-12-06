@@ -141,6 +141,32 @@ fm_apply_shifters <- function(tcN, delta, cells, tau, seg = NULL, dual = NULL) {
   Sh
 }
 
+# Step 2 (D69). Merge zero-target member cells up the fm_member_cells() hierarchy ("band|age" -> "band" -> "all").
+#   cells: list by type of per-HIU cell keys; obs_W: list by type of per-HIU member weights under the observed alternative.
+# A zero-target key is merged with its FPL-band siblings into the band-level key (the band is then calibrated as one cell);
+# a band whose keys ALL have zero target goes to "all". Repeats until no non-"all" key is empty. Returns NULL when no cell
+# was empty on entry (caller changes nothing), else list(cells, note). An empty "all" is left for the caller's stop().
+fm_pool_zero_cells <- function(cells, obs_W, types) {
+  tg <- function(t) c(tapply(obs_W[[t]], cells[[t]], sum))
+  zk <- function(t) { x <- tg(t); setdiff(names(x)[x <= 0], "all") }
+  if (!any(vapply(types, function(t) length(zk(t)) > 0L, logical(1)))) return(NULL)
+  note <- character(0)
+  for (t in types) {
+    for (it in 1:10) {
+      z <- zk(t); if (!length(z)) break
+      for (k in z) {
+        b <- sub("[|].*$", "", k)
+        fam_b <- cells[[t]] == b | startsWith(cells[[t]], paste0(b, "|"))
+        band_tgt <- sum(obs_W[[t]][fam_b])
+        to <- if (band_tgt > 0) b else "all"
+        if (any(cells[[t]][fam_b] != to)) note <- c(note, sprintf("%s %s -> %s (%d HIUs)", t, k, to, sum(fam_b)))
+        cells[[t]][fam_b] <- to
+      }
+    }
+  }
+  list(cells = cells, note = paste(unique(note), collapse = "; "))
+}
+
 calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol = 1e-6, maxit = 20000L, verbose = TRUE,
                                       damping = 1, trace_every = 0L, obs_dual = NULL) {
   hu <- fam$hiu; mem <- fam$mem
@@ -153,6 +179,19 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
   obs_W <- lapply(stats::setNames(types, types), function(t) tc$W[[t]][cbind(seq_len(nrow(hu)), obs_idx)])
   tgt <- lapply(stats::setNames(types, types), function(t) {
     x <- c(tapply(obs_W[[t]], fac(t), sum)); x[is.na(x)] <- 0; x })
+  # Step 2 (D69): fm_member_cells() sizes cells on RAW member types, but targets use the MAPPED observed alternative
+  # (off_dominance etc.), so a residual cell can pass min_cell_n yet carry zero target (v5: "OFF f_250_400"). Merge such
+  # cells up the hierarchy (see fm_pool_zero_cells). No-op whenever no cell is empty (v4 / s14: bit-identical); the stop() below
+  # still catches an empty "all".
+  pooled <- fm_pool_zero_cells(cells, obs_W, types)
+  if (!is.null(pooled)) {
+    message("Pooled zero-target member cells: ", pooled$note)
+    cells <- pooled$cells
+    delta <- lapply(stats::setNames(types, types), function(t) { k <- sort(unique(cells[[t]])); stats::setNames(rep(0, length(k)), k) })
+    cidx <- lapply(stats::setNames(types, types), function(t) match(cells[[t]], names(delta[[t]])))
+    tgt <- lapply(stats::setNames(types, types), function(t) {
+      x <- c(tapply(obs_W[[t]], fac(t), sum)); x[is.na(x)] <- 0; x })
+  }
   empty <- unlist(lapply(types, function(t) { z <- names(tgt[[t]])[tgt[[t]] <= 0]; if (length(z)) paste(t, z) else NULL }))
   if (length(empty)) stop("Cells with zero target: ", paste(empty, collapse = ", "), call. = FALSE)
   # nbar: average number of type-t members among HIUs with any (observed); s: share of cell members.

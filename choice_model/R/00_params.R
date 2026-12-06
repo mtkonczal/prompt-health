@@ -27,13 +27,13 @@
 # 1/k_t, passed through prm instead of options()), prem_scale (benchmark premium level, see
 # person_benchmark()), proj_parts / emp_reweight / esi_share_g (projection switches, R/13_projection.R),
 # plan_data_dir, wealth_file. Pruned: fam_mcd_keep (HISIM_FAM_MCDKEEP; never converged, t8c).
-cm_params <- function(preset = c("s14", "p2"), ...) {
+cm_params <- function(preset = c("s14", "p2", "p4"), ...) {
   preset <- match.arg(preset)
   ov <- list(...)
   if (length(ov) && (is.null(names(ov)) || any(!nzchar(names(ov)))))
     stop("cm_params(): every override must be named.", call. = FALSE)
   if (anyDuplicated(names(ov))) stop("cm_params(): duplicated override names: ", paste(names(ov)[duplicated(names(ov))], collapse = ", "), call. = FALSE)
-  p2 <- preset == "p2"
+  p2 <- preset == "p2"; p4 <- preset == "p4"
   prm <- list(
     year = 2026L,
 
@@ -306,13 +306,13 @@ cm_params <- function(preset = c("s14", "p2"), ...) {
     # then size. "firm_avg": size x industry x state group (wage band dropped, industry kept), then size x state group, then size; the
     # cell's WTP change is the (1/3 + 1/3 x wage percentile)-weighted average over the pooled wage distribution (CBO WP 2021-15 pp. 39-40).
     # "size_state": size x state group (6 cells), then size (sensitivity). kappa is NOT refit. [EMPIRICAL MEANING when not "own_cell"]
-    offer_mix = "own_cell",
+    offer_mix = if (p4) "firm_avg" else "own_cell",
     # Phase 4 T2d (R/11_employer_offers.R eo_gain_*; decisions choice_model/output/p4_t2d_decisions.md): offer_two_way = TRUE lets cells with
     # dWbar > 0 (the offer is worth MORE under the scenario) start offering: among a cell's non-offering workers the probability of gaining an
     # offer is offer_gain_scale x max(0, (P1 - P0) / (1 - P0)). Default FALSE = the one-way clamp, bit-identical. offer_gain_scale = 0 reproduces
     # the one-way result through the new machinery (identity test; also a labeled sensitivity). kappa is the same for gains and drops, not refit.
     # [EMPIRICAL MEANING when TRUE]
-    offer_two_way = FALSE,
+    offer_two_way = p4,
     offer_gain_scale = 1,
     # offer_gain_dw: which WTP change drives a cell's GAIN probability (drops always use the holders' dWbar). "holders" (default): the holders' weighted mean
     # (a non-offering firm decides on the WTP of workers at offering firms in the same cell); "own_nonholders": the weighted mean of the non-offering
@@ -482,9 +482,11 @@ cm_params <- function(preset = c("s14", "p2"), ...) {
     # esi_passthrough: when an employer offer is DROPPED (no-offer states of the employer-offer module only), the employer-paid
     # premium er of a base-year policyholder becomes taxable wage w = er / (1 + esi_passthrough_fica) (fixed total compensation, CBO/JCT);
     # w raises magi_proj and fpl_proj, and w x (1 - mtr) raises disposable income, so the no-offer utility, the credit and WTP all see it.
-    # Default FALSE = bit-identical. Medicaid eligibility is not recomputed. [EMPIRICAL MEANING when TRUE]
-    esi_passthrough = FALSE,
+    # Default FALSE = bit-identical. esi_passthrough_oasdi_cap: TRUE applies the OASDI taxable wage cap (LEDGER_OASDI_CAP_2026)
+    # so wages above the cap bear only the 1.45% Medicare HI employer rate rather than 7.65%. Medicaid eligibility is not recomputed. [EMPIRICAL MEANING when TRUE]
+    esi_passthrough = p4,
     esi_passthrough_fica = 0.0765,
+    esi_passthrough_oasdi_cap = p4,
     # esi_passthrough_reporters: FALSE = sensitivity, w = 0 for ptc_reporter units (CMS-mapped projected income; the reporter flag overrides the
     # firewall). TRUE (default) = reporters get w like everyone else. Only read when esi_passthrough is TRUE.
     esi_passthrough_reporters = TRUE,
@@ -505,7 +507,7 @@ cm_params <- function(preset = c("s14", "p2"), ...) {
     #   exp(-rate * max(0, fpl - fpl0) / 100). [EMPIRICAL MEANING when active]
     ledger_age_19_25_ratio = NA_real_,
     ledger_dual_cost_share = 0,
-    ledger_esi_budget_split = FALSE,
+    ledger_esi_budget_split = p4,
     ledger_chip_reading = "a",
     new_mcd_decay_fpl0 = 200,
     new_mcd_decay_rate = 0.50,
@@ -585,6 +587,7 @@ cm_params <- function(preset = c("s14", "p2"), ...) {
             is.logical(prm$esi_passthrough), length(prm$esi_passthrough) == 1, !is.na(prm$esi_passthrough),
             is.numeric(prm$esi_passthrough_fica), length(prm$esi_passthrough_fica) == 1, is.finite(prm$esi_passthrough_fica),
             prm$esi_passthrough_fica >= 0, prm$esi_passthrough_fica < 0.5,
+            is.logical(prm$esi_passthrough_oasdi_cap), length(prm$esi_passthrough_oasdi_cap) == 1, !is.na(prm$esi_passthrough_oasdi_cap),
             is.logical(prm$esi_passthrough_reporters), length(prm$esi_passthrough_reporters) == 1, !is.na(prm$esi_passthrough_reporters),
             is.character(prm$offer_mix), length(prm$offer_mix) == 1, prm$offer_mix %in% c("own_cell", "firm_avg", "size_state"),
             is.logical(prm$offer_two_way), length(prm$offer_two_way) == 1, !is.na(prm$offer_two_way),

@@ -1,6 +1,6 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-06 (Step 1 complete: Medicare Buy-In credit-peg arm `mbi_ptc_peg = "mbi_premium"`, `D68`)
+**Last updated:** 2026-12-06 (Step 2 complete: base file `v5`, `p4` preset, D34 scorecard, `2021` diagnostic, `D69`)
 **Plan of record:** `docs/NewPath.md` (extended by Owner-approved 5-step roadmap `D68`)
 **Active goal:** Experimental, HISIM2-grounded policy simulator (MediKids S. 5037, ACA subsidies, Public Option, Medicare Buy-In).
 
@@ -9,6 +9,7 @@
 ## 0. Gate status (read first)
 
 - **D66 resolved (2026-12-02):** `ident_legacy`, `ident_new`, and `projid` in `choice_model/ops/run_gates.sh` are re-baselined to `a6a3986` (`test_params.R` anchored on `aa74f84`).
+- **Step 2 (`D69`):** `fm_pool_zero_cells()` fix in `R/09_family_calibrate.R` (no-op on `v4`), `test_fam_cell_pool.R` and `test_p4_preset.R` added to `run_gates.sh`; full suite run before the Step 2 commit (see commit message).
 - **Step 1 (`6bdfc0e` + results commit):** Added `mbi_ptc_peg = "aca_silver"` (default, bit-identical) / `"mbi_premium"` in `R/00_params.R` and `R/26_medicare_buyin.R`, pre-registered (`mbi_55_peg_prereg.md`), ran 8-cell grid (`mbi_55_peg_results.md`), and verified `run_gates.sh` cleanly.
 
 ## 1. Current Status by Phase
@@ -23,6 +24,8 @@
 | Base File `v5a` & Seed Noise | Done (D63) | Household-coherent dual draw tested; headline unchanged | `docs/research/results/p5_medikids_v5a_noise_results.md` |
 | Public Option (Mahoney) | Tier 1 and Tier 2 done | Tier 2: ESI exit `-1.4M / -2.7M`; PTC saving `31% / 41%` (`psi = 1`); net federal `-$57B / -$79B/yr` vs EPTC-only | `results/public_option_mahoney_2026-12/tier2/` |
 | Medicare Buy-In at 55 | Wave 4 + Step 1 peg arm done | Wave 4 (`aca_silver`): `2.53M` at `$11,513`, `dUN -1.76M`, net `+$3.2B/yr`. Step 1 (`mbi_premium`): `0.74M` at `$13,240`, `dUN -0.61M`, `0%` singles `$0`-prem, `dPTC -$0.01B`, net `-$0.89B/yr` | `docs/research/results/mbi_55_peg_results.md` |
+| Step 2: Base File `v5` + `p4` | Done (D69), not default | `v5 + p4`: 400%+ entrants `3.29M` (CBO `3.5M`) but dPTC `$54.7B` (CBO `$34B-$38B`), <400% `4.34M`; OEP trim raises offer drops `2.73M -> 4.00M` (undecomposed). `2021` utility: dPTC `$34.3B` via less entry, per-head credit `+28%`. D34 open | `docs/research/results/step2_v5_p4_d34_results.md` |
+| Phase 5 governance drafts | Drafted (Step 5 prep) | Statute checklist, code-review checklist, reviewer briefing (D34 section to fill); values read from code, none verified against primary sources | `docs/research/designs/p5_governance_*.md` |
 | Neon Review & Cleanup | Waves 1-4 done | 5 bugs fixed; `-37.4%` bit-identical speedup; repo cleaned; HTML briefing refreshed | `reviews/2026-12-01_neon_review/00_INDEX.md` |
 
 ## 2. Active Default-OFF Switches
@@ -42,14 +45,16 @@
 | Public Option Tier 1 / 2 | `po_params()`, `po_struct_run()` | Standalone | `R/24_public_option_rf.R`, `25_public_option_struct.R` | Committed |
 | Medicare Buy-In | `mbi_on`, `mbi_ptc_peg` (`"aca_silver"`), 15 other `mbi_*` fields | `mbi_on = FALSE` | `R/26_medicare_buyin.R` | Wave 4 + Step 1 |
 | Base file dual draw | `HISIM_DUAL_DRAW=hiu` (`v5a`) | `"person"` (`v4`) | `base_file/R/09_medicaid_adjust.R` | Tested, not default |
+| Base file `v5` | `cbo_ihs_insured`, `stage2_ss_area`, `oep_100_150_target` (`base_file/build_v5.R`) | `v4` path | `base_file/R/02`, `10`, `11` | Built (D69), not default |
+| Employer preset `p4` | `cm_params("p4")`, `esi_passthrough_oasdi_cap` | `s14` / `FALSE` | `R/00_params.R`, `18_esi_contrib.R`, `13`/`13b` projection | Built (D69), not default |
 
 ## 3. Approved 5-Step Roadmap & Next Steps (`D68`)
 
 1. **Step 1 (Done):** Buy-In credit-peg arm (`mbi_ptc_peg = "mbi_premium"` + `enhanced` PTC comparison).
-2. **Step 2 (Next):** Build Base File `v5` (Option 3B: `dual_draw = "hiu"`, `D39a/b`, `P5` OEP trim, 2025-2026 uprating), wire `p4` preset (`T2a + T2c firm_avg + T2d`, OASDI cap, projection-year scaling), check `D34` ePTC scorecard, and run scoped `2021` log-utility diagnostic (Option 4A).
-3. **Step 3:** MediKids Phase C (parent `+0.27M` decomposition, 19-25 single `DUAL`, `v5` + 3-5 seed check, 10-year FY2027-2036 phase-in ledger, `2021` log-utility sensitivity).
+2. **Step 2 (Done, D69):** `v5` + `p4` built and scored; D34 not closed. Open: decompose the OEP-trim-to-offer-drop channel by FPL band and firm-size cell before using `v5` as a headline base; 2025-2026 income uprating still deferred (protected `06_taxes_eligibility.R`).
+3. **Step 3 (Next):** MediKids Phase C (parent `+0.27M` decomposition, 19-25 single `DUAL`, `v5` + 3-5 seed check, 10-year FY2027-2036 phase-in ledger, `2021` log-utility sensitivity).
 4. **Step 4:** Buy-In employer offer response, induced utilization, and 10-year FY2027-2036 path on unified `v5`/`p4`.
-5. **Step 5:** Phase 5 governance package (statute/parameter audit checklist + outside reviewer briefing).
+5. **Step 5:** Phase 5 governance package. Drafts exist (`docs/research/designs/p5_governance_*.md`); they flag 10 possible statutory discrepancies (e.g., CSR keyed on `ptc > 0`, PCE vs. CPI-U poverty indexing, EE+1 firewall tier) and `test_core.R` / `test_ledger.R` missing from `run_gates.sh`. Human verification not done.
 
 ## 4. Where things are
 

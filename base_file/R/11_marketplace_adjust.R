@@ -98,7 +98,7 @@ cms_oep_2026_state <- function(root) {
 
 # CMS 2026 targets: shares by state group, income band (with "other"
 # allocated above 400%), and age band; plus the CDF knots for Step B.
-cms_marketplace_targets <- function(root) {
+cms_marketplace_targets <- function(root, oep_100_150_target = NA_real_) {
   x <- cms_oep_2026_state(root)
   g <- x[, lapply(.SD, sum), by = state_group, .SDcols = setdiff(names(x), c("State_Abrvtn", "Pltfrm", "state_group"))]
   # Allocate "other/unknown income" above 400% FPL, split by known 400-500 vs >500.
@@ -113,6 +113,17 @@ cms_marketplace_targets <- function(root) {
                            people = c(r$FPL_LT100, r$FPL_100_138, r$FPL_138_150, r$FPL_150_200, r$FPL_200_250, r$FPL_250_300,
                                       r$FPL_300_400, r$hi_400_500, r$hi_gt500))
   }))
+  oep_trim <- NULL
+  if (!is.na(oep_100_150_target)) {
+    stopifnot(is.numeric(oep_100_150_target), length(oep_100_150_target) == 1L, is.finite(oep_100_150_target),
+              oep_100_150_target > 0, oep_100_150_target < 1)
+    low <- inc$band %in% c("100_138", "138_150")
+    L <- sum(inc$people[low]); H <- sum(inc$people[!low])
+    alpha <- (oep_100_150_target / (1 - oep_100_150_target)) * (H / L)
+    inc[low, people := people * alpha]
+    oep_trim <- list(target = oep_100_150_target, raw_share = L / (L + H), alpha = alpha,
+                     realized_share = sum(inc$people[low]) / sum(inc$people))
+  }
   inc[, share_in_group := people / sum(people), by = state_group]
   inc[, cdf_hi := cumsum(share_in_group), by = state_group]
   age_cols <- c("Age_0_17", "Age_18_25", "Age_26_34", "Age_35_44", "Age_45_54", "Age_55_64")
@@ -122,7 +133,7 @@ cms_marketplace_targets <- function(root) {
   tot <- sum(g$Cnsmr); u65 <- sum(g[, age_cols, with = FALSE])
   grp <- data.table::data.table(state_group = g$state_group, people = rowSums(g[, age_cols, with = FALSE]))
   grp[, share := people / sum(people)]
-  list(by_state = x, income = inc, age = age, group = grp, total_selections = tot, under65_share = u65 / tot)
+  list(by_state = x, income = inc, age = age, group = grp, total_selections = tot, under65_share = u65 / tot, oep_trim = oep_trim)
 }
 
 mkt_level_target <- function(root, cms, level = c("cbo", "cms")) {
@@ -148,11 +159,11 @@ mkt_age_band <- function(a) {
   data.table::fcase(a < 18, "a0_17", a < 26, "a18_25", a < 35, "a26_34", a < 45, "a35_44", a < 55, "a45_54", default = "a55_64")
 }
 
-adjust_marketplace <- function(p, root, level = "cbo", seed = 20261125L, verbose = TRUE) {
+adjust_marketplace <- function(p, root, level = "cbo", seed = 20261125L, verbose = TRUE, oep_100_150_target = NA_real_) {
   need <- c("cov_marketplace_adj", "cov_offmarket_adj", "cov_nongroup_adj", "lawful_present", "pe_aca_magi_fpl_pct",
             "A_AGE", "wgt", "GESTFIPS", "hiu_id", "pid", "PH_SEQ", "tax_unit_ID_pppos")
   stopifnot(all(need %in% names(p)))
-  cms <- cms_marketplace_targets(root)
+  cms <- cms_marketplace_targets(root, oep_100_150_target = oep_100_150_target)
   T <- mkt_level_target(root, cms, level)
   M <- function(x) sum(x) / 1e6
 

@@ -115,7 +115,6 @@ proj_hom_static_ok <- function(inp) {
   if (!cm_esi_is_flat(prm)) bad <- c(bad, "esi_contrib_mode is not flat (per-offer contributions are fixed 2026 dollars, not r-scaled)")
   if (isTRUE(prm$fam_ecd_shifter)) bad <- c(bad, "fam_ecd_shifter is on (T3d is a base-year switch)")
   if (isTRUE(prm$sg_par)) bad <- c(bad, "sg_par is on (Stage 2 Route S is a base-year switch)")
-  if (isTRUE(prm$esi_passthrough)) bad <- c(bad, "esi_passthrough is on (T2a is a base-year switch)")
   if (!is.infinite(prm$un_cap[["c0"]])) bad <- c(bad, "finite uninsured cap (fixed dollars)")
   if (!is.finite(r) || r <= 0) bad <- c(bad, "r_t not positive and finite")
   rel <- function(a, b) max(abs(a - b) / pmax(abs(b), 1e-300))
@@ -123,12 +122,14 @@ proj_hom_static_ok <- function(inp) {
   if (rel(prm$tier_moop, p26$tier_moop * r) > 1e-12) bad <- c(bad, "tier_moop is not r x 2026")
   if (rel(prm$esi_plan$D, p26$esi_plan$D * r) > 1e-12) bad <- c(bad, "ESI deductible is not r x 2026")
   if (rel(prm$esi_plan$M, p26$esi_plan$M * r) > 1e-12) bad <- c(bad, "ESI OOP max is not r x 2026")
+  if (isTRUE(prm$esi_passthrough) && rel(prm$esi_prem_growth_2026, p26$esi_prem_growth_2026 * r) > 1e-12)
+    bad <- c(bad, "esi_prem_growth_2026 is not r x 2026")
   # FAIL CLOSED: every leaf of prm that differs from the 2026 prm must be on the whitelist below, i.e. one that
   # proj_inputs() / proj_build() move by r / k / a and that cannot enter the OOP moments except through the r-scaled
   # plan dollars checked above. A field added by a future module (copays, buy-in, public-option designs, ...) that
   # differs from 2026 is not on the list and switches the fast path off.
   moved <- c("year", "pov_scale", "tier_ded", "tier_moop", "esi_plan$D", "esi_plan$M",
-             "esi_ee_contrib_single", "esi_ee_contrib_family", "affordability_pct")
+             "esi_ee_contrib_single", "esi_ee_contrib_family", "esi_prem_growth_2026", "affordability_pct")
   unk <- setdiff(proj_prm_diff(prm, p26), moved)
   if (length(unk)) bad <- c(bad, paste0("prm field(s) differ from 2026 and are not whitelisted: ", paste(unk, collapse = ", ")))
   bad

@@ -22,8 +22,9 @@
 #   uninsured         NOW_COV == 2
 # =============================================================================
 
-code_coverage <- function(p) {
+code_coverage <- function(p, cbo_ihs_insured = FALSE) {
   yes <- function(x) as.integer(x == 1)
+  ihs_only <- if (isTRUE(cbo_ihs_insured)) (p$NOW_COV == 2 & p$NOW_IHSFLG == 1) else rep(FALSE, nrow(p))
 
   p[, `:=`(
     cov_esi        = yes(NOW_GRP),
@@ -35,15 +36,16 @@ code_coverage <- function(p) {
     cov_offmarket  = yes(NOW_NONM),
     cov_medicaid   = yes(NOW_MCAID),
     cov_medicare   = yes(NOW_MCARE),
-    # Indian Health Service alone is not counted as coverage (Census convention;
-    # all 292 records Census codes uninsured with a source flagged are IHS-only).
-    cov_other      = as.integer(NOW_MIL == 1 | NOW_CHAMPVA == 1 | NOW_VACARE == 1),
+    # Indian Health Service alone is not counted as coverage by Census (cbo_ihs_insured = FALSE, v4 default).
+    # Under D39b (cbo_ihs_insured = TRUE), IHS-only records count as insured under cov_other.
+    cov_other      = as.integer(NOW_MIL == 1 | NOW_CHAMPVA == 1 | NOW_VACARE == 1 | ihs_only),
     # Military only (TRICARE, CHAMPVA). Under 65 this alone roughly equals CBO's
     # whole "other" line, which suggests CBO does not count VA care; CBO does
     # not publish its definition, so both are reported.
     cov_other_military = as.integer(NOW_MIL == 1 | NOW_CHAMPVA == 1),
-    uninsured      = as.integer(NOW_COV == 2)
+    uninsured      = as.integer(NOW_COV == 2 & !ihs_only)
   )]
+  if (isTRUE(cbo_ihs_insured)) p[, cov_ihs_only := as.integer(ihs_only)]
 
   p[, n_sources := cov_esi + cov_nongroup + cov_medicaid + cov_medicare + cov_other]
   p[]

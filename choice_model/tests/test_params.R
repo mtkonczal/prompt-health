@@ -39,7 +39,7 @@ with_env <- function(env, code) {   # sets HISIM_* for `code`, then unsets them
 }
 new_fields <- c("pov_scale", "prem_scale", "proj_parts", "emp_reweight", "esi_share_g", "plan_data_dir", "wealth_file",
                 "esi_contrib_mode", "esi_prem_growth_2026", "esi_contrib_seed",
-                "esi_passthrough", "esi_passthrough_fica", "esi_passthrough_reporters", "offer_mix", "offer_two_way", "offer_gain_scale", "offer_gain_dw",
+                "esi_passthrough", "esi_passthrough_fica", "esi_passthrough_oasdi_cap", "esi_passthrough_reporters", "offer_mix", "offer_two_way", "offer_gain_scale", "offer_gain_dw",
                 "fam_ecd_shifter", "fam_ecd_damp", "fam_ecd_cells", "fam_ecd_epo", "fam_ecd_dtype", "fam_ecd_newton", "sg_par", "sg_par_p", "sg_par_oop", "sg_par_cells", "sg_mcd_oop_1925",
                 "ledger_age_19_25_ratio", "ledger_dual_cost_share", "ledger_esi_budget_split", "ledger_chip_reading", "new_mcd_decay_fpl0", "new_mcd_decay_rate",
                 "esi_ee1_tier", "esi_ee1_contrib_ratio", "esi_ee1_prem_ratio", "ecd_cal_mode", "ecd_target_dual_m", "ecd_penalty",
@@ -66,6 +66,12 @@ ok(!"fam_mcd_keep" %in% names(pd), "fam_mcd_keep (HISIM_FAM_MCDKEEP) is pruned")
 ok(pd$beta == 1.05e-3 && pd$un_debt_theta == 0.030 && pd$offer_kappa == 2.45e-4 && pd$offer_kappa_temp == 9.75e-5 &&
      identical(pd$spend_scale, 1 / 1.1253), "s14 anchors: beta 1.05e-3, theta 0.030, kappa 2.45e-4 / 9.75e-5, spend_scale 1/1.1253")
 ok(identical(cm_params(preset = "s14"), cm_params()), "preset s14 is the default")
+pp4 <- cm_params("p4")
+ok(isTRUE(pp4$esi_passthrough) && isTRUE(pp4$esi_passthrough_oasdi_cap) && identical(pp4$offer_mix, "firm_avg") &&
+     isTRUE(pp4$offer_two_way) && isTRUE(pp4$ledger_esi_budget_split) && identical(pp4$esi_contrib_mode, "flat") &&
+     pp4$beta == pd$beta && pp4$un_debt_theta == pd$un_debt_theta && pp4$offer_kappa == pd$offer_kappa &&
+     pp4$offer_kappa_temp == pd$offer_kappa_temp,
+   "preset p4 turns on T2a+OASDI cap, T2c firm_avg, T2d two-way, and budget split while keeping flat T2b and s14 parameters")
 
 # ---- 2. Overrides work and are validated -----------------------------------------------------------------------
 po <- cm_params(beta = 2e-3, un_debt_theta = 0.05, esi_plan = list(D = 1, c1 = 0.5, M = 2), generosity = TRUE, gen_csr_idf = c(1, 1, 1), fam_segment_types = "ESI")
@@ -117,6 +123,7 @@ ok(identical(cm_base_file(root), file.path(root, "data/processed/base_file/asec2
 
 # ---- 3b. Config files (choice_model/config/) ----------------------------------------------------------------------
 ok(identical(cm_params_from_config("choice_model/config/s14.R"), cm_params()), "config s14.R gives cm_params() exactly")
+ok(identical(cm_params_from_config("choice_model/config/p4.R"), cm_params("p4")), "config p4.R gives cm_params(\"p4\") exactly")
 pA <- cm_params_from_config("choice_model/config/configA.R")
 cfgA <- cm_read_config("choice_model/config/configA.R")
 ok(identical(names(cfgA), c("preset", "overrides")) && identical(cfgA$preset, "s14"), "config files return list(preset, overrides)")
