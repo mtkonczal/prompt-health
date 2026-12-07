@@ -79,6 +79,19 @@ footer{margin-top:56px;color:var(--muted);font:13.5px/1.5 var(--sans);max-width:
 #eptc .model .bar{background:#d55e00}
 #eptc td:nth-child(2){--max:5}
 #eptc td:nth-child(3){--max:50}
+
+.rating-key{display:flex;flex-wrap:wrap;gap:6px 22px;font:14px/1.45 var(--sans)}
+.rt{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:baseline}
+.detail{font:14.5px/1.5 var(--sans);border-left:4px solid var(--blue);padding:8px 14px;margin:12px 0 0;max-width:80ch;min-height:7.5em;background:var(--wash)}
+.detail p{margin:0 0 6px}
+.sources{font:14px/1.5 var(--sans);color:var(--muted)}
+.toggle{margin:4px 0 6px}
+.toggle button{font:600 14px var(--sans);background:#fff;color:var(--ink);border:1px solid var(--ink);padding:6px 12px;margin:0 8px 6px 0;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.hit{cursor:pointer;outline:none}
+.hit.on .box{stroke:#16191d;stroke-width:3}
+path.lk{fill:#c9d3d9}
+path.lk.on{fill:#8b95a0}
 </style>
 </head>
 <body>
@@ -87,12 +100,8 @@ footer{margin-top:56px;color:var(--muted);font:13.5px/1.5 var(--sans);max-width:
 <p class="byline"><b>Last updated 7 December 2026.</b> Internal overview, first written 30 November. What PROMPT is, how close this experimental R health insurance microsimulation comes to CBO's published HISIM2 scores, what we have run, and what comes next. The November figures trace to <code>PROGRESS_PLAN.md</code>, <code>references/other_model_estimates.md</code> or a run report in <code>choice_model/output/</code>.</p>
 
 <nav class="tabs" role="tablist" aria-label="Overview sections">
-  <button role="tab" aria-selected="true" aria-controls="t1" id="b1" data-tab="t1">How close we get</button>
-  <button role="tab" aria-selected="false" aria-controls="t2" id="b2" data-tab="t2">Technical details</button>
-  <button role="tab" aria-selected="false" aria-controls="t3" id="b3" data-tab="t3">How the model works</button>
-  <button role="tab" aria-selected="false" aria-controls="t4" id="b4" data-tab="t4">Tests against CBO, Urban and RAND</button>
-  <button role="tab" aria-selected="false" aria-controls="t5" id="b5" data-tab="t5">Runs so far</button>
-  <button role="tab" aria-selected="false" aria-controls="t6" id="b6" data-tab="t6">November roadmap</button>
+<button role="tab" aria-selected="true" aria-controls="t1" id="b1" data-tab="t1">How close we get</button>
+<button role="tab" aria-selected="false" aria-controls="t2" id="b2" data-tab="t2">How the credit adds up</button>
 </nav>
 
 <!-- ============================ TAB 1 ============================ -->
@@ -108,7 +117,7 @@ footer{margin-top:56px;color:var(--muted);font:13.5px/1.5 var(--sans);max-width:
 <ul>
 <li><b>Coverage is close.</b> The model adds 3.39 million insured. That number is set by the fit to CBO's June 2024 average of 3.4 million, so it is not a test. The pieces left out of the fit land near CBO: marketplace +6.66 million against +6.9 million, Medicaid +0.48 million against +0.5 million, and the bill extending the credits through 2028 adds 3.89 million against CBO's 4.0 million.</li>
 <li><b>Premiums move too little.</b> Benchmark premiums fall 5.1% under an extension, against CBO's 7.6%.</li>
-<li><b>Cost is above CBO in every comparison at face value.</b> How much of that comes from the model and how much from the premium level each estimate assumes is the open question, charted below the table.</li>
+<li><b>Cost is high at face value and close once prices match.</b> Net federal cost is 1.25 to 1.44 times CBO's recent estimates. Rerun at the lower 2026 premiums CBO forecast in June 2024, it is 1.03 times that estimate. The chart below the table shows the range.</li>
 </ul>
 </div>
 
@@ -140,31 +149,31 @@ footer{margin-top:56px;color:var(--muted);font:13.5px/1.5 var(--sans);max-width:
 
 <div class="col">
 <h2 id="cost-range">Is the cost always high?</h2>
-<p>Against CBO's published scores, yes. Every comparison is above 1.0. The three recent CBO scores put the model between 1.25 and 1.44 times CBO; only the 2022 score, made under earlier law, is past 1.5. The middle group shows how much of that gap moves with the premium level.</p>
+<p>At face value, yes. Against the three recent CBO scores the model runs 1.25 to 1.44 times CBO; only the 2022 score, made under earlier law, is past 1.5. Most of that gap is the premium level. When v0.1.10 is rerun at the 2026 premiums CBO forecast in June 2024, its cost falls to between 0.96 and 1.09 times CBO's June 2024 estimate.</p>
 </div>
 
 <figure aria-labelledby="cost-range">
   <p class="ft">PROMPT's estimate divided by the comparison</p>
-  <p class="fs">1.0 means PROMPT equals the comparison. A line spans two readings of CBO's ten-year average (nine or ten years with the policy in effect).</p>
+  <p class="fs">1.0 means PROMPT equals the comparison.</p>
   <div class="legend" aria-label="Legend">
-    <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#d55e00"/></svg>Against CBO, v0.1.10 (current)</span>
-    <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#fff" stroke="#d55e00" stroke-width="2.5"/></svg>Against CBO, v0.1.9 (earlier version), premiums rescaled</span>
-    <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#0f5c66"/></svg>Against what CMS paid, v0.1.10</span>
+    <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#d55e00"/></svg>v0.1.10 against CBO, at actual 2026 premiums</span>
+    <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#fff" stroke="#d55e00" stroke-width="2.5"/></svg>v0.1.10 against CBO June 2024, rerun at lower premiums</span>
+    <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#0f5c66"/></svg>v0.1.10 against what CMS paid in 2024</span>
   </div>
   <div id="chartRatio"></div>
   <figcaption>
-  <p>Top group: PROMPT net federal cost ($40.8 billion a year, $38.1 billion for the bill through 2028) over the CBO deficits in the table above, converted to 2026 premiums. The 2022 conversion is the least reliable. Middle group: session 15c premium-scale runs on v0.1.9 (settings <code>s14</code>), comparing new-enrollee credit cost with CBO June 2024 Table 3 ($30.6 billion or $33.8 billion a year in 2026 dollars). The 12% to 15% gap between CBO's 2026 premium forecast and actual 2026 premiums is our derivation from CBO's September 2023 projections; CBO did not publish the level. Bottom group: gross enhanced-credit payments to the 2024 enrollee stock ($150.66 billion, $114.79 billion and $104.78 billion) against $123.67 billion reconstructed from CMS effectuated data. These rows measure the level of spending, not the cost of an extension.</p>
-  <p><a href="docs/research/session15/session15c_t8b_report.md">Premium-scale runs</a> and <a href="docs/research/results/aca_py2024_cost_results.md">observed 2024 payment test</a></p>
+  <p>Top group: PROMPT net federal cost ($40.8 billion a year, $38.1 billion for the bill through 2028) over the CBO deficits in the table above, converted to 2026 premiums. The 2022 conversion is the least reliable. Middle group: v0.1.10 rerun with benchmark premiums scaled to 0.92, 0.89 and 0.85 of actual 2026 levels, net federal cost ($35.5 billion, $33.6 billion and $31.4 billion) over CBO June 2024's $32.6 billion. The 0.85 to 0.92 range for CBO's 2026 premium forecast is our derivation from CBO's September 2023 projections; CBO did not publish the level. It applies to the June 2024 score only; the September 2025 score does not report its premium forecast. Bottom group: gross enhanced-credit payments to the 2024 enrollee stock ($150.66 billion, $114.79 billion and $104.78 billion) against $123.67 billion reconstructed from CMS effectuated data. These rows measure the level of spending, not the cost of an extension.</p>
+  <p><a href="docs/research/results/aca_credit_vintage_results.md">Premium-scale runs</a> and <a href="docs/research/results/aca_py2024_cost_results.md">observed 2024 payment test</a></p>
   </figcaption>
 </figure>
 
 <div class="col">
 <h3>Reading the chart</h3>
 <p><b>The gap is in credits, not offsets.</b> The model's added Medicaid spending net of added tax revenue comes to −$7.8 billion a year, against CBO's −$7.9 billion. All of the difference is gross credit spending: $48.6 billion against about $39.4 billion.</p>
-<p><b>Much of it depends on the premium level.</b> Benchmark premiums rose about 25% in 2026. CBO's June 2024 score rested on a forecast that put 2026 premiums 12% to 15% below what happened. Run at those lower premiums, v0.1.9's new-enrollee credit cost falls from 1.28 to 1.41 times CBO's to between 0.96 and 1.17. v0.1.10 has not been run this way yet.</p>
+<p><b>Most of it is the premium level.</b> Benchmark premiums rose about 25% in 2026. CBO's June 2024 score rested on a forecast that put 2026 premiums 8% to 15% below what happened. Rerun at those premiums, v0.1.10's net cost falls from $40.8 billion to between $31.4 billion and $35.5 billion a year, against CBO's $32.6 billion. Coverage barely moves: the insured gain stays between 3.39 and 3.48 million.</p>
 <p><b>The model does not overpay per person.</b> Priced at 2024 premiums, its credit spending on 2024 enrollees comes in 7% to 15% below what CMS paid. At the national 2024 price, its monthly credit per recipient is within $1.24 of CMS's $527.64.</p>
-<p><b>Price does not explain everything.</b> Below 400% of poverty, v0.1.10 adds 4.15 million marketplace enrollees against CBO's 3.78 million, and v0.1.9 added too many at every premium level. The September 2025 ratio of 1.44 has not been tested on price, because that score does not report its premium forecast.</p>
-<p class="bottom">At face value the model's cost is above CBO in every comparison, and within 1.5 times for the three recent scores. The size of the gap depends mostly on which 2026 premiums an estimate assumes. Next: rerun v0.1.10 at CBO's 2024 premium level to measure that directly.</p>
+<p><b>Price does not fix who enters.</b> Below 400% of poverty, v0.1.10 adds about 4.2 million marketplace enrollees at every premium level, against CBO's 3.78 million. Above 400%, it adds too few (2.0 million at CBO's central premium level, against 3.85 million) and gives each one about 1.6 times CBO's credit. The September 2025 ratio of 1.44 has not been tested on price, because that score does not report its premium forecast.</p>
+<p class="bottom">Priced at CBO's own 2024 premium forecast, v0.1.10's net cost is 1.03 times CBO's June 2024 estimate, within 0.96 to 1.09 across the plausible range. What remains is who enters: too many people below 400% of poverty, and too few above it with credits that are too large.</p>
 </div>
 
 <figure>
@@ -209,291 +218,60 @@ footer{margin-top:56px;color:var(--muted);font:13.5px/1.5 var(--sans);max-width:
 <!-- ============================ TAB 2 ============================ -->
 <section class="tab" id="t2" role="tabpanel" aria-labelledby="b2">
 <div class="col">
-<h2 style="margin-top:0">Two standards of replication</h2>
-<p>Where CBO published code, the target is exact. Where CBO published structure but not parameters, the target is a close replica, judged by error on scores we did not fit.</p>
-</div>
-<div class="tbl"><table>
-<thead><tr><th>Exact replications</th><th class="l">Result</th></tr></thead>
-<tbody>
-<tr><td>CBO premium growth model</td><td class="l">Every stage matches, largest gap 0.00002 points; reproduces 7.1% growth for 2026</td></tr>
-<tr><td>CPS age and sex index</td><td class="l">Matches to 1.3 &times; 10<sup>-8</sup></td></tr>
-<tr><td>Tax filing units</td><td class="l">All 171 kinship rows match for tax years 2022 to 2024</td></tr>
-</tbody></table></div>
-
-<div class="col">
-<h2>Data</h2>
+<h2 style="margin-top:0">How the $48.6 billion credit increase adds up</h2>
+<p>PROMPT v0.1.10, permanent enhanced credits against 2026 current law, at actual 2026 premiums. Gross credits rise from $102.1 billion to $150.7 billion a year. Each shape below is a piece of that increase, colored by how much we trust it. Hover or tap a shape to see what happens at that step; click it to keep the note open.</p>
+<p class="rating-key">
+<span><span class="rt" style="background:#0f5c66"></span><b>Solid:</b> checked against outside data or law</span>
+<span><span class="rt" style="background:#e0a81e"></span><b>Mixed:</b> partly tested, or passes one check and fails another</span>
+<span><span class="rt" style="background:#a33a32"></span><b>Weak:</b> misses a check we ran</span>
+<span><span class="rt" style="background:#8b95a0"></span><b>Fitted:</b> set to match CBO, so not evidence</span>
+</p>
 <ul>
-<li>CPS ASEC 2026: 134,729 people. Taxes, income for the credit (MAGI) and program eligibility from PolicyEngine-US 2.153.8.</li>
-<li>Imputed legal status (fixed seed), MEPS 2023 to 2024 health spending scaled so the under-65 mean equals CBO's $6,700, and an adjustment for Medicaid undercounting in surveys.</li>
-<li>Base file v3 reweights to CBO's Social Security area population (283.4 million under 65). v4, the default, calibrates the marketplace to CMS: 12.5 to 16.6 million on the marketplace, 8.0 to 3.9 million off it.</li>
-</ul>
-
-<h2>Structure</h2>
-<ul>
-<li><b>Health insurance units</b>: the people one family policy could cover. Our rules, since CBO's are unpublished. 64.1 million single people are modeled (22.0 million held constant) and 25,875 multiperson units covering 171.6 million people.</li>
-<li><b>Singles</b> choose in a nested logit with five nests: employer, marketplace, off-marketplace, Medicaid, uninsured. Nest parameters are 1 for uninsured, Medicaid and employer and 0.5 for the two nongroup nests, an assumption.</li>
-<li><b>Families</b> choose in a generalized nested logit among 26 alternatives (CBO has 36), including combinations such as parents on employer coverage with children on Medicaid.</li>
-<li><b>Utility</b> follows CBO's 2019 form: minus premium, minus expected out-of-pocket cost, minus a risk penalty on its variance, plus a shifter. CBO's 2021 expected-log-utility form is built but off.</li>
-</ul>
-</div>
-
-<div class="col"><h2>The four fitted parameters</h2>
-<p>Shifters are solved exactly to base-year coverage by group, age and income cell. Only four parameters are fit to CBO, each to a stated target.</p></div>
-<div class="tbl"><table>
-<thead><tr><th>Parameter</th><th>Value</th><th class="l">What it is</th><th class="l">Fit to</th></tr></thead>
-<tbody>
-<tr><td>&beta;</td><td>1.05 &times; 10<sup>-3</sup></td><td class="l">Price sensitivity, logit scale per annual dollar</td><td class="l">CBO 60437 insured +3.4M</td></tr>
-<tr><td>&theta;</td><td>0.030</td><td class="l">Utility cost of each dollar of unpaid medical bills when uninsured</td><td class="l">Base loss ratio R0 = 1.035</td></tr>
-<tr><td>&kappa;, permanent</td><td>2.45 &times; 10<sup>-4</sup></td><td class="l">How strongly firms drop offers as coworkers' value of coverage falls</td><td class="l">CBO 60437 employer -3.5M</td></tr>
-<tr><td>&kappa;, temporary</td><td>9.75 &times; 10<sup>-5</sup></td><td class="l">The same for a temporary policy</td><td class="l">CBO S.3385 employer -2.1M</td></tr>
-</tbody></table></div>
-
-<div class="col">
-<h2>Premiums, cost and projections</h2>
-<ul>
-<li><b>Premium loop</b>: one national nongroup risk pool anchored at observed 2026 premiums, re-solved until the premium factor equals the pool's loss ratio over its base value. Silver cost-sharing loading uses real 2026 CMS plan prices and designs.</li>
-<li><b>Federal ledger</b>: accounting only. Splits the premium tax credit into outlay and revenue, adds federal Medicaid and CHIP cost from CBO's baseline tables, a labeled tax offset for changes in employer coverage, and a calendar-to-fiscal-year converter.</li>
-<li><b>Projection years 2027 to 2036</b>: reweight and reprice the 2026 records, keep every shifter, re-solve premiums. An aligned mode adds year constants so Medicaid and marketplace follow CBO's February 2026 path. An exact shortcut cuts each year from about 17 to 2.5 to 5 seconds.</li>
-</ul>
-
-<h2>Discipline</h2>
-<ul>
-<li>Every new feature is a switch, off by default. Automated gate tests prove the switched-off model is bit-identical to the reference.</li>
-<li>Fit targets and held-out tests are written down before any fit; nothing is refit to a held-out score.</li>
-<li>Policy tests since Phase 3 are pre-registered with grading bands and abort rules before any run.</li>
-<li>No public release before Phases 3 and 4, and dollar tables are unpublishable for now.</li>
-</ul>
-</div>
-
-<div class="col"><h2>Code layout</h2><p>All in <code>choice_model/R/</code>, loaded in numeric order.</p></div>
-<div class="tbl"><table>
-<thead><tr><th>File</th><th class="l">Role</th></tr></thead>
-<tbody>
-<tr><td>00_params</td><td class="l">All parameters and presets (s14, p2)</td></tr>
-<tr><td>01 to 05</td><td class="l">Plan out-of-pocket design, singles nested logit, singles data, utility, shifter calibration</td></tr>
-<tr><td>06 to 09</td><td class="l">Generalized nested logit, family data, family alternatives, family calibration</td></tr>
-<tr><td>10_premium_loop</td><td class="l">Nongroup premium equilibrium</td></tr>
-<tr><td>11_employer_offers</td><td class="l">Employer offer response</td></tr>
-<tr><td>12_uninsured_wealth</td><td class="l">2021 wealth-based uninsured cost (off)</td></tr>
-<tr><td>13, 13b</td><td class="l">Projection years and the exact fast path</td></tr>
-<tr><td>14_ptc_full</td><td class="l">Complete premium tax credit outlay</td></tr>
-<tr><td>15_transition</td><td class="l">Year-by-year transition for temporary policies (off)</td></tr>
-<tr><td>16_scenario</td><td class="l">Scenario engine: calibrate the baseline, build a policy state, score it</td></tr>
-<tr><td>17_switches</td><td class="l">Medicaid expansion repeal and work requirement</td></tr>
-<tr><td>18</td><td class="l">Employer contributions by firm size; federal ledger</td></tr>
-<tr><td>19 to 23</td><td class="l">Displaced income; child Medicaid and MediKids pieces; young adults on a parent's plan; coverage by age</td></tr>
-</tbody></table></div>
-</section>
-
-<!-- ============================ TAB 3 ============================ -->
-<section class="tab" id="t3" role="tabpanel" aria-labelledby="b3">
-<div class="col">
-<h2 style="margin-top:0">From survey data to a score</h2>
-<ol class="steps">
-<li><div><h3>Build a picture of 2026</h3>
-<p>Start from the Census Current Population Survey, compute each person's taxes and eligibility, impute legal status and health spending, and reweight until coverage by type matches CBO's 2026 baseline.</p></div></li>
-<li><div><h3>Group people into insurance units</h3>
-<p>People who could share one policy form a unit. Single adults choose alone; families choose together, so a parent's decision shapes a child's coverage.</p></div></li>
-<li><div><h3>Price every option for every unit</h3>
-<p class="chain">Premium after subsidies, plus expected out-of-pocket cost, plus a penalty for risk, plus a shifter for preferences the data do not show.</p>
-<p>The model computes this for being uninsured, Medicaid, each employer plan, each marketplace tier, and off-marketplace coverage.</p></div></li>
-<li><div><h3>Calibrate to reproduce today exactly</h3>
-<p>Shifters are solved so predicted coverage equals actual 2026 coverage in every income and age cell. Four behavioral parameters are fit to a few CBO numbers, written down in advance.</p></div></li>
-<li><div><h3>Change the policy</h3>
-<p>A bill changes eligibility, subsidies or prices. The model recomputes each option's value and the probability each unit chooses it.</p></div></li>
-<li><div><h3>Let markets respond</h3>
-<p class="chain">Marketplace premiums are re-solved as the risk pool changes; employers decide whether to keep offering coverage based on what their workers would lose.</p></div></li>
-<li><div><h3>Project forward</h3>
-<p>Later years reweight the population and reprice plans with CBO's growth assumptions, keeping each person's preferences fixed.</p></div></li>
-<li><div><h3>Count the dollars</h3>
-<p>The ledger turns coverage changes into federal spending on premium credits and Medicaid, and the tax effect of changes in employer coverage.</p></div></li>
-</ol>
-</div>
-</section>
-
-<!-- ============================ TAB 4 ============================ -->
-<section class="tab" id="t4" role="tabpanel" aria-labelledby="b4">
-<div class="col">
-<h2 style="margin-top:0">Every test against a CBO score</h2>
-<p>Changes in millions of people unless stated. Fitted rows match by design and are shown for completeness. Session 14 defaults, 2026 pool, unless noted.</p>
-</div>
-<div class="tbl"><table>
-<thead><tr><th>Test</th><th>CBO</th><th>Model</th><th class="l">Verdict</th></tr></thead>
-<tbody>
-<tr class="grp"><td colspan="4">Permanent enhanced credits (CBO 60437, June 2024)</td></tr>
-<tr><td>Insured</td><td>+3.4</td><td>+3.41</td><td class="l fit">Fitted</td></tr>
-<tr><td>Employer coverage</td><td>-3.5</td><td>-3.50</td><td class="l fit">Fitted</td></tr>
-<tr><td>Marketplace</td><td>+6.9</td><td>+6.60</td><td class="l ok">Close, 0.3M short</td></tr>
-<tr><td>Off-marketplace</td><td>-0.5</td><td>-0.19</td><td class="l miss">Miss</td></tr>
-<tr><td>Benchmark premium</td><td>-7.6%</td><td>-4.9%</td><td class="l miss">Miss</td></tr>
-<tr><td>Credit cost, base year (2026 $)</td><td>$38.0B</td><td>$49.8B</td><td class="l miss">1.31&times; (1.45&times; on a 10-year divisor)</td></tr>
-<tr><td>Net federal cost, ledger</td><td>$32B to $34B</td><td>$38.1B</td><td class="l">Inside the pre-registered range</td></tr>
-<tr><td>Credit per entrant above 400% FPL</td><td>$3,271</td><td>$5,740</td><td class="l miss">2.1&times;</td></tr>
-<tr><td>Share of entrants under 400% FPL</td><td>50%</td><td>68%</td><td class="l miss">Mix wrong</td></tr>
-<tr class="grp"><td colspan="4">Extension through 2028 (CBO S.3385, December 2025)</td></tr>
-<tr><td>Insured</td><td>+4.0</td><td>+4.04</td><td class="l ok">Match</td></tr>
-<tr><td>Employer coverage</td><td>-2.1</td><td>-2.10</td><td class="l fit">Fitted</td></tr>
-<tr><td>Marketplace</td><td>+6.2</td><td>+5.96</td><td class="l ok">Close, 0.24M short</td></tr>
-<tr><td>Off-marketplace</td><td>-0.5</td><td>-0.23</td><td class="l miss">Miss</td></tr>
-<tr><td>Benchmark premium</td><td>-9.0%</td><td>-5.6%</td><td class="l miss">Miss (-7.7% in the 2028 projection)</td></tr>
-<tr><td>Year path 2026 to 2029, transition layer</td><td>0.4, 3.0, 4.0, 1.1</td><td>0.40, 3.06, 3.81, 1.07</td><td class="l fit">Fitted (layer off by default)</td></tr>
-<tr class="grp"><td colspan="4">Permanent extension, post-2025 law (CBO 61734, September 2025)</td></tr>
-<tr><td>Insured, 2027 to 2035 average</td><td>+3.64</td><td>+3.64</td><td class="l ok">Match, partly compensating errors</td></tr>
-<tr><td>Benchmark premium, average</td><td>about -8.2%</td><td>-6.5%</td><td class="l miss">Miss</td></tr>
-<tr><td>10-year credit cost (fiscal, gross proxy)</td><td>about $434B</td><td>$579B</td><td class="l miss">27% to 33% high</td></tr>
-<tr class="grp"><td colspan="4">Other held-out scores</td></tr>
-<tr><td>Family glitch fix (58313): uninsured</td><td>-0.4</td><td>-0.84</td><td class="l miss">2.1&times;</td></tr>
-<tr><td>Family glitch fix: nongroup</td><td>+0.9</td><td>+1.12</td><td class="l miss">1.24&times;</td></tr>
-<tr><td>Family glitch fix: cost</td><td>about $5.1B a year</td><td>$10.3B</td><td class="l miss">2.0&times;</td></tr>
-<tr><td>Premium indexing rule (61734): insured</td><td>+0.2</td><td>+0.27</td><td class="l">Within rounding, weak evidence</td></tr>
-<tr><td>Medicaid response to enhanced credits, CBO's counting rule</td><td>+0.5</td><td>+0.10</td><td class="l miss">About one fifth</td></tr>
-<tr class="grp"><td colspan="4">Blind Medicaid-loss tests (pre-registered, Phase 3): share of people losing Medicaid who become uninsured</td></tr>
-<tr><td>Repeal of ACA expansion (14.9M lose Medicaid)</td><td>0.44 to 0.50</td><td>0.634</td><td class="l miss">Fail (pass band 0.38 to 0.56)</td></tr>
-<tr><td>Work requirement, sec. 71119 (8.1M lose)</td><td>0.93</td><td>0.880</td><td class="l ok">Pass, fragile</td></tr>
-</tbody></table></div>
-
-<div class="col">
-<h3>Notes on the scorecard</h3>
-<ul>
-<li>CBO's +3.4 million in 60437 is a 10-year average that includes a 2025 near zero; the implied steady state is about 4.0 million. The fit therefore targets a diluted number, and the 61734 match is partly luck. No refit was made.</li>
-<li>An earlier claim that the Medicaid response matched CBO (+0.50 million) was withdrawn: about 80% of it was children relabeled from employer coverage to Medicaid. On CBO's primary-source counting rule the figure is unvalidated until the base file's dual-coverage imputation is fixed.</li>
-<li>Credit cost is high because each new enrollee above 400% of poverty receives about twice CBO's credit: they are older, and 2026 prices run above the 2024 prices CBO used.</li>
-<li>In the expansion-repeal test, the model's miss is concentrated among adults at 50% to 100% of poverty, who cannot get marketplace credits under the model's reading of current law.</li>
+<li><b>Holds up:</b> the credit formula, credit per person once premiums match CBO's forecast, and the Medicaid and tax offsets.</li>
+<li><b>Does not:</b> who enters above 400% of poverty (too few, each with too large a credit), and which metal tier people pick.</li>
+<li><b>Unsettled:</b> how many enter below 400% of poverty, about 10% more than CBO.</li>
+<li><b>Not tested:</b> total coverage and employer losses, which were fitted to CBO.</li>
 </ul>
 </div>
 
 <figure>
-  <p class="ft">Enhanced credits: how many more people are insured, by modeler</p>
-  <p class="fs">Change in insured from extending the enhanced premium tax credits, millions.</p>
-  <div id="chartIns"></div>
-  <figcaption>Urban's HIPSM assumes full adjustment, which partly explains its larger effect; CBO discounts for inertia. RAND COMPARE has published no estimate of the 2025 to 2026 credits.</figcaption>
+  <p class="ft">Where the money goes: income group, then type of enrollee, then the federal bottom line</p>
+  <p class="fs">Band widths are billions of dollars a year. Offsets are added Medicaid spending net of added tax revenue when wages replace employer coverage.</p>
+  <div id="sankey"></div>
+  <div class="detail" id="d-sankey" aria-live="polite"><p>Hover, tap or tab to any band or bar for details.</p></div>
 </figure>
 
 <figure>
-  <p class="ft">Enhanced credits: how much benchmark premiums fall</p>
-  <p class="fs">Change in benchmark or gross nongroup premiums, percent.</p>
-  <div id="chartPrem"></div>
-  <figcaption>Urban's roughly 6% and KFF's report that insurers added about 4 points for expected selection both sit nearer our 5% than CBO's 7.6% to 9%, so the premium gap is not by itself evidence the model is broken. No source explains why CBO's effect is larger.</figcaption>
+  <p class="ft">New enrollees: people times credit per person</p>
+  <p class="fs">Each box's width is the number of new marketplace enrollees and its height is the average credit per person, so its area is the dollars. Dashed outlines are CBO's June 2024 estimate (nine-year reading, scaled to 2026 premiums).</p>
+  <div class="toggle" role="group" aria-label="Premium level">
+    <button type="button" id="pm-actual" aria-pressed="true">At actual 2026 premiums</button>
+    <button type="button" id="pm-cbo" aria-pressed="false">At CBO's 2024 forecast (11% lower)</button>
+  </div>
+  <div id="boxes"></div>
+  <div class="detail" id="d-boxes" aria-live="polite"><p>Hover, tap or tab to a box for details.</p></div>
 </figure>
-
-<div class="col">
-<h3>Other comparators</h3>
-<ul>
-<li>Urban's April 2021 estimate of permanent ARPA subsidies costs $17.6 billion in 2022 against CBO's $21.9 billion.</li>
-<li>RAND's 2022 estimate for ASPE of the ARPA sunset has 15% of individual-market enrollees becoming uninsured (3.0 of 19.6 million); its levels are not comparable.</li>
-<li>Realized 2026, with the credits expired: plan selections fell from 24.3 to 23.1 million, effectuated February enrollment from 21.8 to 19.2 million, and benchmark premiums rose about 22% to 26%.</li>
-<li>For child Medicaid crowd-out, Urban targets 22% and RAND assumes 50%; RAND quotes a literature range of under 10% to 60%.</li>
-</ul>
-</div>
 
 <figure>
-  <p class="ft">Projections: change from 2026 to 2036, aligned mode</p>
-  <p class="fs">Millions of people under 65, model against CBO's February 2026 baseline.</p>
-  <div id="chartProj"></div>
-  <figcaption>Aligned mode pins Medicaid and marketplace to CBO's path, so the remaining groups test the projection. Premiums growing faster than incomes are the largest force pushing uninsurance up. Without alignment the model misses badly: CBO has Medicaid falling 12.3 million by 2036, the model 1.4 million.</figcaption>
+  <p class="ft">The arithmetic: what each piece is made of</p>
+  <p class="fs">Read left to right. Each box splits into the pieces that produce it: added (+), multiplied (×) or subtracted (−). Second lines give CBO's figure where CBO published one, at actual 2026 premiums.</p>
+  <div id="tree"></div>
+  <div class="detail" id="d-tree" aria-live="polite"><p>Hover, tap or tab to a box for details.</p></div>
+</figure>
+
+<figure>
+  <p class="ft">One person's path: the yes or no questions behind a credit</p>
+  <p class="fs">The model asks these questions for every person under 65, as probabilities rather than certainties. Numbers are changes when the enhanced credits are extended.</p>
+  <div id="decide"></div>
+  <div class="detail" id="d-decide" aria-live="polite"><p>Hover, tap or tab to a step for details.</p></div>
 </figure>
 
 <div class="col">
-<h2>Known baseline misses</h2>
-</div>
-<div class="tbl"><table>
-<thead><tr><th>Miss</th><th class="l">Size</th></tr></thead>
-<tbody>
-<tr><td>Uninsured in 2026</td><td class="l">27.6M against CBO's 28.6M</td></tr>
-<tr><td>People not lawfully present</td><td class="l">10.0M against 13.1M</td></tr>
-<tr><td>Medicaid enrollees with disabilities</td><td class="l">4.3M against 7.6M</td></tr>
-<tr><td>Off-marketplace enrollment over time</td><td class="l">Falls every year where CBO's rises</td></tr>
-<tr><td>Cost-sharing reduction mix in silver</td><td class="l">75 / 24 / 0.2 / 0.9% against CMS 75 / 14 / 3 / 8%; loading probably overstated</td></tr>
-<tr><td>Dual coverage (children on employer plans and Medicaid)</td><td class="l">Never observed in the data, yet 38% of predicted choices in two-parent families with an offer; uncalibrated</td></tr>
-<tr><td>Employer side</td><td class="l">Flat worker contributions shield all 92M employer-covered people above 400% of poverty; only single and family tiers</td></tr>
-<tr><td>Scope</td><td class="l">No state costs; spending by age and sex differs from CBO's</td></tr>
-</tbody></table></div>
-</section>
-
-<!-- ============================ TAB 5 ============================ -->
-<section class="tab" id="t5" role="tabpanel" aria-labelledby="b5">
-<div class="col"><h2 style="margin-top:0">Sessions and major runs</h2></div>
-<div class="tbl"><table>
-<thead><tr><th>When</th><th class="l">What</th></tr></thead>
-<tbody>
-<tr><td>24 to 25 Nov</td><td class="l">Specification and targets; exact replications of CBO's premium growth model, age index and tax units; base files v2 to v4; singles and families models; premium loop; first validation</td></tr>
-<tr><td>26 Nov</td><td class="l">Employer offer response; real 2026 plans; joint refit with new defaults; projection years 2027 to 2036; diagnosis of the Medicaid and off-marketplace misses; Session 14 fixes and refit (the current defaults)</td></tr>
-<tr><td>27 Nov</td><td class="l">Cost, family glitch, transition layer, drift and plan generosity tests; diagnostics; an alternative joint refit (Config A, not adopted); five-model review panel produced the plan of record</td></tr>
-<tr><td>28 Nov</td><td class="l">Phase 1 (frozen as v0.1.9, fast projections, full credit measure); Phase 2 scenario engine merged; CBO documentation read in full; counting-rule decisions</td></tr>
-<tr><td>29 Nov, early</td><td class="l">Phase 3: pre-registration and 13 blind Medicaid-loss runs, about 100 seconds each</td></tr>
-<tr><td>29 Nov</td><td class="l">Phase 4: federal ledger; employer contributions by firm size; wage pass-through; coworker pooling; two-way offers; displaced income; dual-coverage shifter</td></tr>
-<tr><td>30 Nov</td><td class="l">MediKids Act: Stage 1 (13 runs, 10.6 minutes) and Stage 2 (rerun after a rounding abort); reviewed write-ups</td></tr>
-</tbody></table></div>
-
-<div class="col"><h2>Phase 4 employer-side results</h2>
-<p>All merged off by default. Each was meant to fix the mix of new enrollees above 400% of poverty; none did. Where the extra credit spending comes from, and what has been tested so far, is in <a href="aca_credit_overshoot.html">the credit overshoot slides</a>.</p></div>
-<div class="tbl"><table>
-<thead><tr><th>Piece</th><th class="l">Result on permanent enhanced credits</th></tr></thead>
-<tbody>
-<tr><td>Federal ledger</td><td class="l">Net federal cost +$38.1B (CBO $32B to $34B); bit-identical on every existing output</td></tr>
-<tr><td>Employer contributions by firm size (KFF)</td><td class="l">Insured +3.41 / +3.47 / +3.66M across three modes; entrants above 400% rose (2.12 to 2.60M), the opposite of the expectation</td></tr>
-<tr><td>Wage pass-through</td><td class="l">Offers lost 2.70 to 2.14M; employer -3.50 to -2.99M; cost $49.8B to $46.5B; entrants above 400% only to 1.98M</td></tr>
-<tr><td>Coworker pooling</td><td class="l">Offers lost 2.14 / 2.66 / 2.92M across three modes; mix still not corrected</td></tr>
-<tr><td>Two-way offers</td><td class="l">Explains about 0.003 of the 0.634 expansion-repeal miss</td></tr>
-<tr><td>Projected income for displaced enrollees</td><td class="l">Expansion-repeal share 0.586 or 0.479 (an upper bound); a soft re-test, the fail stands</td></tr>
-<tr><td>Dual-coverage shifter</td><td class="l">Shrinks dual coverage mechanically; a structural version cannot be identified; the base-file fix is the real remedy</td></tr>
-</tbody></table></div>
-
-<div class="col">
-<h2>The first policy application</h2>
-<p>The MediKids Act (S. 5037), static 2026: 3.5 to 4.7 million fewer uninsured, federal Medicaid cost $44 billion to $215 billion a year depending on how strongly higher-income families would prefer Medicaid. Details in <a href="medikids_memo.html">the MediKids memo</a>.</p>
+<p class="sources">Sources: <a href="docs/research/results/aca_ptc_reconciliation.md">credit reconciliation</a>, <a href="results/aca_ptc_reconciliation/trace/cuts.csv">credit-term trace</a>, <a href="docs/research/results/aca_credit_vintage_results.md">premium-scale runs</a>, <a href="docs/research/results/d34_working_notes/hypothesis_tracker.md">hypothesis tracker</a> and <a href="docs/research/results/d34_working_notes/cbo_ptc_estimates_compendium.md">CBO estimates</a>. New-enrollee dollars allocate each household's reform credit in proportion to its added marketplace enrollment, because CBO does not publish how it counts entrants.</p>
 </div>
 </section>
 
-<!-- ============================ TAB 6 ============================ -->
-<section class="tab" id="t6" role="tabpanel" aria-labelledby="b6">
-<div class="col"><h2 style="margin-top:0">Where the plan stands</h2></div>
-<div class="tbl"><table>
-<thead><tr><th>Phase</th><th class="l">Content</th><th class="l">Status</th></tr></thead>
-<tbody>
-<tr><td>1</td><td class="l">Freeze v0.1.9, plumbing, full credit measure, fast projections</td><td class="l">Done</td></tr>
-<tr><td>2</td><td class="l">Scenario engine</td><td class="l">Merged</td></tr>
-<tr><td>3</td><td class="l">Medicaid switches and the blind Medicaid-loss test</td><td class="l">Run: expansion repeal fails, work requirement passes</td></tr>
-<tr><td>4</td><td class="l">Fix who enrolls above 400% of poverty, federal ledger, employer upgrades</td><td class="l">In progress: ledger and five employer pieces merged off; the mix is not corrected; base file v5 not done</td></tr>
-<tr><td>5</td><td class="l">Human audit of statute and code, outside review, policy modules</td><td class="l">MediKids module has first scores; audit and outside review not yet done</td></tr>
-</tbody></table></div>
-
-<div class="col"><h2>Decisions waiting on you</h2>
-<ul>
-<li>Which MediKids follow-up comes first: narrowing the Medicaid-preference range, pricing dual coverage, an employee-plus-one employer tier, or a 10-year version.</li>
-<li>Base file v5: the institutional population, military and federal employee coverage labels, and the dual-coverage imputation fix. Also uprating CPS incomes to 2026 and trimming an enrollment bulge at 100% to 150% of poverty.</li>
-<li>Which Phase 4 switches become defaults, and whether to refit the employer offer parameter afterward.</li>
-<li>The default rule for projected income of displaced enrollees.</li>
-<li>Whether to revisit the fit targets now that the 60437 target is known to be a diluted average.</li>
-</ul>
-</div>
-
-<div class="col"><h2>November research priorities</h2></div>
-<div class="tbl"><table>
-<thead><tr><th>Work</th><th class="l">Why</th></tr></thead>
-<tbody>
-<tr><td>1. Base file v5 with the dual-coverage fix</td><td class="l">Closes the uncalibrated dual margin behind the Medicaid response miss and much of the MediKids range</td></tr>
-<tr><td>2. Finish Phase 4: fix the above-400% entrant mix</td><td class="l">The root of the 30% cost overshoot; dollar tables stay unpublishable until it closes</td></tr>
-<tr><td>3. Re-measure cost by income band (60437 Table 3) and decade totals on a fiscal-year basis with the ledger</td><td class="l">Cost was never fit; it is the cleanest held-out test of the credit formula</td></tr>
-<tr><td>4. Fix where Medicaid losers go</td><td class="l">The failed blind test; matters for every Medicaid-cut bill</td></tr>
-<tr><td>5. An off-marketplace channel for people priced out of the marketplace</td><td class="l">Off-marketplace moves the wrong way over time</td></tr>
-<tr><td>6. Projection years for the newer switches, then 10-year scores</td><td class="l">Needed for CBO-style budget tables</td></tr>
-</tbody></table></div>
-
-<div class="col"><h2>Tests we have not run yet</h2>
-<ul>
-<li>Match Urban's 2025 and 2026 HIPSM runs (+4.9 million insured) in a more price-sensitive setting, and compare marketplace changes by income band with Urban's September 2025 table.</li>
-<li>Compare decade federal cost on a fiscal-year basis with 61734's $349.8 billion and S.3385's $82.9 billion.</li>
-<li>Validate the transition layer on CBO's December 2024 letter instead of fitting it on S.3385.</li>
-<li>Re-run CBO's 2022-vintage permanent extension to see whether the model reproduces CBO's employer response growing from -2.3 to -3.5 million across vintages.</li>
-<li>Check eligibility shares against CBO 56620 Figure 1 and the marketplace baseline against CBO's February 2026 report.</li>
-<li>Compare the 15% loss-to-uninsured share with RAND's 2022 ARPA sunset estimate, and ask RAND whether an unpublished run of the enhanced credits exists.</li>
-<li>Not yet possible: no CBO score of a Medicaid eligibility gain is in the library (the Build Back Better coverage-gap provision is a candidate), and CBO's ARPA score is missing.</li>
-</ul>
-</div>
-</section>
-
-<footer>Prepared from <code>PROGRESS_PLAN.md</code> (decisions D1 to D62), <code>references/other_model_estimates.md</code>, <code>choice_model/output/p1_refresh_report.md</code>, <code>p3_comparators.md</code> and the Phase 3 and 4 run reports. Figures are model outputs under the stated assumptions.</footer>
+<footer>PROMPT v0.1.10 (settings <code>d72</code>). December figures come from <code>docs/research/results/</code> and <code>results/aca_ptc_reconciliation/</code>; November figures from the archived progress plan and run reports. Figures are model outputs under the stated assumptions.</footer>
 </div>
 
 <script>
@@ -558,35 +336,7 @@ footer{margin-top:56px;color:var(--muted);font:13.5px/1.5 var(--sans);max-width:
   }
   grouped('chartBase',['Employer','Medicaid','Nongroup','Uninsured'],[{name:'Model (base file v3)',color:C.blue,values:[162.3,74.4,20.5,27.6]},{name:'CBO July 2026',color:C.steel,values:[162.2,74.4,20.7,28.6]}],180,30,'Baseline coverage, model against CBO',function(v){return v.toFixed(1)});
 
-  function hbars(id,rows,max,step,label,fmt){
-    var W=900,rh=32,L=330,R=60,T=8,H=T+rows.length*rh+28,s=svg(W,H,label),pw=W-L-R,X=function(v){return L+pw*v/max};
-    for(var v=0;v<=max+1e-9;v+=step){s.appendChild(el('line',{x1:X(v),x2:X(v),y1:T,y2:H-22,stroke:C.rule}));txt(s,X(v),H-6,fmt(v),{a:'middle',size:12,c:C.muted});}
-    rows.forEach(function(r,i){var y=T+i*rh+5;txt(s,L-12,y+15,r.l,{a:'end',size:13});
-      s.appendChild(el('rect',{x:L,y:y,width:X(r.v)-L,height:21,fill:r.c}));txt(s,X(r.v)+6,y+15,fmt(r.v),{size:12,w:700});});
-    document.getElementById(id).appendChild(s);
-  }
-  hbars('chartIns',[
-    {l:'CBO 60437, permanent, 2025 to 2034 average',v:3.4,c:C.steel},{l:'CBO 61734, permanent, 2030',v:3.6,c:C.steel},{l:'CBO S.3385, through 2028, in 2028',v:4.0,c:C.steel},
-    {l:'Our model, permanent (fitted)',v:3.41,c:C.blue},{l:'Our model, through 2028',v:4.04,c:C.blue},
-    {l:'Urban HIPSM, June 2024, for 2025',v:4.07,c:C.plum},{l:'Urban HIPSM, September 2025, for 2026',v:4.9,c:C.plum}],6,1,'Change in insured by modeler',function(v){return v.toFixed(v%1?2:0).replace(/0$/,'').replace(/\.$/,'')});
-  hbars('chartPrem',[
-    {l:'CBO 61734, permanent, 2026 to 2035 average',v:7.6,c:C.steel},{l:'CBO S.3385, through 2028, in 2028',v:9.0,c:C.steel},
-    {l:'Our model, permanent, 2026 pool',v:4.9,c:C.blue},{l:'Our model, through 2028, 2026 pool',v:5.6,c:C.blue},
-    {l:'Urban HIPSM, June 2024',v:5.0,c:C.plum},{l:'Urban HIPSM, September 2025',v:6.0,c:C.plum}],10,2,'Fall in benchmark premiums by modeler',function(v){return '-'+v.toFixed(v%1?1:0)+'%'});
 
-  function proj(id){
-    var groups=['Uninsured','Employer','Off-marketplace and Basic Health'],m=[10.8,2.0,-1.5],c=[6.8,3.7,1.4];
-    var W=900,H=280,L=50,R=10,T=20,B=56,s=svg(W,H,'Projection change 2026 to 2036, model against CBO'),pw=W-L-R,ph=H-T-B,min=-4,max=12,gw=pw/3,bw=gw*0.3;
-    var Y=function(v){return T+ph*(max-v)/(max-min)};
-    for(var v=min;v<=max;v+=4){s.appendChild(el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:v===0?C.ink:C.rule}));txt(s,L-8,Y(v)+4,(v>0?'+':'')+v,{a:'end',size:12,c:C.muted});}
-    groups.forEach(function(g,i){[[m[i],C.blue],[c[i],C.steel]].forEach(function(p,j){var x=L+i*gw+gw*0.18+j*(bw+6),y=Y(Math.max(0,p[0])),h=Math.abs(Y(p[0])-Y(0));
-      s.appendChild(el('rect',{x:x,y:y,width:bw,height:h,fill:p[1]}));txt(s,x+bw/2,p[0]>=0?y-6:y+h+15,(p[0]>0?'+':'')+p[0].toFixed(1),{a:'middle',size:12,w:700});});
-      txt(s,L+i*gw+gw/2,H-B+24,g,{a:'middle',size:13,w:700});});
-    s.appendChild(el('rect',{x:L,y:H-17,width:12,height:12,fill:C.blue}));txt(s,L+17,H-7,'Our model',{size:12.5});
-    s.appendChild(el('rect',{x:L+110,y:H-17,width:12,height:12,fill:C.steel}));txt(s,L+127,H-7,'CBO',{size:12.5});
-    document.getElementById(id).appendChild(s);
-  }
-  proj('chartProj');
 
   // Cost ratios: PROMPT over each comparison, linear scale, reference lines at 1.0 and 1.5
   (function(){
@@ -597,10 +347,10 @@ footer{margin-top:56px;color:var(--muted);font:13.5px/1.5 var(--sans);max-width:
         {l:'CBO December 2025, through 2028, in 2028',v:[1.36],c:AM},
         {l:'CBO September 2025, permanent, 2028\u201330',v:[1.44],c:AM},
         {l:'CBO July 2022, permanent, earlier law',v:[1.67],c:AM}]},
-      {h:'New-enrollee credit cost against CBO June 2024, at three premium levels',rows:[
-        {l:'Model premiums as built',v:[1.28,1.41],c:AM,hollow:true},
-        {l:'Premiums 10% lower, near CBO\u2019s forecast',v:[1.06,1.17],c:AM,hollow:true},
-        {l:'Premiums 15% lower',v:[0.96,1.07],c:AM,hollow:true}]},
+      {h:'Same cost against CBO June 2024, v0.1.10 rerun at CBO\u2019s lower premium forecast',rows:[
+        {l:'Premiums 8% lower',v:[1.09],c:AM,hollow:true},
+        {l:'Premiums 11% lower, central estimate',v:[1.03],c:AM,hollow:true},
+        {l:'Premiums 15% lower',v:[0.96],c:AM,hollow:true}]},
       {h:'Credit spending on 2024 enrollees against what CMS paid',rows:[
         {l:'At 2026 model premiums',v:[1.22],c:TE},
         {l:'At 2024 premiums, national change',v:[0.93],c:TE},
@@ -625,6 +375,249 @@ footer{margin-top:56px;color:var(--muted);font:13.5px/1.5 var(--sans);max-width:
         txt(s,X(r.v[r.v.length-1])+12,cy+5,lab,{size:12.5,w:700});halo(s.lastChild);
         y+=rh;});});
     document.getElementById('chartRatio').appendChild(s);
+  })();
+})();
+</script>
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg', F='Public Sans, system-ui, sans-serif';
+  var RT={solid:{c:'#0f5c66',w:'Solid'},mixed:{c:'#e0a81e',w:'Mixed'},weak:{c:'#a33a32',w:'Weak'},fitted:{c:'#8b95a0',w:'Fitted to CBO'}};
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function svg(w,h,label){return el('svg',{viewBox:'0 0 '+w+' '+h,role:'group','aria-label':label})}
+  function tx(p,x,y,t,o){o=o||{};var e=el('text',{x:x,y:y,'text-anchor':o.a||'start','font-size':o.size||13,'font-weight':o.w||400,fill:o.c||'#16191d','font-family':F},t);
+    if(o.halo){e.setAttribute('stroke','#fff');e.setAttribute('stroke-width','4');e.setAttribute('stroke-linejoin','round');e.setAttribute('paint-order','stroke');}
+    p.appendChild(e);return e}
+
+  // Notes for every interactive shape. t: title, v: numbers, r: rating, why: reason for rating, how: what happens.
+  var INFO={
+    lt:{t:'Below 400% of poverty',v:'$34.68B of the increase; 4.15M new enrollees',r:'mixed',
+      why:'Probably too many people enter. The model adds 4.15M new enrollees here against CBO’s 3.78M (10% more), and the count stays near 4.2M at every premium level we tried. Checks against what happened when the enhanced credits expired in 2026 pass on the level but cannot detect an over-response of 10% to 30%.',
+      how:'Here the enhanced schedule cuts what a household must pay toward the benchmark plan to between 0% and 8.5% of income, so many people face a near-zero net price. Credit per person is fine once premiums match CBO’s forecast ($6,094 against $6,196).'},
+    ge:{t:'400% of poverty and above',v:'$13.87B of the increase; 2.51M new enrollees at $5,215 each',r:'weak',
+      why:'Too few people enter, each with too large a credit. CBO has 3.85M new enrollees here at $2,692 each. In the model’s enhanced-credit population, 18.9% of enrollees are at or above 400% of poverty against 7.3% observed in 2024; counting only people who receive a credit, the excess is about 1.7 times the observed share, near its most generous bound.',
+      how:'Under current law no one above 400% gets a credit; the extension caps their payment at 8.5% of income. Only households whose benchmark premium is far above 8.5% of income gain much, mostly older people and families: units whose oldest member is 50 to 64 get 82% of these dollars.'},
+    fam:{t:'New enrollees in family coverage',v:'$23.03B: $13.33B below 400% (1.71M people), $9.70B above (1.71M people)',r:'mixed',
+      why:'Hand-priced example families match the model’s rules. But the model’s above-400% enrollees include too many children (26.5% against 19.3% in the ACS), and one rule error (a single contribution for an insurance unit that spans two tax families) is found but not yet costed.',
+      how:'The family pays one required contribution from its income, and the credit covers the age-rated benchmark premium for every eligible member above that.'},
+    sgl:{t:'New enrollees covered alone',v:'$13.39B: $9.99B below 400% (1.56M people), $3.40B above (0.65M people)',r:'mixed',
+      why:'The credit rules check out; the counts inherit the income-group problems.',
+      how:'A single adult’s credit is the age-rated benchmark premium minus the required contribution.'},
+    spl:{t:'Worker keeps employer plan, family buys marketplace',v:'$5.73B, almost all below 400% (0.89M people)',r:'mixed',
+      why:'The rules were checked by hand, but there is no outside count of these split families to test against. An earlier model version overshot CBO’s estimate of the 2023 rule that allowed this; not rechecked on v0.1.10.',
+      how:'Since 2023, family members can get credits when the worker’s own employer coverage is affordable but family coverage is not.'},
+    ext:{t:'Already enrolled, and plan changes',v:'$6.40B: $2.64B in larger credits for people already enrolled, the rest from switching tier or coverage arrangement',r:'mixed',
+      why:'The $2.64B is pure formula and solid. The switching part depends on tier choice, which is weak (too much bronze at higher incomes).',
+      how:'People already on the marketplace under current law keep their plans and get bigger credits; some move between bronze, silver and gold.'},
+    gross:{t:'Gross credit change',v:'$48.55B a year (from $102.11B to $150.66B); $40.18B at CBO’s premium forecast',r:'mixed',
+      why:'CBO’s June 2024 figure is about $38.1B at actual 2026 premiums. Most of the difference is the premium level; the rest is who enters.',
+      how:'Sum of every household’s credit under the extension minus its credit under current law, weighted by how likely each coverage choice is.'},
+    off:{t:'Offsets',v:'$7.76B a year',r:'solid',
+      why:'Matches CBO: the model’s net offset is $7.8B against CBO’s $7.9B.',
+      how:'When employers drop coverage, wages rise and so do income and payroll taxes; some people also move into Medicaid. Net, these reduce the deficit cost of the credits.'},
+    net:{t:'Net federal cost',v:'$40.79B a year; $33.64B at CBO’s premium forecast',r:'mixed',
+      why:'1.25 times CBO June 2024 at actual 2026 premiums; 1.03 times when rerun at the premiums CBO forecast.',
+      how:'Gross credit change minus offsets: the number a budget score reports.'},
+    ltp:{t:'People entering below 400%',v:'4.15M (CBO 3.78M)',r:'mixed',why:'About 10% more than CBO at every premium level; checks on the 2026 expiration cannot confirm or rule out an over-response that size.',how:'Additional marketplace enrollees, counted from each household’s added probability of enrolling.'},
+    ltc:{t:'Credit per person below 400%',v:'$6,994 (CBO $6,196); $6,094 at CBO’s premium forecast',r:'solid',
+      why:'Matches CBO within 2% once priced at CBO’s forecast. The 13% gap at actual premiums is the 2026 premium jump CBO did not foresee in June 2024.',
+      how:'Benchmark premium minus required contribution, cut to the plan price when someone picks a cheaper plan.'},
+    ltb:{t:'Benchmark premium, below 400%',v:'$8,427 per person',r:'mixed',
+      why:'The age mix is right, but the model’s age-40 benchmark is about 7% above KFF’s published 2026 figure ($671 against $625 a month; weights not matched), and the premium level is the biggest single driver of cost.',
+      how:'The second-cheapest silver plan in the person’s area, rated by age. The credit is built off this price.'},
+    ltr:{t:'Required contribution, below 400%',v:'$1,287 per person',r:'solid',
+      why:'Statutory percentages applied to income; hand-checked cases match. One small error is worth $0.17B to $0.22B in total; a second is found but not yet costed.',
+      how:'What the household must pay toward the benchmark: 0% to 8.5% of income under the enhanced schedule.'},
+    ltk:{t:'Cut to plan price, below 400%',v:'$146 per person',r:'solid',
+      why:'Follows the law. Binds for about 23% of these new enrollees, mostly bronze buyers whose plan costs less than the credit.',
+      how:'If someone buys a plan cheaper than the credit, the credit stops at the plan’s price.'},
+    gep:{t:'People entering at 400% and above',v:'2.51M (CBO 3.85M); 1.98M at CBO’s premium forecast',r:'weak',why:'Too few, and lower premiums make it fewer.',how:'Only people whose benchmark premium is well above 8.5% of income have much reason to enter.'},
+    gec:{t:'Credit per person at 400% and above',v:'$5,215 (CBO $2,692); $4,399 at CBO’s premium forecast',r:'weak',
+      why:'Still 1.6 times CBO’s after matching premiums. The model selects older, costlier households into this group.',
+      how:'Benchmark premium minus 8.5% of income; zero when 8.5% of income exceeds the benchmark.'},
+    geb:{t:'Benchmark premium, 400% and above',v:'$10,557 per person',r:'mixed',
+      why:'High because the people who enter are older: the age mix of the whole 400%+ population matches the ACS (35.2% aged 50 to 64 against 35.3%), so the issue is who enters, not ages overall.',
+      how:'Age-rated second-cheapest silver premium.'},
+    ger:{t:'Required contribution, 400% and above',v:'$5,537 per person',r:'solid',why:'8.5% of income under the enhanced schedule; statutory.',how:'The cap on what the household pays toward the benchmark.'},
+    gef:{t:'Zero floor, 400% and above',v:'+$220 per person',r:'solid',why:'Follows the law.',how:'A credit cannot be negative. When 8.5% of income is more than the benchmark, the credit is zero rather than negative; this line adds that back.'},
+    gek:{t:'Cut to plan price, 400% and above',v:'$24 per person',r:'solid',why:'Follows the law; binds for about 4% of these new enrollees.',how:'The credit stops at the price of the plan bought.'},
+    newe:{t:'All new enrollees',v:'$42.15B (CBO $33.78B); 6.66M people at $6,324 each',r:'mixed',why:'The total count is close to CBO’s; the split by income is wrong.',how:'Credits for people who enroll because of the extension.'},
+    d0:{t:'Everyone under 65',v:'283.4M people in 2026',r:'solid',why:'Reweighted to CBO’s population; the 2026 baseline reproduces CBO’s coverage counts within about a million in each category.',how:'The model starts from the Census CPS survey, adjusted to CBO’s population and to CMS marketplace enrollment.'},
+    d1:{t:'Eligible for Medicaid or CHIP?',v:'Medicaid and CHIP +0.48M with the extension (CBO +0.5M)',r:'mixed',
+      why:'Hits CBO here, but a blind test of repealing the Medicaid expansion failed: too many people became uninsured (63% against 38% to 56%).',
+      how:'People eligible for Medicaid or CHIP cannot get a marketplace credit. The extension pulls some eligible children in when parents lose employer offers.'},
+    d2:{t:'Has an affordable employer offer?',v:'Employer coverage −3.50M; 2.62M people lose an offer',r:'fitted',
+      why:'The employer response was set to match CBO’s −3.5M, so it is not evidence. At CBO’s lower premium forecast the same settings give −2.99M.',
+      how:'An affordable employer offer blocks the credit for the worker. Richer credits lead some employers to stop offering coverage; their workers then face the marketplace.'},
+    d3:{t:'Buys a marketplace plan?',v:'Marketplace +6.66M (CBO +6.9M); uninsured −3.39M',r:'mixed',
+      why:'The marketplace total was not fitted and lands near CBO. The uninsured change was fitted. The split of entrants by income is wrong.',
+      how:'Each household weighs net premium, expected medical costs and its taste for coverage against going uninsured.'},
+    d3n:{t:'Stays uninsured',v:'Uninsured −3.39M with the extension',r:'fitted',why:'Set to match CBO June 2024’s +3.4M insured, a ten-year average that includes a year with no effect.',how:'People who decline coverage get no credit.'},
+    d4:{t:'Which metal tier?',v:'New enrollees: bronze 3.74M, silver 1.43M, gold 1.49M',r:'weak',
+      why:'At higher incomes the model picks bronze 79% of the time against 59% observed in 2024, and almost no one above 200% of poverty picks silver.',
+      how:'Bronze has lower premiums and higher deductibles. Tier choice matters for cost only when the credit exceeds the plan price.'},
+    d5:{t:'Credit is paid',v:'New enrollees average $6,324 a year',r:'solid',
+      why:'The formula reproduces hand-priced cases, and at 2024 premiums the model’s credit per recipient is within $1.24 a month of what CMS paid ($526.40 against $527.64).',
+      how:'Benchmark premium minus required contribution, never below zero, never above the plan price.'},
+    d1y:{t:'Medicaid or CHIP',v:'No marketplace credit',r:'mixed',why:'See the Medicaid question.',how:'Covered by Medicaid or CHIP instead.'},
+    d2y:{t:'Employer coverage',v:'No credit, except the split option',r:'fitted',why:'See the employer question.',how:'If the worker’s own coverage is affordable but family coverage is not, the family can still buy a marketplace plan with a credit.'}
+  };
+  // People-times-credit boxes, two premium levels.
+  var BX={actual:{lt:[4.154,6994],ge:[2.511,5215]},cbo:{lt:[4.186,6094],ge:[1.984,4399]}};
+  var CBO={lt:[3.78,6196],ge:[3.85,2692]};
+  function boxInfo(mode){
+    var m=BX[mode],tag=mode==='actual'?'at actual 2026 premiums':'at CBO’s 2024 premium forecast';
+    function d(b){return (m[b][0]*m[b][1]/1000).toFixed(2)}
+    INFO.blt={t:'PROMPT, below 400%, '+tag,v:m.lt[0].toFixed(2)+'M people × $'+m.lt[1].toLocaleString()+' = $'+d('lt')+'B',r:mode==='actual'?'weak':'mixed',
+      why:mode==='actual'?'Wider and taller than CBO’s box: too many people and, at actual premiums, a larger credit each.':'Height now matches CBO; the box is still too wide. Price fixes the credit, not the count.',
+      how:'Width: new enrollees. Height: average credit per new enrollee.'};
+    INFO.bge={t:'PROMPT, 400% and above, '+tag,v:m.ge[0].toFixed(2)+'M people × $'+m.ge[1].toLocaleString()+' = $'+d('ge')+'B',r:'weak',
+      why:'Narrower and much taller than CBO’s box at either premium level: too few people, each with too large a credit.',
+      how:'Width: new enrollees. Height: average credit per new enrollee.'};
+    INFO.clt={t:'CBO June 2024, below 400%',v:'3.78M people × $6,196 = $23.41B',r:'solid',why:'Published (letter 60437, Table 3), scaled to 2026 premiums; CBO is a projection, not data.',how:'Nine-year reading: CBO’s ten-year average divided by the nine years the policy changes anything.'};
+    INFO.cge={t:'CBO June 2024, 400% and above',v:'3.85M people × $2,692 = $10.37B',r:'solid',why:'Published (letter 60437, Table 3), scaled to 2026 premiums; CBO is a projection, not data.',how:'Nine-year reading, as for the other box.'};
+  }
+
+  function bind(g,key,panel,state){
+    g.setAttribute('tabindex','0');g.setAttribute('role','button');g.classList.add('hit');
+    g.setAttribute('aria-label',INFO[key].t+': '+INFO[key].v);
+    function on(){show(panel,key);g.classList.add('on')}
+    function off(){g.classList.remove('on');if(state.pin&&state.pin!==key)show(panel,state.pin)}
+    g.addEventListener('mouseenter',on);g.addEventListener('mouseleave',off);
+    g.addEventListener('focus',on);g.addEventListener('blur',off);
+    g.addEventListener('click',function(){state.pin=key;show(panel,key)});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();state.pin=key;show(panel,key)}});
+  }
+  function show(panel,key){
+    var d=INFO[key],r=RT[d.r];
+    panel.innerHTML='<p class="dt"><b>'+d.t+'</b><br>'+d.v+'</p><p><span class="rt" style="background:'+r.c+'"></span><b>'+r.w+'.</b> '+d.why+'</p><p>'+d.how+'</p>';
+  }
+
+  // ---------- Sankey ----------
+  (function(){
+    var panel=document.getElementById('d-sankey'),st={};
+    var W=930,H=470,T=30,k=360/48.55,gap=18,nw=16;
+    var cols=[[['lt','Below 400% of poverty',34.68],['ge','400% and above',13.87]],
+      [['fam','New: families',23.03],['sgl','New: covered alone',13.39],['spl','New: split families,',5.73],['ext','Already enrolled, plan changes',6.40]],
+      [['gross','Gross credit change',48.55]],
+      [['net','Net federal cost',40.79],['off','Offsets',7.76]]];
+    var X=[190,400,690,790],N={};
+    cols.forEach(function(c,ci){var tot=0;c.forEach(function(n){tot+=n[2]*k});tot+=gap*(c.length-1);var y=T+(H-T-10-tot)/2;
+      c.forEach(function(n){N[n[0]]={x:X[ci],y:y,h:n[2]*k,label:n[1],v:n[2],ci:ci,o:0,i:0};y+=n[2]*k+gap})});
+    var links=[['lt','fam',13.33],['lt','sgl',9.99],['lt','spl',5.73],['lt','ext',5.63],['ge','fam',9.70],['ge','sgl',3.40],['ge','ext',0.77],
+      ['fam','gross',23.03],['sgl','gross',13.39],['spl','gross',5.73],['ext','gross',6.40],['gross','net',40.79],['gross','off',7.76]];
+    var LK={lt_fam:'1.71M people at $7,812 each',lt_sgl:'1.56M people at $6,416 each',lt_spl:'0.89M people at $6,438 each',lt_ext:'people already enrolled below 400%',
+      ge_fam:'1.71M people at $5,661 each',ge_sgl:'0.65M people at $5,232 each',ge_ext:'people already enrolled at 400% and above'};
+    var s=svg(W,H,'Sankey diagram of the gross credit increase by income group and enrollee type');
+    tx(s,X[0]+nw/2,16,'Income',{a:'middle',size:12,c:'#4e5c5e',w:700});tx(s,X[1]+nw/2,16,'Who gets it',{a:'middle',size:12,c:'#4e5c5e',w:700});
+    tx(s,X[2]+nw/2,16,'Total',{a:'middle',size:12,c:'#4e5c5e',w:700});tx(s,X[3]+nw/2,16,'Budget',{a:'middle',size:12,c:'#4e5c5e',w:700});
+    links.forEach(function(l){var a=N[l[0]],b=N[l[1]],h=l[2]*k,y0=a.y+a.o,y1=b.y+b.i;a.o+=h;b.i+=h;
+      var x0=a.x+nw,x1=b.x,xm=(x0+x1)/2;
+      var p=el('path',{d:'M'+x0+','+y0+' C'+xm+','+y0+' '+xm+','+y1+' '+x1+','+y1+' L'+x1+','+(y1+h)+' C'+xm+','+(y1+h)+' '+xm+','+(y0+h)+' '+x0+','+(y0+h)+' Z',class:'lk'});
+      var key='L_'+l[0]+'_'+l[1];
+      if(!INFO[key]){var src=INFO[l[0]],dst=INFO[l[1]],rank={solid:0,fitted:1,mixed:2,weak:3},worse=rank[src.r]>=rank[dst.r]?src.r:dst.r;
+        var extra=LK[l[0]+'_'+l[1]]?'; '+LK[l[0]+'_'+l[1]]:'';
+        INFO[key]={t:src.t+' → '+dst.t,v:'$'+l[2].toFixed(2)+'B a year'+extra,r:worse,
+          why:'Rated by the weaker end. '+src.t+': '+RT[src.r].w.toLowerCase()+'. '+dst.t+': '+RT[dst.r].w.toLowerCase()+'. Select either bar for the reasons.',how:dst.how};}
+      s.appendChild(p);bind(p,key,panel,st)});
+    Object.keys(N).forEach(function(id){var n=N[id],g=el('g',{});
+      g.appendChild(el('rect',{x:n.x,y:n.y,width:nw,height:Math.max(n.h,2),fill:RT[INFO[id].r].c,class:'box'}));s.appendChild(g);bind(g,id,panel,st);
+      var lines=id==='spl'?['New: worker keeps job plan,','family on marketplace']:(n.label.length>26?[n.label.slice(0,n.label.indexOf(',')+1),n.label.slice(n.label.indexOf(',')+2)]:[n.label]);
+      var val='$'+n.v.toFixed(1)+'B, '+RT[INFO[id].r].w.toLowerCase();
+      if(n.ci===0){lines.forEach(function(t,i){tx(s,n.x-10,n.y+n.h/2-6+i*15,t,{a:'end',size:13,w:700})});tx(s,n.x-10,n.y+n.h/2+10+(lines.length-1)*15,val,{a:'end',size:12.5,c:'#4e5c5e'});}
+      else if(n.ci===2){tx(s,n.x+nw/2,n.y-22,n.label,{a:'middle',size:13,w:700,halo:true});tx(s,n.x+nw/2,n.y-7,val,{a:'middle',size:12.5,c:'#4e5c5e',halo:true});}
+      else{var yy=n.y+n.h/2-(lines.length)*7+4;lines.forEach(function(t,i){tx(s,n.x+nw+8,yy+i*15,t,{size:13,w:700,halo:true})});tx(s,n.x+nw+8,yy+lines.length*15,val,{size:12.5,c:'#4e5c5e',halo:true});}
+    });
+    document.getElementById('sankey').appendChild(s);
+  })();
+
+  // ---------- People x credit boxes ----------
+  (function(){
+    var panel=document.getElementById('d-boxes'),st={},host=document.getElementById('boxes');
+    function draw(mode){
+      boxInfo(mode);host.innerHTML='';st.pin=null;
+      panel.innerHTML='<p>Hover, tap or tab to a box for details.</p>';
+      var W=900,H=350,pw=380,L=[70,520],T=60,ph=230,xm=4.5,ym=8000;
+      var s=svg(W,H,'Boxes of new enrollees times credit per person, PROMPT against CBO');
+      [['lt','Below 400% of poverty'],['ge','400% of poverty and above']].forEach(function(b,i){
+        var x0=L[i],X=function(v){return x0+pw*v/xm},Y=function(v){return T+ph*(1-v/ym)};
+        tx(s,x0,22,b[1],{size:14,w:700});
+        [0,2000,4000,6000,8000].forEach(function(v){s.appendChild(el('line',{x1:x0,x2:x0+pw,y1:Y(v),y2:Y(v),stroke:'#d2dfe0'}));tx(s,x0-6,Y(v)+4,'$'+v.toLocaleString(),{a:'end',size:11.5,c:'#4e5c5e'})});
+        [0,1,2,3,4].forEach(function(v){tx(s,X(v),T+ph+16,v+'M',{a:'middle',size:11.5,c:'#4e5c5e'})});
+        tx(s,x0-62,T-14,'Credit per person',{size:11.5,c:'#4e5c5e'});
+        tx(s,x0+pw,T+ph+32,'New enrollees, millions',{a:'end',size:11.5,c:'#4e5c5e'});
+        var p=BX[mode][b[0]],c=CBO[b[0]];
+        var gp=el('g',{});gp.appendChild(el('rect',{x:X(0),y:Y(p[1]),width:X(p[0])-X(0),height:Y(0)-Y(p[1]),fill:'#dbe6f1',stroke:'#1c4f8a','stroke-width':2,class:'box'}));
+        s.appendChild(gp);bind(gp,'b'+b[0],panel,st);
+        var gc=el('g',{});gc.appendChild(el('rect',{x:X(0),y:Y(c[1]),width:X(c[0])-X(0),height:Y(0)-Y(c[1]),fill:'none',stroke:'#16191d','stroke-width':2,'stroke-dasharray':'6 4',class:'box'}));
+        s.appendChild(gc);bind(gc,'c'+b[0],panel,st);
+        var pd=(p[0]*p[1]/1000).toFixed(1),cd=(c[0]*c[1]/1000).toFixed(1);
+        tx(s,X(0)+10,Y(0)-12,'PROMPT $'+pd+'B',{size:12.5,w:700,c:'#1c4f8a',halo:true});
+        tx(s,X(c[0])-8,Y(c[1])+18,'CBO $'+cd+'B',{a:'end',size:12.5,w:700,halo:true});
+      });
+      host.appendChild(s);
+    }
+    var a=document.getElementById('pm-actual'),b=document.getElementById('pm-cbo');
+    a.addEventListener('click',function(){a.setAttribute('aria-pressed','true');b.setAttribute('aria-pressed','false');draw('actual')});
+    b.addEventListener('click',function(){b.setAttribute('aria-pressed','true');a.setAttribute('aria-pressed','false');draw('cbo')});
+    draw('actual');
+  })();
+
+  // ---------- Arithmetic tree ----------
+  (function(){
+    var panel=document.getElementById('d-tree'),st={};
+    var tree={id:'gross',l:'Gross credit change',v:'$48.55B',c:'CBO $38.1B',ch:[
+      {id:'ext',op:'+',l:'Already enrolled',v:'$6.40B'},
+      {id:'newe',op:'+',l:'New enrollees',v:'$42.15B',c:'CBO $33.78B',ch:[
+        {id:'lt',op:'+',l:'Below 400%',v:'$29.05B',c:'CBO $23.41B',ch:[
+          {id:'ltp',op:'',l:'People',v:'4.15M',c:'CBO 3.78M'},
+          {id:'ltc',op:'×',l:'Credit per person',v:'$6,994',c:'CBO $6,196',ch:[
+            {id:'ltb',op:'',l:'Benchmark premium',v:'$8,427'},
+            {id:'ltr',op:'−',l:'Contribution',v:'$1,287'},
+            {id:'ltk',op:'−',l:'Cut to plan price',v:'$146'}]}]},
+        {id:'ge',op:'+',l:'400% and above',v:'$13.10B',c:'CBO $10.37B',ch:[
+          {id:'gep',op:'',l:'People',v:'2.51M',c:'CBO 3.85M'},
+          {id:'gec',op:'×',l:'Credit per person',v:'$5,215',c:'CBO $2,692',ch:[
+            {id:'geb',op:'',l:'Benchmark premium',v:'$10,557'},
+            {id:'ger',op:'−',l:'Contribution',v:'$5,537'},
+            {id:'gef',op:'+',l:'Zero floor',v:'$220'},
+            {id:'gek',op:'−',l:'Cut to plan price',v:'$24'}]}]}]}]};
+    var bw=162,bh=50,cw=180,rowh=60,T=10,leaf=0,all=[];
+    (function lay(n,d){n.d=d;if(n.ch){n.ch.forEach(function(c){lay(c,d+1)});n.y=(n.ch[0].y+n.ch[n.ch.length-1].y)/2}else{n.y=T+leaf*rowh;leaf++}all.push(n)})(tree,0);
+    var W=900,H=T+leaf*rowh,s=svg(W,H,'Tree of how the gross credit change is built from people and credit per person');
+    all.forEach(function(n){if(!n.ch)return;var x0=8+n.d*cw+bw,xm=x0+9;n.ch.forEach(function(c){var x1=8+c.d*cw;
+      s.appendChild(el('path',{d:'M'+x0+','+(n.y+bh/2)+' H'+xm+' V'+(c.y+bh/2)+' H'+x1,fill:'none',stroke:'#8b95a0','stroke-width':1.5}))})});
+    all.forEach(function(n){var x=8+n.d*cw,g=el('g',{}),col=RT[INFO[n.id].r].c;
+      g.appendChild(el('rect',{x:x,y:n.y,width:bw,height:bh,fill:'#fff',stroke:col,'stroke-width':1.5,rx:2,class:'box'}));
+      g.appendChild(el('rect',{x:x,y:n.y,width:6,height:bh,fill:col}));
+      tx(g,x+13,n.y+18,(n.op?n.op+' ':'')+n.l,{size:12.5,w:700});
+      tx(g,x+13,n.y+37,n.v,{size:13,w:700});
+      if(n.c)tx(g,x+bw-8,n.y+37,n.c,{a:'end',size:11.5,c:'#4e5c5e'});
+      s.appendChild(g);bind(g,n.id,panel,st)});
+    document.getElementById('tree').appendChild(s);
+  })();
+
+  // ---------- Decision tree ----------
+  (function(){
+    var panel=document.getElementById('d-decide'),st={};
+    var W=900,rh=92,bw=330,bh=58,Lx=40,Rx=520,T=10;
+    var spine=[['d0','Everyone under 65','283.4M people'],['d1','Eligible for Medicaid or CHIP?','+0.48M with the extension'],
+      ['d2','Has an affordable employer offer?','Employer −3.50M; 2.62M lose an offer'],['d3','Buys a marketplace plan?','Marketplace +6.66M'],
+      ['d4','Which metal tier?','Bronze 3.74M, silver 1.43M, gold 1.49M'],['d5','Credit is paid','New enrollees average $6,324']];
+    var side={d1:['d1y','Yes','Medicaid or CHIP','No marketplace credit'],d2:['d2y','Yes','Employer coverage','No credit, except the split option'],d3:['d3n','No','Stays uninsured','Uninsured −3.39M']};
+    var H=T+spine.length*rh,s=svg(W,H,'Decision tree of the questions behind a credit');
+    function box(id,x,y,t,v){var g=el('g',{}),col=RT[INFO[id].r].c;
+      g.appendChild(el('rect',{x:x,y:y,width:bw,height:bh,fill:'#fff',stroke:col,'stroke-width':1.5,rx:2,class:'box'}));
+      g.appendChild(el('rect',{x:x,y:y,width:6,height:bh,fill:col}));
+      tx(g,x+14,y+23,t,{size:13.5,w:700});tx(g,x+14,y+44,v,{size:12.5,c:'#4e5c5e'});s.appendChild(g);bind(g,id,panel,st)}
+    function arrow(x1,y1,x2,y2){s.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#4e5c5e','stroke-width':1.5}));
+      var a=Math.atan2(y2-y1,x2-x1),L=8;s.appendChild(el('path',{d:'M'+x2+','+y2+' L'+(x2-L*Math.cos(a-0.45))+','+(y2-L*Math.sin(a-0.45))+' L'+(x2-L*Math.cos(a+0.45))+','+(y2-L*Math.sin(a+0.45))+' Z',fill:'#4e5c5e'}))}
+    spine.forEach(function(r,i){var y=T+i*rh;
+      if(i<spine.length-1){arrow(Lx+bw/2,y+bh,Lx+bw/2,y+rh-2);
+        var lab=side[r[0]]?(side[r[0]][1]==='Yes'?'No':'Yes'):'';if(lab)tx(s,Lx+bw/2+8,y+bh+22,lab,{size:12.5,w:700,c:'#4e5c5e'})}
+      box(r[0],Lx,y,r[1],r[2]);
+      if(side[r[0]]){var sd=side[r[0]];arrow(Lx+bw,y+bh/2,Rx-2,y+bh/2);tx(s,(Lx+bw+Rx)/2,y+bh/2-7,sd[1],{a:'middle',size:12.5,w:700,c:'#4e5c5e'});box(sd[0],Rx,y,sd[2],sd[3])}
+    });
+    document.getElementById('decide').appendChild(s);
   })();
 })();
 </script>
