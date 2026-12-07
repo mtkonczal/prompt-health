@@ -1,9 +1,10 @@
+# Pinned to pre-D72 preset (D72, 2026-12-06): cm_params() / "p4" calls name "s14" / "p4s14" so this runner reproduces its committed results; no other logic changed.
 # MediKids Stage 1 COUNT GATE: counts only, no score_policy, no coverage outcome.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/analysis/p5_medikids_count_gate.R
 data.table::setDTthreads(1L)
 for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 bf <- list.files("data/processed/base_file", pattern = "^asec2026_persons_v4[.]rds$", full.names = TRUE); stopifnot(length(bf) == 1L)
-p <- readRDS(bf); prm <- cm_params(); cl <- applicable_pct_schedules()$current_law_2026
+p <- readRDS(bf); prm <- cm_params("s14"); cl <- applicable_pct_schedules()$current_law_2026
 arms <- list(stage1_as_written = p5_medikids(credit = "enrolled_only"),                                   # undocumented included, five-year bar waived
              stage1_keep_pe = p5_kids_all(undocumented = "keep_pe"),             # sensitivity, NOT the bill
              stage1_S_F_fpl400 = p5_kids_all(fpl_max = 400, undocumented = "include"),   # S-F sensitivity: as written plus an FPL cap of 400 (NOT the bill)

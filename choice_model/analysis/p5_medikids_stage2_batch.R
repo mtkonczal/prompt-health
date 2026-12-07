@@ -1,4 +1,5 @@
 # =============================================================================
+# Pinned to pre-D72 preset (D72, 2026-12-06): cm_params() / "p4" calls name "s14" / "p4s14" so this runner reproduces its committed results; no other logic changed.
 # p5_medikids_stage2_batch.R   (MediKids Stage 2 batch RUNNER; implements choice_model/output/p5_medikids_stage2_prereg.md sections 2-7 EXACTLY)   DRAFT, never run
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/analysis/p5_medikids_stage2_batch.R
 # Needs: main after the mBk stage B merge (score_policy supports mk_family_alt; ledger_fmap100 has chip_reading), R/23_age_coverage.R.
@@ -21,7 +22,7 @@ if (!(is.numeric(MBK_LAMBDA_REL) && length(MBK_LAMBDA_REL) == 1 && is.finite(MBK
 miss <- c("p5_age_coverage", "p5_mass_by_pid", "ledger_fmap100", "par_flows", "par_iterate_once", "p5_medikids", "p5_mk_mu_min")
 miss <- miss[!vapply(miss, exists, NA)]; if (length(miss)) abort(paste("missing functions (stage B / R23 not merged?):", paste(miss, collapse = ", ")))
 if (!"chip_reading" %in% names(formals(ledger_fmap100))) abort("ledger_fmap100 has no chip_reading argument: stage B is not merged.")
-root <- normalizePath("."); p <- readRDS(cm_base_file(root)); sch <- applicable_pct_schedules(); plans <- build_plan_designs(p, cm_params())
+root <- normalizePath("."); p <- readRDS(cm_base_file(root)); sch <- applicable_pct_schedules(); plans <- build_plan_designs(p, cm_params("s14"))
 SCHED <- sch$current_law_2026
 
 # ---- 1. modifiers, expected counts, credit rule (section 7 aborts) ----------------------------------------------------------------------------------
@@ -38,7 +39,7 @@ base_cfg <- list(B_H = list(sg = TRUE, cells = "cell_type", oop = 1), B_M05 = li
                  B_POOL = list(sg = TRUE, cells = "cell", oop = 1), B_OFF = list(sg = FALSE))
 BASES <- list(); HELD <- list()
 for (nm in names(base_cfg)) {
-  cfg <- base_cfg[[nm]]; prm <- if (cfg$sg) cm_params(sg_par = TRUE, sg_par_cells = cfg$cells, sg_par_oop = cfg$oop) else cm_params(); tm <- timer()
+  cfg <- base_cfg[[nm]]; prm <- if (cfg$sg) cm_params("s14", sg_par = TRUE, sg_par_cells = cfg$cells, sg_par_oop = cfg$oop) else cm_params("s14"); tm <- timer()
   BASES[[nm]] <- tryCatch(quiet(calibrate_baseline(p, prm, SCHED, plans)), error = function(e) abort(sprintf("base %s failed or did not converge (reported, never tuned): %s", nm, conditionMessage(e))))
   b <- BASES[[nm]]; HELD[[nm]] <- c(persons_m = (sum(b$S$sg$held_constant$wgt) + sum(b$F$fam$held_constant$wgt)) / 1e6, singles_m = sum(b$S$sg$held_constant$wgt) / 1e6, families_m = sum(b$F$fam$held_constant$wgt) / 1e6)
   progress("base", nm, sprintf("done (%.1f min)", tm()))

@@ -11,6 +11,10 @@
 #   --references   directory to use as references/ in both scratch trees (needs code_releases/github/premium-growth-model,
 #                  which is git-ignored and absent from worktrees; default: ./references)
 #   --keep         where to build the scratch trees and keep logs/CSVs (default: a temporary directory)
+#   --preset       preset passed to every run_projection.R run in this tree and the reference (default s14: the frozen pre-D72
+#                  configuration the fixtures in tests/fixtures/ and the a6a3986 reference hold). D72: --preset=d72 with
+#                  --fixtures=choice_model/tests/fixtures/d72 checks the new default. A NEW baseline with no reference:
+#                  Rscript choice_model/tests/check_projection_identity.R none [years] --preset=d72 --write-fixtures=<dir>
 # Three comparisons, years x scenarios baseline, perm_hh (enhanced credits, household premium loop), perm_offers (with offer drops):
 #   1. REF with HISIM_PROJ_PTC_FULL=1 vs NEW: every row identical, old ptc_outlay_* / d_ptc_nominal_b -> new ptc_ownmkt_only_* /
 #      d_ptc_ownmkt_only_nominal_b, old ptc_full_* -> new ptc_full_*. Covers coverage by group, benchmark and tier factors, R,
@@ -27,7 +31,12 @@ pos <- a[!startsWith(a, "--")]; opts <- a[startsWith(a, "--")]
 opt <- function(k, d = NULL) { h <- opts[startsWith(opts, paste0("--", k, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else d }
 fixtures_in  <- opt("fixtures", NULL)
 fixtures_out <- opt("write-fixtures", NULL)
-if (!is.null(fixtures_in)) {
+preset <- opt("preset", "s14"); parg <- paste0("--preset=", preset)
+new_baseline <- is.null(fixtures_in) && length(pos) >= 1 && identical(pos[1], "none")
+if (new_baseline) {
+  if (preset != "d72" || is.null(fixtures_out)) stop("ref \"none\" is only for writing the d72 baseline fixtures (--preset=d72 --write-fixtures).", call. = FALSE)
+  ref_R <- NULL; years <- if (length(pos) >= 2) pos[2] else "2027,2028"
+} else if (!is.null(fixtures_in)) {
   ref_R <- NULL
   years <- if (length(pos) >= 1) pos[1] else "2027,2028"
 } else {
@@ -48,7 +57,7 @@ mk_root <- function(name, R_dir, script_text) {
   writeLines(script_text, file.path(r, "choice_model/run_projection.R")); r }
 new_script <- readLines(file.path(root, "choice_model/run_projection.R"))
 r_new <- mk_root("new_root", NULL, new_script)
-if (is.null(fixtures_in)) {
+if (is.null(fixtures_in) && !new_baseline) {
   ref_script_file <- opt("ref-script", file.path(dirname(ref_R), "run_projection.R"))
   if (file.exists(ref_script_file)) {
     ref_script <- readLines(ref_script_file)
@@ -89,9 +98,15 @@ compare <- function(old, new, label, allow_new_extra = character(0)) {
   nrow(diff) == 0 && nrow(only_old) == 0 && nrow(only_new_bad) == 0
 }
 scen <- "baseline,perm_hh,perm_offers"
-new1 <- run(r_new, "p1id_new", c("aligned", years, scen, "--fast=0"))   # full rebuild: bit identity with the reference (fast vs full is tests/test_homogeneity.R)
+new1 <- run(r_new, "p1id_new", c("aligned", years, scen, "--fast=0", parg))   # full rebuild: bit identity with the reference (fast vs full is tests/test_homogeneity.R)
 y1 <- strsplit(years, ",")[[1]][1]
-new3 <- run(r_new, "p1id_new_sw", c("aligned", y1, "baseline", "--parts=pop,income", "--set=esi_share_g=0.005,emp_reweight=TRUE", "--fast=0"))
+new3 <- run(r_new, "p1id_new_sw", c("aligned", y1, "baseline", "--parts=pop,income", "--set=esi_share_g=0.005,emp_reweight=TRUE", "--fast=0", parg))
+if (new_baseline) {
+  dir.create(fixtures_out, recursive = TRUE, showWarnings = FALSE)
+  fwrite(new1, file.path(fixtures_out, "proj_2027_2028_baseline.csv")); fwrite(new3, file.path(fixtures_out, "proj_2027_switches.csv"))
+  cat(sprintf("Wrote NEW baseline projection fixtures (preset %s, no reference comparison) to: %s\n", preset, fixtures_out))
+  quit(save = "no", status = 0L)
+}
 if (!is.null(fixtures_in)) {
   fx1_path <- file.path(fixtures_in, "proj_2027_2028_baseline.csv")
   fx3_path <- file.path(fixtures_in, "proj_2027_switches.csv")
@@ -101,8 +116,8 @@ if (!is.null(fixtures_in)) {
   ok2 <- TRUE
   ok3 <- compare(ref3, new3, sprintf("2. switches FIXTURE (%s) vs NEW", basename(fx3_path)))
 } else if (ref_is_cli) {
-  ref1 <- run(r_ref, "p1id_ref_full", c("aligned", years, scen, "--fast=0"))
-  ref3 <- run(r_ref, "p1id_ref_sw", c("aligned", y1, "baseline", "--parts=pop,income", "--set=esi_share_g=0.005,emp_reweight=TRUE", "--fast=0"))
+  ref1 <- run(r_ref, "p1id_ref_full", c("aligned", years, scen, "--fast=0", parg))
+  ref3 <- run(r_ref, "p1id_ref_sw", c("aligned", y1, "baseline", "--parts=pop,income", "--set=esi_share_g=0.005,emp_reweight=TRUE", "--fast=0", parg))
   ok1 <- compare(ref1, new1, sprintf("1. REF (%s) vs NEW", ref_label))
   ok2 <- TRUE
   ok3 <- compare(ref3, new3, sprintf("2. switches (%s vs NEW: parts, esi_share_g, emp_reweight)", ref_label))

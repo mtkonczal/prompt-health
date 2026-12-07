@@ -1,4 +1,5 @@
 # =============================================================================
+# D72 (2026-12-06): cm_params_from_env() resolves to the frozen s14 preset (HISIM_DEFAULTS unset), not the d72 cm_params() default.
 # validate.R
 # Held-out checks at a chosen parameter set (not used in fitting):
 #  (a) CBO S. 3385 / H.R. 1834 (extension through 2028), 2028 effects:

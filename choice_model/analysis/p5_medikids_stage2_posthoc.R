@@ -1,4 +1,5 @@
 # =============================================================================
+# Pinned to pre-D72 preset (D72, 2026-12-06): cm_params() / "p4" calls name "s14" / "p4s14" so this runner reproduces its committed results; no other logic changed.
 # p5_medikids_stage2_posthoc.R   POST HOC (not pre-registered). No model code is changed; the batch is not rerun.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/analysis/p5_medikids_stage2_posthoc.R
 # Re-executes ONLY base B_H (sg_par ON, cell_type, oop 1) and the R26_ON / R19_ON runs of arms H, MN, MD with the batch's own run specification
@@ -11,9 +12,9 @@ for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.name
 DATE <- format(Sys.Date()); OUT <- "choice_model/output"; stem <- file.path(OUT, sprintf("p5_medikids_stage2_posthoc_%s", DATE))
 RDS <- file.path(OUT, "p5_medikids_stage2_batch_2026-11-30.rds"); AGES <- 19:25
 bat <- readRDS(RDS)
-root <- normalizePath("."); p <- readRDS(cm_base_file(root)); sch <- applicable_pct_schedules(); plans <- build_plan_designs(p, cm_params()); SCHED <- sch$current_law_2026
+root <- normalizePath("."); p <- readRDS(cm_base_file(root)); sch <- applicable_pct_schedules(); plans <- build_plan_designs(p, cm_params("s14")); SCHED <- sch$current_law_2026
 mod26 <- p5_medikids(age_lt = 26L, stage2 = TRUE, credit = "enrolled_only"); mod19 <- p5_medikids(age_lt = 19L, credit = "enrolled_only")
-bc <- calibrate_baseline(p, cm_params(sg_par = TRUE, sg_par_cells = "cell_type", sg_par_oop = 1), SCHED, plans)
+bc <- calibrate_baseline(p, cm_params("s14", sg_par = TRUE, sg_par_cells = "cell_type", sg_par_oop = 1), SCHED, plans)
 cat("base B_H done\n")
 fband <- function(x) data.table::fcase(is.na(x), "NA", x <= 138, "0-138", x <= 200, "138-200", x <= 400, "200-400", default = "400+")   # 'fpl' = pe_aca_magi_fpl_pct (Stage 1 table 5e primary measure); edges as p2_band (<=138)
 bands <- c("0-138", "138-200", "200-400", "400+", "NA", "ALL")

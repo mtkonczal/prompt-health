@@ -11,7 +11,10 @@
 # =============================================================================
 
 # cm_params(preset, ...): the ONE explicit constructor of the model configuration.
-#   preset "s14" (default): the Session 14 configuration (PROGRESS_PLAN.md D19; the v0.9 anchor):
+#   preset "d72" (DEFAULT since D72, 2026-12-06): s14 with per-member family tier constants (fam_tau_scale = "member") and
+#     the D72 joint refit: beta 8.29521875056407e-4, theta 0.0255193037350682, offer kappa 1.69457338866767e-4 (permanent)
+#     and 6.74371042428972e-5 (temporary). Presets "p4" = d72 + Phase 4 employer switches; "p4s14" = the pre-D72 p4, frozen.
+#   preset "s14" (FROZEN since D72; the default before it): the Session 14 configuration (PROGRESS_PLAN.md D19; the v0.9 anchor):
 #     real 2026 plan prices and designs, silver-only CSR loading, beta 1.05e-3, theta 0.030, offer kappa
 #     2.45e-4 (permanent) and 9.75e-5 (temporary), the M4 Medicaid-credit bar and the O4 off-exchange
 #     dominance both ON, base file v4, spend_scale 1/1.1253. (Called "s11" in the code before NewPath
@@ -27,13 +30,17 @@
 # 1/k_t, passed through prm instead of options()), prem_scale (benchmark premium level, see
 # person_benchmark()), proj_parts / emp_reweight / esi_share_g (projection switches, R/13_projection.R),
 # plan_data_dir, wealth_file. Pruned: fam_mcd_keep (HISIM_FAM_MCDKEEP; never converged, t8c).
-cm_params <- function(preset = c("s14", "p2", "p4"), ...) {
+# Presets (D72, 2026-12-06): "d72" (DEFAULT) = s14 with per-member family tier constants (fam_tau_scale = "member") and the D72
+# joint refit of beta, un_debt_theta, offer_kappa, offer_kappa_temp (results/d72_refit_2026-12/summary.csv; prereg 27adb67,
+# results 5178923). "s14" is FROZEN at the D19 values with fam_tau_scale = "hiu" (legacy identity gates). "p2" legacy, unchanged.
+# "p4" = d72 + the Phase 4 employer switches (no separate fit); "p4s14" = the pre-D72 p4 (s14 + the same switches), frozen.
+cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
   preset <- match.arg(preset)
   ov <- list(...)
   if (length(ov) && (is.null(names(ov)) || any(!nzchar(names(ov)))))
     stop("cm_params(): every override must be named.", call. = FALSE)
   if (anyDuplicated(names(ov))) stop("cm_params(): duplicated override names: ", paste(names(ov)[duplicated(names(ov))], collapse = ", "), call. = FALSE)
-  p2 <- preset == "p2"; p4 <- preset == "p4"
+  p2 <- preset == "p2"; p4 <- preset %in% c("p4", "p4s14"); d72 <- preset %in% c("d72", "p4")
   prm <- list(
     year = 2026L,
 
@@ -96,7 +103,9 @@ cm_params <- function(preset = c("s14", "p2", "p4"), ...) {
     # because cheaper real bronze already gives many low-income households
     # near-zero net premiums at current law; not decomposed), hence the rise
     # from P2. choice_model/README.md, "Joint refit and new defaults".
-    beta = if (p2) 6.5e-4 else 1.05e-3,
+    # D72 (2026-12-06): 8.29521875056407e-4 under fam_tau_scale = "member" (joint refit; weakly identified, insured within 0.05M
+    # for beta in about [8.1e-4, 8.5e-4]).
+    beta = if (p2) 6.5e-4 else if (d72) 8.29521875056407e-4 else 1.05e-3,
     # CARA risk aversion for insured alternatives and (smaller, per the 2019 deck
     # slide 21) for the uninsured. ASSUMPTION: order of magnitude of Handel (2013).
     rho = 2e-4,
@@ -131,7 +140,8 @@ cm_params <- function(preset = c("s14", "p2", "p4"), ...) {
     # Session 14 (D19): 0.030. The M4 Medicaid-credit bar removes costly single
     # Medicaid reporters from the credit-eligible pool, dropping R0 to 1.029 at
     # theta 0.027; 0.030 restores R0 1.035.
-    un_debt_theta = if (p2) 0.08 else 0.030,
+    # D72: 0.0255193037350682 (R0 1.035 under fam_tau_scale = "member").
+    un_debt_theta = if (p2) 0.08 else if (d72) 0.0255193037350682 else 0.030,
     # Income at which all unpaid spending counts as debt (c(fpl) = 1). Default
     # 400. Override un_debt_full_fpl for sensitivity runs (session 9
     # selection test: 100 = full debt cost from 100% FPL; 1 = flat).
@@ -255,11 +265,11 @@ cm_params <- function(preset = c("s14", "p2", "p4"), ...) {
     # sum of tau is 0. Singles are invariant to it by algebra (a constant moved from tau to the MKT and OFF deltas);
     # families are not while tau enters once per HIU and delta once per member. [EMPIRICAL MEANING for families]
     tau_norm = "S",
-    # fam_tau_scale: how tau enters family utility. "hiu" (default) = once per HIU on every tiered alternative;
+    # fam_tau_scale: how tau enters family utility. "hiu" = once per HIU on every tiered alternative;
     # "member" = times the number of nongroup members under the alternative (N_MKT on m* and SM*, N_OFF on o*), with the
-    # tier Newton step divided by the observed mean MKT member count. Not built for the Medicare buy-in (mbi_on).
-    # [EMPIRICAL MEANING]
-    fam_tau_scale = "hiu",
+    # tier Newton step divided by the observed mean MKT member count. The Medicare buy-in carries the same term (26_medicare_buyin.R, D72).
+    # [EMPIRICAL MEANING] D72: "member" in presets d72 and p4 (the default); "hiu" in s14, p2, p4s14.
+    fam_tau_scale = if (d72) "member" else "hiu",
     # Spending level used by the choice model, relative to base file v2's
     # health spending (which carries the D1 level scalar 1.1253 to CBO's
     # $6,700). 1 = as in the base file; 1 / 1.1253 = the pre-scalar
@@ -300,7 +310,8 @@ cm_params <- function(preset = c("s14", "p2", "p4"), ...) {
     # -3.51M (insured +3.40M, benchmark -3.95%).
     # Session 14 (D19): refit to 2.45e-4 on the M4/O4 fixes (beta 1.05e-3,
     # theta 0.030): employer -3.50M, insured +3.41M, benchmark -4.87%.
-    offer_kappa = if (p2) 1.879e-4 else 2.45e-4,
+    # D72: 1.69457338866767e-4 (employer -3.50M, insured +3.39M under fam_tau_scale = "member").
+    offer_kappa = if (p2) 1.879e-4 else if (d72) 1.69457338866767e-4 else 2.45e-4,
     # Temporary-policy kappa (D12): fitted to CBO S.3385's -2.1M employer
     # change (temporary extension through 2028; firms anticipate expiry and
     # have switching costs). A reading of CBO, not a model result. Used by
@@ -309,7 +320,8 @@ cm_params <- function(preset = c("s14", "p2", "p4"), ...) {
     # insured +4.02M, benchmark -4.58%).
     # Session 14 (D19): refit to 9.75e-5 on the M4/O4 fixes: employer -2.10M,
     # insured +4.04M, benchmark -5.57%.
-    offer_kappa_temp = if (p2) 7e-5 else 9.75e-5,
+    # D72: 6.74371042428972e-5 (employer -2.11M, insured +3.89M held out).
+    offer_kappa_temp = if (p2) 7e-5 else if (d72) 6.74371042428972e-5 else 9.75e-5,
     # Coworker cells need this many holders and workers, else they pool.
     offer_min_cell_n = 30L,
     # Phase 4 T2c (R/11_employer_offers.R eo_holders; decisions choice_model/output/p4_t2c_decisions.md): how coworkers are pooled into
@@ -617,7 +629,6 @@ cm_params <- function(preset = c("s14", "p2", "p4"), ...) {
             is.character(prm$offer_gain_dw), length(prm$offer_gain_dw) == 1, prm$offer_gain_dw %in% c("holders", "own_nonholders", "all"),
             is.character(prm$tau_norm), length(prm$tau_norm) == 1, prm$tau_norm %in% c("S", "B", "sum0"),
             is.character(prm$fam_tau_scale), length(prm$fam_tau_scale) == 1, prm$fam_tau_scale %in% c("hiu", "member"),
-            !(identical(prm$fam_tau_scale, "member") && isTRUE(prm$mbi_on)),   # the buy-in's family shifter change (26_medicare_buyin.R) has no member-scaled tau term
             is.numeric(prm$ledger_age_19_25_ratio), length(prm$ledger_age_19_25_ratio) == 1,
             is.na(prm$ledger_age_19_25_ratio) || (is.finite(prm$ledger_age_19_25_ratio) && prm$ledger_age_19_25_ratio > 0 && prm$ledger_age_19_25_ratio <= 2),
             is.numeric(prm$ledger_dual_cost_share), length(prm$ledger_dual_cost_share) == 1, is.finite(prm$ledger_dual_cost_share),

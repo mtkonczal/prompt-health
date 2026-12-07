@@ -1,4 +1,5 @@
 # =============================================================================
+# Pinned to pre-D72 preset (D72, 2026-12-06): cm_params() / "p4" calls name "s14" / "p4s14" so this runner reproduces its committed results; no other logic changed.
 # step2b_posthoc_avail.R   (Step 2b; POST HOC, DESCRIPTIVE. Not pre-registered; requested by the Conductor after step2b_posthoc_reads.R.)
 # Availability follow-up. No premium solve: calibrate_baseline() only, for A3, A4, D3, D4.
 #   1. Holder residual split (A3, A4): the trapezoid residual of step2b_posthoc_reads.R, for holders whose availability set
@@ -65,7 +66,7 @@ base_av <- list(); resid_rows <- list(); hiu_units <- list()
 for (id in names(arms)) {
   a <- arms[[id]]; t1 <- el()
   ex <- readRDS(file.path(out_dir, sprintf("step2b_extract_%s.rds", id)))
-  prm <- do.call(cm_params, c(list(preset = "p4"), a$ov))
+  prm <- do.call(cm_params, c(list(preset = "p4s14"), a$ov))
   bc <- calibrate_baseline(readRDS(bf(a$base)), prm, sched_cl)
   x1 <- rbind(sh_tab(bc$S$cal, "single", id), sh_tab(bc$F$cal, "family", id)); x0 <- data.table::copy(ex$shifters)
   kx <- c("arm", "unit", "group", "cell"); data.table::setorderv(x1, kx); data.table::setorderv(x0, kx)

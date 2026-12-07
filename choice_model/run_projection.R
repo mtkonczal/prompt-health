@@ -21,7 +21,7 @@
 #   --set=name=value,name=value   cm_params() overrides, validated (unknown names are an error); a vector value is
 #                       separated by semicolons (--set=proj_parts=pop;price). Example, config A of session 15d:
 #                       --set=prem_scale=0.89,spend_scale=0.7909,fam_segment=TRUE,un_debt_theta=0.0528,beta=1.085e-3
-#   --preset=s14|p2     parameter preset (default s14; overrides the preset of --config)
+#   --preset=d72|s14|p2|p4|p4s14   parameter preset (default d72 since D72; overrides the preset of --config)
 #   --fast=1|0          1 (default): proj_build() reuses the 2026 moments scaled by r_t, with the uninsured piece exact
 #                       (R/13b_projection_fast.R; agrees with the full rebuild to ~1e-10, tests/test_homogeneity.R);
 #                       0: the original full rebuild every year (used by tests/check_projection_identity.R for bit identity).
@@ -71,7 +71,7 @@ timed <- function(label, expr) { t0 <- tick(); v <- force(expr); timing[[label]]
 # ---- Base year: calibrate once ---------------------------------------------------------------
 set_ov <- parse_set(opt("set"))
 if (!is.null(opt("parts"))) set_ov$proj_parts <- strsplit(opt("parts"), ",")[[1]]
-cfg <- if (!is.null(opt("config"))) cm_read_config(opt("config")) else list(preset = "s14", overrides = list())
+cfg <- if (!is.null(opt("config"))) cm_read_config(opt("config")) else list(preset = "d72", overrides = list())
 cfg_ov <- cfg$overrides; for (n in names(set_ov)) cfg_ov[n] <- list(set_ov[[n]])
 prm <- do.call(cm_params, c(list(preset = opt("preset", cfg$preset)), cfg_ov)); sch <- applicable_pct_schedules()
 if (!is.null(opt("config"))) prog("config file %s", opt("config"))

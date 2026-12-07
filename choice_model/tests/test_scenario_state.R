@@ -37,7 +37,7 @@ cat(sprintf("MEASURED calibrate_baseline: %s\n", paste(sprintf("%s %.1fs", names
 F0 <- bc$F; S0 <- bc$S; mem0 <- F0$fam$mem; hiu0 <- F0$fam$hiu; tc0 <- F0$tc
 ok(inherits(bc, "base_cal") && all(c("prm", "S", "F", "V0", "base_eval", "R0", "b0", "holders", "plans") %in% names(bc)), "base_cal has the designed contents")
 ok(identical(bc$base_eval$R, bc$R0) && !is.null(bc$b0), "R0 and b0 (silver components) are stored")
-ok(identical(fm_apply_shifters(F0$tc$N, F0$cal$delta, F0$cal$cells, F0$cal$tau, if (is.null(F0$cal$segment)) NULL else list(d = F0$cal$segment$d, ex_num = as.numeric(F0$cal$segment$exposed), types = names(F0$cal$segment$d))), F0$cal$shift),
+ok(identical(fm_apply_shifters(F0$tc$N, F0$cal$delta, F0$cal$cells, F0$cal$tau, if (is.null(F0$cal$segment)) NULL else list(d = F0$cal$segment$d, ex_num = as.numeric(F0$cal$segment$exposed), types = names(F0$cal$segment$d)), tau_scale = fm_tau_scale_of(F0$cal)), F0$cal$shift),
    "fm_apply_shifters() reproduces the calibrated shift matrix exactly")
 
 # ---- helper: independent recomputation of the HIU columns from member rows -----------------------------------------------
@@ -85,7 +85,7 @@ t4 <- system.time({
   pS <- mod1(data.table::copy(p)); full <- build_families(pS, prm, Sp = F0$fam$Sp)
   mom_f <- fm_all_moments(full, bc$plans, prm); ca_f <- fm_claims_all(full, bc$plans, prm); tc_f <- fm_type_counts(full)
   seg <- if (is.null(seg0)) NULL else list(d = seg0$d, ex_num = as.numeric(seg0$exposed), types = names(seg0$d))
-  sh_f <- fm_apply_shifters(tc_f$N, F0$cal$delta, F0$cal$cells, F0$cal$tau, seg) })
+  sh_f <- fm_apply_shifters(tc_f$N, F0$cal$delta, F0$cal$cells, F0$cal$tau, seg, tau_scale = fm_tau_scale_of(F0$cal)) })
 cat(sprintf("MEASURED full family rebuild + moments + claims + type counts (reference for test 4): %.1fs\n", t4[["elapsed"]]))
 ok(identical(F1$mom, mom_f) && identical(F1$ca, ca_f) && identical(F1$tc, tc_f) && identical(F1$cal$shift, sh_f), "test 4: row-wise assembly equals a full rebuild exactly (moments, claims, type counts, shifters; tolerance 0)")
 rm(full, mom_f, ca_f, tc_f, sh_f); invisible(gc())
@@ -192,8 +192,10 @@ for (md in c("perm", "temp")) {
   ok(identical(sc$ptc$full$scen_B, proj_ptc_full(S0, F0, prm, V0d, enh, fac, dv)$B), sprintf("test 5: %s offers: complete PTC outlay equals proj_ptc_full() exactly (change %.3fB)", md, sc$ptc$full$change_B))
   # D66 (a6a3986): 03_singles_data.R off_dominance bench_share fix (+0.478B complete / +0.353B own-mkt) and 08_family_utility.R PTC cap (-0.008B own-mkt)
   # shifted the Phase 1 snapshot from 49.768B / 36.962B to 50.246B / 37.307B.
-  if (md == "perm") ok(abs(sc$ptc$full$change_B - 50.246) < 0.01 && abs(sc$ptc$own_mkt_only$change_B - 37.307) < 0.01,
-                       sprintf("test 5: permanent offers base-year credit change %.3fB complete vs %.3fB own-marketplace-only (D66/a6a3986: 50.25 vs 37.31; Phase 1: 49.77 vs 36.96)", sc$ptc$full$change_B, sc$ptc$own_mkt_only$change_B))
+  # D72 (2026-12-06): the default preset is d72 (per-member family tier constants + the D72 refit): 48.551B / 35.506B
+  # (s14 keeps 50.246B / 37.307B; Step 2c S row and results/d72_refit_2026-12/confirmation_scorecard.csv dPTC_B 48.551).
+  if (md == "perm") ok(abs(sc$ptc$full$change_B - 48.551) < 0.01 && abs(sc$ptc$own_mkt_only$change_B - 35.506) < 0.01,
+                       sprintf("test 5: permanent offers base-year credit change %.3fB complete vs %.3fB own-marketplace-only (D72 d72: 48.55 vs 35.51; D66/a6a3986 s14: 50.25 vs 37.31; Phase 1: 49.77 vs 36.96)", sc$ptc$full$change_B, sc$ptc$own_mkt_only$change_B))
   if (md == "perm") sc_perm <- sc
   rm(sc, e, dv); invisible(gc())
 }

@@ -1,4 +1,5 @@
 # =============================================================================
+# Pinned to pre-D72 preset (D72, 2026-12-06): every cm_params() call here already names "s14" (the frozen pre-D72 preset); no change needed.
 # fit_d72_member.R   (D72 joint refit under per-member family tier constants; pre-registration
 # docs/research/preregistrations/d72_member_joint_refit_prereg.md, commit 27adb67). Analysis only: no model code change.
 # Base v4, cm_params("s14", fam_tau_scale = "member", beta, un_debt_theta, offer_kappa, offer_kappa_temp); current-law 2026

@@ -1,4 +1,5 @@
 # =============================================================================
+# Pinned to pre-D72 preset (D72, 2026-12-06): every cm_params() call here already names "s14" (the frozen pre-D72 preset); no change needed.
 # run_medikids_phase_a.R
 # MediKids (S. 5037) Phase A side-by-side comparison runner:
 #   Compares legacy Stage 1 (<=18) and Stage 2 (<=25, Route S) scores against

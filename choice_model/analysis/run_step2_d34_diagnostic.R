@@ -1,4 +1,5 @@
 # =============================================================================
+# Pinned to pre-D72 preset (D72, 2026-12-06): cm_params() / "p4" calls name "s14" / "p4s14" so this runner reproduces its committed results; no other logic changed.
 # run_step2_d34_diagnostic.R   (Step 2, Part C)
 # 1. Block 1: 2x2+1 D34 ePTC Scorecard (v4 vs v5_notrim vs v5 x s14 vs p4), 60437 perm & S.3385 temp.
 # 2. Block 2: Scoped Option 4A 2021 Expected Log Utility Diagnostic (ePTC, offers OFF, v4 & v5 & v5+wealth).
@@ -104,7 +105,7 @@ arms <- list(
 d34_rows <- list()
 for (a in arms) {
   t1 <- el()
-  prm <- cm_params(a$preset)
+  prm <- cm_params(c(s14 = "s14", p4 = "p4s14")[[a$preset]])   # D72 pin: the arm label keeps "p4"
   bc <- calibrate_baseline(readRDS(a$path), prm, sched_cl)
   res_p <- score_policy(bc, list(label = paste0(a$arm, "_perm"), sched_scen = sched_enh, offers = list(mode = "perm")), include = c("state", "eval"))
   res_t <- score_policy(bc, list(label = paste0(a$arm, "_temp"), sched_scen = sched_enh, offers = list(mode = "temp")))
@@ -174,7 +175,7 @@ data.table::fwrite(u_dt, file.path(res_dir, "step2_u2021_diagnostic.csv"))
 # ---- Block 3: 10-Year p4 Projection Smoke Test (2026-2036, v5 + p4, drift path) ----
 cat(sprintf("[%6.0fs] === Block 3: 10-Year p4 Projection Smoke Test (2026-2036, v5) ===\n", el()))
 p_v5 <- readRDS(v5_path)
-prm_p4 <- cm_params("p4")
+prm_p4 <- cm_params("p4s14")
 bc_p4 <- calibrate_baseline(p_v5, prm_p4, sched_cl)
 ix <- proj_indices(root)
 pop <- proj_pop_ratios(root)

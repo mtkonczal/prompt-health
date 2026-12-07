@@ -1,4 +1,5 @@
 # =============================================================================
+# Pinned to pre-D72 preset (D72, 2026-12-06): cm_params() / "p4" calls name "s14" / "p4s14" so this runner reproduces its committed results; no other logic changed.
 # step2b_posthoc_reads.R   (Step 2b; POST HOC, DESCRIPTIVE. Not pre-registered; requested by the Conductor after R3.)
 # Two reads on the OEP-trim decomposition (pre-registration 3255f97, runner run_step2b_oep_trim_decomp.R):
 #   1. Price attribution (A3 -> A4 and D3 -> D4): per MKT shifter cell, the change in the calibrated MKT shifter vs the change
@@ -121,7 +122,7 @@ price_rows <- list(); chan_rows <- list(); checks <- list()
 for (a in arms) {
   t1 <- el()
   ex <- readRDS(file.path(out_dir, sprintf("step2b_extract_%s.rds", a$id)))
-  prm <- do.call(cm_params, c(list(preset = "p4"), a$ov))
+  prm <- do.call(cm_params, c(list(preset = "p4s14"), a$ov))
   bc <- calibrate_baseline(readRDS(bf(a$base)), prm, sched_cl)
 
   # Check 1: recalibrated shifters identical to the saved extract

@@ -1,4 +1,5 @@
 # =============================================================================
+# Pinned to pre-D72 preset (D72, 2026-12-06): cm_params() / "p4" calls name "s14" / "p4s14" so this runner reproduces its committed results; no other logic changed.
 # run_step2b_oep_trim_decomp.R   (Step 2b; pre-registration docs/research/preregistrations/step2b_oep_trim_decomp_prereg.md, 3255f97)
 # Decomposes the OEP-trim effect (A3_v5notrim_p4 -> A4_v5_p4). CY2026, permanent ePTC (60437), p4, offers "perm" only.
 #   A3, A4   v5_notrim, v5 rescored; must reproduce results/step2_v5_p4_2026-12/step2_d34_scorecard.csv (stops otherwise)
@@ -122,7 +123,7 @@ fband <- function(f) data.table::fcase(f < 138, "a_lt138", f <= 250, "b_138_250"
 score_rows <- list(); hold_rows <- list(); shift_rows <- list(); misc_rows <- list(); cell_rows <- list()
 for (a in arms) {
   t1 <- el()
-  prm <- do.call(cm_params, c(list(preset = "p4"), a$ov))
+  prm <- do.call(cm_params, c(list(preset = "p4s14"), a$ov))
   bc <- calibrate_baseline(readRDS(bf(a$base)), prm, sched_cl)
   res <- score_policy(bc, list(label = paste0(a$id, "_perm"), sched_scen = sched_enh, offers = list(mode = "perm")), include = c("state", "eval"))
   cp <- cov_all_esi(res)

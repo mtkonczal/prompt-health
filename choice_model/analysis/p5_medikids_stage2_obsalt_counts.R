@@ -1,3 +1,4 @@
+# Pinned to pre-D72 preset (D72, 2026-12-06): cm_params() / "p4" calls name "s14" / "p4s14" so this runner reproduces its committed results; no other logic changed.
 # MediKids Stage 2 COUNT (reviewer request): nondependents (19-25, flag nondep_child) whose PARENT HIU is observed on a family employer alternative
 # (EF*/EPO*/ECD*) in the family base calibration, by the nondependent's OWN coverage, split on the parent plan vs NOT. Counts only; one base family
 # setup (as the tests do) gives the parents' observed alternatives; no scenario, no score.
@@ -5,7 +6,7 @@
 data.table::setDTthreads(1L)
 for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 root <- normalizePath("."); p <- data.table::as.data.table(readRDS(cm_base_file(root))); sch <- applicable_pct_schedules()
-prm <- cm_params(); plans <- build_plan_designs(p, prm)
+prm <- cm_params("s14"); plans <- build_plan_designs(p, prm)
 F <- setup_families(p, prm, sch$current_law_2026, plans)
 alt_of_hiu <- data.table::data.table(hiu_id = F$fam$hiu$hiu_id, alt = fm_alts[F$oa$idx])
 cat("family HIUs in the choice set:", nrow(alt_of_hiu), "; observed-alternative table:\n"); print(sort(table(alt_of_hiu$alt), decreasing = TRUE))

@@ -83,7 +83,7 @@ chk <- function(F, label) {
   Wd <- fm_dual_weights(F$fam); dc <- F$cal$dual; dfac <- factor(dc$cells, levels = names(dc$g)); pred_d <- c(tapply(rowSums(F$Pr * Wd), dfac, sum))
   ok(max(abs(log(dc$targets) - log(pred_d))) < 1e-5, sprintf("%s: predicted dual-child persons equal the targets (%d cell, max |log ratio| %.1e)", label, length(pred_d), max(abs(log(dc$targets) - log(pred_d)))))
   ok(identical(dc$targets, c(tapply(Wd[cbind(seq_len(nrow(Wd)), F$oa$idx)], dfac, sum))) && length(dc$g) == 1L, sprintf("%s: ONE g; target = D persons under each HIU's observed alternative", label))
-  ok(identical(fm_apply_shifters(F$tc$N, F$cal$delta, F$cal$cells, F$cal$tau, NULL, fm_dual_arg(F$cal, F$tc$ND)), F$cal$shift), sprintf("%s: fm_apply_shifters(... dual) reproduces cal$shift", label))
+  ok(identical(fm_apply_shifters(F$tc$N, F$cal$delta, F$cal$cells, F$cal$tau, NULL, fm_dual_arg(F$cal, F$tc$ND), tau_scale = fm_tau_scale_of(F$cal)), F$cal$shift), sprintf("%s: fm_apply_shifters(... dual) reproduces cal$shift", label))
   for (t in setdiff(fm_types, "UN")) {
     fac <- factor(F$cal$cells[[t]], levels = names(F$cal$delta[[t]])); pr <- c(tapply(rowSums(F$Pr * F$tc$W[[t]]), fac, sum))
     ok(max(abs(log(F$cal$targets[[t]]) - log(pr))) < 1e-5, sprintf("%s: type %s targets (reporting types) still hit by cell", label, t))

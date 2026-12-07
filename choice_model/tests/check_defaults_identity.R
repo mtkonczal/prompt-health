@@ -5,9 +5,12 @@
 #         Rscript choice_model/tests/check_defaults_identity.R --fixture=<path.rds> <config>
 #   (b) a live reference copy of choice_model/R (e.g. choice_model/tests/reference/a6a3986/R):
 #         Rscript choice_model/tests/check_defaults_identity.R <ref_R_dir> <config> [--write-fixture=<path.rds>]
+#   (c) a NEW baseline with no reference (D72 only; writes the fixture from this code, compares nothing):
+#         Rscript choice_model/tests/check_defaults_identity.R none d72 --write-fixture=<path.rds>
 # config:
 #   legacy  - this code with cm_params(preset = "p2") vs the reference/fixture
-#   new     - this code with cm_params() (preset s14) vs the reference/fixture
+#   new     - this code with cm_params(preset = "s14") (frozen since D72; the default before it) vs the reference/fixture
+#   d72     - this code with cm_params(preset = "d72") (the default since D72) vs its fixture (fixtures/defaults_d72.rds)
 # Compares eval_both (choice probabilities, pool ratio R) at current law and
 # enhanced credits, factors 1 and 0.95.
 # =============================================================================
@@ -67,9 +70,18 @@ run_with <- function(rdir, env, preset = NULL) {
     out
   })
 }
-stopifnot(config %in% c("legacy", "new"))
-preset_cfg <- if (config == "legacy") "p2" else "s14"
+stopifnot(config %in% c("legacy", "new", "d72"))
+preset_cfg <- switch(config, legacy = "p2", new = "s14", d72 = "d72")
 a <- run_with(file.path(root, "choice_model/R"), character(0), preset = preset_cfg)
+if (is.null(fixture_in) && identical(ref_dir, "none")) {   # (c) new baseline: only for d72, only with --write-fixture
+  if (config != "d72" || is.null(fixture_out)) stop("ref_dir \"none\" is only for writing the d72 baseline fixture (--write-fixture).", call. = FALSE)
+  dir.create(dirname(fixture_out), recursive = TRUE, showWarnings = FALSE)
+  saveRDS(make_fingerprint(a), fixture_out)
+  cat(sprintf("Wrote NEW baseline fixture (no reference comparison): %s\nprm: %s\n", fixture_out, paste(names(a$prm), unlist(a$prm), collapse = ", ")))
+  for (k in setdiff(names(a), "prm")) cat(sprintf("%-22s R %.10f\n", k, a[[k]]$R))
+  quit(save = "no", status = 0L)
+}
+if (is.null(fixture_in) && config == "d72") stop("config d72 has no reference code; use --fixture=<defaults_d72.rds>.", call. = FALSE)
 
 if (!is.null(fixture_in)) {
   if (!file.exists(fixture_in)) stop("Fixture not found: ", fixture_in, call. = FALSE)

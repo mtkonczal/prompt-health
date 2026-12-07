@@ -1,4 +1,5 @@
 # =============================================================================
+# D72 (2026-12-06): cm_params_from_env() resolves to the frozen s14 preset (HISIM_DEFAULTS unset), not the d72 cm_params() default.
 # fit_joint.R
 # Joint fit of beta (price sensitivity) and theta (cost per dollar of unpaid
 # medical debt for the uninsured) to CBO 61734, permanent enhanced premium

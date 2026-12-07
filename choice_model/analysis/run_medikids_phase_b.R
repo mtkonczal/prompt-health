@@ -1,4 +1,5 @@
 # =============================================================================
+# Pinned to pre-D72 preset (D72, 2026-12-06): every cm_params() call here already names "s14" (the frozen pre-D72 preset); no change needed.
 # run_medikids_phase_b.R
 # MediKids (S. 5037) Phase B side-by-side comparison runner:
 #   Builds on Phase A by activating two Phase B structural upgrades (default-OFF):

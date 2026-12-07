@@ -1,4 +1,5 @@
 # =============================================================================
+# Pre-D72 (D72, 2026-12-06): written for the s14 default; cm_params() now resolves to d72. Left as is: its EXPECT_HASH guard refuses the changed model code, so it is a record of its run, not rerunnable.
 # MediKids STAGE 1 BATCH RUNNER (DRAFT for review; NEVER RUN; parse-checked only). Implements the pre-registration committed at 2505827
 # (choice_model/output/p5_medikids_stage1_prereg.md; its own hash recorded in 0155040) EXACTLY: sections 0, 2, 3, 4, 5, 6, 10.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/analysis/p5_medikids_stage1_batch.R            (the real batch)

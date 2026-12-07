@@ -184,6 +184,7 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans) {
   Wt <- lapply(stats::setNames(MBI_TYPES, MBI_TYPES), function(t) mk())
   # shifter value of a member of type t in its HIU: delta_t[cell] (+ segment term); UN = 0
   cal <- F$cal; seg0 <- cal$segment
+  tau_member <- identical(fm_tau_scale_of(cal), "member")
   val_t <- function(t) {
     if (t == "UN") return(numeric(H))
     v <- unname(cal$delta[[t]][cal$cells[[t]][kk]]); v[is.na(v)] <- 0
@@ -207,6 +208,13 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans) {
     # shifter change: each moved member leaves its type and counts as a Marketplace member, plus mbi_delta
     dsh[, a] <- prm$mbi_delta * nB[, a]
     for (t in fm_types) { n_t <- agg(isB & ty == t); if (any(n_t > 0)) dsh[, a] <- dsh[, a] + n_t * (vals[["MKT"]] - vals[[t]]) }
+    # D72, fam_tau_scale = "member" (fm_apply_shifters): tau enters tiered columns times the nongroup member count (N_MKT on m*/SM*,
+    # N_OFF on o*). A moved member counts as a Marketplace member (as for delta above), so N_MKT rises by the moved members of
+    # every other type and N_OFF falls by the moved OFF members. Under "hiu" (tau once per HIU) the count does not enter: no term.
+    if (tau_member && !is.na(fm_tier[[a]])) {
+      tv <- cal$tau[[fm_tier[[a]]]]
+      dsh[, a] <- dsh[, a] + if (identical(fm_tau_count_type(a), "OFF")) -tv * agg(isB & ty == "OFF") else tv * agg(isB & ty != "MKT")
+    }
     tyv <- ifelse(isB, "MBI", ty)
     for (t in MBI_TYPES) Wt[[t]][, a] <- agg(ms$wgt * (tyv == t))
   }

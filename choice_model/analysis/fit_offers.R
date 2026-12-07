@@ -1,4 +1,5 @@
 # =============================================================================
+# D72 (2026-12-06): cm_params_from_env() resolves to the frozen s14 preset (HISIM_DEFAULTS unset), not the d72 cm_params() default.
 # fit_offers.R
 # Employer offer response (R/11_employer_offers.R): consistency check,
 # profile, and calibration of kappa to CBO 60437 (permanent enhanced credits,

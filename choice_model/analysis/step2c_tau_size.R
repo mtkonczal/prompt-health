@@ -1,4 +1,5 @@
 # =============================================================================
+# Pinned to pre-D72 preset (D72, 2026-12-06): cm_params() / "p4" calls name "s14" / "p4s14" so this runner reproduces its committed results; no other logic changed.
 # step2c_tau_size.R   (Step 2c: size of the family tier-constant normalization; pre-registration
 # docs/research/preregistrations/step2c_family_tau_size_prereg.md, commit 30d916c; D71; consensus item 4).
 # Specs (cm_params overrides on top of each run's own settings; switches in R/00_params.R, tested by tests/test_tau_norm.R):
@@ -181,7 +182,7 @@ for (sp in names(SPECS)) {
     base_fit(bc, sp, "v4_s14_phaseB"); score_rows[[paste(sp, "MK")]] <- mk_run(bc, sp); say("%s MK done [%.0fs]", sp, el() - t1); flush_out(); rm(bc); invisible(gc())
   }
   if ("E3" %in% runs) {
-    t1 <- el(); bc <- calibrate_baseline(readRDS(bfile("v5_notrim")), do.call(cm_params, c(list(preset = "p4"), ov)), sched_cl)
+    t1 <- el(); bc <- calibrate_baseline(readRDS(bfile("v5_notrim")), do.call(cm_params, c(list(preset = "p4s14"), ov)), sched_cl)
     base_fit(bc, sp, "v5notrim_p4"); score_rows[[paste(sp, "E3")]] <- eptc_run(bc, sp, "E3"); say("%s E3 done [%.0fs]", sp, el() - t1); flush_out(); rm(bc); invisible(gc())
   }
 }

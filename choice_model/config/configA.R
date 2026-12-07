@@ -1,4 +1,5 @@
 # =============================================================================
+# STALE UNDER D72 (2026-12-06): fitted under fam_tau_scale = "hiu" on the s14 preset; not refit under the d72 default.
 # configA.R: "config A" of session 15d (joint refit under the D28 protocol). One end of the sensitivity
 # bracket, NOT a default (NewPath section 0, PROGRESS_PLAN.md D29a). Source: choice_model/output/session15d_t9_report.md,
 # section 2 ("Config A", the "Fitted config A" table):

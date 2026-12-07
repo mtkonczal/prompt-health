@@ -58,27 +58,40 @@ same_fields <- function(new, old, label) {
 `%||%` <- function(a, b) if (is.null(a) || !nzchar(a)) "none" else a
 
 # ---- 1. Defaults equal the old no-environment values ---------------------------------------------------------
-same_fields(cm_params(), ref$cm_params(), "preset s14 vs reference with no HISIM_* set")
+same_fields(cm_params("s14"), ref$cm_params(), "preset s14 (frozen since D72) vs reference with no HISIM_* set")
 same_fields(cm_params(preset = "p2"), with_env(c(HISIM_DEFAULTS = "p2"), ref$cm_params()), "preset p2 vs reference with HISIM_DEFAULTS=p2")
-pd <- cm_params()
+pd <- cm_params("s14")   # D72: s14 is the frozen pre-D72 preset; the default is d72 (anchors below)
 ok(pd$pov_scale == 1 && pd$prem_scale == 1 && identical(pd$proj_parts, c("pop", "price", "income")) && isFALSE(pd$emp_reweight) &&
      pd$esi_share_g == 0, "new fields default to the neutral values (pov_scale 1, prem_scale 1, all projection parts, no reweight, share growth 0)")
 ok(!"fam_mcd_keep" %in% names(pd), "fam_mcd_keep (HISIM_FAM_MCDKEEP) is pruned")
 ok(pd$beta == 1.05e-3 && pd$un_debt_theta == 0.030 && pd$offer_kappa == 2.45e-4 && pd$offer_kappa_temp == 9.75e-5 &&
      identical(pd$spend_scale, 1 / 1.1253), "s14 anchors: beta 1.05e-3, theta 0.030, kappa 2.45e-4 / 9.75e-5, spend_scale 1/1.1253")
-ok(identical(cm_params(preset = "s14"), cm_params()), "preset s14 is the default")
+pdd <- cm_params()
+ok(identical(cm_params(preset = "d72"), pdd), "preset d72 is the default (D72)")
+ok(pdd$beta == 8.29521875056407e-4 && pdd$un_debt_theta == 0.0255193037350682 && pdd$offer_kappa == 1.69457338866767e-4 &&
+     pdd$offer_kappa_temp == 6.74371042428972e-5 && identical(pdd$fam_tau_scale, "member") && identical(pdd$tau_norm, "S") &&
+     identical(pdd$spend_scale, 1 / 1.1253), "d72 anchors: beta 8.2952e-4, theta 0.025519, kappa 1.6946e-4 / 6.7437e-5, fam_tau_scale member (D72 refit)")
+d72_only <- c("beta", "un_debt_theta", "offer_kappa", "offer_kappa_temp", "fam_tau_scale")
+ok(identical(pdd[setdiff(names(pdd), d72_only)], pd[setdiff(names(pd), d72_only)]), "d72 differs from s14 only in beta, theta, kappa, kappa_temp, fam_tau_scale")
+ok(identical(pd$fam_tau_scale, "hiu") && identical(cm_params("p2")$fam_tau_scale, "hiu"), "s14 and p2 keep fam_tau_scale \"hiu\"")
+pp4s <- cm_params("p4s14")
+ok(identical(pp4s[setdiff(names(pp4s), c("offer_mix", "offer_two_way", "esi_passthrough", "esi_passthrough_oasdi_cap", "ledger_esi_budget_split"))],
+             pd[setdiff(names(pd), c("offer_mix", "offer_two_way", "esi_passthrough", "esi_passthrough_oasdi_cap", "ledger_esi_budget_split"))]) &&
+     identical(pp4s$fam_tau_scale, "hiu") && isTRUE(pp4s$offer_two_way), "p4s14 (frozen pre-D72 p4) = s14 + the Phase 4 employer switches")
 pp4 <- cm_params("p4")
 ok(isTRUE(pp4$esi_passthrough) && isTRUE(pp4$esi_passthrough_oasdi_cap) && identical(pp4$offer_mix, "firm_avg") &&
      isTRUE(pp4$offer_two_way) && isTRUE(pp4$ledger_esi_budget_split) && identical(pp4$esi_contrib_mode, "flat") &&
-     pp4$beta == pd$beta && pp4$un_debt_theta == pd$un_debt_theta && pp4$offer_kappa == pd$offer_kappa &&
-     pp4$offer_kappa_temp == pd$offer_kappa_temp,
-   "preset p4 turns on T2a+OASDI cap, T2c firm_avg, T2d two-way, and budget split while keeping flat T2b and s14 parameters")
+     pp4$beta == pdd$beta && pp4$un_debt_theta == pdd$un_debt_theta && pp4$offer_kappa == pdd$offer_kappa &&
+     pp4$offer_kappa_temp == pdd$offer_kappa_temp && identical(pp4$fam_tau_scale, "member") &&
+     identical(pp4[setdiff(names(pp4), c("offer_mix", "offer_two_way", "esi_passthrough", "esi_passthrough_oasdi_cap", "ledger_esi_budget_split"))],
+               pdd[setdiff(names(pdd), c("offer_mix", "offer_two_way", "esi_passthrough", "esi_passthrough_oasdi_cap", "ledger_esi_budget_split"))]),
+   "preset p4 = d72 + T2a+OASDI cap, T2c firm_avg, T2d two-way, and budget split, keeping flat T2b (D72)")
 
 # ---- 2. Overrides work and are validated -----------------------------------------------------------------------
 po <- cm_params(beta = 2e-3, un_debt_theta = 0.05, esi_plan = list(D = 1, c1 = 0.5, M = 2), generosity = TRUE, gen_csr_idf = c(1, 1, 1), fam_segment_types = "ESI")
 ok(po$beta == 2e-3 && po$un_debt_theta == 0.05 && identical(po$esi_plan, list(D = 1, c1 = 0.5, M = 2)) && po$generosity &&
      identical(po$gen_csr_idf, c(1, 1, 1)) && identical(po$fam_segment_types, "ESI"), "overrides replace the named fields (scalars, lists, vectors)")
-ok(identical(po$offer_kappa, pd$offer_kappa) && identical(po$tier_ded, pd$tier_ded), "fields not overridden are unchanged")
+ok(identical(po$offer_kappa, pdd$offer_kappa) && identical(po$tier_ded, pdd$tier_ded), "fields not overridden are unchanged (default d72)")
 ok(errs(cm_params(betta = 1), "unknown parameter name(s): betta"), "an unknown name is an error (typo guard)")
 ok(errs(cm_params(beta = 1, fam_mcd_keep = TRUE), "fam_mcd_keep"), "the pruned field fam_mcd_keep is rejected as unknown")
 ok(errs(cm_params(1)), "an unnamed override is an error")
@@ -105,7 +118,7 @@ env_all <- c(HISIM_SPEND_SCALE = "0.79", HISIM_GENEROSITY = "1", HISIM_GEN_EPS =
              HISIM_TRANS_LAMBDA_COV = "0.72", HISIM_MCD_BAR = "0", HISIM_DEBT_FULL_FPL = "100", HISIM_FAMILY_GLITCH = "2",
              HISIM_UN_WEALTH = "1", HISIM_THETA_W_CUT = "5000", HISIM_THETA_W_LOW = "0.5", HISIM_OFF_DOMINANCE = "0", HISIM_SILVER_LOAD = "0")
 with_env(env_all, { pe <- cm_params(); ps <- cm_params_from_env(); pr <- ref$cm_params() })
-ok(identical(pe, pd), "cm_params() ignores every HISIM_* variable")
+ok(identical(pe, pdd), "cm_params() ignores every HISIM_* variable")
 same_fields(ps, pr, "legacy shim vs the reference constructor, 18 variables set")
 same_fields(with_env(c(HISIM_REAL_PLANS = "prices"), cm_params_from_env()), with_env(c(HISIM_REAL_PLANS = "prices"), ref$cm_params()), "shim, HISIM_REAL_PLANS=prices")
 same_fields(with_env(c(HISIM_REAL_PLANS = "0", HISIM_UTILITY_FORM = "2021"), cm_params_from_env()),
@@ -123,7 +136,8 @@ ok(identical(cm_base_file(root), file.path(root, "data/processed/base_file/asec2
    "cm_base_file() ignores HISIM_BASE_FILE; cm_base_file_from_env() honours it")
 
 # ---- 3b. Config files (choice_model/config/) ----------------------------------------------------------------------
-ok(identical(cm_params_from_config("choice_model/config/s14.R"), cm_params()), "config s14.R gives cm_params() exactly")
+ok(identical(cm_params_from_config("choice_model/config/s14.R"), cm_params("s14")), "config s14.R gives cm_params(\"s14\") exactly")
+ok(identical(cm_params_from_config("choice_model/config/d72.R"), cm_params()), "config d72.R gives cm_params() (the D72 default) exactly")
 ok(identical(cm_params_from_config("choice_model/config/p4.R"), cm_params("p4")), "config p4.R gives cm_params(\"p4\") exactly")
 pA <- cm_params_from_config("choice_model/config/configA.R")
 cfgA <- cm_read_config("choice_model/config/configA.R")
@@ -144,7 +158,7 @@ ok(errs(cm_params_from_config("choice_model/config/no_such.R"), "not found") && 
 ok(identical(with_env(c(HISIM_CONFIG = "choice_model/config/configA.R"), cm_params_from_env()), pA), "shim: HISIM_CONFIG alone equals cm_params_from_config()")
 pL <- with_env(c(HISIM_CONFIG = "choice_model/config/configA.R", HISIM_FAM_SEGMENT = "0", HISIM_SPEND_SCALE = "0.8"), cm_params_from_env())
 ok(isFALSE(pL$fam_segment) && pL$spend_scale == 0.8 && pL$beta == 1.085e-3 && pL$prem_scale == 0.89, "shim: HISIM_CONFIG is the base layer, other HISIM_* variables go on top")
-ok(identical(cm_params_from_env(), cm_params()), "shim with nothing set equals cm_params()")
+ok(identical(cm_params_from_env(), cm_params("s14")), "shim with nothing set equals cm_params(\"s14\") (the legacy shim keeps the pre-D72 default)")
 
 # ---- 4. pov_scale and prem_scale plumb through ---------------------------------------------------------------------
 ok(near(poverty_line_2025(c(1, 2, 4, 1, 1), c(6L, 6L, 6L, 2L, 15L), pov_scale = 0.8), 0.8 * c(15650, 21150, 32150, 19550, 17990)),
