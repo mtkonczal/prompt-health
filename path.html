@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROMPT research path for enhanced tax credits</title>
+<meta name="description" content="PROMPT's national research plan for comparing frozen-model coverage and net federal deficit estimates with CBO's enhanced tax credit scores.">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #1b2127;
+  --muted: #57616b;
+  --rule: #dfe3e7;
+  --blue: #1c4f8a;
+  --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 17px/1.6 var(--serif); }
+.wrap { width: min(100%, 920px); margin-inline: auto; padding: clamp(24px, 5vw, 48px) clamp(16px, 4vw, 32px) 64px; }
+a { color: var(--blue); text-underline-offset: .17em; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+h1, h2, h3, nav, footer { font-family: var(--sans); }
+h1 { margin: 12px 0; font-size: clamp(28px, 5vw, 40px); line-height: 1.15; }
+h2 { margin: 0 0 12px; font-size: clamp(22px, 4vw, 28px); line-height: 1.25; }
+h3 { margin: 28px 0 8px; font-size: 18px; line-height: 1.3; }
+p { max-width: 72ch; margin: 0 0 14px; }
+header > a, footer { font: 14px/1.5 var(--sans); }
+.lede { font-size: 19px; }
+nav { display: flex; gap: clamp(12px, 4vw, 28px); margin: 26px 0 30px; border-bottom: 1px solid var(--rule); }
+nav a { flex: 0 1 auto; min-height: 44px; padding: 10px 0 8px; border-bottom: 3px solid transparent; color: var(--muted); font-size: 15px; font-weight: 650; text-decoration: none; }
+nav a[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--blue); }
+section + section { margin-top: 36px; }
+[hidden] { display: none !important; }
+.table-area { overflow-x: auto; margin: 18px 0 12px; }
+table { width: 100%; border-collapse: collapse; font: 14px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: left; vertical-align: top; }
+thead th { border-bottom: 2px solid var(--ink); }
+tbody tr + tr { border-top: 1px solid var(--rule); }
+th:first-child, td:first-child { padding-left: 0; }
+.sources { font: 14px/1.5 var(--sans); color: var(--muted); }
+dl { max-width: 72ch; margin: 12px 0 16px; }
+dt { font: 650 15px/1.4 var(--sans); margin: 14px 0 3px; }
+dd { margin: 0 0 12px; }
+footer { margin-top: 40px; color: var(--muted); }
+@media (max-width: 420px) {
+  nav { justify-content: space-between; gap: 8px; }
+  nav a { font-size: 14px; }
+  th, td { padding-right: 6px; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <a href="index.html">PROMPT overview</a>
+    <h1>Enhanced tax credits research path</h1>
+    <p class="lede">Compare PROMPT’s national estimates of additional people insured and the increase in the net federal deficit with CBO’s estimates across vintages, keeping the model frozen.</p>
+  </header>
+
+  <nav aria-label="Research path">
+    <a id="tab-goal" href="#our-goal">Our Goal</a>
+    <a id="tab-current" href="#current-work">Current Work</a>
+    <a id="tab-future" href="#future-goals">Future Goals</a>
+  </nav>
+
+  <section id="our-goal">
+    <h2>Start with the two permanent extensions</h2>
+    <p><strong>Can the same model explain why CBO came to expect a smaller coverage gain and a lower federal cost for the same permanent extension?</strong></p>
+    <p>Use June 2024 and September 2025 as the first comparison. Both cover a permanent extension of the enhanced premium tax credits. Use the overlapping 2026–34 period for each outcome. CBO reports coverage by calendar year and deficit effects by fiscal year.</p>
+    <p>Freeze the d72 specification and fitted parameters. The proposed comparison would align policy timing, current-law baseline and units for each vintage, with approximations flagged. The comparison is complete when we can put PROMPT beside CBO for both vintages, report the coverage and cost levels and the revision between vintages, and show the remaining model-to-CBO gaps.</p>
+    <h3>Give feedback in the project chat</h3>
+    <p>Flag the assumption or step you want to revisit and tell us why. We’ll record agreed changes here.</p>
+  </section>
+
+  <section id="current-work">
+    <h2>June 2024 and September 2025 on a common window</h2>
+    <div class="table-area">
+      <table aria-label="CBO permanent extensions on a common window">
+        <thead><tr><th scope="col">CBO vintage</th><th scope="col">Additional insured<br>CY 2026–34 average</th><th scope="col">Net deficit increase<br>FY 2026–34 total</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">June 2024<br>60437</th><td>About 3.8M</td><td>$334.9B</td></tr>
+          <tr><th scope="row">September 2025<br>61734, policy 1</th><td>3.44M</td><td>$305.9B</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sources">Deficit totals are nominal, summed over the overlap. The December 2024 non-extension letter supplies the June-vintage coverage proxy after reversing its sign. The June letter’s published +3.4M uses 2025–34, including a zero-effect year. The September coverage value averages its nine published annual estimates. <a href="docs/research/results/d34_working_notes/cbo_ptc_estimates_compendium.md">Source tables and arithmetic</a></p>
+
+    <h3>What the frozen model has already run</h3>
+    <p>The static d72 permanent run adds <strong>3.39M insured</strong> and <strong>$40.8B in annual net federal deficit</strong> at model-year 2026 prices. The coverage response was fitted to June 2024’s +3.4M insured and −3.5M employer coverage. Deficit was outside the fit. September 2025 coverage was held out of the default d72 fit. The static result checks the model’s starting point. A matched d72 path for FY/CY 2026–34 has yet to be run.</p>
+    <p class="sources"><a href="docs/research/results/d72_member_joint_refit_results.md">d72 fit and results</a> · <a href="results/d72_refit_2026-12/confirmation_scorecard.csv">Static scorecard</a></p>
+    <dl>
+      <dt>Complete · Compare the published CBO scores</dt>
+      <dd>In the common window, September 2025 projects about 0.35M fewer additional insured people and $29.0B less in additional deficit. Both scores are projections, and September incorporates later law and administrative actions. The overlap cannot isolate which revisions drove the differences.</dd>
+      <dt>Complete · Establish the frozen d72 reference</dt>
+      <dd>The existing static ledger gives a reproducible coverage and cost reference. Its annual cost and fitted coverage are constrained by the 2026 population and calibration.</dd>
+      <dt>Proposed · Register and run the matched projections</dt>
+      <dd>Agree on how to represent each vintage’s baseline and first-year timing, including fiscal-year accounting, before running. Keep calendar-year average coverage and fiscal-year total deficit in the same results table and show sensitivity where a baseline must be approximated.</dd>
+    </dl>
+  </section>
+
+  <section id="future-goals">
+    <h2>Extend the comparison after the core test</h2>
+    <p>Five published CBO/JCT budget scores define the inventory. The July 2022 estimate covers an earlier permanent policy baseline. The December 2025 and January 2026 bills form one temporary-extension comparison, with different early effects and largely shared later coverage estimates.</p>
+    <div class="table-area">
+      <table aria-label="Inventory of enhanced-credit budget scores">
+        <thead><tr><th scope="col">Budget score</th><th scope="col">Published deficit increase</th><th scope="col">Use in this work</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">June 2024 · 60437</th><td>$335.0B, FY2025–34</td><td>Core permanent. Static coverage fitted, deficit outside fit.</td></tr>
+          <tr><th scope="row">September 2025 · 61734</th><td>$349.8B, FY2026–35</td><td>Core permanent. Coverage and deficit outside default fit.</td></tr>
+          <tr><th scope="row">July 2022 · 58313</th><td>$247.9B, FY2023–32</td><td>Future permanent test. Earlier law and prices complicate the comparison.</td></tr>
+          <tr><th scope="row">December 2025 · S. 3385</th><td>$82.9B, FY2026–35</td><td>Future paired temporary test. Employer response fitted, +4.0M insured in 2028 held out of the static fit.</td></tr>
+          <tr><th scope="row">January 2026 · H.R. 1834</th><td>$80.6B, FY2026–35</td><td>Paired with S. 3385. Both bills informed the separate transition calibration.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sources">Totals are nominal and use each publication’s original window. <a href="docs/research/results/d34_working_notes/cbo_ptc_estimates_compendium.md">Budget windows and prior uses</a></p>
+    <h3>Decisions for review</h3>
+    <p>The agreed scope is national coverage and net federal deficit, June 2024 and September 2025 first, with frozen d72 parameters. The specific vintage baseline assumptions and fiscal-year timing treatment are proposed and need review before execution. After the core comparison, decide whether the 2022 baseline can support a like-for-like run and what evidence the two temporary bills add given their shared transition calibration.</p>
+  </section>
+
+  <footer>PROMPT internal research · 7 December 2026</footer>
+</main>
+<script>
+const nav = document.querySelector('nav');
+const tabs = [...nav.querySelectorAll('a')];
+const panels = tabs.map(tab => document.querySelector(tab.hash));
+
+nav.setAttribute('role', 'tablist');
+tabs.forEach((tab, index) => {
+  tab.setAttribute('role', 'tab');
+  tab.setAttribute('aria-controls', panels[index].id);
+  panels[index].setAttribute('role', 'tabpanel');
+  panels[index].setAttribute('aria-labelledby', tab.id);
+  panels[index].tabIndex = 0;
+});
+
+function selectTab(index, focus = false) {
+  tabs.forEach((tab, position) => {
+    const selected = position === index;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    panels[position].hidden = !selected;
+  });
+  if (focus) tabs[index].focus();
+}
+
+function activateTab(index) {
+  selectTab(index, true);
+  history.replaceState(null, '', tabs[index].hash);
+}
+
+function selectFromHash() {
+  selectTab(Math.max(0, tabs.findIndex(tab => tab.hash === location.hash)));
+}
+
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    activateTab(index);
+  });
+  tab.addEventListener('keydown', event => {
+    const destinations = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1
+    };
+    if (!Object.hasOwn(destinations, event.key) && event.key !== ' ') return;
+    event.preventDefault();
+    activateTab(event.key === ' ' ? index : destinations[event.key]);
+  });
+});
+window.addEventListener('hashchange', selectFromHash);
+selectFromHash();
+</script>
+</body>
+</html>

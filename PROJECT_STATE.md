@@ -4,6 +4,8 @@
 **Plan of record:** `docs/NewPath.md` (extended by Owner-approved 5-step roadmap `D68`)
 **Active goal:** Experimental, HISIM2-grounded policy simulator (MediKids S. 5037, ACA subsidies, Public Option, Medicare Buy-In).
 
+**Current ePTC priority:** [National frozen-model comparison across CBO vintages](path.html). Start with June 2024 and September 2025 on the common 2026–34 window. The older D34 diagnostic queue is parked.
+
 > Maintenance rule: keep this file under 150 lines. Overwrite in place when phases advance; log permanent rulings in `DECISIONS.md`.
 
 ## 0. Gate status (read first)
