@@ -135,6 +135,18 @@ table.num-table{max-width:860px}
 .tests li.later{border-top-color:var(--gray)}
 .tests li.later::before{color:var(--muted)}
 
+/* One household's choice */
+.steps{list-style:none;counter-reset:st;margin:.9rem 0 .3rem;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px 40px}
+.steps > li{counter-increment:st;min-width:0}
+.steps h3{display:flex;gap:.5em;align-items:baseline}
+.steps h3::before{content:counter(st);font:500 1.35rem/1 var(--serif);color:var(--teal)}
+.steps .eq{font-size:clamp(.95rem,1.25vw,1.12rem);margin:.35rem 0;padding:.45em .7em}
+.steps p{font-size:.88rem;line-height:1.42;margin:.3em 0;max-width:none}
+.dollar{margin-top:.9rem;padding-top:.6rem;border-top:2px solid var(--ink);display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 32px;align-items:baseline}
+.dollar h3{margin:0}
+.dollar p{font-size:.88rem;line-height:1.42;margin:0;max-width:none}
+@media (max-width:980px){.steps{grid-template-columns:1fr}.dollar{grid-template-columns:1fr}}
+
 .list{padding-left:1.2em;margin:.9rem 0;max-width:68ch}
 .list li{margin:.75em 0;line-height:1.42}
 .list.lede{font-size:clamp(1.02rem,1.45vw,1.2rem)}
@@ -282,6 +294,32 @@ table.num-table{max-width:860px}
 <p class="small"><var>R</var><sub>std</sub> is expected standard claims divided by premiums at reference rates. The silver load ℓ is incremental cost-sharing-reduction claims divided by reference silver premiums. The solver evaluates both at the coverage probabilities implied by candidate premiums.</p>
 </details>
 <p class="source">Code: <a href="choice_model/R/06_gnl.R">plan choice</a>; <a href="choice_model/R/11_employer_offers.R#L225">offer response</a>; <a href="choice_model/R/10_premium_loop.R#L227">premium solver</a>; <a href="choice_model/analysis/aca_ptc_accounting.R#L94">accounting</a>.</p>
+</section>
+
+<section class="slide" id="household-choice" data-topic="From credit to spending" data-short="One household’s choice" aria-labelledby="s6b">
+<p class="audience">Economics and code</p>
+<h2 id="s6b" tabindex="-1">One household’s choice, step by step</h2>
+<p class="small">The previous slide sums over every household. This is the calculation for one insurance unit in one scenario. The household takes premiums and its employer’s offer decision as given and picks a coverage arrangement.</p>
+<ol class="steps">
+<li><h3>Price each option after the credit</h3>
+<div class="eq"><span class="eq-line">C<sub>j</sub> = max(0, P<sub>j</sub> − c<sub>j</sub>)</span><span class="eq-line">c<sub>j</sub> = I<sub>j</sub> × min{P<sub>j</sub><sup>elig</sup>, max(0, B − R)}</span></div>
+<p>The credit depends on the benchmark, not the plan bought, unless the cap binds. The same dollars come off every tier, so bronze nets out closest to zero. <var>I</var><sub>j</sub> = 0 for a worker whose own self-only employer contribution is affordable (9.96% of income or less): the firewall. Family members face a separate test on family coverage. Employer coverage costs the worker’s contribution after tax.</p></li>
+<li><h3>Value each option in dollars</h3>
+<div class="eq"><span class="eq-line">V<sub>j</sub> = −C<sub>j</sub> − E[OOP<sub>j</sub>] − (ρ/2) Var[OOP<sub>j</sub>] + δ<sub>j</sub></span></div>
+<p>Out-of-pocket moments come from 16 health-spending states, and ρ = 2×10<sup>−4</sup> penalizes risk. Going uninsured costs what is paid plus θ = 0.026 per dollar of unpaid bills that become debt. δ<sub>j</sub> are calibrated shifters that absorb inertia, hassle and tastes. A family’s shifter is the sum of its members’.</p></li>
+<li><h3>Choose, with tastes the model cannot see</h3>
+<div class="eq"><span class="eq-line">Pr(j | o) = Pr(m) × Pr(j | m)</span><span class="eq-line">Pr(j | m) = e<sup>βV<sub>j</sub>/μ<sub>m</sub></sup> / ∑<sub>k∈m</sub> e<sup>βV<sub>k</sub>/μ<sub>m</sub></sup></span></div>
+<p>The household picks the option with the highest <var>V</var> plus a random taste. Pr is the share of otherwise identical households making each choice. Marketplace tiers share a nest with μ = 0.5. Families use the generalized version, where a split plan (worker on employer self-only coverage, the rest on a marketplace plan) sits in both the employer and marketplace nests.</p></li>
+<li><h3>Average over the employer’s offer</h3>
+<div class="eq"><span class="eq-line">Pr(j) = (1 − d) Pr(j | offer) + d Pr(j | no offer)</span><span class="eq-line">WTP = (L<sub>offer</sub> − L<sub>no offer</sub>) / β, &nbsp; L = ln ∑<sub>m</sub> S<sub>m</sub><sup>μ<sub>m</sub></sup></span></div>
+<p>Losing the offer removes the employer options and lifts the firewall. Richer credits raise the household’s log-sum <var>L</var> more without an offer than with one, so its willingness to pay for the offer falls. The employer averages that over coworkers, which sets <var>d</var>. Families with two offers have four offer states.</p></li>
+</ol>
+<div class="dollar">
+<h3>What a dollar does</h3>
+<p>With β = 8.3×10<sup>−4</sup> per dollar, about $1,200 a year is the scale of the unseen tastes. Within the marketplace nest, a $500 cut in one tier’s annual net premium multiplies its odds against another tier by e<sup>500β/0.5</sup> ≈ 2.3.</p>
+<p>With κ = 1.7×10<sup>−4</sup>, if coworkers’ average willingness to pay falls $1,000 where 80% of workers hold an offer, the offer rate falls to 77.2% and each holder loses the offer with probability <var>d</var> = 3.6%.</p>
+</div>
+<p class="source">Illustrative arithmetic on the D72 calibration behind the $48.55B result (2019 linear utility form). Code: <a href="choice_model/R/04_utility.R">premiums and utility</a>; <a href="choice_model/R/02_nested_logit.R">nested logit</a>; <a href="choice_model/R/08_family_utility.R">family options</a>; <a href="choice_model/R/11_employer_offers.R">offer response</a>; <a href="choice_model/R/00_params.R">parameters</a>.</p>
 </section>
 
 <section class="slide" id="driver" data-topic="What drives the gap" data-short="Credit per new enrollee" aria-labelledby="s7">
