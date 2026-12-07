@@ -66,3 +66,5 @@ Note: the seed SD comes from 4 draws, so its own relative standard error is abou
 
 ## 8. Use
 If channels 1, 2 and 4 carry most of L, the parent uninsurance is reported as a genuine effect of ACA family credit design and unbundling, with a policy note (a wraparound or a parents' credit fix). If channel 3 exceeds the 30% surprise line, fix the choice set (default-OFF, separately pre-registered) before any MediKids headline.
+
+**Addendum 1 (2026-12-06, after the C1 run; post hoc).** Section 6 judged cross-base and cross-parameter contrasts in seed-SD units. Those contrasts (`v5_notrim` vs. `v4`, the target-vintage arm) are deterministic, and the `d72` seed SD is very small for some outputs (dUN `0.006M`), so SD units mislead. They are judged instead on the fixed materiality threshold (`0.1M` or `$1B`); seed SD is reported alongside as context. This changes no number and no prediction; results and the misses under the original framing are in `docs/research/results/step3_c1_medikids_parents_results.md`, section 5.

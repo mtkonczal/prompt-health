@@ -1,0 +1,16 @@
+check,value,pass
+s14 A0 reproduces PhaseB_main_dual25 (36 cols; worst dDual_M),4.9737991503207e-14,TRUE
+A1 s14 v4 A1: scenario tables identical except magi_proj on 737 changed HIUs,737,TRUE
+A1 s14 v4 A1: fm_premiums identical on the 25219 unchanged HIUs,25219,TRUE
+"A1 s14 v4 A1: changed HIUs' credit = max(0, bench - ap x magi x r) (max |dev|)",7.27595761418343e-12,TRUE
+A13 s14 v4 A1: scenario tables identical except magi_proj on 737 changed HIUs,737,TRUE
+A13 s14 v4 A1: fm_premiums identical on the 25219 unchanged HIUs,25219,TRUE
+"A13 s14 v4 A1: changed HIUs' credit = max(0, bench - ap x magi x r) (max |dev|)",7.27595761418343e-12,TRUE
+s14 A4 perm reproduces PhaseB_perm_offers (36 cols; worst fed_mcd_B),4.9737991503207e-14,TRUE
+A1 d72 v4 A1: scenario tables identical except magi_proj on 737 changed HIUs,737,TRUE
+A1 d72 v4 A1: fm_premiums identical on the 25219 unchanged HIUs,25219,TRUE
+"A1 d72 v4 A1: changed HIUs' credit = max(0, bench - ap x magi x r) (max |dev|)",7.27595761418343e-12,TRUE
+A13 d72 v4 A1: scenario tables identical except magi_proj on 737 changed HIUs,737,TRUE
+A13 d72 v4 A1: fm_premiums identical on the 25219 unchanged HIUs,25219,TRUE
+"A13 d72 v4 A1: changed HIUs' credit = max(0, bench - ap x magi x r) (max |dev|)",7.27595761418343e-12,TRUE
+"vintage: plain d72 R0 at beta 1.05e-3, theta 0.025657 within 2e-4 of 1.035",1.35625206059142e-05,TRUE
