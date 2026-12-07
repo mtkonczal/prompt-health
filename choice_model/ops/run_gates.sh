@@ -12,7 +12,7 @@
 #     fixtures / a6a3986 reference; ident_d72 and projid_d72 check the d72 default against its own baseline fixtures in
 #     choice_model/tests/fixtures/defaults_d72.rds and choice_model/tests/fixtures/d72/ (written at D72; no reference code).
 #   - D74 (2026-12-07): GATE_SCOPE=current skips the frozen-preset identity steps (ident_legacy, ident_new, projid) for
-#     routine changes. Default GATE_SCOPE=full runs everything; use it before any tag or re-baseline.
+#     routine changes. Default GATE_SCOPE=full runs everything; use it before a release or re-baseline.
 # Add a new test file to the list below when you add one.
 # =============================================================================
 set -u

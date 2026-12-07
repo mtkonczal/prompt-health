@@ -6,7 +6,7 @@ Read `PROJECT_STATE.md` next. It is the single source of truth for the goal, the
 
 ## 1. Non-Negotiable Scientific & Engineering Rules
 
-1. **Default-OFF switches + bit-identical OFF path.** Every change to empirical meaning goes behind a default-OFF `cm_params()` argument or `score_policy()` scenario field. The default `d72` path must stay bit-identical to its fixtures; frozen presets (`s14` at `aa74f84`, `p2`) are checked with the full gate suite before a tag or re-baseline (D74). Add every new parameter field to `new_fields` in `choice_model/tests/test_params.R`.
+1. **Default-OFF switches + bit-identical OFF path.** Every change to empirical meaning goes behind a default-OFF `cm_params()` argument or `score_policy()` scenario field. The default `d72` path must stay bit-identical to its fixtures; frozen presets (`s14` at `aa74f84`, `p2`) are checked with the full gate suite before a release or re-baseline (D74). Add every new parameter field to `new_fields` in `choice_model/tests/test_params.R`.
 2. **Pre-register held-out tests and reported scores (D28, scope per D74).** Before a held-out comparison against an outside score, or a policy score meant for reporting, commit a short `*_decisions.md` and `*_expectations.md` (mechanism, not just direction) in `docs/research/`. Use dated addenda rather than rewriting. Diagnostics need no pre-registration: label them exploratory and never use them to change parameters.
 3. **Never refit to a held-out score.** Report old vs. new side by side. Flag surprises and misses rather than smoothing them.
 4. **Truthfulness & empirical integrity.** Never claim a run, test, or verification that did not execute. Flag any change to sample definition, weighting, deflators, units, or empirical meaning.
@@ -50,7 +50,7 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_param
 # Routine gates: d72 default only (skips frozen-preset identity checks)
 GATE_SCOPE=current bash choice_model/ops/run_gates.sh <scratch>
 
-# Full suite before a tag or re-baseline (~45 min)
+# Full suite before a release or re-baseline (~45 min)
 bash choice_model/ops/run_gates.sh <scratch>
 ```
 Check `rc.txt` for zero nonzero exits and that every identity step run (`ident_d72`, `projid_d72`; plus `ident_legacy`, `ident_new`, `projid` in the full suite) reports `IDENTICAL`. Add any new test file to `choice_model/ops/run_gates.sh`.

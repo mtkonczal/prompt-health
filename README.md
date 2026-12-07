@@ -57,7 +57,7 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R
 ## Key Docs
 
 - **[Research path](path.html)**: owner's view of the enhanced-credit plan in `PROJECT_STATE.md`.
-- **Current model:** PROMPT v0.10 (preset `d72`).
+- **Current model:** PROMPT v0.1.10 (preset `d72`).
 - **`PROJECT_STATE.md`**: source of truth for the goal, finish line, owner decisions and next tasks.
 - **`DECISIONS.md`**: rulings still in force (full D1-D73 log archived in `docs/archive/logs/`).
 - **`AGENTS.md`**: Working rules, pre-registration protocol, compute limits, and known code traps.

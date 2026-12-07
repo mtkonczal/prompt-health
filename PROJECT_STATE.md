@@ -4,7 +4,7 @@
 
 ## Model version
 
-Current: **PROMPT v0.10** = preset `d72` (D73, adopted 2026-12-06). Previous: v0.9 = preset `s14` (Session 14 freeze, `aa74f84`). Cite the version in every result and page. Git tag `v0.10` after the next full gate run (D74c). Any change to the default preset or fitted parameters bumps the version (D75).
+Current: **PROMPT v0.1.10** = preset `d72` (D73, adopted 2026-12-06). Previous: v0.1.9 = preset `s14` (Session 14 freeze, `aa74f84`). All 0.1.x versions iterate on the first build (Thanksgiving 2026); the first release will be 0.2 or 0.3. Cite the version in every result and page. No git tags until release (D75).
 
 ## Goal
 
@@ -12,13 +12,13 @@ Get PROMPT to a state where it makes sense to bring in an outside human reviewer
 
 ## Finish line: the "human-ready" enhanced-credit package
 
-Done when all five exist, from one tagged commit:
+Done when all five exist, from one named commit with a version number:
 
 1. **Scenario grid.** Current law (credits expired) vs. low, medium and high extensions plus the full ARPA/IRA schedule. Each arm reports insured, marketplace, Medicaid, employer coverage, uninsured, benchmark premium, gross PTC and net federal cost, by FPL band. Static 2026 and a 2026-34 path.
 2. **CBO comparison.** The full-extension arm beside 60437 (June 2024), 61734 (September 2025) and S.3385 (temporary), on matched windows.
 3. **Ranges.** `beta` target-vintage sensitivity (D40), 2021 log utility, `v5_notrim` base.
 4. **Methods note and limitations**, including the D34 cost bound stated as a range.
-5. **Reproducibility:** tagged commit, config file, no environment variables.
+5. **Reproducibility:** one commit and version number, config file, no environment variables.
 
 The human statute audit and paid outside review (D34 gate, governance drafts in `docs/research/designs/p5_governance_*.md`) come after this package, using it.
 
@@ -30,12 +30,12 @@ The human statute audit and paid outside review (D34 gate, governance drafts in 
 ## Next tasks, in order
 
 1. Short D28 pre-registration for the grid (mechanism expectations per arm).
-2. Static 2026 grid on v0.10, one script, all arms.
+2. Static 2026 grid on v0.1.10, one script, all arms.
 3. 2026-34 path for the grid, with the cross-vintage CBO comparison in `path.html`. Limit: one session.
 4. Sensitivity runs (finish line item 3).
 5. Draft the methods note and limitations.
 
-## What the model already shows (v0.10, static 2026, full enhanced vs. expired)
+## What the model already shows (v0.1.10, static 2026, full enhanced vs. expired)
 
 | Outcome | PROMPT | CBO | Status |
 |---|---:|---:|---|
@@ -57,7 +57,7 @@ MediKids (blocked on the `mk_family_alt` composite audit), Medicare Buy-In at 55
 ## Gates
 
 - Default `d72` must stay bit-identical to its fixtures: `GATE_SCOPE=current bash choice_model/ops/run_gates.sh <scratch>`.
-- Full suite including frozen `s14`/`p2` presets before any tag or re-baseline: `bash choice_model/ops/run_gates.sh <scratch>` (about 45 min).
+- Full suite including frozen `s14`/`p2` presets before a release or re-baseline: `bash choice_model/ops/run_gates.sh <scratch>` (about 45 min).
 - Last full run: D73 (30 steps exit 0, all IDENTICAL).
 - Default-OFF switch inventory: `docs/archive/logs/PROJECT_STATE_2026-12-07_pre-slim.md` section 2.
 
