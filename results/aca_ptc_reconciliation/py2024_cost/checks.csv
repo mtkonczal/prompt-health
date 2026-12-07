@@ -1,0 +1,77 @@
+metric,actual,expected,tolerance,arm
+CMS all enrollees,20968847,20968847,1e-06,
+CMS APTC recipients,19531827,19531827,1e-06,
+CMS average APTC,527.64,527.64,1e-06,
+KFF US PY2024 price,477,477,1e-06,
+KFF US PY2026 price,625,625,1e-06,
+d72 enhanced gross B,150.662859476251,150.662859476251,1e-06,
+d72 enhancement difference B,48.5505051706376,48.5505051706376,1e-06,
+d72 enhanced legacy monthly mean credit,652.006314666123,652.006314666112,1e-06,
+PY2024 age-40 benchmark AL,564,564,1e-06,
+PY2024 age-40 benchmark AK,889,889,1e-06,
+PY2024 age-40 benchmark AZ,403,403,1e-06,
+PY2024 age-40 benchmark AR,424,424,1e-06,
+PY2024 age-40 benchmark CA,468,468,1e-06,
+PY2024 age-40 benchmark CO,451,451,1e-06,
+PY2024 age-40 benchmark CT,661,661,1e-06,
+PY2024 age-40 benchmark DE,533,533,1e-06,
+PY2024 age-40 benchmark DC,532,532,1e-06,
+PY2024 age-40 benchmark FL,489,489,1e-06,
+PY2024 age-40 benchmark GA,463,463,1e-06,
+PY2024 age-40 benchmark HI,468,468,1e-06,
+PY2024 age-40 benchmark ID,417,417,1e-06,
+PY2024 age-40 benchmark IL,473,473,1e-06,
+PY2024 age-40 benchmark IN,399,399,1e-06,
+PY2024 age-40 benchmark IA,451,451,1e-06,
+PY2024 age-40 benchmark KS,486,486,1e-06,
+PY2024 age-40 benchmark KY,431,431,1e-06,
+PY2024 age-40 benchmark LA,563,563,1e-06,
+PY2024 age-40 benchmark ME,515,515,1e-06,
+PY2024 age-40 benchmark MD,346,346,1e-06,
+PY2024 age-40 benchmark MA,419,419,1e-06,
+PY2024 age-40 benchmark MI,381,381,1e-06,
+PY2024 age-40 benchmark MN,343,343,1e-06,
+PY2024 age-40 benchmark MS,485,485,1e-06,
+PY2024 age-40 benchmark MO,501,501,1e-06,
+PY2024 age-40 benchmark MT,504,504,1e-06,
+PY2024 age-40 benchmark NE,570,570,1e-06,
+PY2024 age-40 benchmark NV,387,387,1e-06,
+PY2024 age-40 benchmark NH,335,335,1e-06,
+PY2024 age-40 benchmark NJ,461,461,1e-06,
+PY2024 age-40 benchmark NM,471,471,1e-06,
+PY2024 age-40 benchmark NY,736,736,1e-06,
+PY2024 age-40 benchmark NC,495,495,1e-06,
+PY2024 age-40 benchmark ND,486,486,1e-06,
+PY2024 age-40 benchmark OH,435,435,1e-06,
+PY2024 age-40 benchmark OK,508,508,1e-06,
+PY2024 age-40 benchmark OR,488,488,1e-06,
+PY2024 age-40 benchmark PA,445,445,1e-06,
+PY2024 age-40 benchmark RI,400,400,1e-06,
+PY2024 age-40 benchmark SC,492,492,1e-06,
+PY2024 age-40 benchmark SD,616,616,1e-06,
+PY2024 age-40 benchmark TN,501,501,1e-06,
+PY2024 age-40 benchmark TX,475,475,1e-06,
+PY2024 age-40 benchmark UT,507,507,1e-06,
+PY2024 age-40 benchmark VT,950,950,1e-06,
+PY2024 age-40 benchmark VA,371,371,1e-06,
+PY2024 age-40 benchmark WA,415,415,1e-06,
+PY2024 age-40 benchmark WV,847,847,1e-06,
+PY2024 age-40 benchmark WI,476,476,1e-06,
+PY2024 age-40 benchmark WY,821,821,1e-06,
+exposure and monthly credit reproduce gross gap B,1.06581410364015e-14,0,1e-06,
+gross credits B,150.662859476251,150.662859476251,1e-06,2026_standard
+single credits B,60.6892245899238,60.6892245899236,1e-06,2026_standard
+family credits B,89.9736348863275,89.9736348863276,1e-06,2026_standard
+marketplace people M,21.2879285434303,21.2879285434303,1e-06,2026_standard
+gross credits B,162.644318636012,162.644318636012,1e-06,2026_fixed
+single credits B,65.1784663737528,65.1784663737527,1e-06,2026_fixed
+family credits B,97.4658522622591,97.4658522622591,1e-06,2026_fixed
+marketplace people M,21.5415740052975,21.5415740052975,1e-06,2026_fixed
+gross credits B,104.780967937674,104.780967937674,1e-06,2024_state_anchor
+single credits B,42.6208502314934,42.6208502314933,1e-06,2024_state_anchor
+family credits B,62.1601177061807,62.1601177061807,1e-06,2024_state_anchor
+marketplace people M,20.1786408375232,20.1786408375232,1e-06,2024_state_anchor
+gross credits B,114.787753413354,114.787753413354,1e-06,2024_national_change
+single credits B,46.5017564736404,46.5017564736404,1e-06,2024_national_change
+family credits B,68.2859969397134,68.2859969397132,1e-06,2024_national_change
+marketplace people M,20.3861950853507,20.3861950853508,1e-06,2024_national_change

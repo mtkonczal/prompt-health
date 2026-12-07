@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Preserve the published KFF extract's byte-level checksum.
+references/kff_marketplace_premiums/kff_average_marketplace_premiums_by_metal_tier_2018_2027.csv -text

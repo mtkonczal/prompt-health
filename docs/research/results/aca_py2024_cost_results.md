@@ -1,0 +1,25 @@
+# D34 observed PY2024 enhanced-credit cost
+
+December 7, 2026. PROMPT's enhanced-credit stock costs $150.66B at the standard modeled 2026 prices, $26.99B above the $123.67B reconstructed from CMS's full-year 2024 data. Applying observed 2024 premium levels reverses that gap. The state-anchored model pays $104.78B, an $18.89B shortfall. The uniform national price-change sensitivity pays $114.79B, an $8.88B shortfall. The latter comes within $1.24 per recipient per month of CMS. Fewer modeled recipient months account for almost all of its remaining gross shortfall.
+
+| Enhanced-credit stock | All member months (M) | Recipient member months (M) | Recipient share | Monthly per recipient | Monthly per enrollee | Gross annual ($B) | Gap vs. CMS ($B) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CMS PY2024 | 251.63 | 234.38 | 93.1% | $527.64 | $491.48 | 123.67 | |
+| d72 2026 standard | 255.46 | 231.07 | 90.5% | $652.01 | $589.78 | 150.66 | +26.99 |
+| d72 2026 fixed-price control | 258.50 | 236.79 | 91.6% | $686.86 | $629.19 | 162.64 | +38.98 |
+| d72 2024 state anchor | 242.14 | 214.48 | 88.6% | $488.55 | $432.72 | 104.78 | -18.89 |
+| d72 2024 national change | 244.63 | 218.06 | 89.1% | $526.40 | $469.22 | 114.79 | -8.88 |
+
+The standard 2026 premium loop lowers silver prices 5.1% under the enhanced schedule. Fixing 2026 prices adds $11.98B. From that fixed-price control, applying KFF state anchors reduces annual gross credits by $57.86B. Applying the observed national ratio ($477/$625) to existing model prices reduces them by $47.86B. Both 2024 arms hold premium factors at 1, so the model's additional benchmark response does not compound the observed price reduction. [Price inputs](../../../results/aca_ptc_reconciliation/py2024_cost/prices.csv) · [Model diagnostics](../../../results/aca_ptc_reconciliation/py2024_cost/diagnostics.csv)
+
+The symmetric decomposition attributes the original $26.99B excess to $28.95B from the monthly amount and -$1.95B from recipient exposure. With state anchors, the $18.89B shortfall splits into $10.11B from exposure and $8.77B from the monthly amount. The model is short 19.91M recipient months and $39.09 per recipient per month. With the national change, the $8.88B shortfall splits into $8.60B from exposure and $0.28B from the monthly amount. The legacy denominator counts all marketplace members on a positive-credit policy. It reproduces $652.0063 and 19.2563M average monthly model recipients at standard 2026 prices. The primary denominator counts eligible members on those same policies. This convention changes national monthly means by at most four cents across the four arms. [National components and both denominators](../../../results/aca_ptc_reconciliation/py2024_cost/national.csv)
+
+The state-anchor gross gap is negative in 26 of 51 jurisdictions. Florida contributes -$8.91B, mostly from lower modeled exposure. California and North Carolina contribute -$3.48B and -$3.19B. New York offsets $4.42B, with excess modeled exposure and credit per recipient. Institutional differences such as BHP and the Essential Plan matter for interpreting these comparisons. As a post hoc check, reweighting each state's modeled monthly credit to the CMS distribution of recipients gives $486.77 in the state-anchor arm and $531.48 in the uniform arm, against CMS's $527.64. The national geographic mix accounts for little of the state-anchor per-recipient gap. [State comparisons](../../../results/aca_ptc_reconciliation/py2024_cost/states.csv)
+
+The observed comparison runs the 2026 model and enrollment calibration at PY2024 nominal premium inputs, retaining 2026 MAGI, eligibility, and plan-price ratios. KFF reports age-40 benchmarks, and the state anchor matches the model's imputed state benchmark to that published level. CMS measures effectuated exposure and advance credits recipients elected, and includes ages and metal tiers outside the model. The gross observation is annualized from CMS recipients and mean advance amounts, with a $0.29M difference between state-summed and directly published national estimates due to rounding. The comparison concerns gross stock payments. The incremental extension cost and the June 2024 CBO projection-vintage entrant check remain separate D34 questions. [Design decisions](../decisions/aca_py2024_cost_decisions.md) · [Registered expectations](../preregistrations/aca_py2024_cost_expectations.md) · [CMS report](https://www.cms.gov/files/document/effectuated-enrollment-early-snapshot-2025-and-full-year-2024-average.pdf) · [KFF premiums](https://www.kff.org/affordable-care-act/state-indicator/average-marketplace-premiums-by-metal-tier/)
+
+Ran all four arms in one thread-pinned R process. All 76 published checks passed, including the prior d72 score, marketplace exposure and dollar identities, and all 51 state premium anchors. [Checks](../../../results/aca_ptc_reconciliation/py2024_cost/checks.csv) · [Input hashes](../../../results/aca_ptc_reconciliation/py2024_cost/manifest.csv)
+
+```bash
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/analysis/d34_py2024_cost.R
+```
