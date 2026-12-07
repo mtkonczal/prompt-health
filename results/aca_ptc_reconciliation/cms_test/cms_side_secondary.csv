@@ -1,0 +1,25 @@
+year,role,metric,cms,model
+2024,primary_held_out,"selections_ge400_m (model: 400%+ stock, CY2026, persons)",1.499924,4.02657434904166
+2024,primary_held_out,selections_total_m,21.44615,21.287928543426
+2024,primary_held_out,fpl_other_m,0.856213,0
+2024,primary_held_out,age_ge65_m,0.35789,0
+2024,primary_held_out,share_age_45_54_of_0_64,0.193870500473558,0.168998473748433
+2024,primary_held_out,"oep_recipient_mean_monthly_aptc (model: credit per positive-credit person, monthly, 2026 $)",536.207992386833,652.006314666112
+2022,replication_held_out,"selections_ge400_m (model: 400%+ stock, CY2026, persons)",1.097546,4.02657434904166
+2022,replication_held_out,selections_total_m,14.511077,21.287928543426
+2022,replication_held_out,fpl_other_m,0.924515,0
+2022,replication_held_out,age_ge65_m,0.235603,0
+2022,replication_held_out,share_age_45_54_of_0_64,0.19677488756088,0.168998473748433
+2022,replication_held_out,"oep_recipient_mean_monthly_aptc (model: credit per positive-credit person, monthly, 2026 $)",505.293412545938,652.006314666112
+2023,replication_held_out,"selections_ge400_m (model: 400%+ stock, CY2026, persons)",,4.02657434904166
+2023,replication_held_out,selections_total_m,16.35703,21.287928543426
+2023,replication_held_out,fpl_other_m,0.81073,0
+2023,replication_held_out,age_ge65_m,0.287715,0
+2023,replication_held_out,share_age_45_54_of_0_64,0.197977404544732,0.168998473748433
+2023,replication_held_out,"oep_recipient_mean_monthly_aptc (model: credit per positive-credit person, monthly, 2026 $)",525.879392044328,652.006314666112
+2025,context_not_held_out,"selections_ge400_m (model: 400%+ stock, CY2026, persons)",1.636769,4.02657434904166
+2025,context_not_held_out,selections_total_m,24.319713,21.287928543426
+2025,context_not_held_out,fpl_other_m,0.912879,0
+2025,context_not_held_out,age_ge65_m,0.412938,0
+2025,context_not_held_out,share_age_45_54_of_0_64,0.189025493615407,0.168998473748433
+2025,context_not_held_out,"oep_recipient_mean_monthly_aptc (model: credit per positive-credit person, monthly, 2026 $)",550.323888187101,652.006314666112

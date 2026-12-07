@@ -1,0 +1,13 @@
+year,role,endpoint,cms_point,cms_lo,cms_hi,model,note,disc_lo,disc_hi,verdict
+2024,primary_held_out,P1,0.0728474302762558,0.0541549658435547,0.111727425591301,0.18914824619159,Manski: FPL_OTHR all <400 (low) / all >=400 (high); Age_GE65 removed from >400 numerator (low) / lower bands (high),0.0774208206002894,0.134993280348035,fail
+2024,primary_held_out,P2,0.243589948467504,0.243589948467504,0.243589948467504,0.22005506389422,65+ excluded exactly; no interval,-0.0235348845732842,-0.0235348845732842,pass
+2024,primary_held_out,P3,0.58908496797199,0.463827466259321,0.680551792316204,0.78635561732025,"tier bounds: unknown bronze <400 & S/G >=400 (low), reverse (high); OTHR NR in 3 metal rows (residual share used)",0.105803825004047,0.322528151060929,fail
+2022,replication_held_out,P1,0.0807817312429738,0.0603792910834344,0.141645804545614,0.18914824619159,Manski: FPL_OTHR all <400 (low) / all >=400 (high); Age_GE65 removed from >400 numerator (low) / lower bands (high),0.0475024416459756,0.128768955108156,inconclusive
+2022,replication_held_out,P2,0.282759017355056,0.282759017355056,0.282759017355056,0.22005506389422,65+ excluded exactly; no interval,-0.0627039534608358,-0.0627039534608358,fail
+2022,replication_held_out,P3,,,,0.78635561732025,"NOT COMPUTED: PY2022 metal file: 6 metal rows with NR/missing in Cnsmr or >400% shares (NV,NY)",,,not_computed
+2023,replication_held_out,P1,,,,0.18914824619159,"NOT COMPUTED: PY2023 state-level missing FPL_400_500,FPL_GT500 (DC)",,,not_computed
+2023,replication_held_out,P2,0.27375630773612,0.27375630773612,0.27375630773612,0.22005506389422,65+ excluded exactly; no interval,-0.0537012438419005,-0.0537012438419005,fail
+2023,replication_held_out,P3,,,,0.78635561732025,"NOT COMPUTED: PY2023 metal file: 7 metal rows with NR/missing in Cnsmr or >400% shares (DC,NM,NY)",,,not_computed
+2025,context_not_held_out,P1,0.0699269709008916,0.0511918065067329,0.106649600374789,0.18914824619159,Manski: FPL_OTHR all <400 (low) / all >=400 (high); Age_GE65 removed from >400 numerator (low) / lower bands (high),0.0824986458168009,0.137956439684857,fail
+2025,context_not_held_out,P2,0.229805490243977,0.229805490243977,0.229805490243977,0.22005506389422,65+ excluded exactly; no interval,-0.00975042634975692,-0.00975042634975692,pass
+2025,context_not_held_out,P3,0.592493955994622,0.464992756853372,0.680961903555499,0.78635561732025,"tier bounds: unknown bronze <400 & S/G >=400 (low), reverse (high); OTHR NR in 0 metal rows (residual share used)",0.105393713764751,0.321362860466878,fail

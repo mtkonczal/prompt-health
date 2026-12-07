@@ -1,0 +1,27 @@
+year,role,source,metric,cms,model
+2024,primary_held_out,"data.cms.gov annual effectuated, all platforms",effectuated_enrollment_m,20.968847,21.287928543426
+2024,primary_held_out,"data.cms.gov annual effectuated, all platforms",avg_aptc_monthly_recipients,527.64,652.006314666112
+2022,replication_held_out,"data.cms.gov annual effectuated, all platforms",effectuated_enrollment_m,13.477029,21.287928543426
+2022,replication_held_out,"data.cms.gov annual effectuated, all platforms",avg_aptc_monthly_recipients,504.13,652.006314666112
+2023,replication_held_out,"data.cms.gov annual effectuated, all platforms",effectuated_enrollment_m,16.153121,21.287928543426
+2023,replication_held_out,"data.cms.gov annual effectuated, all platforms",avg_aptc_monthly_recipients,519.56,652.006314666112
+2025,context_not_held_out,"data.cms.gov annual effectuated, all platforms",effectuated_enrollment_m,22.085132,21.287928543426
+2025,context_not_held_out,"data.cms.gov annual effectuated, all platforms",avg_aptc_monthly_recipients,542.53,652.006314666112
+2024,primary_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),avg_monthly_enrollment_m_lo,15.994265,21.287928543426
+2024,primary_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),avg_monthly_enrollment_m_hi,16.001375,21.287928543426
+2024,primary_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_fpl_gt400_lo,0.049190960151862,0.18914824619159
+2024,primary_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_fpl_gt400_hi,0.0521301228909237,0.18914824619159
+2024,primary_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_age_55plus_lo,0.227925850122255,0.22005506389422
+2024,primary_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_age_55plus_hi,0.229161952737434,0.22005506389422
+2022,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),avg_monthly_enrollment_m_lo,9.532761,21.287928543426
+2022,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),avg_monthly_enrollment_m_hi,9.541191,21.287928543426
+2022,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_fpl_gt400_lo,0.0626197505112307,0.18914824619159
+2022,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_fpl_gt400_hi,0.067168053410759,0.18914824619159
+2022,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_age_55plus_lo,0.281984607582009,0.22005506389422
+2022,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_age_55plus_hi,0.284002609527292,0.22005506389422
+2023,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),avg_monthly_enrollment_m_lo,12.140957,21.287928543426
+2023,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),avg_monthly_enrollment_m_hi,12.148677,21.287928543426
+2023,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_fpl_gt400_lo,0.0620417350794659,0.18914824619159
+2023,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_fpl_gt400_hi,0.0656484492944008,0.18914824619159
+2023,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_age_55plus_lo,0.259648602065888,0.22005506389422
+2023,replication_held_out,HC.gov issuer-level effectuated (avg monthly enrollment; * cells bounded 0..10),share_age_55plus_hi,0.261283109725205,0.22005506389422
