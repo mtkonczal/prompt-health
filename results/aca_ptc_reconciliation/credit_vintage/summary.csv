@@ -1,0 +1,7 @@
+item,value
+r(0.89),0.9835
+label at 0.89,price vintage
+break-even scale s*,0.9021
+s* within 0.85-0.92,within
+0.85 / phi(0.89),0.9017
+lt400 entrants shift at 0.89 vs 1 (pct),0.78
