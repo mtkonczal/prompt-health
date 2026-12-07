@@ -61,6 +61,8 @@ The two are not like-for-like:
 
 The ACS gap implies a model response about 7 to 18 times the observed one. The registered expiration contrast (E1) put the model's 400%+ response at 1.4 to 2.5 times the observed. Until the two are reconciled, Reviewer2 reads the ACS gap as pointing more to measurement than to the model. The Conductor agrees that it cannot carry a verdict, and notes that its direction matches the held-out PY2024 stock test, where the model's 400%+ share was 18.9% against 7.3% observed.
 
+**Addendum, 2026-12-07.** The registered follow-up (`aca_acs_size_test_results.md`) found the 2022 gap at 6.8x but labeled the direct-purchase-only instrument measurement-limited (it captured 0.43 of CMS growth), so this observation no longer counts as support for hypothesis 2.
+
 **Pre-registerable follow-up.** ACS 2019 to 2022 (2022 not yet read): the age-standardized change in the under-65 individual-coverage rate at 400%+ against the model's change in the same rate, with an E1-style ratio band and the vintage bias registered as pushing the ACS change down. The protocol must disclose that 2019 and 2023 were seen. The clean held-out version is ACS 2025 to 2026, expected around September 2027. Pre-ARPA CMS open-enrollment counts, bounded with the unknown-income column, are a weaker cross-check.
 
 ## What it means

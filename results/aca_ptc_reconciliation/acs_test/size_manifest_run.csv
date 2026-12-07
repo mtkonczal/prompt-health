@@ -1,0 +1,17 @@
+item,value
+zip_sha256_2019,18e4ece4cc24781c01e8046c2d5afbabeb1f15452ddec43f60fdf3b1f6e67b92
+zip_sha256_2022,687a97773d0fdfec6c624ea6bf48466f12059d3ee80283a2ad8604ea7a66231e
+zip_sha256_2023,98b6ecb14b4830d1f2b54c265a5bd997828415c2dab14e17369c40e98b78d9d4
+zip_sha256_2024,afdc6d90c6e2f0bab365ed32d95ba4c4d8ac651162f46ac7861295b2dc469894
+cms_xlsx_md5,4fd698d4f83ff00ccc15243e179eeab3
+cms_avg_monthly_2019,9810613
+cms_avg_monthly_2022,13477029
+model_size_side_csv_md5,f71510b2fc3e4e89c507ecb1c51b383f
+script_md5,ac6731a75afe62b56a939e4c991e60d2
+protocol_commit,217b7dd (decisions) + reviewer2 ruling 10
+r_version,R version 4.4.2 (2024-10-31)
+data.table_version,1.18.4
+git_head,4c80f1faba56547e0eefabe7a875467e96eeea61
+run_start,2026-12-07 12:37:04
+run_minutes,1.9
+final_label_primary,"fail high, measurement-limited, capture-sensitive"

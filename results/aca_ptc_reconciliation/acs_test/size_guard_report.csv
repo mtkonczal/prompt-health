@@ -1,0 +1,36 @@
+guard,passed,detail
+model_csv_tracked,TRUE,results/aca_ptc_reconciliation/acs_test/model_size_side.csv
+model_csv_unchanged_at_HEAD,TRUE,results/aca_ptc_reconciliation/acs_test/model_size_side.csv
+model_csv_md5,TRUE,f71510b2fc3e4e89c507ecb1c51b383f
+script_tracked,TRUE,choice_model/analysis/acs_size_test.R
+script_unchanged_at_HEAD,TRUE,choice_model/analysis/acs_size_test.R
+model_unique_keys,TRUE,cutoff|level|age|metric
+model_P_share_sums_to_1_350,TRUE,sum = 1
+model_P_share_sums_to_1_400,TRUE,sum = 1
+model_P_share_sums_to_1_450,TRUE,sum = 1
+model_d_rate_pp_400,TRUE,registered 2.22194961708543
+model_cells_reproduce_total_350,TRUE,""
+model_cells_reproduce_band1_350,TRUE,""
+model_cells_reproduce_band2_350,TRUE,""
+model_cells_reproduce_band3_350,TRUE,""
+model_cells_reproduce_band4_350,TRUE,""
+model_cells_reproduce_total_400,TRUE,""
+model_cells_reproduce_band1_400,TRUE,""
+model_cells_reproduce_band2_400,TRUE,""
+model_cells_reproduce_band3_400,TRUE,""
+model_cells_reproduce_band4_400,TRUE,""
+model_cells_reproduce_total_450,TRUE,""
+model_cells_reproduce_band1_450,TRUE,""
+model_cells_reproduce_band2_450,TRUE,""
+model_cells_reproduce_band3_450,TRUE,""
+model_cells_reproduce_band4_450,TRUE,""
+acs_2019_all_person_guards,TRUE,"sha 18e4ece4cc24781c01e8046c2d5afbabeb1f15452ddec43f60fdf3b1f6e67b92, total 328239523, max replicate dev 0.0000"
+acs_a2_decomp_13_rows,TRUE,""
+acs_2019_cell_rate_reproduces_age_test,TRUE,max rel diff 3.25e-15
+acs_2019_cell_pop_reproduces_age_test,TRUE,max rel diff 0.00e+00
+cms_xlsx_md5_matches_manifest,TRUE,4fd698d4f83ff00ccc15243e179eeab3
+cms_2019_state_sum_equals_total,TRUE,states 9810613 vs total 9810613
+cms_2022_state_sum_equals_total,TRUE,states 13477029 vs total 13477029
+acs_2022_all_person_guards,TRUE,"sha 687a97773d0fdfec6c624ea6bf48466f12059d3ee80283a2ad8604ea7a66231e, total 333287562, max replicate dev 0.0000"
+acs_2023_all_person_guards,TRUE,"sha 98b6ecb14b4830d1f2b54c265a5bd997828415c2dab14e17369c40e98b78d9d4, total 334914896, max replicate dev 0.0000"
+acs_2024_all_person_guards,TRUE,"sha afdc6d90c6e2f0bab365ed32d95ba4c4d8ac651162f46ac7861295b2dc469894, total 340110990, max replicate dev 0.0000"
