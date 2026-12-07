@@ -1,0 +1,7 @@
+case,rule,benchmark,contribution,premium,statutory_credit,model_rule_credit,note,model_minus_statutory
+couple_60_62_450pct,family = sum of age-rated members; one contribution,33522,8089.875,33522,25432.125,25432.125,MAGI 95175; factors 2.714 + 2.873,0
+split_worker_220pct_SM1,worker on ESI; credit on spouse + kids; full contribution,17322,1980.44,17322,15341.56,15341.56,MAGI 70730; firewall cut 7045; worker barred,0
+split_worker_220pct_mB_all_on_marketplace,worker on marketplace pays full price; credit capped at eligible members' premium,17322,1980.44,17322,15341.56,15341.56,same credit as SM1; must be counted once,0
+four_kids_under21_300pct,three oldest children under 21 rated,30864,7767,30864,23097,23097,rated sum 5.144 (5-year-old excluded),0
+dependent_23_alone_500pct,statute: full tax-family contribution vs. the dependent's benchmark,6000,13663.75,6000,0,3412.16856060606,model rule charges bench_share 0.1894 of the contribution,3412.16856060606
+hiu_spanning_two_tax_units,statute: one credit per tax family; model rule: head's income for the whole HIU,13974,1689.45686900958,13974,6974.54313099042,12284.5431309904,"head 255.6% FPL, grandparent unit 425.5% FPL",5310

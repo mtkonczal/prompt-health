@@ -177,3 +177,40 @@ Not obtained: CBO Feb 2026 *Federal Subsidies for Health Insurance* (51298); cbo
 Note on git: `.gitignore` excludes `references/**/*.pdf`, so the PDFs in `external/other_models/` exist only on this machine; the saved HTML pages and `SHA256SUMS.txt` are committed. Re-download from the URLs in `../other_model_estimates.md` if needed.
 
 `medicaid_chip_takeup_sources.md` (added 2026-11-28): sourced Medicaid/CHIP take-up figures found in this folder, with file and page (search for the pub-child fix).
+
+## CMS Marketplace OEP public use files, PY2022-PY2026 (downloaded 2026-12-07, D34)
+
+In `cms_oep_puf/<year>/`. Landing pages: `https://www.cms.gov/data-research/statistics-trends-reports/marketplace-products/<year>-marketplace-open-enrollment-period-public-use-files`. Each zip is also extracted to a sibling folder (CSV and XLSX). Not downloaded: ZIP-code-level files and the cumulative plan-design file (listed on the same pages). The 2025 and 2026 files are byte-identical (md5) to the copies in `data/raw/cms_oep_{2025,2026}_2026-11-25/`. Inventory: `docs/research/results/d34_working_notes/cms_puf_inventory.md`.
+
+| File | URL | md5 |
+|---|---|---|
+| `cms_oep_puf/2022/2022-public-use-files-definitions.pdf` | https://www.cms.gov/files/document/2022-public-use-files-definitions.pdf | 159128ce89ecc0d04482afb702603c62 |
+| `cms_oep_puf/2022/2022-public-use-files-faqs.pdf` | https://www.cms.gov/files/document/2022-public-use-files-faqs.pdf | 5629506111764fbe31586d700fde4e99 |
+| `cms_oep_puf/2022/2022-oep-county-level-public-use-file.zip` | https://www.cms.gov/files/zip/2022-oep-county-level-public-use-file.zip | 138675a33bc41000e790914b8173e141 |
+| `cms_oep_puf/2022/2022-oep-snapshot-public-use-file.zip` | https://www.cms.gov/files/zip/2022-oep-snapshot-public-use-file.zip | bbc6830689ade1a0da2ba9c6f0762481 |
+| `cms_oep_puf/2022/2022-oep-state-level-public-use-file.zip` | https://www.cms.gov/files/zip/2022-oep-state-level-public-use-file.zip | b87176a02f8066f145c2196e4a960609 |
+| `cms_oep_puf/2022/2022-oep-state-metal-level-and-enrollment-status-public-use-file.zip` | https://www.cms.gov/files/zip/2022-oep-state-metal-level-and-enrollment-status-public-use-file.zip | a6441e809eb1552f71e2152253f2cc54 |
+| `cms_oep_puf/2023/2023-public-use-files-definitions.pdf` | https://www.cms.gov/files/document/2023-public-use-files-definitions.pdf | 9c223400e4e97708a3b9d444c81363a3 |
+| `cms_oep_puf/2023/2023-public-use-files-faqs.pdf` | https://www.cms.gov/files/document/2023-public-use-files-faqs.pdf | d547ab9d369ba849ddda88f6f53dedfa |
+| `cms_oep_puf/2023/2023-oep-county-level-public-use-file.zip` | https://www.cms.gov/files/zip/2023-oep-county-level-public-use-file.zip | 8def798dbc1e6cb15509dbc3b496d65a |
+| `cms_oep_puf/2023/2023-oep-snapshot-public-use-file.zip` | https://www.cms.gov/files/zip/2023-oep-snapshot-public-use-file.zip | fca23ac458490d18bf306226233d8c37 |
+| `cms_oep_puf/2023/2023-oep-state-level-public-use-file.zip` | https://www.cms.gov/files/zip/2023-oep-state-level-public-use-file.zip | 6141f1630aeff3a03ba7bbf8605a3584 |
+| `cms_oep_puf/2023/2023-oep-state-metal-level-and-enrollment-status-public-use-file.zip` | https://www.cms.gov/files/zip/2023-oep-state-metal-level-and-enrollment-status-public-use-file.zip | fabaf801b948963b21c649febef484d2 |
+| `cms_oep_puf/2024/2024-public-use-files-definitions.pdf` | https://www.cms.gov/files/document/2024-public-use-files-definitions.pdf | de3ea260e218a341969fae925e801da7 |
+| `cms_oep_puf/2024/2024-public-use-files-faqs.pdf` | https://www.cms.gov/files/document/2024-public-use-files-faqs.pdf | 25467594aa353f1b7257b9561b9ba415 |
+| `cms_oep_puf/2024/2024-oep-county-level-public-use-file.zip` | https://www.cms.gov/files/zip/2024-oep-county-level-public-use-file.zip | ffad32505791eaad73d7a7c6596c3e7f |
+| `cms_oep_puf/2024/2024-oep-snapshot-public-use-file.zip` | https://www.cms.gov/files/zip/2024-oep-snapshot-public-use-file.zip | 6149367d63df4801c59d0aadd2d72a3a |
+| `cms_oep_puf/2024/2024-oep-state-level-public-use-file.zip` | https://www.cms.gov/files/zip/2024-oep-state-level-public-use-file.zip | e13de767d2627e5d8dd0805e8096c7ba |
+| `cms_oep_puf/2024/2024-oep-state-metal-level-and-enrollment-status-public-use-file.zip` | https://www.cms.gov/files/zip/2024-oep-state-metal-level-and-enrollment-status-public-use-file.zip | 48ff8c04aad6c72c8faa9ce57e200d10 |
+| `cms_oep_puf/2025/2025-public-use-files-definitions.pdf` | https://www.cms.gov/files/document/2025-public-use-files-definitions.pdf | c9b79e5ed2dc6ee26ba5e3538c3b7f55 |
+| `cms_oep_puf/2025/2025-public-use-files-faqs.pdf` | https://www.cms.gov/files/document/2025-public-use-files-faqs.pdf | 2bef22c1269ff45934f498c0ab5a4e5a |
+| `cms_oep_puf/2025/2025-oep-county-level-public-use-file.zip` | https://www.cms.gov/files/zip/2025-oep-county-level-public-use-file.zip | 8cdd23762954e8a17828bbf42b6725a5 |
+| `cms_oep_puf/2025/2025-oep-snapshot-public-use-file.zip` | https://www.cms.gov/files/zip/2025-oep-snapshot-public-use-file.zip | 0fcf591340a7b1b72db86d3804454524 |
+| `cms_oep_puf/2025/2025-oep-state-level-public-use-file.zip` | https://www.cms.gov/files/zip/2025-oep-state-level-public-use-file.zip | c62b1da3f6bfd281a2fd21a325d2f5de |
+| `cms_oep_puf/2025/2025-oep-state-metal-level-and-enrollment-status-public-use-file.zip` | https://www.cms.gov/files/zip/2025-oep-state-metal-level-and-enrollment-status-public-use-file.zip | b6143800ec65647aa87c2765089629e3 |
+| `cms_oep_puf/2026/2026-public-use-files-definitions.pdf` | https://www.cms.gov/files/document/2026-public-use-files-definitions.pdf | c4b9201e062affeaf040e3148c418f80 |
+| `cms_oep_puf/2026/2026-public-use-files-faqs.pdf` | https://www.cms.gov/files/document/2026-public-use-files-faqs.pdf | e933a6dff9fa2da81dc960f9b0bf6100 |
+| `cms_oep_puf/2026/2026-oep-county-level-public-use-file.zip` | https://www.cms.gov/files/zip/2026-oep-county-level-public-use-file.zip | 015dc66586e87b8a00a8f0c8bbbd047b |
+| `cms_oep_puf/2026/2026-oep-snapshot-public-use-file.zip` | https://www.cms.gov/files/zip/2026-oep-snapshot-public-use-file.zip | 477786e694b3b90adc2e22683247c772 |
+| `cms_oep_puf/2026/2026-oep-state-level-public-use-file.zip` | https://www.cms.gov/files/zip/2026-oep-state-level-public-use-file.zip | e76d1d1febd9eebacf6e9259dc9296b7 |
+| `cms_oep_puf/2026/2026-oep-state-metal-level-enrollment-status-public-use-file.zip` | https://www.cms.gov/files/zip/2026-oep-state-metal-level-enrollment-status-public-use-file.zip | 7c9ef28fd4a7c661d1416bef099c2902 |
