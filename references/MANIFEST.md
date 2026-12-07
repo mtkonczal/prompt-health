@@ -246,3 +246,13 @@ In `cms_effectuated/`. Index pages: https://www.cms.gov/marketplace/resources/da
 | `cms_effectuated/issuer_level/2018-2024-sbe-issuer-level-enrollment-puf-methodology.pdf` | https://www.cms.gov/files/document/2018-2024-sbe-issuer-level-enrollment-puf-methodology.pdf | 59eaf8ce311f9cfb24118269e5194500 |
 | `cms_effectuated/data_cms_gov/Health_Insurance_Exchanges_Monthly_Effectuated_Enrollment_Data_asof_20260505.csv` | https://data.cms.gov/sites/default/files/2026-06/f4dc299e-e04d-49af-8224-35b47f309735/Health%20Insurance%20Exchanges%20Monthly%20Effectuated%20Enrollment%20Data_asof_20260505.csv | 17982a6291f24edc768beb93484360b3 |
 | `cms_effectuated/data_cms_gov/Health_Insurance_Exchanges_Annual_Effectuated_Enrollment_Data_asof_20260421.csv` | https://data.cms.gov/sites/default/files/2026-05/2836bf59-0829-49b6-8439-f4132a79c2ce/Health%20Insurance%20Exchanges%20Annual%20Effectuated%20Enrollment%20Data_asof_20260421.csv | 4a78cb4d15cf3dc6435104f9e494b1a1 |
+
+## State-contrast inputs (2026-12-07, D34)
+
+- **data.cms.gov monthly effectuated enrollment, latest edition.** The data.cms.gov catalog entry "Health Insurance Exchanges Monthly Effectuated Enrollment : 2026-02-01" (modified 2026-06-26) lists one CSV, https://data.cms.gov/sites/default/files/2026-06/f4dc299e-e04d-49af-8224-35b47f309735/Health%20Insurance%20Exchanges%20Monthly%20Effectuated%20Enrollment%20Data_asof_20260505.csv, and two API datasets (1829fdb3-a6f9-4036-856a-3af1f7828c8c, 90d41853-9bbc-449c-87c7-5dcb39789de1). Re-downloaded 2026-12-07: byte-identical to the file already filed (`cms_effectuated/data_cms_gov/Health_Insurance_Exchanges_Monthly_Effectuated_Enrollment_Data_asof_20260505.csv`, md5 17982a6291f24edc768beb93484360b3). Both API datasets return 6,588 rows that match the CSV exactly (sorted-row hash). No separate restated edition exists, so the 2026-06-26 edition and the 2026-05-05 edition are the same file.
+
+| File | URL | md5 |
+|---|---|---|
+| `kff_marketplace_premiums/kff_average_marketplace_premiums_by_metal_tier_2026-12-07.html` | https://www.kff.org/affordable-care-act/state-indicator/average-marketplace-premiums-by-metal-tier/ (page as served 2026-12-07) | 2706fb7c05966cfb866554e87523f9c7 |
+| `kff_marketplace_premiums/kff_average_marketplace_premiums_by_metal_tier_2018_2027.csv` | extracted from the page's embedded `gdocsObject` (timeframes 2018-2027; monthly premiums for a 40-year-old, county values weighted by plan selections) | 7a63ab3ab06e6205e4e0f13d8e777e3a |
+| `kff_marketplace_premiums/kff_notes.txt` | notes/sources table from the same object | 57f5d5de588960cfe0aa13c68c414f66 |
