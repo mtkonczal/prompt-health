@@ -13,7 +13,7 @@ Team working for the owner, Mike Konczal, in
   (CBO/JCT, RAND COMPARE, Urban HIPSM style). Read-only: no R, no edits, no commits.
   Reviews every pre-registration, code change and interpretation, and rules on what
   is and is not acceptable for the model.
-- **Final Reviewer** (Gemini 4 Neon via agy): read-only. Called only for targeted
+- **Final Reviewer** (Gemini 4 Neon via agy): RETIRED by the owner 2026-12-07 (stalled on a sign-off). Formerly read-only. Called only for targeted
   disputes where Conductor and Reviewer disagree after argument. Its ruling settles
   the dispute unless the owner overrides; serious unresolved points go to the owner.
 

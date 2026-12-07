@@ -214,3 +214,35 @@ In `cms_oep_puf/<year>/`. Landing pages: `https://www.cms.gov/data-research/stat
 | `cms_oep_puf/2026/2026-oep-snapshot-public-use-file.zip` | https://www.cms.gov/files/zip/2026-oep-snapshot-public-use-file.zip | 477786e694b3b90adc2e22683247c772 |
 | `cms_oep_puf/2026/2026-oep-state-level-public-use-file.zip` | https://www.cms.gov/files/zip/2026-oep-state-level-public-use-file.zip | e76d1d1febd9eebacf6e9259dc9296b7 |
 | `cms_oep_puf/2026/2026-oep-state-metal-level-enrollment-status-public-use-file.zip` | https://www.cms.gov/files/zip/2026-oep-state-metal-level-enrollment-status-public-use-file.zip | 7c9ef28fd4a7c661d1416bef099c2902 |
+
+## CMS effectuated enrollment reports, tables and issuer-level PUFs, PY2022-PY2024 (downloaded 2026-12-07, D34)
+
+In `cms_effectuated/`. Index pages: https://www.cms.gov/marketplace/resources/data/archive, https://www.cms.gov/marketplace/resources/forms-reports-other, https://www.cms.gov/marketplace/resources/data/issuer-level-enrollment-data, https://data.cms.gov/data.json. Also includes the CMS OEP final reports for 2022-2024. The annual data.cms.gov CSV is byte-identical to `data/raw/cms_effectuated_enrollment_2026-11-25/`. Inventory: `docs/research/results/d34_working_notes/cms_effectuated_inventory.md`.
+
+| File | URL | md5 |
+|---|---|---|
+| `cms_effectuated/early-2023-and-full-year-2022-effectuated-enrollment-report.pdf` | https://www.cms.gov/files/document/early-2023-and-full-year-2022-effectuated-enrollment-report.pdf | dacc1fa1bf8e55237dc93c973c72b5a3 |
+| `cms_effectuated/early-2024-and-full-year-2023-effectuated-enrollment-report.pdf` | https://www.cms.gov/files/document/early-2024-and-full-year-2023-effectuated-enrollment-report.pdf | 4062f37464b3afc9c199229b79816153 |
+| `cms_effectuated/effectuated-enrollment-early-snapshot-2025-and-full-year-2024-average.pdf` | https://www.cms.gov/files/document/effectuated-enrollment-early-snapshot-2025-and-full-year-2024-average.pdf | 6b380a0a74ebd2445ae413e59afb151f |
+| `cms_effectuated/effectuated-enrollment-full-year-2016-2022.xlsx` | https://www.cms.gov/files/document/effectuated-enrollment-full-year-2016-2022.xlsx | 4fd698d4f83ff00ccc15243e179eeab3 |
+| `cms_effectuated/effectuated-enrollment-full-year-2016-2023.xlsx` | https://www.cms.gov/files/document/effectuated-enrollment-full-year-2016-2023.xlsx | 690fda0fd38199d220ddd0cffd6b19ac |
+| `cms_effectuated/full-year-effectuated-enrollment-tables.xlsx` | https://www.cms.gov/files/document/full-year-effectuated-enrollment-tables.xlsx | 209c4ed8430fa798924898ca7eb10f12 |
+| `cms_effectuated/february-effectuated-enrollment-tables.xlsx` | https://www.cms.gov/files/document/february-effectuated-enrollment-tables.xlsx | 79e271ce258c8c37478e05a5bc92ba9b |
+| `cms_effectuated/first-half-effectuated-enrollment-tables-2017-2024.xlsx` | https://www.cms.gov/files/document/first-half-effectuated-enrollment-tables-2017-2024.xlsx | bc5576c7ef3d57ffda37c4cdbcd1e205 |
+| `cms_effectuated/first-half-effectuated-enrollment-tables.xlsx` | https://www.cms.gov/files/document/first-half-effectuated-enrollment-tables.xlsx | 9551cdd3f3e628c1d1138c993980fb6d |
+| `cms_effectuated/first-five-months-effectuated-enrollment-tables.xlsx` | https://www.cms.gov/files/document/first-five-months-effectuated-enrollment-tables.xlsx | f55113a48930d540a686f721c83562c6 |
+| `cms_effectuated/2021-2022-feb-effectuated-enrollment-tables.xlsx` | https://www.cms.gov/files/document/2021-2022-feb-effectuated-enrollment-tables.xlsx | e6b6a3f14e7def2ebc4a8eaeb6fe32e2 |
+| `cms_effectuated/2021-2022-effectuated-enrollment-tables-first-six-months.xlsx` | https://www.cms.gov/files/document/2021-2022-effectuated-enrollment-tables-first-six-months.xlsx | ec6da2bc13fe9481e75871888adb4ecb |
+| `cms_effectuated/health-insurance-exchanges-2022-open-enrollment-report-final.pdf` | https://www.cms.gov/files/document/health-insurance-exchanges-2022-open-enrollment-report-final.pdf | 4a1b3a31795c46a931a54c4af8b4f528 |
+| `cms_effectuated/health-insurance-exchanges-2023-open-enrollment-report-final.pdf` | https://www.cms.gov/files/document/health-insurance-exchanges-2023-open-enrollment-report-final.pdf | 79e07a9c0096a5cc177af037754d8347 |
+| `cms_effectuated/health-insurance-exchanges-2024-open-enrollment-report-final.pdf` | https://www.cms.gov/files/document/health-insurance-exchanges-2024-open-enrollment-report-final.pdf | 78a52a19676fe055e24445fc48fa3a51 |
+| `cms_effectuated/issuer_level/2022-issuer-level-enrollment-puf.xlsx` | https://www.cms.gov/files/document/2022-issuer-level-enrollment-puf.xlsx | c40e5b7b1ee071e7c230e1d39489a5b9 |
+| `cms_effectuated/issuer_level/2022-issuer-level-enrollment-puf-methodology.pdf` | https://www.cms.gov/files/document/2022-issuer-level-enrollment-puf-methodology.pdf | e3eb16fc74b897fe18ae050e451c7463 |
+| `cms_effectuated/issuer_level/2023-issuer-level-enrollment-puf.xlsx` | https://www.cms.gov/files/document/2023-issuer-level-enrollment-puf.xlsx | 80f18c41a3eae145722a889b5b4d297f |
+| `cms_effectuated/issuer_level/2023-issuer-level-enrollment-puf-methodology.pdf` | https://www.cms.gov/files/document/2023-issuer-level-enrollment-puf-methodology.pdf | 2ceed03dc64009aa6cb0f39888e8547a |
+| `cms_effectuated/issuer_level/2024-issuer-level-enrollment-puf.xlsx` | https://www.cms.gov/files/document/2024-issuer-level-enrollment-puf.xlsx | 169f7b8dda5ffd291e89236d48e3a80c |
+| `cms_effectuated/issuer_level/2024-issuer-level-enrollment-puf-methodology.pdf` | https://www.cms.gov/files/document/2024-issuer-level-enrollment-puf-methodology.pdf | 0bb7005126fceeaf49ed1bd9d5ecd527 |
+| `cms_effectuated/issuer_level/2018-2024-sbe-issuer-level-enrollment-puf.xlsx` | https://www.cms.gov/files/document/2018-2024-sbe-issuer-level-enrollment-puf.xlsx | 8aa59f51bce678c38707e95bf7b6817b |
+| `cms_effectuated/issuer_level/2018-2024-sbe-issuer-level-enrollment-puf-methodology.pdf` | https://www.cms.gov/files/document/2018-2024-sbe-issuer-level-enrollment-puf-methodology.pdf | 59eaf8ce311f9cfb24118269e5194500 |
+| `cms_effectuated/data_cms_gov/Health_Insurance_Exchanges_Monthly_Effectuated_Enrollment_Data_asof_20260505.csv` | https://data.cms.gov/sites/default/files/2026-06/f4dc299e-e04d-49af-8224-35b47f309735/Health%20Insurance%20Exchanges%20Monthly%20Effectuated%20Enrollment%20Data_asof_20260505.csv | 17982a6291f24edc768beb93484360b3 |
+| `cms_effectuated/data_cms_gov/Health_Insurance_Exchanges_Annual_Effectuated_Enrollment_Data_asof_20260421.csv` | https://data.cms.gov/sites/default/files/2026-05/2836bf59-0829-49b6-8439-f4132a79c2ce/Health%20Insurance%20Exchanges%20Annual%20Effectuated%20Enrollment%20Data_asof_20260421.csv | 4a78cb4d15cf3dc6435104f9e494b1a1 |

@@ -1,0 +1,9 @@
+field,value
+units_rds,choice_model/output/trace_aca_ptc_terms_units.rds
+units_rds_md5,10c79011a8c9ed02b574dfa61a686a49
+side,scen
+schedule,enhanced (CY2026)
+universe,"modeled under-65, on-exchange marketplace alternatives (m*, SM* marketplace members)"
+fpl_definition,"projected income fpl_proj, PUF intervals (right-closed); NA -> FPL_OTHR"
+age_definition,own age; PUF bands 0-17 ... 55-64
+credit_allocation_by_age,family credit split by eligible members' own age-rated benchmark

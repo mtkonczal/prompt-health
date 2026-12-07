@@ -1,0 +1,13 @@
+# Expected results for the D34 CMS PY2024 stock test
+
+December 7, 2026, before any PY2022-2024 CMS value was read by the Conductor or Reviewer. Known model values at this point: the reform-state marketplace stock is about 21.3M people, 4.03M of them at or above 400% of projected poverty income (about 19%), and 39.2% of the 400%+ stock is aged 50-64. The CMS-bin model values (P1-P3) have not been computed.
+
+**P1, high-income share: expect fail high or inconclusive.** Mechanism: PROMPT's reform stock is a counterfactual permanent-extension equilibrium at 2026 prices, with three years of enhanced-credit entry accumulated in one step, while PY2024 is an observed stock in the third year of enhanced credits. Our prior is that observed high-income selections with reported income are well under 19% of the stock. The `FPL_OTHR` interval may be wide because higher-income people who do not request financial assistance land there, which can make the result inconclusive rather than a fail.
+
+**P2, ages 55-64: expect the model within 5 points or slightly high.** Mechanism: age composition of the whole stock is dominated by subsidized enrollees below 400%, which the d72 fit targets indirectly through insured and employer moments. Excess older entry above 400% is a small share of the whole stock.
+
+**P3, bronze within high income: expect fail high.** Mechanism: 85% of the model's 400%+ entrants choose bronze, and in the model, positive credits make bronze nearly free for older high-income enrollees. Observed high-income enrollees probably hold silver and gold more often, given cost-sharing preferences and inertia that the model's tier constants may not capture at high income.
+
+**Interpretation rules set now.** A P1 fail high points to too much high-income entry or stock, which supports the composition explanation through counts, not credit per person. A P3 fail high points to plan choice: the model's high-income entrants buy cheaper plans than observed, which does not raise the credit (the credit is capped at the plan premium, rarely binding) but signals a preference specification problem at high income. A P2 pass with the trace's age result means the age excess, if any, is specific to high-income entrants and cannot be tested with OEP margins. No outcome of this test changes a parameter or default. Misses against these expectations will be reported as misses.
+
+**Disclosure before commit (same day).** Before committing, the Conductor saw the model-side values (`results/aca_ptc_reconciliation/cms_test/model_side.csv`): P1 = 0.189, P2 = 0.220, P3 = 0.786. No PY2022-2024 CMS value had been opened by any agent. The expectations above were written before those model values were known and are unchanged.
