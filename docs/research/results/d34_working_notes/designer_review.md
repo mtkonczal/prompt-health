@@ -33,3 +33,7 @@ The Hypotheses slide (11) and Next tests slide (12) are plain HTML with a commen
 2. Hypothesis 6 "$24 per person": source is `reviewer_ruling_3.md` ("The cap removes $24 per person across all tiers"). Cited on slide 11; evidence cell now "Reviewer ruling 3; stock test P3".
 3. KFF figure verified in `confounders_verified.md` ($477 in 2024, $625 in 2026, age 40). "Not yet verified" removed; slide 11 row 1 now follows the updated tracker row ($671 vs $625 a month; benchmarks rose 31% from 2024 to 2026).
 4. `index.html` lines 109, 253 and 282 left untouched; the Conductor will raise them with the owner.
+
+## Sync after the expiration contrast (2026-12-07)
+
+Slides 11 and 12 synced to the updated tracker. Row 2 keeps "Tested, leading" and adds the expiration-contrast result; row 8 is now "Partly tested, a lead" with a new `st-lead` tag (amber outline, white fill). Slide 12 lists the tracker's four next tests (the PY2024 rerun marked as in reserve) and a "Done so far" line. `aca_expiration_contrast_results.md` is cited on both slides; slide 12 cites Reviewer2 ruling 3 for the next test.

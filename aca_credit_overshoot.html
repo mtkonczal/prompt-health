@@ -110,7 +110,7 @@ table.num-table{max-width:860px}
 #hypotheses .source{margin-top:.7rem}
 .gapline{font-size:1rem;color:var(--muted);margin:.7em 0 0;max-width:none}
 .gapline strong{color:var(--ink);font-weight:600}
-.hyp{font-size:clamp(.84rem,1.08vw,.96rem);margin-top:.9rem}
+.hyp{font-size:clamp(.84rem,1.05vw,.93rem);margin-top:.8rem}
 .hyp td,.hyp th{padding:.36em .6em;line-height:1.32}
 .hyp .num{width:2em;color:var(--muted)}
 .hyp .name{width:23%;font-weight:500}
@@ -124,8 +124,9 @@ table.num-table{max-width:860px}
 .st-partly{background:#fbecc4;color:#5e4300}
 .st-open{background:#fff;color:var(--muted);box-shadow:inset 0 0 0 1px var(--gray)}
 .st-barely{background:#e9edef;color:var(--muted)}
+.st-lead{background:#fff;color:#a84a00;box-shadow:inset 0 0 0 1.5px var(--amber)}
 
-.tests{list-style:none;counter-reset:t;margin:1.2rem 0 .4rem;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.tests{list-style:none;counter-reset:t;margin:1.2rem 0 .4rem;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
 .tests li{counter-increment:t;padding:14px 16px 4px 0;border-top:3px solid var(--teal);margin-right:16px}
 .tests li::before{content:counter(t);display:block;font:500 1.9rem/1 var(--serif);color:var(--teal);margin-bottom:.35em}
 .tests h3{font-size:1rem}
@@ -347,7 +348,7 @@ table.num-table{max-width:860px}
   Update the tracker first, then these two slides.
   Status tags: change the class and the text together.
     st-done = Done, st-mostly = Mostly done, st-leading = Tested, leading,
-    st-partly = Partly tested, st-open = Open, st-barely = Barely started.
+    st-partly = Partly tested, st-lead = Partly tested, a lead, st-open = Open, st-barely = Barely started.
   Add class="lead" to a row to tint it as the leading hypothesis.
 -->
 <section class="slide" id="hypotheses" data-topic="Hypotheses" data-short="Where each hypothesis stands" aria-labelledby="s11">
@@ -359,32 +360,32 @@ table.num-table{max-width:860px}
 <thead><tr><th scope="col" class="num">#</th><th scope="col" class="name">Hypothesis</th><th scope="col" class="stat">Status</th><th scope="col">What we found</th><th scope="col" class="ev">Evidence</th></tr></thead>
 <tbody>
 <tr><td class="num">1</td><th scope="row" class="name">Benchmark price level and age mix</th><td class="stat"><span class="status st-partly">Partly tested</span></td><td class="find">Model price about 7% above KFF’s verified PY2026 age-40 benchmark ($671 vs $625 a month), too small to explain much. KFF benchmarks rose 31% from 2024 to 2026. Units with an oldest member aged 50-64 carry 82% of 400%+ dollars.</td><td class="ev">Trace <code>fcdccdd</code>; KFF; stock test P2</td></tr>
-<tr class="lead"><td class="num">2</td><th scope="row" class="name">Who enters, and how credits are assigned</th><td class="stat"><span class="status st-leading">Tested, leading</span></td><td class="find">At 2026 prices, 18.9% of the model’s stock is at or above 400% FPL vs 7.3% observed in PY2024. Not settled: price vintage and income concept are not bridged.</td><td class="ev">Stock test <code>9f1b9c6</code>, <code>9e828df</code></td></tr>
+<tr class="lead"><td class="num">2</td><th scope="row" class="name">Who enters, and how credits are assigned</th><td class="stat"><span class="status st-leading">Tested, leading</span></td><td class="find">At 2026 prices, 18.9% of the model’s stock is at or above 400% FPL vs 7.3% observed in PY2024. The expiration contrast passes (ratio 1.4 to 2.5), but known biases favor a pass, so it cannot rule out an over-response.</td><td class="ev">Stock test <code>9f1b9c6</code>, <code>9e828df</code>; expiration contrast</td></tr>
 <tr><td class="num">3</td><th scope="row" class="name">Family benchmark and tax-unit construction</th><td class="stat"><span class="status st-mostly">Mostly done</span></td><td class="find">Hand-priced cases match the rules. The contribution-split error is real but small (−$0.17B to −$0.22B); a second error is found, not yet costed.</td><td class="ev">Trace cases</td></tr>
 <tr><td class="num">4</td><th scope="row" class="name">Geography and rating rules</th><td class="stat"><span class="status st-partly">Partly tested</span></td><td class="find">New York and Vermont community rating is not a driver. Within-state rating-area dispersion is untested.</td><td class="ev">Trace cuts</td></tr>
 <tr><td class="num">5</td><th scope="row" class="name">Required contribution and income definition</th><td class="stat"><span class="status st-partly">Partly tested</span></td><td class="find">Reclassification between income bands does not explain it. Using 2025 incomes against 2026 premiums is untested.</td><td class="ev">Reconciliation, trace</td></tr>
 <tr><td class="num">6</td><th scope="row" class="name">Credit capped at the chosen plan premium</th><td class="stat"><span class="status st-done">Done</span></td><td class="find">The cap rarely binds (about $24 per person). Bronze is over-chosen at high income (79% vs 59%): a plan-choice issue, not a formula error.</td><td class="ev">Reviewer ruling 3; stock test P3</td></tr>
 <tr><td class="num">7</td><th scope="row" class="name">CBO comparison conventions</th><td class="stat"><span class="status st-open">Open</span></td><td class="find">CBO’s 3.5M increase above 400% exceeds the entire observed PY2024 400%+ stock. CBO may not be the right yardstick.</td><td class="ev">Reconciliation; stock test</td></tr>
-<tr><td class="num">8</td><th scope="row" class="name">Below 400% FPL, the larger share</th><td class="stat"><span class="status st-barely">Barely started</span></td><td class="find">Both more enrollees and higher credit per enrollee than CBO.</td><td class="ev">Reconciliation</td></tr>
+<tr><td class="num">8</td><th scope="row" class="name">Below 400% FPL, the larger share</th><td class="stat"><span class="status st-lead">Partly tested, a lead</span></td><td class="find">More enrollees and higher credit per enrollee than CBO. The model’s decline at expiration is about 8x the observed one (about 2.5x on paid enrollment); muting is not yet separated from over-response.</td><td class="ev">Reconciliation; expiration contrast</td></tr>
 </tbody>
 </table>
 </div>
-<p class="source">Source: <a href="docs/research/results/d34_working_notes/hypothesis_tracker.md">hypothesis tracker</a>, updated 7 December 2026 after commit <code>9e828df</code>; <a href="docs/research/results/aca_cms_stock_test_results.md">CMS stock test results</a>; <a href="docs/research/results/d34_working_notes/confounders_verified.md">KFF benchmarks, verified</a>; <a href="docs/research/results/d34_working_notes/reviewer_ruling_3.md">Reviewer ruling 3</a> for the cap figure. The tinted row is the leading hypothesis.</p>
+<p class="source">Source: <a href="docs/research/results/d34_working_notes/hypothesis_tracker.md">hypothesis tracker</a>, updated 7 December 2026 after the expiration contrast; <a href="docs/research/results/aca_cms_stock_test_results.md">CMS stock test results</a>; <a href="docs/research/results/aca_expiration_contrast_results.md">expiration contrast results</a>; <a href="docs/research/results/d34_working_notes/confounders_verified.md">KFF benchmarks, verified</a>; <a href="docs/research/results/d34_working_notes/reviewer_ruling_3.md">Reviewer ruling 3</a> for the cap figure. The tinted row is the leading hypothesis.</p>
 </section>
 
 <section class="slide" id="next-tests" data-topic="Hypotheses" data-short="Next tests, in order" aria-labelledby="s12">
 <p class="audience">Status of the investigation</p>
 <h2 id="s12" tabindex="-1">Next tests, in order</h2>
-<p class="lede">The first three go after hypothesis 2, who enters. The stock test could not separate 2026 prices from behavior, and could not see the age of high-income entrants.</p>
+<p class="lede">The first test goes after the below-400% half, now a lead. The expiration contrast could not separate a muted first open enrollment from an over-response.</p>
 <ol class="tests">
-<li><h3>Expiration contrast, PY2025 to PY2026</h3><p>Observed change when the enhanced credits lapsed, compared at 2026 prices, with a ratio band for a muted first year.</p><p class="tag">Not held out. Hypothesis 2.</p></li>
-<li><h3>Age by income in ACS direct purchase</h3><p>ACS PUMS direct-purchase coverage by age within income band. Tests whether high-income entrants are too old.</p><p class="tag">Held out. Hypotheses 1 and 2.</p></li>
-<li><h3>Rerun at PY2024 premiums</h3><p>Bridges the price vintage so the stock test’s high-income and bronze shares compare at matched prices.</p><p class="tag">Hypothesis 2.</p></li>
-<li class="later"><h3>Cost the statutory errors</h3><p>Cost the two tax-unit errors and test the income vintage.</p><p class="tag">Hypotheses 3 and 5.</p></li>
-<li class="later"><h3>Below-400% decomposition</h3><p>Split the larger $5.64B half into count and credit-per-person drivers.</p><p class="tag">Hypothesis 8.</p></li>
+<li><h3>State paid-enrollment contrast</h3><p>February 2025 to February 2026 effectuated enrollment by state against the model’s state changes. Paid enrollment removes most open-enrollment muting.</p><p class="tag">Hypothesis 8.</p></li>
+<li><h3>Age by income in ACS direct purchase</h3><p>ACS PUMS direct-purchase coverage by age within income band. Tests whether entrants above 400% are too old.</p><p class="tag">Held out. Hypotheses 1 and 2.</p></li>
+<li><h3>Cost the statutory errors</h3><p>Cost the two tax-unit errors and test the income vintage.</p><p class="tag">Hypotheses 3 and 5.</p></li>
+<li class="later"><h3>Rerun at PY2024 premiums</h3><p>Bridges the price vintage so the stock test’s high-income and bronze shares compare at matched prices.</p><p class="tag">In reserve. Hypothesis 2.</p></li>
 </ol>
-<p class="small">No parameter or default changes follow from the tests so far. Any fix needs its own pre-registration and a default-OFF switch.</p>
-<p class="source">Sources: <a href="docs/research/results/d34_working_notes/hypothesis_tracker.md">hypothesis tracker</a>; <a href="docs/research/results/d34_working_notes/reviewer2_ruling_1.md">Reviewer2 ruling 1</a>.</p>
+<p class="small">Done so far: the PY2024 stock test and the PY2025 to PY2026 expiration contrast.</p>
+<p class="small">No parameter or default changes follow from either. Any fix needs its own pre-registration and a default-OFF switch.</p>
+<p class="source">Sources: <a href="docs/research/results/d34_working_notes/hypothesis_tracker.md">hypothesis tracker</a>; <a href="docs/research/results/aca_expiration_contrast_results.md">expiration contrast results</a>; <a href="docs/research/results/d34_working_notes/reviewer2_ruling_3.md">Reviewer2 ruling 3</a>.</p>
 </section>
 
 </main>
