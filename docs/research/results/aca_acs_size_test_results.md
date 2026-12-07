@@ -70,3 +70,14 @@ On the bound universe (any direct purchase), dR is 0.856 (SE 0.068), ratio 2.60 
 - **Rival (c), if cheap.** A same-concept check on the current-law level: PROMPT's current-law 400%+ marketplace count against the PY2026 OEP count of 1.07M. A model count above 1.07M rejects rival (c); a count below it is ambiguous because of inertia.
 - **Then queue item 1:** the below-400% credit per enrollee ($3.31B).
 - **Optional diagnostic, not pre-registered:** the bound-minus-primary change by overlap type and income band. Run it only if the 2.6 is ever to be cited, and fix its reading rule in advance.
+
+## Addendum, 2026-12-07: PY2026 current-law level check (rival c), descriptive and post hoc
+
+This is not a test, and it uses no new run. Base file v4 maps enrollees' projected income onto the PY2026 OEP distribution within each state group, and it places all unknown-income selections (`FPL_OTHR`) above 400% (`base_file/R/11_marketplace_adjust.R:105-107`).
+
+- **The share is set by construction.** The model's current-law share at 400%+ is 10.4%. That sits at the OEP upper bound of 9.45% of under-65 selections (51 states) because of the mapping.
+- **The count gap is an allocation artifact.** The model's count is 1.52M against 1.07M reported. The gap comes from the allocation, not from behavior.
+- **The total level is CBO's.** It is 14.6M modeled on-exchange, against 18.8M under 65 paid in February 2026, and it applies to every band.
+- **Neither form of rival (c) can be tested here.** OEP cannot test (c). The ACS form of (c) remains a question about the gap between the two coverage concepts.
+
+Reviewer2 ruling 13 withdrew the ruling 12 rule ("a model count above 1.07M rejects (c)") as ill-posed. The mapping fixed its outcome: with `FPL_OTHR` spread in proportion, the model count would be about 0.71M [Reviewer2 arithmetic]. The figures used here are from the 51-state OEP file, not E1's 47-state table.
