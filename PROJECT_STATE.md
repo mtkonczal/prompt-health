@@ -2,6 +2,10 @@
 
 **Last updated:** 2026-12-07 (governance slimmed, D74). Single source of truth for the goal, the finish line and the next tasks. Keep under 80 lines; overwrite in place. The previous long version is at `docs/archive/logs/PROJECT_STATE_2026-12-07_pre-slim.md`.
 
+## Model version
+
+Current: **PROMPT v0.10** = preset `d72` (D73, adopted 2026-12-06). Previous: v0.9 = preset `s14` (Session 14 freeze, `aa74f84`). Cite the version in every result and page. Git tag `v0.10` after the next full gate run (D74c). Any change to the default preset or fitted parameters bumps the version (D75).
+
 ## Goal
 
 Get PROMPT to a state where it makes sense to bring in an outside human reviewer and funders: an experimental model that can score a family of real enhanced-credit options, with honest ranges and a CBO comparison, rather than a pile of diagnostics.
@@ -26,12 +30,12 @@ The human statute audit and paid outside review (D34 gate, governance drafts in 
 ## Next tasks, in order
 
 1. Short D28 pre-registration for the grid (mechanism expectations per arm).
-2. Static 2026 grid on `d72`, one script, all arms.
+2. Static 2026 grid on v0.10, one script, all arms.
 3. 2026-34 path for the grid, with the cross-vintage CBO comparison in `path.html`. Limit: one session.
 4. Sensitivity runs (finish line item 3).
 5. Draft the methods note and limitations.
 
-## What the model already shows (`d72`, static 2026, full enhanced vs. expired)
+## What the model already shows (v0.10, static 2026, full enhanced vs. expired)
 
 | Outcome | PROMPT | CBO | Status |
 |---|---:|---:|---|
