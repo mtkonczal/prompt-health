@@ -25,7 +25,7 @@ The human statute audit and paid outside review (D34 gate, governance drafts in 
 ## Owner decisions needed now
 
 - **Define low, medium and high.** Candidate axes: applicable-percentage schedule between original ACA and ARPA/IRA; income cap (400%, 600%, none); a phase-down above 400%. `score_policy()` takes any schedule via `sched_scen`.
-- **D34 stop rule.** Proposed: D34 is bounded. Net federal cost is 1.25x 60437 and 1.44x 61734 at steady state; the gap is gross PTC ($48.6B vs. about $39.4B); the PY2024 gross-stock check flips sign with price vintage. Report it as a range and stop the diagnostic queue.
+- **D34 stop rule.** Proposed: D34 is bounded. Net federal cost is 1.25x CBO 60437 and 1.44x 61734 at actual 2026 premiums; rerun at CBO's June 2024 premium forecast it is 1.03x 60437 (0.96 to 1.09; `docs/research/results/aca_credit_vintage_results.md`). Remaining gaps are who enters (below-400% count about 10% high; 400%+ too few with credits 1.6x CBO's). Report it as a range and stop the diagnostic queue.
 
 ## Next tasks, in order
 
