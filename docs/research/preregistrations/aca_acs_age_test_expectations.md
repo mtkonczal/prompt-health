@@ -1,0 +1,9 @@
+# Expected results for the D34 ACS age-by-income test
+
+December 7, 2026, before any ACS direct-purchase value was computed. Model values were seen first (decisions file).
+
+**A1, stock age mix: expect pass, or the model slightly younger than ACS.** Mechanism: high-income direct purchasers are disproportionately early retirees and self-employed people in their 50s and early 60s, because people with jobs mostly hold employer coverage. The model's enhanced stock (registered analog 0.352 aged 50-64, on- plus off-exchange) is likely near or below that. A model that is younger than ACS by more than 5 points would mean the stock is not "too old".
+
+**A2, age mix of the increase: expect pass.** Mechanism: above 400% the enhanced credit equals the benchmark minus 8.5% of income, which is large only for older people, so the observed increase from 2019 to 2023 should be concentrated at ages 50-64, as in the model (registered analog 0.487, on- plus off-exchange net change). Population aging raises the observed share somewhat, which the age-standardized sensitivity checks.
+
+**Interpretation rules set now.** A1 and A2 pass: age composition does not explain the high credit per entrant above 400%; benchmark level, family pricing and income concept remain untested, so a pass does not validate the credit, and the gap with CBO points to the remaining factors (hypotheses 2 and 7), not to age. Vintage biases (decisions file) weaken an A1 fail high and an A2 pass or fail low. A2 fail high (model entrants older than observed): supports "too old" and points to the age gradient of high-income entry in the model's preferences. A2 fail low (model younger): age does not explain the credit gap. A2 inconclusive: the "too old" question stays open. No outcome changes a parameter or default. Misses will be reported as misses.
