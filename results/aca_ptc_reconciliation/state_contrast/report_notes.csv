@@ -1,0 +1,7 @@
+note
+Editions: primary and 2026-05-05 sensitivity md5 17982a6291f24edc768beb93484360b3 / 17982a6291f24edc768beb93484360b3 (identical: TRUE).
+"S1 model interval: 90% (+/- 1.645 jackknife SE), matching S2's 90% level; the decisions file does not state the S1 level."
+S2 weak-instrument rule uses the RAW weighted split-half correlation (< 0.5 -> inconclusive); the Spearman-Brown-corrected value is reported beside it.
+S2 interval: HC1 robust IV SE with t(n - 2); observed declines are administrative counts treated as measured without sampling error.
+"Covariate KFF change: average benchmark premium (40-year-old, plan-selection weighted) 2026 / 2025 - 1; SBM indicator: platform 'SBE' in February 2026."
+Rule 5 (NR/missing): none; share of included enrollment dropped 0.0000.

@@ -1,0 +1,2 @@
+analysis,n_states,weighted,covariates,iv_slope,iv_se_hc1,iv_lo90,iv_hi90,first_stage_F,split_half_r,reliability_spearman_brown,iv_reverse_slope,iv_reverse_F,ols_slope,ols_se_hc1,lambda_jk,ols_reliability_corrected,verdict
+S2 primary,40,TRUE,none,0.466852032276206,0.215331370154356,0.103813148350655,0.829890916201756,115.866242063439,0.867774306730843,0.929206814339046,0.318324268286009,115.86624206344,0.352045794613151,0.190393465575982,0.88729699762606,0.396762071273813,inconclusive
