@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ACA credit overshoot (PROMPT, D34)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --wash:#f2f6f6; --tint:#e3f0f1;
+  --ink:#16191d; --muted:#4e5c5e; --rule:#d2dfe0;
+  --teal:#0f5c66; --amber:#d55e00; --gold:#e0a81e; --gray:#8b95a0;
+  --sans:Jost,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:Newsreader,Georgia,serif;
+  --rail:250px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 18px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-underline-offset:.18em}
+code{font:.88em ui-monospace,Menlo,monospace}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.slide [tabindex="-1"]:focus{outline:none}
+
+/* ---------- Layout: index rail + stage ---------- */
+.deck{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100dvh}
+.rail{background:var(--wash);padding:26px 18px 24px 22px;position:sticky;top:0;height:100dvh;overflow-y:auto}
+.rail .deck-title{font:600 1.2rem/1.2 var(--serif);margin:0 0 4px}
+.rail .deck-sub{font-size:.82rem;color:var(--muted);margin:0 0 20px;line-height:1.4}
+.rail h2{font:600 .8rem/1.3 var(--sans);color:var(--muted);margin:16px 0 4px}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail a{display:grid;grid-template-columns:1.7em 1fr;gap:2px;padding:5px 8px 5px 6px;margin-left:-6px;border-left:3px solid transparent;color:var(--ink);text-decoration:none;font-size:.86rem;line-height:1.3}
+.rail a:hover{background:var(--tint)}
+.rail a .n{color:var(--muted)}
+.rail a[aria-current="true"]{border-left-color:var(--teal);background:#fff;font-weight:600}
+.rail a[aria-current="true"] .n{color:var(--teal)}
+.rail .keys{font-size:.76rem;color:var(--muted);margin:22px 0 0;line-height:1.45}
+.rail kbd{font:inherit;font-weight:500;color:var(--ink)}
+
+.stage{display:flex;flex-direction:column;min-width:0;min-height:100dvh}
+.slides{flex:1;display:flex;flex-direction:column}
+.slide{flex:1;padding:clamp(26px,4vh,48px) clamp(24px,4.5vw,72px) 28px;display:flex;flex-direction:column;justify-content:center;max-width:1180px;width:100%}
+.js .slide:not(.current){display:none}
+.no-js .slide + .slide{border-top:2px solid var(--ink)}
+.no-js .deck{grid-template-columns:1fr}
+.no-js .rail,.no-js .controls{display:none}
+
+.controls{display:flex;align-items:center;gap:14px;padding:12px clamp(24px,4.5vw,72px);border-top:1px solid var(--rule);font-size:.9rem;color:var(--muted)}
+.controls .count{margin-right:auto}
+.progress{flex:0 1 220px;height:3px;background:var(--rule);position:relative}
+.progress span{position:absolute;inset:0 auto 0 0;background:var(--teal);width:0}
+button{font:500 .92rem var(--sans);color:var(--ink);background:#fff;border:1px solid #8a9a9d;border-radius:3px;padding:.45em .95em;cursor:pointer}
+button:hover:enabled{background:var(--tint)}
+button:disabled{color:var(--gray);border-color:var(--rule);cursor:default}
+.menu-btn{display:none}
+
+/* ---------- Slide typography ---------- */
+.audience{font-size:.84rem;color:var(--muted);margin:0 0 10px}
+h1,.slide h2{font-family:var(--serif);font-weight:500;margin:0;max-width:30ch;line-height:1.12}
+h1{font-size:clamp(2.2rem,4.4vw,3.6rem)}
+.slide h2{font-size:clamp(1.65rem,2.9vw,2.5rem)}
+.slide h3{font:600 1.04rem/1.3 var(--sans);margin:0 0 .3em}
+p{margin:.6em 0;max-width:66ch}
+.lede{font-size:clamp(1.08rem,1.6vw,1.3rem);line-height:1.45;max-width:58ch;margin-top:.8em}
+.small{font-size:.9rem;color:var(--muted);line-height:1.45}
+.source{font-size:.82rem;color:var(--muted);margin:1.4rem 0 0;line-height:1.5;max-width:none}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px);margin-top:clamp(16px,2.4vh,28px)}
+.columns > *{min-width:0}
+.columns p{margin:.4em 0}
+.big{font:500 clamp(2.4rem,4.6vw,3.8rem)/1 var(--serif);color:var(--teal);margin:.15em 0 .2em}
+
+/* Bar comparison */
+figure{margin:1.4rem 0 .4rem;max-width:820px}
+figcaption{font-size:.9rem;color:var(--muted);margin-bottom:.7rem}
+.bar-row{display:grid;grid-template-columns:minmax(8.5rem,11rem) 1fr 5.4rem;align-items:center;gap:14px;margin:.55rem 0}
+.bar-row .lab{font-size:.95rem}
+.track{height:22px;background:var(--wash)}
+.fill{display:block;width:var(--w);height:100%;background:var(--teal)}
+.fill.cbo{background:var(--amber)}
+.bar-value{text-align:right;font-weight:600;font-size:1.05rem}
+
+/* Equations */
+.eq{margin:.6rem 0;background:var(--wash);padding:.6em .85em;font:500 clamp(1.02rem,1.7vw,1.4rem)/1.45 var(--serif);overflow-x:auto}
+.eq,.big,.m{font-variant-numeric:lining-nums tabular-nums}
+.m{font-family:var(--serif)}
+.ovl{text-decoration:overline;text-decoration-thickness:1px}
+.eq sub,.eq sup{font-size:.66em}
+.eq-line{display:block}
+.eq.inline{font-size:clamp(.98rem,1.4vw,1.15rem)}
+details{margin-top:1rem;max-width:860px}
+summary{cursor:pointer;color:var(--teal);font-weight:500}
+
+/* Tables: booktabs */
+table{width:100%;border-collapse:collapse;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);font-size:clamp(.86rem,1.15vw,1rem);margin:1rem 0 .6rem;text-align:right}
+th,td{padding:.55em .7em;vertical-align:top}
+thead th{font-weight:600;vertical-align:bottom;border-bottom:1.5px solid var(--ink);line-height:1.3}
+tbody tr + tr > *{border-top:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+tbody th{font-weight:500}
+tr.total > *{font-weight:600;background:var(--wash)}
+table.num-table{max-width:860px}
+.text-table{text-align:left}
+.text-table th,.text-table td{text-align:left}
+.audit-table tbody th{width:21%}
+
+/* Hypotheses */
+#hypotheses .source{margin-top:.7rem}
+.gapline{font-size:1rem;color:var(--muted);margin:.7em 0 0;max-width:none}
+.gapline strong{color:var(--ink);font-weight:600}
+.hyp{font-size:clamp(.84rem,1.08vw,.96rem);margin-top:.9rem}
+.hyp td,.hyp th{padding:.36em .6em;line-height:1.32}
+.hyp .num{width:2em;color:var(--muted)}
+.hyp .name{width:23%;font-weight:500}
+.hyp .stat{width:9.6em}
+.hyp .ev{width:12%;font-size:.86em;color:var(--muted)}
+.hyp tr.lead > *{background:#fdf1e8}
+.status{display:inline-block;font:600 .8rem/1.2 var(--sans);padding:.28em .55em;border-radius:2px;white-space:nowrap}
+.st-done{background:var(--teal);color:#fff}
+.st-mostly{background:var(--tint);color:var(--teal)}
+.st-leading{background:var(--amber);color:#fff}
+.st-partly{background:#fbecc4;color:#5e4300}
+.st-open{background:#fff;color:var(--muted);box-shadow:inset 0 0 0 1px var(--gray)}
+.st-barely{background:#e9edef;color:var(--muted)}
+
+.tests{list-style:none;counter-reset:t;margin:1.2rem 0 .4rem;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.tests li{counter-increment:t;padding:14px 16px 4px 0;border-top:3px solid var(--teal);margin-right:16px}
+.tests li::before{content:counter(t);display:block;font:500 1.9rem/1 var(--serif);color:var(--teal);margin-bottom:.35em}
+.tests h3{font-size:1rem}
+.tests p{font-size:.9rem;margin:.35em 0;line-height:1.42}
+.tests .tag{color:var(--muted);font-size:.82rem}
+.tests li.later{border-top-color:var(--gray)}
+.tests li.later::before{color:var(--muted)}
+
+.list{padding-left:1.2em;margin:.9rem 0;max-width:68ch}
+.list li{margin:.75em 0;line-height:1.42}
+.list.lede{font-size:clamp(1.02rem,1.45vw,1.2rem)}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width:980px){
+  .deck{grid-template-columns:1fr}
+  .rail{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);z-index:5;box-shadow:0 0 0 100vmax rgba(22,25,29,.35);transform:translateX(-105%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+  .rail.open{transform:none;visibility:visible}
+  .menu-btn{display:inline-block}
+  .js .controls{position:sticky;bottom:0;background:#fff}
+  .slide{justify-content:flex-start}
+  .tests{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .slide{padding:22px 16px 20px}
+  .controls{padding:10px 12px;gap:8px}
+  .progress{display:none}
+  .columns{grid-template-columns:1fr;gap:14px}
+  .bar-row{grid-template-columns:minmax(6.5rem,8rem) 1fr 4.4rem;gap:8px}
+  .bar-row .lab{font-size:.85rem}
+  th,td{padding:.45em .35em}
+  .table-wrap{overflow-x:auto}
+  .hyp .ev,.hyp .num{display:none}
+  .hyp .name{width:auto}
+  .hyp tbody tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:.55em 0}
+  .hyp tbody tr + tr{border-top:1px solid var(--rule)}
+  .hyp tbody tr > *{border:0 !important;padding:0}
+  .hyp tbody td.find{grid-column:1 / -1}
+  .hyp tbody tr.lead{background:#fdf1e8;padding-inline:6px}
+  .hyp tr.lead > *{background:transparent}
+  .hyp thead{display:none}
+  .tests{grid-template-columns:1fr}
+  .tests li{margin-right:0}
+}
+@media (prefers-reduced-motion:reduce){.rail{transition:none}}
+
+/* ---------- Print: one slide per page ---------- */
+@media print{
+  @page{size:landscape;margin:10mm 12mm}
+  body{font-size:11.5pt}
+  h1{font-size:30pt} .slide h2{font-size:21pt} .eq{font-size:12pt;padding:.4em .7em} .big{font-size:28pt} .columns{margin-top:10px}
+  .deck{display:block}
+  .rail,.controls{display:none !important}
+  .stage,.slides{display:block;min-height:0} .js .slide:not(.current),.slide{display:block !important;max-width:none;break-after:page;min-height:0;padding:0;border:0 !important}
+  .slide:last-child{break-after:auto}
+  details{margin-top:.4rem} .source{margin-top:.8rem} .small{font-size:9.5pt} .eq.inline{font-size:10.5pt} p{margin:.45em 0}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+<script>document.documentElement.classList.replace("no-js","js")</script>
+</head>
+<body>
+<div class="deck">
+
+<nav class="rail" id="index" aria-label="Slide index">
+<p class="deck-title">The ACA credit overshoot</p>
+<p class="deck-sub">PROMPT research briefing, D34 internal diagnostic. Status as of 7 December 2026.</p>
+<ol id="index-list"><!-- built by the script from each slide's data-topic and data-short --></ol>
+<p class="keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>Space</kbd> to move. <kbd>Home</kbd> and <kbd>End</kbd> jump to the ends. <kbd>I</kbd> opens this index on small screens.</p>
+</nav>
+
+<div class="stage">
+<main class="slides" aria-label="ACA credit overshoot slides">
+
+<section class="slide" id="overshoot" data-topic="The overshoot" data-short="The overshoot" aria-labelledby="s1">
+<p class="audience">For a general audience</p>
+<h1 id="s1" tabindex="-1">The ACA credit overshoot</h1>
+<p class="lede">Making the enhanced Affordable Care Act credits permanent raises modeled gross credits by <strong>$48.55 billion in 2026</strong>. A comparable annual figure derived from CBO’s multiyear score is about <strong>$38 billion</strong>.</p>
+<figure>
+<figcaption>Increase in gross premium tax credits, billions of dollars per year</figcaption>
+<div class="bar-row"><span class="lab">PROMPT, CY2026</span><span class="track" aria-hidden="true"><span class="fill" style="--w:97.1%"></span></span><span class="bar-value">$48.55B</span></div>
+<div class="bar-row"><span class="lab">CBO, converted</span><span class="track" aria-hidden="true"><span class="fill cbo" style="--w:76.1%"></span></span><span class="bar-value">$38.05B</span></div>
+</figure>
+<p>The biggest clue is how much credit each additional enrollee receives, especially in households at or above four times the poverty line. The leading explanation so far is who enters, not the credit formula.</p>
+<p class="source">Sources: <a href="docs/research/results/aca_ptc_reconciliation.md">PROMPT reconciliation</a>; <a href="https://www.cbo.gov/publication/60437">CBO/JCT, June 2024</a>.</p>
+</section>
+
+<section class="slide" id="comparison" data-topic="The overshoot" data-short="Measuring the $10.51B gap" aria-labelledby="s2">
+<p class="audience">Economics and code</p>
+<h2 id="s2" tabindex="-1">How the $10.51B gap is measured</h2>
+<div class="columns">
+<div><h3>PROMPT, calendar 2026</h3>
+<div class="eq">ΔG = G<sub>1</sub> − G<sub>0</sub> = $48.55B</div>
+<p>Gross PTC rises from $102.11B under the modeled 2026 current-law schedule to $150.66B with a permanent extension. Gross PTC includes refundable outlays and reduced tax revenue.</p>
+</div>
+<div><h3>CBO/JCT, 2025 to 2034</h3>
+<div class="eq">G̃<sub>CBO</sub> = $415B ÷ (9 × 1.212) ≈ $38.05B</div>
+<p>Nine years assumes zero extension effect in CY2025. The 1.212 divisor is the model’s premium-growth index. Using ten years yields $34.24B and a $14.31B gap.</p>
+</div>
+</div>
+<p class="small">CBO gives a window total for gross credits. The derived annual figure depends on the timing and premium-index assumptions. The difference uses unrounded inputs.</p>
+<p class="source">Sources: <a href="docs/research/results/aca_ptc_cbo_comparator.md">comparator and units</a>; <a href="choice_model/analysis/aca_ptc_comparison.R">conversion code</a>.</p>
+</section>
+
+<section class="slide" id="household" data-topic="Household credit" data-short="One household’s credit" aria-labelledby="s3">
+<p class="audience">For a general audience</p>
+<h2 id="s3" tabindex="-1">The credit fills the gap between the benchmark premium and what you’re expected to pay</h2>
+<p class="lede">The benchmark is the second-lowest-cost silver plan for the eligible members of the household. The enhanced rules lower the expected contribution and extend eligibility above four times the poverty line.</p>
+<div class="columns">
+<div><h3>Take a household earning $100,000</h3><p>Suppose it is above the old cutoff and otherwise eligible. Its annual benchmark premium is $14,000. Under the enhanced rules, its expected contribution is 8.5% of income, or $8,500.</p></div>
+<div><h3>Its annual credit can reach</h3><p class="big">$5,500</p><p>That is $14,000 minus $8,500. If the eligible premium for the plan it buys is $5,000, the credit is capped at $5,000. Under the old cutoff, the credit is zero.</p></div>
+</div>
+<p class="source">Sources: <a href="https://www.irs.gov/affordable-care-act/individuals-and-families/questions-and-answers-on-the-premium-tax-credit">IRS premium tax credit guidance</a>; <a href="https://www.cbo.gov/publication/60437">CBO/JCT, Table 1</a>.</p>
+</section>
+
+<section class="slide" id="formula" data-topic="Household credit" data-short="The credit formula" aria-labelledby="s4">
+<p class="audience">Economics and code</p>
+<h2 id="s4" tabindex="-1">The credit formula in the model</h2>
+<div class="eq"><span class="eq-line">f = 100 × Y / L</span><span class="eq-line">R<sub>s</sub> = a<sub>s</sub>(f) × max(Y, 0) × h</span><span class="eq-line">c<sub>s</sub> = I<sub>s</sub> × min{P<sub>s</sub><sup>elig</sup>, max(0, B<sub>s</sub> − R<sub>s</sub>)}</span></div>
+<div class="columns">
+<div><h3>Income and eligibility</h3><p><var>Y</var> is projected tax-unit MAGI, <var>L</var> the applicable poverty line, and <var>a</var><sub>s</sub> the contribution rate in decimal form. The schedule interpolates linearly. At 350% FPL, the rate is 9.96% under current law and 7.25% with enhancement. Above 400%, current law zeros the credit and enhancement uses 8.5%.</p></div>
+<div><h3>Benchmark and cap</h3><p><var>I</var><sub>s</sub> gates eligibility for the offer and coverage arrangement. <var>B</var><sub>s</sub> is its eligible silver benchmark and <var>P</var><sub>s</sub><sup>elig</sup> is its eligible chosen-plan premium. <var>h</var> is the benchmark share for a modeled single and 1 for a modeled family, including a split employer/marketplace plan.</p></div>
+</div>
+<p class="source">Code: <a href="choice_model/R/00_params.R#L741">schedules</a>; <a href="choice_model/R/01_plan_design.R#L116"><code>ptc_amount()</code></a>; <a href="choice_model/R/08_family_utility.R#L113"><code>fm_premiums()</code></a>.</p>
+</section>
+
+<section class="slide" id="spending" data-topic="From credit to spending" data-short="Where the spending comes from" aria-labelledby="s5">
+<p class="audience">For a general audience</p>
+<h2 id="s5" tabindex="-1">Most of the spending increase comes from changes in coverage</h2>
+<p class="lede">Lower marketplace premiums after credits change which plans people choose. Some employers also drop offers. A worker can keep job-based insurance while the rest of the family moves to a marketplace plan.</p>
+<div class="columns">
+<div><h3>Credit changes at baseline choices</h3><p class="big">$2.64B</p><p>Apply the new credit rules and premiums to the original mix of coverage arrangements.</p></div>
+<div><h3>Coverage changes at reform credits</h3><p class="big">$45.91B</p><p>Apply reform credits to shifts in employer offers, marketplace take-up, plan choice, and family coverage. Net marketplace enrollment rises by 6.66 million.</p></div>
+</div>
+<p class="source">Sources: <a href="docs/research/results/aca_ptc_reconciliation.md">accounting results</a>; <a href="results/aca_ptc_reconciliation/by_income.csv">breakdown by income</a>.</p>
+</section>
+
+<section class="slide" id="aggregation" data-topic="From credit to spending" data-short="Aggregating to dollars" aria-labelledby="s6">
+<p class="audience">Economics and code</p>
+<h2 id="s6" tabindex="-1">Offer probabilities × plan probabilities × credits</h2>
+<div class="eq"><span class="eq-line">q<sub>s,ioj</sub> = Pr<sub>s</sub>(o | i) × Pr<sub>s</sub>(j | i, o)</span><span class="eq-line">G<sub>s</sub> = ∑<sub>i,o,j</sub> w<sub>i</sub> q<sub>s,ioj</sub> c<sub>s,ioj</sub></span><span class="eq-line">ΔG = ∑<sub>i,o,j</sub> w<sub>i</sub> [q<sub>0</sub>(c<sub>1</sub> − c<sub>0</sub>) + (q<sub>1</sub> − q<sub>0</sub>)c<sub>1</sub>]</span></div>
+<p class="small"><var>i</var> indexes insurance units, <var>o</var> offer states, and <var>j</var> plan alternatives. Credit dollars use insurance-unit weights. Marketplace headcounts sum person weights. The interaction goes in the second term.</p>
+<div class="columns">
+<div><h3>Offer response</h3><p class="eq inline"><span class="eq-line">p<sub>1</sub> = logistic(logit(p<sub>0</sub>) + κ Δ<span class="ovl">W</span>)</span><span class="eq-line">d = max(0, 1 − p<sub>1</sub>/p<sub>0</sub>)</span></p><p class="small"><span class="m">Δ<span class="ovl">W</span></span> is the cell-average change in willingness to pay for an offer. <var>d</var> is the loss probability conditional on holding an offer.</p></div>
+<div><h3>Plan and premium response</h3><p>Choice probabilities depend on net premiums, expected out-of-pocket costs, risk, and calibrated preferences. The premium solver feeds expected claims back into premiums, with a separate silver load.</p></div>
+</div>
+<details>
+<summary>Plan choice and premium equations</summary>
+<p class="eq inline"><span class="eq-line">t<sub>jm</sub> = [α<sub>jm</sub> exp(βV<sub>j</sub>)]<sup>1/μₘ</sup>, &nbsp; S<sub>m</sub> = ∑<sub>j</sub> t<sub>jm</sub></span>
+<span class="eq-line">Pr(j | i,o) = ∑<sub>m</sub> [ S<sub>m</sub><sup>μₘ</sup> / ∑<sub>ℓ</sub> S<sub>ℓ</sub><sup>μℓ</sup> ] × t<sub>jm</sub>/S<sub>m</sub></span></p>
+<p class="small"><var>V</var> is the choice utility, including calibrated shifters. α assigns alternatives to nests, μ sets within-nest substitution, and β scales utility. The family model allows multiple nest memberships. Unavailable choices contribute zero.</p>
+<p class="eq inline"><span class="eq-line">φ = R<sub>std,1</sub> / R<sub>std,0</sub>, &nbsp; φ<sub>silver</sub> = φ × (1 + ℓ<sub>1</sub>)/(1 + ℓ<sub>0</sub>)</span></p>
+<p class="small"><var>R</var><sub>std</sub> is expected standard claims divided by premiums at reference rates. The silver load ℓ is incremental cost-sharing-reduction claims divided by reference silver premiums. The solver evaluates both at the coverage probabilities implied by candidate premiums.</p>
+</details>
+<p class="source">Code: <a href="choice_model/R/06_gnl.R">plan choice</a>; <a href="choice_model/R/11_employer_offers.R#L225">offer response</a>; <a href="choice_model/R/10_premium_loop.R#L227">premium solver</a>; <a href="choice_model/analysis/aca_ptc_accounting.R#L94">accounting</a>.</p>
+</section>
+
+<section class="slide" id="driver" data-topic="What drives the gap" data-short="Credit per new enrollee" aria-labelledby="s7">
+<p class="audience">For a general audience</p>
+<h2 id="s7" tabindex="-1">The model adds fewer higher-income enrollees, at nearly twice the credit per person</h2>
+<figure>
+<figcaption>Estimated annual credit per additional marketplace enrollee at or above 400% of poverty, dollars</figcaption>
+<div class="bar-row"><span class="lab">PROMPT, proxy</span><span class="track" aria-hidden="true"><span class="fill" style="--w:94.83%"></span></span><span class="bar-value">$5,215</span></div>
+<div class="bar-row"><span class="lab">CBO, converted</span><span class="track" aria-hidden="true"><span class="fill cbo" style="--w:48.95%"></span></span><span class="bar-value">$2,692</span></div>
+</figure>
+<p class="lede">The higher credit shows up in all four CBO income bands at or above the cutoff. Below the cutoff, the model adds more people and gives them somewhat larger credits.</p>
+<p>Across incomes, about <strong>$8.37B of the $10.51B gap</strong> is associated with additional enrollment under the project’s allocation method.</p>
+<p class="small">Fewer than CBO’s 3.5 million. CBO’s increase itself exceeds the whole observed PY2024 400%+ stock.</p>
+<p class="source">Sources: <a href="results/aca_ptc_reconciliation/cbo_comparison.csv">five-band comparison</a>; <a href="https://www.cbo.gov/publication/60437">CBO/JCT, Table 3</a>.</p>
+</section>
+
+<section class="slide" id="attribution" data-topic="What drives the gap" data-short="Count versus credit per person" aria-labelledby="s8">
+<p class="audience">Economics and code</p>
+<h2 id="s8" tabindex="-1">Separate the count from the credit per person</h2>
+<div class="eq"><span class="eq-line">E<sub>i</sub> = max(0, N<sub>1i</sub> − N<sub>0i</sub>), &nbsp; A<sub>i</sub> = G<sub>1i</sub> × E<sub>i</sub>/N<sub>1i</sub></span><span class="eq-line">A<sub>M</sub> − A<sub>C</sub> = (E<sub>M</sub> − E<sub>C</sub>) ā<sub>C</sub> + E<sub>M</sub>(ā<sub>M</sub> − ā<sub>C</sub>)</span></div>
+<p class="small"><var>N</var> is expected weighted marketplace enrollment in an insurance unit. Set <var>A</var><sub>i</sub> = 0 if <var>N</var><sub>1i</sub> = 0. Sum allocated dollars and positive gains to get mean <var>ā</var> = <var>A</var>/<var>E</var>. <var>M</var> and <var>C</var> denote PROMPT and normalized CBO.</p>
+<div class="table-wrap">
+<table class="num-table" aria-label="Additional-enrollment credit gap by income, billions of dollars per year">
+<thead><tr><th scope="col">Projected FPL</th><th scope="col">Count effect</th><th scope="col">Credit per person effect</th><th scope="col">Gap</th></tr></thead>
+<tbody><tr><th scope="row">Below 400%</th><td>+2.32</td><td>+3.31</td><td>+5.64</td></tr><tr><th scope="row">400% and above</th><td>−3.61</td><td>+6.34</td><td>+2.73</td></tr><tr class="total"><th scope="row">All incomes pooled</th><td>−4.25</td><td>+12.62</td><td>+8.37</td></tr></tbody>
+</table>
+</div>
+<p class="small">All columns in billions of dollars per year. Pooled effects use the pooled mean and incorporate income mix. The gross gap also includes a $2.14B residual difference. CBO’s entrant attribution is unpublished at the micro level.</p>
+<p class="source">Code: <a href="choice_model/analysis/aca_ptc_accounting.R#L117">within-unit allocation</a>; <a href="choice_model/analysis/aca_ptc_comparison.R">count and mean-credit effects</a>.</p>
+</section>
+
+<section class="slide" id="uncertainty" data-topic="Where it could break" data-short="Where it could go wrong" aria-labelledby="s9">
+<p class="audience">For a general audience</p>
+<h2 id="s9" tabindex="-1">Where the estimate could have gone wrong</h2>
+<ul class="list lede">
+<li><strong>The benchmark premium could be too high.</strong> Benchmark prices vary with age and location. The model imputes many prices from a state-level benchmark. The trace puts the excess at about 7%, too small to explain much.</li>
+<li><strong>Income or family eligibility could be off.</strong> Lower projected income raises credits. Counting the wrong family members can inflate the benchmark or its cap.</li>
+<li><strong>The model could be drawing in a different mix of people.</strong> The credit average depends on who takes up coverage. Employer offers, affordability, and plan choice all affect that mix.</li>
+</ul>
+<p>The archived accounting matches the ledger, so the totals add up. Since then, a trace of the credit terms and a held-out test against CMS enrollment data have checked parts of all three. The hypotheses slides show where each stands. D34 remains open.</p>
+<p class="source">Sources: <a href="docs/research/results/aca_ptc_reconciliation.md">reconciliation and proposed audit</a>; <a href="results/aca_ptc_reconciliation/reconciliation_checks.csv">archived ledger checks</a>.</p>
+</section>
+
+<section class="slide" id="audit" data-topic="Where it could break" data-short="How the trace was set up" aria-labelledby="s10">
+<p class="audience">Economics and code</p>
+<h2 id="s10" tabindex="-1">How the trace was set up</h2>
+<div class="table-wrap">
+<table class="text-table audit-table" aria-label="Audit plan for credit overshoot">
+<thead><tr><th scope="col">Stage</th><th scope="col">What to test</th></tr></thead>
+<tbody>
+<tr><th scope="row">Benchmark and cap</th><td>In each 400%+ band, compare entrant-weighted <var>B</var>, selected-plan cap and cap-binding share by age, rating area, and eligible family size. Trace observed versus imputed prices. For families, <var>B</var> is the state age-21 base × silver factor × eligible age-rating sum.</td></tr>
+<tr><th scope="row">Income and eligibility</th><td>Compare projected MAGI, poverty denominator, <var>R</var> and eligible-member masks. The net higher-income response is 2.51M using projected FPL (≥400%) and 2.96M using annual FPL (&gt;400%). Exact-400 cases account for about 0.001M.</td></tr>
+<tr><th scope="row">Selection and weights</th><td>Trace joint offer/plan probabilities and split plans. Compare credit primitives holding weights fixed, then compare entrant composition. Check person counts against unit-weighted dollars.</td></tr>
+<tr><th scope="row">Comparator</th><td>Carry both annualizations and label positive unit gains as a proxy. Differences in baseline vintage, contribution schedules and entrant definitions can move the measured gap.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">For the uncapped interior at 400%+ under enhancement, ∂c/∂B = 1 and ∂c/∂Y = −0.085h, holding eligibility and the allocation share fixed. At a binding plan cap, the selected-plan premium determines the credit locally. This plan ran as the D34 credit-term trace (commit <code>fcdccdd</code>); all 40 guards and identities pass.</p>
+<p class="source">Sources: <a href="choice_model/R/03_singles_data.R#L39">benchmark and income code</a>; <a href="choice_model/R/08_family_utility.R#L113">family pricing</a>; <a href="docs/research/results/aca_ptc_reconciliation.md">reproduction instructions</a>; <a href="docs/research/results/d34_working_notes/conductor_trace_read.md">first read of the trace</a>.</p>
+</section>
+
+<!--
+  HYPOTHESES SLIDES. Source of truth: docs/research/results/d34_working_notes/hypothesis_tracker.md.
+  Update the tracker first, then these two slides.
+  Status tags: change the class and the text together.
+    st-done = Done, st-mostly = Mostly done, st-leading = Tested, leading,
+    st-partly = Partly tested, st-open = Open, st-barely = Barely started.
+  Add class="lead" to a row to tint it as the leading hypothesis.
+-->
+<section class="slide" id="hypotheses" data-topic="Hypotheses" data-short="Where each hypothesis stands" aria-labelledby="s11">
+<p class="audience">Status of the investigation</p>
+<h2 id="s11" tabindex="-1">Eight explanations for the gap, and where each stands</h2>
+<p class="gapline">The gap to explain: <strong>$8.37B</strong> in added credits to new enrollees, <strong>$5.64B</strong> below 400% FPL and <strong>$2.73B</strong> at or above it. Most work so far is on the 400%+ half.</p>
+<div class="table-wrap">
+<table class="text-table hyp" aria-label="D34 hypotheses, status and findings">
+<thead><tr><th scope="col" class="num">#</th><th scope="col" class="name">Hypothesis</th><th scope="col" class="stat">Status</th><th scope="col">What we found</th><th scope="col" class="ev">Evidence</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><th scope="row" class="name">Benchmark price level and age mix</th><td class="stat"><span class="status st-partly">Partly tested</span></td><td class="find">Model price about 7% above KFF’s verified PY2026 age-40 benchmark ($671 vs $625 a month), too small to explain much. KFF benchmarks rose 31% from 2024 to 2026. Units with an oldest member aged 50-64 carry 82% of 400%+ dollars.</td><td class="ev">Trace <code>fcdccdd</code>; KFF; stock test P2</td></tr>
+<tr class="lead"><td class="num">2</td><th scope="row" class="name">Who enters, and how credits are assigned</th><td class="stat"><span class="status st-leading">Tested, leading</span></td><td class="find">At 2026 prices, 18.9% of the model’s stock is at or above 400% FPL vs 7.3% observed in PY2024. Not settled: price vintage and income concept are not bridged.</td><td class="ev">Stock test <code>9f1b9c6</code>, <code>9e828df</code></td></tr>
+<tr><td class="num">3</td><th scope="row" class="name">Family benchmark and tax-unit construction</th><td class="stat"><span class="status st-mostly">Mostly done</span></td><td class="find">Hand-priced cases match the rules. The contribution-split error is real but small (−$0.17B to −$0.22B); a second error is found, not yet costed.</td><td class="ev">Trace cases</td></tr>
+<tr><td class="num">4</td><th scope="row" class="name">Geography and rating rules</th><td class="stat"><span class="status st-partly">Partly tested</span></td><td class="find">New York and Vermont community rating is not a driver. Within-state rating-area dispersion is untested.</td><td class="ev">Trace cuts</td></tr>
+<tr><td class="num">5</td><th scope="row" class="name">Required contribution and income definition</th><td class="stat"><span class="status st-partly">Partly tested</span></td><td class="find">Reclassification between income bands does not explain it. Using 2025 incomes against 2026 premiums is untested.</td><td class="ev">Reconciliation, trace</td></tr>
+<tr><td class="num">6</td><th scope="row" class="name">Credit capped at the chosen plan premium</th><td class="stat"><span class="status st-done">Done</span></td><td class="find">The cap rarely binds (about $24 per person). Bronze is over-chosen at high income (79% vs 59%): a plan-choice issue, not a formula error.</td><td class="ev">Reviewer ruling 3; stock test P3</td></tr>
+<tr><td class="num">7</td><th scope="row" class="name">CBO comparison conventions</th><td class="stat"><span class="status st-open">Open</span></td><td class="find">CBO’s 3.5M increase above 400% exceeds the entire observed PY2024 400%+ stock. CBO may not be the right yardstick.</td><td class="ev">Reconciliation; stock test</td></tr>
+<tr><td class="num">8</td><th scope="row" class="name">Below 400% FPL, the larger share</th><td class="stat"><span class="status st-barely">Barely started</span></td><td class="find">Both more enrollees and higher credit per enrollee than CBO.</td><td class="ev">Reconciliation</td></tr>
+</tbody>
+</table>
+</div>
+<p class="source">Source: <a href="docs/research/results/d34_working_notes/hypothesis_tracker.md">hypothesis tracker</a>, updated 7 December 2026 after commit <code>9e828df</code>; <a href="docs/research/results/aca_cms_stock_test_results.md">CMS stock test results</a>; <a href="docs/research/results/d34_working_notes/confounders_verified.md">KFF benchmarks, verified</a>; <a href="docs/research/results/d34_working_notes/reviewer_ruling_3.md">Reviewer ruling 3</a> for the cap figure. The tinted row is the leading hypothesis.</p>
+</section>
+
+<section class="slide" id="next-tests" data-topic="Hypotheses" data-short="Next tests, in order" aria-labelledby="s12">
+<p class="audience">Status of the investigation</p>
+<h2 id="s12" tabindex="-1">Next tests, in order</h2>
+<p class="lede">The first three go after hypothesis 2, who enters. The stock test could not separate 2026 prices from behavior, and could not see the age of high-income entrants.</p>
+<ol class="tests">
+<li><h3>Expiration contrast, PY2025 to PY2026</h3><p>Observed change when the enhanced credits lapsed, compared at 2026 prices, with a ratio band for a muted first year.</p><p class="tag">Not held out. Hypothesis 2.</p></li>
+<li><h3>Age by income in ACS direct purchase</h3><p>ACS PUMS direct-purchase coverage by age within income band. Tests whether high-income entrants are too old.</p><p class="tag">Held out. Hypotheses 1 and 2.</p></li>
+<li><h3>Rerun at PY2024 premiums</h3><p>Bridges the price vintage so the stock test’s high-income and bronze shares compare at matched prices.</p><p class="tag">Hypothesis 2.</p></li>
+<li class="later"><h3>Cost the statutory errors</h3><p>Cost the two tax-unit errors and test the income vintage.</p><p class="tag">Hypotheses 3 and 5.</p></li>
+<li class="later"><h3>Below-400% decomposition</h3><p>Split the larger $5.64B half into count and credit-per-person drivers.</p><p class="tag">Hypothesis 8.</p></li>
+</ol>
+<p class="small">No parameter or default changes follow from the tests so far. Any fix needs its own pre-registration and a default-OFF switch.</p>
+<p class="source">Sources: <a href="docs/research/results/d34_working_notes/hypothesis_tracker.md">hypothesis tracker</a>; <a href="docs/research/results/d34_working_notes/reviewer2_ruling_1.md">Reviewer2 ruling 1</a>.</p>
+</section>
+
+</main>
+
+<div class="controls" role="group" aria-label="Slide controls">
+<button id="menu" class="menu-btn" type="button" aria-controls="index" aria-expanded="false">Slides</button>
+<span class="count" id="status" aria-live="polite" aria-atomic="true"></span>
+<span class="progress" aria-hidden="true"><span id="bar"></span></span>
+<button id="prev" type="button">Previous</button>
+<button id="next" type="button">Next</button>
+</div>
+</div>
+</div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll(".slide")];
+  const list = document.getElementById("index-list");
+  const rail = document.getElementById("index");
+  const menu = document.getElementById("menu");
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  const status = document.getElementById("status");
+  const bar = document.getElementById("bar");
+  let index = 0;
+
+  // Build the grouped slide index from each slide's data-topic and data-short.
+  list.textContent = "";
+  let group = null, lastTopic = null;
+  const links = slides.map((slide, i) => {
+    if (slide.dataset.topic !== lastTopic) {
+      lastTopic = slide.dataset.topic;
+      const li = document.createElement("li");
+      const h = document.createElement("h2");
+      h.textContent = lastTopic;
+      group = document.createElement("ol");
+      li.append(h, group);
+      list.append(li);
+    }
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = "#" + slide.id;
+    a.innerHTML = `<span class="n">${i + 1}</span><span></span>`;
+    a.lastChild.textContent = slide.dataset.short;
+    li.append(a);
+    group.append(li);
+    return a;
+  });
+
+  const narrow = () => window.matchMedia("(max-width:980px)").matches;
+  function setMenu(open) {
+    rail.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+    if (open) links[index].focus();
+  }
+
+  function show(i, { focus = false, updateHash = true } = {}) {
+    index = Math.max(0, Math.min(i, slides.length - 1));
+    slides.forEach((s, k) => s.classList.toggle("current", k === index));
+    links.forEach((a, k) => a.setAttribute("aria-current", String(k === index)));
+    status.textContent = `${index + 1} of ${slides.length}`;
+    bar.style.width = `${((index + 1) / slides.length) * 100}%`;
+    prev.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+    if (updateHash) history.replaceState(null, "", "#" + slides[index].id);
+    if (focus) {
+      window.scrollTo(0, 0);
+      slides[index].querySelector("h1, h2").focus({ preventScroll: true });
+    }
+  }
+
+  function fromHash() {
+    const k = slides.findIndex(s => "#" + s.id === location.hash);
+    show(k < 0 ? 0 : k, { updateHash: false });
+  }
+
+  links.forEach((a, k) => a.addEventListener("click", e => {
+    e.preventDefault();
+    setMenu(false);
+    show(k, { focus: true });
+  }));
+  prev.addEventListener("click", () => show(index - 1, { focus: true }));
+  next.addEventListener("click", () => show(index + 1, { focus: true }));
+  menu.addEventListener("click", () => setMenu(!rail.classList.contains("open")));
+  window.addEventListener("hashchange", fromHash);
+  document.addEventListener("click", e => {
+    if (narrow() && rail.classList.contains("open") && !rail.contains(e.target) && e.target !== menu) setMenu(false);
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Escape" && rail.classList.contains("open")) { setMenu(false); menu.focus(); return; }
+    if (e.target.closest("input, textarea, select, summary")) return;
+    if ((e.key === "i" || e.key === "I") && narrow()) { setMenu(!rail.classList.contains("open")); return; }
+    if (e.target.closest("button, a") && (e.key === " " || e.key === "Enter")) return;
+    const moves = {
+      ArrowRight: index + 1, ArrowDown: index + 1, PageDown: index + 1, " ": e.shiftKey ? index - 1 : index + 1,
+      ArrowLeft: index - 1, ArrowUp: index - 1, PageUp: index - 1,
+      Home: 0, End: slides.length - 1
+    };
+    if (!(e.key in moves)) return;
+    // Let a slide that overflows on small screens scroll with the vertical keys.
+    if (narrow() && ["ArrowDown", "ArrowUp", " "].includes(e.key)) return;
+    e.preventDefault();
+    if (moves[e.key] !== index) show(moves[e.key], { focus: true });
+  });
+
+  // Open collapsed equation panels when printing.
+  window.addEventListener("beforeprint", () => document.querySelectorAll("details").forEach(d => { d.open = true; }));
+  fromHash();
+})();
+</script>
+</body>
+</html>
