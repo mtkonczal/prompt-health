@@ -1,0 +1,13 @@
+item,value
+cond_raw,20.938542222947
+cond_scaled_by_tolerance,80.1236272181824
+dR0_per_10pct_beta,1.22745092409996e-05
+dinsured_per_10pct_beta_partial,0.191282624422489
+dinsured_per_10pct_beta_total,0.206615185400128
+dtheta_dlogbeta_to_hold_R0_employer,-7.61784804085199e-05
+dlogkappa_dlogbeta_to_hold_R0_employer,-0.189173524090925
+beta_weakly_identified,1
+beta_lo_partial,0.000809110937199493
+beta_hi_partial,0.000850447706934703
+beta_lo_total,0.000810608192388183
+beta_hi_total,0.000848876865122501
