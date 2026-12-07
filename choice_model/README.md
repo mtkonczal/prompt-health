@@ -1,6 +1,6 @@
 # PROMPT Choice Model (`choice_model/`)
 
-Core household health insurance choice, risk-pool repricing, employer offer response, policy-scoring, and multi-year projection engine for **PROMPT** (Public Reform Outlay Microsimulation & Premium Testbed).
+Core household health insurance choice, risk-pool repricing, employer offer response, policy-scoring, and multi-year projection engine for **PROMPT** (Prompt-coded Reform Outlay Microsimulation & Policy Testbed).
 
 > The chronological Sessions 1–15d lab notebook previously in this file is archived at `docs/archive/logs/choice_model_lab_notebook_s1_p3.md`.
 

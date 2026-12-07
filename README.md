@@ -1,4 +1,4 @@
-# PROMPT (Public Reform Outlay Microsimulation & Premium Testbed)
+# PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed)
 
 An experimental, open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
 

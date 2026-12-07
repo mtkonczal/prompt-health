@@ -1,0 +1,49 @@
+[     0s] ==== s14 v4 ====
+[    50s] calibrated s14 v4 (R0 1.02355, g_dual -829.8) [50s]
+[    89s] A0 s14 v4: dUN -1.763 adult19+ dUN 0.267 fed_mcd 40.61B dESI -0.248 [39s]
+[    89s] CHECK s14 A0 reproduces PhaseB_main_dual25 (36 cols; worst dDual_M): 4.974e-14 (PASS)
+[   112s] CHECK A1 s14 v4 A1: scenario tables identical except magi_proj on 737 changed HIUs: 737 (PASS)
+[   112s] CHECK A1 s14 v4 A1: fm_premiums identical on the 25219 unchanged HIUs: 25219 (PASS)
+[   112s] CHECK A1 s14 v4 A1: changed HIUs' credit = max(0, bench - ap x magi x r) (max |dev|): 7.276e-12 (PASS)
+[   128s] A1 s14 v4: dUN -1.931 adult19+ dUN 0.120 fed_mcd 41.31B dESI -0.362 [39s]
+[   160s] A3 s14 v4: dUN -1.885 adult19+ dUN 0.158 fed_mcd 40.40B dESI -0.430 [33s]
+[   177s] CHECK A13 s14 v4 A1: scenario tables identical except magi_proj on 737 changed HIUs: 737 (PASS)
+[   177s] CHECK A13 s14 v4 A1: fm_premiums identical on the 25219 unchanged HIUs: 25219 (PASS)
+[   177s] CHECK A13 s14 v4 A1: changed HIUs' credit = max(0, bench - ap x magi x r) (max |dev|): 7.276e-12 (PASS)
+[   193s] A13 s14 v4: dUN -2.030 adult19+ dUN 0.032 fed_mcd 41.13B dESI -0.515 [32s]
+[   224s] A4_none s14 v4: dUN -1.444 adult19+ dUN 0.498 fed_mcd 43.51B dESI -0.178 [31s]
+[   286s] A4_perm s14 v4: dUN -1.414 adult19+ dUN 0.527 fed_mcd 43.55B dESI -0.233 [62s]
+[   287s] CHECK s14 A4 perm reproduces PhaseB_perm_offers (36 cols; worst fed_mcd_B): 4.974e-14 (PASS)
+[   287s] ==== d72 v4 ====
+[   330s] calibrated d72 v4 (R0 1.02848, g_dual -837.4) [44s]
+[   371s] A0 d72 v4: dUN -1.353 adult19+ dUN 0.369 fed_mcd 38.17B dESI -0.307 [40s]
+[   395s] CHECK A1 d72 v4 A1: scenario tables identical except magi_proj on 737 changed HIUs: 737 (PASS)
+[   395s] CHECK A1 d72 v4 A1: fm_premiums identical on the 25219 unchanged HIUs: 25219 (PASS)
+[   395s] CHECK A1 d72 v4 A1: changed HIUs' credit = max(0, bench - ap x magi x r) (max |dev|): 7.276e-12 (PASS)
+[   412s] A1 d72 v4: dUN -1.436 adult19+ dUN 0.298 fed_mcd 38.86B dESI -0.367 [41s]
+[   445s] A3 d72 v4: dUN -1.488 adult19+ dUN 0.246 fed_mcd 37.90B dESI -0.459 [33s]
+[   463s] CHECK A13 d72 v4 A1: scenario tables identical except magi_proj on 737 changed HIUs: 737 (PASS)
+[   463s] CHECK A13 d72 v4 A1: fm_premiums identical on the 25219 unchanged HIUs: 25219 (PASS)
+[   463s] CHECK A13 d72 v4 A1: changed HIUs' credit = max(0, bench - ap x magi x r) (max |dev|): 7.276e-12 (PASS)
+[   480s] A13 d72 v4: dUN -1.564 adult19+ dUN 0.181 fed_mcd 38.63B dESI -0.510 [35s]
+[   512s] A4_none d72 v4: dUN -0.663 adult19+ dUN 0.902 fed_mcd 43.33B dESI -0.085 [32s]
+[   575s] A4_perm d72 v4: dUN -0.663 adult19+ dUN 0.903 fed_mcd 43.33B dESI -0.087 [63s]
+[   578s] reads: no parent-nongroup alternative share 0.015; parent nongroup beats UN 0.356; WTP < net premium 0.639; k-variant share 0.871
+[   621s] calibrated d72 v5_notrim (R0 1.03682, g_dual -843.3) [42s]
+[   661s] A0 d72 v5_notrim: dUN -1.243 adult19+ dUN 0.349 fed_mcd 37.39B dESI -0.390 [41s]
+[   713s] calibrated s14 v5_notrim (R0 1.03093, g_dual -837.5) [51s]
+[   751s] A0 s14 v5_notrim: dUN -1.692 adult19+ dUN 0.216 fed_mcd 39.91B dESI -0.333 [39s]
+[   792s] calibrated d72 v5_notrim_s507 (R0 1.03566, g_dual -888.5) [41s]
+[   831s] A0 d72 v5_notrim_s507: dUN -1.249 adult19+ dUN 0.342 fed_mcd 36.21B dESI -0.367 [39s]
+[   874s] calibrated d72 v5_notrim_s508 (R0 1.02905, g_dual -881.4) [42s]
+[   912s] A0 d72 v5_notrim_s508: dUN -1.245 adult19+ dUN 0.336 fed_mcd 36.24B dESI -0.364 [38s]
+[   956s] calibrated d72 v5_notrim_s509 (R0 1.02467, g_dual -887.6) [43s]
+[   996s] A0 d72 v5_notrim_s509: dUN -1.256 adult19+ dUN 0.330 fed_mcd 36.34B dESI -0.370 [40s]
+[   996s] seeds (d72, v5_notrim, 4 draws): fed_mcd sd 0.57B; dUN sd 0.006M; adult19+ sd 0.008M
+[   996s] ==== vintage: theta | beta 1.05e-3 on plain d72 (R0 = 1.035) ====
+[  1048s]   plain d72 beta 0.00105 theta 0.025519: R0 1.03477
+[  1098s]   plain d72 beta 0.00105 theta 0.025657: R0 1.03501
+[  1098s] CHECK vintage: plain d72 R0 at beta 1.05e-3, theta 0.025657 within 2e-4 of 1.035: 1.356e-05 (PASS)
+[  1151s] calibrated d72 v4 (R0 1.02690, g_dual -841.0) [53s]
+[  1192s] VINTAGE d72_beta1.05e-3 v4: dUN -1.546 adult19+ dUN 0.353 fed_mcd 38.29B dESI -0.159 [41s]
+[  1192s] DONE run_step3_c1 (19.9 min)

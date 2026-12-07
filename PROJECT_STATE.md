@@ -1,4 +1,4 @@
-# Project State (`PROMPT`)
+# Project State (`PROMPT`: Prompt-coded Reform Outlay Microsimulation & Policy Testbed)
 
 **Last updated:** 2026-12-06 (Step 3 Phase C1 done under `d72`; next: audit of the MediKids family composite alternative `mk_family_alt`, which blocks MediKids headline magnitudes)
 **Plan of record:** `docs/NewPath.md` (extended by Owner-approved 5-step roadmap `D68`)

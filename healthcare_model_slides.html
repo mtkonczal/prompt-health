@@ -442,7 +442,7 @@
   <meta name="generator" content="quarto-1.6.42">
 
   <meta name="author" content="Mike Konczal · Working Methodology Deck (Living Document)">
-  <title>PROMPT: Public Reform Outlay Microsimulation &amp; Premium Testbed</title>
+  <title>PROMPT: Prompt-coded Reform Outlay Microsimulation &amp; Policy Testbed</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -986,7 +986,7 @@ margin-right: 0; }
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">PROMPT: Public Reform Outlay Microsimulation &amp; Premium Testbed</h1>
+  <h1 class="title">PROMPT: Prompt-coded Reform Outlay Microsimulation &amp; Policy Testbed</h1>
   <p class="subtitle">An Experimental Under-65 U.S. Health Insurance Microsimulation Based on CBO’s Published HISIM2 Docs (Version 1)</p>
 
 <div class="quarto-title-authors">
@@ -1002,18 +1002,18 @@ Mike Konczal · Working Methodology Deck (Living Document)
 <section id="why" class="slide level2">
 <h2><span class="kicker">Overview</span> Why build PROMPT from CBO’s published HISIM2 docs?</h2>
 <div class="lead-box">
-<p>When Congress considers major health legislation—extending ACA tax credits, adding Medicaid work requirements, or creating a public option—the <strong>Congressional Budget Office (CBO)</strong> scores coverage, premiums, and federal costs using <strong>HISIM2</strong> (Health Insurance Simulation Model 2).</p>
+<p>When Congress considers major health legislation (extending ACA tax credits, adding Medicaid work requirements, or creating a public option), the <strong>Congressional Budget Office (CBO)</strong> scores coverage, premiums, and federal costs using <strong>HISIM2</strong> (Health Insurance Simulation Model 2).</p>
 </div>
 <p>CBO publishes methodological decks and a few standalone modules, but does not release the full HISIM2 model or the confidential IRS and claims data behind it.</p>
 <ul>
-<li><strong>Our goal:</strong> Build <strong>PROMPT</strong> (Public Reform Outlay Microsimulation &amp; Premium Testbed), an experimental, transparent, open-data R health insurance microsimulation of the under-65 U.S. population (283.4M people in 2026) grounded in CBO’s documented structure, so we can score proposals independently and see <em>why</em> CBO’s numbers land where they do.</li>
+<li><strong>Our goal:</strong> Build <strong>PROMPT</strong> (Prompt-coded Reform Outlay Microsimulation &amp; Policy Testbed), an experimental, transparent, open-data R health insurance microsimulation of the under-65 U.S. population (283.4M people in 2026) grounded in CBO’s documented structure, so we can score proposals independently and see <em>why</em> CBO’s numbers land where they do.</li>
 <li><strong>Two standards of evaluation:</strong> <em>Exact replication</em> where CBO publishes code (premium growth, tax units, legal status), and <em>out-of-sample validation</em> against published CBO scores where parameters must be calibrated.</li>
-<li><strong>Living Version 1:</strong> This deck documents what works today, where the model still diverges from CBO, and what we are upgrading next.</li>
+<li><strong>Living Version 1:</strong> This deck documents what works today, where PROMPT still diverges from CBO, and what we are upgrading next.</li>
 </ul>
 </section>
 <section id="pipeline" class="slide level2">
-<h2><span class="kicker">Architecture</span> How the model works in five stages</h2>
-<p>Adapted from CBO’s own HISIM2 workflow (CBO 55097 &amp; 57205), the model starts with individual survey records and builds up to market equilibrium and federal budget totals.</p>
+<h2><span class="kicker">Architecture</span> How the PROMPT model works in five stages</h2>
+<p>Modeled on CBO’s published HISIM2 workflow (CBO 55097 &amp; 57205), the PROMPT model starts with individual survey records and builds up to market equilibrium and federal budget totals.</p>
 <div class="svg-wrap">
 <svg viewbox="0 0 1160 232" role="img" aria-label="Five-stage microsimulation pipeline from CPS survey data to market equilibrium and federal budget ledger">
   <defs>
@@ -1077,12 +1077,12 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </svg>
 </div>
 <div class="chart-note">
-<p>Each stage runs on individual survey records before aggregating up—preserving exact household eligibility rules, risk-pool selection, and tax interactions (next slide).</p>
+<p>Each stage runs on individual survey records before aggregating up, preserving exact household eligibility rules, risk-pool selection, and tax interactions (next slide).</p>
 </div>
 </section>
 <section id="why-microsim" class="slide level2">
 <h2><span class="kicker">Architecture</span> Why a microsimulation instead of aggregate elasticities?</h2>
-<p>A quick elasticity—<em>“if premiums fall 10%, enrollment rises 5%”</em>—can approximate a small, uniform price cut. It breaks down on real health legislation for three reasons:</p>
+<p>A quick elasticity (<em>“if premiums fall 10%, enrollment rises 5%”</em>) can approximate a small, uniform price cut. It breaks down on real health legislation for three reasons:</p>
 <div class="grid-3">
 <div class="card-col">
 <p><span class="card-title">1. Sharp Policy Cliffs &amp; Family Rules</span></p>
@@ -1098,18 +1098,18 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </div>
 </div>
 <div class="callout-tray">
-<p><strong>The payoff:</strong> Modeling 135,000 individual records lets us trace who is on the margin, how their health risk reprices the pool, and how coverage shifts land across Medicaid, marketplace credits, and federal taxes simultaneously.</p>
+<p><strong>The payoff:</strong> Modeling 135,000 individual records lets PROMPT trace who is on the margin, how their health risk reprices the pool, and how coverage shifts land across Medicaid, marketplace credits, and federal taxes simultaneously.</p>
 </div>
 </section>
 <section id="base-file" class="slide level2">
 <h2><span class="kicker">Data</span> Building the 2026 base file: repairing survey undercounts</h2>
-<p>Raw Census CPS ASEC data undercount Medicaid by <strong>22.9 million</strong> people under 65. Like CBO, we adjust survey coverage and reweight to CBO’s 2026 baseline before running any behavioral model.</p>
+<p>Raw Census CPS ASEC data undercount Medicaid by <strong>22.9 million</strong> people under 65. Following CBO’s published methodology, PROMPT adjusts survey coverage and reweights to CBO’s 2026 baseline before running any behavioral model.</p>
 <div class="svg-wrap">
 <svg viewbox="0 0 1120 315" role="img" aria-label="2026 under-65 coverage in millions: raw CPS reported versus adjusted base file versus CBO baseline">
   <rect x="500" y="6" width="14" height="14" fill="#8b95a0" />
   <text x="520" y="18" font-size="13.5" fill="#16191d">Raw CPS ASEC reported</text>
   <rect x="705" y="6" width="14" height="14" fill="#0f5c66" />
-  <text x="725" y="18" font-size="13.5" font-weight="600" fill="#16191d">Adjusted Base File</text>
+  <text x="725" y="18" font-size="13.5" font-weight="600" fill="#16191d">PROMPT Base File</text>
   <rect x="895" y="6" width="14" height="14" fill="#d55e00" />
   <text x="915" y="18" font-size="13.5" font-weight="600" fill="#16191d">CBO 2026 Baseline</text>
 
@@ -1163,23 +1163,23 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </div>
 </section>
 <section id="units-health" class="slide level2">
-<h2><span class="kicker">Data</span> CBO’s building blocks: four units and 16 health states</h2>
-<p>Following CBO’s 2021 presentation (CBO 57205), every CPS household is partitioned into <strong>four overlapping programmatic units</strong>, and every person receives a probabilistic medical-spending distribution.</p>
+<h2><span class="kicker">Data</span> PROMPT’s building blocks: four units and 16 health states</h2>
+<p>Implementing the structure documented in CBO’s 2021 presentation (CBO 57205), the PROMPT model partitions every CPS household into <strong>four overlapping programmatic units</strong> and assigns every person a probabilistic medical-spending distribution.</p>
 <div class="grid-2">
 <div class="card-col">
 <p><span class="card-title">Four Units per Household</span></p>
 <ol type="1">
-<li><strong>Tax-filing unit</strong> — computes federal/state income taxes, marginal tax rates, and ACA MAGI (exact R translation of CBO’s <code>CPS-tax-filing-units</code>).</li>
-<li><strong>Marketplace unit</strong> — determines ACA premium tax credit eligibility and poverty-level percentage.</li>
-<li><strong>Medicaid / CHIP unit</strong> — applies state-specific 2026 income rules via PolicyEngine-US.</li>
-<li><strong>Health Insurance Unit (HIU)</strong> — the <strong>decision-making unit</strong>: everyone who could share a single employer family plan (an adult, spouse, and eligible dependents).</li>
+<li><strong>Tax-filing unit:</strong> computes federal/state income taxes, marginal tax rates, and ACA MAGI (exact R translation of CBO’s <code>CPS-tax-filing-units</code>).</li>
+<li><strong>Marketplace unit:</strong> determines ACA premium tax credit eligibility and poverty-level percentage.</li>
+<li><strong>Medicaid / CHIP unit:</strong> applies state-specific 2026 income rules via PolicyEngine-US.</li>
+<li><strong>Health Insurance Unit (HIU):</strong> the <strong>decision-making unit</strong>, covering everyone who could share a single employer family plan (an adult, spouse, and eligible dependents).</li>
 </ol>
 </div>
 <div class="card-col amber-top">
 <p><span class="card-title">16-State Medical Spending Distribution</span></p>
 <ul>
 <li>Imputed from the <strong>Medical Expenditure Panel Survey (MEPS-HC)</strong> aligned to National Health Expenditure Accounts (<strong>NHEA</strong>), adjusted for state price levels.</li>
-<li>Each person gets probabilities across <strong>16 annual spending states</strong>—from $0 to catastrophic inpatient bills—capturing the right tail of medical risk.</li>
+<li>Each person gets probabilities across <strong>16 annual spending states</strong> (from $0 to catastrophic inpatient bills), capturing the right tail of medical risk.</li>
 <li><strong>Fixed across plans (matches CBO 2021):</strong> Underlying medical spending does not vary by insurance tier inside the choice model; only <em>financial exposure</em> (deductibles, out-of-pocket caps, charity care) changes.</li>
 </ul>
 </div>
@@ -1187,9 +1187,9 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </section>
 <section id="nests" class="slide level2">
 <h2><span class="kicker">Choice Model</span> Five coverage nests: how options substitute</h2>
-<p>Like CBO’s HISIM2 decks (CBO 55097 &amp; 57205), we organize coverage choices into <strong>five nests</strong>. Options inside the same nest are closer substitutes—switching from Bronze to Silver is easier than dropping insurance altogether.</p>
+<p>Following the nest structure documented in CBO’s HISIM2 decks (CBO 55097 &amp; 57205), PROMPT organizes coverage choices into <strong>five nests</strong>. Options inside the same nest are closer substitutes: switching from Bronze to Silver is easier than dropping insurance altogether.</p>
 <div class="svg-wrap">
-<svg viewbox="0 0 1140 310" role="img" aria-label="Five coverage nests in HISIM2 nested logit and generalized nested logit choice model">
+<svg viewbox="0 0 1140 310" role="img" aria-label="Five coverage nests in the PROMPT nested logit and generalized nested logit choice model">
   <rect x="430" y="8" width="280" height="44" rx="4" fill="#0f5c66" />
   <text x="570" y="35" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="600">Health Insurance Unit (HIU)</text>
 
@@ -1253,8 +1253,8 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </div>
 </section>
 <section id="worked-example" class="slide level2">
-<h2><span class="kicker">Choice Model</span> How a family chooses: CBO’s worked examples</h2>
-<p>Two concrete examples from CBO’s own HISIM2 presentations (CBO 55097, slides 23–27) show how micro-level probabilities become national coverage numbers.</p>
+<h2><span class="kicker">Choice Model</span> How a family chooses in PROMPT</h2>
+<p>The PROMPT model implements the choice-set and probability-weighting mechanics illustrated in CBO’s HISIM2 presentations (CBO 55097, slides 23–27), turning micro-level probabilities into national coverage totals.</p>
 <div class="grid-2">
 <div class="card-col">
 <p><span class="card-title">Example 1: A 3-Person Family Choice Set</span></p>
@@ -1266,14 +1266,14 @@ Mike Konczal · Working Methodology Deck (Living Document)
 <li><strong>Parents uninsured + Child on CHIP</strong> (spans Uninsured &amp; Public)</li>
 <li><strong>All on Marketplace (B/S/G)</strong> or <strong>All uninsured</strong></li>
 </ul>
-<p><em>Because choices cross nests, HISIM2 uses a Generalized Nested Logit (GNL) where each mixed option gets fractional nest allocations.</em></p>
+<p><em>Because choices cross nests, PROMPT (following CBO’s HISIM2 design) uses a Generalized Nested Logit (GNL) where each mixed option gets fractional nest allocations.</em></p>
 </div>
 <div class="card-col gold-top">
 <p><span class="card-title">Example 2: From Probabilities to National Totals</span></p>
-<p>Rather than flipping a coin to assign each person one plan, HISIM2 computes <strong>choice probabilities</strong> and multiplies by survey weights:</p>
+<p>Rather than flipping a coin to assign each person one plan, PROMPT (like CBO’s HISIM2) computes <strong>choice probabilities</strong> and multiplies by survey weights:</p>
 <ul>
 <li>Suppose a person represents <strong>100 people</strong> (survey weight = 100).</li>
-<li>Under baseline law, the model predicts <strong>75% ESI</strong> and <strong>25% Uninsured</strong> → contributes <strong>75</strong> to ESI, <strong>25</strong> to Uninsured.</li>
+<li>Under baseline law, PROMPT predicts <strong>75% ESI</strong> and <strong>25% Uninsured</strong> → contributes <strong>75</strong> to ESI, <strong>25</strong> to Uninsured.</li>
 <li>Under a subsidy expansion, probabilities shift to <strong>70% ESI</strong>, <strong>10% Marketplace</strong>, <strong>20% Uninsured</strong> → net change: <strong>−5 ESI, +10 Marketplace, −5 Uninsured</strong>.</li>
 </ul>
 <p><em>Result: smooth, deterministic policy responses without Monte Carlo simulation noise in the choice step.</em></p>
@@ -1282,7 +1282,7 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </section>
 <section id="household-shifts" class="slide level2">
 <h2><span class="kicker">Choice Model</span> How three household types shift in probability space</h2>
-<p>When enhanced ACA tax credits take effect, households don’t jump deterministically from one box to another—each group’s <strong>probability mix</strong> shifts according to its own income, age, and employer offers <em>(actual 2026 model cell averages)</em>.</p>
+<p>When enhanced ACA tax credits take effect, households don’t jump deterministically from one box to another. Each group’s <strong>probability mix</strong> shifts according to its own income, age, and employer offers <em>(actual 2026 PROMPT cell averages)</em>.</p>
 <div class="svg-wrap">
 <svg viewbox="0 0 1140 370" role="img" aria-label="Actual 2026 PROMPT probability shifts for three household archetypes before and after enhanced ACA tax credits">
   <!-- Legend -->
@@ -1400,7 +1400,7 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </section>
 <section id="utility" class="slide level2">
 <h2><span class="kicker">Choice Model</span> What drives a household’s insurance choice?</h2>
-<p>Modeled on CBO’s utility slide (CBO 55097 slide 19 / 57205 slide 23), each HIU evaluates every eligible option <span class="math inline">\(n\)</span> in dollar-equivalent terms:</p>
+<p>Implementing the utility framework documented in CBO 55097 (slide 19) and CBO 57205 (slide 23), PROMPT evaluates every eligible option <span class="math inline">\(n\)</span> for each HIU in dollar-equivalent terms:</p>
 <div class="lead-box" style="text-align: center; padding: 14px 18px;">
   <div style="font-family: &#39;Newsreader&#39;, Georgia, serif; font-size: 1.16em; color: #16191d; margin-bottom: 8px;">
     <em>V<sub>in</sub></em>  =  Income<sub><em>i</em></sub>  −  <strong style="color:#0f5c66;">Net Premium<sub><em>in</em></sub></strong>  −  <strong style="color:#0f5c66;">E[OOP<sub><em>in</em></sub>]</strong>  −  <strong style="color:#d55e00;">½ρ<sub><em>n</em></sub> Var(OOP<sub><em>in</em></sub>)</strong>  +  <strong style="color:#4e5c5e;">δ<sub><em>in</em></sub>(age, income)</strong>
@@ -1417,45 +1417,45 @@ Mike Konczal · Working Methodology Deck (Living Document)
 <p><span class="card-title">Why Uninsured People Don’t Pay Full Bills</span></p>
 <ul>
 <li>Empirically, uninsured patients pay only a fraction of billed medical costs due to <strong>hospital charity care</strong> and <strong>bankruptcy protections</strong> (Finkelstein, Hendren &amp; Luttmer 2019; Dobkin et al. 2018; Mahoney 2015).</li>
-<li>Our model scales uninsured OOP down by income and adds a bad-debt disutility term (<span class="math inline">\(\theta \times \text{debt}\)</span>), which governs <strong>adverse selection</strong> into the marketplace.</li>
-<li><em>Known departure from CBO 2021:</em> Our default uses CBO’s 2019 linear risk-aversion form (with 2021 expected log utility + SCF wealth built as an opt-in switch).</li>
+<li>The PROMPT model scales uninsured OOP down by income and adds a bad-debt disutility term (<span class="math inline">\(\theta \times \text{debt}\)</span>), which governs <strong>adverse selection</strong> into the marketplace.</li>
+<li><em>Known departure from CBO 2021:</em> PROMPT’s default uses CBO’s 2019 linear risk-aversion form (with 2021 expected log utility + SCF wealth built as an opt-in switch).</li>
 </ul>
 </div>
 <div class="card-col amber-top">
 <p><span class="card-title">What Preference Shifters (<span class="math inline">\(\delta\)</span>) Really Are</span></p>
 <ul>
 <li>Shifters capture everything outside the dollar math: <strong>network breadth, inertia, stigma, enrollment hassle, and survey misreporting</strong>.</li>
-<li>We solve for them via contraction mapping so baseline enrollment matches CBO and CMS 2026 targets by age and income.</li>
-<li><strong>Strength &amp; hazard:</strong> Shifters make baseline shares exact, <em>but</em> extrapolating a shifter calibrated on &lt;138% FPL households to high-income families out of sample can produce wild swings—a key lesson from our MediKids runs.</li>
+<li>PROMPT solves for them via contraction mapping so baseline enrollment matches CBO and CMS 2026 targets by age and income.</li>
+<li><strong>Strength &amp; hazard:</strong> Shifters make baseline shares exact, <em>but</em> extrapolating a shifter calibrated on &lt;138% FPL households to high-income families out of sample can produce wild swings, a key lesson from PROMPT’s MediKids runs.</li>
 </ul>
 </div>
 </div>
 </section>
 <section id="firms-markets" class="slide level2">
 <h2><span class="kicker">Firms &amp; Markets</span> Employer offers and risk-pool repricing</h2>
-<p>Household choices feed back into two market equilibrium loops: whether employers keep offering coverage, and what insurers charge in the individual market.</p>
+<p>In PROMPT, household choices feed back into two market equilibrium loops: whether employers keep offering coverage, and what insurers charge in the individual market.</p>
 <div class="grid-2">
 <div class="card-col">
-<p><span class="card-title">1. Employer Offer Margin (CBO 56303 vs. Us)</span></p>
+<p><span class="card-title">1. Employer Offer Margin (PROMPT vs. CBO 56303)</span></p>
 <ul>
 <li><strong>Why firms offer ESI:</strong> Tax exclusion makes health benefits cheaper than cash wages, especially for higher-bracket workers. Firms weigh employees’ <strong>willingness to pay</strong> (tilted toward higher-wage workers) against outside subsidies.</li>
-<li><strong>How CBO does it:</strong> Builds confidential IRS-linked <strong>synthetic firms</strong> (W-2, 1095-C) with explicit tax-benefit terms, employer-mandate penalties, and switching costs.</li>
-<li><strong>How our open model does it:</strong> Groups workers into <strong>coworker cells</strong> (firm size × industry × wage × state) and updates offer probabilities via a cell-level logit, with opt-in fixed-compensation <strong>wage pass-through</strong> (dropped ESI premiums become taxable wages).</li>
+<li><strong>How PROMPT models it:</strong> Groups workers into <strong>coworker cells</strong> (firm size × industry × wage × state) and updates offer probabilities via a cell-level logit, with opt-in fixed-compensation <strong>wage pass-through</strong> (dropped ESI premiums become taxable wages).</li>
+<li><strong>CBO benchmark (CBO 56303):</strong> Builds confidential IRS-linked <strong>synthetic firms</strong> (W-2, 1095-C) with explicit tax-benefit terms, employer-mandate penalties, and switching costs.</li>
 </ul>
 </div>
 <div class="card-col amber-top">
 <p><span class="card-title">2. Marketplace Risk Pool &amp; Silver Loading</span></p>
 <ul>
 <li><strong>Single national risk pool:</strong> Marketplace and off-marketplace enrollees share one pool where total insurer claims must balance premium revenue (<span class="math inline">\(\phi = R(\phi)/R_0\)</span>).</li>
-<li><strong>Silver-only CSR loading:</strong> Because Congress stopped funding Cost-Sharing Reductions directly, insurers load the entire cost onto <strong>Silver plans</strong>—raising the Silver benchmark and inflating tax credits for Bronze and Gold plans (“silver loading”).</li>
-<li><strong>Selection feedback:</strong> When subsidies draw younger, healthier enrollees into the marketplace, average claims fall and gross benchmark premiums drop <strong>4.9% to 7.1%</strong> (CBO: −7.6% to −9.0%).</li>
+<li><strong>Silver-only CSR loading:</strong> Because Congress stopped funding Cost-Sharing Reductions directly, insurers load the entire cost onto <strong>Silver plans</strong>, raising the Silver benchmark and inflating tax credits for Bronze and Gold plans (“silver loading”).</li>
+<li><strong>Selection feedback:</strong> When subsidies draw younger, healthier enrollees into the marketplace, average claims fall and PROMPT gross benchmark premiums drop <strong>4.9% to 7.1%</strong> (CBO benchmark: −7.6% to −9.0%).</li>
 </ul>
 </div>
 </div>
 </section>
 <section id="exact-rep" class="slide level2">
 <h2><span class="kicker">Validation</span> Exact replication where CBO published code</h2>
-<p>Where CBO has released standalone open-source modules, our R implementations match CBO’s published outputs virtually to machine precision.</p>
+<p>Where CBO has released standalone open-source modules, PROMPT’s R implementations match CBO’s published outputs virtually to machine precision.</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 25%">
@@ -1466,7 +1466,7 @@ Mike Konczal · Working Methodology Deck (Living Document)
 <thead>
 <tr class="header">
 <th>CBO Published Component</th>
-<th>Our Implementation</th>
+<th>PROMPT Implementation</th>
 <th>Verification Result</th>
 <th>Alignment</th>
 </tr>
@@ -1515,12 +1515,12 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </div>
 </section>
 <section id="val-hits" class="slide level2">
-<h2><span class="kicker">Validation</span> Where the behavioral model matches CBO</h2>
-<p>The real test of a policy model is predicting legislation it was <strong>not</strong> fitted to hit. On aggregate coverage gains for enhanced ACA tax credits and a blind Medicaid work-requirement test, the model tracks CBO closely.</p>
+<h2><span class="kicker">Validation</span> Where PROMPT matches CBO</h2>
+<p>The real test of a policy model is predicting legislation it was <strong>not</strong> fitted to hit. On aggregate coverage gains for enhanced ACA tax credits and a blind Medicaid work-requirement test, the PROMPT model tracks CBO closely.</p>
 <div class="svg-wrap">
-<svg viewbox="0 0 1140 358" role="img" aria-label="Benchmark chart comparing Our Model against CBO HISIM2 and Urban HIPSM on enhanced tax credits and blind Medicaid tests">
+<svg viewbox="0 0 1140 358" role="img" aria-label="Benchmark chart comparing PROMPT against CBO HISIM2 and Urban HIPSM on enhanced tax credits and blind Medicaid tests">
   <rect x="650" y="6" width="14" height="14" fill="#0f5c66" />
-  <text x="670" y="18" font-size="13.5" font-weight="600" fill="#16191d">Our Model</text>
+  <text x="670" y="18" font-size="13.5" font-weight="600" fill="#16191d">PROMPT</text>
   <rect x="780" y="6" width="14" height="14" fill="#d55e00" />
   <text x="800" y="18" font-size="13.5" font-weight="600" fill="#16191d">CBO HISIM2</text>
   <rect x="920" y="6" width="14" height="14" fill="#e0a81e" />
@@ -1572,7 +1572,7 @@ Mike Konczal · Working Methodology Deck (Living Document)
   <text x="1050" y="130" font-size="13" font-weight="600" fill="#d55e00">92.5%</text>
   <text x="716" y="152" font-size="11.5" fill="#4e5c5e">CBO range: 92%–93% (denied subsidized marketplace)</text>
 
-  <text x="716" y="203" font-size="13.5" font-weight="600" fill="#d55e00">ACA Expansion Repeal (Model High)</text>
+  <text x="716" y="203" font-size="13.5" font-weight="600" fill="#d55e00">ACA Expansion Repeal (PROMPT High)</text>
   <rect x="710" y="214" width="228.2" height="19" fill="#0f5c66" />
   <text x="945" y="228" font-size="13" font-weight="600" fill="#0f5c66">63.4%</text>
   <rect x="710" y="237" width="169.2" height="19" fill="#d55e00" />
@@ -1589,12 +1589,12 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </div>
 </section>
 <section id="val-misses" class="slide level2">
-<h2><span class="kicker">Validation</span> Where the model diverges: the above-400% FPL cost miss</h2>
-<p>Even though aggregate enrollment matches CBO within 1%–4%, our model draws <strong>too many lower-income entrants</strong> (who receive large credits) and <strong>too few above-400% FPL entrants</strong> (who receive smaller credits).</p>
+<h2><span class="kicker">Validation</span> Where PROMPT diverges: the above-400% FPL cost miss</h2>
+<p>Even though aggregate enrollment matches CBO within 1%–4%, the PROMPT model draws <strong>too many lower-income entrants</strong> (who receive large credits) and <strong>too few above-400% FPL entrants</strong> (who receive smaller credits).</p>
 <div class="svg-wrap">
-<svg viewbox="0 0 1120 240" role="img" aria-label="New marketplace enrollees under permanent enhanced tax credits split at 400 percent FPL: Our Model vs CBO">
+<svg viewbox="0 0 1120 240" role="img" aria-label="New marketplace enrollees under permanent enhanced tax credits split at 400 percent FPL: PROMPT vs CBO">
   <rect x="650" y="6" width="14" height="14" fill="#0f5c66" />
-  <text x="670" y="18" font-size="13.5" font-weight="600" fill="#16191d">Our Model (6.6M total)</text>
+  <text x="670" y="18" font-size="13.5" font-weight="600" fill="#16191d">PROMPT (6.6M total)</text>
   <rect x="870" y="6" width="14" height="14" fill="#d55e00" />
   <text x="890" y="18" font-size="13.5" font-weight="600" fill="#16191d">CBO HISIM2 (6.9M total)</text>
 
@@ -1628,7 +1628,7 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </svg>
 </div>
 <div class="callout-amber">
-<p><strong>Budget consequence (Release Gate D34):</strong> Because our model concentrates entrants below 400% FPL, annual gross PTC outlays on permanent enhanced credits run <strong>$49.8B/yr vs. CBO’s $34.2B–$38.0B/yr (+31% to +45%)</strong>. Until we add firm-level worker contribution dispersion and resolve the above-400% entrant mix, we treat <strong>coverage totals and percentage savings</strong> as credible—and keep raw federal dollar tables on enhanced credits <strong>unpublishable</strong>.</p>
+<p><strong>Budget consequence (Release Gate D34):</strong> Because the PROMPT model concentrates entrants below 400% FPL, annual gross PTC outlays on permanent enhanced credits run <strong>$49.8B/yr vs. CBO’s $34.2B–$38.0B/yr (+31% to +45%)</strong>. Until we add firm-level worker contribution dispersion and resolve the above-400% entrant mix, we treat <strong>coverage totals and percentage savings</strong> as credible, and keep raw federal dollar tables on enhanced credits <strong>unpublishable</strong>.</p>
 </div>
 </section>
 <section id="scorecard" class="slide level2">
@@ -1708,7 +1708,7 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </section>
 <section id="weakest" class="slide level2">
 <h2><span class="kicker">Honest Audit</span> Three weakest points (external referee stress-test)</h2>
-<p>If a CBO health analyst, Urban HIPSM modeler, or <em>Journal of Health Economics</em> referee audits this model today, three critiques land hardest:</p>
+<p>If a CBO health analyst, Urban HIPSM modeler, or <em>Journal of Health Economics</em> referee audits PROMPT today, three critiques land hardest:</p>
 <div class="grid-3">
 <div class="card-col amber-top">
 <p><span class="card-title">1. Out-of-Sample Shifter Extrapolation</span></p>
@@ -1716,17 +1716,17 @@ Mike Konczal · Working Methodology Deck (Living Document)
 </div>
 <div class="card-col amber-top">
 <p><span class="card-title">2. Employer-Side Compression</span></p>
-<p>Flat national worker contributions ($1,530 single / $7,260 family) firewall-bar 100% of employer-insured workers above 400% FPL unless their firm drops coverage, driving our <strong>32% vs. 51%</strong> above-400% entrant miss. Without explicit firm tax-benefit and mandate terms, the model cannot score ICHRA or ESI tax-exclusion caps.</p>
+<p>Flat national worker contributions ($1,530 single / $7,260 family) firewall-bar 100% of employer-insured workers above 400% FPL unless their firm drops coverage, driving PROMPT’s <strong>32% vs. 51%</strong> above-400% entrant miss. Without explicit firm tax-benefit and mandate terms, PROMPT cannot score ICHRA or ESI tax-exclusion caps.</p>
 </div>
 <div class="card-col gold-top">
 <p><span class="card-title">3. Functional-Form Shortcuts &amp; Drift</span></p>
-<p>Our default uses CBO’s 2019 linear risk-aversion form (which mutes income effects in wage pass-through), a hybrid uninsured bad-debt formula, a uniform −11% <code>spend_scale</code> haircut on medical spending, and a single national risk pool. Over 2026–2036, unaligned groups drift without exogenous alignment wedges.</p>
+<p>PROMPT’s default uses CBO’s 2019 linear risk-aversion form (which mutes income effects in wage pass-through), a hybrid uninsured bad-debt formula, a uniform −11% <code>spend_scale</code> haircut on medical spending, and a single national risk pool. Over 2026–2036, unaligned groups drift without exogenous alignment wedges.</p>
 </div>
 </div>
 </section>
 <section id="policy-labs" class="slide level2">
-<h2><span class="kicker">Applications</span> Model in action: active policy laboratories (Version 1)</h2>
-<p>Even while dollar-table upgrades are underway, the model already lets us test structural mechanisms and bracket major health proposals (all results preliminary CY2026 steady state unless noted):</p>
+<h2><span class="kicker">Applications</span> PROMPT in action: active policy laboratories (Version 1)</h2>
+<p>Even while dollar-table upgrades are underway, the PROMPT model already lets us test structural mechanisms and bracket major health proposals (all results preliminary CY2026 steady state unless noted):</p>
 <div class="grid-3">
 <div class="card-col">
 <span class="card-title">ACA Enhanced Credits</span>
@@ -1756,7 +1756,7 @@ $40B / $65B net
 </div>
 <ul>
 <li><strong>Structural Public Option (Mahoney):</strong> cuts marketplace PTCs 31%–41% (−$57B to −$79B/yr net vs. ePTC-only) with modest ESI exit (−1.4M to −2.7M).</li>
-<li><strong>Medicare Buy-In at 55:</strong> 2.53M enrollees, −1.76M uninsured, +$3.2B/yr net—highly sensitive to credit-peg rules.</li>
+<li><strong>Medicare Buy-In at 55:</strong> 2.53M enrollees, −1.76M uninsured, +$3.2B/yr net, highly sensitive to credit-peg rules.</li>
 </ul>
 </div>
 </div>
@@ -1777,20 +1777,20 @@ $40B / $65B net
 <p><span class="card-title">Tier 2: Unlocking Publishable Dollar Tables</span></p>
 <ol start="4" type="1">
 <li><strong>CBO-Literal 2021 Log Utility + Wealth Cap:</strong> Switch default utility from linear CARA to expected log utility with wealth-dependent uninsured caps and separate singles/family <span class="math inline">\(\beta\)</span>, testing whether diminishing marginal utility closes the above-400% FPL entrant and PTC cost miss.</li>
-<li><strong>Payer Price Ratios (RAND COMPARE lesson):</strong> Replace the ad-hoc −11% <code>spend_scale</code> with explicit Medicare / Medicaid / commercial provider payment ratios—essential for public-option and Medicare buy-in scoring.</li>
+<li><strong>Payer Price Ratios (RAND COMPARE lesson):</strong> Replace the ad-hoc −11% <code>spend_scale</code> with explicit Medicare / Medicaid / commercial provider payment ratios, which are essential for public-option and Medicare buy-in scoring.</li>
 <li><strong>10-Year State-FMAP Ledger &amp; External Review:</strong> Wire state FMAPs, age-specific Medicaid costs, and a formal outside audit before public budget release.</li>
 </ol>
 </div>
 </div>
 <div class="callout-tray">
-<p><strong>Bottom line:</strong> The open model already reproduces CBO’s published modules exactly and matches CBO’s headline coverage responses on ACA tax credits and Medicaid work requirements. Closing the employer contribution dispersion and 2021 log-utility gaps is the bridge from a strong coverage simulator to publishable 10-year federal budget scores.</p>
+<p><strong>Bottom line:</strong> The PROMPT model already reproduces CBO’s published modules exactly and matches CBO’s headline coverage responses on ACA tax credits and Medicaid work requirements. Closing the employer contribution dispersion and 2021 log-utility gaps is the bridge from a strong coverage simulator to publishable 10-year federal budget scores.</p>
 </div>
 
 </section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
-<p>PROMPT (Public Reform Outlay Microsimulation &amp; Premium Testbed) · Version 1 (Experimental Prototype)</p>
+<p>PROMPT (Prompt-coded Reform Outlay Microsimulation &amp; Policy Testbed) · Version 1 (Experimental Prototype)</p>
 </div>
 </div></div>
 

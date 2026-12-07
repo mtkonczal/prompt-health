@@ -1,0 +1,26 @@
+[     1s] 0. reproduction vs Step 2c E1 (1e-6)
+[    88s]   S: max |diff| 4.26e-14 (dPTC); R0 1.03482 insured 3.4426 employer -3.5125 offers lost 2.7276
+[   167s]   member: max |diff| 2.13e-14 (dPTC); R0 1.04269 insured 3.4714 employer -4.7019 offers lost 3.8330
+[   167s] 1. nested secant search
+[   167s]  outer: beta 0.00105
+[   313s]   theta | beta 0.00105: theta 0.025643, R0 1.03499 (3 calibrations)
+[   403s]   kappa | beta 0.00105: kappa 0.00016255, employer -3.5019, insured 3.8731, offers lost 2.512 (3 scores)
+[   403s]  outer: beta 0.000954545
+[   507s]   kappa | beta 0.0009545: kappa 0.00016488, employer -3.4972, insured 3.6873, offers lost 2.549 (2 scores)
+[   507s]  outer: beta 0.000867769
+[   590s]   theta | beta 0.00086777: theta 0.025519, R0 1.03504 (2 calibrations)
+[   653s]   kappa | beta 0.0008678: kappa 0.00016785, employer -3.4972, insured 3.4922, offers lost 2.593 (2 scores)
+[   653s]  outer: beta 0.000829522
+[   754s]   kappa | beta 0.0008295: kappa 0.00016946, employer -3.4987, insured 3.3935, offers lost 2.617 (2 scores)
+[   754s]  perm solution: beta 0.000829522 theta 0.025519 kappa 0.000169457; R0 1.03503 insured 3.3935 employer -3.4987
+[   786s] 2. confirmation at beta 0.000829522 theta 0.025519 kappa 0.000169457 kappa_temp 6.74371e-05
+[   890s]  confirmation: R0 1.03503 (ok); insured 3.39352 (ok); employer -3.49873 (ok); employer_temp -2.10614 (ok)
+[   890s] 3. Jacobian (forward differences: theta + 0.001, log beta + 0.05, log kappa + 0.05)
+[  1067s]  Jacobian:
+            theta  logbeta logkappa
+R0        1.69057  0.00013  0.00000
+insured   4.96481  2.00695 -0.85238
+employer -6.48451 -0.45953 -2.42654
+[  1067s]  condition number 20.9 (raw), 80.1 (scaled by tolerances); dR0 per 10% beta 0.00001; insured per 10% beta 0.1913M partial, 0.2066M total (WEAK: interval reported)
+[  1067s]  beta interval keeping insured within 0.05M: partial [0.0008091, 0.0008504], total [0.0008106, 0.0008489]
+[  1067s] DONE fit_d72_member (17.8 min)
