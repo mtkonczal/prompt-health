@@ -1,0 +1,28 @@
+spec,run,check,value,pass
+S,v4_s14,base fit: max |log(pred / target)|,9.71885047542769e-07,TRUE
+S,E1,repro vs Step 2 max |diff| (modeled_pop_m),3.69482222595252e-13,TRUE
+S,v4_s14_phaseB,base fit: max |log(pred / target)|,9.79638876027322e-07,TRUE
+S,MK,repro vs Phase B Wave 4 row max |diff| over 36 cols (dDual_M),4.9737991503207e-14,TRUE
+S,v5notrim_p4,base fit: max |log(pred / target)|,9.8512180408508e-07,TRUE
+S,E3,repro vs Step 2 max |diff| (avg_ptc_ge400_entrant),3.63797880709171e-12,TRUE
+B,v4_s14,base fit: max |log(pred / target)|,9.64899131704224e-07,TRUE
+B,v4_s14,singles base P vs S: max |dP|,1.10789496465813e-07,TRUE
+B,v4_s14_phaseB,base fit: max |log(pred / target)|,9.77854378840448e-07,TRUE
+B,v4_s14_phaseB,singles base P vs S: max |dP|,1.10789496465813e-07,TRUE
+B,v5notrim_p4,base fit: max |log(pred / target)|,9.68188774888652e-07,TRUE
+B,v5notrim_p4,singles base P vs S: max |dP|,3.18720974057385e-08,TRUE
+sum0,v4_s14,base fit: max |log(pred / target)|,9.82420341260784e-07,TRUE
+sum0,v4_s14,singles base P vs S: max |dP|,1.90585157655576e-08,TRUE
+sum0,v4_s14_phaseB,base fit: max |log(pred / target)|,9.77328485108477e-07,TRUE
+sum0,v4_s14_phaseB,singles base P vs S: max |dP|,1.90585157655576e-08,TRUE
+sum0,v5notrim_p4,base fit: max |log(pred / target)|,9.68208396101208e-07,TRUE
+sum0,v5notrim_p4,singles base P vs S: max |dP|,4.16299257288699e-08,TRUE
+member,v4_s14,base fit: max |log(pred / target)|,9.70961634632224e-07,TRUE
+member,v4_s14,singles base P vs S: max |dP|,0,TRUE
+member,v4_s14_phaseB,base fit: max |log(pred / target)|,9.79211746943211e-07,TRUE
+member,v4_s14_phaseB,singles base P vs S: max |dP|,0,TRUE
+member,v5notrim_p4,base fit: max |log(pred / target)|,9.68164124693993e-07,TRUE
+member,v5notrim_p4,singles base P vs S: max |dP|,0,TRUE
+memberB,v4_s14,base fit: max |log(pred / target)|,9.71469602793499e-07,TRUE
+memberB,v4_s14,singles base P vs S: max |dP|,1.10789496465813e-07,TRUE
+member_vs_memberB,E1,validation: outputs within tolerance,1,TRUE
