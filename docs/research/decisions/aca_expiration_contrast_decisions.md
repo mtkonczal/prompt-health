@@ -42,3 +42,5 @@ December 7, 2026. Follows the PY2024 stock test (`9f1b9c6`, revised `9e828df`) a
 Because the policy confounders that took effect fall mainly below 400%, E1 is less exposed to them than E2, but E1 carries the price-vintage bias above; E2 is confounded toward a larger observed decline, which biases R2 down.
 
 **Outputs.** `results/aca_ptc_reconciliation/expiration_contrast/`; script `choice_model/analysis/expiration_contrast.R` (Programmer); results memo in `docs/research/results/`.
+
+**Addendum, 2026-12-07 (before any CMS PY2025 or PY2026 value was read).** Resolves a contradiction in the E1 definition, which said both that pairing (a) governs the verdict and that the verdict uses the interval across both pairings. Ruling, per Reviewer2: **the E1 verdict uses the full R1 interval across pairings (a) and (b)**; pairing (a) is reported as the preferred point estimate.
