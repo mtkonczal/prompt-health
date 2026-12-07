@@ -1,0 +1,14 @@
+item,value
+zip_sha256_2019,18e4ece4cc24781c01e8046c2d5afbabeb1f15452ddec43f60fdf3b1f6e67b92
+zip_sha256_2023,98b6ecb14b4830d1f2b54c265a5bd997828415c2dab14e17369c40e98b78d9d4
+zip_sha256_2024,afdc6d90c6e2f0bab365ed32d95ba4c4d8ac651162f46ac7861295b2dc469894
+protocol_commit,d159e59 plus addendum 2026-12-07 (ruling 7)
+r_version,R version 4.4.2 (2024-10-31)
+data.table_version,1.18.4
+git_head,f6eb14ce7a67d58725869dc7e6c76402697a1e2b
+run_start,2026-12-07 11:46:25
+run_minutes,1.4
+model_se_A1_jk,0.00978025320879914
+model_se_A2_jk,0.0132988739494476
+model_jk_csv_md5,7d2aa8ebc0b547484f595cd6c1d81bff
+model_side_csv_md5,517e1676b9b76359e0d426ef079ccf0d

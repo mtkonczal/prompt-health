@@ -1,6 +1,6 @@
 # Project State (`PROMPT`: Prompt-coded Reform Outlay Microsimulation & Policy Testbed)
 
-**Last updated:** 2026-12-07 (D34 diagnostic cycle paused by the owner after pre-registering the ACS age test, `d159e59`; script not written, no ACS values read. Handoff: `docs/research/results/d34_working_notes/handoff_2026-12-07.md`. MediKids family composite audit still blocks MediKids magnitudes.)
+**Last updated:** 2026-12-07 (D34 ACS age-by-income test run: A1 stock pass, A2 entrants inconclusive; `docs/research/results/aca_acs_age_test_results.md`. Next D34 test: below-400% credit per enrollee. MediKids family composite audit still blocks MediKids magnitudes.)
 **Plan of record:** `docs/NewPath.md` (extended by Owner-approved 5-step roadmap `D68`)
 **Active goal:** Experimental, HISIM2-grounded policy simulator (MediKids S. 5037, ACA subsidies, Public Option, Medicare Buy-In).
 
@@ -63,5 +63,5 @@
 
 - Bootstrap: `AGENTS.md`, this file, `DECISIONS.md`, `choice_model/README.md`.
 - Gates: `bash choice_model/ops/run_gates.sh <scratch>` (~45 min); fast: `choice_model/tests/test_params.R`.
-- D34 ACA diagnostic (active, paused): gap $10.51B vs CBO; $8.37B on added enrollees ($5.64B below 400%, $2.73B at 400%+). Trace cleared the credit formula (two small statutory errors). Held-out PY2024 CMS stock test fails on 400%+ share and bronze; PY2025-26 expiration and state paid-enrollment contrasts pass in level (weakened). Leading hypothesis: high-income entry; next test: ACS age by income (pre-registered). Tracker: `docs/research/results/d34_working_notes/hypothesis_tracker.md`; deck: `aca_credit_overshoot.html`; memos `docs/research/results/aca_{ptc_reconciliation,cms_stock_test,expiration_contrast,state_contrast}_results.md`.
+- D34 ACA diagnostic (active, paused): gap $10.51B vs CBO; $8.37B on added enrollees ($5.64B below 400%, $2.73B at 400%+). Trace cleared the credit formula (two small statutory errors). Held-out PY2024 CMS stock test fails on 400%+ share and bronze; PY2025-26 expiration and state paid-enrollment contrasts pass in level (weakened). ACS age by income: the 400%+ stock's 50-64 share matches (pass); entrant age mix inconclusive; no support for "too old"; model stock has too many children at 400%+ (descriptive). Leading hypothesis: high-income entry; next test: below-400% credit per enrollee. Tracker: `docs/research/results/d34_working_notes/hypothesis_tracker.md`; deck: `aca_credit_overshoot.html`; memos `docs/research/results/aca_{ptc_reconciliation,cms_stock_test,expiration_contrast,state_contrast,acs_age_test}_results.md`.
 - Public release gate (`D33`, `D34`): dollar tables stay unpublishable until above-400% FPL entrant mix / PTC cost overshoot are resolved or bounded.

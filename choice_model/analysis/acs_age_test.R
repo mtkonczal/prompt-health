@@ -271,8 +271,10 @@ indep_se <- function(f) {
   full <- f(1L, 1L)
   v1 <- vapply(2:81, function(i) (f(i, 1L) - full)^2, numeric(length(full)))
   v0 <- vapply(2:81, function(j) (f(1L, j) - full)^2, numeric(length(full)))
-  list(est = full, se = sqrt(4 / 80 * (rowSums(matrix(v1, nrow = length(full))) + rowSums(matrix(v0, nrow = length(full))))),
-       se_paired = { pr <- vapply(1:81, function(r) f(r, r), numeric(length(full))); sqrt(4 / 80 * rowSums((matrix(pr, nrow = length(full))[, -1L, drop = FALSE] - pr[, 1L])^2)) })
+  # setNames: rowSums drops names, and callers index the result by statistic name.
+  list(est = full, se = setNames(sqrt(4 / 80 * (rowSums(matrix(v1, nrow = length(full))) + rowSums(matrix(v0, nrow = length(full))))), names(full)),
+       se_paired = { pr <- matrix(vapply(1:81, function(r) f(r, r), numeric(length(full))), nrow = length(full))
+                     setNames(sqrt(4 / 80 * rowSums((pr[, -1L, drop = FALSE] - pr[, 1L])^2)), names(full)) })
 }
 
 # Age-standardized A2: direct-purchase rate by age cell, increase evaluated at the 2019 population, on
