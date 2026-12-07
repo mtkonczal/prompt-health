@@ -18,7 +18,11 @@
 #   P3 = state x metal x status file, metal rows B/S/G (status All): sum over states of
 #        Cnsmr_m x (FPL_400_500 + FPL_GT500 share)_m; bronze / (B + S + G). Point: OTHR excluded.
 #        Tier bounds: lower = unknown bronze below 400, unknown silver/gold at/above 400; upper = reverse.
-#        Any NR / missing share in a used cell stops the run for that year.
+#        Missing cells ('NR'): in the primary year (PY2024) any NR in a used cell stops the run. In replication
+#        years an endpoint that needs an NR cell is reported 'not_computed' (no imputation, no state dropping).
+#        Where a metal row reports FPL_OTHR as NR but the >400 shares are present, the unknown-income share used
+#        for the P3 tier bounds is the residual 1 - sum of the eight band shares (floored at 0); the P3 point
+#        does not use it.
 # Verdict (each endpoint separately, +/- 5 percentage points): discrepancy interval
 # = model point - CMS interval. Pass if wholly inside [-0.05, 0.05]; fail if wholly
 # outside; otherwise inconclusive. Stock pass requires P1, P2 and P3 to pass (PY2024).

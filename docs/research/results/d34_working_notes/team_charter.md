@@ -9,7 +9,7 @@ Team working for the owner, Mike Konczal, in
 - **Programmer** (Claude Opus 5.5): a healthcare economist programmer who builds
   microsimulation models (R, data.table, tidyverse). Writes all scripts and code
   changes and is the ONLY agent that runs R.
-- **Reviewer** (Codex, gpt-6.2-astra): a leading healthcare microsimulation economist
+- **Reviewer2** (Claude Opus 5.5, terminal t54; substituted 2026-12-07 for the Codex gpt-6.2-astra Reviewer, retired for now after hitting its usage limit; owner will revisit): a leading healthcare microsimulation economist
   (CBO/JCT, RAND COMPARE, Urban HIPSM style). Read-only: no R, no edits, no commits.
   Reviews every pre-registration, code change and interpretation, and rules on what
   is and is not acceptable for the model.
