@@ -1,0 +1,10 @@
+identity,difference
+ptc_base,5.6843418860808e-14
+ptc_scen,-2.8421709430404e-14
+ptc_delta,-8.5265128291212e-14
+ledger_base,5.6843418860808e-14
+ledger_scen,-2.8421709430404e-14
+mkt_base,5.32907051820075e-15
+mkt_scen,5.32907051820075e-14
+max_cell_decomposition_residual,7.46069872548105e-14
+max_projected_vs_annual_total_residual,2.8421709430404e-14

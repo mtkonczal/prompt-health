@@ -1,6 +1,6 @@
 # Project State (`PROMPT`: Prompt-coded Reform Outlay Microsimulation & Policy Testbed)
 
-**Last updated:** 2026-12-06 (Step 3 Phase C1 done under `d72`; next: audit of the MediKids family composite alternative `mk_family_alt`, which blocks MediKids headline magnitudes)
+**Last updated:** 2026-12-07 (D34 ACA credit reconciliation complete under `d72`. The MediKids family composite audit still blocks MediKids headline magnitudes.)
 **Plan of record:** `docs/NewPath.md` (extended by Owner-approved 5-step roadmap `D68`)
 **Active goal:** Experimental, HISIM2-grounded policy simulator (MediKids S. 5037, ACA subsidies, Public Option, Medicare Buy-In).
 
@@ -63,4 +63,5 @@
 
 - Bootstrap: `AGENTS.md`, this file, `DECISIONS.md`, `choice_model/README.md`.
 - Gates: `bash choice_model/ops/run_gates.sh <scratch>` (~45 min); fast: `choice_model/tests/test_params.R`.
+- D34 ACA diagnostic: the d72 permanent credit change is $48.55B. The nine-year normalized CBO comparison gives a $10.51B gap, of which $8.37B is associated with additional enrollment under a proportional allocation. Higher-income proxy entrants receive $5,215 each versus $2,692 normalized. Audit benchmark premiums, required contributions and family pricing within income bands. [Results and reproduction](docs/research/results/aca_ptc_reconciliation.md).
 - Public release gate (`D33`, `D34`): dollar tables stay unpublishable until above-400% FPL entrant mix / PTC cost overshoot are resolved or bounded.

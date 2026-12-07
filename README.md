@@ -8,10 +8,14 @@ An experimental, open-source R microsimulation model of U.S. under-65 health ins
 
 **Status: Experimental prototype.** PROMPT is not CBO's internal code, does not use confidential IRS or claims data, and is not an official CBO product. It combines CBO's published open-source components (Premium Growth Model, CPS tax-unit builder, legal-status framework) with an R implementation of a HISIM2-style household choice engine (nested logit for single-person HIUs, generalized nested logit for families), insurer risk-pool repricing with silver-only CSR loading, employer offer responses, and a 2026-2036 multi-year projection layer. Policy modules currently include enhanced ACA tax credits, MediKids (S. 5037), an ACA Marketplace Public Option, and a Medicare Buy-In at 55.
 
-## Honest Validation Summary
+## Reproduce an ACA policy estimate
+
+The [enhanced premium tax credit reconciliation](docs/research/results/aca_ptc_reconciliation.md) follows one permanent-extension scenario from marketplace enrollment to gross federal credits. It includes downloadable aggregate tables, the CBO comparison, and an R command to reproduce the analysis using the v4 base file. The scenario uses the current `d72` calibration.
+
+## Earlier validation exercises (Session 14 calibration)
 
 - **Strong:** 2026 under-65 baseline coverage totals; aggregate insured gains for temporary and permanent enhanced-PTC extensions (`+4.04M` vs CBO `+4.0M` on S. 3385; `+3.64M` vs `+3.64M` on CBO 61734); work-requirement Medicaid-loss blind test (Switch B PASS, uninsured share `0.880`); bit-identical default-OFF switch discipline.
-- **Not yet publishable for federal dollar tables (D34):** Gross PTC outlays for enhanced credits run 27-33% above CBO because the model produces too few above-400% FPL entrants (~32% vs CBO ~50%) with higher average credits. ACA-expansion repeal blind test failed (Switch A `s_UN = 0.634` vs CBO band `0.38-0.56`). MediKids (S. 5037) Stage 1 and Stage 2 runs are static CY2026 first scores with a wide taste-shifter range (`$43.7B` to `$215.3B`), not CBO-equivalent 10-year scores.
+- **Not yet publishable for federal dollar tables (D34):** Earlier enhanced-credit runs produced fewer higher-income entrants and higher average credits than the CBO comparison. D34 tracks the gross credit cost discrepancy. ACA-expansion repeal blind test failed (Switch A `s_UN = 0.634` vs CBO band `0.38-0.56`). MediKids (S. 5037) Stage 1 and Stage 2 runs are static CY2026 first scores with a wide taste-shifter range (`$43.7B` to `$215.3B`), not CBO-equivalent 10-year scores.
 
 ## Repository Map
 
