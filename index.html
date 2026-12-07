@@ -102,6 +102,7 @@ path.lk.on{fill:#8b95a0}
 <nav class="tabs" role="tablist" aria-label="Overview sections">
 <button role="tab" aria-selected="true" aria-controls="t1" id="b1" data-tab="t1">How close we get</button>
 <button role="tab" aria-selected="false" aria-controls="t2" id="b2" data-tab="t2">How the credit adds up</button>
+<button role="tab" aria-selected="false" aria-controls="t3" id="b3" data-tab="t3">What the cost test tests</button>
 </nav>
 
 <!-- ============================ TAB 1 ============================ -->
@@ -268,6 +269,100 @@ path.lk.on{fill:#8b95a0}
 
 <div class="col">
 <p class="sources">Sources: <a href="docs/research/results/aca_ptc_reconciliation.md">credit reconciliation</a>, <a href="results/aca_ptc_reconciliation/trace/cuts.csv">credit-term trace</a>, <a href="docs/research/results/aca_credit_vintage_results.md">premium-scale runs</a>, <a href="docs/research/results/d34_working_notes/hypothesis_tracker.md">hypothesis tracker</a> and <a href="docs/research/results/d34_working_notes/cbo_ptc_estimates_compendium.md">CBO estimates</a>. New-enrollee dollars allocate each household's reform credit in proportion to its added marketplace enrollment, because CBO does not publish how it counts entrants.</p>
+</div>
+</section>
+
+<!-- ============================ TAB 3 ============================ -->
+<section class="tab" id="t3" role="tabpanel" aria-labelledby="b3">
+<div class="col">
+<h2 style="margin-top:0">What the cost test does and does not test</h2>
+<p class="lede">Both CBO and PROMPT are estimating the same thing: what it costs in 2026 and later years to keep the enhanced credits. CBO made its estimate in June 2024, before 2026 premiums existed, so it had to forecast them. We run PROMPT in December 2026 with the premiums insurers actually charged. Those came in well above CBO's forecast, and higher premiums mean bigger credits.</p>
+<p>The test asks one thing: give our model CBO's premium forecast in place of actual premiums, and does it get CBO's cost? The steps below build that up slowly, starting from the plainest version.</p>
+</div>
+
+<figure aria-labelledby="s1-t">
+  <h3 id="s1-t">Step 1. One question, three answers</h3>
+  <p class="fs">Net federal cost of making the enhanced credits permanent, billions of dollars a year, at a 2026 price level.</p>
+  <div id="c3a"></div>
+</figure>
+<div class="col">
+<p>The first two bars differ in two ways at once: they come from different models, and they assume different premiums. So the $8.2 billion gap between them can't tell us which model is off. The third bar is our model again, fed CBO's premium forecast. With the premium difference removed, what's left ($33.6 billion against $32.6 billion) is the difference between the two models.</p>
+</div>
+
+<figure aria-labelledby="s2-t">
+  <h3 id="s2-t">Step 2. The one input we change: the 2026 premium</h3>
+  <p class="fs">Benchmark (second-cheapest silver) premium in 2026, as an index where 2025 = 100.</p>
+  <div id="c3b"></div>
+</figure>
+<div class="col">
+<p>Premiums rose much more in 2026 than CBO expected. Its projections from that period had benchmark premiums growing about 5% to 6% a year, and they rose about 25% from 2025 to 2026.</p>
+<p>Part of that jump came from the enhanced credits expiring: healthier people drop coverage, so insurers raise prices. Our model puts that part at about 5%, which is why its premium with the credits extended (119) sits below the actual 2026 premium (125). The rest of the jump is cost growth that came in higher than forecast.</p>
+<p>Comparing like with like means comparing two worlds where the credits continue. In that comparison, CBO's forecast (about 106) is 11% below our model's premium (119). So the rerun lowers our premiums by 11%, with 8% and 15% as the ends of the range.</p>
+<p><b>The weak link:</b> CBO never published its 2026 premium. We worked it out from CBO's September 2023 projections, which stand in for the June 2024 baseline.</p>
+</div>
+
+<figure aria-labelledby="s3-t">
+  <h3 id="s3-t">Step 3. Why an 11% premium change moves the credit by 13%</h3>
+  <p class="fs">The average new enrollee below 400% of poverty, dollars a year.</p>
+  <div id="c3c"></div>
+</figure>
+<div class="col">
+<p>The credit covers the gap between the benchmark premium and what the household has to pay, and that payment depends on the household's income, not on the premium. So every dollar taken off the premium comes off the credit. An 11% lower premium makes the credit 13% smaller.</p>
+<p>CBO's figure for this group is $6,196 a person. The full rerun at CBO's premiums gives $6,094, a little above the $6,066 from this arithmetic because a few other things shift too.</p>
+</div>
+
+<figure aria-labelledby="s4-t">
+  <h3 id="s4-t">Step 4. Turning the premium dial</h3>
+  <p class="fs">PROMPT v0.1.10 rerun at five premium levels, shown as a share of actual 2026 premiums. The shaded band is where CBO's forecast probably sits. The hollow point, at 83%, is a sensitivity run in case our own premium level is about 7% too high.</p>
+  <div id="c3d"></div>
+</figure>
+<div class="col">
+<p>As premiums fall, the cost falls almost in a straight line. It crosses CBO's $32.6 billion at about 87% of actual premiums, inside the band. Coverage barely moves, because what a household pays for the benchmark plan doesn't depend on the premium.</p>
+</div>
+
+<div class="col">
+<h3 id="s5-t">Step 5. What each comparison measures</h3>
+</div>
+<div class="tbl">
+<table aria-labelledby="s5-t">
+<thead><tr><th scope="col" class="l">Comparison</th><th scope="col" class="l">Same premiums on both sides?</th><th scope="col" class="l">Compared against</th><th scope="col">Result</th><th scope="col" class="l">What it tells us</th></tr></thead>
+<tbody>
+<tr><td>PROMPT at actual 2026 premiums vs. CBO June 2024</td><td class="l">No</td><td class="l">CBO's projection</td><td>1.25×</td><td class="l">Two differences at once. It can't say which model is off.</td></tr>
+<tr class="key"><td>PROMPT at CBO's forecast premiums vs. CBO June 2024</td><td class="l">Yes, as far as we can infer</td><td class="l">CBO's projection</td><td>1.03×<br><small>0.96 to 1.09</small></td><td class="l" style="font-weight:400">At the same prices the two models agree on total cost. It doesn't say whether either is right about the real world.</td></tr>
+<tr><td>PROMPT at actual 2026 premiums vs. CBO September 2025</td><td class="l">Unknown: CBO did not publish its forecast</td><td class="l">CBO's projection</td><td>1.44×</td><td class="l">Not tested. The gap could be premiums or the model.</td></tr>
+<tr><td>PROMPT at 2024 premiums vs. what CMS paid in 2024</td><td class="l">Yes</td><td class="l">Actual payments</td><td>0.85 to 0.93×</td><td class="l">The model pays people already enrolled about the right amount, a little low. This checks the level of credits, not what an extension adds.</td></tr>
+<tr><td>Who enters, at CBO's forecast premiums vs. CBO June 2024</td><td class="l">Yes</td><td class="l">CBO's projection</td><td>Below 400%: 4.19M vs. 3.78M<br>400% and up: 1.98M vs. 3.85M</td><td class="l">The parts don't match even though the total does. See step 6.</td></tr>
+</tbody></table>
+</div>
+
+<figure aria-labelledby="s6-t">
+  <h3 id="s6-t">Step 6. Why the total matches when the parts do not</h3>
+  <p class="fs">Gross credit increase, billions of dollars a year, before Medicaid and tax offsets. The chart starts at CBO's figure and adds each difference between PROMPT and CBO. Differences in head count are priced at CBO's credit per person, and differences in credit per person at PROMPT's head count. CBO's figure here is its nine-year average of gross credits, so it doesn't match the $32.6 billion net cost above.</p>
+  <div class="toggle" role="group" aria-label="Premium level">
+    <button type="button" id="wf-cbo" aria-pressed="true">At CBO's premium forecast</button>
+    <button type="button" id="wf-act" aria-pressed="false">At actual 2026 premiums</button>
+  </div>
+  <div id="c3e"></div>
+</figure>
+<div class="col">
+<p>Read the bars in pairs. Below 400% of poverty the model enrolls too many people, which adds $2.5 billion, while lower premiums have already brought the credit per person into line. At 400% and above it enrolls about half as many people as CBO, which subtracts $5.0 billion, but gives each one 1.6 times CBO's credit, which adds back $3.4 billion.</p>
+<p>Those errors roughly cancel, which is why the total can come out close while the model still gets the wrong people. They would stop cancelling under a policy that treats the two income groups differently, such as a different payment cap above 400% of poverty. That matters for the low, medium and high extension grid.</p>
+<p>Switch to actual 2026 premiums to see what price fixed. The credit per person below 400% falls from +$3.3 billion to about zero. The pattern above 400% stays.</p>
+</div>
+
+<div class="col">
+<h3>Step 7. What this test does not settle</h3>
+<ul>
+<li><b>Which cost is right.</b> CBO's number and ours are both projections. No one has observed what an extension costs in 2026.</li>
+<li><b>CBO's 2026 premium.</b> We inferred it. If CBO's actual assumption is outside 85% to 92% of actual premiums, the match moves.</li>
+<li><b>The September 2025 score.</b> It stays at 1.44 times, untested on price.</li>
+<li><b>Who enters.</b> See step 6: too many below 400% of poverty, too few above it with credits that are too large.</li>
+<li><b>How far premiums fall under an extension.</b> 5.1% in the model against CBO's 7.6%. This test didn't touch that.</li>
+<li><b>Employer coverage.</b> The employer setting was fitted to CBO's 3.5 million drop at actual premiums. At CBO's forecast premiums, the same setting gives a 2.99 million drop, so the fitted value depends on the premium level.</li>
+<li><b>One planned variant.</b> We haven't run the version where medical claims fall along with premiums.</li>
+</ul>
+<p class="bottom">The cost gap against CBO's June 2024 score is mostly a difference in premiums, not a model error. Once prices match, the model and CBO agree on the total. They still disagree on who enrolls.</p>
+<p class="sources"><a href="docs/research/results/aca_credit_vintage_results.md">Premium-scale runs and results</a>. <a href="docs/research/decisions/aca_credit_vintage_decisions.md">Test design, written before the runs</a>. <a href="docs/research/session15/session15c_t8b_report.md">How the 85% to 92% range was derived</a>. Data: <code>results/aca_ptc_reconciliation/credit_vintage/</code>.</p>
 </div>
 </section>
 
@@ -618,6 +713,143 @@ path.lk.on{fill:#8b95a0}
       if(side[r[0]]){var sd=side[r[0]];arrow(Lx+bw,y+bh/2,Rx-2,y+bh/2);tx(s,(Lx+bw+Rx)/2,y+bh/2-7,sd[1],{a:'middle',size:12.5,w:700,c:'#4e5c5e'});box(sd[0],Rx,y,sd[2],sd[3])}
     });
     document.getElementById('decide').appendChild(s);
+  })();
+})();
+</script>
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg', F='Public Sans, system-ui, sans-serif';
+  var INK='#1b2127',MU='#57616b',RU='#dfe3e7',AM='#d55e00',CB='#4e5c5e',BL='#1c4f8a',HH='#b9c1c9',BAND='#eef1f4';
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  function svg(w,h,label){return el('svg',{viewBox:'0 0 '+w+' '+h,role:'img','aria-label':label})}
+  function tx(p,x,y,t,o){o=o||{};var e=el('text',{x:x,y:y,'text-anchor':o.a||'start','font-size':o.size||13,'font-weight':o.w||400,fill:o.c||INK,'font-family':F},t);
+    if(o.halo){e.setAttribute('stroke','#fff');e.setAttribute('stroke-width','4');e.setAttribute('stroke-linejoin','round');e.setAttribute('paint-order','stroke')}
+    p.appendChild(e);return e}
+  function tip(node,t){node.appendChild(el('title',{},t));return node}
+  function put(id,s){document.getElementById(id).appendChild(s)}
+
+  // Step 1: three answers
+  (function(){
+    var rows=[
+      {a:'CBO, June 2024',b:'Made in 2024 with CBO’s forecast of 2026 premiums',v:32.6,c:CB},
+      {a:'PROMPT v0.1.10',b:'Made in December 2026 with actual 2026 premiums',v:40.79,c:AM},
+      {a:'PROMPT v0.1.10, rerun',b:'Same model, given CBO’s premium forecast',v:33.64,c:AM,hollow:true,lo:31.35,hi:35.53}];
+    var W=900,L=330,R=60,T=26,rh=64,H=T+rows.length*rh+10,max=45,X=function(v){return L+(W-L-R)*v/max};
+    var s=svg(W,H,'Net federal cost: CBO June 2024 $32.6 billion, PROMPT $40.8 billion, PROMPT at CBO premiums $33.6 billion');
+    [0,10,20,30,40].forEach(function(v){s.appendChild(el('line',{x1:X(v),x2:X(v),y1:T-6,y2:H-8,stroke:RU}));tx(s,X(v),T-12,'$'+v+'B',{a:'middle',size:12,c:MU})});
+    rows.forEach(function(r,i){var y=T+i*rh+12,bh=30;
+      tx(s,0,y+12,r.a,{size:14,w:700});tx(s,0,y+30,r.b,{size:12.5,c:MU});
+      var b=el('rect',r.hollow?{x:X(0),y:y,width:X(r.v)-X(0),height:bh,fill:'#fbe3d3',stroke:AM,'stroke-width':2}:{x:X(0),y:y,width:X(r.v)-X(0),height:bh,fill:r.c});
+      tip(b,r.a+': $'+r.v.toFixed(1)+' billion a year'+(r.lo?' (range $'+r.lo.toFixed(1)+' to $'+r.hi.toFixed(1)+' billion)':''));s.appendChild(b);
+      var end=X(r.v);
+      if(r.lo){s.appendChild(el('line',{x1:X(r.lo),x2:X(r.hi),y1:y+bh/2,y2:y+bh/2,stroke:INK,'stroke-width':1.5}));
+        [r.lo,r.hi].forEach(function(v){s.appendChild(el('line',{x1:X(v),x2:X(v),y1:y+bh/2-7,y2:y+bh/2+7,stroke:INK,'stroke-width':1.5}))});end=X(r.hi)}
+      tx(s,end+8,y+(r.lo?14:20),'$'+r.v.toFixed(1)+'B',{size:13.5,w:700});if(r.lo)tx(s,end+8,y+31,'range 31.4 to 35.5',{size:12,c:MU});});
+    put('c3a',s);
+  })();
+
+  // Step 2: the 2026 premium, index 2025 = 100
+  (function(){
+    var rows=[
+      {a:'Actual 2026 premium',b:'Credits expired; this is what insurers charged',v:125.2,c:CB},
+      {a:'PROMPT’s 2026 premium, credits extended',b:'About 5% below actual: healthier people stay',v:118.8,c:AM},
+      {a:'CBO’s 2026 forecast, credits extended',b:'Our estimate; CBO did not publish it',v:106.3,c:CB,lo:101.0,hi:109.3,est:true}];
+    var W=900,L=330,R=110,T=30,rh=64,H=T+rows.length*rh+14,max=135,X=function(v){return L+(W-L-R)*v/max};
+    var s=svg(W,H,'2026 benchmark premium index, 2025 = 100: actual 125, PROMPT with extension 119, CBO forecast about 106');
+    [0,25,50,75,125].forEach(function(v){s.appendChild(el('line',{x1:X(v),x2:X(v),y1:T-6,y2:H-8,stroke:RU}));tx(s,X(v),T-12,String(v),{a:'middle',size:12,c:MU})});
+    s.appendChild(el('line',{x1:X(100),x2:X(100),y1:T-6,y2:H-8,stroke:INK,'stroke-width':1.5,'stroke-dasharray':'5 4'}));
+    tx(s,X(100),T-12,'2025 = 100',{a:'middle',size:12,w:700});
+    rows.forEach(function(r,i){var y=T+i*rh+12,bh=30;
+      tx(s,0,y+12,r.a,{size:14,w:700});tx(s,0,y+30,r.b,{size:12.5,c:MU});
+      var b=el('rect',r.est?{x:X(0),y:y,width:X(r.v)-X(0),height:bh,fill:'#e4e8ec',stroke:CB,'stroke-width':1.5,'stroke-dasharray':'5 3'}:{x:X(0),y:y,width:X(r.v)-X(0),height:bh,fill:r.c});
+      tip(b,r.a+': '+r.v.toFixed(0)+(r.lo?' (plausible range '+r.lo.toFixed(0)+' to '+r.hi.toFixed(0)+')':''));s.appendChild(b);
+      var end=X(r.v);
+      if(r.lo){s.appendChild(el('line',{x1:X(r.lo),x2:X(r.hi),y1:y+bh/2,y2:y+bh/2,stroke:INK,'stroke-width':1.5}));
+        [r.lo,r.hi].forEach(function(v){s.appendChild(el('line',{x1:X(v),x2:X(v),y1:y+bh/2-7,y2:y+bh/2+7,stroke:INK,'stroke-width':1.5}))});end=X(r.hi)}
+      tx(s,end+8,y+20,(r.est?'about ':'')+r.v.toFixed(0),{size:13.5,w:700,halo:true});});
+    // bracket between PROMPT and CBO
+    var y1=T+1*rh+12+15,y2=T+2*rh+12+15,xb=X(125.2)+64;
+    s.appendChild(el('path',{d:'M'+(X(118.8)+40)+','+y1+' H'+xb+' V'+y2+' H'+(X(109.3)+92),fill:'none',stroke:BL,'stroke-width':1.5}));
+    tx(s,xb+6,(y1+y2)/2+5,'11% lower',{size:13,w:700,c:BL});
+    put('c3b',s);
+  })();
+
+  // Step 3: credit arithmetic
+  (function(){
+    var rows=[{a:'At actual 2026 premiums',p:8427,h:1434},{a:'Premium 11% lower',p:7500,h:1434}];
+    var W=900,L=200,R=40,T=30,rh=70,H=T+rows.length*rh+40,max=9000,X=function(v){return L+(W-L-R)*v/max};
+    var s=svg(W,H,'Credit equals benchmark premium minus household payment: $8,427 minus $1,434 is $6,993; $7,500 minus $1,434 is $6,066');
+    [0,2000,4000,6000,8000].forEach(function(v){s.appendChild(el('line',{x1:X(v),x2:X(v),y1:T-6,y2:T+rows.length*rh,stroke:RU}));tx(s,X(v),T-12,'$'+v.toLocaleString('en-US'),{a:'middle',size:12,c:MU})});
+    rows.forEach(function(r,i){var y=T+i*rh+14,bh=36,cr=r.p-r.h;
+      tx(s,0,y+17,r.a,{size:14,w:700});tx(s,0,y+35,'Benchmark premium $'+r.p.toLocaleString('en-US'),{size:12.5,c:MU});
+      s.appendChild(tip(el('rect',{x:X(0),y:y,width:X(r.h)-X(0),height:bh,fill:HH}),'What the household pays: $1,434 (required contribution of $1,287, plus $147 of smaller adjustments). Set by income, so it does not change with the premium.'));
+      s.appendChild(tip(el('rect',{x:X(r.h),y:y,width:X(r.p)-X(r.h),height:bh,fill:AM}),'Credit: $'+cr.toLocaleString('en-US')));
+      tx(s,X(r.h/2),y+23,'Pays $1,434',{a:'middle',size:12.5,w:700});
+      tx(s,X(r.h+cr/2),y+23,'Credit $'+cr.toLocaleString('en-US'),{a:'middle',size:13.5,w:700,c:'#fff'});});
+    var yb=T+rows.length*rh+12;
+    tx(s,X(0),yb+4,'Premium falls $927 (11%). The household still pays $1,434,',{size:13,w:700});tx(s,X(0),yb+22,'so the whole $927 comes off the credit: $6,993 to $6,066 (13%).',{size:13,w:700});
+    put('c3c',s);
+  })();
+
+  // Step 4: premium dial, cost and coverage
+  (function(){
+    var pts=[{x:100,c:40.79,i:3.39},{x:92,c:35.53,i:3.43},{x:89,c:33.64,i:3.48},{x:85,c:31.35,i:3.46},{x:83,c:30.36,i:3.43,h:true}];
+    var W=900,L=70,R=170,x0=81,x1=102,X=function(v){return L+(W-L-R)*(v-x0)/(x1-x0)};
+    function panel(title,key,lo,hi,ticks,cbo,cboLab,fmt,H){
+      var T=34,B=40,s=svg(W,H,title),Y=function(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo))};
+      s.appendChild(el('rect',{x:X(85),y:T,width:X(92)-X(85),height:H-T-B,fill:BAND}));
+      tx(s,X(88.5),T+16,'CBO’s forecast',{a:'middle',size:12.5,w:700,c:MU});tx(s,X(88.5),T+31,'probably here',{a:'middle',size:12.5,w:700,c:MU});
+      ticks.forEach(function(v){s.appendChild(el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:RU}));tx(s,L-8,Y(v)+4,fmt(v),{a:'end',size:12,c:MU})});
+      tx(s,0,16,title,{size:14,w:700});
+      s.appendChild(el('line',{x1:L,x2:W-R,y1:Y(cbo),y2:Y(cbo),stroke:CB,'stroke-width':2,'stroke-dasharray':'6 4'}));
+      tx(s,W-R+8,Y(cbo)+4,cboLab,{size:12.5,w:700,c:CB});
+      var main=pts.filter(function(p){return !p.h}),d='';main.forEach(function(p,j){d+=(j?'L':'M')+X(p.x)+','+Y(p[key])});
+      s.appendChild(el('path',{d:d,fill:'none',stroke:AM,'stroke-width':2.5}));
+      s.appendChild(el('line',{x1:X(85),y1:Y(pts[3][key]),x2:X(83),y2:Y(pts[4][key]),stroke:AM,'stroke-width':1.5,'stroke-dasharray':'4 3'}));
+      pts.forEach(function(p){var c=el('circle',p.h?{cx:X(p.x),cy:Y(p[key]),r:5.5,fill:'#fff',stroke:AM,'stroke-width':2.5}:{cx:X(p.x),cy:Y(p[key]),r:6,fill:AM});
+        tip(c,'Premiums at '+p.x+'% of actual 2026: '+fmt(p[key])+(p.h?' (sensitivity run)':''));s.appendChild(c);
+        tx(s,X(p.x),Y(p[key])-12,fmt(p[key]),{a:'middle',size:12.5,w:700,halo:true});});
+      [83,85,89,92,100].forEach(function(v){tx(s,X(v),H-B+20,v+'%',{a:'middle',size:12,c:MU})});
+      tx(s,(L+W-R)/2,H-6,'Premium level used in the run, % of actual 2026 premiums',{a:'middle',size:12.5,c:MU});
+      return s;}
+    var d=document.getElementById('c3d');
+    d.appendChild(panel('Net federal cost, $ billions a year','c',28,43,[30,35,40],32.6,'CBO $32.6B',function(v){return '$'+v.toFixed(1)+'B'},300));
+    d.appendChild(panel('Added insured, millions','i',3.0,3.8,[3.0,3.2,3.4,3.6,3.8],3.4,'CBO 3.4M (fitted)',function(v){return v.toFixed(2)+'M'},220));
+  })();
+
+  // Step 6: waterfall
+  (function(){
+    var D={cbo:{end:40.18,lab:'PROMPT at CBO’s forecast',steps:[2.52,-0.43,-5.03,3.39,1.68]},
+           act:{end:48.55,lab:'PROMPT at actual premiums',steps:[2.32,3.31,-3.61,6.34,2.14]}};
+    var names=[['Below 400%:','more people'],['Below 400%:','credit per person'],['400% and up:','fewer people'],['400% and up:','credit per person'],['Already enrolled','and plan switching']];
+    var tips=['Below 400%: PROMPT adds 4.19M new enrollees (4.15M at actual premiums) against CBO’s 3.78M, priced at CBO’s $6,196 each.',
+      'Below 400%: credit per new enrollee $6,094 at CBO’s premiums ($6,994 at actual) against CBO’s $6,196.',
+      '400% and up: PROMPT adds 1.98M new enrollees (2.51M at actual premiums) against CBO’s 3.85M, priced at CBO’s $2,692 each.',
+      '400% and up: credit per new enrollee $4,399 at CBO’s premiums ($5,215 at actual) against CBO’s $2,692.',
+      'People already enrolled get bigger credits, and some switch tier or coverage arrangement: PROMPT $5.95B at CBO’s premiums ($6.40B at actual) against CBO’s $4.26B.'];
+    var host=document.getElementById('c3e');
+    function draw(k){
+      host.innerHTML='';var m=D[k],W=900,L=56,R=10,T=24,B=64,H=400,n=7,cw=(W-L-R)/n,bw=cw*0.62,max=52;
+      var s=svg(W,H,'Waterfall from CBO gross credit $38.05 billion to '+m.lab+' $'+m.end.toFixed(2)+' billion'),Y=function(v){return T+(H-T-B)*(1-v/max)};
+      [0,10,20,30,40,50].forEach(function(v){s.appendChild(el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:RU}));tx(s,L-8,Y(v)+4,'$'+v+'B',{a:'end',size:12,c:MU})});
+      function col(i){return L+i*cw+(cw-bw)/2}
+      function lab2(i,a,b){tx(s,col(i)+bw/2,H-B+20,a,{a:'middle',size:12.5,w:700});tx(s,col(i)+bw/2,H-B+37,b,{a:'middle',size:12.5})}
+      var r=el('rect',{x:col(0),y:Y(38.05),width:bw,height:Y(0)-Y(38.05),fill:CB});tip(r,'CBO June 2024 gross credit increase, nine-year average at 2026 premiums: $38.05B');s.appendChild(r);
+      tx(s,col(0)+bw/2,Y(38.05)-8,'$38.05B',{a:'middle',size:13,w:700});lab2(0,'CBO','June 2024');
+      var run=38.05;
+      m.steps.forEach(function(d,j){var i=j+1,a=run,b=run+d,top=Math.max(a,b),bot=Math.min(a,b);
+        s.appendChild(el('line',{x1:col(i-1)+bw,x2:col(i),y1:Y(a),y2:Y(a),stroke:MU,'stroke-dasharray':'3 3'}));
+        var rr=el('rect',{x:col(i),y:Y(top),width:bw,height:Math.max(1.5,Y(bot)-Y(top)),fill:d>=0?AM:BL});tip(rr,tips[j]+' Difference: '+(d>=0?'+':'−')+'$'+Math.abs(d).toFixed(2)+'B.');s.appendChild(rr);
+        tx(s,col(i)+bw/2,d>=0?Y(top)-8:Y(bot)+18,(d>=0?'+':'−')+Math.abs(d).toFixed(2),{a:'middle',size:13,w:700,c:d>=0?AM:BL,halo:true});
+        lab2(i,names[j][0],names[j][1]);run=b;});
+      s.appendChild(el('line',{x1:col(5)+bw,x2:col(6),y1:Y(run),y2:Y(run),stroke:MU,'stroke-dasharray':'3 3'}));
+      var e=el('rect',{x:col(6),y:Y(m.end),width:bw,height:Y(0)-Y(m.end),fill:'#8a3d00'});tip(e,m.lab+': $'+m.end.toFixed(2)+'B, '+(m.end/38.05).toFixed(2)+' times CBO');s.appendChild(e);
+      tx(s,col(6)+bw/2,Y(m.end)-8,'$'+m.end.toFixed(2)+'B',{a:'middle',size:13,w:700});lab2(6,'PROMPT',k==='cbo'?'at CBO’s prices':'at actual prices');
+      host.appendChild(s);}
+    var b1=document.getElementById('wf-cbo'),b2=document.getElementById('wf-act');
+    function set(k){b1.setAttribute('aria-pressed',k==='cbo');b2.setAttribute('aria-pressed',k==='act');draw(k)}
+    b1.addEventListener('click',function(){set('cbo')});b2.addEventListener('click',function(){set('act')});
+    draw('cbo');
   })();
 })();
 </script>
