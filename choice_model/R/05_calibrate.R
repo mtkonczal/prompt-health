@@ -45,6 +45,17 @@ cm_cell_map <- function(d, A, prm) {
   out
 }
 
+# Tier-offset normalization after a calibration step (prm$tau_norm; Step 2b consensus item 4). "S" (default) is the
+# expression used since the tier offsets were built, so the default path is bit-identical. Shared with 09_family_calibrate.R.
+cm_tau_normalize <- function(tau, prm) {
+  nm <- if (is.null(prm$tau_norm)) "S" else prm$tau_norm
+  switch(nm,
+         S = tau - tau[["S"]],
+         B = tau - tau[["B"]],
+         sum0 = { s <- prm$tier_share_target[names(tau)]; tau - sum(s * tau) / sum(s) },
+         stop("tau_norm must be \"S\", \"B\" or \"sum0\".", call. = FALSE))
+}
+
 cm_shift_matrix <- function(d, cells, delta, tau) {
   n <- nrow(d)
   alts <- cm_alts_of(d); grp <- cm_group_of(d); tier <- cm_tier_of(d)
@@ -96,7 +107,7 @@ cm_calibrate <- function(d, V0, A, prm, verbose = TRUE) {
     tier_pred <- colSums(w * Pr[, mkt_cols]) / sum(w * Pr[, mkt_cols])
     r_t <- log(prm$tier_share_target) - log(tier_pred)
     tau <- tau + prm$mu[["MKT"]] * r_t / prm$beta
-    tau <- tau - tau[["S"]]
+    tau <- cm_tau_normalize(tau, prm)
     worst <- max(worst, abs(r_t))
     if (worst < prm$calib_tol) break
   }

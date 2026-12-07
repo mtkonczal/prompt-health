@@ -126,7 +126,13 @@ fm_glitch_exposed <- function(fam, prm) {
 #   tcN: tc$N, list by type of H x J member counts; delta: list by type of named cell vectors; cells: list by type of
 #   per-HIU cell keys; tau: named tier offsets; seg: NULL, or list(d = named type intercepts, ex_num = 0/1 per HIU, types).
 # Operation order is the one the in-calibration closure always used (bit-identical).
-fm_apply_shifters <- function(tcN, delta, cells, tau, seg = NULL, dual = NULL) {
+# tau_scale (prm$fam_tau_scale, Step 2b consensus item 4): "hiu" (default) adds tau once per HIU, as always; "member"
+# multiplies it by the alternative's nongroup member count (N_MKT on m* and SM*, N_OFF on o*). A calibration made with
+# "member" records cal$tau_scale; every caller passes fm_tau_scale_of(cal) so scenario states use the same form.
+fm_tau_scale_of <- function(cal) if (is.null(cal$tau_scale)) "hiu" else cal$tau_scale
+fm_tau_count_type <- function(a) if (a %in% c("oB", "oS", "oG")) "OFF" else "MKT"
+
+fm_apply_shifters <- function(tcN, delta, cells, tau, seg = NULL, dual = NULL, tau_scale = "hiu") {
   types <- setdiff(fm_types, "UN")
   # Phase 4 T3d option B (dual$dtype "mcd"): a D child counts as a MEDICAID member in the shifter (shifter counts only; the reporting type is unchanged)
   if (!is.null(dual) && identical(dual$dtype, "mcd")) { tcN[["ESI"]] <- tcN[["ESI"]] - dual$ND; tcN[["MCD"]] <- tcN[["MCD"]] + dual$ND }
@@ -137,7 +143,11 @@ fm_apply_shifters <- function(tcN, delta, cells, tau, seg = NULL, dual = NULL) {
     Sh <- Sh + dual$ND * unname(dual$g[dual$cells])
     if (!is.null(dual$epo)) for (a in dual$epo$cols) Sh[, a] <- Sh[, a] + dual$epo$flag * dual$epo$g
   }
-  for (a in names(fm_tier)[!is.na(fm_tier)]) Sh[, a] <- Sh[, a] + tau[[fm_tier[[a]]]]
+  if (identical(tau_scale, "hiu")) {
+    for (a in names(fm_tier)[!is.na(fm_tier)]) Sh[, a] <- Sh[, a] + tau[[fm_tier[[a]]]]
+  } else if (identical(tau_scale, "member")) {
+    for (a in names(fm_tier)[!is.na(fm_tier)]) Sh[, a] <- Sh[, a] + tau[[fm_tier[[a]]]] * tcN[[fm_tau_count_type(a)]][, a]
+  } else stop("fam_tau_scale must be \"hiu\" or \"member\".", call. = FALSE)
   Sh
 }
 
@@ -203,10 +213,15 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
   tiers <- names(prm$tier_share_target)
   tau <- stats::setNames(rep(0, length(tiers)), tiers)
   mkt_cols <- c("mB", "mS", "mG")
+  tau_scale <- if (is.null(prm$fam_tau_scale)) "hiu" else prm$fam_tau_scale
+  if (identical(tau_scale, "member")) {   # Newton step for a per-member tau: divide by the observed mean MKT member count among HIUs with any
+    nbar_tau <- { n_t <- obs_W$MKT; hw <- hu$W / hu$n_mod; max(sum(n_t) / sum(hw * (n_t > 0)), 1) }
+  }
 
   shift <- function() fm_apply_shifters(tc$N, delta, cells, tau, if (seg_on) list(d = dseg, ex_num = ex_num, types = seg_types) else NULL,
                                         if (dual_on) list(g = gdual, ND = tc$ND, cells = dcells,
-                                                          epo = if (epo_on) list(g = gepo, flag = eflag, cols = epo_cols) else NULL, dtype = prm$fam_ecd_dtype) else NULL)
+                                                          epo = if (epo_on) list(g = gepo, flag = eflag, cols = epo_cols) else NULL, dtype = prm$fam_ecd_dtype) else NULL,
+                                        tau_scale = tau_scale)
   # ---- ECD dual-child shifter (Phase 4 T3d OR MediKids Phase B ecd_cal_mode; switch off: nothing below is created or read) ----
   ecd_mode <- if (!is.null(prm$ecd_cal_mode)) prm$ecd_cal_mode else "off"
   if (isTRUE(prm$fam_ecd_shifter) && !identical(ecd_mode, "off")) stop("Cannot set both fam_ecd_shifter = TRUE and ecd_cal_mode != \"off\".", call. = FALSE)
@@ -285,7 +300,11 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
       Sh <- Sh + tc$ND * unname(gdual[dcells])
       if (epo_on) for (a in epo_cols) Sh[, a] <- Sh[, a] + eflag * gepo
     }
-    for (a in tier_alts) Sh[, a] <- Sh[, a] + tau[[fm_tier[[a]]]]
+    if (identical(tau_scale, "hiu")) {
+      for (a in tier_alts) Sh[, a] <- Sh[, a] + tau[[fm_tier[[a]]]]
+    } else {
+      for (a in tier_alts) Sh[, a] <- Sh[, a] + tau[[fm_tier[[a]]]] * tc$N[[fm_tau_count_type(a)]][, a]
+    }
     Sh
   }
   worst_by <- c(); r_mcd <- r_mcd_prev <- NULL
@@ -320,8 +339,8 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
     }
     tp <- vapply(tiers, function(x) sum(Pr[, mkt_tier_cols[[x]]] * tc$W$MKT[, mkt_tier_cols[[x]]]), numeric(1))
     r_t <- log(prm$tier_share_target) - log(tp / sum(tp))
-    tau <- tau + prm$mu_family[["MKT"]] * r_t / prm$beta
-    tau <- tau - tau[["S"]]
+    tau <- if (identical(tau_scale, "member")) tau + prm$mu_family[["MKT"]] * r_t / (prm$beta * nbar_tau) else tau + prm$mu_family[["MKT"]] * r_t / prm$beta
+    tau <- cm_tau_normalize(tau, prm)
     worst <- max(worst, abs(r_t))
     if (trace_every > 0 && it %% trace_every == 0)
       cat(sprintf("  iter %5d  max|log ratio| %.2e  by type: %s  tier %.1e\n", it, worst,
@@ -337,6 +356,7 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
   cal <- list(delta = delta, tau = tau, cells = cells, iterations = it, targets = tgt, shift = shift(),
               segment = if (seg_on) list(d = dseg, exposed = exposed, targets = seg_tgt) else NULL)
   # added ONLY when the switch is on, so an OFF calibration has exactly the old element set
+  if (identical(tau_scale, "member")) cal$tau_scale <- "member"
   if (dual_on) cal$dual <- list(g = gdual, cells = dcells, targets = dtgt, dtype = prm$fam_ecd_dtype,
                                 epo = if (epo_on) list(g = gepo, flag = eflag, cols = epo_cols, target = etgt, kind = prm$fam_ecd_epo) else NULL)
   cal

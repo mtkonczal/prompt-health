@@ -132,7 +132,7 @@ calibrate_baseline <- function(p_base, prm, sched_base, plans = NULL, p_file = N
   # The shifter matrix must be exactly what fm_apply_shifters() gives from the calibrated parts (one code path).
   seg0 <- F$cal$segment
   seg <- if (is.null(seg0)) NULL else list(d = seg0$d, ex_num = as.numeric(seg0$exposed), types = names(seg0$d))
-  if (!identical(fm_apply_shifters(F$tc$N, F$cal$delta, F$cal$cells, F$cal$tau, seg, fm_dual_arg(F$cal, F$tc$ND)), F$cal$shift))
+  if (!identical(fm_apply_shifters(F$tc$N, F$cal$delta, F$cal$cells, F$cal$tau, seg, fm_dual_arg(F$cal, F$tc$ND), tau_scale = fm_tau_scale_of(F$cal)), F$cal$shift))
     stop("calibrate_baseline: fm_apply_shifters() does not reproduce the calibrated shift matrix.", call. = FALSE)
   be <- tk("base_eval", eval_both(S, F, prm, sched_base, 1))
   b0 <- if (isTRUE(prm$silver_load)) silver_components(S, F, be) else NULL
@@ -330,7 +330,7 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
     tcN <- tc$N
     if (!is.null(Nd) && shifter_rule == "neutral") for (t in c("MKT", "OFF")) tcN[[t]] <- tcN[[t]] - Nd[[t]]    # displaced members contribute 0 for MKT / OFF
     if (!is.null(Nn) && new_mcd_rule == "neutral") tcN[["MCD"]] <- tcN[["MCD"]] - Nn                         # newly eligible members contribute 0 for MCD (Phase 5)
-    shift <- fm_apply_shifters(tcN, F0$cal$delta, F0$cal$cells, F0$cal$tau, seg, fm_dual_arg(F0$cal, tc$ND))     # base delta / cells / tau / segment on the scenario's counts
+    shift <- fm_apply_shifters(tcN, F0$cal$delta, F0$cal$cells, F0$cal$tau, seg, fm_dual_arg(F0$cal, tc$ND), tau_scale = fm_tau_scale_of(F0$cal))     # base delta / cells / tau / segment on the scenario's counts
     if (!is.null(Nd) && shifter_rule == "donor_cell") for (t in c("MKT", "OFF")) {
       dk <- unname(base_cal$donor$F[[t]][paste(fam$hiu$fpl_band, fam$hiu$age_band, sep = "|")])
       dv <- unname(F0$cal$delta[[t]][dk]); dv[is.na(dv)] <- 0                        # no donor = neutral

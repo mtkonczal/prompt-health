@@ -249,6 +249,17 @@ cm_params <- function(preset = c("s14", "p2", "p4"), ...) {
     # the file): B 39.85%, S 42.87%, G 17.28%. 2026 is our base year. (Until
     # 2026-11-25 this was 30/56/14, which matches 2025: 30.1/56.6/13.3.)
     tier_share_target = c(B = 0.3985, S = 0.4287, G = 0.1728),
+    # Tier-offset normalization and family scaling (Step 2b consensus item 4, kappa_consensus_final.md; default OFF).
+    # tau_norm: which tier offsets are normalized to zero after each calibration step (singles 05_calibrate.R and families
+    # 09_family_calibrate.R). "S" (default) = silver 0, as always; "B" = bronze 0; "sum0" = tier_share_target-weighted
+    # sum of tau is 0. Singles are invariant to it by algebra (a constant moved from tau to the MKT and OFF deltas);
+    # families are not while tau enters once per HIU and delta once per member. [EMPIRICAL MEANING for families]
+    tau_norm = "S",
+    # fam_tau_scale: how tau enters family utility. "hiu" (default) = once per HIU on every tiered alternative;
+    # "member" = times the number of nongroup members under the alternative (N_MKT on m* and SM*, N_OFF on o*), with the
+    # tier Newton step divided by the observed mean MKT member count. Not built for the Medicare buy-in (mbi_on).
+    # [EMPIRICAL MEANING]
+    fam_tau_scale = "hiu",
     # Spending level used by the choice model, relative to base file v2's
     # health spending (which carries the D1 level scalar 1.1253 to CBO's
     # $6,700). 1 = as in the base file; 1 / 1.1253 = the pre-scalar
@@ -604,6 +615,9 @@ cm_params <- function(preset = c("s14", "p2", "p4"), ...) {
             is.numeric(prm$sg_mcd_oop_1925), length(prm$sg_mcd_oop_1925) == 1, is.na(prm$sg_mcd_oop_1925),   # superseded: the Medicaid cost-sharing share is scenario_spec$mcd_oop_1925, never a base parameter
             is.numeric(prm$offer_gain_scale), length(prm$offer_gain_scale) == 1, is.finite(prm$offer_gain_scale), prm$offer_gain_scale >= 0,
             is.character(prm$offer_gain_dw), length(prm$offer_gain_dw) == 1, prm$offer_gain_dw %in% c("holders", "own_nonholders", "all"),
+            is.character(prm$tau_norm), length(prm$tau_norm) == 1, prm$tau_norm %in% c("S", "B", "sum0"),
+            is.character(prm$fam_tau_scale), length(prm$fam_tau_scale) == 1, prm$fam_tau_scale %in% c("hiu", "member"),
+            !(identical(prm$fam_tau_scale, "member") && isTRUE(prm$mbi_on)),   # the buy-in's family shifter change (26_medicare_buyin.R) has no member-scaled tau term
             is.numeric(prm$ledger_age_19_25_ratio), length(prm$ledger_age_19_25_ratio) == 1,
             is.na(prm$ledger_age_19_25_ratio) || (is.finite(prm$ledger_age_19_25_ratio) && prm$ledger_age_19_25_ratio > 0 && prm$ledger_age_19_25_ratio <= 2),
             is.numeric(prm$ledger_dual_cost_share), length(prm$ledger_dual_cost_share) == 1, is.finite(prm$ledger_dual_cost_share),

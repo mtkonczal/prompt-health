@@ -381,7 +381,7 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
     if (!is.null(tc_s$ND)) tc$ND[chg, ] <- tc_s$ND
     seg0 <- F$cal$segment
     seg <- if (is.null(seg0)) NULL else list(d = seg0$d, ex_num = as.numeric(seg0$exposed), types = names(seg0$d))
-    Ff$mom <- mom; Ff$ca <- ca; Ff$tc <- tc; Ff$cal$shift <- fm_apply_shifters(tc$N, F$cal$delta, F$cal$cells, F$cal$tau, seg, fm_dual_arg(F$cal, tc$ND))
+    Ff$mom <- mom; Ff$ca <- ca; Ff$tc <- tc; Ff$cal$shift <- fm_apply_shifters(tc$N, F$cal$delta, F$cal$cells, F$cal$tau, seg, fm_dual_arg(F$cal, tc$ND), tau_scale = fm_tau_scale_of(F$cal))
   }
   V0 <- eo_setup(Sf, Ff, prm)
   gs <- which(d$elig_esi %in% TRUE & !(S$d$elig_esi %in% TRUE)); f1 <- which(h1$offer1 & !h0$offer1); f2 <- which(h1$offer2 & !h0$offer2)

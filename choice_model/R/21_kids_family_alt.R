@@ -44,7 +44,7 @@ p5_build_fam_k <- function(fam, p_scen, snap, F0, base_cal, prm, seg, lambda, ma
   mom <- fm_all_moments(sub, base_cal$plans, prm); ca <- fm_claims_all(sub, base_cal$plans, prm); tc <- fm_type_counts(sub)
   seg_k <- if (is.null(seg)) NULL else list(d = seg$d, ex_num = seg$ex_num[kk], types = seg$types)
   cells_k <- lapply(F0$cal$cells, function(x) x[kk])
-  shift <- fm_apply_shifters(tc$N, F0$cal$delta, cells_k, F0$cal$tau, seg_k, NULL)      # base delta / cells / tau / segment on fam_k's counts; dual = NULL (see header)
+  shift <- fm_apply_shifters(tc$N, F0$cal$delta, cells_k, F0$cal$tau, seg_k, NULL, tau_scale = fm_tau_scale_of(F0$cal))      # base delta / cells / tau / segment on fam_k's counts; dual = NULL (see header)
   list(kk = kk, fam = sub, mom = mom, ca = ca, tc = tc, shift = shift, lambda = lambda, n_new_children = length(ii), mask_K = isTRUE(mask_k))
 }
 
