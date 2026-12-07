@@ -1,0 +1,5 @@
+note
+"E1 verdict: full R1 interval across pairings (a) and (b) (addendum d54c592); R_point = pairing (a), 65+ as published, is the preferred point estimate."
+E2 observed decline bounded between all-ages Cnsmr and under-65 (Cnsmr - Age_GE65); the decisions file names 'total selections' and a general 65+ bound.
+65+ at E1: 400%+ as published vs 65+ removed wholly from 400%+ in both years; removing 65+ wholly from lower bands leaves the 400%+ count as published.
+"Missing-cell rule applied per endpoint over the columns that endpoint uses (E1: eight bands, FPL_OTHR, Age_GE65; E2: Cnsmr, Age_GE65)."

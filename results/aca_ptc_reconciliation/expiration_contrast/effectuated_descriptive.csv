@@ -1,0 +1,4 @@
+item,value,note
+effectuated_feb2025,21776626,descriptive non-payment bound; no FPL margin; from data.cms.gov monthly file (md5 checked)
+effectuated_feb2026,19169147,descriptive non-payment bound; no FPL margin; from data.cms.gov monthly file (md5 checked)
+decline_effectuated_feb,0.119737511219599,descriptive non-payment bound; no FPL margin; from data.cms.gov monthly file (md5 checked)
