@@ -1,0 +1,34 @@
+# Reviewer2 ruling 7: implementation spec for `acs_age_test.R`
+
+2026-12-07. Reviewed the Conductor spec (scratchpad `acs_impl_spec.md`) against the committed protocol (`d159e59`), `model_side.csv`, `acs_model_side_offexchange.R`, `state_contrast.R`, the ACS data dictionaries and `download_info.txt`. No ACS microdata read. No R run. Magnitudes marked **[R2 rough]** are my order-of-magnitude arithmetic, not computed estimates.
+
+## Rulings by item
+
+1. **Missing POVPIP: agree.** The 2023/2024 dictionaries define N/A as unrelated under-15s in housing units and people in "select group quarters" (institutions, college dorms, barracks). Dorm students on a parent's direct-purchase plan drop out of ACS but sit in the parent's unit in the model, a small 19-34 asymmetry. Keep the reported count, by age band as well as in total.
+2. **Cutoffs: agree.** POVPIP is an integer percent, so `>= 400` is right; 501 is above every cutoff.
+3. **A1 pooling: agree, faithful.** Summing weighted counts across years equals Census's divide-weights-by-years pooling for a ratio. The decisions file registers the independent-years variance only for A2; extending it to A1 is the natural reading. Note it in the addendum. Paired replicates as cross-check only.
+4. **Positivity: agree.** "Positive at the 90% level" read as the lower end of the two-sided 90% interval above zero (D - 1.645 SE > 0) matches the file's 90%-interval convention. ACS-only SE (the model does not enter). Register it; report the increase and its interval for every A2 sensitivity too, no verdict.
+5. **Model noise: recommend (c), by dated addendum now, with (a) reported beside.** Evidence: summing `exp_cps_persons_scen_ge400` in `state_contrast/model_by_state.csv` gives about 1,630 expected CPS persons in the enhanced marketplace stock at 400%+ (projected FPL, 4.03M people). The A1 analog (annual FPL, plus off-exchange) is 7.29M, so roughly 2,900 expected persons; the A2 net change (2.61M) roughly 1,000. With a design effect near 2 for household clustering (parents and children move together) and weight variation, **[R2 rough]** model SE is about 0.01 for A1 and 0.02 to 0.03 for A2, less if choice probabilities smooth across many records. ACS pooled 2023-24 has tens of thousands of sample direct purchasers at 400%+, so **[R2 rough]** ACS SE for A1 is a few tenths of a point. For A1 the model is then the dominant noise (about 3 to 5 times ACS): the ACS-only half-width (about 0.005) understates the true one (about 0.02), and the verdict flips for |diff| between about 3 and 7 points, a live region under the expectation. For A2 the model adds perhaps 20% to 40% to the SE. Precedent: S1 in the state contrast widened its interval with the model JK. "The 90% interval of (model minus ACS)" is a difference of two independent sample estimates; treating one as fixed is the less faithful reading.
+   **Rule (addendum):** verdict interval = diff +/- 1.645 sqrt(SE_ACS^2 + SE_JK^2) (CPS and ACS independent); ACS-only interval and verdict reported beside, labeled "model fixed"; the addendum names which governs (the combined one).
+   **Model JK, matching D34 precedent:** delete-a-group, G = 20; groups of households, `PH_SEQ = tu_id %/% 100` (`db$tu_id` for singles, `mem$tu_id` for family members); unique PH_SEQ sorted ascending; `set.seed(20261207)`, draw the half split first (unused) then `sample(rep(1:20, length.out = n))`, the same RNG stream as `state_contrast.R`; variance (G-1)/G sum_g (theta_-g - theta)^2, no reweighting (all statistics are ratios); conditional on fitted d72 parameters. The trace unit file holds marketplace rows only, so the JK must come from a rerun like `acs_model_side_offexchange.R`: a new model-side script that reproduces the registered analogs (guard rel 1e-9 against `model_side.csv`), writes household-by-side-by-band-by-cutoff sums and `acs_test/model_jk.csv` (SE for every model value used: A1, A2, 350/450, bands, marketplace-only). Run and commit it before the ACS script runs, and state the SEs in the addendum. Note that JK ignores CPS strata, weighting and parameter uncertainty, so it is a lower bound.
+6. **Model analogs: agree, tighten the guard.** Values check: A1 0.35218, A2 0.48730. Add: exactly one row per key; `model_side.csv` unchanged from the committed blob (`git diff --quiet`); compare to full precision, not only 3 dp.
+7. **Age standardization: partly.** Direct standardization (r(a,2023) - r(a,2019)) x P(a,2019) is the right reading. Two fixes. (i) Four bands are too coarse: the aging concern is within 50-64 (shift toward 60-64, where take-up is highest). Standardize on 5-year cells (0-4 ... 60-64, 0-18 split as 0-4, 5-9, 10-14, 15-18), then sum to the four bands; report the 4-band version beside. (ii) Variance: use the independent-years method, not paired replicates: perturb 2019 replicates with 2023 at full sample (80 values), then the reverse, and sum the two 4/80 variances. Paired replicates as cross-check.
+8. **Sensitivity SEs: agree** with the item 7 change. The perturb-one-year replicate method is general and equals the delta method to first order; keep the delta method for the registered primaries.
+9. **Age bands: agree** (own AGEP; model uses own A_AGE).
+10. **Universes: agree.** Matches the registered text, including excluding HINS7 (IHS) even though Census does not count IHS as coverage.
+
+## Missing from the spec
+
+- **Enumerate every registered sensitivity** in `acs_sensitivity.csv`: A1 and A2 at 350 and 450 (both sides); A1 for 2023 and 2024 separately; A2 2019 to 2024; A1 and A2 on the bound universe; A2 age-standardized; four-band shares and counts for both endpoints; marketplace-only model values beside.
+- **Decomposition of the raw A2 increase (descriptive):** by band, dN(a) = dr(a) P(a,2019) + r(a,2023) dP(a). The model's net change is at fixed population; raw ACS dN also includes growth of the 400%+ population, which pulls the raw A2 share toward the stock's age mix. The standardized figure is conceptually the closer analog. This does not change the registered primary; the memo should say so.
+- Verdicts on unrounded values; inclusive margin bounds (pass if lo >= -m and hi <= m).
+- The addendum appended to the decisions file and committed with the script before the run.
+
+## ACS traps and extra guards
+
+- HINS1-HINS7 are type C ("1"/"2") in all three dictionaries: read with explicit `colClasses` and guard the value set {1, 2}.
+- Replicate weights range -9999 to 9999 per the dictionary: do not reject negatives; guard PWGTP >= 1 for the main weight only.
+- POVPIP: guard values in {NA, 0..501}; no ADJINC needed (it is a ratio).
+- psam_pusa and psam_pusb are a state split: stack, never merge; guard no duplicate (SERIALNO, SPORDER) after stacking.
+- State is `ST` in 2019, `STATE` later; not needed here, so do not select it.
+- Use `fread(select = ...)` and process one year at a time (about 3.3M rows x 86 columns per year) under the 16 GB limit.
