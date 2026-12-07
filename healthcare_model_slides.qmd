@@ -520,7 +520,7 @@ Where CBO has released standalone open-source modules, PROMPT's R implementation
 **Governance discipline:** Every experimental module is merged behind a **default-OFF switch** with automated identity checks (`run_gates.sh`) verifying bit-identical baseline reproduction before and after code changes.
 :::
 
-## [Validation]{.kicker} Where PROMPT matches CBO {#val-hits}
+## [Validation]{.kicker} Earlier calibration: where PROMPT matches CBO {#val-hits}
 
 The real test of a policy model is predicting legislation it was **not** fitted to hit. On aggregate coverage gains for enhanced ACA tax credits and a blind Medicaid work-requirement test, the PROMPT model tracks CBO closely.
 
@@ -598,7 +598,7 @@ The real test of a policy model is predicting legislation it was **not** fitted 
 Source: PROMPT benchmark runs vs. CBO 60437, 61734, 61837, S. 3385, and Urban HIPSM (2025). On ACA expansion repeal, annual Census incomes understate mid-year earnings that let some displaced 50–100% FPL adults qualify for marketplace credits.
 :::
 
-## [Validation]{.kicker} Where PROMPT diverges: the above-400% FPL cost miss {#val-misses}
+## [Validation]{.kicker} Earlier calibration: the above-400% FPL cost miss {#val-misses}
 
 Even though aggregate enrollment matches CBO within 1%–4%, the PROMPT model draws **too many lower-income entrants** (who receive large credits) and **too few above-400% FPL entrants** (who receive smaller credits).
 
@@ -643,6 +643,152 @@ Even though aggregate enrollment matches CBO within 1%–4%, the PROMPT model dr
 
 ::: {.callout-amber}
 **Budget consequence (Release Gate D34):** Because the PROMPT model concentrates entrants below 400% FPL, annual gross PTC outlays on permanent enhanced credits run **$49.8B/yr vs. CBO's $34.2B–$38.0B/yr (+31% to +45%)**. Until we add firm-level worker contribution dispersion and resolve the above-400% entrant mix, we treat **coverage totals and percentage savings** as credible, and keep raw federal dollar tables on enhanced credits **unpublishable**.
+:::
+
+## [Mockup]{.kicker} Rebuilding a CBO input from survey records {#mockup-replication}
+
+CBO weights the age and sex of privately insured people to estimate how demographic change affects medical costs. We rebuilt its index from the Current Population Survey.
+
+```{r}
+#| label: mockup-index
+#| fig-width: 11
+#| fig-height: 3.15
+#| out-width: 100%
+#| fig-alt: "Reconstructed index values lie on the CBO series from 1988 to 2024."
+data.table::setDTthreads(1L)
+library(ggplot2)
+teal <- "#0f5c66"
+amber <- "#d55e00"
+gold <- "#e0a81e"
+mock_theme <- theme_minimal(base_size = 17) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        panel.grid.major.y = element_line(colour = "#d2dfe0"),
+        legend.title = element_blank(), legend.position = "top",
+        axis.title.x = element_blank(), axis.title.y = element_blank())
+idx <- subset(read.csv("pgm_r/output/cps_index/index_validation.csv"),
+              vintage == 2025 & year >= 1988)
+ggplot(idx, aes(year)) +
+  geom_line(aes(y = index_cbo, colour = "CBO published series"), linewidth = 1.4) +
+  geom_point(aes(y = index_ours, colour = "PROMPT reconstruction"), size = 2.4) +
+  scale_colour_manual(values = c("CBO published series" = amber, "PROMPT reconstruction" = teal)) +
+  scale_x_continuous(breaks = c(1988, 2000, 2010, 2024)) +
+  labs(title = "Private insurance age–sex cost index, 2025 vintage") + mock_theme
+```
+
+The two series overlap in every year shown. This verifies the demographic input to premium growth. Forecasting how families respond to a subsidy requires a separate test.
+
+::: {.chart-note}
+Sources: CBO Premium Growth Model, published age–sex index and PROMPT’s CPS reconstruction.
+:::
+
+::: {.notes}
+CBO also published outputs for its tax-unit builder. PROMPT matches all 513 archived kinship comparison rows across three tax years. Confidential employer and claims records are unavailable, so employer behavior and insurance risk pools require independent modeling choices. [CBO premium growth release](https://github.com/US-CBO/premium-growth-model).
+:::
+
+## [Mockup]{.kicker} Urban projects a larger coverage gain {#mockup-coverage}
+
+Permanent enhanced ACA credits. Change in millions of people, with each row oriented in the direction of the policy effect.
+
+```{r}
+#| label: mockup-urban
+#| fig-width: 11
+#| fig-height: 3.45
+#| out-width: 100%
+#| fig-alt: "PROMPT, CBO and Urban estimate 3.39, 3.40 and 4.77 million fewer uninsured, respectively. Their employer and Medicaid coverage estimates are closer."
+fit <- subset(read.csv("results/d72_refit_2026-12/confirmation_scorecard.csv"), step == "confirm_perm")
+groups <- c("Fewer uninsured", "Fewer with employer coverage", "More on Medicaid or CHIP")
+comparisons <- data.frame(
+  outcome = rep(groups, each = 3),
+  model = factor(rep(c("PROMPT", "CBO", "Urban"), 3), levels = c("PROMPT", "CBO", "Urban")),
+  value = c(fit$insured, 3.4, 4.765, -fit$employer, 3.5, 3.221, fit$dMCD, .5, .403))
+comparisons$outcome <- factor(comparisons$outcome, levels = rev(groups))
+ggplot(comparisons, aes(value, outcome, fill = model)) +
+  geom_col(position = position_dodge2(width = .83, reverse = TRUE), width = .77) +
+  geom_text(aes(label = sprintf("%.2f", floor(value * 100 + .5) / 100)), hjust = -.13, size = 4.4,
+            position = position_dodge2(width = .77, reverse = TRUE)) +
+  scale_fill_manual(values = c(teal, amber, gold)) +
+  scale_x_continuous(limits = c(0, 5.5), breaks = 0:5, expand = c(0, 0)) +
+  mock_theme + theme(panel.grid.major.y = element_blank())
+```
+
+PROMPT fitted the first two CBO outcomes. Medicaid was a separate check. Urban’s 2026 estimate implies 1.37 million more people gain coverage than in PROMPT.
+
+::: {.chart-note}
+PROMPT d72, CY2026 steady state. CBO/JCT, June 2024, 2025–34 average. Urban HIPSM, September 2025, 2026 average monthly coverage. Baselines and adjustment periods differ.
+:::
+
+::: {.notes}
+Urban’s two 2026 scenarios differ by 4.765 million uninsured people. Its minimum-essential-coverage count differs by 4.884 million. The exhibit uses the uninsured row. CBO reports a 3.4 million increase in people insured. PROMPT uses employer-priority coverage categories for changes. Urban provides an independent model comparison, while observed outcomes would provide a separate empirical test. [Urban Table 2](https://www.urban.org/research/publication/48-million-people-will-lose-coverage-2026-if-enhanced-premium-tax-credits). [CBO letter](https://www.cbo.gov/publication/60437).
+:::
+
+## [Mockup]{.kicker} Two Medicaid tests gave different answers {#mockup-medicaid}
+
+Of every 100 people losing Medicaid coverage, how many more people are uninsured? The project set its acceptance criteria before running the scenarios.
+
+```{r}
+#| label: mockup-medicaid-loss
+#| fig-width: 11
+#| fig-height: 3.1
+#| out-width: 100%
+#| fig-alt: "Expansion repeal produces 63.4 per 100 outside the project's 38 to 56 pass range. Work requirements produce 88.0 per 100, above the 80 threshold."
+med <- data.frame(policy = c("Expansion repeal", "Work requirements"),
+                  y = c(2, 1), lo = c(38, 80), hi = c(56, 100),
+                  result = c(63.4, 88.0))
+ggplot(med, aes(y = y)) +
+  geom_segment(aes(x = lo, xend = hi, yend = y), linewidth = 7, colour = "#c7dfdf") +
+  geom_text(aes(x = (lo + hi)/2, label = paste0(lo, "–", hi)), vjust = 2.2, size = 4.5) +
+  geom_point(aes(x = result), colour = teal, size = 4) +
+  geom_text(aes(x = result, label = sprintf("%.1f", result)), vjust = -1, size = 5) +
+  scale_y_continuous(breaks = med$y, labels = med$policy, limits = c(.6, 2.6)) +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0,100,20)) +
+  labs(title = "Shaded bars show the project’s prespecified pass ranges") + mock_theme
+```
+
+Expansion repeal left too many people uninsured. The work-requirement scenario passed when people losing Medicaid also faced a statutory bar on marketplace credits.
+
+::: {.chart-note}
+Earlier calibration, pre-d72. Net increase in uninsured divided by net Medicaid loss. The work-requirement protocol also checked subsidized and unsubsidized marketplace enrollment.
+:::
+
+::: {.notes}
+These are PROMPT acceptance bands informed by CBO comparisons, rather than CBO confidence intervals. Neither exercise estimates real-world administrative disenrollment from this ratio alone. [Protocol](docs/research/preregistrations/p3_preregistration.md). [CBO Medicaid estimates](https://www.cbo.gov/publication/61837).
+:::
+
+## [Mockup]{.kicker} Above 400% of poverty, PROMPT credits are nearly twice CBO’s {#mockup-credit}
+
+Annual premium tax credit per additional marketplace enrollee, grouped by household income relative to the federal poverty level.
+
+```{r}
+#| label: mockup-credit-size
+#| fig-width: 11
+#| fig-height: 3
+#| out-width: 100%
+#| fig-alt: "Below 400% of poverty, PROMPT estimates $6,994 versus $6,196 in the normalized CBO comparison. At or above 400%, the estimates are $5,215 versus $2,692."
+credit <- subset(read.csv("results/aca_ptc_reconciliation/cbo_comparison.csv"),
+                 cbo_years == 9 & band %in% c("lt400", "ge400"))
+credit$y <- ifelse(credit$band == "lt400", 2, 1)
+dollars <- function(x) paste0("$", format(round(x), big.mark = ",", trim = TRUE))
+ggplot(credit, aes(y = y)) +
+  geom_segment(aes(x = cbo_normalized_mean_ptc, xend = model_proxy_mean_ptc, yend = y),
+               linewidth = 1.5, colour = "#8b95a0") +
+  geom_point(aes(x = cbo_normalized_mean_ptc), colour = amber, size = 4) +
+  geom_point(aes(x = model_proxy_mean_ptc), colour = teal, size = 4) +
+  geom_text(aes(x = cbo_normalized_mean_ptc, label = paste("CBO", dollars(cbo_normalized_mean_ptc))),
+            hjust = 1.09, colour = "#914000", size = 4.6) +
+  geom_text(aes(x = model_proxy_mean_ptc, label = paste("PROMPT", dollars(model_proxy_mean_ptc))),
+            hjust = -.09, colour = teal, size = 4.6) +
+  scale_y_continuous(breaks = c(1,2), labels = c("400% or higher","Below 400%"), limits = c(.55,2.45)) +
+  scale_x_continuous(limits = c(0,9000), breaks = seq(0,8000,2000), labels = dollars) + mock_theme
+```
+
+PROMPT puts annual gross credits at **$48.55 billion** above current law. CBO’s window total converts to **$38.05 billion** under our nine-policy-year convention. The higher-income credit gap appears in all four published bands above the threshold.
+
+::: {.chart-note}
+PROMPT d72, CY2026. New enrollment receives each insurance unit’s average reform credit. CBO/JCT Table 3 averages are divided by the project’s 1.212 premium-growth factor.
+:::
+
+::: {.notes}
+These are gross credits. The converted CBO figure uses $415 billion divided by nine and by 1.212. Using ten years gives $34.24 billion. CBO supplies a budget-window estimate and does not publish an equivalent CY2026 figure. The enrollment proxy cannot identify individual transitions. [Reconciliation and tables](docs/research/results/aca_ptc_reconciliation.md). [CBO letter and Table 3](https://www.cbo.gov/publication/60437).
 :::
 
 ## [Honest Audit]{.kicker} Module-by-module scorecard against CBO HISIM2 {#scorecard}
