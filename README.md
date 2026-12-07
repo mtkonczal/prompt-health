@@ -31,7 +31,7 @@ The [enhanced premium tax credit reconciliation](docs/research/results/aca_ptc_r
 | `data_pipeline/` | IPUMS CPS extraction helper |
 | `hisim2_spec/` | Formal HISIM2 household choice, employer offer, and base-file specifications |
 | `references/` | Curated CBO documentation (`MANIFEST.md`, `reading_notes/SYNTHESIS.md`, `text_extracts/`, `code_releases/`) |
-| `docs/` | Plan of record (`NewPath.md`), narrative (`PROJECT_STORY.md`), research memos (`docs/research/`), and archived logs (`docs/archive/`) |
+| `docs/` | Narrative (`PROJECT_STORY.md`), research memos (`docs/research/`), and archived logs (`docs/archive/`) |
 | `results/` | Curated tracked summary tables (MediKids, Public Option, Medicare Buy-In) |
 | `reports/` | Active HTML briefs (`hisim2_public_memo.html`, `index.html`, `medikids_memo.html` at root) and historical checkpoints (`reports/archive/`) |
 | `reviews/` | Independent technical reviews |
@@ -56,8 +56,8 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R
 
 ## Key Docs
 
-- **`PROJECT_STATE.md`** — Current phase, active switches, open owner decisions, and next steps.
-- **`DECISIONS.md`** — Compact index of all design and empirical rulings (D1–D63).
-- **`AGENTS.md`** — Working rules, pre-registration protocol, compute limits, and known code traps.
-- **`choice_model/README.md`** — Choice-model module map, presets, and CLI usage.
-- **`docs/NewPath.md`** — Plan of record for the HISIM2-grounded policy simulator.
+- **[Research path](path.html)**: owner's view of the enhanced-credit plan in `PROJECT_STATE.md`.
+- **`PROJECT_STATE.md`**: source of truth for the goal, finish line, owner decisions and next tasks.
+- **`DECISIONS.md`**: rulings still in force (full D1-D73 log archived in `docs/archive/logs/`).
+- **`AGENTS.md`**: Working rules, pre-registration protocol, compute limits, and known code traps.
+- **`choice_model/README.md`**: Choice-model module map, presets, and CLI usage.

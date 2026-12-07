@@ -54,8 +54,8 @@ footer { margin-top: 40px; color: var(--muted); }
 <main class="wrap">
   <header>
     <a href="index.html">PROMPT overview</a>
-    <h1>Enhanced tax credits research path</h1>
-    <p class="lede">Compare PROMPT’s national estimates of additional people insured and the increase in the net federal deficit with CBO’s estimates across vintages, keeping the model frozen.</p>
+    <h1>Enhanced premium tax credits research path</h1>
+    <p class="lede">If Congress extends the enhanced premium tax credits instead of letting them expire, how many more people would have health insurance, and how much would the federal deficit increase?</p>
   </header>
 
   <nav aria-label="Research path">
@@ -65,12 +65,12 @@ footer { margin-top: 40px; color: var(--muted); }
   </nav>
 
   <section id="our-goal">
-    <h2>Start with the two permanent extensions</h2>
-    <p><strong>Can the same model explain why CBO came to expect a smaller coverage gain and a lower federal cost for the same permanent extension?</strong></p>
-    <p>Use June 2024 and September 2025 as the first comparison. Both cover a permanent extension of the enhanced premium tax credits. Use the overlapping 2026–34 period for each outcome. CBO reports coverage by calendar year and deficit effects by fiscal year.</p>
-    <p>Freeze the d72 specification and fitted parameters. The proposed comparison would align policy timing, current-law baseline and units for each vintage, with approximations flagged. The comparison is complete when we can put PROMPT beside CBO for both vintages, report the coverage and cost levels and the revision between vintages, and show the remaining model-to-CBO gaps.</p>
-    <h3>Give feedback in the project chat</h3>
-    <p>Flag the assumption or step you want to revisit and tell us why. We’ll record agreed changes here.</p>
+    <h2>Figure out how to evaluate an extension</h2>
+    <p>Enhanced credits lower what eligible people pay for Marketplace coverage. To estimate the effect of keeping them, compare continued enhanced credits with current law after they expire and the regular credits resume. The outcomes are the change in the number of people insured nationwide and the change in the net federal deficit.</p>
+    <p><strong>Can the same model explain why CBO came to expect a smaller coverage gain and a lower federal cost for the same permanent extension?</strong> Start with CBO’s June 2024 and September 2025 estimates over their shared 2026–34 window. Each estimate uses the laws and expectations current at the time. Comparing both shows how far the benchmark itself moved and whether the frozen model can reproduce that revision.</p>
+    <p>Keep the d72 model and fitted parameters fixed. The comparison is complete when both vintages show PROMPT beside CBO for coverage and deficit, with the revision between vintages and the remaining model-to-CBO gaps reported for each outcome.</p>
+    <h3>Keep the work on this path</h3>
+    <p>This page shows the enhanced-credit plan recorded in <code>PROJECT_STATE.md</code>, which is the source of truth for the finish line and next tasks. Before starting a new branch of work, say in the project chat which finish-line item it advances and what evidence it would add. If the work repeats an earlier detour, important assumptions remain uncertain, or the evidence points toward a different direction, flag that in chat and explain the proposed change before proceeding. Update this page after we agree on a change. Project governance and run requirements still apply.</p>
   </section>
 
   <section id="current-work">
@@ -100,8 +100,16 @@ footer { margin-top: 40px; color: var(--muted); }
   </section>
 
   <section id="future-goals">
-    <h2>Extend the comparison after the core test</h2>
-    <p>Five published CBO/JCT budget scores define the inventory. The July 2022 estimate covers an earlier permanent policy baseline. The December 2025 and January 2026 bills form one temporary-extension comparison, with different early effects and largely shared later coverage estimates.</p>
+    <h2>Work to consider after the core comparison</h2>
+    <p>These are future goals. Each needs a separate decision before design or scoring starts.</p>
+    <ul>
+      <li>Re-score the enhanced premium tax credits if Congress passes an extension in 2027, using the enacted terms and the baseline in effect at the time.</li>
+      <li>Test a public option under different policy parameters.</li>
+      <li>Evaluate expanding Medicaid to people up to age 25, with the exact cutoff set in the policy definition.</li>
+      <li>Evaluate a Medicare buy-in at age 55.</li>
+    </ul>
+    <h3>Other CBO estimates to revisit</h3>
+    <p>The July 2022 estimate uses an earlier permanent-policy baseline. The December 2025 and January 2026 bills form one temporary-extension comparison, with different early effects and largely shared later coverage estimates.</p>
     <div class="table-area">
       <table aria-label="Inventory of enhanced-credit budget scores">
         <thead><tr><th scope="col">Budget score</th><th scope="col">Published deficit increase</th><th scope="col">Use in this work</th></tr></thead>
@@ -115,8 +123,7 @@ footer { margin-top: 40px; color: var(--muted); }
       </table>
     </div>
     <p class="sources">Totals are nominal and use each publication’s original window. <a href="docs/research/results/d34_working_notes/cbo_ptc_estimates_compendium.md">Budget windows and prior uses</a></p>
-    <h3>Decisions for review</h3>
-    <p>The agreed scope is national coverage and net federal deficit, June 2024 and September 2025 first, with frozen d72 parameters. The specific vintage baseline assumptions and fiscal-year timing treatment are proposed and need review before execution. After the core comparison, decide whether the 2022 baseline can support a like-for-like run and what evidence the two temporary bills add given their shared transition calibration.</p>
+    <p>After the core comparison, decide whether the 2022 baseline supports a like-for-like run and what evidence the two temporary bills add given their shared transition calibration.</p>
   </section>
 
   <footer>PROMPT internal research · 7 December 2026</footer>

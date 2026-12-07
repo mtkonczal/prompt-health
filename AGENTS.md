@@ -1,14 +1,17 @@
 # Agent & Developer Working Rules (`PROMPT`)
 
-Read `PROJECT_STATE.md` next, then `DECISIONS.md` if you need prior rulings, and `choice_model/README.md` before editing model code.
+Read `PROJECT_STATE.md` next. It is the single source of truth for the goal, the finish line and the next tasks. Read `DECISIONS.md` only when you need a ruling, and `choice_model/README.md` before editing model code. Do not read archived plans or old results memos unless a task points to them.
+
+**Stay on the finish line.** Before starting work, name which finish-line item or next task in `PROJECT_STATE.md` it advances. If it advances none, say so and ask before doing it. A new diagnostic needs a stated stop rule: what result would close it.
 
 ## 1. Non-Negotiable Scientific & Engineering Rules
 
-1. **Default-OFF switches + bit-identical OFF path.** Every change to empirical meaning goes behind a default-OFF `cm_params()` argument or `score_policy()` scenario field. The OFF path must remain bit-identical to commit `aa74f84` (Session 14). Add every new parameter field to `new_fields` in `choice_model/tests/test_params.R`.
-2. **Pre-register before running policy scores (D28).** Commit `*_decisions.md` and `*_expectations.md` (stating mechanism, not just direction) in `docs/research/` before any scenario run. Use dated addenda after review rather than rewriting committed expectations.
+1. **Default-OFF switches + bit-identical OFF path.** Every change to empirical meaning goes behind a default-OFF `cm_params()` argument or `score_policy()` scenario field. The default `d72` path must stay bit-identical to its fixtures; frozen presets (`s14` at `aa74f84`, `p2`) are checked with the full gate suite before a tag or re-baseline (D74). Add every new parameter field to `new_fields` in `choice_model/tests/test_params.R`.
+2. **Pre-register held-out tests and reported scores (D28, scope per D74).** Before a held-out comparison against an outside score, or a policy score meant for reporting, commit a short `*_decisions.md` and `*_expectations.md` (mechanism, not just direction) in `docs/research/`. Use dated addenda rather than rewriting. Diagnostics need no pre-registration: label them exploratory and never use them to change parameters.
 3. **Never refit to a held-out score.** Report old vs. new side by side. Flag surprises and misses rather than smoothing them.
 4. **Truthfulness & empirical integrity.** Never claim a run, test, or verification that did not execute. Flag any change to sample definition, weighting, deflators, units, or empirical meaning.
-5. **Writing style.** No em dashes in human-facing prose; use they/them for generic people; keep prose concise and direct.
+5. **Owner rules.** AI reviewers and peer agents advise; only the owner makes rulings recorded in `DECISIONS.md`.
+6. **Writing style.** No em dashes in human-facing prose; use they/them for generic people; keep prose concise and direct.
 
 ## 2. Compute & Git Rules
 
@@ -19,7 +22,7 @@ Read `PROJECT_STATE.md` next, then `DECISIONS.md` if you need prior rulings, and
   - Never commit `.rds`, `.log`, `.txt`, `.progress`, `.time`, `.done`, or raw run `.csv` files in `choice_model/output/` (all gitignored).
   - Put markdown design docs, pre-registrations, decision logs, and result memos in `docs/research/{designs,preregistrations,decisions,results}/`, never in `choice_model/output/`.
   - Put curated headline tables in `results/`.
-  - Keep `PROJECT_STATE.md` under 150 lines (overwrite in place; never append-only). Record permanent rulings as one-line rows in `DECISIONS.md`.
+  - Keep `PROJECT_STATE.md` under 80 lines (overwrite in place; never append-only). Record rulings in force as one-line rows in `DECISIONS.md`; move superseded rows to the archived full log.
 
 ## 3. Do-Not-Touch & Protected Paths
 
@@ -44,7 +47,10 @@ Read `PROJECT_STATE.md` next, then `DECISIONS.md` if you need prior rulings, and
 # Fast parameter/config check (~2s)
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_params.R
 
-# Full gate suite (~40 min; projection identity alone ~18 min)
-bash choice_model/ops/run_gates.sh
+# Routine gates: d72 default only (skips frozen-preset identity checks)
+GATE_SCOPE=current bash choice_model/ops/run_gates.sh <scratch>
+
+# Full suite before a tag or re-baseline (~45 min)
+bash choice_model/ops/run_gates.sh <scratch>
 ```
-Check `rc.txt` for zero nonzero exits and verify `ident_legacy`, `ident_new`, and `projid` report `IDENTICAL`. Add any new test file to `choice_model/ops/run_gates.sh`.
+Check `rc.txt` for zero nonzero exits and that every identity step run (`ident_d72`, `projid_d72`; plus `ident_legacy`, `ident_new`, `projid` in the full suite) reports `IDENTICAL`. Add any new test file to `choice_model/ops/run_gates.sh`.
