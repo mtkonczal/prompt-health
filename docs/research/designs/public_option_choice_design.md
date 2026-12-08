@@ -85,11 +85,11 @@ Data gap (largest). The model's benchmark is a person-level dollar value, and th
 - State-based-marketplace states (21) are not in the PUF; they get the HealthCare.gov average ratio (`exchange_puf_2026.R:131-140`). The benchmark effect there is imputed, not observed. Flag in any result.
 - Also needed: how private insurers respond (do private silver prices fall when a PO enters; `po_private_response`, default none beyond pool selection). The old `psi` is not reused.
 
-### 2.4 Risk-adjustment transfer between the two pools
-Parameter `po_ra` in [0, 1]: PO's effective per-enrollee claims = `(1 - po_ra) x own + po_ra x pooled average (private + PO, same tier)`; the private pool receives the offsetting transfer (zero-sum). `po_ra = 0`: separate pools. `po_ra = 1`: community rating across all individual-market plans. Federal subsidy for any shortfall (`po_backstop`, default 0, federal cost line in the ledger). **OWNER DECISION:** value or bracket. Cost: low (a convex combination inside the pool arithmetic), but the zero-sum transfer must be applied in both pools consistently or a test (4.3) fails.
+### 2.4 Risk adjustment (corrected 2026-12-08 per `docs/research/decisions/public_option_design_rulings.md`)
+Risk adjustment equalizes risk across plans; it does not equalize unit prices. Under full risk adjustment (central) the public plan has no separate pool balance: its price is a RATIO to the private price of the same tier and area, `P_po = P_priv x pi x util x (1 - l_priv)/(1 - l_po)` (`l_priv` 0.17, `l_po` 0.08, `util` 1.05). Partial risk adjustment is an exogenous public-plan risk wedge parameter (default 0), not a convex combination of own and pooled claims. An earlier draft of this note blended own and pooled claims and proposed a separate public pool balance; that is withdrawn.
 
-### 2.5 Premium fixed point, two pools
-Unknowns: private index `phi_priv`, private silver load `L_priv`, PO index `phi_po` per offered tier, PO silver load `L_po` (if `po_csr_load`). Conditions: private balance (as `10:240-250`), PO balance `P_po,t x (1 - admin_po) = claims_po,t + T`, and the PO CSR load identity. Implementation: a 2-D nested solve in the `mbi_outer_solve` style (outer secant on `phi_po`, inner `solve_premiums_silver` per iterate, `26:395-470`). Failure mode to test: a death spiral in the PO pool (no root); the Buy-In module has a detection routine (unraveling) to copy. **OWNER DECISION:** whether the PO silver carries a CSR load (`po_csr_load`); real plans silver-load because CSRs are unfunded, so default-matching is TRUE, but a federal plan might be funded differently.
+### 2.5 Premium fixed point (corrected)
+One outer root on the private/market index `phi` (the existing `solve_premiums_silver` uniroot, `10:227-258`). Inner iteration on two silver CSR loads, private and public, computed from enrollment shares (generalizing the scalar inner loop at `10:233-242`), damped, with a no-convergence flag. No two-pool fixed point and no `mbi_outer_solve`.
 
 ### 2.6 Preference shifter for the PO
 PO alternative shifter = the same member's Marketplace cell shifter (inherited through group `MKT` / member type `MKT`) + tier `tau` + `po_delta` ($/yr per covered member; the Buy-In precedent `mbi_delta`, `26:12-13`). `po_delta` is not identified: there is no PO enrollment to fit, so it is a bracket, not a fitted parameter (D28 applies to any reported score). **OWNER DECISION:** bracket (Tier 2 used 0, -300, -600 without a stated basis; `25:72` applied it to all marketplace plans, which is the wrong object). Base calibration is untouched because the PO is absent in the base state.
@@ -118,7 +118,7 @@ Out of scope unless the owner wants it: cost-shifting of private provider rates 
 Reusable:
 - `24`: `po_params` service-weight / rate structure and `po_cost_multiplier` pieces (provider-rate and admin ratios); validation block.
 - `25`: pattern of a standalone scenario layer that evaluates both models, the exact PTC split for the ledger (`po_struct_ptc_split`, adapt to PO columns), `po_struct_mkt_counts` (member counts per HIU, for `po_delta` scaling), `po_struct_run`'s base anchor + two-pass employer structure.
-- `26`: `mbi_outer_solve`, `mbi_solve_aca`, unraveling detection; the composite pattern.
+- `26`: the composite pattern (not `mbi_outer_solve`; superseded by the rulings).
 
 Must be new: PO alternatives and availability flag; separate PO pool and RA transfer; benchmark rule and `S_min` handling; two-pool fixed point; PO silver CSR load; PO columns in coverage, ledger, `ledger_ptcf_*`, projection; tests.
 Not reused: `m_po` applied to all on-exchange plans (`25:34-45`), `psi` pass-through, the `delta_po` on all marketplace plans (`25:72`), and `fac_off` handling.
@@ -133,7 +133,7 @@ All PO settings travel in a `score_policy` scenario field `po` (a list), validat
 | `po_tiers` | subset of B,S,G | availability mask; easy | OWNER DECISION |
 | payment rates (`po_hosp_rate`, `po_phys_rate`, ...) | multiples of Medicare | scalar ratio `pi_rate`; easy | OWNER DECISION |
 | `util_mult`, `admin_po` | scalars | easy | OWNER DECISION |
-| `po_ra` | [0,1] | convex combination in pool; low | OWNER DECISION |
+| `po_risk_wedge` | exogenous public-plan risk wedge (default 0 = full RA) | scalar on public price ratio; low | ruled: 0 central, bracketed |
 | `po_backstop` | 0 / share | one ledger line; low | OWNER DECISION |
 | `po_csr_load` | TRUE/FALSE | second silver-load loop; medium | OWNER DECISION |
 | `po_bench_rule` | slcsp / po_if_lower / private_only | per-row vector rule; easy | OWNER DECISION |
@@ -152,7 +152,7 @@ Rule throughout: default OFF is bit-identical; no change to `base_file/R/06_taxe
 
 1. **Spec and pre-registration (0.5 day).** Owner rulings on section 4. Commit `*_decisions.md` and `*_expectations.md` in `docs/research/preregistrations/` (D28) before any reported score; mechanism, not direction.
 2. **Singles alternatives (1-2 days).** `po_row` column, `pB/pS/pG` in the `cm_*_of` accessors, `cm_premiums` / `cm_availability` / `cm_shift_matrix` extensions, `cm_enrollment`. Tests: (i) with `po` NULL, singles probabilities IDENTICAL to base (`ident_d72`, `projid_d72`); (ii) with PO available but priced at +Inf (or `po_avail` all FALSE), probabilities equal the no-PO run to 1e-12; (iii) probabilities sum to 1.
-3. **PO pool and benchmark, singles only (2 days).** PO premium, `po_bench_rule`, `po_ra`, 2-D fixed point (reuse `mbi_outer_solve`). Tests: PO pool balance residual < tol; `po_ra = 1` makes PO and private average cost per tier equal; `private_only` rule reproduces the no-PO benchmark; PO priced infinitely high leaves private equilibrium unchanged; unraveling flag fires on a synthetic adverse system.
+3. **PO pool and benchmark, singles only (2 days).** PO premium, `po_bench_rule`, `po_risk_wedge`, one outer root plus inner private/public CSR-load iteration (no `mbi_outer_solve`). Tests: PO pool balance residual < tol; price ratio 1 under the current-law statute leaves the benchmark unchanged; `private_only` rule reproduces the no-PO benchmark; PO priced infinitely high leaves private equilibrium unchanged; unraveling flag fires on a synthetic adverse system.
 4. **Family composite variant (3-4 days).** `po_family_impl = "composite"` through `eval_both` / `silver_components` / enrollment, `Pk`-style weights. Tests: composite with `pi = 0` equals M-variant exactly (mBk test pattern, `test_p5_mbk.R`); lambda to 0 limit; household-sum identity (persons) holds.
 5. **Ledger, coverage, PTC (1-2 days).** Add PO columns to `ledger_ptcf_*`, `proj_ptc_full`, `p2_ptc_own_mkt`, `p2_coverage`, `p2_family_groups`. Tests: with PO unavailable, `ledger_compute` output IDENTICAL to no-PO; PTC replication equals `ledger_ptc_split()` (Buy-In test pattern); coverage identity (persons sum).
 6. **`score_policy` wiring (1 day).** Add `po` to `known` (`16:518`); refuse unsupported combinations (offers, projection years, `mk_family_alt`) with clear errors; unit test the refusals.
