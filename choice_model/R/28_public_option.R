@@ -53,15 +53,16 @@ po_pi_rate <- function(rates, blended_private = 1.5, years_since = 0) {
 
 po_config <- function(rates = "rates_125_110", blended_private = 1.5, util = 1.05, l_priv = 0.17, l_po = 0.08, lambda = 0.25, delta = 0,
                       rho = 0.25, wedge = 0, ra = 1, startup_B = 0, statute = c("current_law", "po_benchmark"), avail = NULL, s0 = NULL,
-                      q_override = NULL, pi_rate = NULL, years_since = 0, tiers = c("B", "S", "G"), damp = 0.7, inner_maxit = 60L, price_equal = FALSE, data_dir = "choice_model/data", ...) {
+                      q_override = NULL, pi_rate = NULL, years_since = 0, tiers = c("B", "S", "G"), damp = 0.7, inner_maxit = 60L, inner_tol = 1e-8, price_equal = FALSE, exit_bound = FALSE, data_dir = "choice_model/data", ...) {
   stopifnot(...length() == 0L, util > 0, l_priv >= 0, l_priv < 1, l_po >= 0, l_po < 1, lambda > 0, lambda <= 0.5, rho >= 0, rho <= 1,
             ra >= 0, ra <= 1, damp > 0, damp <= 1, all(tiers %in% c("B", "S", "G")))
   statute <- match.arg(statute)
+  if (exit_bound && !"S" %in% tiers) stop("po: exit_bound needs the silver tier.", call. = FALSE)
   pi_r <- if (is.null(pi_rate)) po_pi_rate(rates, blended_private, years_since) else pi_rate
   r <- pi_r * util * (1 - l_priv) / (1 - l_po) * (1 + wedge)
   m <- 1 - rho * (1 - r)
   list(rates = rates, blended_private = blended_private, pi_rate = pi_r, util = util, l_priv = l_priv, l_po = l_po, lambda = lambda, delta = delta,
-       years_since = years_since, rho = rho, wedge = wedge, ra = ra, startup_B = startup_B, statute = statute, avail = avail, s0 = s0, q_override = q_override, tiers = tiers, damp = damp, inner_maxit = inner_maxit, price_equal = price_equal,
+       years_since = years_since, rho = rho, wedge = wedge, ra = ra, startup_B = startup_B, statute = statute, avail = avail, s0 = s0, q_override = q_override, tiers = tiers, exit_bound = exit_bound, damp = damp, inner_maxit = inner_maxit, inner_tol = inner_tol, price_equal = price_equal,
        r = r, m = m, q = if (is.null(q_override)) r / m else q_override, data_dir = data_dir)
 }
 
@@ -78,7 +79,10 @@ po_rows <- function(x, po) {
   if (anyNA(i)) stop("po: state missing from the PO state table.", call. = FALSE)
   av <- if (is.null(po$avail)) rep(TRUE, nrow(x)) else if (is.function(po$avail)) as.logical(po$avail(x)) else rep(as.logical(po$avail), length.out = nrow(x))
   s0 <- if (is.null(po$s0)) st$s0[i] else rep(po$s0, length.out = nrow(x))
-  list(avail = av, s0 = s0, rSmin = st$ratio_Smin[i])
+  # Exit-bound sensitivity (ruling 13): where there are two or fewer private issuers the private silver exits and the public plan is the only silver.
+  # The rating area is not on the person files, so a row is in such a market with probability share_le2 of its state, by a fixed low-discrepancy sequence (deterministic).
+  ex <- if (isTRUE(po$exit_bound)) av & (((seq_len(nrow(x)) * 0.6180339887498949) %% 1) < st$share_le2[i]) else rep(FALSE, nrow(x))
+  list(avail = av, s0 = s0, rSmin = st$ratio_Smin[i], exit = ex)
 }
 
 # The plan is active when it is available somewhere at a finite price. Otherwise every function below is bypassed (the old code runs).
@@ -120,13 +124,14 @@ po_public_factors <- function(fv, po, L_po) {
 
 # Credit benchmark as a multiple of the private second-lowest silver S2, from the public/private silver factor ratio x = fpo_S / fv_S:
 # see the header. rSmin: lowest/second-lowest private silver by state; avail: rows where the public plan is offered.
-po_bench_ratio <- function(x, rSmin, avail, po) {
+po_bench_ratio <- function(x, rSmin, avail, po, exit = NULL) {
   r <- rep(1, length(rSmin))
   if ("S" %in% po$tiers) r <- if (identical(po$statute, "po_benchmark")) rep(min(x, 1), length(rSmin)) else pmin(pmax(x, rSmin), 1)
+  if (!is.null(exit)) r[exit] <- x                                  # the public silver is the only silver: it is the benchmark whatever its price
   r[!avail] <- 1
   r
 }
-po_benchmark <- function(d, fv, fpo, po) d$bench_own * fv[["S"]] * po_bench_ratio(fpo[["S"]] / fv[["S"]], po$rows$rSmin, po$rows$avail, po)
+po_benchmark <- function(d, fv, fpo, po) d$bench_own * fv[["S"]] * po_bench_ratio(fpo[["S"]] / fv[["S"]], po$rows$rSmin, po$rows$avail, po, po$rows$exit)
 
 # Per-evaluation context from the private factors (final, with the silver load) and the public silver load: public factors, benchmark.
 PO_FNG <- c("mB", "mS", "mG", "oB", "oS", "oG", "SM1B", "SM1S", "SM1G", "SM2B", "SM2S", "SM2G")
@@ -136,7 +141,7 @@ po_ctx <- function(S, F, phi, L_po = NULL) {     # S or F may be NULL (the offer
   if (is.null(L_po)) L_po <- if (!is.null(attr(phi, "L_po"))) attr(phi, "L_po") else po$L0
   fpo <- po_public_factors(fv, po, L_po); x <- fpo[["S"]] / fv[["S"]]
   list(po = po, fv = fv, fpo = fpo, x = x, L_po = L_po, bench = if (!is.null(S)) po_benchmark(S$d, fv, fpo, po),
-       bfac = if (!is.null(F) && !is.null(F$po)) fv[["S"]] * po_bench_ratio(x, F$po$rows$rSmin, F$po$rows$avail, po) else NULL)
+       bfac = if (!is.null(F) && !is.null(F$po)) fv[["S"]] * po_bench_ratio(x, F$po$rows$rSmin, F$po$rows$avail, po, F$po$rows$exit) else NULL)
 }
 
 # One singles state (offer kept or dropped: d is S$d or V0$d0). Same role as eo_s_eval() (11_employer_offers.R:135) with the composite.
@@ -145,6 +150,7 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
   sp <- cm_premiums(d, prm, sched, factor = ctx$fv, bench_vec = ctx$bench)
   sV <- cm_base_utility(d, prm, sp, S$mom); sA <- cm_availability(d, prm, sp)
   if (no_offer) sA[, "ESI"] <- FALSE
+  if (any(po$rows$exit)) sA[po$rows$exit, c("mS", "oS")] <- FALSE        # exit bound: no private silver in these markets
   Sh <- cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau)
   rat <- tier_ratio(d$GESTFIPS, prm)
   gross_po <- tier_gross(d$bench_own, ctx$fpo, rat)
@@ -178,6 +184,7 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
   fp <- fm_premiums(fam, prm, sched, factor = ctx$fv, bench_fac = ctx$bfac)
   A <- fm_availability(fam, prm, fp); A[fm_force_index(F, nrow(A))] <- TRUE
   for (k in dropped) A[, eo_alts_offer[[k]]] <- FALSE
+  if (on && any(F$po$rows$exit)) A[F$po$rows$exit, c("mS", "oS", "SM1S", "SM2S")] <- FALSE   # exit bound (after the observed-alternative forcing: the plan is gone)
   if (isTRUE(prm$off_dominance)) A[fp$ptc > 0 & hu$n_on == hu$n_off, c("oB", "oS", "oG")] <- FALSE
   V <- fm_base_utility(fam, prm, fp, F$mom) + F$cal$shift
   fpq <- NULL; Pi <- NULL; Aq <- NULL
@@ -274,7 +281,7 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
     done <- FALSE
     for (it in seq_len(po$inner_maxit)) {
       e <- eval_fun(S, F, prm, sched, fac(phis, L, Lq)); cp <- silver_components_po(S, F, e)
-      gap <- max(abs(cp$L - L), abs(cp$L_po - Lq)); done <- gap < 1e-8
+      gap <- max(abs(cp$L - L), abs(cp$L_po - Lq)); done <- gap < po$inner_tol
       L <<- L + po$damp * (cp$L - L); Lq <<- Lq + po$damp * (cp$L_po - Lq)
       if (done) break
     }

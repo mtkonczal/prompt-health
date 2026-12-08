@@ -125,5 +125,13 @@ pl1 <- po_ledger(ar$S, ar$F, er); pl0 <- po_ledger(att(po_config(ra = 0))$S, att
 ok(pl1$receipts_B > 0 && pl1$backstop_B == 0, sprintf("ra = 1: positive receipts (%.1f B), no backstop", pl1$receipts_B))
 ok(abs(pl0$cost_B - pl0$receipts_B * pl0$relative_risk_public) < 1e-9 * pl0$receipts_B && pl0$backstop_B == max(pl0$cost_B - pl0$receipts_B, 0), "ra = 0: cost = receipts x relative risk, backstop = max(cost - receipts, 0)")
 cat(sprintf("   public pool relative risk (public / pool claims per premium dollar) %.3f; ra=0 backstop %.2f B\n", pl0$relative_risk_public, pl0$backstop_B))
+# ---- 7. exit bound (sensitivity) ----
+# the exit bound adds availability discontinuities (private silver vanishes in few-issuer markets), so the inner load iteration cycles at about 1e-4 in the load: tolerance 5e-4
+ax <- att(po_config(exit_bound = TRUE, inner_tol = 5e-4))
+ex <- ax$S$po$rows$exit
+ok(any(ex) && mean(ex) > 0.02 && mean(ex) < 0.5 && all(ex <= ax$S$po$rows$avail), sprintf("exit bound: %.1f percent of singles in few-issuer markets, only where the plan is offered", 100 * mean(ex)))
+eex <- solve_premiums_silver_po(ax$S, ax$F, prm, sched_en, b0 = bc$b0, tol = TOL)
+ok(isTRUE(eex$po$converged) && max(eex$po$wpri[ex, c("mS", "oS")]) == 0 && max(eex$po$fwpri[ax$F$po$rows$exit, c("mS", "oS")]) == 0, "exit bound: converged, no private silver enrollment where the private silver exits (singles and families)")
+ok(abs(sum(S$d$wgt * rowSums(eex$po$wpub)) - sum(S$d$wgt * rowSums(er$po$wpub))) > 0, "exit bound moves public enrollment relative to the central run")
 cat(sprintf("done in %.0f s\n", proc.time()[["elapsed"]] - t0))
 cat("ALL PASSED: test_public_option_choice\n")
