@@ -3,10 +3,10 @@
 # Tier-1 reduced-form Public Option module for PROMPT (Public Reform Outlay Microsimulation & Premium Testbed).
 #
 # Purpose:
-#   Score ACA Marketplace Public Option scenarios (including replication and
-#   stress-testing of Neale Mahoney's Nov 10, 2026 Substack post, "The Case for
-#   a Public Option on the ACA Marketplace") WITHOUT modifying existing
-#   choice_model/R/ files or expanding cm_alts / fm_alts.
+#   Score ACA Marketplace Public Option scenarios as a reduced-form cost
+#   multiplier WITHOUT modifying existing choice_model/R/ files or expanding
+#   cm_alts / fm_alts. (Superseded in design by a plan-choice public option, see
+#   docs/research/designs/public_option_choice_design.md.)
 #
 # Economic mechanism:
 #   A Medicare-based public option lowers unit medical claims via provider
@@ -15,7 +15,7 @@
 #   increase from broader networks / looser care management (util_mult):
 #     c_po = pi_po * util_mult * (1 - admin_priv) / (1 - admin_po)
 #   With benchmark pass-through psi in [0, 1] (psi = 1.0 corresponds to
-#   Mahoney's statutory benchmark override where the PO sets the benchmark
+#   a statutory benchmark override where the PO sets the benchmark
 #   whenever cheaper than the private SLCSP; psi < 1.0 stress-tests partial
 #   competitive pass-through under current ACA SLCSP rules), the effective
 #   Marketplace cost multiplier is:
@@ -31,7 +31,7 @@
 # =============================================================================
 
 # ---- 1. Parameter constructor ------------------------------------------------
-po_params <- function(preset = c("mahoney_125_110", "mahoney_100_100", "custom"), ...) {
+po_params <- function(preset = c("rates_125_110", "rates_100_100", "custom"), ...) {
   preset <- match.arg(preset)
   ov <- list(...)
   if (length(ov) && (is.null(names(ov)) || any(!nzchar(names(ov))))) {
@@ -43,14 +43,15 @@ po_params <- function(preset = c("mahoney_125_110", "mahoney_100_100", "custom")
   # physician/clinical, prescription drugs, other covered services).
   prm <- list(
     name = preset,
-    # Provider reimbursement rates as multiples of Medicare FFS
-    po_hosp_rate   = if (preset == "mahoney_100_100") 1.00 else 1.25,
-    po_phys_rate   = if (preset == "mahoney_100_100") 1.00 else 1.10,
+    # Provider reimbursement rates as multiples of Medicare FFS. Preset names read
+    # rates_<hospital>_<physician>, in percent of Medicare (125/110 or 100/100).
+    po_hosp_rate   = if (preset == "rates_100_100") 1.00 else 1.25,
+    po_phys_rate   = if (preset == "rates_100_100") 1.00 else 1.10,
     po_rx_rate     = 0.95,    # modest Rx negotiation / rebate parity vs commercial
     po_other_rate  = 1.00,
     # Baseline private Marketplace payment rates as multiples of Medicare FFS.
-    # Mahoney cites "roughly 150 percent of Medicare rates" blended across
-    # medical services; split here reflects higher hospital vs physician ratios
+    # Private commercial rates run roughly 150 percent of Medicare blended across
+    # medical services (RAND hospital price studies); the split here reflects higher hospital vs physician ratios
     # (blended medical average ~1.50 when hosp=1.68, phys=1.25, other=1.30).
     mkt_hosp_rate  = 1.68,
     mkt_phys_rate  = 1.25,
@@ -73,10 +74,10 @@ po_params <- function(preset = c("mahoney_125_110", "mahoney_100_100", "custom")
     priv_admin_load = 0.13,
     po_admin_load   = 0.05,
     # Benchmark (SLCSP) pass-through psi in [0, 1]:
-    #   1.0 = Mahoney statutory benchmark override (PO sets benchmark)
+    #   1.0 = statutory benchmark override (PO sets benchmark)
     #   0.5 = partial private-insurer repricing under unchanged ACA SLCSP rule
     bench_passthrough = 1.00,
-    # Timing for 10-year fiscal scoring (Mahoney: Jan 2029 or Jan 2030, 3-yr ramp)
+    # Timing for multi-year fiscal scoring (Jan 2029 start, 3-yr ramp; illustrative)
     start_year = 2029L,
     ramp_weights = c(1 / 3, 2 / 3, 1.0)
   )
@@ -200,76 +201,4 @@ po_solve_state <- function(S, F, prm, sched, base, po = NULL,
     enr = enr_tot,
     dv = dv
   )
-}
-
-# ---- 4. Mahoney FY2027-2036 15-scenario fiscal table builder -----------------
-# Replicates Mahoney's Technical Note two-step fiscal accounting:
-#   1) Anchors to CBO's FY2027-2036 EPTC baseline ($340B for 2028 start:
-#      FY27=0, FY28=30, FY29=31, FY30=33, FY31=35, FY32-36=42/yr) and the
-#      implied total PTC base (current-law + EPTC) in each fiscal year.
-#   2) Applies CRFB scalar modifications (-7% for 600% FPL cap; -20% for
-#      steeper phase-up above 300% FPL).
-#   3) Applies simulated % savings on total PTC spending (`pct_save_125_110`,
-#      `pct_save_100_100`) phased in over 3 years starting Jan 2029 or Jan 2030.
-#
-# By passing pct_save_125_110 = 0.20, pct_save_100_100 = 0.30, this reproduces
-# Mahoney's published Appendix Table verbatim; passing our HISIM2-simulated
-# % savings provides a direct apples-to-apples comparison free of D34 level bias.
-po_mahoney_10yr_table <- function(pct_save_125_110 = 0.20,
-                                  pct_save_100_100 = 0.30,
-                                  ramp_fy = c(1 / 3, 2 / 3, 0.85, 1.0)) {
-  # Fiscal years FY2027..FY2036 (10 years)
-  yrs <- 2027:2036
-  # Mahoney's CBO-anchored EPTC annual net cost ($B, 2028 plan-year start; sums to 339 ~ 340B)
-  eptc_full <- c(0, 30, 31, 33, 35, 42, 42, 42, 42, 42)
-  # Implied total PTC spending base (current-law + EPTC, $B) calibrated from
-  # Mahoney's FY32-36 20%/30% saving steps ($33B/yr at 20%, $50B/yr at 30% => ~$165B/yr
-  # in FY32-36, growing smoothly from ~$135B in FY28).
-  ptc_base_full <- c(100, 135, 140, 148, 156, 165, 165, 165, 165, 165)
-
-  phase_vec <- function(start_yr) {
-    v <- numeric(length(yrs))
-    for (i in seq_along(yrs)) {
-      k <- yrs[i] - start_yr + 1L
-      if (k >= 1L) v[i] <- ramp_fy[min(k, length(ramp_fy))]
-    }
-    v
-  }
-
-  designs <- list(
-    list(group = "Full Enhanced Credits",   crfb_cut = 0.00),
-    list(group = "Capped at 600% FPL",      crfb_cut = 0.07),
-    list(group = "Progressive (>300% FPL)", crfb_cut = 0.20)
-  )
-
-  po_opts <- list(
-    list(label = "No public option",               save = 0.00,             start = NA_integer_),
-    list(label = "125/110 PO, January 2029",       save = pct_save_125_110, start = 2029L),
-    list(label = "125/110 PO, January 2030",       save = pct_save_125_110, start = 2030L),
-    list(label = "100/100 PO, January 2029",       save = pct_save_100_100, start = 2029L),
-    list(label = "100/100 PO, January 2030",       save = pct_save_100_100, start = 2030L)
-  )
-
-  rows <- list()
-  for (ds in designs) {
-    eptc_y <- eptc_full * (1 - ds$crfb_cut)
-    # Total PTC spending under this EPTC design = current-law PTC + modified EPTC
-    cl_y <- ptc_base_full - eptc_full
-    tot_ptc_y <- cl_y + eptc_y
-    for (op in po_opts) {
-      ph <- if (is.na(op$start)) rep(0, length(yrs)) else phase_vec(op$start)
-      net_y <- eptc_y - op$save * ph * tot_ptc_y
-      rows[[length(rows) + 1L]] <- data.table::data.table(
-        eptc_design = ds$group,
-        po_option   = op$label,
-        FY28        = round(net_y[yrs == 2028], 1),
-        FY29        = round(net_y[yrs == 2029], 1),
-        FY30        = round(net_y[yrs == 2030], 1),
-        FY31        = round(net_y[yrs == 2031], 1),
-        FY32_36_yr  = round(mean(net_y[yrs >= 2032]), 1),
-        FY27_36_tot = round(sum(net_y), 1)
-      )
-    }
-  }
-  data.table::rbindlist(rows)
 }

@@ -2,15 +2,14 @@
 # run_public_option_tier2.R
 # Wave 3B analysis script: Tier-2 Structural Public Option (on-exchange MKT
 # separated from unsubsidized OFF, network/stigma shifter delta_po, full
-# net-deficit ledger accounting) compared side-by-side against Tier-1 and
-# Neale Mahoney (Nov 10, 2026).
+# net-deficit ledger accounting). Standalone Tier-2 reprice grid; superseded in
+# design by docs/research/designs/public_option_choice_design.md.
 #
 # Run from repository root:
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/analysis/run_public_option_tier2.R
 #
 # Outputs:
 #   choice_model/output/po_tier2_grid.csv
-#   choice_model/output/po_tier2_10yr_table.csv
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -22,7 +21,7 @@ root <- normalizePath(".")
 r_dir <- file.path(root, "choice_model/R")
 for (f in sort(list.files(r_dir, pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 
-cat("=== Tier-2 Structural Public Option vs Tier-1 & Mahoney (2026) ===\n")
+cat("=== Tier-2 Structural Public Option  ===\n")
 t0 <- Sys.time()
 
 # 1. Calibrate s14 baseline via calibrate_baseline() (for ledger_compute compatibility)
@@ -47,22 +46,22 @@ cat(sprintf("EPTC-only Tier-2 ref: HH PTC=$%.2fB (net=$%.2fB, phi=%.4f); EO PTC=
             ref_eo$ptc_B, ref_eo$net_deficit_vs_cl_B, ref_eo$phi))
 
 # 3. Tier-2 structural grid:
-#    - Preset: mahoney_125_110 vs mahoney_100_100
-#    - Benchmark pass-through psi: 1.00 (Mahoney statutory) vs 0.50 (partial SLCSP)
+#    - Preset: rates_125_110 vs rates_100_100
+#    - Benchmark pass-through psi: 1.00 (statutory benchmark rule) vs 0.50 (partial SLCSP)
 #    - Utilization offset u: 1.00 vs 1.06
 #    - Network/stigma shifter delta_po: 0, -300, -600 ($/yr per MKT-covered person)
 #    - Employer offers: FALSE (HH-only) vs TRUE (permanent)
 #    To keep runtime crisp (~4-5 min), run full psi x u x eo at delta_po = 0,
 #    plus delta_po = -300, -600 at headline (psi=1.0, u=1.0, eo=TRUE).
 g_main <- data.table::CJ(
-  preset = c("mahoney_125_110", "mahoney_100_100"),
+  preset = c("rates_125_110", "rates_100_100"),
   psi    = c(1.00, 0.50),
   util   = c(1.00, 1.06),
   delta_po = 0,
   eo     = c(FALSE, TRUE)
 )
 g_stigma <- data.table::CJ(
-  preset = c("mahoney_125_110", "mahoney_100_100"),
+  preset = c("rates_125_110", "rates_100_100"),
   psi    = 1.00,
   util   = 1.00,
   delta_po = c(-300, -600),
@@ -119,19 +118,4 @@ out_dir <- file.path(root, "choice_model/output")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 data.table::fwrite(grid_dt, file.path(out_dir, "po_tier2_grid.csv"))
 
-# 4. Build Mahoney FY2027-2036 15-row table using Tier-2 headline (psi=1, u=1, delta_po=0, eo=TRUE)
-s125 <- grid_dt[preset == "mahoney_125_110" & psi_passthrough == 1.00 & util_mult == 1.00 & delta_po == 0 & employer_offers == TRUE, pct_ptc_saving] / 100
-s100 <- grid_dt[preset == "mahoney_100_100" & psi_passthrough == 1.00 & util_mult == 1.00 & delta_po == 0 & employer_offers == TRUE, pct_ptc_saving] / 100
-
-tab_mahoney <- po_mahoney_10yr_table(0.20, 0.30)
-tab_t2      <- po_mahoney_10yr_table(s125, s100)
-tab_cmp <- merge(
-  tab_mahoney[, .(eptc_design, po_option, mahoney_FY27_36 = FY27_36_tot)],
-  tab_t2[, .(eptc_design, po_option, tier2_FY27_36 = FY27_36_tot)],
-  by = c("eptc_design", "po_option"), sort = FALSE
-)
-data.table::fwrite(tab_cmp, file.path(out_dir, "po_tier2_10yr_table.csv"))
-
-cat(sprintf("\nTier-2 headline PTC savings (psi=1, u=1, dPO=0, eo=TRUE): 125/110 = %.1f%%; 100/100 = %.1f%%\n",
-            100 * s125, 100 * s100))
-cat("Wrote choice_model/output/po_tier2_grid.csv and choice_model/output/po_tier2_10yr_table.csv\n")
+cat("Wrote choice_model/output/po_tier2_grid.csv\n")

@@ -853,9 +853,8 @@ Even while dollar-table upgrades are underway, the PROMPT model already lets us 
 
 ::: {.card-col .gold-top}
 [Public Option & Buy-In]{.card-title}
-<div class="stat-big">−31% to −41% PTCs</div>
+<div class="stat-big">−1.76M uninsured</div>
 
-- **Structural Public Option (Mahoney):** cuts marketplace PTCs 31%–41% (−$57B to −$79B/yr net vs. ePTC-only) with modest ESI exit (−1.4M to −2.7M).
 - **Medicare Buy-In at 55:** 2.53M enrollees, −1.76M uninsured, +$3.2B/yr net, highly sensitive to credit-peg rules.
 :::
 :::

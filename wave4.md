@@ -16,7 +16,7 @@ Read these four files first (total ~21 KB, <5.5k tokens):
 - **Waves 1-2 are committed** on `main` at `a6a3986` (5 code bug fixes, -37.4% bit-identical `gnl_probs()`/setup speedup, MediKids Phase A, Tier-1 Public Option `24_public_option_rf.R`, repo cleanup, and lean bootstrap docs).
 - **Wave 3 is complete and verified on the working tree (uncommitted on `main`):**
   - MediKids Phase B (`EE+1` tier + `ECD1` dual shifter `g_dual = -$828.5`; outputs in `results/medikids_2026-11/phase_b/`).
-  - Tier-2 Structural Public Option (`choice_model/R/25_public_option_struct.R` + `choice_model/analysis/run_public_option_tier2.R`; outputs in `results/public_option_mahoney_2026-12/tier2/`).
+  - Tier-2 Structural Public Option (`choice_model/R/25_public_option_struct.R` + `choice_model/analysis/run_public_option_tier2.R`; outputs removed 2026-12-08 with the Mahoney public-option material; being replaced by a plan-choice public option, see `docs/research/designs/public_option_choice_design.md`).
   - Refreshed `reviews/2026-12-01_neon_review/neon_review.html`, `00_INDEX.md`, `PROJECT_STATE.md`, and public briefing `hisim2_public_memo.html` (if landed on disk).
 - **Protected paths (never break):** `base_file/R/06_taxes_eligibility.R` (MD5 cache key), `references/code_releases/github/` (never run R there), `choice_model/R/` directory path (`run_gates.sh` uses `git archive aa74f84 choice_model/R`), `choice_model/analysis/archive/t9_prelude.R` (`test_params.R:215`), and `docs/research/session15/session15d_t9_report.md` (`test_params.R:125`).
 
@@ -69,7 +69,7 @@ Address the three open governance and empirical items flagged in `reviews/2026-1
 
 ## Step 3: Medicare Buy-In at Age 55 (`choice_model/R/26_medicare_buyin.R`)
 
-Implement the blueprint in `reviews/2026-12-01_neon_review/04_public_option_and_mahoney.md` Section 4 behind strict default-OFF switches (note: `25_public_option_struct.R` already uses number 25, so name the new module `choice_model/R/26_medicare_buyin.R`):
+Implement the blueprint in the Wave 4 blueprint in `reviews/2026-12-01_neon_review/` (report 04, Section 4) behind strict default-OFF switches (note: `25_public_option_struct.R` already uses number 25, so name the new module `choice_model/R/26_medicare_buyin.R`):
 
 1. **MEPS service-category spending split (`A_AGE %in% 55:64`):**
    - Disaggregate local MEPS-HC 2023-24 spending for ages 55-64 by spending state `g` (`1..16`) into 4 categories: Inpatient Hospital (Part A), Outpatient + Physician (Part B), Prescription Drugs (Part D), and Other/Dental/Vision.
@@ -101,7 +101,7 @@ Implement the blueprint in `reviews/2026-12-01_neon_review/04_public_option_and_
 
 1. **Update documentation (all concise, zero em dashes):**
    - Append `## Wave 4 MediKids Phase B Closure` to `reviews/2026-12-01_neon_review/03_open_decisions_medikids.md`.
-   - Append `## 9. Wave 4 Medicare Buy-In at 55 Results` to `reviews/2026-12-01_neon_review/04_public_option_and_mahoney.md`.
+   - Append `## 9. Wave 4 Medicare Buy-In at 55 Results` to the Wave 4 blueprint report in `reviews/2026-12-01_neon_review/` (report 04).
    - Overwrite `PROJECT_STATE.md` in place (keep under 150 lines) and update `reviews/2026-12-01_neon_review/00_INDEX.md`.
    - Refresh `reviews/2026-12-01_neon_review/neon_review.html` and `hisim2_public_memo.html` (if present), and visually verify in Chromium at 1366x900.
 2. **Run fast tests, then full gate suite:**

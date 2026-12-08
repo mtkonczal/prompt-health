@@ -1,5 +1,5 @@
 # =============================================================================
-# 26_medicare_buyin.R   (PROMPT; Wave 4, 2026-12-02; blueprint reviews/2026-12-01_neon_review/04_public_option_and_mahoney.md section 4)
+# 26_medicare_buyin.R   (PROMPT; Wave 4, 2026-12-02)
 # Medicare Buy-In at 55 (ages mbi_min_age..64) as a standalone scenario layer on a calibrated s14 baseline. Default OFF: nothing in the
 # core model calls this file, and every entry point returns the reference state unchanged unless prm$mbi_on is TRUE.
 #

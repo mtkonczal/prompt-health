@@ -1308,11 +1308,6 @@
             <div class="stat-note">Saves $57B-$79B/yr (CY2026); requires statutory benchmark rule (halved without it)</div>
           </div>
           <div>
-            <div class="stat-label">10-Year Net Cost With Enhanced Credits</div>
-            <div class="stat-val teal">-$113B to +$54B</div>
-            <div class="stat-note">Offsets most or all of the ~$339B enhanced-credit restoration (FY2027-2036)</div>
-          </div>
-          <div>
             <div class="stat-label">Coverage &amp; Employer Plan Shifts</div>
             <div class="stat-val">-0.25M to -0.41M</div>
             <div class="stat-note">Fewer uninsured; employer-plan enrollment trims 1.43M to 2.65M workers/dependents</div>
@@ -1324,71 +1319,7 @@
       <h2>How the Policy Works and Why the Benchmark Rule Matters</h2>
       <p>Private ACA Marketplace insurers currently pay hospitals and doctors roughly 150% of Medicare rates on average and spend roughly 13% of premiums on administrative overhead, profit, and broker fees. A self-financing federal public option offered on the ACA Marketplace lowers premiums through two channels: tying provider payments closer to Medicare (we score two legislative tiers, <strong>125% of Medicare for hospitals / 110% for physicians</strong> and <strong>100%/100% Medicare rates</strong>) and operating with Medicare-style administrative overhead (~5%).</p>
       <p>Lower Marketplace benchmark premiums deliver direct pocketbook relief to unsubsidized buyers and generate large federal savings because ACA premium tax credits equal the gap between the Silver benchmark premium and a household's income-based cap. Every dollar shaved off the benchmark reduces federal subsidy outlays dollar-for-dollar for subsidized enrollees.</p>
-      <p><strong>The decisive legislative switch is the statutory benchmark rule.</strong> Under current ACA law, subsidies track the <em>second-lowest-cost</em> Silver plan. If Congress adds a single public option without updating that rule, the public plan becomes the lowest-cost plan while a higher-priced private insurer can remain the subsidy benchmark, cutting federal savings roughly in half (to 16.2% under 125/110 rates and 21.5% under 100/100 rates). Writing a statutory benchmark rule (making the public option the subsidy benchmark whenever it undercuts the second-lowest private plan) unlocks 26% to 31% subsidy savings at 125/110 rates and 36% to 41% at 100/100 rates, offsetting most or all of the ~$339 billion 10-year cost of restoring enhanced ACA tax credits.*</p>
-
-      <figure class="chart-figure">
-        <p class="chart-title">10-Year Net Federal Cost: Enhanced Tax Credits Paired With a Public Option (FY2027-2036)</p>
-        <p class="chart-subtitle">Mapped 10-year federal budget impact ($ billions, Jan 2029 launch, 3-year phase-in; brackets show +6% utilization offset)</p>
-        <svg viewBox="0 0 920 260" role="img" aria-label="Horizontal bar chart comparing 10-year net federal cost of enhanced tax credits alone versus paired with 125/110 and 100/100 public option with and without statutory benchmark rule">
-          <!-- Scale: -$150B to +$350B -> x=280 to 860 (580px / 500 = 1.16px per $B; $0B at x=454) -->
-          <line x1="280" y1="24" x2="280" y2="218" stroke="#e6eeee" stroke-width="1"/>
-          <line x1="338" y1="24" x2="338" y2="218" stroke="#e6eeee" stroke-width="1"/>
-          <line x1="454" y1="24" x2="454" y2="218" stroke="#16191d" stroke-width="1.4"/>
-          <line x1="570" y1="24" x2="570" y2="218" stroke="#e6eeee" stroke-width="1"/>
-          <line x1="686" y1="24" x2="686" y2="218" stroke="#e6eeee" stroke-width="1"/>
-          <line x1="802" y1="24" x2="802" y2="218" stroke="#e6eeee" stroke-width="1"/>
-
-          <!-- Row 1: Enhanced Credits Alone (+$339B -> width=393.2) -->
-          <text x="270" y="47" text-anchor="end" font-size="11.5" font-weight="600" fill="#16191d">Enhanced Credits Alone</text>
-          <text x="270" y="61" text-anchor="end" font-size="10.5" fill="#4e5c5e">No public option</text>
-          <rect x="454" y="36" width="393.2" height="20" fill="#8b95a0"/>
-          <text x="854" y="50" font-size="11.5" font-weight="600" fill="#16191d">+$339B</text>
-
-          <!-- Row 2: 125/110 WITH Statutory Rule (-$5.2B base to +$54.3B with +6% util) -->
-          <text x="270" y="92" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f5c66">125/110 + Benchmark Rule</text>
-          <text x="270" y="106" text-anchor="end" font-size="10.5" fill="#4e5c5e">Statutory override (26%-31% save)</text>
-          <rect x="448.0" y="81" width="6.0" height="20" fill="#0f5c66"/>
-          <!-- Bracket to +$54.3B (x=517.0) -->
-          <line x1="448.0" y1="91" x2="517.0" y2="91" stroke="#16191d" stroke-width="2"/>
-          <line x1="448.0" y1="86" x2="448.0" y2="96" stroke="#16191d" stroke-width="1.5"/>
-          <line x1="517.0" y1="86" x2="517.0" y2="96" stroke="#16191d" stroke-width="1.5"/>
-          <text x="525" y="95" font-size="11" font-weight="600" fill="#0f5c66">-$5B to +$54B (nearly paid for)</text>
-
-          <!-- Row 3: 125/110 WITHOUT Statutory Rule (+$160B to +$192B) -->
-          <text x="270" y="132" text-anchor="end" font-size="11.5" font-weight="600" fill="#d55e00">125/110, No Benchmark Rule</text>
-          <text x="270" y="146" text-anchor="end" font-size="10.5" fill="#4e5c5e">50% pass-through (13%-16% save)</text>
-          <rect x="454" y="121" width="186.1" height="20" fill="#d55e00" opacity="0.85"/>
-          <line x1="640.1" y1="131" x2="676.7" y2="131" stroke="#16191d" stroke-width="2"/>
-          <line x1="676.7" y1="126" x2="676.7" y2="136" stroke="#16191d" stroke-width="1.5"/>
-          <text x="684" y="135" font-size="11" font-weight="600" fill="#d55e00">+$160B to +$192B</text>
-
-          <!-- Row 4: 100/100 WITH Statutory Rule (-$112.5B to -$59.5B) -->
-          <text x="270" y="172" text-anchor="end" font-size="11.5" font-weight="600" fill="#0f5c66">100/100 + Benchmark Rule</text>
-          <text x="270" y="186" text-anchor="end" font-size="10.5" fill="#4e5c5e">Statutory override (36%-41% save)</text>
-          <rect x="323.5" y="161" width="130.5" height="20" fill="#0f5c66"/>
-          <!-- Bracket to -$59.5B (x=385.0) -->
-          <line x1="323.5" y1="171" x2="385.0" y2="171" stroke="#16191d" stroke-width="2"/>
-          <line x1="323.5" y1="166" x2="323.5" y2="176" stroke="#16191d" stroke-width="1.5"/>
-          <line x1="385.0" y1="166" x2="385.0" y2="176" stroke="#16191d" stroke-width="1.5"/>
-          <text x="462" y="175" font-size="11" font-weight="600" fill="#0f5c66">-$113B to -$60B (net surplus)</text>
-
-          <!-- Row 5: 100/100 WITHOUT Statutory Rule (+$102B to +$130B) -->
-          <text x="270" y="210" text-anchor="end" font-size="11.5" font-weight="600" fill="#d55e00">100/100, No Benchmark Rule</text>
-          <text x="270" y="224" text-anchor="end" font-size="10.5" fill="#4e5c5e">50% pass-through (19%-22% save)</text>
-          <rect x="454" y="199" width="118.7" height="20" fill="#d55e00" opacity="0.85"/>
-          <line x1="572.7" y1="209" x2="604.2" y2="209" stroke="#16191d" stroke-width="2"/>
-          <line x1="604.2" y1="204" x2="604.2" y2="214" stroke="#16191d" stroke-width="1.5"/>
-          <text x="612" y="213" font-size="11" font-weight="600" fill="#d55e00">+$102B to +$130B</text>
-
-          <!-- X-axis ticks -->
-          <text x="338" y="244" text-anchor="middle" font-size="10.5" fill="#4e5c5e">-$100B</text>
-          <text x="454" y="244" text-anchor="middle" font-size="11" font-weight="600" fill="#16191d">$0B</text>
-          <text x="570" y="244" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+$100B</text>
-          <text x="686" y="244" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+$200B</text>
-          <text x="802" y="244" text-anchor="middle" font-size="10.5" fill="#4e5c5e">+$300B</text>
-        </svg>
-        <figcaption class="chart-source">Source: PROMPT Tier-2 structural percentage savings mapped onto the CBO-anchored FY2027-2036 enhanced-credit baseline ($339B). Negative numbers indicate net 10-year federal deficit reduction after paying for enhanced credits. *Our central savings range brackets recent independent estimates, including Neale Mahoney's 2026 analysis.</figcaption>
-      </figure>
+      <p><strong>The decisive legislative switch is the statutory benchmark rule.</strong> Under current ACA law, subsidies track the <em>second-lowest-cost</em> Silver plan. If Congress adds a single public option without updating that rule, the public plan becomes the lowest-cost plan while a higher-priced private insurer can remain the subsidy benchmark, cutting federal savings roughly in half (to 16.2% under 125/110 rates and 21.5% under 100/100 rates). Writing a statutory benchmark rule (making the public option the subsidy benchmark whenever it undercuts the second-lowest private plan) unlocks 26% to 31% subsidy savings at 125/110 rates and 36% to 41% at 100/100 rates.</p>
 
       <!-- 3. REAL-WORLD HOUSEHOLD & WORKER IMPACTS -->
       <h2>Who Is Better Off, and What Are the Tradeoffs?</h2>
@@ -1522,7 +1453,6 @@
               <th>Public Option Variant (With Enhanced Credits)</th>
               <th class="num">% PTC Saving</th>
               <th class="num">CY2026 Net Fed</th>
-              <th class="num">FY27-36 Mapped</th>
               <th class="num">ESI Shift</th>
               <th class="num">Uninsured</th>
             </tr>
@@ -1532,7 +1462,6 @@
               <td>Enhanced Credits Alone (No Public Option)</td>
               <td class="num">0.0%</td>
               <td class="num">Baseline</td>
-              <td class="num">+$339B</td>
               <td class="num">0.00M</td>
               <td class="num">0.00M</td>
             </tr>
@@ -1540,7 +1469,6 @@
               <td>125/110 Medicare + Statutory Benchmark Rule</td>
               <td class="num">25.8% - 31.2%</td>
               <td class="num">-$46.4B to -$57.3B/yr</td>
-              <td class="num">-$5B to +$54B</td>
               <td class="num">-0.99M to -1.43M</td>
               <td class="num">-0.18M to -0.25M</td>
             </tr>
@@ -1548,7 +1476,6 @@
               <td>125/110 Medicare, No Benchmark Rule (50% pass-through)</td>
               <td class="num">13.3% - 16.2%</td>
               <td class="num">-$23.0B to -$28.2B/yr</td>
-              <td class="num">+$160B to +$192B</td>
               <td class="num">-0.33M to -0.45M</td>
               <td class="num">-0.05M to -0.09M</td>
             </tr>
@@ -1556,7 +1483,6 @@
               <td>100/100 Medicare + Statutory Benchmark Rule</td>
               <td class="num">36.1% - 40.9%</td>
               <td class="num">-$67.9B to -$79.0B/yr</td>
-              <td class="num">-$113B to -$60B</td>
               <td class="num">-1.98M to -2.65M</td>
               <td class="num">-0.34M to -0.41M</td>
             </tr>
@@ -1564,7 +1490,6 @@
               <td>100/100 Medicare, No Benchmark Rule (50% pass-through)</td>
               <td class="num">19.0% - 21.5%</td>
               <td class="num">-$33.4B to -$38.0B/yr</td>
-              <td class="num">+$102B to +$130B</td>
               <td class="num">-0.58M to -0.71M</td>
               <td class="num">-0.12M to -0.13M</td>
             </tr>
@@ -1575,8 +1500,8 @@
 
       <h3>Three Takeaways for Lawmakers</h3>
       <ul>
-        <li><strong>Include the statutory benchmark rule:</strong> Without explicit statutory text making the public plan the ACA subsidy benchmark when it is cheaper than private plans, federal savings drop by half and the proposal stops paying for enhanced tax credits.</li>
-        <li><strong>Weigh 125/110 against 100/100 on provider politics:</strong> Setting rates at 125% of Medicare for hospitals and 110% for physicians already offsets nearly the full 10-year cost of restoring enhanced subsidies while leaving hospitals a meaningful margin above Medicare; 100/100 rates generate an additional $60B to $110B in 10-year deficit reduction but draw sharper provider resistance.</li>
+        <li><strong>Include the statutory benchmark rule:</strong> Without explicit statutory text making the public plan the ACA subsidy benchmark when it is cheaper than private plans, federal savings drop by half.</li>
+        <li><strong>Weigh 125/110 against 100/100 on provider politics:</strong> Setting rates at 125% of Medicare for hospitals and 110% for physicians already delivers large premium and subsidy savings while leaving hospitals a meaningful margin above Medicare; 100/100 rates deliver larger savings but draw sharper provider resistance.</li>
         <li><strong>Tie participation to Medicare to protect network breadth:</strong> Requiring Medicare-participating hospitals and clinicians to accept the public option prevents narrow-network stigma and ensures lower premiums translate into real access rather than fewer insured Americans.</li>
       </ul>
     </article>

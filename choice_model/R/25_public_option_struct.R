@@ -20,7 +20,7 @@
 # =============================================================================
 
 # ---- 1. Structural PO parameter constructor ----------------------------------
-po_struct_params <- function(preset = c("mahoney_125_110", "mahoney_100_100", "custom"),
+po_struct_params <- function(preset = c("rates_125_110", "rates_100_100", "custom"),
                              delta_po = 0,
                              fac_off = 1.0,
                              ...) {
