@@ -110,6 +110,11 @@ proj_inputs <- function(p26, prm26, sched26, ix, pop) {
   if (!"pop" %in% parts) pop$ratio <- pop$ratio[, .(year, g, A_SEX, ratio = 1)]
   yr <- ix$year
   p <- data.table::copy(p26)
+  # P.L. 119-21 sec. 71301 (default OFF): the imputed bar (column ptc_bar_71301, set on p26 by run_projection.R) applies from its first year.
+  if (!is.na(prm26$ptc_bar_71301_from) && yr >= prm26$ptc_bar_71301_from) {
+    if (!"ptc_bar_71301" %in% names(p)) stop("proj_inputs: ptc_bar_71301_from is set but p26 has no ptc_bar_71301 column (see run_projection.R).", call. = FALSE)
+    cm_apply_ptc_bar_71301(p, p$ptc_bar_71301)
+  }
   rt <- pop$ratio[year == yr]
   p[, g_ := pmin(A_AGE %/% 5L, 17L)]
   p[rt, on = c(g_ = "g", "A_SEX"), w_ratio_ := i.ratio]

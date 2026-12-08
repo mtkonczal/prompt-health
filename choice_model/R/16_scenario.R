@@ -149,6 +149,14 @@ cm_base_align_mkt <- function(S, F, prm, sched_base, target, tol = 0.002, maxit 
 calibrate_baseline <- function(p_base, prm, sched_base, plans = NULL, p_file = NULL) {
   tm <- list(); t00 <- proc.time()[["elapsed"]]
   tk <- function(label, expr) { r <- p2_time(tm, label, expr); tm <<- r$tm; r$v }
+  # P.L. 119-21 sec. 71301 (default OFF): a static base at the 2027+ law. p_base is copied and barred; a p_file would be re-read
+  # unbarred by build_scenario_state(), so it is refused.
+  if (!is.na(prm$ptc_bar_71301_from) && prm$ptc_bar_71301_from <= 2026L) {
+    if (!is.null(p_file)) stop("calibrate_baseline: ptc_bar_71301_from <= 2026 needs p_base in memory, not p_file.", call. = FALSE)
+    p_base <- data.table::copy(p_base)
+    p_base[, ptc_bar_71301 := cm_ptc_bar_71301(p_base, prm)]
+    cm_apply_ptc_bar_71301(p_base, p_base$ptc_bar_71301)
+  }
   if (is.null(plans)) plans <- build_plan_designs(p_base, prm)
   if (isTRUE(prm$sg_par)) {     # Route S: P_parent needs the families pass first
     F <- tk("setup_families", setup_families(p_base, prm, sched_base, plans))

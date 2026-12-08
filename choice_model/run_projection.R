@@ -91,6 +91,14 @@ prog("mode %s, years %s, scenarios %s; beta %.3g, theta %.3f, kappa %.3g / %.3g,
      mode, paste(years, collapse = ","), paste(scen, collapse = ","), prm$beta, prm$un_debt_theta, prm$offer_kappa,
      prm$offer_kappa_temp, prm$silver_load, prm$real_plans, prm$prem_scale, prm$spend_scale)
 p26 <- readRDS(cm_base_file(root))
+# P.L. 119-21 sec. 71301 (default OFF): impute the barred group once; proj_inputs() applies it in years >= ptc_bar_71301_from,
+# and the 2026 setup below uses it only if the first year is 2026.
+if (!is.na(prm$ptc_bar_71301_from)) {
+  p26[, ptc_bar_71301 := cm_ptc_bar_71301(p26, prm)]
+  if (prm$ptc_bar_71301_from <= 2026L) cm_apply_ptc_bar_71301(p26, p26$ptc_bar_71301)
+  prog("sec. 71301 bar from %d: %.2fM people barred (%.2fM under 65)", as.integer(prm$ptc_bar_71301_from),
+       sum(p26$wgt[p26$ptc_bar_71301]) / 1e6, sum(p26$wgt[p26$ptc_bar_71301 & p26$A_AGE < 65]) / 1e6)
+}
 setup <- timed("setup_2026", {
   plans26 <- build_plan_designs(p26, prm)
   S26 <- setup_singles(p26, prm, sch$current_law_2026, plans26)

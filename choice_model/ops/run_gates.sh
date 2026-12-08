@@ -39,7 +39,7 @@ else
 fi
 step ident_d72 Rscript choice_model/tests/check_defaults_identity.R --fixture="$FX/defaults_d72.rds" d72
 step test_params Rscript choice_model/tests/test_params.R "$REF0"
-for t in test_esi_contrib test_esi_passthrough test_p4_preset test_fam_cell_pool test_oep_trim_realloc test_tau_norm test_mbi_member test_offer_mix test_offer_two_way test_displaced_income test_ecd_shifter test_p5_nondep test_p5_nondep_scenario test_p5_age_coverage test_scenario_state test_switches test_p5_kids test_p5_medikids test_p5_mbk test_p5_mbk_b test_p5_fmap100 test_medicare_buyin test_hom_key test_homogeneity; do
+for t in test_esi_contrib test_esi_passthrough test_p4_preset test_fam_cell_pool test_oep_trim_realloc test_tau_norm test_mbi_member test_offer_mix test_offer_two_way test_displaced_income test_ecd_shifter test_p5_nondep test_p5_nondep_scenario test_p5_age_coverage test_scenario_state test_switches test_p5_kids test_p5_medikids test_p5_mbk test_p5_mbk_b test_p5_fmap100 test_medicare_buyin test_hom_key test_homogeneity test_pl119_71301; do
   [ -f "choice_model/tests/$t.R" ] && step $t Rscript choice_model/tests/$t.R
 done
 if [ "$SCOPE" = "current" ]; then
