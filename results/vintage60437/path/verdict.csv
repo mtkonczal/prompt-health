@@ -1,0 +1,13 @@
+item,value
+cbo_gross_deficit_alloc_B,346.19604829202
+cbo_gross_outlay_alloc_B,334.445564296058
+p1_gross_2028_34_B,302.128851611478
+ratio_deficit_alloc,0.872710283962076
+ratio_outlay_alloc,0.903372278975801
+knob_range_low_B,277.577101025841
+knob_range_high_B,321.588938377594
+level_verdict,indeterminate
+p1_growth_pct,5.69456105642159
+cbo_growth_outlays_pct,4.83738843310983
+cbo_growth_deficit_pct,5.05651057731624
+growth_verdict,pass

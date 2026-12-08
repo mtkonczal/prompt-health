@@ -1,6 +1,6 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-07 (direction reset: test against CBO's own vintage before the grid). Single source of truth for the goal, the finish line and the next tasks. Keep under 80 lines; overwrite in place. The previous long version is at `docs/archive/logs/PROJECT_STATE_2026-12-07_pre-slim.md`.
+**Last updated:** 2026-12-08 (60437 path run reported). Single source of truth for the goal, the finish line and the next tasks. Keep under 80 lines; overwrite in place. The previous long version is at `docs/archive/logs/PROJECT_STATE_2026-12-07_pre-slim.md`.
 
 ## Direction (owner, 2026-12-07)
 
@@ -18,11 +18,11 @@ What we can and cannot claim from 60437 (June 2024, permanent extension), agreed
 
 **Done: alignment arm (`11e4ca5`, addendum in the same memo).** Raising the base marketplace by CBO's own vintage difference (+2.0M under 65) barely moves composition at `d72` parameters (400%+ share 37.0% to 37.8%; credit per 400%+ entrant unchanged); the refit stopped (theta outside its box when holding R0). D34c recorded (owner): bounded, not resolved; misses are stated limitations and a documented disagreement with CBO.
 
-1. **Next: the 2026-34 path at CBO's inputs against 60437 Table 2** (FY2028-34 mean scored, FY2026-27 ramp), by dated addendum. Needs default-OFF code: schedule-path override and macro vintage in `run_projection.R`; alignment to the June 2024 baseline (no Medicaid row). Report R0 by year; do not refit theta to hold it.
-2. **Gate issue (pre-existing, found 2026-12-07):** `ident_d72` reports fixture md5 DIFFERENT at HEAD with no code change (|dR| 0; projid_d72 IDENTICAL). Diagnose before the next release or re-baseline.
-3. **Latent defect:** `proj_align()` changes only `F$cal$shift`, so any delta-based rebuild (offer_two_way, eligibility modifiers, MediKids family alt) drops the family alignment. The default projection path is unaffected. Fix by adding the constant to `F$cal$delta`, as `cm_base_align_mkt()` does.
+**Done: 2026-34 path (`cda8617`, results `docs/research/results/vintage60437_path_results.md`).** Level indeterminate (low), growth pass. Gross credit change 2028-34 $302B against CBO's $346B (deficit allocation, 0.87) or $334B (outlay allocation, 0.90); CBO lies above the whole premium-knob range. Growth 5.7%/yr against CBO's 4.8-5.1%. Insured +3.3M and employer -3.1M on the path without refitting. The low level is the predicted, signed effect of not imposing the 2024 vintage's marketplace level (about 3M higher); closing it needs parameters fit to an aligned base, which do not exist (A3 hit the theta box). Base R jumps to about 1.10 from 2027 (registered surprise).
 
-Then: the `d72` 2026-input path against 61734 Table 1 (same vintage), then a scorecard row per CBO estimate. Non-ePTC rows with no fitting: 58313 family glitch, 61377 Medicaid-loser allocation. 58313 ePTC is deferred (needs 2022 inputs).
+1. **Next: the `d72` 2026-input path against 61734 Table 1** (same vintage), by pre-registration, then a scorecard row per CBO estimate. Non-ePTC rows with no fitting: 58313 family glitch, 61377 Medicaid-loser allocation. 58313 ePTC is deferred (needs 2022 inputs).
+2. **Gate issue, diagnosed (`docs/research/results/ident_d72_locale_diagnosis.md`, uncommitted):** `ident_d72` fails only in shells without a UTF-8 locale (the serialize header records the encoding); no model output changed. Owner to rule on the fix (recommended: normalize the header in `mat_md5()`). Until then run gates with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
+3. **Latent defect:** `proj_align()` changes only `F$cal$shift`, so any delta-based rebuild (offer_two_way, eligibility modifiers, MediKids family alt) drops the family alignment. The default projection path is unaffected; `--align_source=60039` refuses offer_two_way. Fix by adding the constant to `F$cal$delta`, as `cm_base_align_mkt()` does.
 
 ## Model version
 
@@ -36,7 +36,7 @@ Get PROMPT to a state where it makes sense to bring in an outside human reviewer
 
 Done when all six exist, from one named commit with a version number:
 
-1. **Vintage test and scorecard.** 60437 at June 2024 inputs (above), 61734 at 2026 inputs, one row per CBO estimate: what was fitted, what was held out, hit or miss.
+1. **Vintage test and scorecard.** 60437 at June 2024 inputs (static and path done), 61734 at 2026 inputs, one row per CBO estimate: what was fitted, what was held out, hit or miss.
 2. **Scenario grid.** Current law vs low, medium and high extensions plus full ARPA/IRA. Insured, marketplace, Medicaid, employer, uninsured, benchmark premium, gross PTC and net federal cost by FPL band. Static 2026 and a 2026-34 path.
 3. **CBO comparison** of the full-extension arm against 61734 and S.3385 on matched windows.
 4. **Ranges.** `beta` target vintage (D40), 2021 log utility, `v5_notrim` base, vintage-fit parameter shift from item 1.
