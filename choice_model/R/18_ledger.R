@@ -510,3 +510,63 @@ ledger_print <- function(ledger, digits = 2) {
   cat("Notes:", ledger$esi$note, if (length(ledger$notes)) ledger$notes, "\n")
   invisible(ledger)
 }
+
+# ---- (e) path ledger (grid addendum 2026-12-08, docs/research/preregistrations/grid_addendum_2026-12-08_path_ledger.md) ----------------
+# Year-indexed prices for run_projection.R --ledger (default OFF). Accounting only; the static functions above are unchanged.
+# LEDGER_A1_PATH: CBO 62539 Table A-1 (references/text_extracts/2026-07_62539_federal_subsidies_2026-2036.txt, printed pp. 20-21), federal
+#   outlays by Medicaid/CHIP group and the JCT tax exclusion for employment-based coverage, $B by FISCAL year 2026-2036; Medicaid subtotal printed.
+# LEDGER_A2_PATH: CBO 62539 Table A-2 (same file, printed p. 22), average monthly enrollment, millions, by CALENDAR year 2025-2036; Medicaid
+#   subtotal and employment-based coverage printed. Groups in LEDGER_A1 order.
+LEDGER_A1_PATH <- list(
+  fy = 2026:2036,
+  out = rbind(aca_adult   = c(153, 148, 145, 134, 132, 131, 132, 137, 141, 145, 150),
+              adult_other = c( 73,  75,  76,  75,  77,  79,  83,  86,  90,  94,  98),
+              child       = c( 88,  91,  93,  95,  99, 105, 109, 113, 116, 119, 124),
+              disabled    = c(197, 206, 215, 223, 233, 242, 253, 265, 278, 290, 303),
+              aged65      = c(131, 139, 146, 152, 158, 164, 171, 178, 186, 194, 202),
+              chip        = c( 25,  26,  27,  28,  24,  15,  15,  15,  15,  15,  15)),
+  subtotal = c(668, 685, 702, 708, 723, 737, 763, 796, 826, 858, 892),
+  esi_exclusion = c(471, 508, 540, 572, 603, 636, 670, 705, 743, 784, 827))
+LEDGER_A2_PATH <- list(
+  cy = 2025:2036,
+  enr = rbind(aca_adult   = c(15.5, 15.3, 13.8, 12.6, 11.1, 10.5, 10.1,  9.9,  9.8,  9.7,  9.6,  9.4),
+              adult_other = c(14.0, 14.3, 14.0, 13.7, 13.3, 13.1, 13.0, 13.0, 13.0, 13.0, 12.9, 12.9),
+              child       = c(30.2, 29.9, 29.3, 28.8, 28.6, 29.1, 29.8, 29.6, 29.3, 28.9, 28.6, 28.3),
+              disabled    = c( 7.5,  7.6,  7.7,  7.8,  7.9,  7.9,  8.0,  8.1,  8.1,  8.2,  8.3,  8.3),
+              aged65      = c( 6.0,  6.2,  6.3,  6.4,  6.5,  6.5,  6.6,  6.6,  6.7,  6.7,  6.8,  6.9),
+              chip        = c( 7.3,  7.3,  7.2,  7.1,  6.8,  5.5,  3.6,  3.5,  3.4,  3.3,  3.2,  3.1)),
+  subtotal = c(80.5, 80.5, 78.4, 76.5, 74.3, 72.7, 71.1, 70.7, 70.4, 69.9, 69.4, 69.0),
+  esi = c(165.5, 166.5, 167.2, 168.1, 168.4, 168.9, 169.2, 169.5, 169.8, 170.1, 170.5, 170.7))
+
+# Federal outlay per enrollee by group for fiscal year fy, built exactly as ledger_medicaid_per_enrollee() (which is the fy = 2026 case).
+ledger_medicaid_per_enrollee_year <- function(fy) {
+  if (length(fy) != 1 || !fy %in% LEDGER_A1_PATH$fy) stop("ledger_medicaid_per_enrollee_year: fy must be one of 2026-2036.", call. = FALSE)
+  a <- LEDGER_A1
+  i <- match(fy, LEDGER_A1_PATH$fy); j <- match(fy, LEDGER_A2_PATH$cy)
+  a$fed_outlay_fy2026_B <- unname(LEDGER_A1_PATH$out[a$group, i])          # column name kept so the static helper can be reused
+  a$enroll_cy2026_m <- unname(LEDGER_A2_PATH$enr[a$group, j]); a$enroll_cy2025_m <- unname(LEDGER_A2_PATH$enr[a$group, j - 1])
+  ledger_medicaid_per_enrollee(a)
+}
+
+# Exclusion-value index: JCT tax exclusion per ESI enrollee (fiscal-year enrollment basis), fiscal year fy over FY2026.
+ledger_esi_index <- function(fy) {
+  if (length(fy) != 1 || !fy %in% LEDGER_A1_PATH$fy) stop("ledger_esi_index: fy must be one of 2026-2036.", call. = FALSE)
+  per <- function(y) { j <- match(y, LEDGER_A2_PATH$cy)
+    LEDGER_A1_PATH$esi_exclusion[match(y, LEDGER_A1_PATH$fy)] / ledger_fiscal(LEDGER_A2_PATH$esi[j], LEDGER_A2_PATH$esi[j - 1]) }
+  per(fy) / per(2026)
+}
+
+# Path ledger lines for one policy evaluation e against the year's baseline evaluation eb on the same S, F (calendar year yr priced at FY yr).
+# Returns $B nominal: Medicaid/CHIP federal change and the employer-exclusion revenue gain (positive = revenue up). prm: the 2026 parameters.
+ledger_path_lines <- function(S, F, eb, e, yr, prm, mt = ledger_mtr(S, F)) {
+  per <- ledger_medicaid_per_enrollee_year(yr)
+  age_r <- if (!is.null(prm$ledger_age_19_25_ratio)) prm$ledger_age_19_25_ratio else NA_real_
+  dual_s <- if (!is.null(prm$ledger_dual_cost_share)) prm$ledger_dual_cost_share else 0
+  med <- ledger_medicaid(S, F, e, per, age_19_25_ratio = age_r, dual_cost_share = dual_s)$total_B -
+         ledger_medicaid(S, F, eb, per, age_19_25_ratio = age_r, dual_cost_share = dual_s)$total_B
+  g <- (if (!is.null(prm$esi_prem_growth_2026)) prm$esi_prem_growth_2026 else LEDGER_ESI_GROWTH_2026) * ledger_esi_index(yr)
+  ee1_t <- isTRUE(prm$esi_ee1_tier); ee1_r <- if (!is.null(prm$esi_ee1_prem_ratio)) prm$esi_ee1_prem_ratio else 0.70
+  tb <- ledger_esi_state(S, F, eb, mt$s, mt$h, growth = g, ee1_tier = ee1_t, ee1_prem_ratio = ee1_r)$tax_B
+  ts <- ledger_esi_state(S, F, e, mt$s, mt$h, growth = g, ee1_tier = ee1_t, ee1_prem_ratio = ee1_r)$tax_B
+  list(medicaid_change_B = med, esi_revenue_gain_B = -(ts - tb), esi_index = ledger_esi_index(yr))
+}

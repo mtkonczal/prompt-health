@@ -45,7 +45,28 @@ Bands use annual MAGI; credit eligibility uses projected income. That is why low
 | Gross credit, nominal, 2026-34 sum ($B) | 40 | 275 | 513 |
 | Gross credit, nominal, 2034 ($B) | 7.3 | 40.1 | 73.0 |
 
-No net federal cost on the path (no ledger) and no bands.
+No bands on the path.
+
+### Net federal cost on the path (ledger addendum, December 8, 2026)
+
+Registered in `docs/research/preregistrations/grid_addendum_2026-12-08_path_ledger.md` (`358a4f7`, reviewed and cleared), run with `run_projection.R ... --ledger`. Medicaid/CHIP is priced at CBO 62539 Table A-1/A-2 federal outlay per enrollee by group for each year. The employer-exclusion offset grows with JCT's exclusion value per ESI enrollee (+54% from FY2026 to FY2034). Nominal $B, calendar years (the headline); table `results/grid/grid_path_ledger_2026_34.csv`.
+
+**Checks passed:** the 2026 path net equals the static ledger in every arm (difference under 1e-12). The `--ledger` run matches the earlier path on all 864 existing rows. Gates stay IDENTICAL. Prices match the printed subtotals (`test_path_ledger.R`).
+
+| | Low | Medium | High |
+|---|---:|---:|---:|
+| Gross credit, 2026-34 | 40.5 | 275.1 | 513.4 |
+| Medicaid/CHIP federal | +0.6 | +6.4 | +12.6 |
+| Employer-exclusion revenue gain | -7.5 | -57.5 | -99.1 |
+| **Net federal cost, 2026-34** | **33.6** | **224.0** | **427.0** |
+| Net, 2028-34 | 29.7 | 182.7 | 347.0 |
+| Net, 2034 alone | 6.0 | 32.8 | 60.2 |
+| Net/gross, 2026-34 | 0.83 | 0.81 | 0.83 |
+| Net, fiscal years 2026-34 (conversion) | 32.1 | 215.8 | 412.0 |
+
+**Against the addendum's expectations: every one held.** High 2034: net $60.2B (expected about $60B), exclusion gain $14.7B ($14-15B), Medicaid $1.8B (about $2B). 2026-34 sums are inside every registered range: high $427B ($410-440B), medium $224B ($215-235B), low $33.6B ($32-36B). Net/gross drifts down slightly over the path (high 0.84 to 0.82), because the exclusion value per enrollee grows faster than gross credits.
+
+Limits (registered): no credit split into outlays and revenue on the path. Marginal tax rates are held at 2026, so only the exclusion index moves. Medicaid is priced at CBO's average cost by group (the P.L. 119-21 rise in ACA-adult cost per enrollee moves net by well under 1%). Calendar-year persons are priced at fiscal-year prices, about 1.4% low on growing lines.
 
 ## Against the expectations
 
@@ -66,4 +87,4 @@ The grid is close to linear in generosity: medium buys about half of high's cove
 
 ## Not established
 
-Net federal cost on the path; net by band as a true ledger (the band split is an apportionment); low with the affordability threshold reset (not supported per scenario); any uncertainty range.
+Net federal cost on the path by band; net by band as a true ledger (the band split is an apportionment); low with the affordability threshold reset (not supported per scenario); any uncertainty range.

@@ -18,6 +18,7 @@
 #   --align=MCD,MKT     aligned groups (aligned mode; default MCD,MKT; single groups isolate each constant's effect)
 #   --parts=pop,price,income   drift decomposition (cm_params proj_parts, R/13_projection.R)
 #   --fixprem           also report the insured effect at the BASELINE premium factors (input to the transition layer)
+#   --ledger            also report Medicaid/CHIP and employer-exclusion lines and net federal cost per policy (nominal; R/18_ledger.R)
 #   --set=name=value,name=value   cm_params() overrides, validated (unknown names are an error); a vector value is
 #                       separated by semicolons (--set=proj_parts=pop;price). Example, config A of session 15d:
 #                       --set=prem_scale=0.89,spend_scale=0.7909,fam_segment=TRUE,un_debt_theta=0.0528,beta=1.085e-3
@@ -47,7 +48,7 @@ a_all <- commandArgs(trailingOnly = TRUE)
 opts <- a_all[startsWith(a_all, "--")]; a <- a_all[!startsWith(a_all, "--")]
 opt <- function(key, default = NULL) { h <- opts[startsWith(opts, paste0("--", key, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else default }
 unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "preset", "config", "fast",
-                                                              "sched", "vintage", "hgrowth", "align_source"))
+                                                              "sched", "vintage", "hgrowth", "align_source", "ledger"))
 if (length(unknown_opts)) stop("Unknown option(s): ", paste(unknown_opts, collapse = ", "), call. = FALSE)
 # --set=a=1,b=x;y -> list(a = 1, b = c("x", "y")); values typed by utils::type.convert (numbers, TRUE/FALSE, else text).
 parse_set <- function(x) {
@@ -184,6 +185,10 @@ for (yr in years) {
   # Optional insured effect at the BASELINE premium factors (--fixprem), with the scenario's offer drops: the part of the
   # steady-state coverage effect that does not need a premium response (input to the transition layer, R/15_transition.R).
   fixp_on <- "--fixprem" %in% opts
+  # --ledger (default OFF; grid addendum 2026-12-08): Medicaid/CHIP and employer-exclusion lines and net federal cost per policy, nominal $B,
+  # priced at CBO 62539 Tables A-1/A-2 for the year (R/18_ledger.R, ledger_path_lines). Extra rows only.
+  led_on <- "--ledger" %in% opts
+  mt_y <- if (led_on) ledger_mtr(S, F) else NULL
   V0f <- eo_setup(S, F, prm_t)
   ptcf_b <- proj_ptc_full(S, F, prm_t, V0f, cl, bl$factors)$B
   # Dual-coverage reporting (extra rows only; every other row is unchanged): modeled family members with ESI and Medicaid together
@@ -211,6 +216,11 @@ for (yr in years) {
     extra <- c(extra, list(ptc_full_outlay_nominal_b = pf * ixy$I, d_ptc_full_nominal_b = (pf - ptcf_b) * ixy$I,
                            d_ptc_full_2026inc_b = pf - ptcf_b, dual_esi_mcd_modeled = dual, level_MCD_any_source = tot[["MCD"]] + dual,
                            d_medicaid_any_source = (tot[["MCD"]] + dual) - (tot_b[["MCD"]] + dual_b)))
+    if (led_on) {
+      lp <- ledger_path_lines(S, F, bl, e, yr, prm, mt_y)
+      extra <- c(extra, list(led_medicaid_change_nominal_b = lp$medicaid_change_B, led_esi_revenue_gain_nominal_b = lp$esi_revenue_gain_B,
+                             led_esi_index = lp$esi_index, net_federal_nominal_b = (pf - ptcf_b) * ixy$I + lp$medicaid_change_B - lp$esi_revenue_gain_B))
+    }
     if (fixp_on && !is.null(dv)) {
       ef <- eval_both_offers(S, F, prm_t, sch_p, bl$factors, V0f, dv)
       tf <- proj_modeled(ef) + held[groups]
