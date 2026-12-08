@@ -4,8 +4,11 @@
 #   baseline,perm_offers v61734_d72 --preset=d72
 # Four scored items, window CY2028-35 (benchmark 2027-35): insured average, benchmark average, gross credit level, gross growth.
 suppressPackageStartupMessages(library(data.table)); data.table::setDTthreads(1)
-out_dir <- "results/vintage61734"; dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
-f <- "choice_model/output/projection_aligned_v61734_d72.csv"
+# Optional argument: run tag (default the scored run). Other tags (the sec. 71301 arm, addendum 2026-12-08) write to a subfolder.
+tag <- commandArgs(trailingOnly = TRUE)[1]; if (is.na(tag)) tag <- "v61734_d72"
+out_dir <- if (tag == "v61734_d72") "results/vintage61734" else file.path("results/vintage61734", tag)
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+f <- sprintf("choice_model/output/projection_aligned_%s.csv", tag)
 x <- fread(f)
 stopifnot(all(2026:2035 %in% x$year))
 # 61734 Table 1 (FY, $B) and Table 2 (CY insured, M).

@@ -52,3 +52,17 @@ The two cost levels bracket CBO from opposite sides for a reason the inputs expl
 ## Not established
 
 Net federal cost (no tax ledger); the 2026-27 ramp; the size of each level source; whether 61734's baseline marketplace recovers as 62539's does. The P.L. 119-21 eligibility gap is a model limitation to fix before the grid reports dollars against post-2025 CBO estimates.
+
+## Addendum (December 8, 2026): sec. 71301 arm (reported, not scored)
+
+Registered at `cdb1731` (`docs/research/preregistrations/vintage61734_addendum_2026-12-08_71301.md`). Same run with `ptc_bar_71301_from = 2027`: 3.62M people barred from the credit (3.56M under 65), imputed by OHSS cell shares. Outputs: `results/vintage61734/v61734_d72_b71301/`. The scored verdicts above are unchanged.
+
+| 2028-35 | Scored run | With the bar | Expected with the bar |
+|---|---:|---:|---:|
+| Gross credit change ($B) | 495.8 | 495.2 | 480 (465-492): **miss, smaller effect** |
+| Ratio to CBO (inferred) | 1.36-1.37 | 1.36 | 1.32 (1.28-1.35) |
+| Insured, average (M) | 3.75 | 3.69 | 3.68 (3.60-3.74): hit |
+| Benchmark, 2027-35 average | -7.32% | -7.20% | within 0.3 points: hit |
+| Growth | 7.09% | 7.13% | within 0.3 points: hit |
+
+**Reading.** The bar works where it can: the insured gain falls about 0.07M a year, uninsured rise about 0.03-0.04M, and outside-marketplace nongroup falls by about the same. It does not change the credit cost, because the marketplace is aligned to CBO's level each year. The alignment constant rises about $40 (2026 income units) to replace the barred enrollees with eligible ones, so the base marketplace stays at CBO's count, and baseline credit outlays even rise slightly ($0.3-0.5B a year) because the replacements carry more credit. CBO's 62539 marketplace path already reflects sec. 71301, so with alignment on, the eligibility gap changes who is enrolled, not how many or how much credit they get. **The eligibility gap is not a source of the 36% level gap.** The registered expectation (a 1-4% drop) missed because it ignored the alignment's replacement. That leaves 2026 premiums and the rising insured gain as the named sources. The switch still matters for anything not aligned to a post-2025 CBO baseline (static scoring at 2027 law, or unaligned runs).

@@ -1,6 +1,6 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-08 (60437 path and 61734 path reported). Single source of truth for the goal, the finish line and the next tasks. Keep under 80 lines; overwrite in place. The previous long version is at `docs/archive/logs/PROJECT_STATE_2026-12-07_pre-slim.md`.
+**Last updated:** 2026-12-08 (60437 and 61734 paths reported; sec. 71301 switch built). Single source of truth for the goal, the finish line and the next tasks. Keep under 80 lines; overwrite in place. The previous long version is at `docs/archive/logs/PROJECT_STATE_2026-12-07_pre-slim.md`.
 
 ## Direction (owner, 2026-12-07)
 
@@ -22,7 +22,9 @@ What we can and cannot claim from 60437 (June 2024, permanent extension), agreed
 
 **Done: 61734 path, `d72` as is (`d6f365f`, results `docs/research/results/vintage61734_path_results.md`, with the scorecard so far).** 2028-35: insured +3.75M vs 3.66M (pass), benchmark -7.3% vs -8.2% (pass; both registered surprises), gross credit $496B vs $363-365B inferred (fail, 1.36 high), growth 7.1% (pass; 5.4% net of the base-level channel, at CBO's rate). Level sources named, not sized: 2026 premiums, the P.L. 119-21 eligibility gap, insured rising to +4.0M. The two cost levels bracket CBO (0.87-0.90 at 2024 inputs, 1.36 at 2026 inputs); growth is right in both.
 
-1. **Next: P.L. 119-21 PTC eligibility (sections 71301-71302)**, default-OFF switch, before the grid reports dollars against post-2025 CBO estimates; then remaining scorecard rows with no fitting (58313 family glitch, 61377 Medicaid-loser allocation; 58313 ePTC needs 2022 inputs).
+**Done: P.L. 119-21 sec. 71301 bar (`cdb1731`, default OFF, `ptc_bar_71301_from`; OHSS cell shares, 3.62M barred).** On the aligned 61734 path it moves insured -0.07M and gross credit by -0.1%: alignment to CBO's post-2025 marketplace level replaces the barred enrollees, so the eligibility gap is not a source of the 1.36 level gap. 2026 premiums and the rising insured gain remain the named sources. Sec. 71302 not modeled.
+
+1. **Next: remaining scorecard rows with no fitting** (58313 family glitch, 61377 Medicaid-loser allocation; 58313 ePTC needs 2022 inputs), then the grid. Open question for the owner: whether to size the 2026-premium source of the 61734 level gap (a premium-scale arm) before the grid.
 2. **Gate issue, diagnosed (`docs/research/results/ident_d72_locale_diagnosis.md`, uncommitted):** `ident_d72` fails only in shells without a UTF-8 locale (the serialize header records the encoding); no model output changed. Owner to rule on the fix (recommended: normalize the header in `mat_md5()`). Until then run gates with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
 3. **Latent defect:** `proj_align()` changes only `F$cal$shift`, so any delta-based rebuild (offer_two_way, eligibility modifiers, MediKids family alt) drops the family alignment. The default projection path is unaffected; `--align_source=60039` refuses offer_two_way. Fix by adding the constant to `F$cal$delta`, as `cm_base_align_mkt()` does.
 
