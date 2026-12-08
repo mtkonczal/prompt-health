@@ -29,13 +29,13 @@ log_eu <- function(P, O, Y, C, floor) {
 # and CSR level used, so scenarios can change only this piece.
 # factor: nongroup premium factor from the premium loop (10_premium_loop.R);
 # 1 = base-year premiums. Scales every nongroup gross premium and the benchmark.
-cm_premiums <- function(d, prm, sched, factor = 1) {
+cm_premiums <- function(d, prm, sched, factor = 1, bench_vec = NULL) {   # bench_vec: public-option module only (R/28), the per-person credit benchmark; NULL = as always
   # Projected income (fpl_proj, magi_proj): equals annual income except for
   # reporters of subsidized coverage outside 100-400% FPL (03_singles_data.R).
   # factor: one number (all tiers) or c(B, S, G) (silver-only CSR loading, D11).
   fv <- tier_factor(factor)
   elig_ptc <- d$ptc_base_elig & d$fpl_proj <= sched$max_fpl
-  ptc <- ptc_amount(elig_ptc, d$fpl_proj, d$magi_proj, d$bench_own * fv[["S"]], d$bench_share, sched)
+  ptc <- ptc_amount(elig_ptc, d$fpl_proj, d$magi_proj, if (is.null(bench_vec)) d$bench_own * fv[["S"]] else bench_vec, d$bench_share, sched)
   rat <- tier_ratio(d$GESTFIPS, prm)                                 # national c(B, S, G) or state matrix (real_plans)
   g1 <- tier_mult(d$bench_own, rat)                                  # B, S, G at factor 1
   # Scale the benchmark first, then apply the tier ratio: same floating-point

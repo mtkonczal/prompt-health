@@ -107,6 +107,7 @@ fm_force_index <- function(F, n) {
 
 # ---- One evaluation of both models at a premium factor --------------------------------------
 eval_both <- function(S, F, prm, sched, phi) {
+  if (!is.null(S$po) && po_active(S$po)) return(eval_both_po(S, F, prm, sched, phi))   # public option (R/28_public_option.R); S$po is NULL in every other state
   sp <- cm_premiums(S$d, prm, sched, factor = phi)
   sV <- cm_base_utility(S$d, prm, sp, S$mom); sA <- cm_availability(S$d, prm, sp)
   sP <- cm_predict(S$d, sV, sA, S$cal, prm)
