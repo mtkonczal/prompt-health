@@ -49,3 +49,14 @@ Basic Health Program payments (95% of forgone credits, so they move with the ben
 ## Identity tests
 
 Default OFF bit-identical (`ident_d72`, `projid_d72`); switch ON with the plan unavailable equals the no-option run; price ratio 1 under the current-law statute leaves the benchmark unchanged; the neutrality gate above.
+
+## Addendum 2026-12-08: after the build review (owner-delegated)
+
+From the adversarial code review of the phase 2 build. Nothing here was chosen by looking at a reported score; the smoke runs are exploratory.
+
+- **Lambda (item 12).** The smoke showed lambda 0.25 makes the public plan a near-perfect substitute: about 85 to 90% of people with a positive net premium pick it at a 17% price gap, with no inertia or network difference in a static model. Lambda 0.25 and 0.5 get equal billing in the headline; 0.1 stays a sensitivity. Public enrollment is a headline diagnostic next to cost and coverage.
+- **Risk adjustment (items 9, 14).** The `ra` switch (a private-only pool with the public plan still priced off the private index) is removed: it priced the public plan off the wrong pool and booked only the public excess to the backstop, so it lowered cost. Partial risk adjustment enters only as the ruled wedge. Under full risk adjustment the backstop is zero by construction of ratio pricing; self-financing is an assumption of the pricing rule, not a model result.
+- **Only-public composite (item 12).** Where the private variant is unavailable (exit bound, or the private plan fails the budget test) the public plan keeps its (lambda/beta) ln(s0) term, the limit of the composite. Dropping it added about $570 a year of utility.
+- **Private CSR load and rho (items 13, 14).** The private silver load is computed before the claims multiplier m, so the CSR part of private silver scales with m once, not twice.
+- **Representative private silver (not changed, stated).** Private silver is priced at the second-lowest private silver, as in the base model. When the current-law benchmark falls to the lowest private silver, the credit cut raises the net price of every private plan by the same dollars, so the change is right; the level of the public-private gap is overstated by about 2% of the silver premium, which pushes the public share up. Stated as a limitation.
+- **ESI exclusion line.** Shown separately in the decomposition, because it books revenue when workers decline an offered ESI plan to buy the unsubsidized public plan (the base model's fixed-compensation convention).
