@@ -12,14 +12,14 @@ What we can and cannot claim from 60437 (June 2024, permanent extension), agreed
 - **Our 2026 inputs contaminate the comparison:** the 2026 current-law schedule (9.96% cap vs CBO's 8.65-9.11%), 2026 premiums, the Feb 2026 baseline (P.L. 119-21), and 2026 microdata mapped to the post-expiration CMS pool.
 - **Allowed claim after a pass:** "Given approximations to CBO's June 2024 schedule, premium level and baseline (2026 microdata), and with its coverage totals fitted, PROMPT's FY2028-34 net federal cost is within X% of 60437 and its entrant composition within Y." Never "replicated CBO's methodology."
 
-## Now: the 60437 vintage test (session 1, then stop and report)
+## Now
 
-1. Pre-register (D28): three input swaps (CBO Table 1 schedule; premium scale 0.85/0.89/0.92 with claims scaled; alignment to the June 2024 baseline), refit `beta`/`kappa` to 60437 insured and employer at those inputs (default-OFF config, `d72` untouched), score FY2028-34 mean net federal cost and Table 3 composition. Primary insured target 3.4M (D40 in force); 3.78M (nine-year) as sensitivity.
-2. Clear the pre-registration with the adversarial reviewer; commit it and the script before running.
-3. Run; bracket the microdata by re-mapping marketplace incomes to the PY2024 CMS distribution if feasible.
-4. **Stop rule:** do below-400% entrants land at 3.4-3.8M and does the 400%+ mix move to within the registered band? Yes or no, report it, then go to session 2 or the grid. FY2026-27 is reported as ramp, not scored.
+**Done: 60437 static vintage test (`c4d4b67`, results `docs/research/results/vintage60437_static_results.md`).** Stop rule failed on all three items, as predicted. At CBO's June 2024 schedule and premium level with `beta`/`kappa` refit to +3.4M insured and -3.5M employer: below-400% entrants 4.09M (CBO 3.40M), 400%+ entrants 2.20M (CBO 3.47M), share 35% (CBO 51%), 400%+ credit per entrant $4,204 (CBO $2,692, 1.56x). The schedule vintage explains the old below-400% excess only before the refit; hitting CBO's insured total at CBO's inputs needs 61% more `beta`, which brings it back. Net federal $29.2B ($27.2-31.2B over the premium band) is near CBO's roughly $31B through partly offsetting gaps. Not tested: microdata vintage and alignment to CBO's June 2024 baseline. Refit parameters are vintage-specific (beta +61%, kappa +36%, theta +63%; kappa and theta confounded by claims scaling).
 
-Session 2 (only if session 1 runs clean): the `d72` 2026-input path against 61734 Table 1 (same vintage), then a scorecard row per CBO estimate. Non-ePTC rows with no fitting: 58313 family glitch, 61377 Medicaid-loser allocation. 58313 ePTC is deferred (needs 2022 inputs).
+1. **Owner:** record D34 as bounded, not resolved; the 400%+ composition miss and the below-400% count excess become stated limitations. No further D34 diagnostics.
+2. **Next:** the 2026-34 path at CBO's inputs against 60437 Table 2 (FY2028-34 mean scored, FY2026-27 ramp), by dated addendum. Needs default-OFF code: schedule-path override, macro vintage in `run_projection.R`, alignment to the June 2024 baseline (`references/baselines/2024-06_cbo_60039/`, no Medicaid row).
+
+Then: the `d72` 2026-input path against 61734 Table 1 (same vintage), then a scorecard row per CBO estimate. Non-ePTC rows with no fitting: 58313 family glitch, 61377 Medicaid-loser allocation. 58313 ePTC is deferred (needs 2022 inputs).
 
 ## Model version
 
@@ -51,7 +51,7 @@ Done when all six exist, from one named commit with a version number:
 |---|---:|---:|---|
 | Insured | +3.39M | +3.4M (60437) | Fitted (`beta`) |
 | Employer coverage | -3.50M | -3.5M | Fitted (`kappa`) |
-| Marketplace | +6.66M | +6.9M | Mostly forced by the identity |
+| Marketplace | +6.66M | +6.9M | Mostly forced by the identity; at CBO's inputs +6.28M (9% low) |
 | Medicaid | +0.48M | +0.5M | Held out, hit (partly via `kappa`) |
 | Outside-marketplace nongroup | about -0.25M (derived) | -0.5M | Held out, miss |
 | Insured, temporary (S.3385) | +3.89M | about +4.0M | Held out, narrow miss |
