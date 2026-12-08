@@ -14,16 +14,18 @@
 #            p3_blind_run.R so they are identical to the Phase 3 protocol;
 #            only the preset changes (s14 -> d72).
 #
-#   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/analysis/scorecard_58313_61377.R <glitch|switchA|switchB>
-# Outputs: results/scorecard/<row>_d72.csv and <row>_d72_log.txt
+#   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/analysis/scorecard_58313_61377.R <glitch|switchA|switchB> [preset]
+# preset defaults to d72 (registered); s14 is an exploratory attribution check only.
+# Outputs: results/scorecard/<row>_<preset>.csv and <row>_<preset>_log.txt
 # =============================================================================
 suppressPackageStartupMessages(library(data.table))
 data.table::setDTthreads(1L)
-row <- commandArgs(trailingOnly = TRUE)[1]
+args <- commandArgs(trailingOnly = TRUE); row <- args[1]
+preset <- if (length(args) >= 2) args[2] else "d72"   # registered runs use d72; s14 only as an exploratory attribution check
 if (is.na(row) || !row %in% c("glitch", "switchA", "switchB")) stop("usage: scorecard_58313_61377.R <glitch|switchA|switchB>", call. = FALSE)
 root <- normalizePath(".")
 out_dir <- file.path(root, "results/scorecard"); dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
-logf <- file.path(out_dir, sprintf("%s_d72_log.txt", row)); cat("", file = logf)
+logf <- file.path(out_dir, sprintf("%s_%s_log.txt", row, preset)); cat("", file = logf)
 say <- function(...) { m <- sprintf("[%s] %s", format(Sys.time(), "%H:%M:%S"), sprintf(...)); cat(m, "\n"); cat(m, "\n", file = logf, append = TRUE) }
 
 if (row != "glitch") {
@@ -33,9 +35,9 @@ if (row != "glitch") {
 }
 for (f in sort(list.files(file.path(root, "choice_model/R"), pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 
-prm <- cm_params()   # d72 (v0.1.10), no overrides
-say("row %s; preset d72: beta %.4e, un_debt_theta %.5f, offer_kappa %.4e, fam_tau_scale %s, family_glitch %s",
-    row, prm$beta, prm$un_debt_theta, prm$offer_kappa, format(prm$fam_tau_scale), prm$family_glitch)
+prm <- cm_params(preset = preset)   # d72 (v0.1.10) by default, no overrides
+say("row %s; preset %s: beta %.4e, un_debt_theta %.5f, offer_kappa %.4e, fam_tau_scale %s, family_glitch %s",
+    row, preset, prm$beta, prm$un_debt_theta, prm$offer_kappa, format(prm$fam_tau_scale), prm$family_glitch)
 say("git HEAD %s", system2("git", c("rev-parse", "--short", "HEAD"), stdout = TRUE))
 cl <- applicable_pct_schedules()$current_law_2026
 bf <- cm_base_file(root)
@@ -135,7 +137,7 @@ if (row == "glitch") {
   for (i in seq_len(nrow(band))) say("  %-14s model %+7.3f  target %+6.2f  band [%.2f, %.2f]  ratio %.2f  %s", band$item[i], band$model[i], band$target[i], band$lo[i], band$hi[i], band$ratio[i], band$verdict[i])
   say("  reported (not scored): credit change $%.2fB/yr; ratio to CBO FY2026 $4.595B %.2f, to FY2025-32 mean $4.981B %.2f; per net nongroup enrollee $%.0f (CBO about $4,640 = 4.595B / 0.99M)",
       sc$ptc_change_B, sc$ptc_change_B / 4.595, sc$ptc_change_B / 4.981, 1e3 * sc$ptc_change_B / sc$nongroup)
-  fwrite(res, file.path(out_dir, "glitch_d72.csv")); fwrite(band, file.path(out_dir, "glitch_d72_verdicts.csv"))
+  fwrite(res, file.path(out_dir, sprintf("glitch_%s.csv", preset))); fwrite(band, file.path(out_dir, sprintf("glitch_%s_verdicts.csv", preset)))
   say("done")
 }
 
@@ -190,6 +192,6 @@ if (row %in% c("switchA", "switchB")) {
                                      value = c(gb$dMKT_unsub_over_L, gb$dMKT_unsub_denied_over_L), label = NA_character_))
   }
   st <- rbind(st, extra, data.table(run = row, stat = "grade", unit_set = "all", convention = "esi_priority", band = "ALL", value = NA_real_, label = gr))
-  fwrite(st, file.path(out_dir, sprintf("%s_d72.csv", row)))
+  fwrite(st, file.path(out_dir, sprintf("%s_%s.csv", row, preset)))
   say("done")
 }
