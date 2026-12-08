@@ -492,6 +492,7 @@ p2_ecd_guardrail <- function(ss, F, e) {
 # Credit outlay of the own-marketplace alternatives only (the old proj_ptc(): excludes SM1/SM2 and offer-dropped states).
 # Billions, annual, 2026 income units. A local copy so that this file does not depend on 13_projection.R.
 p2_ptc_own_mkt <- function(S, F, e, fac) {
+  if (!is.null(e$po)) return(po_ptc_own(S, F, e))   # public option (R/28)
   mk <- c(B = "mB", S = "mS", G = "mG")
   s <- sum(S$d$wgt * rowSums(sapply(names(mk), function(t) e$sP[, mk[[t]]] * pmin(e$sp$ptc, e$sp$gross[, t]))))
   fw <- F$fam$hiu$W / F$fam$hiu$n_mod

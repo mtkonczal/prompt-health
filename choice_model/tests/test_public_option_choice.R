@@ -32,7 +32,11 @@ ok(all(cd$V > Vp) && all(cd$pi > 0.2), "a cheaper public plan raises the composi
 c1 <- po_compose(Vp, Vp + 100, rep(TRUE, n), rep(FALSE, n), 0.25, beta, s0, 50)
 ok(identical(c1$V, Vp) && all(c1$pi == 0), "public unavailable: the composite is the private plan exactly")
 c2 <- po_compose(Vp, Vp + 100, rep(FALSE, n), rep(TRUE, n), 0.25, beta, s0, 50)
-ok(max(abs(c2$V - (Vp + 150))) < 1e-12 && all(c2$pi == 1), "private unavailable: the public plan, with delta, no normalization")
+ok(max(abs(c2$V - (Vp + 100 + (0.25 / beta) * log(0.2) + 50))) < 1e-12 && all(c2$pi == 1), "private unavailable: the public plan with delta and its (lambda/beta) ln(s0) term (limit of the composite)")
+# continuity (review fix B): a private plan priced to infinity gives the only-public value in the limit
+cl <- po_compose(Vp, Vp + 100, rep(TRUE, n), rep(TRUE, n), 0.25, beta, s0, 50)
+cb <- po_compose(Vp - 1e7, Vp + 100, rep(TRUE, n), rep(TRUE, n), 0.25, beta, s0, 50)
+ok(max(abs(cb$V - c2$V)) < 1e-6 && all(abs(cb$pi - 1) < 1e-6), "continuity: private utility going to -Inf gives the only-public value to 1e-6")
 
 # ---- 2. full data ----
 prm <- cm_params(); root <- normalizePath(".")
@@ -121,10 +125,21 @@ ls <- ledger_liability(ar$S, ar$F)
 sp_ <- ledger_ptc_split(ar$S, ar$F, prm, V0, sched_en, ero$factors, dv, ls$s, ls$h)
 pf_ <- proj_ptc_full(ar$S, ar$F, prm, V0, sched_en, ero$factors, dv)$B
 ok(abs(sp_$total_B - pf_) < 1e-9 * max(1, abs(pf_)), "ledger PTC split total equals proj_ptc_full under the public option (same arithmetic)")
-pl1 <- po_ledger(ar$S, ar$F, er); pl0 <- po_ledger(att(po_config(ra = 0))$S, att(po_config(ra = 0))$F, er)
-ok(pl1$receipts_B > 0 && pl1$backstop_B == 0, sprintf("ra = 1: positive receipts (%.1f B), no backstop", pl1$receipts_B))
-ok(abs(pl0$cost_B - pl0$receipts_B * pl0$relative_risk_public) < 1e-9 * pl0$receipts_B && pl0$backstop_B == max(pl0$cost_B - pl0$receipts_B, 0), "ra = 0: cost = receipts x relative risk, backstop = max(cost - receipts, 0)")
-cat(sprintf("   public pool relative risk (public / pool claims per premium dollar) %.3f; ra=0 backstop %.2f B\n", pl0$relative_risk_public, pl0$backstop_B))
+pl1 <- po_ledger(ar$S, ar$F, er); plw <- po_ledger(att(po_config(wedge = -0.1))$S, att(po_config(wedge = -0.1))$F, er)
+ok(pl1$receipts_B > 0 && pl1$backstop_B == 0, sprintf("wedge 0: positive receipts (%.1f B), backstop zero by construction", pl1$receipts_B))
+ok(abs(plw$backstop_B - pl1$receipts_B * (1 / 0.9 - 1)) < 1e-9 * pl1$receipts_B, "wedge -10 percent: backstop = cost - receipts at the ratio price")
+cat(sprintf("   public pool relative risk, standard claims: vs pool %.3f, vs private %.3f\n", pl1$relative_risk_public, pl1$relative_risk_public_vs_private))
+# projection PTC paths (review item 1): proj_ptc() and p2_ptc_own_mkt() equal the ledger arithmetic (own-marketplace alternatives) under the plan
+evs <- eo_s_eval(ar$S, ar$S$d, prm, sched_en, er$factors, FALSE, need_P = TRUE, need_L = FALSE)
+evf <- eo_f_eval(ar$F, ar$F$fam, prm, sched_en, er$factors, character(0), need_P = TRUE, need_L = FALSE)
+evf$P[, grep("^SM", colnames(evf$P))] <- 0
+own_ledger <- (ledger_ptcf_s(ar$S, evs, 1, rep(0, nrow(ar$S$d)))[["total"]] + ledger_ptcf_f(evf, ar$F$fam, er$factors, 1, sched_en, rep(0, nrow(ar$F$fam$hiu)))[["total"]]) / 1e9
+ok(abs(proj_ptc(ar$S, ar$F, er, er$factors) - own_ledger) < 1e-9 * own_ledger && abs(p2_ptc_own_mkt(ar$S, ar$F, er, er$factors) - own_ledger) < 1e-9 * own_ledger,
+   sprintf("proj_ptc() and p2_ptc_own_mkt() match ledger_ptcf_s/f for a public-option state (%.3f B)", own_ledger))
+# CSR load and m (review fix C): at fixed enrollment (same public price, different insurer response) the private silver load does not depend on m
+aq <- att(po_config(rho = 0.25, q_override = 0.8)); a1 <- att(po_config(rho = 0, q_override = 0.8))
+q1 <- silver_components_po(aq$S, aq$F, eval_both_po(aq$S, aq$F, prm, sched_en, fac0)); q0 <- silver_components_po(a1$S, a1$F, eval_both_po(a1$S, a1$F, prm, sched_en, fac0))
+ok(abs(aq$S$po$m - a1$S$po$m) > 0.01 && abs(q1$L - q0$L) < 1e-12 && abs(q1$L_po - q0$L_po) < 1e-12, sprintf("private silver CSR load unchanged by m at fixed enrollment (L %.5f both)", q1$L))
 # ---- 7. exit bound (sensitivity) ----
 # the exit bound adds availability discontinuities (private silver vanishes in few-issuer markets), so the inner load iteration cycles at about 1e-4 in the load: tolerance 5e-4
 ax <- att(po_config(exit_bound = TRUE, inner_tol = 5e-4))

@@ -20,9 +20,9 @@
 # public c(B = q phi, S = q phi (1 + L_po)/(1 + L0), G = q phi). L (private) and L_po (public) are silver CSR loads computed from the
 # respective silver enrollment, iterated jointly (damped, flagged if not converged).
 #
-# Risk pool (central: full risk adjustment). The single pool balances on ALL nongroup enrollees, private and public, with risk measured on
-# the common (private-price) basis: raw claims over premiums at factor 1. po$ra in [0, 1] weights the public enrollees in the pool: 1 = full
-# risk adjustment (central), 0 = private enrollees only ("no risk adjustment for the private side").
+# Risk pool (full risk adjustment). The single pool balances on ALL nongroup enrollees, private and public, with risk measured on the common
+# basis: raw claims over premiums at factor 1. (A private-only pool, the old `ra` switch, was removed after review: it priced the public plan off the
+# wrong pool. Partial risk adjustment enters only as the price `wedge`.)
 #
 # Benchmark (ruling 8). Credit benchmark per person from the private second-lowest silver S2 = bench_own x f_S (the model's benchmark),
 # the lowest private silver Smin = ratio_Smin(state) x S2 and the public silver Spo:
@@ -52,17 +52,17 @@ po_pi_rate <- function(rates, blended_private = 1.5, years_since = 0) {
 }
 
 po_config <- function(rates = "rates_125_110", blended_private = 1.5, util = 1.05, l_priv = 0.17, l_po = 0.08, lambda = 0.25, delta = 0,
-                      rho = 0.25, wedge = 0, ra = 1, startup_B = 0, statute = c("current_law", "po_benchmark"), avail = NULL, s0 = NULL,
+                      rho = 0.25, wedge = 0, startup_B = 0, statute = c("current_law", "po_benchmark"), avail = NULL, s0 = NULL,
                       q_override = NULL, pi_rate = NULL, years_since = 0, tiers = c("B", "S", "G"), damp = 0.7, inner_maxit = 60L, inner_tol = 1e-8, price_equal = FALSE, exit_bound = FALSE, data_dir = "choice_model/data", ...) {
   stopifnot(...length() == 0L, util > 0, l_priv >= 0, l_priv < 1, l_po >= 0, l_po < 1, lambda > 0, lambda <= 0.5, rho >= 0, rho <= 1,
-            ra >= 0, ra <= 1, damp > 0, damp <= 1, all(tiers %in% c("B", "S", "G")))
+            damp > 0, damp <= 1, all(tiers %in% c("B", "S", "G")))
   statute <- match.arg(statute)
   if (exit_bound && !"S" %in% tiers) stop("po: exit_bound needs the silver tier.", call. = FALSE)
   pi_r <- if (is.null(pi_rate)) po_pi_rate(rates, blended_private, years_since) else pi_rate
   r <- pi_r * util * (1 - l_priv) / (1 - l_po) * (1 + wedge)
   m <- 1 - rho * (1 - r)
   list(rates = rates, blended_private = blended_private, pi_rate = pi_r, util = util, l_priv = l_priv, l_po = l_po, lambda = lambda, delta = delta,
-       years_since = years_since, rho = rho, wedge = wedge, ra = ra, startup_B = startup_B, statute = statute, avail = avail, s0 = s0, q_override = q_override, tiers = tiers, exit_bound = exit_bound, damp = damp, inner_maxit = inner_maxit, inner_tol = inner_tol, price_equal = price_equal,
+       years_since = years_since, rho = rho, wedge = wedge, startup_B = startup_B, statute = statute, avail = avail, s0 = s0, q_override = q_override, tiers = tiers, exit_bound = exit_bound, damp = damp, inner_maxit = inner_maxit, inner_tol = inner_tol, price_equal = price_equal,
        r = r, m = m, q = if (is.null(q_override)) r / m else q_override, data_dir = data_dir)
 }
 
@@ -107,7 +107,7 @@ po_compose <- function(Vp, Vq, Ap, Aq, lambda, beta, s0, delta) {
   b <- beta * (Vq + (lambda / beta) * log(s0) + delta) / lambda
   mx <- pmax(a, b); lse <- mx + log(exp(a - mx) + exp(b - mx))
   Vstar <- Vp; Vstar[both] <- (lambda * lse / beta)[both]
-  only_q <- Aq & !Ap; Vstar[only_q] <- (Vq + delta)[only_q]
+  only_q <- Aq & !Ap; Vstar[only_q] <- (Vq + (lambda / beta) * log(s0) + delta)[only_q]   # the limit of the composite as the private plan drops out (keeps the ln s0 term)
   pi <- numeric(length(Vp)); pi[both] <- (1 / (1 + exp(a - b)))[both]; pi[only_q] <- 1
   list(V = Vstar, pi = pi, A = Ap | Aq)
 }
@@ -235,11 +235,11 @@ po_eval_mix <- function(S, F, prm, sched, phi, L_po = NULL, V0 = NULL, dv = NULL
     fP <- fP + st$w * e$P; fwpri <- fwpri + st$w * Pp; fwpub <- fwpub + st$w * Pq
     fCp <- fCp + st$w * Pp * e$Cl; fCq <- fCq + st$w * Pq * e$Cl
   }
-  m <- po$m; ra <- po$ra
+  m <- po$m
   claims_priv <- m * (sum(sw * sCp) + sum(fw * fCp))
-  claims <- claims_priv + m * ra * (sum(sw * sCq) + sum(fw * fCq))
-  prem1 <- sum(sw * wpri * s1$sp$gross1) + sum(fw * fwpri * fp1$gross1) + ra * (sum(sw * wpub * s1$sp$gross1) + sum(fw * fwpub * fp1$gross1))
-  rawC <- c(pri = sum(sw * sCp) + sum(fw * fCp), pub = sum(sw * sCq) + sum(fw * fCq))               # raw claims by plan (no m, no ra)
+  claims <- claims_priv + m * (sum(sw * sCq) + sum(fw * fCq))
+  prem1 <- sum(sw * wpri * s1$sp$gross1) + sum(fw * fwpri * fp1$gross1) + (sum(sw * wpub * s1$sp$gross1) + sum(fw * fwpub * fp1$gross1))
+  rawC <- c(pri = sum(sw * sCp) + sum(fw * fCp), pub = sum(sw * sCq) + sum(fw * fCq))               # raw claims by plan (no m)
   rawP <- c(pri = sum(sw * wpri * s1$sp$gross1) + sum(fw * fwpri * fp1$gross1), pub = sum(sw * wpub * s1$sp$gross1) + sum(fw * fwpub * fp1$gross1))   # at factor 1
   out <- list(sP = sP, fP = fP, sp = s1$sp, fp = fp1, R = claims / prem1, claims = claims, prem1 = prem1,
               s_enr = cm_enrollment(d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc))
@@ -256,13 +256,15 @@ silver_components_po <- function(S, F, e) {
   sw <- d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod
   s_std <- cm_claims(S$sg, S$mom, list(csr = rep("S", n)))
   f_std <- fm_claims(F$fam, F$ca, list(csr = rep("S", H), csr_sm = list(rep("S", H), rep("S", H))))
-  w <- e$po$wpri; wq <- e$po$wpub; fw_p <- e$po$fwpri; fw_q <- e$po$fwpub; ra <- po$ra
+  w <- e$po$wpri; wq <- e$po$wpub; fw_p <- e$po$fwpri; fw_q <- e$po$fwpub
   sil_s <- c("mS", "oS"); sil_f <- c("mS", "oS", "SM1S", "SM2S")
   std_priv <- m * (sum(sw * w * s_std) + sum(fw * fw_p * f_std))
-  std <- std_priv + m * ra * (sum(sw * wq * s_std) + sum(fw * fw_q * f_std))     # pool standard claims: private + ra x public, common basis
+  std <- std_priv + m * (sum(sw * wq * s_std) + sum(fw * fw_q * f_std))          # pool standard claims: private + public, common basis
   silver_prem <- sum(sw * w[, sil_s] * e$sp$gross1[, sil_s]) + sum(fw * fw_p[, sil_f] * e$fp$gross1[, sil_f])
   Rstd <- std / e$prem1
-  L <- (e$po$claims_priv - std_priv) / silver_prem                        # private CSR load from PRIVATE silver enrollment only
+  # private CSR load from PRIVATE silver enrollment only, on UNSCALED claims: claims_priv and std_priv carry the multiplier m, and phi already carries it,
+  # so dividing by m keeps the CSR part of private silver at m once, not m squared (review fix C)
+  L <- (e$po$claims_priv - std_priv) / (m * silver_prem)
   # public load (raw, unscaled by m or the price ratio; the ratio q multiplies the whole public silver factor)
   qs <- sum(sw * wq[, sil_s] * e$sp$gross1[, sil_s]) + sum(fw * fw_q[, sil_f] * e$fp$gross1[, sil_f])
   qx <- sum(sw * (e$po$sCq[, sil_s] - wq[, sil_s] * s_std[, sil_s])) + sum(fw * (e$po$fCq[, sil_f] - fw_q[, sil_f] * f_std[, sil_f]))
@@ -350,17 +352,40 @@ po_off_decomp <- function(S, ref, e) {
 
 # ---- Ledger lines for the public plan (annual, billions; deficit-increasing positive) --------------------------------------------
 # Receipts: public gross premiums (what enrollees pay plus the credit; the credit itself is in the PTC lines, so receipts are a memo line).
-# Cost: receipts x (ra + (1 - ra) x relative risk of the public pool), the plan's claims-plus-load cost when risk adjustment covers a share ra
-#   of the risk difference (ra = 1: the plan is paid for pool-average risk, so cost = receipts at ratio pricing).
+# Cost: the plan's cost at the ratio price, receipts / (1 + wedge): with full risk adjustment the plan is paid for pool-average risk, so cost = receipts at
+#   wedge = 0. A negative wedge (price below the ratio price) is the partial-risk-adjustment case and creates a shortfall.
 # Backstop: the Treasury covers any shortfall, max(cost - receipts, 0). Start-up outlay: separate and zero by default (cfg$startup_B).
+# SELF-FINANCING IS AN ASSUMPTION OF THE PRICING RULE, NOT A MODEL RESULT: under full risk adjustment the backstop is zero by construction, because ratio
+# pricing sets the public price at cost for pool-average risk, so cost = receipts.
+# Diagnostic (not an input): relative risk of the public pool on STANDARD claims (every enrollee priced at standard silver, no CSR) per gross premium dollar,
+# over the whole nongroup pool and over the private pool.
 po_ledger <- function(S, F, e, startup_B = NULL) {
   po <- S$po; x <- e$po; sw <- S$d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod
   fpo <- x$fpo
   rs <- sum(sw * rowSums(x$wpub * cbind(x$gross_po, x$gross_po)))
   rf <- sum(fw * rowSums(x$fwpub[, PO_FNG, drop = FALSE] * sweep(e$fp$gross1[, PO_FNG, drop = FALSE], 2, unlist(fpo[PO_FTIER]), "*")))
   receipts <- (rs + rf) / 1e9
-  rel <- if (x$rawP[["pub"]] > 0) (x$rawC[["pub"]] / x$rawP[["pub"]]) / (sum(x$rawC) / sum(x$rawP)) else NA_real_
-  cost <- if (is.na(rel)) receipts else receipts * (po$ra + (1 - po$ra) * rel)
+  H <- nrow(F$fam$hiu)
+  s_std <- cm_claims(S$sg, S$mom, list(csr = rep("S", nrow(S$d))))
+  f_std <- fm_claims(F$fam, F$ca, list(csr = rep("S", H), csr_sm = list(rep("S", H), rep("S", H))))
+  Cp <- sum(sw * x$wpri * s_std) + sum(fw * x$fwpri * f_std); Cq <- sum(sw * x$wpub * s_std) + sum(fw * x$fwpub * f_std)
+  Pp <- x$rawP[["pri"]]; Pq <- x$rawP[["pub"]]
+  rel_pool <- if (Pq > 0) (Cq / Pq) / ((Cp + Cq) / (Pp + Pq)) else NA_real_
+  rel_priv <- if (Pq > 0) (Cq / Pq) / (Cp / Pp) else NA_real_
+  cost <- receipts / (1 + po$wedge)
   list(receipts_B = receipts, cost_B = cost, backstop_B = max(cost - receipts, 0), startup_B = if (is.null(startup_B)) po$startup_B else startup_B,
-       relative_risk_public = rel, public_persons_m = (sum(sw * rowSums(x$wpub)) + sum(fw * rowSums(x$fwpub))) / 1e6)
+       relative_risk_public = rel_pool, relative_risk_public_vs_private = rel_priv, public_persons_m = (sum(sw * rowSums(x$wpub)) + sum(fw * rowSums(x$fwpub))) / 1e6)
+}
+
+# Own-marketplace credit outlay (billions) with the plan: private enrollees' credit is capped at the private gross premium, public enrollees' at the public gross
+# premium. Same arithmetic as proj_ptc() / p2_ptc_own_mkt() (own marketplace alternatives only: no SM1/SM2, no offer-dropped states).
+po_ptc_own <- function(S, F, e) {
+  x <- e$po; mk <- c("mB", "mS", "mG"); tn <- c("B", "S", "G")
+  cred <- sapply(tn, function(t) pmin(e$sp$ptc, e$sp$gross[, t])); credq <- pmin(e$sp$ptc, x$gross_po)
+  s <- sum(S$d$wgt * rowSums(x$wpri[, mk] * cred + x$wpub[, mk] * credq))
+  fw <- F$fam$hiu$W / F$fam$hiu$n_mod; fv <- x$fv
+  f <- 0
+  for (j in 1:3) f <- f + sum(fw * (x$fwpri[, mk[j]] * pmin(e$fp$ptc, e$fp$gross1_elig[, mk[j]] * fv[[tn[j]]]) +
+                                    x$fwpub[, mk[j]] * pmin(e$fp$ptc, e$fp$gross1_elig[, mk[j]] * x$fpo[[tn[j]]])))
+  (s + f) / 1e9
 }

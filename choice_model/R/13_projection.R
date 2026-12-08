@@ -257,6 +257,7 @@ proj_modeled <- function(e) {
 # alternatives (as in analysis/premium_coverage_check.R; SMk alternatives and,
 # with offers, the dropped-offer states' larger credits are left out).
 proj_ptc <- function(S, F, e, fac) {
+  if (!is.null(e$po)) return(po_ptc_own(S, F, e))   # public option: public enrollees' credit is capped at the public gross premium (R/28)
   mk <- c(B = "mB", S = "mS", G = "mG")
   s <- sum(S$d$wgt * rowSums(sapply(names(mk), function(t) e$sP[, mk[[t]]] * pmin(e$sp$ptc, e$sp$gross[, t]))))
   fw <- F$fam$hiu$W / F$fam$hiu$n_mod
