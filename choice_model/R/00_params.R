@@ -485,6 +485,11 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     # here (scale spend_scale beside it if premiums and claims should move together). Replaces the masked
     # readRDS() of analysis/t9_prelude.R. 1 = no-op, bit-identical.
     prem_scale = 1,
+    # base_align_mkt_u65 (vintage tests, 2026-12-07; default NA = OFF, bit-identical): if set (millions), calibrate_baseline()
+    # adds one constant to every marketplace shifter (singles' MKT cell deltas, families' MKT member deltas) so the base-year
+    # under-65 marketplace level (modeled + held constant, as run_projection.R's level_MKT) equals this target, e.g. CBO's
+    # June 2024 baseline. CHANGES EMPIRICAL MEANING when on: the base no longer reproduces observed 2026 enrollment.
+    base_align_mkt_u65 = NA_real_,
     # Projection switches (R/13_projection.R proj_inputs(); defaults = the old environment defaults).
     #   proj_parts: which drivers move with the year: "pop" (reweighting), "price" (r_t, a_t), "income" (k_t).
     #   emp_reweight (session 15 t5): scale employed people 16-64 to CBO's household-survey employment growth.
@@ -601,6 +606,7 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
   if (is.character(prm$real_plans) && !all(prm$real_plans %in% c("prices", "designs")))
     stop("cm_params(): real_plans must be TRUE, FALSE, \"prices\" or \"designs\".", call. = FALSE)
   prm$real_plans <- length(rp_parts) > 0
+  stopifnot(is.numeric(prm$base_align_mkt_u65), length(prm$base_align_mkt_u65) == 1, is.na(prm$base_align_mkt_u65) || prm$base_align_mkt_u65 > 0)
   stopifnot(is.numeric(prm$prem_scale), length(prm$prem_scale) == 1, is.finite(prm$prem_scale), prm$prem_scale > 0,
             is.numeric(prm$pov_scale), length(prm$pov_scale) == 1, is.finite(prm$pov_scale), prm$pov_scale > 0,
             all(prm$proj_parts %in% c("pop", "price", "income")), is.logical(prm$emp_reweight), is.numeric(prm$esi_share_g),

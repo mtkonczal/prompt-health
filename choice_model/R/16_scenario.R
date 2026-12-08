@@ -116,6 +116,36 @@ p2_donor_cells <- function(S, F, prm) {
 # Runs today's setup_singles() + setup_families() + base evaluation once and freezes the result.
 # p_file (optional): path of the person file p_base was read from. If given, base_cal does NOT keep p_base (about 200 MB); the file is
 # re-read when an elig_modifier needs it (build_scenario_state), and the caller must not have modified p_base after reading it.
+# cm_base_align_mkt(): default-OFF base-year alignment (prm$base_align_mkt_u65; vintage tests, 2026-12-07).
+# Adds one constant c (annual dollars, the shifter unit) to the MKT delta of every singles cell and every family member
+# cell, rebuilds the family shift matrix from those parts (so any later fm_apply_shifters() call, e.g. the offer response,
+# keeps the alignment), and solves c by secant so the under-65 marketplace level at factor 1 equals the target.
+cm_base_align_mkt <- function(S, F, prm, sched_base, target, tol = 0.002, maxit = 15L) {
+  seg0 <- F$cal$segment
+  seg <- if (is.null(seg0)) NULL else list(d = seg0$d, ex_num = as.numeric(seg0$exposed), types = names(seg0$d))
+  if (is.null(S$cal$delta$MKT) || is.null(F$cal$delta$MKT)) stop("cm_base_align_mkt: no MKT shifters.", call. = FALSE)
+  held <- proj_held(S, F)[["MKT"]]
+  apply_c <- function(c) {
+    S2 <- S; F2 <- F
+    S2$cal$delta$MKT <- S$cal$delta$MKT + c
+    F2$cal$delta$MKT <- F$cal$delta$MKT + c
+    F2$cal$shift <- fm_apply_shifters(F2$tc$N, F2$cal$delta, F2$cal$cells, F2$cal$tau, seg, fm_dual_arg(F2$cal, F2$tc$ND), tau_scale = fm_tau_scale_of(F2$cal))
+    list(S = S2, F = F2)
+  }
+  lev <- function(c) { x <- apply_c(c); proj_modeled(eval_both(x$S, x$F, prm, sched_base, 1))[["MKT"]] + held }
+  x0 <- 0; f0 <- lev(x0) - target; level0 <- f0 + target
+  x1 <- -50 * f0; n <- 1L
+  while (abs(f0) > tol) {
+    if (n >= maxit) stop(sprintf("cm_base_align_mkt: no convergence after %d evaluations (residual %.4fM).", n, f0), call. = FALSE)
+    f1 <- lev(x1) - target; n <- n + 1L
+    if (f1 == f0) stop("cm_base_align_mkt: flat response.", call. = FALSE)
+    x2 <- x1 - f1 * (x1 - x0) / (f1 - f0); x0 <- x1; f0 <- f1; x1 <- x2
+  }
+  out <- apply_c(x0)
+  out$info <- list(target = target, c = x0, level_before = level0, level_after = f0 + target, evaluations = n)
+  out
+}
+
 calibrate_baseline <- function(p_base, prm, sched_base, plans = NULL, p_file = NULL) {
   tm <- list(); t00 <- proc.time()[["elapsed"]]
   tk <- function(label, expr) { r <- p2_time(tm, label, expr); tm <<- r$tm; r$v }
@@ -134,6 +164,11 @@ calibrate_baseline <- function(p_base, prm, sched_base, plans = NULL, p_file = N
   seg <- if (is.null(seg0)) NULL else list(d = seg0$d, ex_num = as.numeric(seg0$exposed), types = names(seg0$d))
   if (!identical(fm_apply_shifters(F$tc$N, F$cal$delta, F$cal$cells, F$cal$tau, seg, fm_dual_arg(F$cal, F$tc$ND), tau_scale = fm_tau_scale_of(F$cal)), F$cal$shift))
     stop("calibrate_baseline: fm_apply_shifters() does not reproduce the calibrated shift matrix.", call. = FALSE)
+  align <- NULL
+  if (!is.na(prm$base_align_mkt_u65)) {   # default OFF; see cm_base_align_mkt()
+    if (isTRUE(prm$sg_par)) stop("calibrate_baseline: base_align_mkt_u65 is not built for sg_par.", call. = FALSE)
+    a <- tk("base_align", cm_base_align_mkt(S, F, prm, sched_base, prm$base_align_mkt_u65)); S <- a$S; F <- a$F; align <- a$info
+  }
   be <- tk("base_eval", eval_both(S, F, prm, sched_base, 1))
   b0 <- if (isTRUE(prm$silver_load)) silver_components(S, F, be) else NULL
   holders <- tk("holders", eo_holders(p_base, S, F, prm))
@@ -146,7 +181,7 @@ calibrate_baseline <- function(p_base, prm, sched_base, plans = NULL, p_file = N
   bc <- structure(list(prm = prm, sched_base = sched_base, plans = plans, p_base = if (is.null(p_file)) p_base else NULL, p_file = p_file, S = S, F = F, V0 = V0, base_eval = be,
                  R0 = be$R, b0 = b0, holders = holders, phi_base = 1, factors_base = fac1, donor = p2_donor_cells(S, F, prm),
                  held_constant = held, forced_base = p2_forced_counts(S, F, prm, be),
-                 base_ptc_full = ptc_full, base_ptc_own = p2_ptc_own_mkt(S, F, be, fac1), timing_s = tm), class = "base_cal")
+                 base_ptc_full = ptc_full, base_ptc_own = p2_ptc_own_mkt(S, F, be, fac1), timing_s = tm, align = align), class = "base_cal")
   if (isTRUE(prm$sg_par)) bc$par <- c(list(pp_base = pp_base), par_omission_base(p_base, pp_base))   # Route S: only when ON
   bc
 }

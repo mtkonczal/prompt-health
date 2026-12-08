@@ -45,7 +45,7 @@ new_fields <- c("pov_scale", "prem_scale", "proj_parts", "emp_reweight", "esi_sh
                 "esi_ee1_tier", "esi_ee1_contrib_ratio", "esi_ee1_prem_ratio", "ecd_cal_mode", "ecd_target_dual_m", "ecd_penalty",
                 "mbi_on", "mbi_min_age", "mbi_design", "mbi_pool", "mbi_ptc_elig", "mbi_ptc_peg", "mbi_cobra_retiree", "mbi_cobra_mult", "mbi_retiree_share",
                 "mbi_price_ratio", "mbi_admin", "mbi_wrap_load", "mbi_ma_moop", "mbi_ma_util", "mbi_cost_share", "mbi_delta", "mbi_lambda",
-                "tau_norm", "fam_tau_scale")   # Phase 4-5 / MediKids Phase A-B: default OFF, so the model is unchanged
+                "tau_norm", "fam_tau_scale", "base_align_mkt_u65")   # Phase 4-5 / MediKids Phase A-B: default OFF, so the model is unchanged
 pruned_fields <- "fam_mcd_keep"
 same_fields <- function(new, old, label) {
   common <- setdiff(names(old), pruned_fields)

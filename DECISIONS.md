@@ -41,6 +41,7 @@ Only rulings that still bind. Superseded and historical rulings (D3, D7-D8, D11,
 
 | ID | Ruling | Source |
 |---|---|---|
-| D30-D34 | Rule A headline; ICHRA and exclusion caps out of scope; **no publishable dollar tables until the above-400% entrant mix and PTC cost overshoot (D34) are resolved or bounded.** Stop rule for D34 pending owner decision (see `PROJECT_STATE.md`). | `docs/research/designs/p2_design.md` |
+| D30-D34 | Rule A headline; ICHRA and exclusion caps out of scope; no publishable dollar tables until the above-400% entrant mix and PTC cost overshoot (D34) are resolved or bounded. | `docs/research/designs/p2_design.md` |
+| D34c | **D34 closed as bounded, not resolved (Owner, 2026-12-07).** At CBO's June 2024 inputs with `beta`/`kappa` refit, the model still has too many below-400% entrants and too few 400%+ entrants with too-large credits; gross cost lands near CBO's through partly offsetting gaps. These are stated limitations, reported as a documented disagreement with CBO's projection (the PY2024 CMS stock shows fewer 400%+ enrollees than the model, and CBO projects more), not refit. No further D34 diagnostics. Dollar tables may be published with these limitations stated. The baseline-alignment arm (reviewer's dissent) runs as the first step of the path work. | `docs/research/results/vintage60437_static_results.md` |
 | D45 | Validation record: Phase 3 blind test, Switch A (expansion repeal) FAIL `s_UN 0.634` vs `0.38-0.56`; Switch B (work requirements) PASS `0.880`. | `docs/research/results/p3_blind_A_20261129_002653.md` |
 | D56-D61 | MediKids targets S. 5037 as written; Stage 2 via Route S; `ECD1` reported as a range. Parked. | `docs/research/designs/p5_medikids_stage2_design.md` |
