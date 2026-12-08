@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROMPT estimate: permanently extending the expanded premium tax
+credit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff; --wash: #f2f6f6; --ink: #16191d; --muted: #4e5c5e; --rule: #d2dfe0; --accent: #0f5c66;
+  --serif: "Libre Caslon Text", Georgia, serif; --display: "Newsreader", Georgia, serif; --sans: "Jost", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); }
+body { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 1.62; }
+main { max-width: 980px; margin: 0 auto; padding: 48px 24px 96px; }
+main > *, main section > * { max-width: 680px; margin-left: auto; margin-right: auto; }
+main section > .table-wrap, main section > .table-title, main section > .table-note { max-width: 960px; }
+main > section, main section > section { max-width: none; }
+
+.label-note { background: var(--wash); border-left: 3px solid var(--accent); padding: 14px 18px; margin-bottom: 40px;
+  font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.label-note p { margin: 0; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.22; color: var(--ink); }
+h1 { font-size: 34px; margin: 0 auto 18px; }
+h1.annex { font-size: 27px; margin-top: 88px; padding-top: 28px; border-top: 2px solid var(--ink); }
+h2 { font-size: 23px; margin: 44px auto 10px; }
+h3 { font-size: 19px; margin: 32px auto 8px; }
+
+main > section.level1:first-of-type > h1 + p { font-family: var(--sans); font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 28px; }
+main > section.level1:first-of-type > h1 + p strong { color: var(--ink); font-weight: 600; }
+
+p, li { margin: 0 0 14px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 8px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em; color: var(--muted); }
+a { color: var(--accent); text-underline-offset: 2px; }
+strong { font-weight: 700; }
+
+.table-title { margin-top: 30px; }
+.table-title p { font-family: var(--sans); font-size: 15px; color: var(--muted); margin: 0 0 8px; }
+.table-title strong { display: block; font-weight: 600; font-size: 16px; color: var(--ink); }
+.table-wrap { overflow-x: auto; margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 14px; line-height: 1.35;
+  font-variant-numeric: tabular-nums; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+col { width: auto !important; }
+td:first-child { min-width: 190px; }
+thead th:not(:first-child) { white-space: nowrap; }
+thead th { font-weight: 600; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
+th, td { padding: 7px 10px; }
+th:first-child, td:first-child { padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+tbody tr:has(td:first-child > strong) td { border-top: 1px solid var(--rule); }
+.table-note p { font-family: var(--sans); font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0 0 24px; }
+
+section.footnotes, .footnotes { font-family: var(--sans); font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.footnotes hr { border: 0; border-top: 1px solid var(--rule); margin: 36px 0 16px; width: 140px; }
+.footnotes ol { padding-left: 18px; }
+.footnote-ref { font-family: var(--sans); font-size: 0.72em; text-decoration: none; }
+.footnote-back { text-decoration: none; }
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  main { padding: 28px 16px 64px; }
+  h1 { font-size: 27px; }
+  h1.annex { font-size: 23px; }
+  h2 { font-size: 20px; }
+  table { font-size: 13px; }
+}
+@media print {
+  main { padding: 0; }
+  .table-wrap { overflow: visible; }
+  a { color: var(--ink); }
+}
+</style>
+</head>
+<body>
+<main>
+<div class="label-note">
+<p><strong>PROMPT model estimate. Not a product of the Congressional
+Budget Office.</strong> This letter follows the form of CBO’s cost
+estimates and letters (<code>cbo_memo_template.md</code>) so that its
+numbers can be read beside CBO’s. The estimates are PROMPT v0.1.10
+(<code>d72</code>), an experimental, unreleased model. Annexes A and B,
+which compare the model with CBO and assess it, are outside that form.
+<strong>For the same policy, CBO estimated a deficit increase of $350
+billion over 2026-2035 (publication 61734), against PROMPT’s $475
+billion here; Annex A explains the gap.</strong></p>
+</div>
+<section
+id="budgetary-and-coverage-effects-of-permanently-extending-the-expanded-premium-tax-credit"
+class="level1">
+<h1>Budgetary and Coverage Effects of Permanently Extending the Expanded
+Premium Tax Credit</h1>
+<p><strong>Re:</strong> Estimated effects of permanently extending the
+expanded premium tax credit, and of three alternatives, on the federal
+deficit, health insurance coverage and benchmark premiums<br />
+<strong>Date:</strong> December 8, 2026<br />
+<strong>Window:</strong> Fiscal years 2026-2035 (budget); calendar years
+2026-2035 (coverage and premiums)</p>
+<p>This letter responds to a request from the PROMPT project lead for an
+estimate, made with the PROMPT microsimulation model, of the effects of
+permanently extending the expanded premium tax credit (PTC) that was
+available from 2021 through 2025. The questions were:</p>
+<ul>
+<li>How would a permanent extension change the federal deficit and the
+number of people with health insurance?</li>
+<li>How would it change benchmark premiums in the marketplaces?</li>
+<li>How would new coverage and credits be distributed by income?</li>
+<li>How would a temporary extension through 2028, and two less generous
+designs, compare?</li>
+</ul>
+<p>The estimates are relative to current law as reflected in CBO’s
+February 2026 projections of health insurance coverage.<a href="#fn1"
+class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>
+PROMPT estimates that permanently extending the expanded credit would
+increase federal deficits by $475 billion over the 2026-2035 period. The
+number of people with health insurance would increase by 3.7 million in
+each year, on average, rising from 3.4 million in 2026 to 4.0 million in
+2035.</p>
+<p>The estimate assumes the policy is in effect for all of calendar year
+2026 and that people, insurers and employers respond fully in that
+year.<a href="#fn2" class="footnote-ref" id="fnref2"
+role="doc-noteref"><sup>2</sup></a> Budget estimates are in nominal
+dollars by fiscal year; coverage and premium estimates are by calendar
+year and cover people under age 65.</p>
+<section id="policy" class="level2">
+<h2>Policy</h2>
+<p>Under current law, people with income from 100 percent to 400 percent
+of the federal poverty guidelines (FPL) who buy coverage through a
+marketplace receive a credit that limits what they pay for a benchmark
+plan to a set share of income, from 2.10 percent to 9.96 percent in
+2026. People with income above 400 percent of FPL receive no credit. The
+expanded credit lowers those shares at every income level, to zero for
+people with income up to 150 percent of FPL, and caps the share at 8.5
+percent of income with no upper income limit. Under a permanent
+extension the expanded shares are fixed and are not indexed.</p>
+<div class="table-title">
+<p><strong>Table 1. Maximum Contribution for a Benchmark Plan,
+2026</strong><br />
+Percentage of household income</p>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Income (percentage of FPL)</th>
+<th style="text-align: right;">Current law</th>
+<th style="text-align: right;">Expanded credit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 to 133</td>
+<td style="text-align: right;">2.10</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>133 to 150</td>
+<td style="text-align: right;">3.14 to 4.19</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>150 to 200</td>
+<td style="text-align: right;">4.19 to 6.60</td>
+<td style="text-align: right;">0 to 2.0</td>
+</tr>
+<tr>
+<td>200 to 250</td>
+<td style="text-align: right;">6.60 to 8.44</td>
+<td style="text-align: right;">2.0 to 4.0</td>
+</tr>
+<tr>
+<td>250 to 300</td>
+<td style="text-align: right;">8.44 to 9.96</td>
+<td style="text-align: right;">4.0 to 6.0</td>
+</tr>
+<tr>
+<td>300 to 400</td>
+<td style="text-align: right;">9.96</td>
+<td style="text-align: right;">6.0 to 8.5</td>
+</tr>
+<tr>
+<td>400 and above</td>
+<td style="text-align: right;">not eligible</td>
+<td style="text-align: right;">8.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside id="footnotes" class="footnotes footnotes-end-of-section"
+role="doc-footnote">
+<hr />
+<ol>
+<li id="fn1"><p>CBO, <em>Federal Subsidies for Health Insurance: 2026 to
+2036</em> (February 2026; publication 62539). PROMPT aligns its baseline
+marketplace and Medicaid enrollment to those projections in each year.<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>CBO’s comparable estimates assumed enactment on
+September 30, 2025 (permanent extension, publication 61734) and December
+15, 2025 (S. 3385), with smaller effects in 2026.<a href="#fnref2"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</aside>
+</section>
+<section id="budget-effects" class="level2">
+<h2>Budget Effects</h2>
+<p>The $475 billion increase in the deficit over 2026-2035 has three
+parts (see Table 2):</p>
+<ul>
+<li><strong>Premium tax credits</strong> would rise by $572 billion.
+People already enrolled would receive larger credits, and more people
+would enroll.</li>
+<li><strong>Medicaid and CHIP outlays</strong> would rise by $14
+billion. Most of the increase is for children who are already enrolled
+in Medicaid or CHIP alongside a parent’s employment-based plan and whose
+primary coverage becomes Medicaid or CHIP when the family leaves that
+plan. The estimate prices them at the full federal cost per enrollee, so
+it is an upper bound.</li>
+<li><strong>Revenues</strong> would rise by $111 billion, which reduces
+the deficit. Some employers would stop offering health insurance, and
+compensation would shift from tax-excluded health benefits to taxable
+wages, raising income and payroll taxes.</li>
+</ul>
+<p>Over the first five years, 2026-2030, the deficit would increase by
+$198 billion. Annual costs grow over the decade because premiums and
+incomes grow and because enrollment in the marketplaces recovers in
+later years of CBO’s baseline.</p>
+<div class="table-title">
+<p><strong>Table 2. Estimated Budgetary Effects of Permanently Extending
+the Expanded Premium Tax Credit</strong><br />
+Billions of dollars, by fiscal year</p>
+</div>
+<div class="table-wrap">
+<table style="width:100%;">
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">2026</th>
+<th style="text-align: right;">2027</th>
+<th style="text-align: right;">2028</th>
+<th style="text-align: right;">2029</th>
+<th style="text-align: right;">2030</th>
+<th style="text-align: right;">2031</th>
+<th style="text-align: right;">2032</th>
+<th style="text-align: right;">2033</th>
+<th style="text-align: right;">2034</th>
+<th style="text-align: right;">2035</th>
+<th style="text-align: right;">2026-2030</th>
+<th style="text-align: right;">2026-2035</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Premium tax credit</td>
+<td style="text-align: right;">36.4</td>
+<td style="text-align: right;">47.1</td>
+<td style="text-align: right;">47.6</td>
+<td style="text-align: right;">50.4</td>
+<td style="text-align: right;">54.0</td>
+<td style="text-align: right;">58.5</td>
+<td style="text-align: right;">62.8</td>
+<td style="text-align: right;">66.7</td>
+<td style="text-align: right;">71.7</td>
+<td style="text-align: right;">76.4</td>
+<td style="text-align: right;">235.5</td>
+<td style="text-align: right;">571.6</td>
+</tr>
+<tr>
+<td>Medicaid and CHIP</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">1.2</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">1.8</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">5.8</td>
+<td style="text-align: right;">14.2</td>
+</tr>
+<tr>
+<td>Revenues from the shift to taxable wages</td>
+<td style="text-align: right;">6.9</td>
+<td style="text-align: right;">8.6</td>
+<td style="text-align: right;">8.6</td>
+<td style="text-align: right;">9.4</td>
+<td style="text-align: right;">10.2</td>
+<td style="text-align: right;">11.3</td>
+<td style="text-align: right;">12.4</td>
+<td style="text-align: right;">13.5</td>
+<td style="text-align: right;">14.4</td>
+<td style="text-align: right;">15.6</td>
+<td style="text-align: right;">43.7</td>
+<td style="text-align: right;">111.0</td>
+</tr>
+<tr>
+<td><strong>Increase in the deficit</strong></td>
+<td style="text-align: right;"><strong>30.6</strong></td>
+<td style="text-align: right;"><strong>39.6</strong></td>
+<td style="text-align: right;"><strong>40.1</strong></td>
+<td style="text-align: right;"><strong>42.2</strong></td>
+<td style="text-align: right;"><strong>45.1</strong></td>
+<td style="text-align: right;"><strong>48.6</strong></td>
+<td style="text-align: right;"><strong>51.9</strong></td>
+<td style="text-align: right;"><strong>54.9</strong></td>
+<td style="text-align: right;"><strong>59.1</strong></td>
+<td style="text-align: right;"><strong>62.8</strong></td>
+<td style="text-align: right;"><strong>197.5</strong></td>
+<td style="text-align: right;"><strong>474.7</strong></td>
+</tr>
+<tr>
+<td><em>Memorandum: debt service</em></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">not estimated</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-note">
+<p>Sources: PROMPT v0.1.10;
+<code>results/cbo_memo/budget_fy.csv</code>.<br />
+The premium tax credit line combines outlays and the reduction in
+revenues; the model does not separate them. Revenues combine income and
+payroll taxes, on-budget and off-budget. Fiscal year amounts are 75
+percent of the same calendar year plus 25 percent of the prior calendar
+year, so 2026 holds three quarters of a year of effects. Medicaid and
+CHIP are priced at CBO’s federal cost per enrollee by eligibility group;
+the value of the tax exclusion per worker grows with JCT’s projection.<a
+href="#fn3" class="footnote-ref" id="fnref3"
+role="doc-noteref"><sup>3</sup></a> Payments to the Basic Health Program
+and section 1332 waiver states are not estimated. Components may not sum
+to totals because of rounding.</p>
+</div>
+<aside id="footnotes-2" class="footnotes footnotes-end-of-section"
+role="doc-footnote">
+<hr />
+<ol start="3">
+<li id="fn3"><p>Methods: <code>choice_model/README.md</code>; the
+federal ledger is <code>choice_model/R/18_ledger.R</code>. Medicaid
+prices are from CBO publication 62539, Tables A-1 and A-2.<a
+href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</aside>
+</section>
+<section id="coverage-effects" class="level2">
+<h2>Coverage Effects</h2>
+<p>PROMPT estimates that, in each year from 2026 to 2035, 3.7 million
+more people would have health insurance, on average. By source of
+coverage:<a href="#fn4" class="footnote-ref" id="fnref4"
+role="doc-noteref"><sup>4</sup></a></p>
+<ul>
+<li>6.7 million more people would enroll through the marketplaces;</li>
+<li>0.4 million more would be enrolled in Medicaid or CHIP;</li>
+<li>0.1 million fewer would buy nongroup coverage outside the
+marketplaces; and</li>
+<li>3.3 million fewer would have employment-based coverage.</li>
+</ul>
+<p>The marketplace increase is the largest component because lower net
+premiums draw in people who would otherwise be uninsured or covered by
+an employer. About 2.6 million workers would lose an employer’s offer of
+coverage in 2026. The decline in employment-based coverage comes from
+firms that stop offering coverage, because the marketplace option
+becomes more valuable to their workers, and from workers and family
+members who leave an employer plan for the marketplace.</p>
+<div class="table-title">
+<p><strong>Table 3. Estimated Changes in Coverage Under a Permanent
+Extension</strong><br />
+Millions of people under age 65, by calendar year</p>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">2026</th>
+<th style="text-align: right;">2028</th>
+<th style="text-align: right;">2030</th>
+<th style="text-align: right;">2035</th>
+<th style="text-align: right;">Average, 2026-2035</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Marketplace</td>
+<td style="text-align: right;">6.7</td>
+<td style="text-align: right;">6.0</td>
+<td style="text-align: right;">6.4</td>
+<td style="text-align: right;">7.4</td>
+<td style="text-align: right;">6.7</td>
+</tr>
+<tr>
+<td>Medicaid and CHIP</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.4</td>
+</tr>
+<tr>
+<td>Nongroup outside the marketplaces</td>
+<td style="text-align: right;">-0.2</td>
+<td style="text-align: right;">*</td>
+<td style="text-align: right;">-0.1</td>
+<td style="text-align: right;">-0.2</td>
+<td style="text-align: right;">-0.1</td>
+</tr>
+<tr>
+<td>Employment-based</td>
+<td style="text-align: right;">-3.5</td>
+<td style="text-align: right;">-2.9</td>
+<td style="text-align: right;">-3.1</td>
+<td style="text-align: right;">-3.7</td>
+<td style="text-align: right;">-3.3</td>
+</tr>
+<tr>
+<td><strong>Insured</strong></td>
+<td style="text-align: right;"><strong>3.4</strong></td>
+<td style="text-align: right;"><strong>3.5</strong></td>
+<td style="text-align: right;"><strong>3.6</strong></td>
+<td style="text-align: right;"><strong>4.0</strong></td>
+<td style="text-align: right;"><strong>3.7</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-note">
+<p>Source: PROMPT v0.1.10;
+<code>results/cbo_memo/coverage_cy.csv</code>. * = between -50,000 and
+zero.</p>
+</div>
+<aside id="footnotes-3" class="footnotes footnotes-end-of-section"
+role="doc-footnote">
+<hr />
+<ol start="4">
+<li id="fn4"><p>Changes in coverage are counted by each person’s primary
+source, so the components sum to the change in the number of insured
+people. People with both employment-based coverage and Medicaid or CHIP
+are counted as having employment-based coverage.<a href="#fnref4"
+class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</aside>
+</section>
+<section id="premium-effects" class="level2">
+<h2>Premium Effects</h2>
+<p>Benchmark premiums in the marketplaces would be 7.1 percent lower, on
+average, over 2026-2035: 5.1 percent lower in 2026, 8.3 percent lower in
+2028 and 6.7 percent lower in 2035. The expanded credit draws healthier
+people into the marketplaces, which lowers insurers’ average costs. The
+effect is largest in 2028 and 2029, when marketplace enrollment under
+current law is smallest and the people who remain are, on average, less
+healthy.</p>
+</section>
+<section id="distribution-by-income" class="level2">
+<h2>Distribution by Income</h2>
+<p>In 2026, 37 percent of the added credits ($17.8 billion) and 32
+percent of the increase in the number of insured people (1.1 million)
+would go to people with income at or above 400 percent of FPL (see Table
+4). The credits to that group are large relative to its coverage gain
+because, under current law, people at that income receive no credit:
+those who already buy marketplace coverage would receive one, and about
+half of the group’s 3.0 million increase in marketplace enrollment is
+matched by a decline in employment-based coverage.<a href="#fn5"
+class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a></p>
+<div class="table-title">
+<p><strong>Table 4. Estimated Effects of a Permanent Extension by
+Income, 2026</strong></p>
+</div>
+<div class="table-wrap">
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>Income (percentage of FPL)</th>
+<th style="text-align: right;">Change in insured (millions)</th>
+<th style="text-align: right;">Change in marketplace enrollment
+(millions)</th>
+<th style="text-align: right;">Change in credits (billions of
+dollars)</th>
+<th style="text-align: right;">Share of the change in credits
+(percent)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Below 138</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">2.3</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>138 to 200</td>
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">8.8</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>200 to 400</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">19.6</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td>400 to 600</td>
+<td style="text-align: right;">0.7</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">10.7</td>
+<td style="text-align: right;">22</td>
+</tr>
+<tr>
+<td>600 and above</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">7.2</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>3.4</strong></td>
+<td style="text-align: right;"><strong>6.7</strong></td>
+<td style="text-align: right;"><strong>48.6</strong></td>
+<td style="text-align: right;"><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-note">
+<p>Source: PROMPT v0.1.10, static 2026 estimate;
+<code>results/grid/grid_static_bands.csv</code>. At the 2026 inputs used
+here, the estimated credit per new enrollee above 400 percent of FPL is
+about 1.9 times CBO’s comparable 2024 estimate (about 1.6 times at CBO’s
+2024 inputs), so the dollar amounts in the two highest bands are the
+least certain in this letter. Income is annual modified adjusted gross
+income; eligibility for the credit depends on projected income, so some
+people in the lowest band receive credits. Changes in credits include
+larger credits to people who would be enrolled under current law.</p>
+</div>
+<aside id="footnotes-4" class="footnotes footnotes-end-of-section"
+role="doc-footnote">
+<hr />
+<ol start="5">
+<li id="fn5"><p>In that income group, marketplace enrollment rises by
+3.0 million and employment-based coverage falls by 1.5 million.
+Eligibility for the credit depends on projected income, so some of the
+400-percent-and-above group under current law already receive a
+credit.<a href="#fnref5" class="footnote-back"
+role="doc-backlink">↩︎</a></p></li>
+</ol>
+</aside>
+</section>
+<section id="temporary-extension-through-2028" class="level2">
+<h2>Temporary Extension Through 2028</h2>
+<p>A version of the policy that expires after 2028 (as in S. 3385) would
+increase deficits by $114 billion over 2026-2035. In 2028, 4.1 million
+more people would be insured:</p>
+<ul>
+<li>5.5 million more would enroll through the marketplaces;</li>
+<li>0.3 million more would be enrolled in Medicaid or CHIP;</li>
+<li>0.1 million fewer would buy nongroup coverage outside the
+marketplaces; and</li>
+<li>1.6 million fewer would have employment-based coverage.</li>
+</ul>
+<p>Benchmark premiums would be 8.9 percent lower in 2028. Following
+CBO’s estimate for S. 3385, the estimate assumes that fewer employers
+would stop offering coverage than under a permanent extension. As a
+result, fewer workers would lose an employer offer and become uninsured,
+and the coverage gain in 2028 would be larger than under the permanent
+extension (3.5 million) even though the cost is lower. The estimate
+assumes the policy is in effect for all of 2026 and that no effects
+persist after 2028.</p>
+</section>
+<section id="less-generous-designs" class="level2">
+<h2>Less Generous Designs</h2>
+<p>Two designs between current law and the expanded credit were also
+estimated. The <strong>low</strong> design restores the contribution
+percentages originally set in 2014 (2.0 percent to 9.5 percent), without
+later indexing, and keeps the 400 percent of FPL limit. The
+<strong>medium</strong> design sets each percentage halfway between the
+low design and the expanded credit and extends eligibility to 600
+percent of FPL, with contributions capped at 9.0 percent of income above
+400 percent. Both are fixed over the decade.</p>
+<div class="table-title">
+<p><strong>Table 5. Estimated Effects of Alternative
+Designs</strong></p>
+</div>
+<div class="table-wrap">
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">Low</th>
+<th style="text-align: right;">Medium</th>
+<th style="text-align: right;">Expanded credit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change in insured, 2026 (millions)</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">3.4</td>
+</tr>
+<tr>
+<td>Change in insured, average 2028-2034 (millions)</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">3.7</td>
+</tr>
+<tr>
+<td>Change in employment-based coverage, 2026 (millions)</td>
+<td style="text-align: right;">-0.1</td>
+<td style="text-align: right;">-2.1</td>
+<td style="text-align: right;">-3.5</td>
+</tr>
+<tr>
+<td>Change in benchmark premium, 2026 (percent)</td>
+<td style="text-align: right;">-0.4</td>
+<td style="text-align: right;">-2.9</td>
+<td style="text-align: right;">-5.1</td>
+</tr>
+<tr>
+<td>Increase in the deficit, 2026-2034 (billions of dollars)</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">412</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-note">
+<p>Source: PROMPT v0.1.10; <code>results/grid/</code>
+(<code>grid_results.md</code>). Budget amounts are by fiscal year; the
+estimates for the alternatives end in 2034.</p>
+</div>
+<p>The low design’s effect grows over time because current-law
+percentages rise with premium growth while the low design’s are fixed.
+The medium design produces about half of the coverage gain of the
+expanded credit for about half of the cost, but a larger share of its
+employment-based decline, because its eligibility above 400 percent of
+FPL leads some employers to stop offering coverage.</p>
+</section>
+<section id="timing" class="level2">
+<h2>Timing</h2>
+<p>Effects in the first year of a policy enacted after insurers set
+premiums and after open enrollment begins are usually smaller than in
+later years, and some effects of a temporary policy persist for a year
+or more after it ends. These estimates include neither: every year is a
+full-effect year. For a policy enacted in 2027 or later, the first-year
+cost and coverage effects would be smaller than shown here, and a
+temporary extension would have some effects after it expires.</p>
+<p>I hope this information is helpful.</p>
+<p>PROMPT project, model version 0.1.10</p>
+</section>
+</section>
+<section
+id="annex-a.-where-prompt-is-similar-to-cbo-and-where-it-differs"
+class="level1 annex">
+<h1 class="annex">Annex A. Where PROMPT Is Similar to CBO and Where It
+Differs</h1>
+<p>This annex is outside the letter’s form. It compares the estimate
+above with CBO’s and with how CBO builds its estimates.</p>
+<section id="the-numbers-side-by-side" class="level2">
+<h2>The numbers side by side</h2>
+<div class="table-wrap">
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">PROMPT v0.1.10</th>
+<th style="text-align: right;">CBO</th>
+<th style="text-align: right;">Ratio</th>
+<th>What it tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deficit, permanent extension, 2026-2035</td>
+<td style="text-align: right;">$475B</td>
+<td style="text-align: right;">$350B (61734)</td>
+<td style="text-align: right;">1.36</td>
+<td>Held out, but PROMPT’s 2026 is a full year</td>
+</tr>
+<tr>
+<td>Deficit, permanent extension, 2028-2035</td>
+<td style="text-align: right;">$405B</td>
+<td style="text-align: right;">$294B (61734)</td>
+<td style="text-align: right;">1.37</td>
+<td>Held out; <strong>fail</strong></td>
+</tr>
+<tr>
+<td>Insured, permanent, average 2028-2035</td>
+<td style="text-align: right;">3.75M</td>
+<td style="text-align: right;">3.66M (61734)</td>
+<td style="text-align: right;">1.03</td>
+<td>Mostly fitted (see below); pass</td>
+</tr>
+<tr>
+<td>Benchmark premium, average 2027-2035</td>
+<td style="text-align: right;">-7.3%</td>
+<td style="text-align: right;">about -8.2% (61734, derived)</td>
+<td style="text-align: right;"></td>
+<td>Held out; pass</td>
+</tr>
+<tr>
+<td>Insured, temporary, 2028</td>
+<td style="text-align: right;">4.06M</td>
+<td style="text-align: right;">4.0M (S. 3385)</td>
+<td style="text-align: right;">1.02</td>
+<td>Largely implied by the fit; pass</td>
+</tr>
+<tr>
+<td>Marketplace, temporary, 2028</td>
+<td style="text-align: right;">5.50M</td>
+<td style="text-align: right;">6.2M</td>
+<td style="text-align: right;">0.89</td>
+<td>Held out; <strong>fail, narrowly</strong></td>
+</tr>
+<tr>
+<td>Benchmark premium, temporary, 2028</td>
+<td style="text-align: right;">-8.9%</td>
+<td style="text-align: right;">-9.0%</td>
+<td style="text-align: right;"></td>
+<td>Held out; pass</td>
+</tr>
+<tr>
+<td>Employment-based, temporary, 2028</td>
+<td style="text-align: right;">-1.65M</td>
+<td style="text-align: right;">-2.1M</td>
+<td style="text-align: right;">0.78</td>
+<td>Fitted statically to -2.1M; drifts on the path</td>
+</tr>
+<tr>
+<td>Nongroup outside marketplaces, temporary, 2028</td>
+<td style="text-align: right;">-0.06M</td>
+<td style="text-align: right;">-0.5M</td>
+<td style="text-align: right;"></td>
+<td>Held out; miss</td>
+</tr>
+<tr>
+<td>Deficit, temporary, credit years 2027-2028</td>
+<td style="text-align: right;">$75.7B</td>
+<td style="text-align: right;">$60.5-66.1B (S. 3385, two window
+readings)</td>
+<td style="text-align: right;">1.14-1.25</td>
+<td>Held out; indeterminate</td>
+</tr>
+<tr>
+<td>Net cost relative to gross credit cost, 2028-2035</td>
+<td style="text-align: right;">0.83</td>
+<td style="text-align: right;">about 0.81 (60437’s ratio, assumed for
+61734)</td>
+<td style="text-align: right;"></td>
+<td>Inferred, not a test</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All rows were registered before the runs
+(<code>cbo_comparison_results.md</code>,
+<code>vintage61734_path_results.md</code>). <strong>The headline
+difference is cost: PROMPT’s deficit is about 35 to 37 percent above
+CBO’s for the same policy.</strong> CBO does not publish the gross
+credit cost for 61734. If its offsets are the same share of gross cost
+as in its 2024 estimate (60437), the gap is in the credit itself, not
+the offsets; that is an inference, not a test. Coverage and premiums are
+close.</p>
+</section>
+<section id="similar" class="level2">
+<h2>Similar</h2>
+<ol type="1">
+<li><strong>Model structure.</strong> Like CBO’s HISIM2, PROMPT is a
+microsimulation of health insurance units built on the CPS ASEC. It uses
+nested logit choice for single people and a generalized nested logit for
+families, reprices nongroup premiums as the risk pool changes, and lets
+employers drop coverage while holding total compensation fixed, so wages
+rise.</li>
+<li><strong>Counting.</strong> Coverage changes are counted by primary
+source, so the components sum to the net change, as in CBO’s
+letters.</li>
+<li><strong>Baseline and prices.</strong> PROMPT aligns marketplace and
+Medicaid enrollment to CBO’s February 2026 projections each year. It
+prices Medicaid at CBO’s cost per enrollee and grows the value of the
+tax exclusion with JCT’s projection.</li>
+<li><strong>Health spending.</strong> Spending is benchmarked, as in
+HISIM2, to National Health Expenditure Accounts totals and MEPS
+distributions, at about $6,700 per person under 65 in 2015. The choice
+model then divides that spending by 1.1253 (D1), a departure from
+HISIM2.</li>
+</ol>
+</section>
+<section id="different" class="level2">
+<h2>Different</h2>
+<ol type="1">
+<li><strong>PROMPT’s behavioral parameters are fitted to CBO’s answers;
+CBO’s are not.</strong> The price coefficient (<code>beta</code>) and
+the employer-offer response (<code>offer_kappa</code>) are set so the
+model reproduces CBO’s June 2024 estimate of a permanent extension: 3.4
+million more insured and 3.5 million fewer with employment-based
+coverage. The temporary-policy employer response is fitted to S. 3385’s
+-2.1 million. CBO sets its price coefficient from the economic
+literature. <strong>Agreement with CBO on coverage totals is therefore
+calibration, not validation.</strong> It is the most important thing to
+know about the model.</li>
+<li><strong>The fit target understates steady state.</strong> CBO’s 3.4
+million averages in a year with no effect; its steady state is about 3.6
+to 4.0 million (D40). PROMPT’s fitted price coefficient (8.3e-4) is far
+below the roughly 2.3e-3 implied by Finkelstein, Hendren and Shepard
+(2019) for low-income Massachusetts enrollees.</li>
+<li><strong>The fitted parameters depend on the input vintage.</strong>
+Reproducing CBO’s coverage totals at CBO’s June 2024 schedule and
+premiums required a price coefficient 61 percent larger and an employer
+response 36 percent larger
+(<code>vintage60437_static_results.md</code>). The price response is not
+a stable structural estimate, and the low and medium designs extrapolate
+it.</li>
+<li><strong>Specification departures from HISIM2:</strong>
+<ul>
+<li>one price coefficient where HISIM2 has two (single and multiperson
+units);</li>
+<li>an uninsured bad-debt term that matches neither published HISIM2
+version, with its parameter fitted under it;</li>
+<li>charity-care scaling at all incomes, where CBO’s 2021 description
+limits it to lower-income people;</li>
+<li>lowest-price bronze and gold plans by state, where CBO used
+state-average tier prices;</li>
+<li>employer decisions made by worker wage cells, where CBO builds
+synthetic firms and uses the firm-average value of coverage (CBO warns
+that worker-level targeting is too responsive);</li>
+<li>employers can drop coverage but not add it.</li>
+</ul></li>
+<li><strong>Timing.</strong> Each PROMPT year is a static equilibrium:
+no first-year ramp and no persistence after a temporary policy ends. CBO
+handles timing outside HISIM2. PROMPT’s 2026 is high relative to CBO’s
+by construction.</li>
+<li><strong>Baseline and law vintage.</strong> CBO’s 61734 used its
+August 2025 baseline; PROMPT aligns to February 2026. Of P.L. 119-21’s
+marketplace provisions, PROMPT models only the section 71301 eligibility
+bar, off by default; the rest enter through the alignment to CBO’s
+enrollment levels.</li>
+<li><strong>Ledger scope.</strong> PROMPT does not estimate Basic Health
+Program or section 1332 pass-through payments (about 5 percent of CBO’s
+deficit in 60437), employer penalties, or other small outlay changes. It
+does not split the credit into outlays and revenues, holds marginal tax
+rates at 2026 levels, prices Medicaid at average cost, and converts
+calendar to fiscal years with a fixed 75/25 rule. CBO’s timing
+convention is not published.</li>
+<li><strong>Medicaid mechanism.</strong> CBO attributes its Medicaid
+gain primarily to fewer employer offers. In PROMPT (measured at the
+earlier <code>s14</code> version, not re-run at <code>d72</code>) about
+83 percent of the family Medicaid gain is children already enrolled in
+Medicaid alongside employer coverage whose primary source changes
+(<code>p3_dual_convention.md</code>). Without that reclassification the
+model’s Medicaid gain is about 0.1 million, not 0.5 million.</li>
+<li><strong>Base-year marketplace.</strong> PROMPT’s 2026 marketplace
+population is calibrated to CMS enrollment, which includes people CBO
+estimates overstated their income (2.3 million in 2025, publication
+61506). The model does not remove them (D9).</li>
+<li><strong>Population and taxes.</strong> PROMPT reweights to the
+Social Security area population under 65 (283.4 million in 2026). HISIM2
+models the civilian noninstitutionalized population (about 275 million),
+so PROMPT’s responses apply to about 3 percent more people. PROMPT
+computes taxes with PolicyEngine; CBO uses TAXSIM and its own tax-data
+income adjustments.</li>
+</ol>
+</section>
+</section>
+<section id="annex-b.-strengths-and-weaknesses-of-the-model"
+class="level1 annex">
+<h1 class="annex">Annex B. Strengths and Weaknesses of the Model</h1>
+<section id="strengths" class="level2">
+<h2>Strengths</h2>
+<ol type="1">
+<li><strong>It tracks CBO’s coverage and premium paths without
+refitting.</strong> On the 61734 path for 2028-2035, insured is 3.75
+million against 3.66 million and the benchmark premium is 7.3 percent
+lower against about 8.2 percent. For the temporary extension in 2028,
+insured (4.06 against 4.0 million) and the premium (-8.9 against -9.0
+percent) pass. The premium results are held out but path-dependent:
+statically the benchmark effect misses (-5.1 against -7.6 percent), and
+the path reaches CBO’s range because the aligned baseline pool in
+2027-2029 is small and less healthy. The insured results mostly test
+drift over time, because the level is fitted.</li>
+<li><strong>Cost growth matches CBO.</strong> Credit growth over
+2028-2035 is 7.1 percent a year, a narrow pass against CBO’s 5.4 to 5.8
+percent. An exploratory adjustment that removes the baseline’s
+marketplace recovery gives 5.4 percent, the same as CBO’s deficit
+growth.</li>
+<li><strong>The offsets look proportionate (inferred).</strong> Net cost
+is 83 percent of gross credit cost, against 81 percent if 61734 has
+60437’s ratio. CBO does not publish 61734’s gross cost, so this is not a
+test.</li>
+<li><strong>The cost level brackets CBO.</strong> At CBO’s June 2024
+premiums and schedule, with parameters refit to CBO’s coverage totals at
+those inputs, PROMPT’s credit cost is 10 to 13 percent below CBO’s; at
+actual 2026 inputs it is 36 percent above. Premium levels explain little
+of the high side: CBO’s own revision of its premium projections points
+to a matched scale near 1.0. Baseline credits under current law in 2026
+match CBO’s closely ($102 billion against $105 billion).</li>
+<li><strong>Other held-out tests.</strong> The family-glitch fix’s
+nongroup, employer and uninsured effects (58313) pass, the employer
+effect at the edge of its band, though too large a share of the coverage
+gain comes from the uninsured (0.74 against CBO’s 0.44). The uninsured
+share of people losing Medicaid under work requirements (61837) passes.
+Medicaid’s response to a permanent extension matches CBO (+0.48 million
+against +0.5 million), but through reclassification of already-enrolled
+children (Annex A, item 8), not CBO’s mechanism.</li>
+<li><strong>Process.</strong> Every comparison with CBO is registered
+before it runs, including the expected mechanism, and misses are
+reported rather than refit. The default model is frozen behind
+bit-identity tests.</li>
+</ol>
+</section>
+<section id="weaknesses" class="level2">
+<h2>Weaknesses</h2>
+<ol type="1">
+<li><strong>The cost is too high at current inputs.</strong> The
+ten-year deficit is $475 billion against CBO’s $350 billion. The causes
+are named but not sized: credits per enrollee above 400 percent of FPL,
+the insured gain rising to 4.0 million by 2035 while CBO’s stays near
+3.8 million, and, to a small degree at most, 2026 premium levels. The
+section 71301 eligibility bar is ruled out as a cause.</li>
+<li><strong>The income mix of new enrollees is wrong where the policy is
+most contested.</strong> At CBO’s 2024 inputs, people at or above 400
+percent of FPL are 35 percent of new enrollees in PROMPT against 51
+percent in CBO’s estimate, and the credit per such enrollee is 1.56
+times CBO’s. Table 4’s upper-income dollars are where the letter is most
+likely to overstate. The owner closed this as bounded, not resolved
+(D34c).</li>
+<li><strong>Coverage agreement is built in.</strong> The insured and
+employer totals are fitted, the fit target understates CBO’s steady
+state, and the fitted parameters move by 36 to 63 percent across input
+vintages.</li>
+<li><strong>Composition misses.</strong> Nongroup coverage outside the
+marketplaces falls by 0.25 million in 2026 against CBO’s 0.5 million,
+and by 0.06 million in 2028 under the temporary extension. The
+family-glitch fix’s Medicaid effect is 2.2 times CBO’s. Under a repeal
+of the Medicaid expansion, the uninsured share of people losing Medicaid
+is 0.63, above CBO’s implied 0.38 to 0.56. The static 2026 benchmark
+effect (-5.1 percent) is short of CBO’s (-7.6 percent) and reaches CBO’s
+range only on the projection path.</li>
+<li><strong>No uncertainty ranges yet.</strong> Every number in the
+letter is a point estimate from an unreleased model version. Ranges
+(finish line item 4) are not done.</li>
+<li><strong>No timing model.</strong> First-year ramps and persistence
+after expiry, which drive CBO’s early-year and post-expiry numbers, are
+absent.</li>
+</ol>
+</section>
+<section id="how-to-read-the-letter" class="level2">
+<h2>How to read the letter</h2>
+<p>Read the coverage and premium numbers as close to what CBO’s method
+would produce, partly by construction. Read the dollar numbers as
+upper-leaning: about a third above CBO’s for the same policy, most
+likely concentrated in credits to people above 400 percent of FPL.
+Comparisons across designs (Table 5) are more reliable than any single
+level if the level gap is roughly proportional across designs, which has
+not been tested; the low and medium designs also extrapolate a fitted
+price response. Medicaid dollars are an upper bound.</p>
+</section>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$pagetitle$</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff; --wash: #f2f6f6; --ink: #16191d; --muted: #4e5c5e; --rule: #d2dfe0; --accent: #0f5c66;
+  --serif: "Libre Caslon Text", Georgia, serif; --display: "Newsreader", Georgia, serif; --sans: "Jost", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); }
+body { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 1.62; }
+main { max-width: 980px; margin: 0 auto; padding: 48px 24px 96px; }
+main > *, main section > * { max-width: 680px; margin-left: auto; margin-right: auto; }
+main section > .table-wrap, main section > .table-title, main section > .table-note { max-width: 960px; }
+main > section, main section > section { max-width: none; }
+
+.label-note { background: var(--wash); border-left: 3px solid var(--accent); padding: 14px 18px; margin-bottom: 40px;
+  font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.label-note p { margin: 0; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.22; color: var(--ink); }
+h1 { font-size: 34px; margin: 0 auto 18px; }
+h1.annex { font-size: 27px; margin-top: 88px; padding-top: 28px; border-top: 2px solid var(--ink); }
+h2 { font-size: 23px; margin: 44px auto 10px; }
+h3 { font-size: 19px; margin: 32px auto 8px; }
+
+main > section.level1:first-of-type > h1 + p { font-family: var(--sans); font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 28px; }
+main > section.level1:first-of-type > h1 + p strong { color: var(--ink); font-weight: 600; }
+
+p, li { margin: 0 0 14px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 8px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em; color: var(--muted); }
+a { color: var(--accent); text-underline-offset: 2px; }
+strong { font-weight: 700; }
+
+.table-title { margin-top: 30px; }
+.table-title p { font-family: var(--sans); font-size: 15px; color: var(--muted); margin: 0 0 8px; }
+.table-title strong { display: block; font-weight: 600; font-size: 16px; color: var(--ink); }
+.table-wrap { overflow-x: auto; margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 14px; line-height: 1.35;
+  font-variant-numeric: tabular-nums; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+col { width: auto !important; }
+td:first-child { min-width: 190px; }
+thead th:not(:first-child) { white-space: nowrap; }
+thead th { font-weight: 600; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
+th, td { padding: 7px 10px; }
+th:first-child, td:first-child { padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+tbody tr:has(td:first-child > strong) td { border-top: 1px solid var(--rule); }
+.table-note p { font-family: var(--sans); font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0 0 24px; }
+
+section.footnotes, .footnotes { font-family: var(--sans); font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.footnotes hr { border: 0; border-top: 1px solid var(--rule); margin: 36px 0 16px; width: 140px; }
+.footnotes ol { padding-left: 18px; }
+.footnote-ref { font-family: var(--sans); font-size: 0.72em; text-decoration: none; }
+.footnote-back { text-decoration: none; }
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  main { padding: 28px 16px 64px; }
+  h1 { font-size: 27px; }
+  h1.annex { font-size: 23px; }
+  h2 { font-size: 20px; }
+  table { font-size: 13px; }
+}
+@media print {
+  main { padding: 0; }
+  .table-wrap { overflow: visible; }
+  a { color: var(--ink); }
+}
+</style>
+</head>
+<body>
+<main>
+$body$
+</main>
+</body>
+</html>
