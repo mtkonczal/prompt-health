@@ -49,8 +49,9 @@ Reported, not scored: growth net of the base-level channel 5.36% (expected 4.6%,
 | 58313 family glitch fix | 2026 (`d72`), glitch base recalibrated | nothing for this rule | nongroup, employer, uninsured **pass** (0.75, 0.67, 1.24 of CBO; uninsured share of the gain too high); Medicaid **fail** (2.2x) | not scored | credit per enrollee 2.0x (reported; premium vintage maybe 1.25-1.3x of it) | n/a |
 | 61377 expansion repeal (Switch A) | 2026 (`d72`) | nothing | uninsured share of losers **fail** (0.63 vs 0.38-0.56) | not scored | not scored | n/a |
 | 61837 sec. 71119 work requirements (Switch B) | 2026 (`d72`) | nothing | **pass** (0.88 vs at least 0.80) | not scored | not scored | n/a |
+| 61734 + S.3385 net federal cost (item 3) | 2026 (`d72`), CBO 62539 prices | as 61734; S.3385 employer (static) | S.3385 2028 insured **pass** (4.06 vs 4.0); marketplace **fail, low** (5.50 vs 6.2) | S.3385 2028 **pass** (-8.9% vs -9.0%) | 61734 net FY2028-35 **fail, high** (1.37); S.3385 net **indeterminate** | n/a |
 
-58313 and 61377 rows: `docs/research/results/scorecard_58313_61377_results.md` (re-run of tests first done at `s14`; the glitch response shrank 34-49% from `s14` to `d72`, a registered miss).
+Item 3 row: `docs/research/results/cbo_comparison_results.md`. 58313 and 61377 rows: `docs/research/results/scorecard_58313_61377_results.md` (re-run of tests first done at `s14`; the glitch response shrank 34-49% from `s14` to `d72`, a registered miss).
 
 The two cost levels bracket CBO from opposite sides for a reason the inputs explain: at CBO's lower 2024 premiums and without the 2024 marketplace level, PROMPT is 10-13% low; at actual 2026 premiums and without P.L. 119-21's eligibility limits, it is 36% high. Growth is right in both.
 
