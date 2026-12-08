@@ -97,6 +97,10 @@ chk5 <- function(e1, e0, lab) {
   aff_credit_s <- sum(d$wgt[d$affordable_esi %in% TRUE & credit_s])
   leave_f <- fw * pmax(rowSums((e0$fP - e1$fP) * has_esi), 0); credit_f <- e1$fp$ptc > 0
   aff_credit_f <- if ("affordable_family" %in% names(hu)) sum(fw[hu$affordable_family %in% TRUE & credit_f]) else NA_real_
+  rep_s <- d$ptc_reporter %in% TRUE; rep_h <- if ("ptc_reporter" %in% names(hu)) hu$ptc_reporter %in% TRUE else rep(NA, H)
+  cat(sprintf("   firewall: singles with an affordable offer, a credit and NOT a reported-subsidy (ptc_reporter) unit: %.6fM; with ptc_reporter: %.3fM (the base rule keeps reporters eligible, R/03_singles_data.R:95); leavers who are reporters %.3fM; HIUs with an affordable family offer, a credit, not reporter: %.6fM\n",
+              sum(d$wgt[d$affordable_esi %in% TRUE & credit_s & !rep_s]) / 1e6, sum(d$wgt[d$affordable_esi %in% TRUE & credit_s & rep_s]) / 1e6, sum(leave_s[rep_s]) / 1e6,
+              if ("affordable_family" %in% names(hu)) sum(fw[hu$affordable_family %in% TRUE & credit_f & !(rep_h %in% TRUE)]) / 1e6 else NA_real_))
   cat(sprintf("%s: leavers singles %.3fM, of which credit-eligible (offer unaffordable under the base rules) %.3fM, with an affordable offer %.3fM; HIU policyholders leaving %.3fM, credit-eligible %.3fM; units with an AFFORDABLE offer and a credit: singles %.6fM, HIUs %.6fM\n",
               lab, sum(leave_s) / 1e6, sum(leave_s[credit_s]) / 1e6, sum(leave_s[d$affordable_esi %in% TRUE]) / 1e6, sum(leave_f) / 1e6, sum(leave_f[credit_f]) / 1e6, aff_credit_s / 1e6, aff_credit_f / 1e6)) }
 cat("\n"); chk5(rp$eval, rr$eval, "central PO vs enhanced alone"); chk5(rr$eval, bc$base_eval, "enhanced alone vs base")
