@@ -112,14 +112,15 @@ fm_all_moments <- function(fam, plans, prm) {
 # The credit covers the benchmark for eligible members only (barred workers pay
 # full price for their own coverage); the household's required contribution is
 # the full applicable percentage of income.
-fm_premiums <- function(fam, prm, sched, factor = 1) {
+fm_premiums <- function(fam, prm, sched, factor = 1, bench_fac = NULL) {   # bench_fac: public-option module only (R/28), the credit-benchmark factor per HIU; NULL = fv[["S"]] as always
   hu <- fam$hiu
   # Premium-loop factor: one number scales all nongroup premiums and the
   # benchmark; c(B, S, G) prices tiers separately (silver-only CSR load, D11).
   fv <- tier_factor(factor)
+  bf <- if (is.null(bench_fac)) fv[["S"]] else bench_fac
   b21 <- hu$base21
   elig <- hu$ptc_base_elig & hu$fpl_proj <= sched$max_fpl
-  ptc <- ptc_amount(elig, hu$fpl_proj, hu$magi_proj, b21 * fv[["S"]] * hu$rate_elig, 1, sched)
+  ptc <- ptc_amount(elig, hu$fpl_proj, hu$magi_proj, b21 * bf * hu$rate_elig, 1, sched)
   rat <- tier_ratio(hu$GESTFIPS, prm)                                # national c(B, S, G) or state matrix (real_plans)
   g1_on <- tier_mult(b21 * hu$rate_on, rat); g1_off <- tier_mult(b21 * hu$rate_off, rat)
   g1_elig <- tier_mult(b21 * hu$rate_elig, rat)
@@ -155,7 +156,7 @@ fm_premiums <- function(fam, prm, sched, factor = 1) {
   # rest, net of a credit on the benchmark of the eligible non-takers.
   for (k in 1:2) {
     el_k <- hu[[paste0("elig_x", k)]] & hu$fpl_proj <= sched$max_fpl
-    ptc_k <- ptc_amount(el_k, hu$fpl_proj, hu$magi_proj, b21 * fv[["S"]] * hu[[paste0("rate_elig_x", k)]], 1, sched)
+    ptc_k <- ptc_amount(el_k, hu$fpl_proj, hu$magi_proj, b21 * bf * hu[[paste0("rate_elig_x", k)]], 1, sched)
     g1_k <- tier_mult(b21 * hu[[paste0("rate_on_x", k)]], rat)
     g1_ek <- tier_mult(b21 * hu[[paste0("rate_elig_x", k)]], rat)
     gross_k <- tier_gross(b21, fv, rat, hu[[paste0("rate_on_x", k)]])
