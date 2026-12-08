@@ -46,7 +46,8 @@ for (f in sort(list.files(file.path(root, "choice_model/R"), pattern = "^[0-9].*
 a_all <- commandArgs(trailingOnly = TRUE)
 opts <- a_all[startsWith(a_all, "--")]; a <- a_all[!startsWith(a_all, "--")]
 opt <- function(key, default = NULL) { h <- opts[startsWith(opts, paste0("--", key, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else default }
-unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "preset", "config", "fast"))
+unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "preset", "config", "fast",
+                                                              "sched", "vintage", "hgrowth", "align_source"))
 if (length(unknown_opts)) stop("Unknown option(s): ", paste(unknown_opts, collapse = ", "), call. = FALSE)
 # --set=a=1,b=x;y -> list(a = 1, b = c("x", "y")); values typed by utils::type.convert (numbers, TRUE/FALSE, else text).
 parse_set <- function(x) {
@@ -74,6 +75,16 @@ if (!is.null(opt("parts"))) set_ov$proj_parts <- strsplit(opt("parts"), ",")[[1]
 cfg <- if (!is.null(opt("config"))) cm_read_config(opt("config")) else list(preset = "d72", overrides = list())
 cfg_ov <- cfg$overrides; for (n in names(set_ov)) cfg_ov[n] <- list(set_ov[[n]])
 prm <- do.call(cm_params, c(list(preset = opt("preset", cfg$preset)), cfg_ov)); sch <- applicable_pct_schedules()
+# Vintage-test options (2026-12-08; all default OFF, so the default run is unchanged):
+#   --sched=cbo2024       current-law schedule = CBO June 2024 path (60437 Table 1): the 2026 schedule from cbo2024_current_law()
+#                         in calibration, and a_t = cbo2024_index(t) / cbo2024_index(2026) in place of the statutory indexing.
+#                         Set --set=affordability_pct=<9.5 x cbo2024_index(2026)> beside it.
+#   --vintage=<macro>     macro forecast vintage for I, P (default b251028i); --hgrowth=<column> premium path H from a growth
+#                         column of pgm_r/output/baseline_2026/headline_premium_growth.csv (e.g. growth_b2025_pct).
+#   --align_source=60039  aligned-mode targets from CBO's June 2024 marketplace path (needs --align=MKT).
+sched_opt <- opt("sched", "statute"); stopifnot(sched_opt %in% c("statute", "cbo2024"))
+if (sched_opt == "cbo2024") sch$current_law_2026 <- cbo2024_current_law(2026L)
+align_src <- opt("align_source", "62539"); stopifnot(align_src %in% c("62539", "60039"))
 if (!is.null(opt("config"))) prog("config file %s", opt("config"))
 if (length(cfg_ov)) prog("cm_params overrides: %s", paste(names(cfg_ov), vapply(cfg_ov, paste, "", collapse = ";"), sep = "=", collapse = ", "))
 prog("mode %s, years %s, scenarios %s; beta %.3g, theta %.3f, kappa %.3g / %.3g, silver_load %s, real_plans %s, prem_scale %.3f, spend_scale %.4f",
@@ -94,8 +105,14 @@ R0 <- b26$R
 b0 <- if (isTRUE(prm$silver_load)) silver_components(S26, F26, b26) else NULL
 held26 <- proj_held(S26, F26)
 tot26 <- proj_modeled(b26) + held26[c("ESI", "MCD", "MKT", "OFF", "UN")]
-ix <- proj_indices(root); pop <- proj_pop_ratios(root)
-cbo <- proj_cbo_baseline(file.path(root, "targets/coverage_targets_long.csv"))
+ix <- if (is.null(opt("vintage")) && is.null(opt("hgrowth"))) proj_indices(root) else
+  proj_indices(root, vintage = opt("vintage", "b251028i"), h_growth_col = opt("hgrowth", NULL))
+if (sched_opt == "cbo2024") ix[, a := cbo2024_index(year) / cbo2024_index(2026)]
+pop <- proj_pop_ratios(root)
+cbo <- if (align_src == "62539") proj_cbo_baseline(file.path(root, "targets/coverage_targets_long.csv")) else
+  proj_cbo_baseline_60039(file.path(root, "references/baselines/2024-06_cbo_60039/cbo_2024-06_marketplace_coverage_and_ptc_outlays.csv"))
+if (sched_opt != "statute" || align_src != "62539" || !is.null(opt("vintage")) || !is.null(opt("hgrowth")))
+  prog("vintage options: sched %s, macro %s, H %s, alignment source %s", sched_opt, opt("vintage", "b251028i"), opt("hgrowth", "level_b2026"), align_src)
 prog("2026 base: R0 %.4f; modeled + held under 65: ESI %.2f MCD %.2f MKT %.2f OFF %.2f UN %.2f (M)", R0,
      tot26[["ESI"]], tot26[["MCD"]], tot26[["MKT"]], tot26[["OFF"]], tot26[["UN"]])
 
@@ -104,6 +121,9 @@ groups <- c("ESI", "MCD", "MKT", "OFF", "UN")
 # Single groups isolate each constant's effect.
 align_groups <- strsplit(opt("align", "MCD,MKT"), ",")[[1]]
 stopifnot(all(align_groups %in% c("MCD", "MKT", "ESI", "OFF")))
+if (align_src == "60039" && !identical(align_groups, "MKT")) stop("--align_source=60039 has a marketplace path only: use --align=MKT.", call. = FALSE)
+# proj_align moves only F$cal$shift; offer_two_way rebuilds family shifters from delta and would drop the alignment.
+if (align_src == "60039" && isTRUE(prm$offer_two_way)) stop("--align_source=60039 is not supported with offer_two_way.", call. = FALSE)
 rows <- function(yr, scenario, tot, extra) {
   data.table(year = yr, mode = mode, scenario = scenario,
              measure = c(paste0("level_", groups), names(extra)), value = c(unname(tot[groups]), unname(unlist(extra))))

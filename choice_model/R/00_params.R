@@ -761,6 +761,16 @@ applicable_pct_schedules <- function() {
   )
 }
 
+# CBO June 2024 (60437 Table 1) current-law index path for vintage tests (2026-12-08; used only when asked for).
+# Table 1 prints the 2025 index (0.9102) and the 2034 schedule (9.11% cap, index 9.11 / 9.5); linear in between and
+# extrapolated beyond. The schedule is the statutory 2014 one (26 USC 36B(b)(3)(A)(i)) times the index.
+cbo2024_index <- function(yr) 0.9102 + (yr - 2025) * (9.11 / 9.5 - 0.9102) / 9
+cbo2024_current_law <- function(yr = 2026L) {
+  f <- cbo2024_index(yr); cl <- applicable_pct_schedules()$current_law_2026
+  cl$below_pct <- 2.0 * f; cl$pct <- c(3.0, 4.0, 6.3, 8.05, 9.5, 9.5) * f
+  cl
+}
+
 # cm_read_config(path): reads a config file (choice_model/config/*.R): an R expression returning
 # list(preset = , overrides = ). Evaluated in its own environment (it must not touch the global one).
 cm_read_config <- function(path) {

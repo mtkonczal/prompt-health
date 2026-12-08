@@ -38,12 +38,22 @@ proj_years <- 2026:2036
 # P: PCE price index (same file). H: PGM age/sex-adjusted premium per enrollee
 #    (pgm_r/output/baseline_2026/headline_premium_growth.csv, prem_demo_b2026).
 # All relative to 2026.
-proj_indices <- function(root = normalizePath("."), vintage = "b251028i") {
+# h_growth_col (vintage tests, 2026-12-08; default NULL = the b2026 premium level, unchanged): build H instead from a
+# growth column of the same file (e.g. "growth_b2025_pct", CBO's January 2025 baseline), cumulated from 2023. That
+# column ends in 2035, so the index then covers 2026-2035 only.
+proj_indices <- function(root = normalizePath("."), vintage = "b251028i", h_growth_col = NULL) {
   mf <- file.path(root, "references/code_releases/github/premium-growth-model/prepped_data/mad", vintage, "macro_forecast.csv")
   m <- data.table::fread(mf)   # read only; never run R inside the clone
   data.table::setnames(m, sub(paste0("_cy_", vintage), "", names(m)))
   h <- data.table::fread(file.path(root, "pgm_r/output/baseline_2026/headline_premium_growth.csv"))
-  x <- merge(m[year >= 2023 & year <= 2036, .(year, ipc = inc / pop, pce = pc)],
+  yrs <- proj_years
+  if (!is.null(h_growth_col)) {
+    stopifnot(h_growth_col %in% names(h))
+    h <- h[!is.na(get(h_growth_col))]; data.table::setorder(h, year)
+    h[, level_b2026_dollars := cumprod(c(1, 1 + get(h_growth_col)[-1] / 100))]
+    yrs <- intersect(proj_years, h$year)
+  }
+  x <- merge(m[year >= 2023 & year <= max(yrs), .(year, ipc = inc / pop, pce = pc)],
              h[, .(year, prem = level_b2026_dollars)], by = "year")
   data.table::setorder(x, year)
   b <- x[year == 2026]
@@ -52,8 +62,8 @@ proj_indices <- function(root = normalizePath("."), vintage = "b251028i") {
   x[, Plag2 := data.table::shift(pce, 2) / x[year == 2024, pce]]
   x[, k := I / Plag2]
   x[, a := data.table::shift(r, 1) / x[year == 2025, r]]
-  x <- x[year %in% proj_years]
-  stopifnot(nrow(x) == length(proj_years), !anyNA(x[, .(I, H, r, k, a)]),
+  x <- x[year %in% yrs]
+  stopifnot(nrow(x) == length(yrs), !anyNA(x[, .(I, H, r, k, a)]),
             isTRUE(all.equal(unlist(x[year == 2026, .(I, H, r, k, a)]), c(I = 1, H = 1, r = 1, k = 1, a = 1))))
   x[]
 }
@@ -262,6 +272,15 @@ proj_baseline <- function(yr, S, F, prm, sched_cl, R0, b0) {
   e <- solve_premiums(S, F, prm, sched_cl, R0, verbose = FALSE, b0 = b0)
   if (is.null(e$factors)) e$factors <- c(B = e$phi, S = e$phi, G = e$phi)
   e
+}
+
+# ---- CBO's June 2024 baseline marketplace path (60039 extract; vintage tests, 2026-12-08; default OFF) ----
+# Marketplace only (the extract has no Medicaid row): under 65 = 0.982 x all-ages "Subtotal, purchased through
+# marketplaces" (same under-65 share as proj_cbo_baseline). Used by run_projection.R --align_source=60039 with --align=MKT.
+proj_cbo_baseline_60039 <- function(f) {
+  j <- data.table::fread(f)[series == "Subtotal, purchased through marketplaces"]
+  yy <- intersect(proj_years, as.integer(names(j)[grepl("^[0-9]{4}$", names(j))]))
+  data.table::data.table(year = yy, MKT = 0.982 * as.numeric(unlist(j[, as.character(yy), with = FALSE])))
 }
 
 # ---- CBO's February 2026 baseline, under 65, by year (edition 62539) ---------------------------------
