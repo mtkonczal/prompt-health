@@ -855,6 +855,7 @@ Even while dollar-table upgrades are underway, the PROMPT model already lets us 
 [Public Option & Buy-In]{.card-title}
 <div class="stat-big">−1.76M uninsured</div>
 
+- **Public option:** being rebuilt as a plan people choose; no current estimate.
 - **Medicare Buy-In at 55:** 2.53M enrollees, −1.76M uninsured, +$3.2B/yr net, highly sensitive to credit-peg rules.
 :::
 :::

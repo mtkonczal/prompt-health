@@ -70,7 +70,7 @@ Every published estimate must:
 
 ## 7. Current diagnostic estimates (NOT publishable; D34)
 
-To fill from `PROJECT_STATE.md` section 1 at send time, each with its results memo, pre-registration, and the D28 addendum where one exists (MediKids Phase A/B was ruled post-hoc, D64). At drafting the package would point to: MediKids Stage 1 and full bill (`reviews/2026-12-01_neon_review/03_open_decisions_medikids.md`), Public Option Tier 2 (`results/public_option_mahoney_2026-12/tier2/`), Medicare Buy-In at 55 and its credit-peg arm (`docs/research/results/mbi_55_results.md`, `mbi_55_peg_results.md`).
+To fill from `PROJECT_STATE.md` section 1 at send time, each with its results memo, pre-registration, and the D28 addendum where one exists (MediKids Phase A/B was ruled post-hoc, D64). At drafting the package would point to: MediKids Stage 1 and full bill (`reviews/2026-12-01_neon_review/03_open_decisions_medikids.md`), Public Option (being rebuilt as a plan people choose; `docs/research/designs/public_option_choice_design.md`), Medicare Buy-In at 55 and its credit-peg arm (`docs/research/results/mbi_55_results.md`, `mbi_55_peg_results.md`).
 
 ## 8. D34 closure status (Step 2, D69)
 
