@@ -1,6 +1,6 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-08 (60437 and 61734 paths; sec. 71301 switch; 58313 and 61377 rows). Single source of truth for the goal, the finish line and the next tasks. Keep under 80 lines; overwrite in place. The previous long version is at `docs/archive/logs/PROJECT_STATE_2026-12-07_pre-slim.md`.
+**Last updated:** 2026-12-08 (scorecard rows 58313 and 61377; scenario grid). Single source of truth for the goal, the finish line and the next tasks. Keep under 80 lines; overwrite in place. The previous long version is at `docs/archive/logs/PROJECT_STATE_2026-12-07_pre-slim.md`.
 
 ## Direction (owner, 2026-12-07)
 
@@ -22,7 +22,7 @@ What we can and cannot claim from 60437 (June 2024, permanent extension), agreed
 
 **Done: P.L. 119-21 sec. 71301 bar (`cdb1731`, default OFF, `ptc_bar_71301_from`; OHSS cell shares, 3.62M barred).** On the aligned 61734 path it moves insured -0.07M and gross credit by -0.1%: alignment to CBO's post-2025 marketplace level replaces the barred enrollees, so the eligibility gap is not a source of the 1.36 level gap. Sec. 71302 not modeled. **Premium arms (`1a15598`):** gross falls about 1.6% per 1% of benchmark (1.25 at 0.95, 1.12 at 0.89), but CBO's own January 2025 to February 2026 revision (62380) points to a matched 61734 scale of about 1.0-1.03, so premiums explain little or none. The 61734 level gap is most likely the D34 composition miss in dollars (credit per 400%+ entrant 1.6x CBO's) plus the insured gain rising to +4.0M; model 2026 baseline credits ($102B) match CBO's ($105B).
 
-1. **Next: the grid** (finish line item 2; needs the owner's low/medium/high). Scorecard rows 58313 and 61377 done at `d72` (`docs/research/results/scorecard_58313_61377_results.md`): glitch fix nongroup, employer and uninsured pass, Medicaid fails (2.2x), credit per enrollee 2.0x; the response shrank 34-49% from `s14` (registered miss). Switch A fails (0.63), Switch B passes (0.88), both as at `s14`. 58313 ePTC stays untested (2022 inputs).
+1. **Next: CBO comparison (finish line item 3)** of the high arm against 61734 and S.3385 on matched windows. **Grid done** (`docs/research/results/grid_results.md`, tables `results/grid/`; owner arms reset/halfway/ARPA): static 2026 net federal $1.8B / $21.0B / $40.8B a year, insured +0.22 / +1.70 / +3.39M; path 2028-34 insured +0.49 / +2.02 / +3.72M. 400%+ credits run high in every arm (D34). Open for the owner: net federal cost on the path (no ledger there). Scorecard rows 58313 and 61377 done (`scorecard_58313_61377_results.md`).
 2. **Gate issue, diagnosed (`docs/research/results/ident_d72_locale_diagnosis.md`, uncommitted):** `ident_d72` fails only in shells without a UTF-8 locale (the serialize header records the encoding); no model output changed. Owner to rule on the fix (recommended: normalize the header in `mat_md5()`). Until then run gates with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
 3. **Latent defect:** `proj_align()` changes only `F$cal$shift`; a delta-based rebuild (offer_two_way, `build_scenario_state` modifiers, MediKids family alt) would drop the family alignment. Not hit by the default path or the sec. 71301 bar (applied to the person file before each year's build). Fix by adding the constant to `F$cal$delta`.
 
@@ -47,7 +47,7 @@ Done when all six exist, from one named commit with a version number:
 
 ## Owner decisions still open
 
-- **Define low, medium and high** (candidate: original ACA, halfway, ARPA; income cap 400%/600%/none). `score_policy()` takes any schedule via `sched_scen`.
+- **Net federal cost on the path** (finish line item 2 lists it): amend the item or authorize a path ledger.
 - **D34:** closes when the vintage test reports; remaining misses become limitations.
 
 ## What the model already shows (v0.1.10, static 2026, 2026 inputs, full enhanced vs expired)
@@ -66,7 +66,7 @@ Done when all six exist, from one named commit with a version number:
 
 ## Parked
 
-Grid until the vintage test reports. MediKids, Medicare Buy-In at 55, public option, D34 hypothesis queue (`docs/research/results/d34_working_notes/`), ICHRA and exclusion caps.
+MediKids, Medicare Buy-In at 55, public option, D34 hypothesis queue (`docs/research/results/d34_working_notes/`), ICHRA and exclusion caps.
 
 ## Gates
 
