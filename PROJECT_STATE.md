@@ -1,6 +1,6 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-08 (60437 path run reported). Single source of truth for the goal, the finish line and the next tasks. Keep under 80 lines; overwrite in place. The previous long version is at `docs/archive/logs/PROJECT_STATE_2026-12-07_pre-slim.md`.
+**Last updated:** 2026-12-08 (60437 path and 61734 path reported). Single source of truth for the goal, the finish line and the next tasks. Keep under 80 lines; overwrite in place. The previous long version is at `docs/archive/logs/PROJECT_STATE_2026-12-07_pre-slim.md`.
 
 ## Direction (owner, 2026-12-07)
 
@@ -20,7 +20,9 @@ What we can and cannot claim from 60437 (June 2024, permanent extension), agreed
 
 **Done: 2026-34 path (`cda8617`, results `docs/research/results/vintage60437_path_results.md`).** Level indeterminate (low), growth pass. Gross credit change 2028-34 $302B against CBO's $346B (deficit allocation, 0.87) or $334B (outlay allocation, 0.90); CBO lies above the whole premium-knob range. Growth 5.7%/yr against CBO's 4.8-5.1%. Insured +3.3M and employer -3.1M on the path without refitting. The low level is the predicted, signed effect of not imposing the 2024 vintage's marketplace level (about 3M higher); closing it needs parameters fit to an aligned base, which do not exist (A3 hit the theta box). Base R jumps to about 1.10 from 2027 (registered surprise).
 
-1. **Next: the `d72` 2026-input path against 61734 Table 1** (same vintage), by pre-registration, then a scorecard row per CBO estimate. Non-ePTC rows with no fitting: 58313 family glitch, 61377 Medicaid-loser allocation. 58313 ePTC is deferred (needs 2022 inputs).
+**Done: 61734 path, `d72` as is (`d6f365f`, results `docs/research/results/vintage61734_path_results.md`, with the scorecard so far).** 2028-35: insured +3.75M vs 3.66M (pass), benchmark -7.3% vs -8.2% (pass; both registered surprises), gross credit $496B vs $363-365B inferred (fail, 1.36 high), growth 7.1% (pass; 5.4% net of the base-level channel, at CBO's rate). Level sources named, not sized: 2026 premiums, the P.L. 119-21 eligibility gap, insured rising to +4.0M. The two cost levels bracket CBO (0.87-0.90 at 2024 inputs, 1.36 at 2026 inputs); growth is right in both.
+
+1. **Next: P.L. 119-21 PTC eligibility (sections 71301-71302)**, default-OFF switch, before the grid reports dollars against post-2025 CBO estimates; then remaining scorecard rows with no fitting (58313 family glitch, 61377 Medicaid-loser allocation; 58313 ePTC needs 2022 inputs).
 2. **Gate issue, diagnosed (`docs/research/results/ident_d72_locale_diagnosis.md`, uncommitted):** `ident_d72` fails only in shells without a UTF-8 locale (the serialize header records the encoding); no model output changed. Owner to rule on the fix (recommended: normalize the header in `mat_md5()`). Until then run gates with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
 3. **Latent defect:** `proj_align()` changes only `F$cal$shift`, so any delta-based rebuild (offer_two_way, eligibility modifiers, MediKids family alt) drops the family alignment. The default projection path is unaffected; `--align_source=60039` refuses offer_two_way. Fix by adding the constant to `F$cal$delta`, as `cm_base_align_mkt()` does.
 
@@ -36,7 +38,7 @@ Get PROMPT to a state where it makes sense to bring in an outside human reviewer
 
 Done when all six exist, from one named commit with a version number:
 
-1. **Vintage test and scorecard.** 60437 at June 2024 inputs (static and path done), 61734 at 2026 inputs, one row per CBO estimate: what was fitted, what was held out, hit or miss.
+1. **Vintage test and scorecard.** 60437 at June 2024 inputs (static and path done), 61734 (path done) at 2026 inputs, one row per CBO estimate: what was fitted, what was held out, hit or miss.
 2. **Scenario grid.** Current law vs low, medium and high extensions plus full ARPA/IRA. Insured, marketplace, Medicaid, employer, uninsured, benchmark premium, gross PTC and net federal cost by FPL band. Static 2026 and a 2026-34 path.
 3. **CBO comparison** of the full-extension arm against 61734 and S.3385 on matched windows.
 4. **Ranges.** `beta` target vintage (D40), 2021 log utility, `v5_notrim` base, vintage-fit parameter shift from item 1.
