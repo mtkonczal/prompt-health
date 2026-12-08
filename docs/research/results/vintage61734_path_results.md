@@ -66,3 +66,20 @@ Registered at `cdb1731` (`docs/research/preregistrations/vintage61734_addendum_2
 | Growth | 7.09% | 7.13% | within 0.3 points: hit |
 
 **Reading.** The bar works where it can: the insured gain falls about 0.07M a year, uninsured rise about 0.03-0.04M, and outside-marketplace nongroup falls by about the same. It does not change the credit cost, because the marketplace is aligned to CBO's level each year. The alignment constant rises about $40 (2026 income units) to replace the barred enrollees with eligible ones, so the base marketplace stays at CBO's count, and baseline credit outlays even rise slightly ($0.3-0.5B a year) because the replacements carry more credit. CBO's 62539 marketplace path already reflects sec. 71301, so with alignment on, the eligibility gap changes who is enrolled, not how many or how much credit they get. **The eligibility gap is not a source of the 36% level gap.** The registered expectation (a 1-4% drop) missed because it ignored the alignment's replacement. That leaves 2026 premiums and the rising insured gain as the named sources. The switch still matters for anything not aligned to a post-2025 CBO baseline (static scoring at 2027 law, or unaligned runs).
+
+## Addendum (December 8, 2026): premium-level arms (reported, not scored)
+
+Registered at `1a15598` (`docs/research/preregistrations/vintage61734_addendum_2026-12-08_premium.md`). Same run with `prem_scale` 0.95 and 0.89 (`spend_scale = s / 1.1253`). Outputs: `results/vintage61734/v61734_d72_s095/`, `.../v61734_d72_s089/`. The scored verdicts above are unchanged.
+
+| 2028-35 | s = 1 (scored) | s = 0.95 | Expected | s = 0.89 | Expected |
+|---|---:|---:|---|---:|---|
+| Gross credit change ($B) | 495.8 | 454.2 | | 408.8 | |
+| Ratio to CBO inferred gross | 1.36 | 1.25 | 1.26 (1.20-1.31): hit | 1.12-1.13 | 1.13 (1.05-1.20): hit |
+| Insured, average (M) | 3.75 | 3.77 | 3.7-3.8: hit | 3.80 | 3.7-3.8: hit, at the edge |
+| Employer, average (M) | -3.31 | -3.03 | -3.1 (-3.4 to -2.8): hit | -2.73 | -2.9 (-3.2 to -2.6): hit |
+| Benchmark, 2027-35 average | -7.32% | -7.55% | within 0.5 points: hit | -7.84% | within 0.5 points: **narrow miss (0.52)** |
+| Growth | 7.09% | 6.95% | within 0.4 points: hit | 6.78% | within 0.4 points: hit |
+
+**Reading.** The premium channel works as the static slope said: each 1% off the 2026 benchmark takes about 1.6% off the gross change, and coverage barely moves. How much of the 1.36 it explains depends on 61734's premium level, which CBO did not publish. CBO's own revision from January 2025 to February 2026 (62380, Figures 10 and 11) puts credit per enrollee in an approximate 61734 baseline 3.5% *above* February 2026's, pointing to a matched scale of about 1.0 to 1.03. At that scale, **premiums explain none of the gap**. Even at the June 2024 equivalence (0.89), which over-corrects for 61734, PROMPT stays 12-13% above CBO's inferred gross, just outside ±10%. Both the matched-scale proxy and the gross inference are approximate (composition, BHP and risk adjustment sit inside CBO's totals; gross is inferred from the deficit).
+
+So for 61734, with eligibility (sec. 71301 arm) and premiums (these arms) both ruled out as main sources, the 1.36 most likely comes from what the static 60437 test found: credit per entrant (too few 400%+ entrants, each with about 1.6 times CBO's credit), plus an insured gain that rises to +4.0M while CBO's stays at 3.5-3.8M. The model's 2026 current-law credit total ($102B) is close to CBO's February 2026 figure ($105B), so the gap is in the *change* from extension, not the baseline level. That is the D34 composition limitation showing up in dollars.
