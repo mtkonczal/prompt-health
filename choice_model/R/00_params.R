@@ -767,6 +767,17 @@ applicable_pct_schedules <- function() {
   )
 }
 
+# Scenario grid arms (owner ruling 2026-12-08, docs/research/decisions/grid_decisions.md). Fixed in every year (no indexing).
+# low: the 2014 statutory percentages (26 USC 36B(b)(3)(A)(i)), index reset to 1, 400% cap; high: ARPA/IRA, identical to
+# applicable_pct_schedules()$enhanced; mid: the midpoint of low and high at each point (below 133% too), flat from 400% to a 600% cap.
+grid_schedules <- function() {
+  hi <- applicable_pct_schedules()$enhanced
+  lo <- list(below_fpl = 133, below_pct = 2.0, fpl = c(133, 150, 200, 250, 300, 400), pct = c(3.0, 4.0, 6.3, 8.05, 9.5, 9.5), max_fpl = 400)
+  hi_at <- stats::approx(hi$fpl, hi$pct, xout = lo$fpl, rule = 2)$y
+  mid <- list(below_fpl = 133, below_pct = (lo$below_pct + 0) / 2, fpl = lo$fpl, pct = (lo$pct + hi_at) / 2, max_fpl = 600)
+  list(low = lo, mid = mid, high = hi)
+}
+
 # CBO June 2024 (60437 Table 1) current-law index path for vintage tests (2026-12-08; used only when asked for).
 # Table 1 prints the 2025 index (0.9102) and the 2034 schedule (9.11% cap, index 9.11 / 9.5); linear in between and
 # extrapolated beyond. The schedule is the statutory 2014 one (26 USC 36B(b)(3)(A)(i)) times the index.

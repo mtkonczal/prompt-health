@@ -11,7 +11,7 @@
 #                      February 2026 baseline (D18)
 #            profile - one year, timing of every step (aligned)
 # years:     2027 | 2027:2030 | 2027,2031,2036
-# scenarios: comma list of baseline, perm_hh, perm_offers, s3385_offers
+# scenarios: comma list of baseline, perm_hh, perm_offers, s3385_offers, grid_low, grid_mid (grid arms only when named)
 #            (default: all; s3385_offers runs only in 2026-2028, enhanced
 #            credits; from 2029 S. 3385 is current law, so its static effect is 0)
 # options (NewPath Phase 1: no environment variables are read; every setting is an explicit argument):
@@ -203,16 +203,16 @@ for (yr in years) {
   for (g in intersect(c("ESI", "OFF"), align_groups))
     out <- rbind(out, rows(yr, "baseline", tot_b, setNames(list(cst[[g]]), paste0("align_", g)))[measure == paste0("align_", g)])
   # ---- Policies ----
-  pol <- function(label, e, fac, extra = list(), dv = NULL) {
+  pol <- function(label, e, fac, extra = list(), dv = NULL, sch_p = enh) {   # sch_p: the policy schedule (grid arms; default enhanced)
     tot <- proj_modeled(e) + held[groups]
     ptc <- proj_ptc(S, F, e, fac)   # own-marketplace-alternatives only (see header)
-    pf <- proj_ptc_full(S, F, prm_t, V0f, enh, fac, dv)$B
+    pf <- proj_ptc_full(S, F, prm_t, V0f, sch_p, fac, dv)$B
     dual <- sum(e$fP * Wd) / 1e6
     extra <- c(extra, list(ptc_full_outlay_nominal_b = pf * ixy$I, d_ptc_full_nominal_b = (pf - ptcf_b) * ixy$I,
                            d_ptc_full_2026inc_b = pf - ptcf_b, dual_esi_mcd_modeled = dual, level_MCD_any_source = tot[["MCD"]] + dual,
                            d_medicaid_any_source = (tot[["MCD"]] + dual) - (tot_b[["MCD"]] + dual_b)))
     if (fixp_on && !is.null(dv)) {
-      ef <- eval_both_offers(S, F, prm_t, enh, bl$factors, V0f, dv)
+      ef <- eval_both_offers(S, F, prm_t, sch_p, bl$factors, V0f, dv)
       tf <- proj_modeled(ef) + held[groups]
       extra <- c(extra, list(d_insured_fixprem = -(tf[["UN"]] - tot_b[["UN"]]), d_marketplace_fixprem = tf[["MKT"]] - tot_b[["MKT"]]))
     }
@@ -226,15 +226,24 @@ for (yr in years) {
     e <- timed("perm_hh", solve_premiums(S, F, prm_t, enh, R0, verbose = FALSE, b0 = b0))
     out <- rbind(out, pol("perm_hh", e, if (is.null(e$factors)) e$phi else e$factors))
   }
-  need_eo <- any(c("perm_offers", "s3385_offers") %in% scen) && (("perm_offers" %in% scen) || yr <= 2028)
+  need_eo <- any(c("perm_offers", "s3385_offers", "grid_low", "grid_mid") %in% scen) && (any(c("perm_offers", "grid_low", "grid_mid") %in% scen) || yr <= 2028)
   if (need_eo) {
     eoh <- timed("offer_setup", list(V0 = eo_setup(S, F, prm_t), h = eo_holders(inp$p, S, F, prm_t)))
-    run_eo <- function(kap) eo_scenario(S, F, prm_t, cl, enh, R0, kap, V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0)
+    run_eo <- function(kap, sch_p = enh) eo_scenario(S, F, prm_t, cl, sch_p, R0, kap, V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0)
     if ("perm_offers" %in% scen) {
       e <- timed("perm_offers", run_eo(prm$offer_kappa))
       out <- rbind(out, pol("perm_offers", e, if (is.null(e$factors)) e$phi else e$factors,
                             list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa),
                             dv = eo_drop_vectors(e$holders, S, F)))
+    }
+    # Scenario grid (docs/research/decisions/grid_decisions.md): low and mid arms, permanent offer response; the high arm is perm_offers.
+    # Grid schedules are fixed in every year, like enhanced. Only run when named; the default scenario list is unchanged.
+    for (ga in intersect(c("grid_low", "grid_mid"), scen)) {
+      gs <- grid_schedules()[[sub("^grid_", "", ga)]]
+      e <- timed(ga, run_eo(prm$offer_kappa, gs))
+      out <- rbind(out, pol(ga, e, if (is.null(e$factors)) e$phi else e$factors,
+                            list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa),
+                            dv = eo_drop_vectors(e$holders, S, F), sch_p = gs))
     }
     if ("s3385_offers" %in% scen && yr <= 2028) {
       e <- timed("s3385_offers", run_eo(prm$offer_kappa_temp))
