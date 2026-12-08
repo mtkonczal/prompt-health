@@ -17,7 +17,7 @@ Start from the `d72` static 2026 year: insured +3.39M, benchmark -5.1%, gross cr
 |---|---:|---:|---|
 | 1. Insured, 2028-35 average (M) | 3.66 | 3.35 (3.10-3.60) | borderline (pass band starts at 3.30) |
 | 2. Benchmark, 2027-35 average | -8.18% | -6.2% (-5.3 to -7.2) | fail, short |
-| 3. Gross 2028-35 ($B) / CBO inferred $362.8-364.7B | 1.00 | 1.22 (1.08-1.38), about $445B | fail, high |
+| 3. Gross 2028-35 ($B) / CBO inferred $362.9-364.7B | 1.00 | 1.22 (1.08-1.38), about $445B | fail, high |
 | 4. Gross growth 2028-35 | 5.41-5.78% | 6.0% (5.0-7.0) | pass |
 | Growth net of base level (reported) | | 4.6% (3.6-5.6) | |
 
