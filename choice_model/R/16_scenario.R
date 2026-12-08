@@ -515,7 +515,7 @@ p2_ptc_own_mkt <- function(S, F, e, fac) {
 # include: any of "state" (scenario S, F, V0), "eval" (the raw evaluation, for tests and follow-on work).
 score_policy <- function(base_cal, scenario_spec, include = character(0)) {
   stopifnot(inherits(base_cal, "base_cal"))
-  known <- c("label", "sched_scen", "elig_modifier", "shifter_rule", "alpha_rule", "offers", "premium_loop", "year", "displaced_income", "displaced_band", "displaced_seed", "new_mcd_rule", "mk_family_alt", "mk_lambda", "mcd_oop_1925", "force_full", "par_iter_tol", "mk_test_mask_k")
+  known <- c("label", "sched_scen", "elig_modifier", "shifter_rule", "alpha_rule", "offers", "premium_loop", "year", "displaced_income", "displaced_band", "displaced_seed", "new_mcd_rule", "mk_family_alt", "mk_lambda", "mcd_oop_1925", "force_full", "par_iter_tol", "mk_test_mask_k", "po")
   bad <- setdiff(names(scenario_spec), known)
   if (length(bad)) stop("score_policy: unknown scenario_spec field(s): ", paste(bad, collapse = ", "), ". Known: ", paste(known, collapse = ", "), ".", call. = FALSE)
   sp <- utils::modifyList(list(label = "scenario", elig_modifier = NULL, shifter_rule = "base_cell", alpha_rule = "base", new_mcd_rule = "base_cell", mk_family_alt = FALSE, mk_lambda = 0.1, mk_test_mask_k = FALSE,
@@ -539,8 +539,16 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
   if (!identical(di$rule, "none") && isTRUE(base_cal$prm$offer_two_way)) stop("score_policy: displaced_income with offer_two_way is not supported.", call. = FALSE)
   if (isTRUE(sp$mk_family_alt) && mode != "none") stop("score_policy: mk_family_alt does not support offer response (offers$mode must be \"none\").", call. = FALSE)
   if (isTRUE(sp$mk_family_alt) && isTRUE(base_cal$prm$offer_two_way)) stop("score_policy: mk_family_alt does not support offer_two_way.", call. = FALSE)
+  if (!is.null(sp$po)) {   # public option (R/28_public_option.R): a po_config() list; unsupported combinations are refused, not approximated
+    if (isTRUE(sp$mk_family_alt)) stop("score_policy: po does not support mk_family_alt.", call. = FALSE)
+    if (isTRUE(prm$offer_two_way)) stop("score_policy: po does not support offer_two_way (the gain universe has no public-option evaluator).", call. = FALSE)
+    if (isTRUE(prm$sg_par)) stop("score_policy: po does not support sg_par.", call. = FALSE)
+    if (sp$premium_loop != "solve") stop("score_policy: po needs premium_loop = \"solve\".", call. = FALSE)
+    if (is.null(base_cal$b0)) stop("score_policy: po needs the silver-load base components (b0).", call. = FALSE)
+  }
   ss <- tk("scenario_state", build_scenario_state(base_cal, sp$elig_modifier, sp$shifter_rule, sp$alpha_rule, displaced_income = di, new_mcd_rule = sp$new_mcd_rule, mk_family_alt = sp$mk_family_alt, mk_lambda = sp$mk_lambda, mcd_oop_1925 = sp$mcd_oop_1925, force_full = sp$force_full, mk_test_mask_k = sp$mk_test_mask_k))
   if (cm_par_on(ss$S$d)) ss <- tk("par_scenario", par_apply_scenario(ss, base_cal, sched_scen, prm))   # Route S: transition sub-rows (needs the scenario schedule)
+  if (!is.null(sp$po)) { ss$S <- po_attach_singles(ss$S, sp$po, base_cal$b0$L); ss$F <- po_attach_families(ss$F, sp$po, base_cal$b0$L) }
   S <- ss$S; F <- ss$F; V0 <- ss$V0; R0 <- base_cal$R0; be <- base_cal$base_eval
   dv <- NULL; offers <- NULL
   if (mode == "none") {
@@ -612,6 +620,8 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
                                          omission_base = base_cal$par[c("tally_m", "on_plan_total_m", "omission_other_alt_m")], held_newly_eligible = ss$held_newly_eligible,
                                          mcd_oop_note = "mcd_oop_1925 applies to SINGLES aged 19-25 only; 19-25 members of married HIUs in the family pass keep mcd_oop_share (limitation, not modeled)",
                                          note = "PAR is dependent employer coverage with marginal premium 0: no employer cost saved when a person leaves PAR (ESI lines understate by construction)")
+  if (!is.null(sp$po)) out$public_option <- list(cfg = sp$po[setdiff(names(sp$po), "avail")], run_table = po_run_table(S, F, e), off_decomp = po_off_decomp(S, be, e),
+                                                  ledger = led$public_option, silver_load_private = e$csr_load, silver_load_public = e$po$L_po)
   if (isTRUE(sp$mk_family_alt)) out$mbk <- p5_mbk_summary(ss, e, prm)   # a new element ONLY when mBk is on
   if ("state" %in% include) out$state <- ss
   if ("eval" %in% include) out$eval <- e

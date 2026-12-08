@@ -226,6 +226,9 @@ silver_components <- function(S, F, e) {
 }
 
 solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = TRUE, eval_fun = eval_both, b0 = NULL) {
+  if (!is.null(S$po) && po_active(S$po))   # public option: separate private / public silver loads (R/28)
+    return(solve_premiums_silver_po(S, F, prm, sched, base, tol = tol, lower = lower, upper = upper, verbose = verbose, b0 = b0,
+                                    eval_fun = if (identical(eval_fun, eval_both)) NULL else eval_fun))
   if (is.null(b0)) b0 <- silver_components(S, F, base)
   L <- b0$L; last <- NULL
   fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)

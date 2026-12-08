@@ -133,6 +133,7 @@ eo_setup <- function(S, F, prm) {
 
 # ---- Evaluations by offer state -------------------------------------------------------------
 eo_s_eval <- function(S, d, prm, sched, phi, no_offer, need_P = TRUE, need_L = TRUE) {
+  if (!is.null(S$po) && po_active(S$po)) return(po_s_eval(S, d, prm, sched, po_ctx(S, NULL, phi), no_offer, need_P, need_L))   # public option (R/28); S$po is NULL otherwise
   sp <- cm_premiums(d, prm, sched, factor = phi)
   A <- cm_availability(d, prm, sp)
   if (no_offer) A[, "ESI"] <- FALSE
@@ -145,6 +146,10 @@ eo_s_eval <- function(S, d, prm, sched, phi, no_offer, need_P = TRUE, need_L = T
 }
 
 eo_f_eval <- function(F, fam, prm, sched, phi, dropped, need_P = TRUE, need_L = TRUE) {
+  if (!is.null(F$po) && po_active(F$po$cfg)) {                                                                       # public option (R/28); F$po is NULL otherwise
+    if (!is.null(F$k)) stop("public option: mk_family_alt (mBk) is not supported.", call. = FALSE)
+    return(po_f_eval(F, fam, prm, sched, po_ctx(NULL, F, phi), dropped, need_P, need_L))
+  }
   fp <- fm_premiums(fam, prm, sched, factor = phi)
   A <- fm_availability(fam, prm, fp)
   A[fm_force_index(F, nrow(A))] <- TRUE         # observed alternative reachable, as in eval_both (scenario states: only where still reachable)
@@ -242,6 +247,7 @@ eo_drop_vectors <- function(h, S, F) {
 
 # ---- eval_both with offer drops (same output as eval_both) ----------------------------------------
 eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
+  if (!is.null(S$po) && po_active(S$po)) return(po_eval_mix(S, F, prm, sched, phi, NULL, V0, dv))   # public option (R/28)
   ng <- c("mB", "mS", "mG", "oB", "oS", "oG")
   sw <- S$d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod
   s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = TRUE, need_L = FALSE)

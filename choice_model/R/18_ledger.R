@@ -90,6 +90,10 @@ ledger_ptcf_s <- function(S, ev, wt, liab) {
   d <- S$d; sp <- ev$sp; mk <- c("mB", "mS", "mG"); tn <- c("B", "S", "G")
   cred <- sapply(tn, function(t) pmin(sp$ptc, sp$gross[, t]))
   crev <- ledger_rev_part(cred, liab)
+  if (!is.null(ev$Pi)) {                            # public option (R/28): the public plan's credit is capped at its own gross premium
+    Pq <- ev$P[, mk] * ev$Pi[, 1:3]; Pp <- ev$P[, mk] - Pq; credq <- pmin(sp$ptc, ev$gross_po); crevq <- ledger_rev_part(credq, liab)
+    return(c(total = sum(wt * d$wgt * rowSums(Pp * cred + Pq * credq)), rev = sum(wt * d$wgt * rowSums(Pp * crev + Pq * crevq))))
+  }
   c(total = sum(wt * d$wgt * rowSums(ev$P[, mk] * cred)), rev = sum(wt * d$wgt * rowSums(ev$P[, mk] * crev)))
 }
 
@@ -99,14 +103,20 @@ ledger_ptcf_f <- function(ev, fam, fac, wt, sched, liab) {
   g_elig <- sweep(fp$gross1_elig[, mk], 2, unlist(fv[tn]), "*")
   fk <- ev$fk                                       # mBk (stage B): NULL = as always
   PM <- if (is.null(fk)) ev$P else ev$P * (1 - fk$Pi)
+  po <- !is.null(ev$Pi); Pq <- if (po) ev$P * ev$Pi; if (po) PM <- ev$P - Pq        # public option (R/28)
+  bS <- if (po && !is.null(ev$bfac)) ev$bfac else fv[["S"]]
   tot <- 0; rev <- 0
   for (j in 1:3) { cr <- pmin(fp$ptc, g_elig[, j]); w <- wt * fw * PM[, mk[j]]
-    tot <- tot + w * cr; rev <- rev + w * ledger_rev_part(cr, liab) }
+    tot <- tot + w * cr; rev <- rev + w * ledger_rev_part(cr, liab)
+    if (po) { crq <- pmin(fp$ptc, fp$gross1_elig[, mk[j]] * ev$fpo[[tn[j]]]); wq <- wt * fw * Pq[, mk[j]]
+      tot <- tot + wq * crq; rev <- rev + wq * ledger_rev_part(crq, liab) } }
   for (k in 1:2) {
     el_k <- hu[[paste0("elig_x", k)]] & hu$fpl_proj <= sched$max_fpl
-    ptc_k <- ptc_amount(el_k, hu$fpl_proj, hu$magi_proj, hu$base21 * fv[["S"]] * hu[[paste0("rate_elig_x", k)]], 1, sched)
+    ptc_k <- ptc_amount(el_k, hu$fpl_proj, hu$magi_proj, hu$base21 * bS * hu[[paste0("rate_elig_x", k)]], 1, sched)
     for (j in 1:3) { cr <- pmin(ptc_k, fp$gross1_elig[, paste0("SM", k, tn[j])] * fv[[tn[j]]]); w <- wt * fw * PM[, paste0("SM", k, tn[j])]
-      tot <- tot + w * cr; rev <- rev + w * ledger_rev_part(cr, liab) }
+      tot <- tot + w * cr; rev <- rev + w * ledger_rev_part(cr, liab)
+      if (po) { crq <- pmin(ptc_k, fp$gross1_elig[, paste0("SM", k, tn[j])] * ev$fpo[[tn[j]]]); wq <- wt * fw * Pq[, paste0("SM", k, tn[j])]
+        tot <- tot + wq * crq; rev <- rev + wq * ledger_rev_part(crq, liab) } }
   }
   totk <- 0; revk <- 0
   if (!is.null(fk)) {                               # credit of children on the family nongroup plan; revenue part capped at the HIU's liability
@@ -471,12 +481,17 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
   net_B <- (if (is.null(ptc)) NA_real_ else ptc$change$total_B) + medicaid$change_B - esi$revenue_gain_B
   fm100 <- if ("mk_fmap100_hisim" %in% names(S$d)) ledger_fmap100(base_cal, ss, e, per = per, chip_reading = chip_r, age_19_25_ratio = age_r, dual_cost_share = dual_s) else NULL
   if (!is.null(fm100)) net_B <- net_B + fm100$adj_total_B
+  pol <- if (!is.null(e$po)) po_ledger(S, F, e) else NULL        # public option (R/28): backstop and start-up outlay enter the net; receipts and cost are memo lines
+  if (!is.null(pol)) net_B <- net_B + pol$backstop_B + pol$startup_B
   cy <- data.frame(line = c("PTC outlays", "PTC revenue reductions", "PTC gross", "Medicaid/CHIP federal", "ESI exclusion offset (labeled; revenue gain shown negative)", "Net federal cost"),
                    base_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$base$outlay_B, ptc$base$revenue_B, ptc$base$total_B), NA_real_, NA_real_, NA_real_),
                    scen_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$scen$outlay_B, ptc$scen$revenue_B, ptc$scen$total_B), NA_real_, NA_real_, NA_real_),
                    change_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$change$outlay_B, ptc$change$revenue_B, ptc$change$total_B), medicaid$change_B, -esi$revenue_gain_B, net_B),
                    stringsAsFactors = FALSE)
   if (!is.null(fm100)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ], data.frame(line = fm100$cy_label, base_B = NA_real_, scen_B = NA_real_, change_B = fm100$adj_total_B, stringsAsFactors = FALSE), cy[nrow(cy), ])
+  if (!is.null(pol)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ],
+    data.frame(line = c("Public plan premium receipts (memo, not in net)", "Public plan cost (memo, not in net)", "Public plan backstop", "Public plan start-up outlay"),
+               base_B = NA_real_, scen_B = NA_real_, change_B = c(pol$receipts_B, pol$cost_B, pol$backstop_B, pol$startup_B), stringsAsFactors = FALSE), cy[nrow(cy), ])
   fy <- data.frame(line = cy$line, cy_change_B = cy$change_B,
                    fy_first_year_B = ledger_fiscal(cy$change_B, 0 * cy$change_B),     # policy starts 1 January of the model year: CY(t-1) effect 0
                    fy_steady_state_B = ledger_fiscal(cy$change_B, cy$change_B),       # CY(t-1) effect equal to CY(t): flat path
@@ -489,6 +504,7 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
        conventions = "billions of dollars per year; deficit-increasing positive; change = scenario minus base (current law 2026); Medicaid/CHIP change moves with the modeled MCD persons only; ESI offset is a separately labeled line, not folded into PTC or Medicaid")
   if (bsplit) led_out$on_budget_net_change_B <- net_B + esi$off_budget_gain_B
   if (!is.null(fm100)) led_out$fmap100 <- fm100
+  if (!is.null(pol)) led_out$public_option <- pol
   led_out
 }
 

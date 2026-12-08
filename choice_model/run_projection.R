@@ -48,7 +48,7 @@ a_all <- commandArgs(trailingOnly = TRUE)
 opts <- a_all[startsWith(a_all, "--")]; a <- a_all[!startsWith(a_all, "--")]
 opt <- function(key, default = NULL) { h <- opts[startsWith(opts, paste0("--", key, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else default }
 unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "preset", "config", "fast",
-                                                              "sched", "vintage", "hgrowth", "align_source", "ledger"))
+                                                              "sched", "vintage", "hgrowth", "align_source", "ledger", "po", "po_start"))
 if (length(unknown_opts)) stop("Unknown option(s): ", paste(unknown_opts, collapse = ", "), call. = FALSE)
 # --set=a=1,b=x;y -> list(a = 1, b = c("x", "y")); values typed by utils::type.convert (numbers, TRUE/FALSE, else text).
 parse_set <- function(x) {
@@ -57,6 +57,9 @@ parse_set <- function(x) {
   if (any(lengths(kv) != 2L)) stop("--set expects name=value pairs separated by commas.", call. = FALSE)
   stats::setNames(lapply(kv, function(z) utils::type.convert(strsplit(z[2], ";", fixed = TRUE)[[1]], as.is = TRUE)), vapply(kv, `[`, "", 1))
 }
+# --po=name=value,...: po_config() arguments for the po scenarios (po, po_enh, po_offers, po_enh_offers; R/28_public_option.R), active from --po_start (default 2028).
+# The public rate-growth path enters through years_since = year - po_start (po_pi_rate). Not a reported score without pre-registration.
+po_args <- parse_set(opt("po")); po_start <- as.integer(opt("po_start", "2028"))
 mode <- if (length(a) >= 1) a[1] else "profile"
 stopifnot(mode %in% c("drift", "aligned", "profile"))
 years <- if (length(a) >= 2) eval(parse(text = paste0("c(", a[2], ")"))) else 2030L
@@ -143,6 +146,8 @@ for (yr in years) {
   prog("== %d", yr)
   ixy <- ix[year == yr]
   inp <- timed("inputs", proj_inputs(p26, prm, sch, ixy, pop))
+  po_on <- any(grepl("^po", scen)) && yr >= po_start
+  if (po_on) inp$po <- TRUE            # 13b guard: the fast path refuses public-option years (proj_hom_static_ok)
   # Collect proj_build's fallback warnings so a background run's log shows which path ran (and why a fallback happened).
   build_warn <- character(0)
   ob <- timed("build", withCallingHandlers(proj_build(inp, S26, F26, fast = fast, hom = hom),
@@ -208,9 +213,10 @@ for (yr in years) {
   for (g in intersect(c("ESI", "OFF"), align_groups))
     out <- rbind(out, rows(yr, "baseline", tot_b, setNames(list(cst[[g]]), paste0("align_", g)))[measure == paste0("align_", g)])
   # ---- Policies ----
-  pol <- function(label, e, fac, extra = list(), dv = NULL, sch_p = enh) {   # sch_p: the policy schedule (grid arms; default enhanced)
+  pol <- function(label, e, fac, extra = list(), dv = NULL, sch_p = enh, Sx = NULL, Fx = NULL) {   # sch_p: the policy schedule (grid arms; default enhanced); S, F: the objects the evaluation ran on (public-option states carry the plan)
+    S <- if (is.null(Sx)) S else Sx; F <- if (is.null(Fx)) F else Fx   # public-option states carry the plan in S$po / F$po
     tot <- proj_modeled(e) + held[groups]
-    ptc <- proj_ptc(S, F, e, fac)   # own-marketplace-alternatives only (see header)
+    ptc <- proj_ptc(S, F, e, fac)   # own-marketplace-alternatives only (see header); private gross premium for public enrollees (approximation, public line: ptc_full)
     pf <- proj_ptc_full(S, F, prm_t, V0f, sch_p, fac, dv)$B
     dual <- sum(e$fP * Wd) / 1e6
     extra <- c(extra, list(ptc_full_outlay_nominal_b = pf * ixy$I, d_ptc_full_nominal_b = (pf - ptcf_b) * ixy$I,
@@ -220,6 +226,12 @@ for (yr in years) {
       lp <- ledger_path_lines(S, F, bl, e, yr, prm, mt_y)
       extra <- c(extra, list(led_medicaid_change_nominal_b = lp$medicaid_change_B, led_esi_revenue_gain_nominal_b = lp$esi_revenue_gain_B,
                              led_esi_index = lp$esi_index, net_federal_nominal_b = (pf - ptcf_b) * ixy$I + lp$medicaid_change_B - lp$esi_revenue_gain_B))
+    }
+    if (!is.null(e$po)) {   # public-option lines (annual $B nominal): premium receipts, backstop; share of the nongroup market on the public plan
+      pl <- po_ledger(S, F, e)
+      extra <- c(extra, list(po_receipts_nominal_b = pl$receipts_B * ixy$I, po_backstop_nominal_b = pl$backstop_B * ixy$I, po_public_persons_m = pl$public_persons_m,
+                             po_relative_risk = pl$relative_risk_public, po_converged = as.numeric(e$po$converged), po_silver_load_private = e$csr_load, po_silver_load_public = e$po$L_po,
+                             po_q = e$po$q, po_pi = S$po$pi_rate))
     }
     if (fixp_on && !is.null(dv)) {
       ef <- eval_both_offers(S, F, prm_t, sch_p, bl$factors, V0f, dv)
@@ -261,6 +273,24 @@ for (yr in years) {
                             list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa_temp),
                             dv = eo_drop_vectors(e$holders, S, F)))
     }
+  }
+  # ---- Public option (R/28_public_option.R): po / po_enh (current-law / enhanced credits), *_offers add the permanent offer response ----
+  for (pn in intersect(c("po", "po_enh", "po_offers", "po_enh_offers"), scen)) {
+    if (yr < po_start) next
+    if (!isTRUE(prm$silver_load)) stop("po scenarios need silver_load.", call. = FALSE)
+    cfg <- do.call(po_config, c(po_args, list(years_since = yr - po_start)))
+    sch_p <- if (grepl("enh", pn)) enh else cl
+    Sp <- po_attach_singles(S, cfg, b0$L); Fp <- po_attach_families(F, cfg, b0$L)
+    if (grepl("offers", pn)) {
+      eoh <- timed("offer_setup", list(V0 = eo_setup(S, F, prm_t), h = eo_holders(inp$p, S, F, prm_t)))
+      e <- timed(pn, eo_scenario(Sp, Fp, prm_t, cl, sch_p, R0, prm$offer_kappa, V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0,
+                                 base_state = list(S = S, F = F, V0 = eoh$V0)))   # base WTP on the state WITHOUT the plan
+      out <- rbind(out, pol(pn, e, e$factors, list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa), dv = eo_drop_vectors(e$holders, Sp, Fp), sch_p = sch_p, Sx = Sp, Fx = Fp))
+    } else {
+      e <- timed(pn, solve_premiums(Sp, Fp, prm_t, sch_p, R0, verbose = FALSE, b0 = b0))
+      out <- rbind(out, pol(pn, e, e$factors, sch_p = sch_p, Sx = Sp, Fx = Fp))
+    }
+    prog("    %s: converged %s, public persons %.2fM, silver loads private %.3f public %.3f", pn, e$po$converged, po_ledger(Sp, Fp, e)$public_persons_m, e$csr_load, e$po$L_po)
   }
   fwrite(out, fn, append = file.exists(fn))
   sm <- dcast(out[measure %in% c("d_insured", "d_marketplace", "d_employer", "bench_pct")], scenario ~ measure, value.var = "value")

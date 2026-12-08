@@ -110,6 +110,7 @@ proj_hom_static_ok <- function(inp) {
   prm <- inp$prm; p26 <- inp$prm26; r <- inp$ix$r; bad <- character(0)
   if (is.null(p26)) return("inp$prm26 missing (build inputs with proj_inputs())")
   if (!identical(prm$utility_form, "2019")) bad <- c(bad, "utility_form is not 2019")
+  if (!is.null(inp$po)) bad <- c(bad, "public option run (inp$po set): the fast path is not validated with the public plan, full rebuild")
   if (isTRUE(prm$generosity)) bad <- c(bad, "generosity on (induced spending depends on weighted AV)")
   if (isTRUE(prm$un_wealth)) bad <- c(bad, "un_wealth on (liquid-asset cap is a fixed dollar amount)")
   if (!cm_esi_is_flat(prm)) bad <- c(bad, "esi_contrib_mode is not flat (per-offer contributions are fixed 2026 dollars, not r-scaled)")

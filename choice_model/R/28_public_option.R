@@ -37,27 +37,31 @@
 # rates_<hospital>_<physician> are percents of Medicare. The private blended medical rate b (default 1.5; range 1.3-1.7) scales the private
 # hospital and physician multiples proportionally (their 1.5-reference values are 1.68 and 1.25). UNSOURCED judgment, needs a source.
 po_rate_presets <- list(rates_100_100 = c(hosp = 1.00, phys = 1.00), rates_125_110 = c(hosp = 1.25, phys = 1.10))
-po_pi_rate <- function(rates, blended_private = 1.5, year_growth = 0) {
+# Rate-growth path (ruling 14): public rates are Medicare-linked, so they drift against commercial rates after the start year. Annual growth, from the
+# coordinator brief (CBO / MedPAC-style projections; ASSUMPTIONS, not verified here): hospitals Medicare 2.3% vs commercial 4.2%, physicians 0.3% vs 2.9%.
+po_rate_growth <- list(hosp = c(public = 0.023, private = 0.042), phys = c(public = 0.003, private = 0.029))
+po_pi_rate <- function(rates, blended_private = 1.5, years_since = 0) {
   pr <- if (is.character(rates)) po_rate_presets[[rates]] else rates
   if (is.null(pr)) stop("po: unknown rates preset ", rates, call. = FALSE)
   k <- blended_private / 1.5
   w <- c(hosp = 0.45, phys = 0.30, rx = 0.18, other = 0.07)           # service shares of under-65 nongroup claims (as the retired module; MEPS-HC / CBO WP 2020-08)
-  pub <- c(hosp = pr[["hosp"]], phys = pr[["phys"]], rx = 0.95, other = 1.00)
+  drift <- function(g) ((1 + g[["public"]]) / (1 + g[["private"]]))^years_since     # relative drift of the public rate against the commercial rate
+  pub <- c(hosp = pr[["hosp"]] * drift(po_rate_growth$hosp), phys = pr[["phys"]] * drift(po_rate_growth$phys), rx = 0.95, other = 1.00)
   prv <- c(hosp = 1.68 * k, phys = 1.25 * k, rx = 1.00, other = 1.30)
   sum(w * pub / prv)
 }
 
 po_config <- function(rates = "rates_125_110", blended_private = 1.5, util = 1.05, l_priv = 0.17, l_po = 0.08, lambda = 0.25, delta = 0,
-                      rho = 0.25, wedge = 0, ra = 1, statute = c("current_law", "po_benchmark"), avail = NULL, s0 = NULL,
-                      q_override = NULL, pi_rate = NULL, tiers = c("B", "S", "G"), damp = 0.7, inner_maxit = 60L, price_equal = FALSE, data_dir = "choice_model/data", ...) {
+                      rho = 0.25, wedge = 0, ra = 1, startup_B = 0, statute = c("current_law", "po_benchmark"), avail = NULL, s0 = NULL,
+                      q_override = NULL, pi_rate = NULL, years_since = 0, tiers = c("B", "S", "G"), damp = 0.7, inner_maxit = 60L, price_equal = FALSE, data_dir = "choice_model/data", ...) {
   stopifnot(...length() == 0L, util > 0, l_priv >= 0, l_priv < 1, l_po >= 0, l_po < 1, lambda > 0, lambda <= 0.5, rho >= 0, rho <= 1,
             ra >= 0, ra <= 1, damp > 0, damp <= 1, all(tiers %in% c("B", "S", "G")))
   statute <- match.arg(statute)
-  pi_r <- if (is.null(pi_rate)) po_pi_rate(rates, blended_private) else pi_rate
+  pi_r <- if (is.null(pi_rate)) po_pi_rate(rates, blended_private, years_since) else pi_rate
   r <- pi_r * util * (1 - l_priv) / (1 - l_po) * (1 + wedge)
   m <- 1 - rho * (1 - r)
   list(rates = rates, blended_private = blended_private, pi_rate = pi_r, util = util, l_priv = l_priv, l_po = l_po, lambda = lambda, delta = delta,
-       rho = rho, wedge = wedge, ra = ra, statute = statute, avail = avail, s0 = s0, q_override = q_override, tiers = tiers, damp = damp, inner_maxit = inner_maxit, price_equal = price_equal,
+       years_since = years_since, rho = rho, wedge = wedge, ra = ra, startup_B = startup_B, statute = statute, avail = avail, s0 = s0, q_override = q_override, tiers = tiers, damp = damp, inner_maxit = inner_maxit, price_equal = price_equal,
        r = r, m = m, q = if (is.null(q_override)) r / m else q_override, data_dir = data_dir)
 }
 
@@ -87,7 +91,8 @@ po_attach_singles <- function(S, po, L0) {
   S$po <- po; S
 }
 po_attach_families <- function(F, po, L0) {
-  po <- c(po, list(L0 = L0)); F$po <- list(rows = po_rows(F$fam$hiu, po)); F
+  po <- c(po, list(L0 = L0)); rw <- po_rows(F$fam$hiu, po); po$rows <- rw; po$rows_any <- any(rw$avail) && length(po$tiers) > 0L
+  F$po <- list(rows = rw, cfg = po); F
 }
 
 # ---- 2. Composite ---------------------------------------------------------------------------------------------------------
@@ -123,22 +128,26 @@ po_bench_ratio <- function(x, rSmin, avail, po) {
 }
 po_benchmark <- function(d, fv, fpo, po) d$bench_own * fv[["S"]] * po_bench_ratio(fpo[["S"]] / fv[["S"]], po$rows$rSmin, po$rows$avail, po)
 
-# One evaluation: singles and (when F$po is set) families with the composite. Same return structure as eval_both() plus $po.
+# Per-evaluation context from the private factors (final, with the silver load) and the public silver load: public factors, benchmark.
 PO_FNG <- c("mB", "mS", "mG", "oB", "oS", "oG", "SM1B", "SM1S", "SM1G", "SM2B", "SM2S", "SM2G")
 PO_FTIER <- c(mB = "B", mS = "S", mG = "G", oB = "B", oS = "S", oG = "G", SM1B = "B", SM1S = "S", SM1G = "G", SM2B = "B", SM2S = "S", SM2G = "G")
-eval_both_po <- function(S, F, prm, sched, phi, L_po = NULL) {
-  po <- S$po; d <- S$d; n <- nrow(d)
-  fv <- tier_factor(phi)
+po_ctx <- function(S, F, phi, L_po = NULL) {     # S or F may be NULL (the offer-state evaluators see one side only)
+  po <- if (!is.null(S)) S$po else F$po$cfg; fv <- tier_factor(phi)
   if (is.null(L_po)) L_po <- if (!is.null(attr(phi, "L_po"))) attr(phi, "L_po") else po$L0
-  fpo <- po_public_factors(fv, po, L_po)
-  x <- fpo[["S"]] / fv[["S"]]
-  # ---- singles
-  bench <- po_benchmark(d, fv, fpo, po)
-  sp <- cm_premiums(d, prm, sched, factor = fv, bench_vec = bench)
+  fpo <- po_public_factors(fv, po, L_po); x <- fpo[["S"]] / fv[["S"]]
+  list(po = po, fv = fv, fpo = fpo, x = x, L_po = L_po, bench = if (!is.null(S)) po_benchmark(S$d, fv, fpo, po),
+       bfac = if (!is.null(F) && !is.null(F$po)) fv[["S"]] * po_bench_ratio(x, F$po$rows$rSmin, F$po$rows$avail, po) else NULL)
+}
+
+# One singles state (offer kept or dropped: d is S$d or V0$d0). Same role as eo_s_eval() (11_employer_offers.R:135) with the composite.
+po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, need_L = FALSE) {
+  po <- ctx$po; n <- nrow(d)
+  sp <- cm_premiums(d, prm, sched, factor = ctx$fv, bench_vec = ctx$bench)
   sV <- cm_base_utility(d, prm, sp, S$mom); sA <- cm_availability(d, prm, sp)
+  if (no_offer) sA[, "ESI"] <- FALSE
   Sh <- cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau)
   rat <- tier_ratio(d$GESTFIPS, prm)
-  gross_po <- tier_gross(d$bench_own, fpo, rat)
+  gross_po <- tier_gross(d$bench_own, ctx$fpo, rat)
   net_po <- pmax(gross_po - sp$ptc, 0)
   Cq <- sp$C; Cq[, c("mB", "mS", "mG")] <- net_po; Cq[, c("oB", "oS", "oG")] <- gross_po
   spq <- sp; spq$C <- Cq
@@ -155,46 +164,84 @@ eval_both_po <- function(S, F, prm, sched, phi, L_po = NULL) {
   names(comp) <- PO_NG
   V <- sV + Sh; A <- sA
   for (a in PO_NG) { V[, a] <- comp[[a]]$V; A[, a] <- comp[[a]]$A }
-  sP <- nl_probs(V, A, cm_nest_of(d)[cm_alts_of(d)], cm_mu_of(d, prm), prm$beta)
-  Pi <- vapply(comp, function(x) x$pi, numeric(n))                      # n x 6, P(public | column)
-  # ---- families
-  hu <- F$fam$hiu; H <- nrow(hu); fpo_on <- !is.null(F$po)
-  bfac <- if (fpo_on) fv[["S"]] * po_bench_ratio(x, F$po$rows$rSmin, F$po$rows$avail, po) else NULL
-  fp <- fm_premiums(F$fam, prm, sched, factor = fv, bench_fac = bfac)
-  fA <- fm_availability(F$fam, prm, fp); fA[fm_force_index(F, nrow(fA))] <- TRUE
-  if (isTRUE(prm$off_dominance)) fA[fp$ptc > 0 & hu$n_on == hu$n_off, c("oB", "oS", "oG")] <- FALSE
-  fV <- fm_base_utility(F$fam, prm, fp, F$mom) + F$cal$shift
-  fPi <- NULL; fpq <- NULL; fAq <- NULL
-  if (fpo_on) {
-    fpq <- fm_premiums(F$fam, prm, sched, factor = fpo, bench_fac = bfac)       # public premiums (same ptc: the benchmark is shared)
-    fVq <- fm_base_utility(F$fam, prm, fpq, F$mom) + F$cal$shift
-    fAq <- fm_availability(F$fam, prm, fpq)
-    ftier_ok <- PO_FTIER %in% po$tiers; fcredit <- fp$ptc > 0
+  nst <- cm_nest_of(d)[cm_alts_of(d)]; mu_s <- cm_mu_of(d, prm)
+  list(sp = sp, Cq = Cq, gross_po = gross_po, net_po = net_po, Aq = Aq,
+       P = if (need_P) nl_probs(V, A, nst, mu_s, prm$beta) else NULL,
+       Pi = if (need_P) vapply(comp, function(x) x$pi, numeric(n)) else NULL,       # n x 6, P(public | column)
+       L = if (need_L) nl_logsum(V, A, nst, mu_s, prm$beta) else NULL,
+       Cl = if (need_P) cm_claims(S$sg, S$mom, sp) else NULL)
+}
+
+# One family state (fam is F$fam or an offer-drop variant; dropped = offers dropped). Same role as eo_f_eval() (11_employer_offers.R:147).
+po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = TRUE, need_L = FALSE) {
+  po <- ctx$po; hu <- fam$hiu; H <- nrow(hu); on <- !is.null(F$po)
+  fp <- fm_premiums(fam, prm, sched, factor = ctx$fv, bench_fac = ctx$bfac)
+  A <- fm_availability(fam, prm, fp); A[fm_force_index(F, nrow(A))] <- TRUE
+  for (k in dropped) A[, eo_alts_offer[[k]]] <- FALSE
+  if (isTRUE(prm$off_dominance)) A[fp$ptc > 0 & hu$n_on == hu$n_off, c("oB", "oS", "oG")] <- FALSE
+  V <- fm_base_utility(fam, prm, fp, F$mom) + F$cal$shift
+  fpq <- NULL; Pi <- NULL; Aq <- NULL
+  if (on) {
+    fpq <- fm_premiums(fam, prm, sched, factor = ctx$fpo, bench_fac = ctx$bfac)       # public premiums; the credit is the same (shared benchmark)
+    Vq <- fm_base_utility(fam, prm, fpq, F$mom) + F$cal$shift
+    Aq <- fm_availability(fam, prm, fpq)
+    tier_ok <- PO_FTIER %in% po$tiers; credit <- fp$ptc > 0
     for (j in seq_along(PO_FNG)) { a <- PO_FNG[j]; off <- substr(a, 1, 1) == "o"
-      fAq[, a] <- fAq[, a] & F$po$rows$avail & ftier_ok[j] & (if (off) !fcredit else TRUE) }
-    fAq[, setdiff(colnames(fAq), PO_FNG)] <- FALSE
-    fcomp <- lapply(PO_FNG, function(a) po_compose(fV[, a], fVq[, a], fA[, a], fAq[, a], po$lambda, prm$beta, F$po$rows$s0, po$delta))
-    names(fcomp) <- PO_FNG
-    for (a in PO_FNG) { fV[, a] <- fcomp[[a]]$V; fA[, a] <- fcomp[[a]]$A }
-    fPi <- matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts))
-    for (a in PO_FNG) fPi[, a] <- fcomp[[a]]$pi
+      Aq[, a] <- Aq[, a] & F$po$rows$avail & tier_ok[j] & (if (off) !credit else TRUE) }
+    Aq[, setdiff(colnames(Aq), PO_FNG)] <- FALSE
+    for (k in dropped) Aq[, eo_alts_offer[[k]]] <- FALSE
+    comp <- lapply(PO_FNG, function(a) po_compose(V[, a], Vq[, a], A[, a], Aq[, a], po$lambda, prm$beta, F$po$rows$s0, po$delta))
+    names(comp) <- PO_FNG
+    for (a in PO_FNG) { V[, a] <- comp[[a]]$V; A[, a] <- comp[[a]]$A }
+    Pi <- matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts))
+    for (a in PO_FNG) Pi[, a] <- comp[[a]]$pi
   }
-  fP <- F$probs(fV, fA)
+  P <- if (need_P) gnl_probs(V, A, F$alpha, prm$mu_family, prm$beta) else NULL
+  list(fp = fp, fpq = fpq, Aq = Aq, P = P, Pi = Pi, fpo = ctx$fpo, bfac = ctx$bfac, L = if (need_L) gnl_logsum(V, A, F$alpha, prm$mu_family, prm$beta) else NULL,
+       Cl = if (need_P) fm_claims(fam, F$ca, fp) else NULL)
+}
+
+# Evaluation of the whole model at private factors phi (and the public silver load), with optional offer drops dv / variants V0.
+# Same return structure as eval_both() / eval_both_offers() plus $po (public and private weights, claims by weight, benchmark).
+po_eval_mix <- function(S, F, prm, sched, phi, L_po = NULL, V0 = NULL, dv = NULL) {
+  po <- S$po; ctx <- po_ctx(S, F, phi, L_po); d <- S$d; hu <- F$fam$hiu; H <- nrow(hu); n <- nrow(d)
+  ds <- if (is.null(dv)) 0 * d$wgt else dv$ds; d1 <- if (is.null(dv)) numeric(H) else dv$d1; d2 <- if (is.null(dv)) numeric(H) else dv$d2
   sw <- d$wgt; fw <- hu$W / hu$n_mod
-  m <- po$m
-  sCl <- cm_claims(S$sg, S$mom, sp); fCl <- fm_claims(F$fam, F$ca, fp)
-  wpri <- sP[, PO_NG] * (1 - Pi); wpub <- sP[, PO_NG] * Pi
-  fwpri <- if (fpo_on) fP * (1 - fPi) else fP; fwpub <- if (fpo_on) fP * fPi else fP * 0
-  # pool (raw, common basis): private enrollees plus ra x public enrollees; private claims scaled by m (insurer response)
-  claims <- m * (sum(sw * wpri * sCl) + sum(fw * fwpri * fCl) + po$ra * (sum(sw * wpub * sCl) + sum(fw * fwpub * fCl)))
-  claims_priv <- m * (sum(sw * wpri * sCl) + sum(fw * fwpri * fCl))         # private enrollees only (their CSR load, below)
-  prem1 <- sum(sw * wpri * sp$gross1) + sum(fw * fwpri * fp$gross1) + po$ra * (sum(sw * wpub * sp$gross1) + sum(fw * fwpub * fp$gross1))
-  out <- list(sP = sP, fP = fP, sp = sp, fp = fp, R = claims / prem1, claims = claims, prem1 = prem1,
+  s1 <- po_s_eval(S, d, prm, sched, ctx, FALSE)
+  sP <- s1$P; wpri <- s1$P[, PO_NG] * (1 - s1$Pi); wpub <- s1$P[, PO_NG] * s1$Pi
+  sCp <- wpri * s1$Cl; sCq <- wpub * s1$Cl
+  if (any(ds > 0)) {
+    s0 <- po_s_eval(S, V0$d0, prm, sched, ctx, TRUE)
+    sP <- (1 - ds) * s1$P + ds * s0$P
+    wpri <- (1 - ds) * wpri + ds * (s0$P[, PO_NG] * (1 - s0$Pi)); wpub <- (1 - ds) * wpub + ds * (s0$P[, PO_NG] * s0$Pi)
+    sCp <- (1 - ds) * sCp + ds * (s0$P[, PO_NG] * (1 - s0$Pi) * s0$Cl); sCq <- (1 - ds) * sCq + ds * (s0$P[, PO_NG] * s0$Pi * s0$Cl)
+  }
+  states <- if (is.null(V0)) list(list(f = F$fam, k = character(0), w = rep(1, H))) else
+    list(list(f = F$fam, k = character(0), w = (1 - d1) * (1 - d2)), list(f = V0$f01, k = "1", w = d1 * (1 - d2)),
+         list(f = V0$f10, k = "2", w = (1 - d1) * d2), list(f = V0$f00, k = c("1", "2"), w = d1 * d2))
+  fP <- 0; fwpri <- 0; fwpub <- 0; fCp <- 0; fCq <- 0; fp1 <- NULL; fpq1 <- NULL
+  for (st in states) {
+    if (!any(st$w > 0)) next
+    e <- po_f_eval(F, st$f, prm, sched, ctx, st$k)
+    if (is.null(fp1)) { fp1 <- e$fp; fpq1 <- e$fpq }
+    Pp <- if (is.null(e$Pi)) e$P else e$P * (1 - e$Pi); Pq <- if (is.null(e$Pi)) 0 * e$P else e$P * e$Pi
+    fP <- fP + st$w * e$P; fwpri <- fwpri + st$w * Pp; fwpub <- fwpub + st$w * Pq
+    fCp <- fCp + st$w * Pp * e$Cl; fCq <- fCq + st$w * Pq * e$Cl
+  }
+  m <- po$m; ra <- po$ra
+  claims_priv <- m * (sum(sw * sCp) + sum(fw * fCp))
+  claims <- claims_priv + m * ra * (sum(sw * sCq) + sum(fw * fCq))
+  prem1 <- sum(sw * wpri * s1$sp$gross1) + sum(fw * fwpri * fp1$gross1) + ra * (sum(sw * wpub * s1$sp$gross1) + sum(fw * fwpub * fp1$gross1))
+  rawC <- c(pri = sum(sw * sCp) + sum(fw * fCp), pub = sum(sw * sCq) + sum(fw * fCq))               # raw claims by plan (no m, no ra)
+  rawP <- c(pri = sum(sw * wpri * s1$sp$gross1) + sum(fw * fwpri * fp1$gross1), pub = sum(sw * wpub * s1$sp$gross1) + sum(fw * fwpub * fp1$gross1))   # at factor 1
+  out <- list(sP = sP, fP = fP, sp = s1$sp, fp = fp1, R = claims / prem1, claims = claims, prem1 = prem1,
               s_enr = cm_enrollment(d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc))
-  out$po <- list(claims_priv = claims_priv, Pi = Pi, wpri = wpri, wpub = wpub, fPi = fPi, fwpri = fwpri, fwpub = fwpub, sCl = sCl, fCl = fCl, fv = fv, fpo = fpo,
-                 L_po = L_po, bench = bench, bench_ratio = x, Cq = Cq, Aq = Aq, gross_po = gross_po, net_po = net_po, fpq = fpq, fAq = fAq, m = m, q = po$q, r = po$r)
+  out$po <- list(claims_priv = claims_priv, wpri = wpri, wpub = wpub, fwpri = fwpri, fwpub = fwpub, sCp = sCp, sCq = sCq, fCp = fCp, fCq = fCq,
+                 fv = ctx$fv, fpo = ctx$fpo, L_po = ctx$L_po, bench = ctx$bench, bench_ratio = ctx$x, gross_po = s1$gross_po, net_po = s1$net_po,
+                 Cq = s1$Cq, fpq = fpq1, rawC = rawC, rawP = rawP, m = m, q = po$q, r = po$r, Pi = ifelse(sP[, PO_NG] > 0, wpub / pmax(sP[, PO_NG], 1e-300), 0))
   out
 }
+eval_both_po <- function(S, F, prm, sched, phi, L_po = NULL) po_eval_mix(S, F, prm, sched, phi, L_po)
 
 # Silver components with separate loads (generalizes silver_components(), 10_premium_loop.R:211-225).
 silver_components_po <- function(S, F, e) {
@@ -211,21 +258,22 @@ silver_components_po <- function(S, F, e) {
   L <- (e$po$claims_priv - std_priv) / silver_prem                        # private CSR load from PRIVATE silver enrollment only
   # public load (raw, unscaled by m or the price ratio; the ratio q multiplies the whole public silver factor)
   qs <- sum(sw * wq[, sil_s] * e$sp$gross1[, sil_s]) + sum(fw * fw_q[, sil_f] * e$fp$gross1[, sil_f])
-  qx <- sum(sw * wq[, sil_s] * (e$po$sCl[, sil_s] - s_std[, sil_s])) + sum(fw * fw_q[, sil_f] * (e$po$fCl[, sil_f] - f_std[, sil_f]))
+  qx <- sum(sw * (e$po$sCq[, sil_s] - wq[, sil_s] * s_std[, sil_s])) + sum(fw * (e$po$fCq[, sil_f] - fw_q[, sil_f] * f_std[, sil_f]))
   L_po <- if (qs > 0) qx / qs else po$L0
   list(Rstd = Rstd, L = L, L_po = L_po)
 }
 
 # Premium fixed point: ONE outer root on the market index phi_std; inner damped iteration on the pair (L, L_po). Flag if not converged.
-solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = FALSE, b0 = NULL) {
+solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = FALSE, b0 = NULL, eval_fun = NULL) {
   po <- S$po
+  if (is.null(eval_fun)) eval_fun <- function(S, F, prm, sched, phi) eval_both_po(S, F, prm, sched, phi)
   if (is.null(b0)) b0 <- silver_components(S, F, base)
   L <- b0$L; Lq <- po$L0; flag <- FALSE; last_gap <- 0
-  fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)
+  fac <- function(phis, L, Lq) { f <- c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis); attr(f, "L_po") <- Lq; f }   # the public silver load travels with the factors
   g <- function(phis) {
     done <- FALSE
     for (it in seq_len(po$inner_maxit)) {
-      e <- eval_both_po(S, F, prm, sched, fac(phis, L), L_po = Lq); cp <- silver_components_po(S, F, e)
+      e <- eval_fun(S, F, prm, sched, fac(phis, L, Lq)); cp <- silver_components_po(S, F, e)
       gap <- max(abs(cp$L - L), abs(cp$L_po - Lq)); done <- gap < 1e-8
       L <<- L + po$damp * (cp$L - L); Lq <<- Lq + po$damp * (cp$L_po - Lq)
       if (done) break
@@ -241,8 +289,8 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
   if (sign(glo) == sign(ghi)) stop("Public option silver loop: no root bracketed.", call. = FALSE)
   r <- stats::uniroot(g, c(lower, upper), f.lower = glo, f.upper = ghi, tol = tol)
   flag <- FALSE; g(r$root)
-  f <- fac(r$root, L)
-  e <- eval_both_po(S, F, prm, sched, f, L_po = Lq)
+  f <- fac(r$root, L, Lq)
+  e <- eval_fun(S, F, prm, sched, f)
   e$phi <- f[["S"]]; e$phi_std <- r$root; e$csr_load <- L; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- r$iter
   e$po$L_po <- Lq; e$po$converged <- !flag; e$po$inner_gap <- last_gap
   e
@@ -291,4 +339,21 @@ po_off_decomp <- function(S, ref, e) {
                            from_MCD = sum(w[i] * up[i] * src[i, "MCD"] / ss[i]), from_MKT = sum(w[i] * up[i] * src[i, "MKT"] / ss[i]))
   }))
   list(table = out, public_off_credit_recipients_m = sum(w[credit & TRUE] * rowSums(e$po$wpub[credit, c("oB", "oS", "oG")])) )
+}
+
+# ---- Ledger lines for the public plan (annual, billions; deficit-increasing positive) --------------------------------------------
+# Receipts: public gross premiums (what enrollees pay plus the credit; the credit itself is in the PTC lines, so receipts are a memo line).
+# Cost: receipts x (ra + (1 - ra) x relative risk of the public pool), the plan's claims-plus-load cost when risk adjustment covers a share ra
+#   of the risk difference (ra = 1: the plan is paid for pool-average risk, so cost = receipts at ratio pricing).
+# Backstop: the Treasury covers any shortfall, max(cost - receipts, 0). Start-up outlay: separate and zero by default (cfg$startup_B).
+po_ledger <- function(S, F, e, startup_B = NULL) {
+  po <- S$po; x <- e$po; sw <- S$d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod
+  fpo <- x$fpo
+  rs <- sum(sw * rowSums(x$wpub * cbind(x$gross_po, x$gross_po)))
+  rf <- sum(fw * rowSums(x$fwpub[, PO_FNG, drop = FALSE] * sweep(e$fp$gross1[, PO_FNG, drop = FALSE], 2, unlist(fpo[PO_FTIER]), "*")))
+  receipts <- (rs + rf) / 1e9
+  rel <- if (x$rawP[["pub"]] > 0) (x$rawC[["pub"]] / x$rawP[["pub"]]) / (sum(x$rawC) / sum(x$rawP)) else NA_real_
+  cost <- if (is.na(rel)) receipts else receipts * (po$ra + (1 - po$ra) * rel)
+  list(receipts_B = receipts, cost_B = cost, backstop_B = max(cost - receipts, 0), startup_B = if (is.null(startup_B)) po$startup_B else startup_B,
+       relative_risk_public = rel, public_persons_m = (sum(sw * rowSums(x$wpub)) + sum(fw * rowSums(x$fwpub))) / 1e6)
 }

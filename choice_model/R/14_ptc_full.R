@@ -23,6 +23,10 @@
 ptcf_s_state <- function(S, ev, wt) {
   d <- S$d; sp <- ev$sp; mk <- c("mB", "mS", "mG"); tn <- c("B", "S", "G")
   cred <- sapply(tn, function(t) pmin(sp$ptc, sp$gross[, t]))
+  if (!is.null(ev$Pi)) {                            # public option: the same credit buys the public plan at its own gross premium
+    Pq <- ev$P[, mk] * ev$Pi[, 1:3]; credq <- pmin(sp$ptc, ev$gross_po)
+    return(wt * d$wgt * rowSums((ev$P[, mk] - Pq) * cred + Pq * credq))
+  }
   wt * d$wgt * rowSums(ev$P[, mk] * cred)
 }
 
@@ -32,12 +36,16 @@ ptcf_f_state <- function(ev, fam, fac, wt, sched) {
   g_elig <- sweep(fp$gross1_elig[, mk], 2, unlist(fv[tn]), "*")
   fk <- ev$fk                                       # mBk (stage B): NULL = as always. PM = the M-variant part of the probability (ev$P itself when off)
   PM <- if (is.null(fk)) ev$P else ev$P * (1 - fk$Pi)
+  po <- !is.null(ev$Pi); Pq <- if (po) ev$P * ev$Pi; if (po) PM <- ev$P - Pq        # public option (R/28): public part of each column, credit at the public gross premium
+  bS <- if (po && !is.null(ev$bfac)) ev$bfac else fv[["S"]]                         # statute: benchmark factor (HIU vector under po_benchmark)
   acc <- 0
-  for (j in 1:3) acc <- acc + wt * fw * PM[, mk[j]] * pmin(fp$ptc, g_elig[, j])
+  for (j in 1:3) { acc <- acc + wt * fw * PM[, mk[j]] * pmin(fp$ptc, g_elig[, j])
+    if (po) acc <- acc + wt * fw * Pq[, mk[j]] * pmin(fp$ptc, fp$gross1_elig[, mk[j]] * ev$fpo[[tn[j]]]) }
   for (k in 1:2) {
     el_k <- hu[[paste0("elig_x", k)]] & hu$fpl_proj <= sched$max_fpl
-    ptc_k <- ptc_amount(el_k, hu$fpl_proj, hu$magi_proj, hu$base21 * fv[["S"]] * hu[[paste0("rate_elig_x", k)]], 1, sched)
-    for (j in 1:3) acc <- acc + wt * fw * PM[, paste0("SM", k, tn[j])] * pmin(ptc_k, fp$gross1_elig[, paste0("SM", k, tn[j])] * fv[[tn[j]]])
+    ptc_k <- ptc_amount(el_k, hu$fpl_proj, hu$magi_proj, hu$base21 * bS * hu[[paste0("rate_elig_x", k)]], 1, sched)
+    for (j in 1:3) { acc <- acc + wt * fw * PM[, paste0("SM", k, tn[j])] * pmin(ptc_k, fp$gross1_elig[, paste0("SM", k, tn[j])] * fv[[tn[j]]])
+      if (po) acc <- acc + wt * fw * Pq[, paste0("SM", k, tn[j])] * pmin(ptc_k, fp$gross1_elig[, paste0("SM", k, tn[j])] * ev$fpo[[tn[j]]]) }
   }
   if (!is.null(fk)) {                               # credit of children ON the family nongroup plan (36B(c)(2)(D)); fp_k$ptc is zero above max_fpl by construction
     kk <- fk$kk; wk <- if (length(wt) > 1) wt[kk] else wt

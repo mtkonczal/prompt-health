@@ -101,5 +101,29 @@ ac <- att(po_config(inner_maxit = 1L, damp = 0.05, rho = 0.25))
 w <- NULL
 ec <- withCallingHandlers(solve_premiums_silver_po(ac$S, ac$F, prm, sched_en, b0 = bc$b0, tol = TOL), warning = function(x) { w <<- c(w, conditionMessage(x)); invokeRestart("muffleWarning") })
 ok(!is.null(w) && any(grepl("did not converge", w)) && identical(ec$po$converged, FALSE), "starved inner loop: warning raised and po$converged is FALSE")
+# ---- 6. offer states, PTC accounting, ledger ----
+V0 <- eo_setup(S, F, prm)
+dv <- list(ds = rep(0.3, nrow(S$d)), d1 = rep(0.2, nrow(F$fam$hiu)), d2 = rep(0.15, nrow(F$fam$hiu)))   # synthetic offer drops: exercises every offer state
+fac0 <- e0$factors
+ab <- att(po_config(q_override = 1e6, rho = 0))                                                       # active but unaffordable: must equal the no-option evaluation
+eo0 <- eval_both_offers(S, F, prm, sched_en, fac0, V0, dv)
+eob <- eval_both_offers(ab$S, ab$F, prm, sched_en, fac0, V0, dv)
+ok(max(abs(eob$sP - eo0$sP)) < 1e-9 && max(abs(eob$fP - eo0$fP)) < 1e-9 && abs(eob$R / eo0$R - 1) < 1e-9, "offer states, plan unaffordable: eval_both_offers equals the no-option run (1e-9)")
+p0 <- proj_ptc_full(S, F, prm, V0, sched_en, fac0, dv)$B; pb <- proj_ptc_full(ab$S, ab$F, prm, V0, sched_en, fac0, dv)$B
+ok(abs(pb - p0) < 1e-9, "offer states, plan unaffordable: proj_ptc_full equals the no-option run")
+ar <- att(po_config())
+er <- solve_premiums_silver_po(ar$S, ar$F, prm, sched_en, b0 = bc$b0, tol = TOL)
+efn <- function(S, F, prm, sched, phi) eval_both_offers(S, F, prm, sched, phi, V0, dv)
+ero <- solve_premiums_silver_po(ar$S, ar$F, prm, sched_en, b0 = bc$b0, tol = TOL, eval_fun = efn)
+ok(isTRUE(ero$po$converged) && all(abs(rowSums(ero$sP) - 1) < 1e-9) && all(abs(rowSums(ero$fP) - 1) < 1e-9), "central plan with offer drops: converged, probabilities sum to one in every state mix")
+ok(all(abs(ero$po$wpub + ero$po$wpri - ero$sP[, PO_NG]) < 1e-12), "public + private weights add to the nongroup probability (singles, offer mix)")
+ls <- ledger_liability(ar$S, ar$F)
+sp_ <- ledger_ptc_split(ar$S, ar$F, prm, V0, sched_en, ero$factors, dv, ls$s, ls$h)
+pf_ <- proj_ptc_full(ar$S, ar$F, prm, V0, sched_en, ero$factors, dv)$B
+ok(abs(sp_$total_B - pf_) < 1e-9 * max(1, abs(pf_)), "ledger PTC split total equals proj_ptc_full under the public option (same arithmetic)")
+pl1 <- po_ledger(ar$S, ar$F, er); pl0 <- po_ledger(att(po_config(ra = 0))$S, att(po_config(ra = 0))$F, er)
+ok(pl1$receipts_B > 0 && pl1$backstop_B == 0, sprintf("ra = 1: positive receipts (%.1f B), no backstop", pl1$receipts_B))
+ok(abs(pl0$cost_B - pl0$receipts_B * pl0$relative_risk_public) < 1e-9 * pl0$receipts_B && pl0$backstop_B == max(pl0$cost_B - pl0$receipts_B, 0), "ra = 0: cost = receipts x relative risk, backstop = max(cost - receipts, 0)")
+cat(sprintf("   public pool relative risk (public / pool claims per premium dollar) %.3f; ra=0 backstop %.2f B\n", pl0$relative_risk_public, pl0$backstop_B))
 cat(sprintf("done in %.0f s\n", proc.time()[["elapsed"]] - t0))
 cat("ALL PASSED: test_public_option_choice\n")
