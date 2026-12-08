@@ -84,3 +84,30 @@ Not predicted: theta rises 63% (0.0255 to 0.0417) to hold R0 at 1.035. `spend_sc
 ## What this changes
 
 No default, preset or fixture. Under the registered rule, D34 closes as bounded, not resolved (owner to record in `DECISIONS.md`): the 400%+ composition miss (too few entrants, each with too large a credit), the below-400% count excess at a fitted insured total, and the marketplace and outside-marketplace misses at CBO's inputs become stated limitations. No further D34 diagnostics. Next per `PROJECT_STATE.md`: the 2026-34 path at CBO's inputs against 60437 Table 2, by addendum, then 61734 at 2026 inputs.
+
+## Addendum (December 7, 2026): baseline-alignment arm A3
+
+Pre-registered at `11e4ca5` (`docs/research/preregistrations/vintage60437_addendum_2026-12-07_alignment.md`); script `choice_model/analysis/vintage60437_aligned.R`; outputs `results/vintage60437/aligned/`. It tests the reviewer's dissent: that A1's fail comes from leaving the base at observed 2026 enrollment. The base marketplace was raised by CBO's own vintage difference, +2.0M under 65 (June 2024 vs February 2026 baselines, 2027-34 means 15.70M against 13.67M, times 0.982). Guard passed (unaligned base R0 reproduces A0's 1.009409).
+
+**Verdict (registered rule): no fit at CBO inputs with an aligned base.** The refit stopped at its first theta step: holding the base loss ratio at 1.035 called for theta 0.0611, outside the registered box (0.005 to 0.06). The step came from the prior slope (1.69 per unit of theta), so whether a solution exists just outside the box is not established. Under the addendum, the box is not widened after the fact. D34c stands.
+
+**Where the extra 2.0M came from (`base_decomposition.csv`, `d72` parameters).** Uninsured -1.26M, employer -0.62M, outside-marketplace nongroup -0.19M (9% of the gain, under the registered 50% limit), Medicaid +0.08M. Singles +0.61M, families +1.39M. Adding people from the uninsured makes the base pool healthier: R0 fell from 1.009 to 0.990. Restoring R0 is what pushed theta out of its box.
+
+**A3_0: aligned base, `d72` parameters, no refit.**
+
+| | A0 (unaligned) | A3_0 (aligned) | Expected A3_0 |
+|---|---:|---:|---|
+| Base marketplace, under 65 (M) | 15.16 | 17.15 | L0 + 2.0, hit |
+| Base R0 | 1.009 | 0.990 | not registered |
+| Insured (M) | 2.83 | 2.71 | 3.0 (2.8-3.3), miss (lower) |
+| Employer (M) | -2.67 | -2.95 | not registered |
+| Below-400% entrants (M) | 3.30 | 3.36 | 3.5 (3.3-3.8), hit |
+| 400%+ entrants (M) | 1.94 | 2.04 | 2.0 (1.8-2.3), hit |
+| 400%+ share | 37.0% | 37.8% | 36%, close |
+| 400%+ credit per entrant | $4,520 | $4,512 | $4,400, close |
+| Gross credit change ($B) | 34.0 | 36.6 | not registered |
+| Net federal ($B) | 28.5 | 30.6 | not registered |
+
+**Reading.** At fixed parameters, aligning the base to CBO's larger 2024-vintage marketplace barely changes who enters: the 400%+ share moves from 37.0% to 37.8%, and credit per 400%+ entrant is unchanged. The insured gain falls rather than rises, against the registered mechanism. The alignment draws 1.26M people out of the uninsured into the base marketplace, which leaves fewer uninsured to respond. So a refit would need more beta than A1, not less, which would push below-400% entrants up again as in A1. That is inference from A0 to A1, not a run. The composition result does not depend on the base marketplace level. The marketplace-level part of the dissent is closed. Employer and uninsured levels and the schedule-absorption channel remain untested (addendum).
+
+**Lesson for the path run.** Aligning marketplace levels moves the base loss ratio through who is added. The path run's June 2024 alignment must report R0 by year and must not refit theta to hold it.
