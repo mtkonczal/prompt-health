@@ -21,7 +21,7 @@ mdl_dir <- file.path(root, "data/processed/choice_model"); dir.create(mdl_dir, s
 
 prm <- cm_params_from_env()
 sched <- applicable_pct_schedules()
-base_file <- cm_base_file_from_env(root)   # v4 default; HISIM_BASE_FILE overrides (same as validation/validate.R)
+base_file <- cm_base_file_from_env(root, prm)
 p <- readRDS(base_file)
 stamp <- paste0(stamp, "_", sub("[.]rds$", "", basename(base_file)))
 cat(sprintf("Parameters: beta %.3g, theta %.3f, spend_scale %.4f, utility form %s, real plans %s\n", prm$beta, prm$un_debt_theta, prm$spend_scale, prm$utility_form, isTRUE(prm$real_plans)))

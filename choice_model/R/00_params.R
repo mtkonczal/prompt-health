@@ -528,7 +528,7 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     # ---- MediKids Phase A switches (default OFF, bit-identical to s14) ----
     # ledger_age_19_25_ratio: NA_real_ (default OFF) or positive multiplier in (0, 2] scaling per-enrollee Medicaid
     #   cost of adult_other / aca_adult enrollees aged 19-25 (empirical MEPS hs_mean ratio 19-25 / 19-64 = 0.5437).
-    # ledger_dual_cost_share: 0 (default OFF, dual ESI+Medicaid children costed at $0) or share in [0, 1] of full
+    # ledger_dual_cost_share: share in [0, 1] of full
     #   child/CHIP Medicaid cost for secondary-payer wraparound (e.g., 0.25 headline, [0.15, 0.35] bracket).
     # ledger_esi_budget_split: FALSE (default OFF) or TRUE to split ESI tax-exclusion offset into on-budget
     #   (income + HI Medicare) vs off-budget (OASDI capped at LEDGER_OASDI_CAP_2026).
@@ -538,7 +538,11 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     #   Anchors newly eligible Medicaid taste above fpl0 to the clean f_138_250 donor cell and decays by
     #   exp(-rate * max(0, fpl - fpl0) / 100). [EMPIRICAL MEANING when active]
     ledger_age_19_25_ratio = NA_real_,
-    ledger_dual_cost_share = 0,
+    ledger_dual_cost_share = 0.25,
+    ledger_state_fmap = FALSE,
+    ledger_bhp_1332 = FALSE,
+    base_file = "data/processed/base_file/asec2026_persons_v4.rds",
+    esi_decline_passthrough = 0,
     ledger_esi_budget_split = p4,
     ledger_chip_reading = "a",
     new_mcd_decay_fpl0 = 200,
@@ -593,6 +597,7 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     mbi_cobra_mult = 1.02,
     mbi_retiree_share = 0.50,
     mbi_price_ratio = c(hosp = 2.282, prof = 1.466, rx = 1.125),
+    mbi_source_prices = TRUE,
     mbi_admin = c(ffs = 0.03, ma = 0.09),
     mbi_wrap_load = 0.15,
     mbi_ma_moop = 5421,
@@ -606,6 +611,7 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
   if (length(unknown)) stop("cm_params(): unknown parameter name(s): ", paste(unknown, collapse = ", "),
                             ". Known names: ", paste(names(prm), collapse = ", "), ".", call. = FALSE)
   for (n in names(ov)) prm[n] <- list(ov[[n]])
+  if ("mbi_price_ratio" %in% names(ov) && !"mbi_source_prices" %in% names(ov)) prm$mbi_source_prices <- FALSE
   rp_parts <- if (isTRUE(prm$real_plans)) c("prices", "designs") else if (is.character(prm$real_plans)) prm$real_plans else NULL
   if (is.character(prm$real_plans) && !all(prm$real_plans %in% c("prices", "designs")))
     stop("cm_params(): real_plans must be TRUE, FALSE, \"prices\" or \"designs\".", call. = FALSE)
@@ -645,6 +651,11 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
             is.na(prm$ledger_age_19_25_ratio) || (is.finite(prm$ledger_age_19_25_ratio) && prm$ledger_age_19_25_ratio > 0 && prm$ledger_age_19_25_ratio <= 2),
             is.numeric(prm$ledger_dual_cost_share), length(prm$ledger_dual_cost_share) == 1, is.finite(prm$ledger_dual_cost_share),
             prm$ledger_dual_cost_share >= 0, prm$ledger_dual_cost_share <= 1,
+            is.logical(prm$ledger_state_fmap), length(prm$ledger_state_fmap) == 1, !is.na(prm$ledger_state_fmap),
+            is.logical(prm$ledger_bhp_1332), length(prm$ledger_bhp_1332) == 1, !is.na(prm$ledger_bhp_1332),
+            is.character(prm$base_file), length(prm$base_file) == 1, !is.na(prm$base_file), nzchar(prm$base_file),
+            is.numeric(prm$esi_decline_passthrough), length(prm$esi_decline_passthrough) == 1,
+            is.finite(prm$esi_decline_passthrough), prm$esi_decline_passthrough >= 0, prm$esi_decline_passthrough <= 1,
             is.logical(prm$ledger_esi_budget_split), length(prm$ledger_esi_budget_split) == 1, !is.na(prm$ledger_esi_budget_split),
             is.character(prm$ledger_chip_reading), length(prm$ledger_chip_reading) == 1, prm$ledger_chip_reading %in% c("a", "b", "state"),
             is.numeric(prm$new_mcd_decay_fpl0), length(prm$new_mcd_decay_fpl0) == 1, is.finite(prm$new_mcd_decay_fpl0), prm$new_mcd_decay_fpl0 >= 0,
@@ -667,6 +678,7 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
             is.numeric(prm$mbi_cobra_mult), length(prm$mbi_cobra_mult) == 1, prm$mbi_cobra_mult > 0,
             is.numeric(prm$mbi_retiree_share), length(prm$mbi_retiree_share) == 1, prm$mbi_retiree_share >= 0, prm$mbi_retiree_share <= 1.5,
             is.numeric(prm$mbi_price_ratio), all(c("hosp", "prof", "rx") %in% names(prm$mbi_price_ratio)), all(prm$mbi_price_ratio > 0),
+            is.logical(prm$mbi_source_prices), length(prm$mbi_source_prices) == 1, !is.na(prm$mbi_source_prices),
             is.numeric(prm$mbi_admin), all(c("ffs", "ma") %in% names(prm$mbi_admin)), all(prm$mbi_admin >= 0),
             is.numeric(prm$mbi_wrap_load), length(prm$mbi_wrap_load) == 1, prm$mbi_wrap_load >= 0,
             is.numeric(prm$mbi_ma_moop), length(prm$mbi_ma_moop) == 1, prm$mbi_ma_moop > 0,
@@ -857,7 +869,7 @@ cm_params_from_env <- function() {
 }
 
 # Legacy counterpart of cm_base_file(): honours HISIM_BASE_FILE (path relative to the project root).
-cm_base_file_from_env <- function(root = normalizePath(".")) {
+cm_base_file_from_env <- function(root = normalizePath("."), prm = NULL) {
   f <- Sys.getenv("HISIM_BASE_FILE", "")
-  if (nzchar(f)) cm_base_file(root, f) else cm_base_file(root)
+  if (nzchar(f)) cm_base_file(root, f) else if (is.null(prm)) cm_base_file(root) else cm_base_file(root, prm$base_file)
 }

@@ -98,19 +98,19 @@ ok(near(d$fpl_proj, c(100, 260, 260, 450)) && identical(d$ptc_reporter, c(TRUE, 
    "project_ptc_income: legacy rule clamps NOW_MRKS reporters' annual income to 100-400%")
 
 # ---- 2021 utility form: expected log utility (session 7) ----
-p19 <- cm_params()
-ok(p19$utility_form == "2019" && p19$beta == 1.05e-3, "cm_params: default form is 2019 with the 2019 beta (session 11 refit)")
-# Session 14 defaults (D19) and the P2 preset (cm_params(preset = "p2")).
+p19 <- cm_params(preset = "s14")
+ok(p19$utility_form == "2019" && p19$beta == 1.05e-3, "cm_params: s14 uses the 2019 form and its fitted beta")
+# Historical Session 14 and P2 presets.
 ok(isTRUE(p19$real_plans) && isTRUE(p19$silver_load) && p19$un_debt_theta == 0.030 && p19$offer_kappa == 2.45e-4 && p19$offer_kappa_temp == 9.75e-5 &&
      isTRUE(p19$mcd_credit_bar) && isTRUE(p19$off_dominance),
-   "cm_params: session 14 default is real plans, silver loading, theta 0.030, kappa 2.45e-4 / 9.75e-5, M4 and O4 on (D19)")
+   "cm_params: s14 preserves real plans, silver loading, theta 0.030, kappa 2.45e-4 / 9.75e-5, M4 and O4")
 pP2 <- cm_params(preset = "p2")
 ok(!isTRUE(pP2$real_plans) && !isTRUE(pP2$silver_load) && pP2$beta == 6.5e-4 && pP2$un_debt_theta == 0.08 &&
      pP2$offer_kappa == 1.879e-4 && identical(pP2$tier_prem_ratio, c(B = 0.80, S = 1.00, G = 1.05)) &&
      !isTRUE(pP2$mcd_credit_bar) && !isTRUE(pP2$off_dominance),
    "cm_params: preset p2 restores P2 (representative plans, one premium factor, no M4/O4)")
 pOff <- cm_params(real_plans = FALSE, silver_load = FALSE)
-ok(!isTRUE(pOff$real_plans) && !isTRUE(pOff$silver_load) && pOff$beta == 1.05e-3, "cm_params: real_plans = FALSE and silver_load = FALSE turn the parts off")
+ok(!isTRUE(pOff$real_plans) && !isTRUE(pOff$silver_load) && pOff$beta == cm_params()$beta, "cm_params: plan and silver-loading switches leave beta alone")
 # Session 14 (task 1) switches: on by default (s14), off under p2, overridable.
 pNoFix <- cm_params(mcd_credit_bar = FALSE, off_dominance = FALSE)
 ok(isFALSE(pNoFix$mcd_credit_bar) && isFALSE(pNoFix$off_dominance), "cm_params: mcd_credit_bar = FALSE and off_dominance = FALSE turn the fixes off")

@@ -76,12 +76,15 @@ B <- pair("enhanced_alone_vs_base_current_law", rr$eval, bc$base_eval, FALSE)
 tab <- rbind(A, B)
 # policyholders column for singles: leave x weight x destination share, so singles' policyholders equal persons
 tab[unit == "singles", policyholders_m := persons_m]
-# ledger cross-check of the shift and the marginal rate
-chk <- function(e1, e0) { b1 <- ledger_esi_state(S, F, e1, mt$s, mt$h, growth = growth, ee1_tier = ee1_t, ee1_prem_ratio = ee1_r); b0 <- ledger_esi_state(S, F, e0, mt$s, mt$h, growth = growth, ee1_tier = ee1_t, ee1_prem_ratio = ee1_r)
-  c(base_shift_B = b0$base_B - b1$base_B, tax_change_B = b0$tax_B - b1$tax_B, avg_rate = (b0$tax_B - b1$tax_B) / (b0$base_B - b1$base_B)) }
+# Booked ESI gains use the parameterized cash-out rate. The gross leaver table uses the historical full-premium convention.
+chk <- function(e1, e0) {
+  b1 <- ledger_esi_tax_state(S, F, e1, prm, growth, mt); b0 <- ledger_esi_tax_state(S, F, e0, prm, growth, mt)
+  gain <- ledger_esi_change(b0, b1, b1, prm$esi_decline_passthrough)$gain[["total"]]
+  c(base_shift_B = b0$base_B - b1$base_B, tax_change_B = gain, revenue_per_premium_dollar = gain / (b0$base_B - b1$base_B))
+}
 cA <- chk(rp$eval, rr$eval); cB <- chk(rr$eval, bc$base_eval)
-cat(sprintf("ledger check, central PO vs enhanced alone: premium base shift %.2f B, tax change %.2f B (ledger ESI line change %.2f B), average marginal rate %.3f\n", cA[[1]], cA[[2]], -(rp$ledger$esi$revenue_gain_B - rr$ledger$esi$revenue_gain_B), cA[[3]]))
-cat(sprintf("ledger check, enhanced alone vs base: premium base shift %.2f B, tax change %.2f B, average marginal rate %.3f\n", cB[[1]], cB[[2]], cB[[3]]))
+cat(sprintf("ledger check, central PO vs enhanced alone: premium base shift %.2f B, revenue gain %.2f B (ledger comparison %.2f B), revenue per premium dollar %.3f\n", cA[[1]], cA[[2]], rp$ledger$esi$revenue_gain_B - rr$ledger$esi$revenue_gain_B, cA[[3]]))
+cat(sprintf("ledger check, enhanced alone vs base: premium base shift %.2f B, revenue gain %.2f B, revenue per premium dollar %.3f\n", cB[[1]], cB[[2]], cB[[3]]))
 cat(sprintf("gross leaver tally (this table, net of entrants not netted): shift sum A %.2f B, B %.2f B\n", sum(A$comp_shift_B), sum(B$comp_shift_B)))
 fwrite(tab, "choice_model/output/po_esi_decline_exploratory.csv")
 show <- function(x, by) { r <- x[, .(persons_m = sum(persons_m), policyholders_m = sum(policyholders_m), employer_contribution = weighted.mean(employer_contribution_mean, persons_m + 1e-12),

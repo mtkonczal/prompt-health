@@ -56,6 +56,7 @@ choice_model/output/**/*.sh
 choice_model/output/**/*.md
 choice_model/output/**/*.png
 choice_model/output/logs/
+choice_model/output/phase1-gates-*/
 
 # --- Base-file ephemeral check & seed-noise outputs ---
 base_file/output/chk/

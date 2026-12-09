@@ -2,11 +2,13 @@
 
 Read `PROJECT_STATE.md` next. It is the single source of truth for the goal, the finish line and the next tasks. Read `DECISIONS.md` only when you need a ruling, and `choice_model/README.md` before editing model code. Do not read archived plans or old results memos unless a task points to them.
 
+On `v0.2-rebaseline`, the [top-level rebaselining index](rebaselining/README.md) points to the governing memo and the active phase under D76.
+
 **Stay on the finish line.** Before starting work, name which finish-line item or next task in `PROJECT_STATE.md` it advances. If it advances none, say so and ask before doing it. A new diagnostic needs a stated stop rule: what result would close it.
 
 ## 1. Non-Negotiable Scientific & Engineering Rules
 
-1. **Default-OFF switches + bit-identical OFF path.** Every change to empirical meaning goes behind a default-OFF `cm_params()` argument or `score_policy()` scenario field. The default `d72` path must stay bit-identical to its fixtures; frozen presets (`s14` at `aa74f84`, `p2`) are checked with the full gate suite before a release or re-baseline (D74). Add every new parameter field to `new_fields` in `choice_model/tests/test_params.R`.
+1. **v0.2 model changes and regression fixture.** Implement approved changes in the phase named by the rebaselining memo. Test the intended behavior, accounting, and conservation. Keep a single fixture for the owner-approved v0.2 default once it is locked and replace it only under a recorded owner decision that states the reason, old and new inputs, and result differences. The archived v0.1.10 tag preserves its separate comparisons. Add new parameter fields to `new_fields` in `choice_model/tests/test_params.R`.
 2. **Pre-register held-out tests and reported scores (D28, scope per D74).** Before a held-out comparison against an outside score, or a policy score meant for reporting, commit a short `*_decisions.md` and `*_expectations.md` (mechanism, not just direction) in `docs/research/`. Use dated addenda rather than rewriting. Diagnostics need no pre-registration: label them exploratory and never use them to change parameters.
 3. **Never refit to a held-out score.** Report old vs. new side by side. Flag surprises and misses rather than smoothing them.
 4. **Truthfulness & empirical integrity.** Never claim a run, test, or verification that did not execute. Flag any change to sample definition, weighting, deflators, units, or empirical meaning.
@@ -28,7 +30,7 @@ Read `PROJECT_STATE.md` next. It is the single source of truth for the goal, the
 
 - **`base_file/R/06_taxes_eligibility.R`:** The PolicyEngine cache key includes the MD5 of this file. Even a comment edit triggers a 35-minute PolicyEngine rerun.
 - **`references/code_releases/github/`:** Never run R inside these clones (PGM's `.Rprofile` bootstraps `renv` into the clone). `premium-growth-model` is a live test dependency for `test_homogeneity.R` and `check_projection_identity.R`.
-- **`choice_model/tests/reference/` and `choice_model/tests/fixtures/`:** Frozen reference snapshots (`aa74f84`, `a6a3986`) and golden output fixtures used by `choice_model/ops/run_gates.sh` and `choice_model/tests/test_params.R` (zero git-history dependency). Do not edit unless intentionally re-baselining under a recorded decision.
+- **`archive/v0.1.10_fixtures/`:** Preserve archived snapshots for historical comparisons and configuration compatibility. The old test fixture and reference paths resolve to the archive. Record an owner decision before replacing a fixture for the approved v0.2 default.
 - **`choice_model/analysis/archive/t9_prelude.R`:** Asserted by `choice_model/tests/test_params.R:215`.
 - **`docs/research/session15/session15d_t9_report.md`:** Parsed by `choice_model/tests/test_params.R:125`.
 - **`side_projects/meps_explainer/`:** Separate MEPS side project; keep out of HISIM2 state/decision logs.
@@ -47,10 +49,8 @@ Read `PROJECT_STATE.md` next. It is the single source of truth for the goal, the
 # Fast parameter/config check (~2s)
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_params.R
 
-# Routine gates: d72 default only (skips frozen-preset identity checks)
-GATE_SCOPE=current bash choice_model/ops/run_gates.sh <scratch>
-
-# Full suite before a release or re-baseline (~45 min)
+# Routine v0.2 gates
 bash choice_model/ops/run_gates.sh <scratch>
 ```
-Check `rc.txt` for zero nonzero exits and that every identity step run (`ident_d72`, `projid_d72`; plus `ident_legacy`, `ident_new`, `projid` in the full suite) reports `IDENTICAL`. Add any new test file to `choice_model/ops/run_gates.sh`.
+
+Check the runner's exit status and every line of `gate_logs/rc.txt`. Phase 1 runs routine gates in both C and UTF-8 locales. Add new test files to `choice_model/ops/run_gates.sh`. Historical frozen-preset runs are available from the archive tag.

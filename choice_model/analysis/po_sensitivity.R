@@ -18,7 +18,7 @@ rows <- rbindlist(lapply(names(arms), function(nm) {
   nong_on <- per(e$fP, e$sP, mk, "MKT"); nong_all <- per(e$fP, e$sP, c(mk, ok), c("MKT", "OFF"))
   pub_on <- if (is.null(x)) 0 else per(x$fwpub, x$wpub, mk, "MKT"); pub_all <- if (is.null(x)) 0 else per(x$fwpub, x$wpub, c(mk, ok), c("MKT", "OFF"))
   cv <- r$coverage[scope == "total" & fpl_def == "fpl" & unit_set == "all" & convention == "any_source" & band == "ALL" & group == "UN", change]
-  eff <- if (is.null(x)) r$premiums$bench_pct else 100 * ((1 + r$premiums$bench_pct / 100) * weighted.mean(po_bench_ratio(x$bench_ratio, S$po$rows$rSmin, S$po$rows$avail, S$po, S$po$rows$exit), sw) - 1)
+  eff <- if (is.null(x)) r$premiums$bench_pct else 100 * ((1 + r$premiums$bench_pct / 100) * po_bench_enrollee_ratio(S, F, e) - 1)
   data.table(arm = nm, public_enrollment_m = pub_all / 1e6, public_share_all = pub_all / nong_all, public_share_on_exchange = pub_on / nong_on,
              silver_factor_pct = r$premiums$bench_pct, effective_benchmark_pct = eff, insured_change_m = -cv, net_federal_B = r$ledger$net_change_B,
              converged = if (is.null(x)) NA else x$converged)

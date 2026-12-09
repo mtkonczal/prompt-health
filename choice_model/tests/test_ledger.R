@@ -52,6 +52,41 @@ ok(near(2 * ledger_esi_base(1), 18650 * g26) && near(ledger_esi_base(2), 26993 *
 tax <- function(p_esi) 1e6 * p_esi * ledger_esi_base(1) * ledger_tax_rate(0.20) / 1e9
 ok(-(tax(0.5) - tax(0.6)) > 0 && -(tax(0.7) - tax(0.6)) < 0, "esi: sign convention (ESI down = revenue gain > 0, ESI up = revenue loss)")
 
+# One weighted single and one two-earner family with two self-only plans.
+row <- data.frame(A_AGE = 35L, pe_medicaid_group = "not_eligible", pe_chip_eligible = FALSE,
+                  pe_fed_payroll_mtr_wages = 0.20, wgt = 1e6)
+held <- transform(row[FALSE, ], cov_medicaid_adj = integer())
+S <- list(d = row, sg = list(held_constant = held))
+mem <- transform(row[c(1, 1), ], h = 1L, pid = 1:2, pub = FALSE,
+                 is_o1 = c(TRUE, FALSE), is_o2 = c(FALSE, TRUE), lawful = TRUE)
+F <- list(fam = list(mem = mem, hiu = data.frame(n_mod = 2L, W = 2e6, pid1 = 1L), held_constant = held))
+evaluation <- function(share) {
+  fp <- matrix(0, 1L, length(fm_alts), dimnames = list(NULL, fm_alts))
+  fp[, c("UN", "S12")] <- c(1 - share, share)
+  list(sP = cbind(ESI = share, UN = 1 - share, MCD = 0), fP = fp)
+}
+eb <- evaluation(1); nd <- evaluation(0.75); es <- evaluation(0.5)
+prm <- cm_params()
+employee_tax <- 3 * LEDGER_KFF$single_worker * g26 * (0.20 + LEDGER_FICA_RATE) / 1000
+employer_tax <- 3 * (LEDGER_KFF$single_total - LEDGER_KFF$single_worker) * g26 * ledger_tax_rate(0.20) / 1000
+path <- ledger_path_lines(S, F, eb, es, 2026, prm, e_nd = nd)
+ok(path$esi_voluntary_employer_gain_B == 0 && near(path$esi_voluntary_employee_gain_B, .25 * employee_tax),
+   "esi: voluntary exits restore employee pretax wages with zero employer cash-out")
+ok(near(path$esi_offer_change_gain_B, .25 * (employee_tax + employer_tax)) &&
+   near(path$esi_revenue_gain_B, .5 * employee_tax + .25 * employer_tax), "esi: firm offer losses retain full employer pass-through")
+half <- ledger_path_lines(S, F, eb, es, 2026, cm_params(esi_decline_passthrough = .5), e_nd = nd)
+ok(near(half$esi_revenue_gain_B - path$esi_revenue_gain_B, .125 * employer_tax), "esi: cash-out sensitivity applies only to the employer premium on voluntary exits")
+full <- ledger_path_lines(S, F, eb, es, 2026, cm_params(esi_decline_passthrough = 1), e_nd = nd)
+ok(near(full$esi_revenue_gain_B, .5 * (employee_tax + employer_tax)), "esi: full cash-out sensitivity restores the entire employer premium")
+static <- ledger_compute(list(prm = prm, S = S, F = F, base_eval = eb), list(S = S, F = F), nd, 1, NULL, NULL)
+ok(static$esi$voluntary_employer_gain_B == 0 && near(static$esi$revenue_gain_B, path$esi_voluntary_employee_gain_B),
+   "esi: static scoring matches the path accounting when offers stay fixed")
+split <- ledger_compute(list(prm = cm_params(ledger_esi_budget_split = TRUE), S = S, F = F, base_eval = eb), list(S = S, F = F), nd, 1, NULL, NULL)$esi
+ok(near(split$on_budget_gain_B + split$off_budget_gain_B, static$esi$revenue_gain_B), "esi: on- and off-budget gains sum to the total")
+pair <- po_exclusion_split(S, F, es, evaluation(.8), nd, evaluation(.9), 2026, prm, ledger_mtr(S, F))
+ok(pair[["decline_employer"]] == 0 && near(pair[["decline"]], -.15 * employee_tax) &&
+   near(pair[["drops"]], -.15 * (employee_tax + employer_tax)), "esi: public-option comparison subtracts the paired scenario's own offer changes")
+
 # ---- Part 1e: MediKids Phase A switches (age 19-25 ratio, dual wraparound, on/off-budget split, state CHIP, anchored decay) ----
 # 1. 19-25 age multiplier
 ok(all(ledger_age_mult(c(10, 22, 40), c("child", "adult_other", "adult_other"), NA_real_) == 1), "phaseA: age_19_25_ratio NA returns 1 everywhere (OFF identity)")

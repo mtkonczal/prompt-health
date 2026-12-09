@@ -1,0 +1,5 @@
+Source: CMS, key components of Section 1332 reinsurance pass-through payments, 2026
+Downloaded: 2026-12-09 ET
+URL: https://www.cms.gov/files/document/1332-key-components-2026-pass-through-vf.xlsx
+  File: 1332-key-components-2026-pass-through-vf.xlsx  Bytes: 13260  SHA256: 02d8fbdada63079ac14cd82a5e6957bb7c92150d4cbe2bc830d1ee116ba978e5
+The Summary worksheet state columns and rows (2), (3), and (6) feed choice_model/data/section1332_reinsurance_2026.csv.

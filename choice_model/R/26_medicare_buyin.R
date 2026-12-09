@@ -46,13 +46,31 @@ mbi_shares <- function(root = ".") {
 #   ffs_medigap   a Plan-G-style wrap pays the Part A deductible and the Part B coinsurance; the enrollee pays the Part B deductible, D, other
 #   ma_integrated A + B cost sharing capped at mbi_ma_moop; D separately capped; other in full
 # Returns list(oop, claims = Medicare (or MA plan) claims, wrap = wrap claims, cost = claims x (1 + admin) + wrap x (1 + mbi_wrap_load)).
-oop_medicare <- function(Scat, prm) {
+provider_price_ratios <- function(root = ".") {
+  rates <- utils::read.csv(file.path(root, "choice_model/data/provider_price_ratios.csv"))
+  stopifnot(!anyDuplicated(rates$market), all(c("marketplace", "off_marketplace", "small_group_esi", "commercial_esi") %in% rates$market),
+            all(as.matrix(rates[c("inpatient_hospital", "outpatient_hospital", "professional", "rx_assumption")]) > 0))
+  rates
+}
+
+mbi_member_price_ratios <- function(d, rates) {
+  if (is.null(rates)) return(NULL)
+  # A buy-in option is available before the person's counterfactual choice is known.
+  # Use observed coverage as the commercial price reference, with Marketplace for the uninsured.
+  market <- ifelse(d$cov_esi_adj %in% 1, "commercial_esi",
+                   ifelse(d$cov_offmarket_adj %in% 1, "off_marketplace", "marketplace"))
+  r <- rates[match(market, rates$market), ]
+  list(inp = r$inpatient_hospital, fac = r$outpatient_hospital, prof = r$professional, rx = r$rx_assumption)
+}
+
+oop_medicare <- function(Scat, prm, ratios = NULL) {
   stopifnot(all(MBI_CATS %in% names(Scat)))
   r <- prm$mbi_price_ratio; cs <- prm$mbi_cost_share; des <- prm$mbi_design
+  if (is.null(ratios)) ratios <- list(inp = r[["hosp"]], fac = r[["hosp"]], prof = r[["prof"]], rx = r[["rx"]])
   u <- if (identical(des, "ma_integrated")) prm$mbi_ma_util else 1
-  A <- Scat$A_inp / r[["hosp"]] * u
-  B <- (Scat$B_fac / r[["hosp"]] + Scat$B_prof / r[["prof"]]) * u
-  D <- Scat$D_rx / r[["rx"]] * u
+  A <- Scat$A_inp / ratios$inp * u
+  B <- (Scat$B_fac / ratios$fac + Scat$B_prof / ratios$prof) * u
+  D <- Scat$D_rx / ratios$rx * u
   oA <- pmin(A, cs[["a_ded"]])
   bd <- pmin(B, cs[["b_ded"]])
   oB <- bd + cs[["b_coins"]] * pmax(B - cs[["b_ded"]], 0)
@@ -78,8 +96,8 @@ mbi_split <- function(S, shares, st = NULL) {
 }
 
 # Actuarial value of a design on a set of persons (P, S: n x 16), weights w: 1 - E[OOP] / E[commercial-priced spending].
-mbi_av <- function(P, S, w, shares, prm) {
-  mc <- oop_medicare(mbi_split(S, shares), prm)
+mbi_av <- function(P, S, w, shares, prm, ratios = NULL) {
+  mc <- oop_medicare(mbi_split(S, shares), prm, ratios)
   1 - sum(w * rowSums(P * mc$oop)) / sum(w * rowSums(P * S))
 }
 
@@ -126,10 +144,10 @@ mbi_reprice_fam <- function(fp, fam, prm_core, prm) {
 }
 
 # ---- 4a. Singles setup (policy-independent for a design) ------------------------------------------------------------
-mbi_singles_setup <- function(S, prm, shares) {
+mbi_singles_setup <- function(S, prm, shares, rates = NULL) {
   d <- S$d
   elig <- d$A_AGE >= prm$mbi_min_age & d$A_AGE <= 64 & d$lawful_present == TRUE
-  mc <- oop_medicare(mbi_split(S$sg$S, shares), prm)
+  mc <- oop_medicare(mbi_split(S$sg$S, shares), prm, mbi_member_price_ratios(d, rates))
   mo <- oop_moments(S$sg$P, mc$oop)
   list(elig = elig, e = mo$e, v = mo$v, cost = rowSums(S$sg$P * mc$cost), claims = rowSums(S$sg$P * mc$claims), wrap = rowSums(S$sg$P * mc$wrap),
        O = if (identical(prm$utility_form, "2021")) mc$oop else NULL)
@@ -155,7 +173,7 @@ mbi_fm_O <- function(fam, cover, plan, prm_core, esi_single, Omc) {
 }
 mbi_mom <- function(O) { e <- rowMeans(O); list(e = e, v = pmax(rowMeans(O^2) - e^2, 0) * ncol(O) / (ncol(O) - 1)) }
 
-mbi_fam_setup <- function(F, prm_core, prm, shares, plans) {
+mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
   mem <- F$fam$mem; hu <- F$fam$hiu
   elig_m <- mem$A_AGE >= prm$mbi_min_age & mem$A_AGE <= 64 & mem$lawful
   kk <- sort(unique(mem$h[elig_m]))
@@ -174,8 +192,9 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans) {
     if (any(rowSums(eq) == 0)) stop("mbi_fam_setup: could not recover the spending state of a family draw.", call. = FALSE)
     st[, r] <- max.col(eq, ties.method = "first")
   }
-  Omc <- oop_medicare(mbi_split(sub$Sp, shares, st), prm)$oop
-  mx <- oop_medicare(mbi_split(Sm, shares), prm)                     # exact expectations per member over the 16 states (pool)
+  ratios <- mbi_member_price_ratios(ms, rates)
+  Omc <- oop_medicare(mbi_split(sub$Sp, shares, st), prm, ratios)$oop
+  mx <- oop_medicare(mbi_split(Sm, shares), prm, ratios)             # exact expectations per member over the 16 states (pool)
   cost_m <- rowSums(Pm * mx$cost); claims_m <- rowSums(Pm * mx$claims); wrap_m <- rowSums(Pm * mx$wrap)
   H <- nrow(hs); J <- length(MBI_VAR_COLS); h <- ms$h
   mk <- function() matrix(0, H, J, dimnames = list(NULL, MBI_VAR_COLS))
@@ -515,12 +534,14 @@ mbi_setup <- function(base_cal, prm, sched, root = ".") {
   core <- setdiff(names(pc), grep("^mbi_", names(pc), value = TRUE))
   if (!identical(pc[core], prm[core])) stop("mbi_setup: prm must match base_cal$prm outside the mbi_* fields.", call. = FALSE)
   shares <- mbi_shares(root)
-  MS <- mbi_singles_setup(base_cal$S, prm, shares)
-  MF <- mbi_fam_setup(base_cal$F, pc, prm, shares, base_cal$plans)
+  rates <- if (isTRUE(prm$mbi_source_prices)) provider_price_ratios(root) else NULL
+  MS <- mbi_singles_setup(base_cal$S, prm, shares, rates)
+  MF <- mbi_fam_setup(base_cal$F, pc, prm, shares, base_cal$plans, rates)
   # population-average loaded cost of everyone eligible (person weights): the pooled_65p premium and the outer starting value
   ws <- base_cal$S$d$wgt[MS$elig]
   P_pop <- (sum(ws * MS$cost[MS$elig]) + (if (is.null(MF)) 0 else MF$elig_cost)) / (sum(ws) + (if (is.null(MF)) 0 else MF$elig_w))
-  av <- mbi_av(base_cal$S$sg$P[MS$elig, , drop = FALSE], base_cal$S$sg$S[MS$elig, , drop = FALSE], ws, shares, prm)
+  av <- mbi_av(base_cal$S$sg$P[MS$elig, , drop = FALSE], base_cal$S$sg$S[MS$elig, , drop = FALSE], ws, shares, prm,
+               mbi_member_price_ratios(base_cal$S$d[MS$elig, ], rates))
   list(base_cal = base_cal, prm = prm, sched = sched, shares = shares, MS = MS, MF = MF, P_pop = P_pop, av_singles = av,
        eligible_m = (sum(ws) + (if (is.null(MF)) 0 else MF$elig_w)) / 1e6)
 }
@@ -614,16 +635,17 @@ mbi_ptc <- function(B, e, liab) {
 
 mbi_ledger <- function(B, e, ref) {
   bc <- B$base_cal; S <- bc$S; F <- bc$F; pc <- bc$prm; prm <- B$prm
-  liab <- ledger_liability(S, F); mt <- ledger_mtr(S, F); wg <- ledger_wages(S, F)
+  liab <- ledger_liability(S, F); mt <- ledger_mtr(S, F)
   std <- function(x) list(sP = x$sP[, cm_alts, drop = FALSE], fP = x$fP, fk = NULL)
   p1 <- mbi_ptc(B, e, liab); p0 <- mbi_ptc(B, ref, liab)
   per <- ledger_medicaid_per_enrollee()
   m1 <- ledger_medicaid(S, F, std(e), per); m0 <- ledger_medicaid(S, F, std(ref), per)
-  esi_args <- list(growth = pc$esi_prem_growth_2026, budget_split = TRUE, wages_s = wg$s, wages_h = wg$h, ee1_tier = isTRUE(pc$esi_ee1_tier), ee1_prem_ratio = pc$esi_ee1_prem_ratio)
-  x1 <- do.call(ledger_esi_state, c(list(S, F, std(e), mt$s, mt$h), esi_args)); x0 <- do.call(ledger_esi_state, c(list(S, F, std(ref), mt$s, mt$h), esi_args))
+  tax <- function(x) ledger_esi_tax_state(S, F, std(x), pc, pc$esi_prem_growth_2026, mt, budget_split = TRUE)
+  x1 <- tax(e); x0 <- tax(ref)
+  esi <- ledger_esi_change(x0, x1, x1, pc$esi_decline_passthrough)
   pool <- e$pool; receipts <- e$P_mbi * pool[["persons"]] / 1e9; outlays <- pool[["cost"]] / 1e9
   mbi_net <- outlays - receipts
-  esi_gain <- -(x1$tax_B - x0$tax_B)
+  esi_gain <- esi$gain[["total"]]
   # retiree-ESI crowd-out memo: ESI persons among units whose policyholder is a flagged retiree
   fl_s <- mbi_flags(S$d, prm); fl_m <- mbi_flags(F$fam$mem, prm)
   ret_h <- unique(F$fam$mem$h[fl_m$retiree & F$fam$mem$policyholder])
@@ -639,12 +661,13 @@ mbi_ledger <- function(B, e, ref) {
                on_mbi_B = p1$on_mbi_B, secondary_without_eligible_B = p1$units_without_eligible_B - p0$units_without_eligible_B,
                with_eligible_change_B = p1$units_with_eligible_B - p0$units_with_eligible_B),
     medicaid_change_B = m1$total_B - m0$total_B,
-    esi = list(revenue_gain_B = esi_gain, on_budget_gain_B = -(x1$tax_on_budget_B - x0$tax_on_budget_B), off_budget_gain_B = -(x1$tax_off_budget_B - x0$tax_off_budget_B),
+    esi = list(revenue_gain_B = esi_gain, on_budget_gain_B = esi$gain[["on_budget"]], off_budget_gain_B = esi$gain[["off_budget"]],
+               voluntary_employer_gain_B = esi$voluntary["total", "employer"], voluntary_employee_gain_B = esi$voluntary["total", "employee"],
                d_persons_m = x1$esi_persons_m - x0$esi_persons_m),
     mbi = list(premium = e$P_mbi, persons_fw_m = pool[["persons"]] / 1e6, receipts_B = receipts, outlays_B = outlays, claims_B = pool[["claims"]] / 1e9, wrap_B = pool[["wrap"]] / 1e9,
                net_federal_B = mbi_net, ac = e$ac),
     net_federal_B = (p1$total_B - p0$total_B) + (m1$total_B - m0$total_B) - esi_gain + mbi_net,
-    on_budget_net_B = (p1$total_B - p0$total_B) + (m1$total_B - m0$total_B) - (-(x1$tax_on_budget_B - x0$tax_on_budget_B)) + mbi_net,
+    on_budget_net_B = (p1$total_B - p0$total_B) + (m1$total_B - m0$total_B) - esi$gain[["on_budget"]] + mbi_net,
     retiree_memo = list(d_esi_persons_m = d_ret, employer_saving_B_memo = -d_ret * 1e6 * mbi_full_prem(1, pc) * (1 - prm$mbi_retiree_share) / 1e9,
                         note = "memo only: retiree ESI persons leaving ESI x full single premium x (1 - retiree share); not in net federal"),
     coverage = list(scen = cv1, ref = cv0, change_total = cv1$total - cv0$total, change_by_band = cv1$by_band - cv0$by_band))

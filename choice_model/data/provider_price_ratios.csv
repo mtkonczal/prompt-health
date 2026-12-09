@@ -1,0 +1,5 @@
+market,inpatient_hospital,outpatient_hospital,professional,hospital_blended_memo,rx_assumption,source,source_url
+marketplace,1.60,2.27,1.22,1.91,1.00,Hanson et al. (2024) exhibits 2-4,https://www.healthaffairs.org/doi/full/10.1377/hlthaff.2024.00913
+off_marketplace,1.66,2.53,1.27,2.06,1.00,Hanson et al. (2024) exhibits 2-4,https://www.healthaffairs.org/doi/full/10.1377/hlthaff.2024.00913
+small_group_esi,1.85,3.07,1.31,2.42,1.00,Hanson et al. (2024) exhibits 2-4,https://www.healthaffairs.org/doi/full/10.1377/hlthaff.2024.00913
+commercial_esi,1.82,2.40,1.29,2.23,1.00,CBO (2022) Publication 57422,https://www.cbo.gov/publication/57422

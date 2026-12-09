@@ -74,7 +74,7 @@ med <- l_po$medicaid$change_B - l_ref$medicaid$change_B; esi <- -(l_po$esi$reven
 esi_split <- function(r) {
   e <- r$eval; ss <- r$state
   if (is.null(r$offers)) return(c(decline = -(r$ledger$esi$revenue_gain_B - l_ref$esi$revenue_gain_B), drops = 0))
-  ep_ <- eval_both_po(ss$S, ss$F, prm, sched, e$factors); lp <- ledger_compute(bc, ss, ep_, e$factors, NULL, sched, NULL)
+  ep_ <- eval_both_po(ss$S, ss$F, prm, sched, e$factors, e$po$L_po); lp <- ledger_compute(bc, ss, ep_, e$factors, NULL, sched, NULL)
   c(decline = -(lp$esi$revenue_gain_B - l_ref$esi$revenue_gain_B), drops = -(r$ledger$esi$revenue_gain_B - lp$esi$revenue_gain_B))
 }
 es_c <- esi_split(rp); es_o <- esi_split(rof)
@@ -86,7 +86,7 @@ tab[9, forward_B := net_ref + sum(fwd$pieces) + med + esi + bk]; tab[11, forward
 print(tab[, lapply(.SD, function(z) if (is.numeric(z)) round(z, 3) else z)])
 cat(sprintf("reverse-order residual %.3f (sum of PTC pieces %.3f vs forward %.3f)\n", sum(rev$pieces) - sum(fwd$pieces), sum(rev$pieces), sum(fwd$pieces)))
 cat(sprintf("side run, rho = 0: net %.2f B (central %.2f); phi_S %.4f vs %.4f\n", r0$ledger$net_change_B, net_po, r0$eval$phi, ep$phi))
-cat(sprintf("benchmark: private silver factor ref %.4f, PO %.4f (%.1f%%); effective benchmark ratio mean (enrollee-weighted) %.4f\n", tier_factor(fvR)[["S"]], tier_factor(fvP)[["S"]], 100 * (tier_factor(fvP)[["S"]] / tier_factor(fvR)[["S"]] - 1), weighted.mean(ratS, S$d$wgt)))
+cat(sprintf("benchmark: private silver factor ref %.4f, PO %.4f (%.1f%%); effective benchmark ratio mean (enrollee-weighted) %.4f\n", tier_factor(fvR)[["S"]], tier_factor(fvP)[["S"]], 100 * (tier_factor(fvP)[["S"]] / tier_factor(fvR)[["S"]] - 1), po_bench_enrollee_ratio(S, F, ep)))
 cat(sprintf("offer-response arm (perm kappa): net %.2f B; ESI line change vs enhanced alone %.2f B = workers declining a still-offered plan %.2f + workers whose employer drops the offer %.2f\n",
             rof$ledger$net_change_B, sum(es_o), es_o[["decline"]], es_o[["drops"]]))
 cat(sprintf("central arm ESI line change %.2f B: decline %.2f, drops %.2f\n", sum(es_c), es_c[["decline"]], es_c[["drops"]]))

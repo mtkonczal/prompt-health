@@ -3,10 +3,10 @@
 # Nothing here changes a model quantity: every number is a difference of run rows against the same pairing's no-option state in the same year.
 #   Pairings:  current-law credits: po, po_offers  vs baseline;   enhanced credits: po_enh vs perm_hh, po_enh_offers vs perm_offers.
 #   Arms:      no_offer = po / po_enh;  offers = po_offers / po_enh_offers (permanent employer offer response, ruling in the decisions file).
-# Public enrollment is persons (singles + HIU members, on plus off exchange); the run row po_public_persons_m (po_ledger) counts each HIU once and is not used.
+# Public enrollment sums persons in the separately reported on- and off-exchange rows.
 # Sign: net cost increments are deficit-increasing positive (a saving is negative). Dollars are nominal billions.
 #   convention net = PTC gross change + Medicaid/CHIP change + employer exclusion change (decline part + offer-drop part) + public plan backstop (+ start-up, zero)
-#   BOUND net      = convention net - decline part of the exclusion change - Medicaid/CHIP change (offer drops stay in)
+#   BOUND net removes employer cash-out on voluntary declines and the Medicaid/CHIP change.
 # Fiscal years: FY t = 0.75 CY t + 0.25 CY t-1 (ledger_fiscal); the plan starts in CY2028, so CY2027 and earlier are zero.
 # No window total is written for a run with a non-converged year (blank, with the flag column).
 # Transition layer (ruling 16, lambda 0.70): the layer's partial-adjustment path (R/15_transition.R, trans_path) applied to each net series with
@@ -41,14 +41,18 @@ lines_for <- function(dt, s, p, yrs) {
   g <- function(sc, m) if (sc == "baseline") setNames(rep(0, length(yrs)), yrs) else z(vec(dt, sc, m, yrs), yrs)
   ptc <- g(s, "d_ptc_full_nominal_b") - g(p, "d_ptc_full_nominal_b")
   mcd <- g(s, "led_medicaid_change_nominal_b") - g(p, "led_medicaid_change_nominal_b")
+  bhp <- g(s, "led_bhp_change_nominal_b") - g(p, "led_bhp_change_nominal_b")
+  waiver <- g(s, "led_section1332_change_nominal_b") - g(p, "led_section1332_change_nominal_b")
   esi <- z(vec(dt, s, "po_excl_total_vs_pair_nominal_b", yrs), yrs); dec <- z(vec(dt, s, "po_excl_decline_vs_pair_nominal_b", yrs), yrs); drp <- z(vec(dt, s, "po_excl_drops_vs_pair_nominal_b", yrs), yrs)
+  dec_employer_row <- "po_excl_decline_employer_vs_pair_nominal_b"
+  dec_employer <- if (any(dt$measure == dec_employer_row)) z(vec(dt, s, dec_employer_row, yrs), yrs) else dec
   gain_chk <- -(g(s, "led_esi_revenue_gain_nominal_b") - g(p, "led_esi_revenue_gain_nominal_b"))
   stopifnot(all(abs(esi - gain_chk) < 1e-6, na.rm = TRUE))                    # exclusion change = difference of the two states' ledger lines
   bk <- z(vec(dt, s, "po_backstop_nominal_b", yrs), yrs); su <- 0 * bk
-  conv <- ptc + mcd + esi + bk + su
+  conv <- ptc + mcd + esi + bk + su + bhp + waiver
   nf <- g(s, "net_federal_nominal_b") - g(p, "net_federal_nominal_b") + bk
   stopifnot(all(abs(conv - nf) < 1e-6, na.rm = TRUE))                         # ledger identity against the run's own net_federal row
-  list(ptc = ptc, medicaid = mcd, excl_total = esi, excl_decline = dec, excl_drops = drp, backstop = bk, startup = su, convention = conv, bound = conv - dec - mcd,
+  list(ptc = ptc, medicaid = mcd, bhp = bhp, section1332 = waiver, excl_total = esi, excl_decline = dec, excl_drops = drp, backstop = bk, startup = su, convention = conv, bound = conv - dec_employer - mcd,
        receipts_memo = z(vec(dt, s, "po_receipts_nominal_b", yrs), yrs))
 }
 

@@ -15,6 +15,8 @@ data.table::setDTthreads(1L)
 for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 ok <- function(cond, msg) { if (!isTRUE(cond)) stop("FAIL: ", msg, call. = FALSE); cat("PASS:", msg, "\n") }
 t0 <- proc.time()[["elapsed"]]
+ok(!cm_params(mbi_price_ratio = c(hosp = 2, prof = 1.3, rx = 1))$mbi_source_prices,
+   "an explicit Buy-In price ratio overrides the sourced default")
 
 # ---- 1. params ----
 p0 <- cm_params("s14")

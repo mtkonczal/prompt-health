@@ -95,7 +95,7 @@ if (length(cfg_ov)) prog("cm_params overrides: %s", paste(names(cfg_ov), vapply(
 prog("mode %s, years %s, scenarios %s; beta %.3g, theta %.3f, kappa %.3g / %.3g, silver_load %s, real_plans %s, prem_scale %.3f, spend_scale %.4f",
      mode, paste(years, collapse = ","), paste(scen, collapse = ","), prm$beta, prm$un_debt_theta, prm$offer_kappa,
      prm$offer_kappa_temp, prm$silver_load, prm$real_plans, prm$prem_scale, prm$spend_scale)
-p26 <- readRDS(cm_base_file(root))
+p26 <- readRDS(cm_base_file(root, prm$base_file))
 # P.L. 119-21 sec. 71301 (default OFF): impute the barred group once; proj_inputs() applies it in years >= ptc_bar_71301_from,
 # and the 2026 setup below uses it only if the first year is 2026.
 if (!is.na(prm$ptc_bar_71301_from)) {
@@ -135,8 +135,6 @@ groups <- c("ESI", "MCD", "MKT", "OFF", "UN")
 align_groups <- strsplit(opt("align", "MCD,MKT"), ",")[[1]]
 stopifnot(all(align_groups %in% c("MCD", "MKT", "ESI", "OFF")))
 if (align_src == "60039" && !identical(align_groups, "MKT")) stop("--align_source=60039 has a marketplace path only: use --align=MKT.", call. = FALSE)
-# proj_align moves only F$cal$shift; offer_two_way rebuilds family shifters from delta and would drop the alignment.
-if (align_src == "60039" && isTRUE(prm$offer_two_way)) stop("--align_source=60039 is not supported with offer_two_way.", call. = FALSE)
 rows <- function(yr, scenario, tot, extra) {
   data.table(year = yr, mode = mode, scenario = scenario,
              measure = c(paste0("level_", groups), names(extra)), value = c(unname(tot[groups]), unname(unlist(extra))))
@@ -195,6 +193,7 @@ for (yr in years) {
   # priced at CBO 62539 Tables A-1/A-2 for the year (R/18_ledger.R, ledger_path_lines). Extra rows only.
   led_on <- "--ledger" %in% opts
   mt_y <- if (led_on) ledger_mtr(S, F) else NULL
+  state_program_base <- if (led_on && isTRUE(prm$ledger_bhp_1332)) ledger_bhp_1332(S, F, bl, bl$factors, cl, yr) else NULL
   V0f <- eo_setup(S, F, prm_t)
   ptcf_b <- proj_ptc_full(S, F, prm_t, V0f, cl, bl$factors)$B
   # Dual-coverage reporting (extra rows only; every other row is unchanged): modeled family members with ESI and Medicaid together
@@ -215,7 +214,7 @@ for (yr in years) {
     out <- rbind(out, rows(yr, "baseline", tot_b, setNames(list(cst[[g]]), paste0("align_", g)))[measure == paste0("align_", g)])
   pair_e <- list(baseline = list(e = bl, e_nd = bl, sched = cl))   # no-option states the po scenarios are reported against (Phase 3; po runs only)
   # ---- Policies ----
-  pol <- function(label, e, fac, extra = list(), dv = NULL, sch_p = enh, Sx = NULL, Fx = NULL) {   # sch_p: the policy schedule (grid arms; default enhanced); S, F: the objects the evaluation ran on (public-option states carry the plan)
+  pol <- function(label, e, fac, extra = list(), dv = NULL, sch_p = enh, Sx = NULL, Fx = NULL, e_nd = NULL) {   # sch_p: the policy schedule (grid arms; default enhanced); S, F: the objects the evaluation ran on (public-option states carry the plan)
     S <- if (is.null(Sx)) S else Sx; F <- if (is.null(Fx)) F else Fx   # public-option states carry the plan in S$po / F$po
     tot <- proj_modeled(e) + held[groups]
     ptc <- proj_ptc(S, F, e, fac)   # own-marketplace-alternatives only (see header); private gross premium for public enrollees (approximation, public line: ptc_full)
@@ -225,9 +224,19 @@ for (yr in years) {
                            d_ptc_full_2026inc_b = pf - ptcf_b, dual_esi_mcd_modeled = dual, level_MCD_any_source = tot[["MCD"]] + dual,
                            d_medicaid_any_source = (tot[["MCD"]] + dual) - (tot_b[["MCD"]] + dual_b)))
     if (led_on) {
-      lp <- ledger_path_lines(S, F, bl, e, yr, prm, mt_y)
+      if (is.null(e_nd)) e_nd <- ledger_fixed_offer_eval(S, F, prm_t, sch_p, fac, e, dv)
+      lp <- ledger_path_lines(S, F, bl, e, yr, prm, mt_y, e_nd = e_nd)
+      net <- (pf - ptcf_b) * ixy$I + lp$medicaid_change_B - lp$esi_revenue_gain_B
+      if (!is.null(state_program_base)) {
+        dif <- ixy$I * (ledger_bhp_1332(S, F, e, fac, sch_p, yr) - state_program_base)
+        net <- net + sum(dif)
+        extra <- c(extra, list(led_bhp_change_nominal_b = dif[["bhp"]], led_section1332_change_nominal_b = dif[["section1332"]]))
+      }
       extra <- c(extra, list(led_medicaid_change_nominal_b = lp$medicaid_change_B, led_esi_revenue_gain_nominal_b = lp$esi_revenue_gain_B,
-                             led_esi_index = lp$esi_index, net_federal_nominal_b = (pf - ptcf_b) * ixy$I + lp$medicaid_change_B - lp$esi_revenue_gain_B))
+                             led_esi_voluntary_employer_gain_nominal_b = lp$esi_voluntary_employer_gain_B,
+                             led_esi_voluntary_employee_gain_nominal_b = lp$esi_voluntary_employee_gain_B,
+                             led_esi_offer_change_gain_nominal_b = lp$esi_offer_change_gain_B,
+                             led_esi_index = lp$esi_index, net_federal_nominal_b = net))
     }
     if (!is.null(e$po)) {   # public-option lines (annual $B nominal): premium receipts, backstop; share of the nongroup market on the public plan
       pl <- po_ledger(S, F, e)
@@ -257,10 +266,13 @@ for (yr in years) {
     run_eo <- function(kap, sch_p = enh) eo_scenario(S, F, prm_t, cl, sch_p, R0, kap, V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0)
     if ("perm_offers" %in% scen) {
       e <- timed("perm_offers", run_eo(prm$offer_kappa))
-      out <- rbind(out, pol("perm_offers", e, if (is.null(e$factors)) e$phi else e$factors,
+      fac <- if (is.null(e$factors)) e$phi else e$factors
+      dv <- eo_drop_vectors(e$holders, S, F)
+      e_nd <- if (led_on || po_on) ledger_fixed_offer_eval(S, F, prm_t, enh, fac, e, dv) else NULL
+      out <- rbind(out, pol("perm_offers", e, fac,
                             list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa),
-                            dv = eo_drop_vectors(e$holders, S, F)))
-      if (po_on) pair_e[["perm_offers"]] <- list(e = e, e_nd = eval_both(S, F, prm_t, enh, if (is.null(e$factors)) e$phi else e$factors), sched = enh)   # pairing of po_enh_offers; e_nd: offer drops removed
+                            dv = dv, e_nd = e_nd))
+      if (po_on) pair_e[["perm_offers"]] <- list(e = e, e_nd = e_nd, sched = enh)
     }
     # Scenario grid (docs/research/decisions/grid_decisions.md): low and mid arms, permanent offer response; the high arm is perm_offers.
     # Grid schedules are fixed in every year, like enhanced. Only run when named; the default scenario list is unchanged.
@@ -289,16 +301,18 @@ for (yr in years) {
       eoh <- timed("offer_setup", list(V0 = eo_setup(S, F, prm_t), h = eo_holders(inp$p, S, F, prm_t)))
       e <- timed(pn, eo_scenario(Sp, Fp, prm_t, cl, sch_p, R0, prm$offer_kappa, V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0,
                                  base_state = list(S = S, F = F, V0 = eoh$V0)))   # base WTP on the state WITHOUT the plan
-      out <- rbind(out, pol(pn, e, e$factors, list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa), dv = eo_drop_vectors(e$holders, Sp, Fp), sch_p = sch_p, Sx = Sp, Fx = Fp))
+      dv <- eo_drop_vectors(e$holders, Sp, Fp)
+      e_nd <- if (led_on) ledger_fixed_offer_eval(Sp, Fp, prm_t, sch_p, e$factors, e, dv) else NULL
+      out <- rbind(out, pol(pn, e, e$factors, list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa), dv = dv, sch_p = sch_p, Sx = Sp, Fx = Fp, e_nd = e_nd))
     } else {
       e <- timed(pn, solve_premiums(Sp, Fp, prm_t, sch_p, R0, verbose = FALSE, b0 = b0))
+      e_nd <- e
       out <- rbind(out, pol(pn, e, e$factors, sch_p = sch_p, Sx = Sp, Fx = Fp))
     }
     if (led_on) {   # Phase 3 reporting rows (extra measures only): leakage, public enrollment, insured change by FPL and credit status, exclusion split vs the paired no-option state
       pk <- c(po = "baseline", po_offers = "baseline", po_enh = "perm_hh", po_enh_offers = "perm_offers")[[pn]]
       if (is.null(pair_e[[pk]])) prog("    %s: pairing %s not in the scenario list; reporting rows skipped", pn, pk) else {
         pe <- pair_e[[pk]]
-        e_nd <- if (grepl("offers", pn)) eval_both_po(Sp, Fp, prm_t, sch_p, e$factors, e$po$L_po) else e
         rp <- po_report(Sp, Fp, e, pe$e, e_nd, pe$e_nd)
         xs <- po_exclusion_split(Sp, Fp, e, pe$e, e_nd, pe$e_nd, yr, prm, mt_y)
         if (identical(opt("decomp"), as.character(yr)) && !grepl("offers", pn)) {   # PTC decomposition against the pairing (no-offer arm only; R/28 po_decompose)
@@ -306,8 +320,8 @@ for (yr in years) {
           out <- rbind(out, data.table(year = yr, mode = mode, scenario = pn, measure = c(paste0("po_decomp_fwd_", names(dc$forward)), paste0("po_decomp_rev_", names(dc$reverse)), "po_decomp_ptc_start", "po_decomp_ptc_end"),
                                        value = ixy$I * c(unname(dc$forward), unname(dc$reverse), dc$start, dc$end)))
         }
-        out <- rbind(out, data.table(year = yr, mode = mode, scenario = pn, measure = c(names(rp), "po_excl_total_vs_pair_nominal_b", "po_excl_decline_vs_pair_nominal_b", "po_excl_drops_vs_pair_nominal_b"),
-                                     value = c(unname(rp), unname(xs[c("total", "decline", "drops")]))))
+        out <- rbind(out, data.table(year = yr, mode = mode, scenario = pn, measure = c(names(rp), "po_excl_total_vs_pair_nominal_b", "po_excl_decline_vs_pair_nominal_b", "po_excl_drops_vs_pair_nominal_b", "po_excl_decline_employer_vs_pair_nominal_b"),
+                                     value = c(unname(rp), unname(xs[c("total", "decline", "drops", "decline_employer")]))))
       }
     }
     prog("    %s: converged %s, public persons %.2fM, silver loads private %.3f public %.3f", pn, e$po$converged, po_ledger(Sp, Fp, e)$public_persons_m, e$csr_load, e$po$L_po)

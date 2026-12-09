@@ -34,8 +34,8 @@
 
 # ---- 1. Configuration --------------------------------------------------------------------------------------------------------
 # Provider-price ratio pi_rate: service-weighted ratio of public to private payment rates, both as multiples of Medicare.
-# rates_<hospital>_<physician> are percents of Medicare. The private blended medical rate b (default 1.5; range 1.3-1.7) scales the private
-# hospital and physician multiples proportionally (their 1.5-reference values are 1.68 and 1.25). UNSOURCED judgment, needs a source.
+# rates_<hospital>_<physician> are percents of Medicare. The reference private hospital and professional prices come from the
+# Marketplace segment of Hanson et al. (2024). The blended_private sensitivity scales those ratios, with 1.5 as the neutral setting.
 po_rate_presets <- list(rates_100_100 = c(hosp = 1.00, phys = 1.00), rates_125_110 = c(hosp = 1.25, phys = 1.10))
 # Rate-growth path (ruling 14): public rates are Medicare-linked, so they drift against commercial rates after the start year. Annual growth, from the
 # coordinator brief (CBO / MedPAC-style projections; ASSUMPTIONS, not verified here): hospitals Medicare 2.3% vs commercial 4.2%, physicians 0.3% vs 2.9%.
@@ -44,10 +44,16 @@ po_pi_rate <- function(rates, blended_private = 1.5, years_since = 0) {
   pr <- if (is.character(rates)) po_rate_presets[[rates]] else rates
   if (is.null(pr)) stop("po: unknown rates preset ", rates, call. = FALSE)
   k <- blended_private / 1.5
-  w <- c(hosp = 0.45, phys = 0.30, rx = 0.18, other = 0.07)           # service shares of under-65 nongroup claims (as the retired module; MEPS-HC / CBO WP 2020-08)
+  # Split the 45% hospital share using the EDGE inpatient-to-outpatient spending mix.
+  w <- c(inpatient = 0.241, outpatient = 0.209, phys = 0.30, rx = 0.18, other = 0.07)
   drift <- function(g) ((1 + g[["public"]]) / (1 + g[["private"]]))^years_since     # relative drift of the public rate against the commercial rate
-  pub <- c(hosp = pr[["hosp"]] * drift(po_rate_growth$hosp), phys = pr[["phys"]] * drift(po_rate_growth$phys), rx = 0.95, other = 1.00)
-  prv <- c(hosp = 1.68 * k, phys = 1.25 * k, rx = 1.00, other = 1.30)
+  hosp <- pr[["hosp"]] * drift(po_rate_growth$hosp)
+  pub <- c(inpatient = hosp, outpatient = hosp, phys = pr[["phys"]] * drift(po_rate_growth$phys), rx = 0.95, other = 1.00)
+  mkt <- provider_price_ratios()
+  mkt <- mkt[mkt$market == "marketplace", , drop = FALSE]
+  stopifnot(nrow(mkt) == 1L)
+  prv <- c(inpatient = mkt$inpatient_hospital * k, outpatient = mkt$outpatient_hospital * k,
+           phys = mkt$professional * k, rx = mkt$rx_assumption, other = 1.30)
   sum(w * pub / prv)
 }
 
@@ -197,7 +203,8 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
       Aq[, a] <- Aq[, a] & F$po$rows$avail & tier_ok[j] & (if (off) !credit else TRUE) }
     Aq[, setdiff(colnames(Aq), PO_FNG)] <- FALSE
     for (k in dropped) Aq[, eo_alts_offer[[k]]] <- FALSE
-    comp <- lapply(PO_FNG, function(a) po_compose(V[, a], Vq[, a], A[, a], Aq[, a], po$lambda, prm$beta, F$po$rows$s0, po$delta))
+    ng_members <- F$tc$N$MKT + F$tc$N$OFF
+    comp <- lapply(PO_FNG, function(a) po_compose(V[, a], Vq[, a], A[, a], Aq[, a], po$lambda, prm$beta, F$po$rows$s0, po$delta * ng_members[, a]))
     names(comp) <- PO_FNG
     for (a in PO_FNG) { V[, a] <- comp[[a]]$V; A[, a] <- comp[[a]]$A }
     Pi <- matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts))
@@ -374,7 +381,8 @@ po_ledger <- function(S, F, e, startup_B = NULL) {
   rel_priv <- if (Pq > 0) (Cq / Pq) / (Cp / Pp) else NA_real_
   cost <- receipts / (1 + po$wedge)
   list(receipts_B = receipts, cost_B = cost, backstop_B = max(cost - receipts, 0), startup_B = if (is.null(startup_B)) po$startup_B else startup_B,
-       relative_risk_public = rel_pool, relative_risk_public_vs_private = rel_priv, public_persons_m = (sum(sw * rowSums(x$wpub)) + sum(fw * rowSums(x$fwpub))) / 1e6)
+       relative_risk_public = rel_pool, relative_risk_public_vs_private = rel_priv,
+       public_persons_m = (sum(sw * rowSums(x$wpub)) + sum(x$fwpub * (F$tc$W$MKT + F$tc$W$OFF))) / 1e6)
 }
 
 # Own-marketplace credit outlay (billions) with the plan: private enrollees' credit is capped at the private gross premium, public enrollees' at the public gross
@@ -430,22 +438,20 @@ po_insured_by_fpl <- function(S, F, e1, e0) {
   out
 }
 
-# Employer exclusion tax (ledger arithmetic, nominal for year yr) of an evaluation: the quantity behind ledger_path_lines()$esi_revenue_gain_B.
-po_esi_tax <- function(S, F, e, yr, prm, mt) {
-  g <- (if (!is.null(prm$esi_prem_growth_2026)) prm$esi_prem_growth_2026 else LEDGER_ESI_GROWTH_2026) * ledger_esi_index(yr)
-  ee1_t <- isTRUE(prm$esi_ee1_tier); ee1_r <- if (!is.null(prm$esi_ee1_prem_ratio)) prm$esi_ee1_prem_ratio else 0.70
-  ledger_esi_state(S, F, e, mt$s, mt$h, growth = g, ee1_tier = ee1_t, ee1_prem_ratio = ee1_r)$tax_B
-}
-
 # The employer exclusion line change against a paired no-option state, split into the DECLINE part (workers whose employer still offers: both states
 # evaluated with the offer drops removed, at their own premium factors) and the OFFER-DROP part (the remainder). Signed as a cost change (negative = saving).
 # e1, e0: the scenario and pairing evaluations; e1_nd, e0_nd: the same states with no offer drops (= e1, e0 in a no-offer arm).
 po_exclusion_split <- function(S, F, e1, e0, e1_nd, e0_nd, yr, prm, mt) {
-  tax <- function(e) po_esi_tax(S, F, e, yr, prm, mt)
-  # ledger: revenue gain = -(tax_scen - tax_base); the net cost carries -gain = tax_scen - tax_base. The pairing change is that difference of differences.
-  total <- tax(e1) - tax(e0)
-  decline <- tax(e1_nd) - tax(e0_nd)
-  c(total = total, decline = decline, drops = total - decline)
+  growth <- prm$esi_prem_growth_2026 * ledger_esi_index(yr)
+  tax <- function(e) ledger_esi_tax_state(S, F, e, prm, growth, mt)
+  t1 <- tax(e1); t0 <- tax(e0)
+  n1 <- if (identical(e1, e1_nd)) t1 else tax(e1_nd)
+  n0 <- if (identical(e0, e0_nd)) t0 else tax(e0_nd)
+  # Signed as deficit cost. Separate comparisons remove the pairing's own offer response.
+  gain <- ledger_esi_change(n0, n1, t1, prm$esi_decline_passthrough)
+  declines <- gain$voluntary["total", ]
+  drops <- sum(n0$tax_parts_B["total", ] - t0$tax_parts_B["total", ] - gain$offers["total", ])
+  c(total = drops - sum(declines), decline = -sum(declines), drops = drops, decline_employer = -declines[["employer"]])
 }
 
 # Every reporting measure of one po scenario against its pairing, for run_projection.R (persons in millions).
@@ -460,10 +466,18 @@ po_report <- function(S, F, e1, e0, e1_nd = e1, e0_nd = e0) {
     po_diagnostics(S, F, e1, e0))
 }
 
+po_bench_enrollee_ratio <- function(S, F, e) {
+  po <- S$po
+  ratio <- function(rows) po_bench_ratio(e$po$bench_ratio, rows$rSmin, rows$avail, po, rows$exit)
+  singles <- S$d$wgt * rowSums(e$sP[, c("mB", "mS", "mG"), drop = FALSE])
+  families <- rowSums(e$fP * F$tc$W$MKT)
+  weighted.mean(c(ratio(po$rows), ratio(F$po$rows)), c(singles, families))
+}
+
 # Per-run diagnostics of a po state against its pairing: public share of nongroup persons by tier and FPL band, public-to-private final price ratio by tier,
 # effective benchmark (enrollee-weighted statute ratio times the private silver factor) and private silver factor, both in percent against the pairing.
 po_diagnostics <- function(S, F, e1, e0) {
-  x <- e1$po; po <- S$po; tc <- F$tc; sw <- S$d$wgt; mk <- c("mB", "mS", "mG"); ok_ <- c("oB", "oS", "oG")
+  x <- e1$po; tc <- F$tc; sw <- S$d$wgt; mk <- c("mB", "mS", "mG"); ok_ <- c("oB", "oS", "oG")
   fac <- function(e) if (is.null(e$factors)) e$phi else e$factors
   out <- numeric(0)
   for (t in c("B", "S", "G")) {
@@ -477,8 +491,7 @@ po_diagnostics <- function(S, F, e1, e0) {
   pubF <- rowSums(x$fwpub * (tc$W$MKT + tc$W$OFF)); priF <- rowSums(x$fwpri * (tc$W$MKT + tc$W$OFF))
   band <- c(fb(S$d$fpl), fb(F$fam$hiu$fpl)); pb <- tapply(c(pubS, pubF), band, sum); rv <- tapply(c(priS, priF), band, sum)
   for (b in c("lt138", "138_250", "250_400", "400plus")) out[paste0("po_pubshare_fpl_", b)] <- if (b %in% names(pb)) pb[[b]] / (pb[[b]] + rv[[b]]) else NA_real_
-  ratS <- po_bench_ratio(x$bench_ratio, po$rows$rSmin, po$rows$avail, po, po$rows$exit)
-  eff1 <- tier_factor(fac(e1))[["S"]] * weighted.mean(ratS, sw); eff0 <- tier_factor(fac(e0))[["S"]]
+  eff1 <- tier_factor(fac(e1))[["S"]] * po_bench_enrollee_ratio(S, F, e1); eff0 <- tier_factor(fac(e0))[["S"]]
   out["po_bench_eff_pct_vs_pair"] <- 100 * (eff1 / eff0 - 1); out["po_private_silver_pct_vs_pair"] <- 100 * (tier_factor(fac(e1))[["S"]] / eff0 - 1)
   out
 }

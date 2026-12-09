@@ -20,6 +20,8 @@ t0 <- proc.time()[["elapsed"]]
 # ---- 1. config and composite units (no data) ----
 po <- po_config()
 ok(abs(po$pi_rate - po_pi_rate("rates_125_110", 1.5)) < 1e-15 && po$pi_rate > 0.7 && po$pi_rate < 0.9, "pi_rate for 125/110 is a sensible ratio")
+expected_pi <- 0.241 * 1.25 / 1.60 + 0.209 * 1.25 / 2.27 + 0.30 * 1.10 / 1.22 + 0.18 * 0.95 + 0.07 / 1.30
+ok(abs(po$pi_rate - expected_pi) < 1e-12, "125/110 uses the sourced inpatient, outpatient and professional ratios")
 ok(po_pi_rate("rates_100_100", 1.5) < po_pi_rate("rates_125_110", 1.5), "100/100 is cheaper than 125/110")
 ok(po_pi_rate("rates_125_110", 1.3) > po_pi_rate("rates_125_110", 1.7), "a lower private blended rate gives a higher public/private ratio")
 ok(abs(po$r - po$pi_rate * 1.05 * 0.83 / 0.92) < 1e-12 && abs(po$m - (1 - 0.25 * (1 - po$r))) < 1e-12 && po$q <= 1 && abs(po$q - po$r / po$m) < 1e-15, "price ratio r, response multiplier m, q = r/m <= 1")

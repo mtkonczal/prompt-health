@@ -218,7 +218,7 @@ proj_build <- function(inp, S26, F26, fast = TRUE, hom = NULL) {
   } else {
     fmom <- fm_all_moments(fam, plans, prm); fca <- fm_claims_all(fam, plans, prm)
   }
-  F <- list(fam = fam, mom = fmom, tc = fm_type_counts(fam), oa = F26$oa, alpha = F26$alpha,
+  F <- list(fam = fam, mom = fmom, tc = fm_type_counts(fam, dual = !is.null(F26$cal$dual)), oa = F26$oa, alpha = F26$alpha,
             probs = F26$probs, cal = F26$cal, cal0 = F26$cal, A0 = F26$A0, ca = fca)
   list(S = S, F = F, plans = plans, fast = c(singles = fast_s, families = fast_f), fast_note = paste(why, collapse = " | "))
 }
@@ -232,7 +232,13 @@ proj_align <- function(S, F, c) {
   for (g in names(c)) {
     if (c[[g]] == 0) next
     S$cal$delta[[g]] <- S$cal0$delta[[g]] + c[[g]]
-    F$cal$shift <- F$cal$shift + c[[g]] * F$tc$N[[g]]
+    F$cal$delta[[g]] <- F$cal0$delta[[g]] + c[[g]]
+    members <- F$tc$N[[g]]
+    if (identical(F$cal$dual$dtype, "mcd")) {
+      if (g == "ESI") members <- members - F$tc$ND
+      if (g == "MCD") members <- members + F$tc$ND
+    }
+    F$cal$shift <- F$cal$shift + c[[g]] * members
   }
   list(S = S, F = F)
 }

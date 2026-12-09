@@ -25,6 +25,7 @@ Core household health insurance choice, risk-pool repricing, employer offer resp
 ## Presets & Configs
 
 - **`d72`** is the current default of `cm_params()`. It uses per-member family tier constants and the D72 refit on the v4 base. The [enhanced-credit reconciliation](../docs/research/results/aca_ptc_reconciliation.md) pins this preset explicitly.
+- **Phase 1 foundation (`choice_model/config/rebaseline_phase1.R`)** uses the v6 civilian base with `spend_scale = 1`, state FMAPs, and BHP and Section 1332 accounting. It supplies the starting configuration for Phase 2.
 - **`s14` (frozen, `choice_model/config/s14.R`):** Base file `v4`, CMS PY2026 real plans, silver-only CSR loading, 2019 linear utility, `beta = 1.05e-3`, `theta = 0.030`, `spend_scale = 1/1.1253`, `mcd_credit_bar = TRUE`, `off_dominance = TRUE`, `offer_kappa = 2.45e-4` (perm) / `9.75e-5` (temp). All Phase 4–5 extensions default OFF.
 - **`configA` (`choice_model/config/configA.R`):** Session 15d diagnostic config (`prem_scale = 0.89`, `spend_scale = 0.7909`, `fam_segment = TRUE`); analysis-only, not default (D29).
 
@@ -36,7 +37,7 @@ Always run from the repository root with one thread-pinned R process:
 # Parameter & config invariants (~2s)
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_params.R
 
-# Full identity & unit gate suite (uses golden fixtures in choice_model/tests/fixtures/; set GATES_MODE=live to compare against choice_model/tests/reference/a6a3986/R)
+# v0.2 rebaseline gate suite. Use GATE_SCOPE=full only to compare historical score identities.
 bash choice_model/ops/run_gates.sh
 
 # Base-year combined enhanced-PTC run (~2 min)

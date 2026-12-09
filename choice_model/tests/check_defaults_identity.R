@@ -32,7 +32,11 @@ root <- normalizePath(".")
 mat_md5 <- function(x) {
   tf <- tempfile(fileext = ".bin")
   on.exit(unlink(tf), add = TRUE)
-  writeBin(serialize(x, NULL), tf)
+  bytes <- serialize(x, NULL, version = 3)
+  # Format 3 records the native encoding even for these numeric matrices.
+  encoding_length <- readBin(bytes[15:18], integer(), size = 4L, endian = "big")
+  utf8_header <- c(writeBin(5L, raw(), size = 4L, endian = "big"), charToRaw("UTF-8"))
+  writeBin(c(bytes[1:14], utf8_header, bytes[seq.int(19L + encoding_length, length(bytes))]), tf)
   unname(tools::md5sum(tf))
 }
 make_fingerprint <- function(res) {

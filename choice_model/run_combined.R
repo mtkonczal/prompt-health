@@ -14,7 +14,7 @@ for (f in sort(list.files(file.path(root, "choice_model/R"), pattern = "^[0-9].*
 stamp <- format(Sys.time(), "%Y%m%d_%H%M%S")
 out_dir <- file.path(root, "choice_model/output")
 prm <- cm_params_from_env(); sched <- applicable_pct_schedules()
-p <- readRDS(cm_base_file_from_env(root))   # v4 default; HISIM_BASE_FILE overrides
+p <- readRDS(cm_base_file_from_env(root, prm))
 t0 <- Sys.time()
 plans <- build_plan_designs(p, prm)
 S <- setup_singles(p, prm, sched$current_law_2026, plans)

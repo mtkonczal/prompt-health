@@ -33,6 +33,10 @@ xs <- po_exclusion_split(S, F, ep, er, ep, er, 2026, prm, mt)
 led_diff <- -(l_po$esi$revenue_gain_B - l_ref$esi$revenue_gain_B)
 ok(abs(xs[["total"]] - led_diff) < 1e-9, sprintf("exclusion change vs pairing equals the ledger difference (%.3f B)", xs[["total"]]))
 ok(abs(xs[["decline"]] - xs[["total"]]) < 1e-12 && abs(xs[["drops"]]) < 1e-12 && abs(xs[["decline"]] + xs[["drops"]] - xs[["total"]]) < 1e-12, "no-offer arm: decline = total, drops = 0")
+ok(xs[["decline_employer"]] == 0 && l_po$esi$voluntary_employer_gain_B == 0,
+   "voluntary ESI declines book no employer-funded cash-out at the default")
+ok(abs(xs[["decline"]] + l_po$esi$voluntary_employee_gain_B - l_ref$esi$voluntary_employee_gain_B) < 1e-9,
+   "voluntary ESI declines retain the tax effect of employee pretax deductions")
 
 # ---- 3. offers arm ----
 ss <- rof$state; eo <- rof$eval
@@ -40,22 +44,33 @@ e_nd <- eval_both_po(ss$S, ss$F, prm, sched, eo$factors, eo$po$L_po)
 xo <- po_exclusion_split(ss$S, ss$F, eo, rbo$eval, e_nd, eval_both(rbo$state$S, rbo$state$F, prm, sched, rbo$eval$factors), 2026, prm, mt)
 ok(abs(xo[["decline"]] + xo[["drops"]] - xo[["total"]]) < 1e-12, "offers arm: decline part + drop part = total exclusion change")
 ok(abs(xo[["total"]] - (-(rof$ledger$esi$revenue_gain_B - rbo$ledger$esi$revenue_gain_B))) < 1e-9, sprintf("offers arm total equals the ledger difference against enhanced with offers (%.3f B; decline %.3f, drops %.3f)", xo[["total"]], xo[["decline"]], xo[["drops"]]))
-lp <- ledger_compute(bc, ss, eval_both_po(ss$S, ss$F, prm, sched, eo$factors), eo$factors, NULL, sched, NULL)
+lp <- ledger_compute(bc, ss, e_nd, eo$factors, NULL, sched, NULL)
 e0_nd <- eval_both(rbo$state$S, rbo$state$F, prm, sched, rbo$eval$factors)
 lp0 <- ledger_compute(bc, rbo$state, e0_nd, rbo$eval$factors, NULL, sched, NULL)
 ok(abs(xo[["decline"]] - (-(lp$esi$revenue_gain_B - lp0$esi$revenue_gain_B))) < 1e-9, "decline part equals the ledger line evaluated with the drop vectors removed in both states")
 
 # ---- 4. enrollment and insured change ----
-pl <- po_ledger(S, F, ep)   # NB po_ledger()$public_persons_m counts HIU rows once (units), not members; the reporting rows count persons
+pl <- po_ledger(S, F, ep)
 x <- ep$po; fam_p <- 0
 for (h in seq_len(nrow(F$fam$hiu))) for (a in colnames(x$fwpub)) fam_p <- fam_p + x$fwpub[h, a] * (tc$W$MKT[h, a] + tc$W$OFF[h, a])
 pers_direct <- (sum(sw * rowSums(x$wpub)) + fam_p) / 1e6
-ok(abs(rep1[["po_public_on_m"]] + rep1[["po_public_off_m"]] - pers_direct) < 1e-9 && pl$public_persons_m <= pers_direct + 1e-9, sprintf("public on + off exchange persons match the direct tabulation (%.3fM; po_ledger unit count %.3fM)", pers_direct, pl$public_persons_m))
+ok(abs(rep1[["po_public_on_m"]] + rep1[["po_public_off_m"]] - pers_direct) < 1e-9 && abs(pl$public_persons_m - pers_direct) < 1e-9, sprintf("public report and ledger match the direct person count (%.3fM)", pers_direct))
 dins <- sum(rep1[grep("^po_dins_", names(rep1))])
 direct <- (sum(sw * (er$sP[, "UN"] - ep$sP[, "UN"])) + sum(rowSums((er$fP - ep$fP) * tc$W$UN))) / 1e6
 ok(abs(dins - direct) < 1e-9, sprintf("insured change by FPL band and credit status sums to the direct change (%.3fM)", dins))
 
 # ---- 5. diagnostics and the PTC decomposition ----
+ctx <- po_ctx(S, F, ep$factors, ep$po$L_po)
+ctx$po$delta <- 0
+f0 <- po_f_eval(F, F$fam, prm, sched, ctx)
+ctx$po$delta <- 300
+f1 <- po_f_eval(F, F$fam, prm, sched, ctx)
+# Use interior probabilities so rounding at the tails cannot dominate the log-odds comparison.
+both <- f0$Pi > 1e-5 & f0$Pi < 1 - 1e-5 & f1$Pi > 1e-5 & f1$Pi < 1 - 1e-5
+ng <- tc$N$MKT + tc$N$OFF
+ok(any(both & ng > 1) && max(abs(qlogis(f1$Pi[both]) - qlogis(f0$Pi[both]) - 300 * prm$beta * ng[both] / ctx$po$lambda)) < 1e-8,
+   "the public preference shifts within-tier log odds per family member covered")
+
 ok(all(is.finite(rep1[c("po_pubshare_tier_B", "po_pubshare_tier_S", "po_pubshare_tier_G")])) && all(rep1[grep("^po_pubshare", names(rep1))] >= 0 & rep1[grep("^po_pubshare", names(rep1))] <= 1, na.rm = TRUE), "public shares are finite and in [0, 1]")
 ok(rep1[["po_bench_eff_pct_vs_pair"]] < 0 && rep1[["po_private_silver_pct_vs_pair"]] < 0, sprintf("effective benchmark %.2f%% and private silver %.2f%% below the pairing", rep1[["po_bench_eff_pct_vs_pair"]], rep1[["po_private_silver_pct_vs_pair"]]))
 dc <- po_decompose(S, F, er, ep, sched, prm)

@@ -1,5 +1,7 @@
 # PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed)
 
+**Active priority on `v0.2-rebaseline`.** [Phase 1 foundation](rebaselining/prompt-rebaseline-01-foundation.md) is complete. [Phase 2 structural core overhaul](rebaselining/prompt-rebaseline-02-structural-core.md) is next. [Full rebaselining plan](rebaselining/README.md).
+
 An experimental, open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
 
 > **Start here: Model Overview Slideshow (22 slides)**
@@ -23,6 +25,7 @@ The [enhanced premium tax credit reconciliation](docs/research/results/aca_ptc_r
 
 | Path | Role |
 |---|---|
+| [`rebaselining/`](rebaselining/README.md) | Active v0.2 work, original memo, and four phase plans |
 | `base_file/` | CPS ASEC 2026 base-file pipeline (`R/01`–`R/12`), PolicyEngine tax/eligibility cache, health spending, legal status, wealth imputation, and `v4`/`v5a` diagnostics |
 | `choice_model/` | Household choice engine (`R/00`–`R/26`), configs (`s14.R`, `configA.R`), CMS PY2026 & KFF lookup CSVs, policy modules (MediKids, Public Option, Medicare Buy-In), unit/identity tests, and `ops/run_gates.sh` |
 | `tax_units/` | R translation of CBO's CPS tax-filing-unit builder (exact replication) |
@@ -47,7 +50,7 @@ The [enhanced premium tax credit reconciliation](docs/research/results/aca_ptc_r
 # 1. Verify parameter/config invariants (~2 sec)
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_params.R
 
-# 2. Run the full identity and unit gate suite (~40 min, one R process, thread-pinned)
+# 2. Run routine rebaseline gates (one R process, thread-pinned)
 bash choice_model/ops/run_gates.sh
 
 # 3. Run the 2026-2036 projection with Session 14 defaults
@@ -57,7 +60,7 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R
 ## Key Docs
 
 - **[Research path](path.html)**: owner's view of the enhanced-credit plan in `PROJECT_STATE.md`.
-- **Current model:** PROMPT v0.1.10 (preset `d72`).
+- **Archived reference** PROMPT v0.1.10 (preset `d72`). The [v0.2 foundation configuration](choice_model/config/rebaseline_phase1.R) uses the v6 civilian base.
 - **`PROJECT_STATE.md`**: source of truth for the goal, finish line, owner decisions and next tasks.
 - **`DECISIONS.md`**: rulings still in force (full D1-D73 log archived in `docs/archive/logs/`).
 - **`AGENTS.md`**: Working rules, pre-registration protocol, compute limits, and known code traps.
