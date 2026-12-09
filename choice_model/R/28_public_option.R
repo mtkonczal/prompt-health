@@ -389,3 +389,130 @@ po_ptc_own <- function(S, F, e) {
                                     x$fwpub[, mk[j]] * pmin(e$fp$ptc, e$fp$gross1_elig[, mk[j]] * x$fpo[[tn[j]]])))
   (s + f) / 1e9
 }
+
+# ---- Per-year reporting (Phase 3; outputs only, no model quantity depends on it) ------------------------------------------------------------------
+# Person counts by coverage group for one evaluation: singles in persons (weight x probability), HIUs in persons (alternative probability x member counts, F$tc$W).
+# A state with the plan splits the nongroup groups into public and private through e$po (wpub, wpri, fwpub, fwpri); a state without it has no public rows.
+po_group_persons <- function(S, F, e) {
+  pub <- !is.null(e$po); P <- e$sP; mk <- c("mB", "mS", "mG"); ok <- c("oB", "oS", "oG"); tc <- F$tc; sw <- S$d$wgt
+  zero <- 0 * P[, "UN"]
+  wpri <- if (pub) e$po$wpri else P[, PO_NG]
+  s <- list(esi = P[, "ESI"], public_on = if (pub) rowSums(e$po$wpub[, mk]) else zero, public_off = if (pub) rowSums(e$po$wpub[, ok]) else zero,
+            private_nongroup = rowSums(wpri[, c(mk, ok)]), uninsured = P[, "UN"], medicaid = P[, "MCD"])
+  Pp <- if (pub) e$po$fwpri else e$fP; Pq <- if (pub) e$po$fwpub else 0 * e$fP
+  pers <- function(M, W) rowSums(M * W)
+  f <- list(esi = pers(e$fP, tc$W$ESI), public_on = pers(Pq, tc$W$MKT), public_off = pers(Pq, tc$W$OFF),
+            private_nongroup = pers(Pp, tc$W$MKT) + pers(Pp, tc$W$OFF), uninsured = pers(e$fP, tc$W$UN), medicaid = pers(e$fP, tc$W$MCD))
+  list(s = lapply(s, function(z) z * sw), f = f)
+}
+
+# Leavers from one source group (esi or medicaid), by destination, allocated in proportion to the positive changes of the other groups in the same row
+# (the allocation of analysis/po_esi_decline.R). Returns persons (millions): leavers, to the public plan, to private nongroup, to uninsured, to the other of esi/medicaid.
+po_leakage <- function(g1, g0, from) {
+  dests <- setdiff(c("public_on", "public_off", "private_nongroup", "uninsured", "esi", "medicaid"), from)
+  one <- function(a1, a0) {
+    leave <- pmax(a0[[from]] - a1[[from]], 0); pos <- sapply(dests, function(k) pmax(a1[[k]] - a0[[k]], 0)); tot <- rowSums(pos); tot[tot == 0] <- Inf
+    dd <- sweep(pos, 1, tot, "/") * leave
+    c(leavers = sum(leave), to_public = sum(dd[, c("public_on", "public_off")]), to_private = sum(dd[, "private_nongroup"]), to_uninsured = sum(dd[, "uninsured"]))
+  }
+  (one(g1$s, g0$s) + one(g1$f, g0$f)) / 1e6
+}
+
+# Insured change (persons, millions) by FPL band and credit status of the scenario state, against a paired state. FPL: annual MAGI FPL of the unit.
+po_insured_by_fpl <- function(S, F, e1, e0) {
+  g1 <- po_group_persons(S, F, e1); g0 <- po_group_persons(S, F, e0)
+  fb <- function(x) as.character(cut(x, c(-Inf, 138, 250, 400, Inf), c("lt138", "138_250", "250_400", "400plus"), right = FALSE))
+  rows <- c(g0$s$uninsured - g1$s$uninsured, g0$f$uninsured - g1$f$uninsured)
+  band <- c(fb(S$d$fpl), fb(F$fam$hiu$fpl)); cred <- c(e1$sp$ptc > 0, e1$fp$ptc > 0)
+  tab <- tapply(rows, list(band, ifelse(cred, "credit", "nocredit")), sum)
+  out <- numeric(0)
+  for (b in c("lt138", "138_250", "250_400", "400plus")) for (k in c("credit", "nocredit")) out[paste0(b, "_", k)] <- if (b %in% rownames(tab) && k %in% colnames(tab) && !is.na(tab[b, k])) tab[b, k] / 1e6 else 0
+  out
+}
+
+# Employer exclusion tax (ledger arithmetic, nominal for year yr) of an evaluation: the quantity behind ledger_path_lines()$esi_revenue_gain_B.
+po_esi_tax <- function(S, F, e, yr, prm, mt) {
+  g <- (if (!is.null(prm$esi_prem_growth_2026)) prm$esi_prem_growth_2026 else LEDGER_ESI_GROWTH_2026) * ledger_esi_index(yr)
+  ee1_t <- isTRUE(prm$esi_ee1_tier); ee1_r <- if (!is.null(prm$esi_ee1_prem_ratio)) prm$esi_ee1_prem_ratio else 0.70
+  ledger_esi_state(S, F, e, mt$s, mt$h, growth = g, ee1_tier = ee1_t, ee1_prem_ratio = ee1_r)$tax_B
+}
+
+# The employer exclusion line change against a paired no-option state, split into the DECLINE part (workers whose employer still offers: both states
+# evaluated with the offer drops removed, at their own premium factors) and the OFFER-DROP part (the remainder). Signed as a cost change (negative = saving).
+# e1, e0: the scenario and pairing evaluations; e1_nd, e0_nd: the same states with no offer drops (= e1, e0 in a no-offer arm).
+po_exclusion_split <- function(S, F, e1, e0, e1_nd, e0_nd, yr, prm, mt) {
+  tax <- function(e) po_esi_tax(S, F, e, yr, prm, mt)
+  # ledger: revenue gain = -(tax_scen - tax_base); the net cost carries -gain = tax_scen - tax_base. The pairing change is that difference of differences.
+  total <- tax(e1) - tax(e0)
+  decline <- tax(e1_nd) - tax(e0_nd)
+  c(total = total, decline = decline, drops = total - decline)
+}
+
+# Every reporting measure of one po scenario against its pairing, for run_projection.R (persons in millions).
+po_report <- function(S, F, e1, e0, e1_nd = e1, e0_nd = e0) {
+  g1 <- po_group_persons(S, F, e1_nd); g0 <- po_group_persons(S, F, e0_nd)
+  esi <- po_leakage(g1, g0, "esi"); mcd <- po_leakage(po_group_persons(S, F, e1), po_group_persons(S, F, e0), "medicaid")
+  gp <- po_group_persons(S, F, e1)
+  c(po_leave_esi_offered_m = esi[["leavers"]], po_leave_esi_to_public_m = esi[["to_public"]], po_leave_esi_to_private_m = esi[["to_private"]], po_leave_esi_to_uninsured_m = esi[["to_uninsured"]],
+    po_leave_mcd_m = mcd[["leavers"]], po_leave_mcd_to_public_m = mcd[["to_public"]],
+    po_public_on_m = (sum(gp$s$public_on) + sum(gp$f$public_on)) / 1e6, po_public_off_m = (sum(gp$s$public_off) + sum(gp$f$public_off)) / 1e6,
+    setNames(po_insured_by_fpl(S, F, e1, e0), paste0("po_dins_", names(po_insured_by_fpl(S, F, e1, e0)), "_m")),
+    po_diagnostics(S, F, e1, e0))
+}
+
+# Per-run diagnostics of a po state against its pairing: public share of nongroup persons by tier and FPL band, public-to-private final price ratio by tier,
+# effective benchmark (enrollee-weighted statute ratio times the private silver factor) and private silver factor, both in percent against the pairing.
+po_diagnostics <- function(S, F, e1, e0) {
+  x <- e1$po; po <- S$po; tc <- F$tc; sw <- S$d$wgt; mk <- c("mB", "mS", "mG"); ok_ <- c("oB", "oS", "oG")
+  fac <- function(e) if (is.null(e$factors)) e$phi else e$factors
+  out <- numeric(0)
+  for (t in c("B", "S", "G")) {
+    cs <- c(mk, ok_)[c("B", "S", "G")[rep(1:3, 2)] == t]; cf <- PO_FNG[PO_FTIER == t]
+    pub <- sum(sw * rowSums(x$wpub[, cs, drop = FALSE])) + sum(rowSums(x$fwpub[, cf, drop = FALSE] * (tc$W$MKT + tc$W$OFF)[, cf, drop = FALSE]))
+    pri <- sum(sw * rowSums(x$wpri[, cs, drop = FALSE])) + sum(rowSums(x$fwpri[, cf, drop = FALSE] * (tc$W$MKT + tc$W$OFF)[, cf, drop = FALSE]))
+    out[paste0("po_pubshare_tier_", t)] <- pub / (pub + pri); out[paste0("po_price_ratio_tier_", t)] <- x$fpo[[t]] / x$fv[[t]]
+  }
+  fb <- function(z) as.character(cut(z, c(-Inf, 138, 250, 400, Inf), c("lt138", "138_250", "250_400", "400plus"), right = FALSE))
+  pubS <- sw * rowSums(x$wpub[, c(mk, ok_)]); priS <- sw * rowSums(x$wpri[, c(mk, ok_)])
+  pubF <- rowSums(x$fwpub * (tc$W$MKT + tc$W$OFF)); priF <- rowSums(x$fwpri * (tc$W$MKT + tc$W$OFF))
+  band <- c(fb(S$d$fpl), fb(F$fam$hiu$fpl)); pb <- tapply(c(pubS, pubF), band, sum); rv <- tapply(c(priS, priF), band, sum)
+  for (b in c("lt138", "138_250", "250_400", "400plus")) out[paste0("po_pubshare_fpl_", b)] <- if (b %in% names(pb)) pb[[b]] / (pb[[b]] + rv[[b]]) else NA_real_
+  ratS <- po_bench_ratio(x$bench_ratio, po$rows$rSmin, po$rows$avail, po, po$rows$exit)
+  eff1 <- tier_factor(fac(e1))[["S"]] * weighted.mean(ratS, sw); eff0 <- tier_factor(fac(e0))[["S"]]
+  out["po_bench_eff_pct_vs_pair"] <- 100 * (eff1 / eff0 - 1); out["po_private_silver_pct_vs_pair"] <- 100 * (tier_factor(fac(e1))[["S"]] / eff0 - 1)
+  out
+}
+
+# ---- PTC decomposition of a po state against its pairing (po_decomp.R generalized to any year and pairing; reporting only) -------------------------
+# Steps (cumulative, on FROZEN evaluations; a score cannot hold choices fixed): a benchmark rule (credits at the plan's benchmark ratio, private prices and choices as in
+# the pairing), b private price response (private premium factors move to the po equilibrium), c plan mix (public share within each column, credit capped at the public gross premium),
+# d enrollment (column totals move to the po equilibrium). Pieces telescope from the pairing's PTC to the po state's PTC in either order.
+# S, F: the po state (carries S$po); er, ep: pairing and po evaluations; sched: credit schedule of both; fac_r, fac_p: premium factors of each evaluation. Returns $B (model dollars, billions).
+po_decompose <- function(S, F, er, ep, sched, prm) {
+  x <- ep$po; po <- S$po
+  fac <- function(e) if (is.null(e$factors)) e$phi else e$factors
+  fvR <- fac(er); fvP <- fac(ep)
+  ratS <- po_bench_ratio(x$bench_ratio, po$rows$rSmin, po$rows$avail, po, po$rows$exit)
+  ratF <- po_bench_ratio(x$bench_ratio, F$po$rows$rSmin, F$po$rows$avail, po, F$po$rows$exit)
+  gross_po <- tier_gross(S$d$bench_own, x$fpo, tier_ratio(S$d$GESTFIPS, prm))
+  PiF <- ep$po$fwpub / pmax(ep$fP, 1e-300); PiF[ep$fP <= 0] <- 0; PiS <- x$Pi
+  mkev <- function(fl) {
+    facv <- if (fl$fac) fvP else fvR; fvS <- tier_factor(facv)[["S"]]
+    sp <- cm_premiums(S$d, prm, sched, factor = facv, bench_vec = S$d$bench_own * fvS * (if (fl$bench) ratS else 1))
+    bf <- if (fl$bench) fvS * ratF else NULL
+    fp <- fm_premiums(F$fam, prm, sched, factor = facv, bench_fac = bf)
+    Ps <- if (fl$ch) ep$sP else er$sP; Pf <- if (fl$ch) ep$fP else er$fP
+    list(s = list(sp = sp, P = Ps, Pi = if (fl$pi) PiS else 0 * PiS, gross_po = gross_po),
+         f = list(fp = fp, P = Pf, Pi = if (fl$pi) PiF else 0 * PiF, fpo = x$fpo, bfac = bf, fac = facv))
+  }
+  ptc <- function(fl) { e <- mkev(fl); (sum(ptcf_s_state(S, e$s, 1)) + sum(ptcf_f_state(e$f, F$fam, e$f$fac, 1, sched))) / 1e9 }
+  steps <- c(a = "bench", b = "fac", c = "pi", d = "ch")
+  seqpieces <- function(ord) {
+    fl <- list(bench = FALSE, fac = FALSE, pi = FALSE, ch = FALSE); prev <- ptc(fl); out <- numeric(0)
+    for (k in ord) { fl[[steps[[k]]]] <- TRUE; cur <- ptc(fl); out[k] <- cur - prev; prev <- cur }
+    list(pieces = out, end = prev)
+  }
+  f0 <- ptc(list(bench = FALSE, fac = FALSE, pi = FALSE, ch = FALSE))
+  fw <- seqpieces(c("a", "b", "c", "d")); rv <- seqpieces(c("d", "c", "b", "a"))
+  list(start = f0, end = fw$end, forward = fw$pieces[c("a", "b", "c", "d")], reverse = rv$pieces[c("a", "b", "c", "d")], end_reverse = rv$end)
+}

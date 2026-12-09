@@ -19,6 +19,7 @@
 #   --parts=pop,price,income   drift decomposition (cm_params proj_parts, R/13_projection.R)
 #   --fixprem           also report the insured effect at the BASELINE premium factors (input to the transition layer)
 #   --ledger            also report Medicaid/CHIP and employer-exclusion lines and net federal cost per policy (nominal; R/18_ledger.R)
+#   --decomp=<year>     with po scenarios and --ledger: PTC decomposition (steps a-d, both orders) of the no-offer arms in that year (po_decomp_* rows; R/28 po_decompose)
 #   --set=name=value,name=value   cm_params() overrides, validated (unknown names are an error); a vector value is
 #                       separated by semicolons (--set=proj_parts=pop;price). Example, config A of session 15d:
 #                       --set=prem_scale=0.89,spend_scale=0.7909,fam_segment=TRUE,un_debt_theta=0.0528,beta=1.085e-3
@@ -48,7 +49,7 @@ a_all <- commandArgs(trailingOnly = TRUE)
 opts <- a_all[startsWith(a_all, "--")]; a <- a_all[!startsWith(a_all, "--")]
 opt <- function(key, default = NULL) { h <- opts[startsWith(opts, paste0("--", key, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else default }
 unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "preset", "config", "fast",
-                                                              "sched", "vintage", "hgrowth", "align_source", "ledger", "po", "po_start"))
+                                                              "sched", "vintage", "hgrowth", "align_source", "ledger", "po", "po_start", "decomp"))
 if (length(unknown_opts)) stop("Unknown option(s): ", paste(unknown_opts, collapse = ", "), call. = FALSE)
 # --set=a=1,b=x;y -> list(a = 1, b = c("x", "y")); values typed by utils::type.convert (numbers, TRUE/FALSE, else text).
 parse_set <- function(x) {
@@ -212,6 +213,7 @@ for (yr in years) {
   # t8a: record the ESI and OFF alignment constants only when those groups are aligned (default MCD,MKT output unchanged).
   for (g in intersect(c("ESI", "OFF"), align_groups))
     out <- rbind(out, rows(yr, "baseline", tot_b, setNames(list(cst[[g]]), paste0("align_", g)))[measure == paste0("align_", g)])
+  pair_e <- list(baseline = list(e = bl, e_nd = bl, sched = cl))   # no-option states the po scenarios are reported against (Phase 3; po runs only)
   # ---- Policies ----
   pol <- function(label, e, fac, extra = list(), dv = NULL, sch_p = enh, Sx = NULL, Fx = NULL) {   # sch_p: the policy schedule (grid arms; default enhanced); S, F: the objects the evaluation ran on (public-option states carry the plan)
     S <- if (is.null(Sx)) S else Sx; F <- if (is.null(Fx)) F else Fx   # public-option states carry the plan in S$po / F$po
@@ -247,6 +249,7 @@ for (yr in years) {
   if ("perm_hh" %in% scen) {
     e <- timed("perm_hh", solve_premiums(S, F, prm_t, enh, R0, verbose = FALSE, b0 = b0))
     out <- rbind(out, pol("perm_hh", e, if (is.null(e$factors)) e$phi else e$factors))
+    if (po_on) pair_e[["perm_hh"]] <- list(e = e, e_nd = e, sched = enh)   # no-option pairing of po_enh (Phase 3 reporting only)
   }
   need_eo <- any(c("perm_offers", "s3385_offers", "grid_low", "grid_mid") %in% scen) && (any(c("perm_offers", "grid_low", "grid_mid") %in% scen) || yr <= 2028)
   if (need_eo) {
@@ -257,6 +260,7 @@ for (yr in years) {
       out <- rbind(out, pol("perm_offers", e, if (is.null(e$factors)) e$phi else e$factors,
                             list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa),
                             dv = eo_drop_vectors(e$holders, S, F)))
+      if (po_on) pair_e[["perm_offers"]] <- list(e = e, e_nd = eval_both(S, F, prm_t, enh, if (is.null(e$factors)) e$phi else e$factors), sched = enh)   # pairing of po_enh_offers; e_nd: offer drops removed
     }
     # Scenario grid (docs/research/decisions/grid_decisions.md): low and mid arms, permanent offer response; the high arm is perm_offers.
     # Grid schedules are fixed in every year, like enhanced. Only run when named; the default scenario list is unchanged.
@@ -289,6 +293,22 @@ for (yr in years) {
     } else {
       e <- timed(pn, solve_premiums(Sp, Fp, prm_t, sch_p, R0, verbose = FALSE, b0 = b0))
       out <- rbind(out, pol(pn, e, e$factors, sch_p = sch_p, Sx = Sp, Fx = Fp))
+    }
+    if (led_on) {   # Phase 3 reporting rows (extra measures only): leakage, public enrollment, insured change by FPL and credit status, exclusion split vs the paired no-option state
+      pk <- c(po = "baseline", po_offers = "baseline", po_enh = "perm_hh", po_enh_offers = "perm_offers")[[pn]]
+      if (is.null(pair_e[[pk]])) prog("    %s: pairing %s not in the scenario list; reporting rows skipped", pn, pk) else {
+        pe <- pair_e[[pk]]
+        e_nd <- if (grepl("offers", pn)) eval_both_po(Sp, Fp, prm_t, sch_p, e$factors, e$po$L_po) else e
+        rp <- po_report(Sp, Fp, e, pe$e, e_nd, pe$e_nd)
+        xs <- po_exclusion_split(Sp, Fp, e, pe$e, e_nd, pe$e_nd, yr, prm, mt_y)
+        if (identical(opt("decomp"), as.character(yr)) && !grepl("offers", pn)) {   # PTC decomposition against the pairing (no-offer arm only; R/28 po_decompose)
+          dc <- po_decompose(Sp, Fp, pe$e, e, sch_p, prm_t)
+          out <- rbind(out, data.table(year = yr, mode = mode, scenario = pn, measure = c(paste0("po_decomp_fwd_", names(dc$forward)), paste0("po_decomp_rev_", names(dc$reverse)), "po_decomp_ptc_start", "po_decomp_ptc_end"),
+                                       value = ixy$I * c(unname(dc$forward), unname(dc$reverse), dc$start, dc$end)))
+        }
+        out <- rbind(out, data.table(year = yr, mode = mode, scenario = pn, measure = c(names(rp), "po_excl_total_vs_pair_nominal_b", "po_excl_decline_vs_pair_nominal_b", "po_excl_drops_vs_pair_nominal_b"),
+                                     value = c(unname(rp), unname(xs[c("total", "decline", "drops")]))))
+      }
     }
     prog("    %s: converged %s, public persons %.2fM, silver loads private %.3f public %.3f", pn, e$po$converged, po_ledger(Sp, Fp, e)$public_persons_m, e$csr_load, e$po$L_po)
   }
