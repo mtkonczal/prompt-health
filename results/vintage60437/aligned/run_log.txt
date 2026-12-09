@@ -1,0 +1,6 @@
+[     0s] CBO marketplace 2027-34 mean: June 2024 15.700M, Feb 2026 13.665M; under-65 DELTA = +1.998M
+[    46s] L0 guard passed (R0 1.009409). Unaligned base MKT under 65 15.156M; aligned target 17.154M
+[    87s] A3_0 (d72 parameters) base decomposition (M): MKT +1.997 (singles +0.610, families +1.387); from OFF 0.188, UN 1.263, ESI 0.623, MCD -0.077; OFF share of MKT gain 0.09
+[   126s] A3_0: c 356.58 base MKT 17.153 R0 0.99034 insured 2.7122 employer -2.9481 lt400 3.360 ge400 2.044 (share 0.378) ge400 credit $4512
+[   126s] A3: refit at 2024 inputs with aligned base (target 17.154M), insured 3.40, employer -3.50, R0 1.035
+[   252s] STOP: theta = 0.0611087 outside its box [0.005, 0.06]

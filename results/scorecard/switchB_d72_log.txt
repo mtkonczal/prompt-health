@@ -1,0 +1,26 @@
+[10:41:46] row switchB; preset d72: beta 8.2952e-04, un_debt_theta 0.02552, offer_kappa 1.6946e-04, fam_tau_scale member, family_glitch 0 
+[10:41:46] git HEAD b991826 
+[10:41:46] provenance pins match (protocol f397e37, 17_switches.R 29b956b); re-run, not blind 
+[10:41:46]   COUNT GATE n_states                           expected      42.00  got      42.00  ok 
+[10:41:46]   COUNT GATE applicable_rows                    expected    7429.00  got    7429.00  ok 
+[10:41:46]   COUNT GATE applicable_persons_m               expected      19.55  got      19.55  ok 
+[10:41:46]   COUNT GATE noncomplier_rows                   expected    1770.00  got    1770.00  ok 
+[10:41:46]   COUNT GATE noncomplier_persons_m              expected       5.02  got       5.02  ok 
+[10:41:46]   COUNT GATE procedural_rows                    expected    1938.00  got    1938.00  ok 
+[10:41:46]   COUNT GATE procedural_persons_m               expected       5.02  got       5.02  ok 
+[10:41:46]   COUNT GATE held_constant_dual_adults_rows     expected     236.00  got     236.00  ok 
+[10:41:46]   COUNT GATE held_constant_dual_adults_m        expected       0.61  got       0.61  ok 
+[10:42:33] calibrated base R0 1.0350 
+[10:42:47] conservation: max |residual| 4.79e-13 
+[10:42:47] L 8.0587 | dUN +7.0714 | dMKT +0.1220 | dESI +0.6431 | dOFF +0.2221 | s_UN 0.8775 s_MKT 0.0151 s_ESI 0.0798 
+[10:42:47]   ALL                s_UN  0.8775  s_MKT  0.0151  s_ESI  0.0798  L   8.0587 
+[10:42:47]   0-50               s_UN  0.9626  s_MKT  0.0152  s_ESI  0.0116  L   3.2915 
+[10:42:47]   50-100             s_UN  0.8445  s_MKT  0.0214  s_ESI  0.1028  L   2.0354 
+[10:42:47]   100-138            s_UN  0.7637  s_MKT  0.0143  s_ESI  0.1672  L   1.8799 
+[10:42:47]   138-200            s_UN  0.7587  s_MKT  0.0026  s_ESI  0.2207  L   0.3275 
+[10:42:47]   200+               s_UN  0.9534  s_MKT  0.0011  s_ESI  0.0172  L   0.5245 
+[10:42:47]   pooled_50_200      s_UN  0.8021  s_MKT  0.0168  s_ESI  0.1404  L   4.2427 
+[10:42:47]   ALL_minus_50_100   s_UN  0.8886  s_MKT  0.0130  s_ESI  0.0721  L   6.0233 
+[10:42:47] benchmark -0.20%; PTC full change -0.35B (base 102.11B) 
+[10:42:47] GRADE Switch B (d72): test1 TRUE, test2 TRUE (dMKT_unsub/L 0.0177; denied 0.0166), test3 TRUE (s_UN 0.8775) -> PASS; s14 was 0.8797 PASS 
+[10:42:47] done 

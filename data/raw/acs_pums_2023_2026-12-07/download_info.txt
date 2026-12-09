@@ -1,0 +1,7 @@
+Source: US Census Bureau ACS 1-year PUMS, person file (national), 2023
+Downloaded: 2026-12-07 11:15:16 EST
+URL: https://www2.census.gov/programs-surveys/acs/data/pums/2023/1-Year/csv_pus.zip
+  File: csv_pus.zip  Bytes: 597292173  SHA256: 98b6ecb14b4830d1f2b54c265a5bd997828415c2dab14e17369c40e98b78d9d4  MD5: 9453446308b8e2308aafd925b14c42e3  HTTP: 200
+URL: https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2023.csv
+  File: PUMS_Data_Dictionary_2023.csv  Bytes: 324429  SHA256: 003cfe1616d673dc23624e8604bc97579a642971852bc9c1ef673452b3a2515b  HTTP: 200
+Not extracted, not tabulated.

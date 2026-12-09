@@ -1,0 +1,19 @@
+[     0s] CBO-vintage 2026 schedule (f = 0.915616): below 133% 1.831; 2.747, 3.662, 5.768, 7.371, 8.698, 8.698; affordability 8.698
+[     1s] G0 guard
+[    79s] G0 passed: insured 3.3935 employer -3.4987 ge400 entrants 2.511
+[   152s] S0: R0 1.03416 insured 2.7594 employer -3.2199 lt400 3.303 ge400 2.475
+[   224s] A0: R0 1.00941 insured 2.8312 employer -2.6713 lt400 3.301 ge400 1.936
+[   224s] A1: refit at 2024 inputs, insured target 3.40, employer -3.50, R0 1.035
+[   495s]   beta 0.000829522 theta 0.042578 kappa 0.000249638: R0 1.03489 insured 2.5498 employer -3.4983
+[   656s]   beta 0.0010369 theta 0.041868 kappa 0.000240237: R0 1.03513 insured 2.9618 employer -3.5043
+[   848s]   beta 0.00129613 theta 0.041715 kappa 0.000231775: R0 1.03502 insured 3.3476 employer -3.5077
+[   974s]   beta 0.00133604 theta 0.041715 kappa 0.000229943: R0 1.03497 insured 3.3983 employer -3.5021
+[  1070s] A1 FINAL beta 0.00133604 theta 0.041715 kappa 0.000229943 | lt400 entrants 4.094, ge400 2.203 (share 0.350), ge400 credit/entrant $4204, net federal $29.23B
+[  1163s] A1b scale 0.85: R0 1.02536 insured 3.4001 employer -3.2638 ge400 share 0.329 net federal $27.21B
+[  1259s] A1b scale 0.92: R0 1.04199 insured 3.3254 employer -3.6905 ge400 share 0.367 net federal $31.15B
+[  1259s] A2: refit at 2024 inputs, insured target 3.78, employer -3.50, R0 1.035
+[  1351s]   beta 0.00133604 theta 0.041715 kappa 0.000229943: R0 1.03497 insured 3.3983 employer -3.5021
+[  1562s]   beta 0.00161702 theta 0.042056 kappa 0.000223451: R0 1.03497 insured 3.6955 employer -3.5094
+[  1795s]   beta 0.00170716 theta 0.042205 kappa 0.000220813: R0 1.03499 insured 3.7772 employer -3.5045
+[  1914s] A2 FINAL beta 0.00170716 theta 0.042205 kappa 0.000220813 | lt400 entrants 4.350, ge400 2.227 (share 0.339), ge400 credit/entrant $4070, net federal $29.31B
+[  1914s] ALLDONE (31.9 min)

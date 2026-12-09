@@ -1,0 +1,22 @@
+[10:40:46] row switchA; preset d72: beta 8.2952e-04, un_debt_theta 0.02552, offer_kappa 1.6946e-04, fam_tau_scale member, family_glitch 0 
+[10:40:46] git HEAD b991826 
+[10:40:46] provenance pins match (protocol f397e37, 17_switches.R 29b956b); re-run, not blind 
+[10:40:47]   COUNT GATE n_states                           expected      41.00  got      41.00  ok 
+[10:40:47]   COUNT GATE expansion_rows                     expected    7353.00  got    7353.00  ok 
+[10:40:47]   COUNT GATE expansion_persons_m                expected      19.24  got      19.24  ok 
+[10:40:47]   COUNT GATE held_constant_dual_adults_rows     expected     536.00  got     536.00  ok 
+[10:40:47]   COUNT GATE held_constant_dual_adults_m        expected       1.33  got       1.33  ok 
+[10:41:34] calibrated base R0 1.0350 
+[10:41:45] conservation: max |residual| 2.50e-13 
+[10:41:45] L 14.9574 | dUN +9.4799 | dMKT +3.8813 | dESI +1.6994 | dOFF -0.1032 | s_UN 0.6338 s_MKT 0.2595 s_ESI 0.1136 
+[10:41:45]   ALL                s_UN  0.6338  s_MKT  0.2595  s_ESI  0.1136  L  14.9574 
+[10:41:45]   0-50               s_UN  0.9276  s_MKT  0.0472  s_ESI  0.0190  L   4.7520 
+[10:41:45]   50-100             s_UN  0.7956  s_MKT  0.0673  s_ESI  0.1181  L   4.4395 
+[10:41:45]   100-138            s_UN  0.1623  s_MKT  0.6558  s_ESI  0.1778  L   4.3349 
+[10:41:45]   138-200            s_UN  0.2977  s_MKT  0.5101  s_ESI  0.2320  L   0.6311 
+[10:41:45]   200+               s_UN  0.8102  s_MKT  0.2421  s_ESI  0.2098  L   0.7998 
+[10:41:45]   pooled_50_200      s_UN  0.4703  s_MKT  0.3682  s_ESI  0.1532  L   9.4056 
+[10:41:45]   ALL_minus_50_100   s_UN  0.5655  s_MKT  0.3406  s_ESI  0.1117  L  10.5179 
+[10:41:45] benchmark +3.92%; PTC full change +39.45B (base 102.11B) 
+[10:41:45] GRADE Switch A (d72): s_UN 0.6338 -> FAIL (PASS 0.38-0.56; PARTIAL 0.32-0.38 or 0.56-0.62); s14 was 0.6344 FAIL 
+[10:41:45] done 

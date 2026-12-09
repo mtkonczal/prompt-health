@@ -1,0 +1,57 @@
+[
+ [
+  "Timeframe",
+  "Distribution",
+  "Data Format",
+  "Geography",
+  "Type",
+  "Note"
+ ],
+ [
+  "Notes, Sources, and Definitions"
+ ],
+ [
+  "any",
+  "",
+  "",
+  "",
+  "Notes",
+  "<i>Correction: The average 2027 premium data in this table was updated on November 6, 2026 to accurately reflect data from Oregon and California.</i>\n\nPremiums are monthly and may include premiums for non-essential health benefits. Premiums were analyzed using the lowest-cost premium for each metal tier (bronze, silver, and gold) and the second-lowest-cost silver (benchmark) premium for a 40-year-old in each county and weighted by county plan selections. In some state-based marketplaces, the premium data for some years are at the rating area level or zip level and are mapped to counties before weighting by county plan selections. For more information on sources and methodology, see: [How ACA Marketplace Premiums Changed by County in 2024](https://www.kff.org/affordable-care-act/issue-brief/how-aca-marketplace-premiums-changed-by-county-in-2024/)."
+ ],
+ [
+  "any",
+  "",
+  "",
+  "",
+  "Sources",
+  "KFF analysis of data from Healthcare.gov, state rate review websites, state plan finder tools, and state provided data."
+ ],
+ [],
+ [
+  "Formatting Specifications"
+ ],
+ [
+  "any",
+  "",
+  "",
+  "",
+  "Locked",
+  "no"
+ ],
+ [
+  "any",
+  "",
+  "",
+  "",
+  "Map",
+  "yes"
+ ],
+ [
+  "any",
+  "",
+  "",
+  "",
+  "graph",
+  "yes"
+ ]
+]

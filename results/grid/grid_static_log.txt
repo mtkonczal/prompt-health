@@ -1,0 +1,50 @@
+[11:45:13] preset d72: beta 8.2952e-04, theta 0.02552, kappa 1.6946e-04; git HEAD b304bec 
+[11:45:57] calibrated base R0 1.0350; base gross credit 102.11B 
+[11:45:57] arm low: score_policy (permanent offers) 
+[11:46:38]   checks: coverage band sums vs score_policy max |diff| 2.84e-13; credit band sum vs ptc_full 9.95e-14 
+[11:46:38]   low: insured +0.216 MKT +0.302 MCD +0.020 ESI -0.135 OFF +0.029 | bench -0.41% | gross credit +2.10B | net federal +1.77B | offers lost 0.076M 
+[11:46:38]     0-138    insured +0.008 MKT +0.008 MCD +0.001 ESI -0.005 credit +0.01B net -0.00B 
+[11:46:38]     138-200  insured +0.032 MKT +0.043 MCD +0.013 ESI -0.027 credit +0.33B net +0.29B 
+[11:46:38]     200-400  insured +0.136 MKT +0.185 MCD +0.006 ESI -0.056 credit +1.34B net +1.19B 
+[11:46:38]     400-600  insured +0.026 MKT +0.040 MCD +0.000 ESI -0.022 credit +0.26B net +0.20B 
+[11:46:38]     600+     insured +0.014 MKT +0.026 MCD -0.000 ESI -0.025 credit +0.16B net +0.09B 
+[11:46:38]     NA       insured -0.000 MKT +0.000 MCD +0.000 ESI +0.000 credit +0.00B net +0.00B 
+[11:46:38]     ledger PTC outlays                                                  +1.34B 
+[11:46:38]     ledger PTC revenue reductions                                       +0.76B 
+[11:46:38]     ledger PTC gross                                                    +2.10B 
+[11:46:38]     ledger Medicaid/CHIP federal                                        +0.05B 
+[11:46:38]     ledger ESI exclusion offset (labeled; revenue gain shown negative)  -0.38B 
+[11:46:38]     ledger Net federal cost                                             +1.77B 
+[11:46:38] arm mid: score_policy (permanent offers) 
+[11:47:14]   checks: coverage band sums vs score_policy max |diff| 1.11e-12; credit band sum vs ptc_full 2.84e-13 
+[11:47:14]   mid: insured +1.698 MKT +3.604 MCD +0.251 ESI -2.052 OFF -0.105 | bench -2.90% | gross credit +25.65B | net federal +21.04B | offers lost 1.634M 
+[11:47:14]     0-138    insured +0.080 MKT +0.098 MCD +0.027 ESI -0.073 credit +0.65B net +0.54B 
+[11:47:14]     138-200  insured +0.302 MKT +0.465 MCD +0.160 ESI -0.337 credit +4.25B net +3.85B 
+[11:47:14]     200-400  insured +0.674 MKT +1.328 MCD +0.064 ESI -0.736 credit +9.85B net +8.12B 
+[11:47:14]     400-600  insured +0.603 MKT +1.302 MCD +0.001 ESI -0.421 credit +8.54B net +7.44B 
+[11:47:14]     600+     insured +0.039 MKT +0.411 MCD -0.000 ESI -0.485 credit +2.36B net +1.08B 
+[11:47:14]     NA       insured -0.000 MKT +0.000 MCD +0.000 ESI +0.000 credit +0.00B net +0.00B 
+[11:47:14]     ledger PTC outlays                                                  +15.17B 
+[11:47:14]     ledger PTC revenue reductions                                       +10.49B 
+[11:47:14]     ledger PTC gross                                                    +25.65B 
+[11:47:14]     ledger Medicaid/CHIP federal                                        +0.76B 
+[11:47:14]     ledger ESI exclusion offset (labeled; revenue gain shown negative)  -5.38B 
+[11:47:14]     ledger Net federal cost                                             +21.04B 
+[11:47:14] arm high: score_policy (permanent offers) 
+[11:47:45]   checks: coverage band sums vs score_policy max |diff| 1.99e-13; credit band sum vs ptc_full 0.00e+00 
+[11:47:45]   high: insured +3.394 MKT +6.660 MCD +0.479 ESI -3.499 OFF -0.247 | bench -5.07% | gross credit +48.55B | net federal +40.79B | offers lost 2.617M 
+[11:47:45]     0-138    insured +0.255 MKT +0.281 MCD +0.051 ESI -0.131 credit +2.33B net +2.14B 
+[11:47:45]     138-200  insured +0.605 MKT +0.894 MCD +0.311 ESI -0.627 credit +8.77B net +8.06B 
+[11:47:45]     200-400  insured +1.449 MKT +2.523 MCD +0.115 ESI -1.219 credit +19.61B net +16.75B 
+[11:47:45]     400-600  insured +0.690 MKT +1.640 MCD +0.002 ESI -0.693 credit +10.69B net +8.87B 
+[11:47:45]     600+     insured +0.394 MKT +1.322 MCD -0.000 ESI -0.828 credit +7.15B net +4.97B 
+[11:47:45]     NA       insured -0.000 MKT +0.000 MCD +0.000 ESI +0.000 credit +0.00B net +0.00B 
+[11:47:45]     ledger PTC outlays                                                  +29.49B 
+[11:47:45]     ledger PTC revenue reductions                                       +19.06B 
+[11:47:45]     ledger PTC gross                                                    +48.55B 
+[11:47:45]     ledger Medicaid/CHIP federal                                        +1.45B 
+[11:47:45]     ledger ESI exclusion offset (labeled; revenue gain shown negative)  -9.21B 
+[11:47:45]     ledger Net federal cost                                             +40.79B 
+[11:47:45] CHECK high vs d72 static enhanced: insured 3.39 (3.39), employer -3.50 (-3.50), gross 48.6 (48.6) -> PASS 
+[11:47:45] CHECK high net federal 40.79 (40.8) 
+[11:47:45] done 

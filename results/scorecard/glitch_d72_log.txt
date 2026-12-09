@@ -1,0 +1,16 @@
+[10:38:21] row glitch; preset d72: beta 8.2952e-04, un_debt_theta 0.02552, offer_kappa 1.6946e-04, fam_tau_scale member, family_glitch 0 
+[10:38:21] git HEAD b991826 
+[10:39:13] fix-calibrated (current law) base R0 1.0350 
+[10:39:55] glitch-calibrated base R0 1.0256 
+[10:39:55] persons newly credit-eligible under the fix 3.084M (eligible: glitch 14.25M, fix 17.34M) 
+[10:39:55] static: UN -0.555 NG +0.747 (MKT +0.817 OFF -0.070) MCD +0.242 ESI -0.434 bench +0.00% PTC +6.47B 
+[10:40:02] household-only: UN -0.553 NG +0.731 (MKT +0.823 OFF -0.092) MCD +0.244 ESI -0.422 bench +0.35% PTC +7.03B 
+[10:40:40] permanent offers (scored): UN -0.546 NG +0.741 (MKT +0.830 OFF -0.090) MCD +0.246 ESI -0.441 bench +0.34% PTC +7.02B 
+[10:40:46] reverse: UN -0.467 NG +0.550 MCD +0.180 ESI -0.262 PTC +6.06B 
+[10:40:46] VERDICTS (permanent offers): 
+[10:40:46]   nongroup       model  +0.741  target  +0.99  band [0.64, 1.34]  ratio 0.75  PASS 
+[10:40:46]   employer       model  -0.441  target  -0.66  band [-0.89, -0.43]  ratio 0.67  PASS 
+[10:40:46]   uninsured      model  -0.546  target  -0.44  band [-0.59, -0.29]  ratio 1.24  PASS 
+[10:40:46]   medicaid_chip  model  +0.246  target  +0.11  band [0.01, 0.21]  ratio 2.24  FAIL 
+[10:40:46]   reported (not scored): credit change $7.02B/yr; ratio to CBO FY2026 $4.595B 1.53, to FY2025-32 mean $4.981B 1.41; per net nongroup enrollee $9476 (CBO about $4,640 = 4.595B / 0.99M) 
+[10:40:46] done 

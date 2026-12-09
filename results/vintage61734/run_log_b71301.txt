@@ -1,0 +1,106 @@
+09:23:56 cm_params overrides: ptc_bar_71301_from=2027 
+09:23:56 mode aligned, years 2026,2027,2028,2029,2030,2031,2032,2033,2034,2035, scenarios baseline,perm_offers; beta 0.00083, theta 0.026, kappa 0.000169 / 6.74e-05, silver_load TRUE, real_plans TRUE, prem_scale 1.000, spend_scale 0.8887 
+09:23:57 sec. 71301 bar from 2027: 3.62M people barred (3.56M under 65) 
+09:24:39   setup_2026                     41.6 s 
+09:24:47   hom_prepare                     8.7 s 
+09:24:48 2026 base: R0 1.0350; modeled + held under 65: ESI 162.33 MCD 69.82 MKT 15.16 OFF 3.08 UN 27.61 (M) 
+09:24:48 == 2026 
+09:24:48   inputs                          0.1 s 
+09:24:50   build                           2.5 s 
+09:24:50   proj_build path: singles FAST, families FAST 
+09:24:50   baseline                        0.1 s 
+09:24:52   offer_setup                     0.5 s 
+09:25:17   perm_offers                    25.3 s 
+09:25:17   year 2026 done in 0.5 min; baseline UN 27.61 MKT 15.16 MCD 69.82 ESI 162.33; bench factor 1.0000 
+09:25:17     perm_offers   insured +3.39 mkt +6.66 esi -3.50 bench -5.07% 
+09:25:17 == 2027 
+09:25:17   inputs                          0.0 s 
+09:25:20   build                           2.5 s 
+09:25:20   proj_build path: singles FAST, families FAST 
+09:25:39   alignment: 3 outer passes, constants MCD -190, MKT -638 (2026 income-equivalent $/yr); gaps -0.004 0.000 
+09:25:39   align_baseline                 18.7 s 
+09:25:40   offer_setup                     0.5 s 
+09:26:04   perm_offers                    24.5 s 
+09:26:05   year 2027 done in 0.8 min; baseline UN 31.68 MKT 11.42 MCD 67.51 ESI 164.04; bench factor 1.0718 
+09:26:05     perm_offers   insured +3.42 mkt +6.09 esi -2.97 bench -7.57% 
+09:26:05 == 2028 
+09:26:05   inputs                          0.0 s 
+09:26:07   build                           2.4 s 
+09:26:07   proj_build path: singles FAST, families FAST 
+09:26:29   alignment: 3 outer passes, constants MCD -337, MKT -712 (2026 income-equivalent $/yr); gaps -0.004 0.000 
+09:26:29   align_baseline                 21.3 s 
+09:26:30   offer_setup                     0.5 s 
+09:26:57   perm_offers                    27.6 s 
+09:26:58   year 2028 done in 0.9 min; baseline UN 33.24 MKT 10.81 MCD 65.54 ESI 164.56; bench factor 1.0882 
+09:26:58     perm_offers   insured +3.44 mkt +5.98 esi -2.90 bench -8.17% 
+09:26:58 == 2029 
+09:26:58   inputs                          0.1 s 
+09:27:00   build                           2.5 s 
+09:27:00   proj_build path: singles FAST, families FAST 
+09:27:19   alignment: 3 outer passes, constants MCD -501, MKT -551 (2026 income-equivalent $/yr); gaps -0.005 0.002 
+09:27:19   align_baseline                 18.3 s 
+09:27:20   offer_setup                     0.5 s 
+09:27:46   perm_offers                    26.5 s 
+09:27:47   year 2029 done in 0.8 min; baseline UN 34.30 MKT 11.18 MCD 63.22 ESI 164.94; bench factor 1.0770 
+09:27:47     perm_offers   insured +3.53 mkt +6.18 esi -3.02 bench -8.01% 
+09:27:47 == 2030 
+09:27:47   inputs                          0.0 s 
+09:27:49   build                           2.4 s 
+09:27:49   proj_build path: singles FAST, families FAST 
+09:28:09   alignment: 3 outer passes, constants MCD -600, MKT -374 (2026 income-equivalent $/yr); gaps -0.004 0.002 
+09:28:09   align_baseline                 19.2 s 
+09:28:10   offer_setup                     0.5 s 
+09:28:40   perm_offers                    30.3 s 
+09:28:41   year 2030 done in 0.9 min; baseline UN 34.97 MKT 11.60 MCD 61.67 ESI 164.99; bench factor 1.0598 
+09:28:41     perm_offers   insured +3.58 mkt +6.39 esi -3.14 bench -7.46% 
+09:28:41 == 2031 
+09:28:41   inputs                          0.0 s 
+09:28:43   build                           2.3 s 
+09:28:43   proj_build path: singles FAST, families FAST 
+09:29:06   alignment: 3 outer passes, constants MCD -705, MKT -144 (2026 income-equivalent $/yr); gaps -0.001 0.005 
+09:29:06   align_baseline                 23.0 s 
+09:29:07   offer_setup                     0.4 s 
+09:29:39   perm_offers                    31.7 s 
+09:29:39   year 2031 done in 1.0 min; baseline UN 35.52 MKT 12.45 MCD 59.97 ESI 165.15; bench factor 1.0433 
+09:29:39     perm_offers   insured +3.64 mkt +6.67 esi -3.33 bench -6.86% 
+09:29:39 == 2032 
+09:29:39   inputs                          0.0 s 
+09:29:42   build                           2.3 s 
+09:29:42   proj_build path: singles FAST, families FAST 
+09:30:01   alignment: 3 outer passes, constants MCD -733, MKT -25 (2026 income-equivalent $/yr); gaps -0.002 0.004 
+09:30:01   align_baseline                 19.8 s 
+09:30:03   offer_setup                     0.5 s 
+09:30:33   perm_offers                    30.6 s 
+09:30:34   year 2032 done in 0.9 min; baseline UN 35.77 MKT 12.71 MCD 59.47 ESI 165.14; bench factor 1.0391 
+09:30:34     perm_offers   insured +3.73 mkt +6.86 esi -3.44 bench -6.79% 
+09:30:34 == 2033 
+09:30:34   inputs                          0.0 s 
+09:30:36   build                           2.3 s 
+09:30:36   proj_build path: singles FAST, families FAST 
+09:30:59   alignment: 3 outer passes, constants MCD -755, MKT 60 (2026 income-equivalent $/yr); gaps -0.001 0.004 
+09:30:59   align_baseline                 22.9 s 
+09:31:00   offer_setup                     0.5 s 
+09:31:31   perm_offers                    30.7 s 
+09:31:31   year 2033 done in 1.0 min; baseline UN 36.13 MKT 12.81 MCD 59.13 ESI 165.14; bench factor 1.0394 
+09:31:31     perm_offers   insured +3.79 mkt +7.02 esi -3.54 bench -6.90% 
+09:31:31 == 2034 
+09:31:31   inputs                          0.0 s 
+09:31:34   build                           2.3 s 
+09:31:34   proj_build path: singles FAST, families FAST 
+09:31:47   alignment: 2 outer passes, constants MCD -786, MKT 149 (2026 income-equivalent $/yr); gaps 0.001 -0.001 
+09:31:47   align_baseline                 12.8 s 
+09:31:48   offer_setup                     0.5 s 
+09:32:20   perm_offers                    32.5 s 
+09:32:21   year 2034 done in 0.8 min; baseline UN 36.58 MKT 12.95 MCD 58.57 ESI 165.14; bench factor 1.0343 
+09:32:21     perm_offers   insured +3.86 mkt +7.17 esi -3.60 bench -6.44% 
+09:32:21 == 2035 
+09:32:21   inputs                          0.1 s 
+09:32:23   build                           2.3 s 
+09:32:23   proj_build path: singles FAST, families FAST 
+09:32:43   alignment: 3 outer passes, constants MCD -819, MKT 245 (2026 income-equivalent $/yr); gaps 0.002 -0.004 
+09:32:43   align_baseline                 19.9 s 
+09:32:44   offer_setup                     0.4 s 
+09:33:19   perm_offers                    34.8 s 
+09:33:20   year 2035 done in 1.0 min; baseline UN 37.10 MKT 13.08 MCD 58.03 ESI 165.08; bench factor 1.0365 
+09:33:20     perm_offers   insured +3.91 mkt +7.33 esi -3.71 bench -6.60% 
+09:33:20 done; wrote /Users/mtkonczal/Documents/GitHub/prompt-health/choice_model/output/projection_aligned_v61734_d72_b71301.csv 
