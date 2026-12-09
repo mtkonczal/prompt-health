@@ -26,6 +26,9 @@ manual_downloads/
 scratch/downloads/
 scratch/NHE2024_utf8.csv
 
+# --- Temporary consolidated copy of all PDFs for hand-off (not committed) ---
+PDF/
+
 # --- OS / editor / R / Python cruft ---
 .DS_Store
 .Rhistory
