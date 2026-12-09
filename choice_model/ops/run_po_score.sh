@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Registered public option score runs (docs/research/decisions/public_option_score_decisions.md). One R process at a time, thread-pinned.
-# Usage: bash choice_model/ops/run_po_score.sh [window|sens|all]   (default all). A run whose CSV already exists is skipped; delete the CSV to rerun it.
+# Usage: bash choice_model/ops/run_po_score.sh [window|sens|all]   (default all). A run with a .done marker is skipped; delete the marker to rerun it.
+# The projection writes its CSV year by year, so a stopped run leaves a partial CSV: only the .done marker (written on rc 0) counts as finished.
 # Raw outputs: choice_model/output/projection_aligned_<tag>.csv (+ .progress, .log); none is committed. Tables: choice_model/analysis/po_score_tables.R.
 # H1 and H2 also pass --decomp=2028 (reporting rows only: the PTC decomposition of the no-offer arms in 2028).
 set -u
@@ -8,12 +9,14 @@ cd "$(dirname "$0")/../.."
 export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 SCEN=baseline,perm_hh,perm_offers,po,po_enh,po_offers,po_enh_offers
 run() {  # tag years extra-args po-args
-  local tag=$1 yrs=$2 extra=$3 poa=$4 f=choice_model/output/projection_aligned_$1.csv
-  if [ -f "$f" ]; then echo "skip $tag (exists)"; return; fi
+  local tag=$1 yrs=$2 extra=$3 poa=$4 f=choice_model/output/projection_aligned_$1.done
+  if [ -f "$f" ]; then echo "skip $tag (done)"; return; fi
+  rm -f "choice_model/output/projection_aligned_$tag.csv" "choice_model/output/projection_aligned_$tag.progress"   # the projection appends: clear a stopped run's partial output
   echo "$(date '+%F %T') start $tag"
   # shellcheck disable=SC2086
   Rscript choice_model/run_projection.R aligned "$yrs" $SCEN "$tag" --preset=d72 --ledger $extra --po="$poa" > "choice_model/output/projection_aligned_$tag.log" 2>&1
   local rc=$?
+  [ "$rc" -eq 0 ] && touch "$f"
   echo "$(date '+%F %T') end $tag rc=$rc"
 }
 W="2026:2035"; ST="--po_start=2028"; H1="statute=current_law,lambda=0.25,rho=0.25,wedge=0"
