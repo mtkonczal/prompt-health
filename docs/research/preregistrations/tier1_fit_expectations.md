@@ -1,0 +1,8 @@
+# Phase 3 Tier 1 fit expectations
+
+December 10, 2026. These expectations precede the Option A optimizer.
+
+- A fixed-dollar increase in household outlay should reduce Marketplace enrollment at fixed premiums, subsidies, and offers. Under expected log utility, a charge is more salient when consumption is low. With a common beta, the same marginal utility of consumption and the same baseline-calibration procedure govern both additive price experiments. The model may have limited flexibility to match the steep age gradient once it matches low-income adult response.
+- A higher after-tax employee contribution makes ESI less attractive. A higher net wage benefit without an offer also makes the no-offer state more attractive. Together these channels should reduce willingness to pay for an offer and lower expected offers. Smaller firms with offer rates further from saturation and larger fitted slopes can respond more. The size crosswalk mixes adjacent model groups, so verify all three slopes are distinguishable.
+- Increasing the unsecured-debt coefficient changes the uninsured outside option and the pool composition. Baseline share calibration can absorb much of the average change in uninsured utility, so the ratio depends on who enrolls and how their claims compare with their age-rated premiums. The Phase 2 gap to 1.0267 and the allowed-claims definition leave no presumption that a pin is attainable.
+- Conditional worker take-up should fall when the employee contribution rises. Child public eligibility should shift some children from private coverage, with the remainder of the public gain coming from other coverage or uninsurance. Report these comparisons without feeding them back into the fit.

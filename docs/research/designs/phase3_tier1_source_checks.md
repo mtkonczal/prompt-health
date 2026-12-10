@@ -1,6 +1,6 @@
 # Phase 3 Tier 1 source checks
 
-December 10, 2026. Option A source audit. The target inventory remains provisional until the pool definition is resolved and the fit is preregistered.
+December 10, 2026. Option A source audit. The fit registration records the owner-approved pool proxy and the final target definitions.
 
 ## Household demand
 
@@ -13,7 +13,21 @@ December 10, 2026. Option A source audit. The target inventory remains provision
 - **Abraham, Feldman and Graven (2014).** Census CES-14-01, Table 3, PDF p. 30. The elasticities of an establishment's probability of offering ESI with respect to the tax price of insurance are −0.8133 (SE 0.0666) for 0–49 workers, −0.2619 (0.0516) for 50–499, and −0.1227 (0.0472) for 500+. The authors weight by employment in private-sector establishments and classify establishments by parent firm size. This is the work of Abraham, Feldman and Graven. [Census paper](https://www2.census.gov/ces/wp/2014/CES-WP-14-01.pdf#page=30)
 - **Gruber and Lettau.** Primary NBER working paper 8021, Table 4, PDF p. 46. Implied offer elasticities are −0.617 for under 100 and −0.047 for 100–999. The reported probit coefficient SEs of 1.802 and 5.016 are in coefficient units. The study could not estimate the 1,000+ offer effect because virtually all firms in that group offered coverage. The working-paper table does not verify −0.50 or −0.688 as values from the 2004 journal version. Keep this version as an external comparison pending verification of the final table. [Working paper](https://www.nber.org/system/files/working_papers/w8021/w8021.pdf#page=46) · [Journal article](https://doi.org/10.1016/S0047-2727(02)00191-3)
 - **Firm-size mapping.** The Census study's 50-worker cutoff falls within PROMPT's 25–99 group. Its 500-worker cutoff falls within PROMPT's 100–999 group. D82 authorizes a crosswalk that fractionally partitions coarse model groups using 2022 national SUSB employment at the two cutoffs (51.49% of 25–99 are in 25–49, and 28.21% of 100–999 are in 500–999), then aggregates predicted offers to the actual source bins. This assumes common conditional responses within each coarse cell. Verify local rank and the condition number rather than presuming separate identification for all three slopes. The tax-price shock should hold gross ESI premiums fixed and propagate through both the employee contribution and the no-offer wage benefit.
-- **CMS rate-review ratio.** Reproduced 145,900,365,182.77 / 142,103,300,673.48 = 1.02672045 from CMS PY2026 URR Worksheet 1 (EXP_CLM divided by EXP_PRM). The filter uses individual market, January 1, 2026 effectiveness, a full 2024 experience year and positive premiums. The 320 filtered rows are unique by issuer and state. There is no sample SE in the file. PROMPT's base ratio uses simulated plan claims divided by reference-price premiums for pure nongroup alternatives. It excludes mixed ESI/Marketplace family alternatives and uses the later model base. An exact pin requires a decision to use this as a transported target or to harmonize the pool definition first. [CMS rate review](https://www.cms.gov/marketplace/resources/data/rate-review-data) · [Phase 1 source check](../../../rebaselining/source-checks.md)
+## R0 formula and mixed-family scope
+
+The 320 issuer-state filings are from CMS PY2026 URRT Worksheet 1, file `PUF_WKSH1_2026_Annual_wPriorYearQuarterlyFilings_20260324.csv`. The filter is `MARKET == "Individual"`, `EFF_DT == "01/01/2026"`, `EXP_BEG_DT == "01/01/2024"`, `EXP_END_DT == "12/31/2024"`, and `EXP_PRM > 0`. Each `(ISSUER_ID, STATE)` pair is unique. All ratios divide aggregate dollars.
+
+| Worksheet 1 PUF field | Worksheet cell and definition | Total dollars |
+|---|---|---:|
+| `EXP_CLM` | E14, experience-period allowed claims | 145,900,365,182.77 |
+| `EXP_REINS_WK1` | E15, net reinsurance | 3,995,885,818.12 |
+| `EXP_CLM_IN` | E16, experience-period incurred claims | 119,647,877,034.90 |
+| `EXP_RSK_ADJ_WK1` | E17, risk adjustment | 746,550,608.89 |
+| `EXP_PRM` | E18, experience-period earned premium before MLR rebates | 142,103,300,673.48 |
+
+**Numerator mismatch flagged before fitting.** `sum(EXP_CLM) / sum(EXP_PRM)` gives **1.02672045**. Allowed claims include member cost sharing and any applicable HHS-paid CSR. CMS defines incurred claims after member cost sharing, HHS-paid CSR, and net reinsurance. `sum(EXP_CLM_IN) / sum(EXP_PRM)` gives **0.84197817**. Neither calculation adds or subtracts the separately reported risk adjustment or reinsurance fields. PROMPT uses expected spending less expected member OOP, including the lower OOP under CSR. Its numerator includes no separate HHS CSR payment, reinsurance adjustment, or risk adjustment. Use **1.0267** as the owner-approved allowed-claims proxy. Both URRT ratios use **2024 experience earned premiums** from **PY2026 filings**. PROMPT uses simulated **2026 gross reference premiums** before premium tax credits. The filings cover the individual-market single risk pool. [CMS URRT instructions, Worksheet 1](https://www.cms.gov/files/document/unified-rate-review-instructions.pdf#page=14) · [CMS rate review files and dictionary](https://www.cms.gov/marketplace/resources/data/rate-review-data)
+
+**Mixed-family correction.** The previous source log described an exclusion. The `ng` subset in `eval_both()` restricts singles only. The family sums include `SM1B/S/G` and `SM2B/S/G` in both `fCl` and `fp$gross1`. These alternatives contribute claims, including CSR, and premiums for their Marketplace members. The ESI members contribute to neither pool total. At the Phase 2 parameters, current-law 2026 and premium factor one, the full numerator and denominator are $153.760672B and $138.393059B. Mixed alternatives contribute $11.333972B and $10.812803B respectively. Removing their terms at fixed choice probabilities raises the ratio from **1.11104323** to **1.11636944** (0.53262 percentage points). The fit uses the full `eval_both()$R`, including mixed families. [Reproduction script](../../../choice_model/validation_v2/check_tier1_r0.R)
 
 ## Diagnostic benchmarks
 

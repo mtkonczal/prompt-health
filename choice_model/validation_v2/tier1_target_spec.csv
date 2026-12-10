@@ -1,14 +1,14 @@
 moment,role,status,target,lower,upper,se,units,shock,source
-commcare_any_beta,fit,proposed,-25.5319149,-27,-24,,percent,"39 USD/month per adult; rel change","Finkelstein Hendren Shepard 2019 Fig 7A"
-tebaldi_26_31,fit,verified,-7.434,,,0.203,percent,"120 USD/year per person","Tebaldi 2025 Table 3"
-tebaldi_32_37,fit,verified,-6.822,,,0.224,percent,"120 USD/year per person","Tebaldi 2025 Table 3"
-tebaldi_38_43,fit,verified,-6.552,,,0.215,percent,"120 USD/year per person","Tebaldi 2025 Table 3"
-tebaldi_56_61,fit,verified,-3.832,,,0.097,percent,"120 USD/year per person","Tebaldi 2025 Table 3"
-tebaldi_62_64,fit,verified,-3.137,,,0.078,percent,"120 USD/year per person","Tebaldi 2025 Table 3"
-offer_0_49,fit,crosswalk_approved,-0.8133,,,0.0666,elasticity,"10% employer tax-price increase","Abraham Feldman Graven 2014 Table 3"
-offer_50_499,fit,crosswalk_approved,-0.2619,,,0.0516,elasticity,"10% employer tax-price increase","Abraham Feldman Graven 2014 Table 3"
-offer_500_plus,fit,crosswalk_approved,-0.1227,,,0.0472,elasticity,"10% employer tax-price increase","Abraham Feldman Graven 2014 Table 3"
-market_loss_ratio,fit,awaiting_pool_alignment,1.0267,,,,ratio,unshocked,"CMS PY2026 URR W1 2024 experience"
-saltzman_fpl_bands,excluded,fixed_dollar_subsidy_unverified,,,,,elasticity,"base premium perturbation","Saltzman 2019 Table 5 and Eq 11"
-worker_esi_takeup,diagnostic,proposed,,-0.10,-0.03,,elasticity,"10% employee contribution increase fixed firm offers","Cutler 2002 Table 3"
-child_chip_crowdout,diagnostic,proposed,,0.25,0.55,,ratio,"100 FPL point child eligibility expansion","Dubay Kenney 2009 and Gruber Simon 2008"
+commcare_any_beta,fit,verified_transport,-25.5319149,-27,-24,7.44680851,percent,39 USD/month per adult; rel change,Finkelstein Hendren Shepard 2019 Fig 7A
+tebaldi_26_31,fit,verified,-7.434,-7.831880,-7.036120,0.203,percent,120 USD/year per person,Tebaldi 2025 Table 3
+tebaldi_32_37,fit,verified,-6.822,-7.261040,-6.382960,0.224,percent,120 USD/year per person,Tebaldi 2025 Table 3
+tebaldi_38_43,fit,verified,-6.552,-6.973400,-6.130600,0.215,percent,120 USD/year per person,Tebaldi 2025 Table 3
+tebaldi_56_61,fit,verified,-3.832,-4.022120,-3.641880,0.097,percent,120 USD/year per person,Tebaldi 2025 Table 3
+tebaldi_62_64,fit,verified,-3.137,-3.289880,-2.984120,0.078,percent,120 USD/year per person,Tebaldi 2025 Table 3
+offer_0_49,fit,crosswalk_approved,-0.8133,-0.943836,-0.682764,0.0666,elasticity,10% employer tax-price increase,Abraham Feldman Graven 2014 Table 3
+offer_50_499,fit,crosswalk_approved,-0.2619,-0.363036,-0.160764,0.0516,elasticity,10% employer tax-price increase,Abraham Feldman Graven 2014 Table 3
+offer_500_plus,fit,crosswalk_approved,-0.1227,-0.215212,-0.030188,0.0472,elasticity,10% employer tax-price increase,Abraham Feldman Graven 2014 Table 3
+market_loss_ratio,fit,approved_allowed_claims_proxy,1.0267,1.02665,1.02675,,ratio,unshocked,CMS PY2026 URRT W1 2024 experience EXP_CLM / EXP_PRM
+saltzman_fpl_bands,excluded,fixed_dollar_subsidy_unverified,,,,,elasticity,base premium perturbation,Saltzman 2019 Table 5 and Eq 11
+worker_esi_takeup,diagnostic,proposed,,-0.10,-0.03,,elasticity,10% employee contribution increase fixed firm offers,Cutler 2002 Table 3
+child_chip_crowdout,diagnostic,proposed,,0.25,0.55,,ratio,100 FPL point child eligibility expansion,Dubay Kenney 2009 and Gruber Simon 2008
