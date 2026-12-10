@@ -88,7 +88,14 @@ po_rows <- function(x, po) {
   # Exit-bound sensitivity (ruling 13): where there are two or fewer private issuers the private silver exits and the public plan is the only silver.
   # The rating area is not on the person files, so a row is in such a market with probability share_le2 of its state, by a fixed low-discrepancy sequence (deterministic).
   ex <- if (isTRUE(po$exit_bound)) av & (((seq_len(nrow(x)) * 0.6180339887498949) %% 1) < st$share_le2[i]) else rep(FALSE, nrow(x))
-  list(avail = av, s0 = s0, rSmin = st$ratio_Smin[i], exit = ex)
+  rSmin <- st$ratio_Smin[i]
+  if (!is.null(x$ra_issuers)) {
+    local <- is.finite(x$ra_issuers)
+    if (is.null(po$s0)) s0[local] <- 1 / (x$ra_issuers[local] + 1)
+    if (isTRUE(po$exit_bound)) ex[local] <- av[local] & x$ra_issuers[local] <= 2
+    rSmin[local] <- x$ra_ratio_s[local]
+  }
+  list(avail = av, s0 = s0, rSmin = rSmin, exit = ex)
 }
 
 # The plan is active when it is available somewhere at a finite price. Otherwise every function below is bypassed (the old code runs).
@@ -151,19 +158,18 @@ po_ctx <- function(S, F, phi, L_po = NULL) {     # S or F may be NULL (the offer
 }
 
 # One singles state (offer kept or dropped: d is S$d or V0$d0). Same role as eo_s_eval() (11_employer_offers.R:135) with the composite.
-po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, need_L = FALSE) {
+po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, need_L = FALSE, cv = FALSE) {
   po <- ctx$po; n <- nrow(d)
   sp <- cm_premiums(d, prm, sched, factor = ctx$fv, bench_vec = ctx$bench)
-  sV <- cm_base_utility(d, prm, sp, S$mom); sA <- cm_availability(d, prm, sp)
+  sA <- cm_availability(d, prm, sp)
   if (no_offer) sA[, "ESI"] <- FALSE
   if (any(po$rows$exit)) sA[po$rows$exit, c("mS", "oS")] <- FALSE        # exit bound: no private silver in these markets
   Sh <- cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau)
-  rat <- tier_ratio(d$GESTFIPS, prm)
+  rat <- tier_ratio(d$GESTFIPS, prm, d)
   gross_po <- tier_gross(d$bench_own, ctx$fpo, rat)
   net_po <- pmax(gross_po - sp$ptc, 0)
   Cq <- sp$C; Cq[, c("mB", "mS", "mG")] <- net_po; Cq[, c("oB", "oS", "oG")] <- gross_po
   spq <- sp; spq$C <- Cq
-  sVq <- cm_base_utility(d, prm, spq, S$mom)
   over <- Cq >= prm$budget_frac * d$income & Cq > 0
   tier_ok <- PO_TIER %in% po$tiers
   Aq <- matrix(FALSE, n, length(PO_NG), dimnames = list(NULL, PO_NG))
@@ -172,31 +178,38 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
     a <- PO_NG[j]; on <- substr(a, 1, 1) == "m"
     Aq[, a] <- po$rows$avail & tier_ok[j] & !over[, a] & (if (on) d$elig_mkt else !credit)   # off-exchange public plan only where no credit is paid (same unsubsidized price)
   }
-  comp <- lapply(PO_NG, function(a) po_compose(sV[, a] + Sh[, a], sVq[, a] + Sh[, a], sA[, a], Aq[, a], po$lambda, prm$beta, po$rows$s0, po$delta))
+  if (cv) {
+    state <- eo_log_s_state(S, d, prm, sp, Sh, sA)
+    state$public <- list(C = Cq, A = Aq, lambda = po$lambda, s0 = po$rows$s0,
+                         delta = matrix(po$delta, n, length(PO_NG), dimnames = list(NULL, PO_NG)))
+    return(state)
+  }
+  sV <- cm_base_utility(d, prm, sp, S$mom)
+  sVq <- cm_base_utility(d, prm, spq, S$mom)
+  comp <- lapply(PO_NG, function(a) po_compose(sV[, a] + Sh[, a], sVq[, a] + Sh[, a], sA[, a], Aq[, a], po$lambda, cm_choice_beta(prm), po$rows$s0, po$delta))
   names(comp) <- PO_NG
   V <- sV + Sh; A <- sA
   for (a in PO_NG) { V[, a] <- comp[[a]]$V; A[, a] <- comp[[a]]$A }
   nst <- cm_nest_of(d)[cm_alts_of(d)]; mu_s <- cm_mu_of(d, prm)
   list(sp = sp, Cq = Cq, gross_po = gross_po, net_po = net_po, Aq = Aq,
-       P = if (need_P) nl_probs(V, A, nst, mu_s, prm$beta) else NULL,
+       P = if (need_P) nl_probs(V, A, nst, mu_s, cm_choice_beta(prm)) else NULL,
        Pi = if (need_P) vapply(comp, function(x) x$pi, numeric(n)) else NULL,       # n x 6, P(public | column)
-       L = if (need_L) nl_logsum(V, A, nst, mu_s, prm$beta) else NULL,
+       L = if (need_L) nl_logsum(V, A, nst, mu_s, cm_choice_beta(prm)) else NULL,
        Cl = if (need_P) cm_claims(S$sg, S$mom, sp) else NULL)
 }
 
 # One family state (fam is F$fam or an offer-drop variant; dropped = offers dropped). Same role as eo_f_eval() (11_employer_offers.R:147).
-po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = TRUE, need_L = FALSE) {
+po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = TRUE, need_L = FALSE, cv = FALSE) {
   po <- ctx$po; hu <- fam$hiu; H <- nrow(hu); on <- !is.null(F$po)
   fp <- fm_premiums(fam, prm, sched, factor = ctx$fv, bench_fac = ctx$bfac)
   A <- fm_availability(fam, prm, fp); A[fm_force_index(F, nrow(A))] <- TRUE
   for (k in dropped) A[, eo_alts_offer[[k]]] <- FALSE
   if (on && any(F$po$rows$exit)) A[F$po$rows$exit, c("mS", "oS", "SM1S", "SM2S")] <- FALSE   # exit bound (after the observed-alternative forcing: the plan is gone)
   if (isTRUE(prm$off_dominance)) A[fp$ptc > 0 & hu$n_on == hu$n_off, c("oB", "oS", "oG")] <- FALSE
-  V <- fm_base_utility(fam, prm, fp, F$mom) + F$cal$shift
+  if (!cv) V <- fm_base_utility(fam, prm, fp, F$mom) + F$cal$shift
   fpq <- NULL; Pi <- NULL; Aq <- NULL
   if (on) {
     fpq <- fm_premiums(fam, prm, sched, factor = ctx$fpo, bench_fac = ctx$bfac)       # public premiums; the credit is the same (shared benchmark)
-    Vq <- fm_base_utility(fam, prm, fpq, F$mom) + F$cal$shift
     Aq <- fm_availability(fam, prm, fpq)
     tier_ok <- PO_FTIER %in% po$tiers; credit <- fp$ptc > 0
     for (j in seq_along(PO_FNG)) { a <- PO_FNG[j]; off <- substr(a, 1, 1) == "o"
@@ -204,14 +217,21 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
     Aq[, setdiff(colnames(Aq), PO_FNG)] <- FALSE
     for (k in dropped) Aq[, eo_alts_offer[[k]]] <- FALSE
     ng_members <- F$tc$N$MKT + F$tc$N$OFF
-    comp <- lapply(PO_FNG, function(a) po_compose(V[, a], Vq[, a], A[, a], Aq[, a], po$lambda, prm$beta, F$po$rows$s0, po$delta * ng_members[, a]))
+    if (cv) {
+      state <- eo_log_f_state(F, fam, prm, fp, A)
+      state$public <- list(C = fpq$C, A = Aq, lambda = po$lambda, s0 = F$po$rows$s0,
+                           delta = po$delta * ng_members)
+      return(state)
+    }
+    Vq <- fm_base_utility(fam, prm, fpq, F$mom) + F$cal$shift
+    comp <- lapply(PO_FNG, function(a) po_compose(V[, a], Vq[, a], A[, a], Aq[, a], po$lambda, cm_choice_beta(prm), F$po$rows$s0, po$delta * ng_members[, a]))
     names(comp) <- PO_FNG
     for (a in PO_FNG) { V[, a] <- comp[[a]]$V; A[, a] <- comp[[a]]$A }
     Pi <- matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts))
     for (a in PO_FNG) Pi[, a] <- comp[[a]]$pi
   }
-  P <- if (need_P) gnl_probs(V, A, F$alpha, prm$mu_family, prm$beta) else NULL
-  list(fp = fp, fpq = fpq, Aq = Aq, P = P, Pi = Pi, fpo = ctx$fpo, bfac = ctx$bfac, L = if (need_L) gnl_logsum(V, A, F$alpha, prm$mu_family, prm$beta) else NULL,
+  P <- if (need_P) gnl_probs(V, A, F$alpha, prm$mu_family, cm_choice_beta(prm)) else NULL
+  list(fp = fp, fpq = fpq, Aq = Aq, P = P, Pi = Pi, fpo = ctx$fpo, bfac = ctx$bfac, L = if (need_L) gnl_logsum(V, A, F$alpha, prm$mu_family, cm_choice_beta(prm)) else NULL,
        Cl = if (need_P) fm_claims(fam, F$ca, fp) else NULL)
 }
 
@@ -507,7 +527,7 @@ po_decompose <- function(S, F, er, ep, sched, prm) {
   fvR <- fac(er); fvP <- fac(ep)
   ratS <- po_bench_ratio(x$bench_ratio, po$rows$rSmin, po$rows$avail, po, po$rows$exit)
   ratF <- po_bench_ratio(x$bench_ratio, F$po$rows$rSmin, F$po$rows$avail, po, F$po$rows$exit)
-  gross_po <- tier_gross(S$d$bench_own, x$fpo, tier_ratio(S$d$GESTFIPS, prm))
+  gross_po <- tier_gross(S$d$bench_own, x$fpo, tier_ratio(S$d$GESTFIPS, prm, S$d))
   PiF <- ep$po$fwpub / pmax(ep$fP, 1e-300); PiF[ep$fP <= 0] <- 0; PiS <- x$Pi
   mkev <- function(fl) {
     facv <- if (fl$fac) fvP else fvR; fvS <- tier_factor(facv)[["S"]]

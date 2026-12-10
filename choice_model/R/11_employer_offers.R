@@ -1,59 +1,16 @@
 # =============================================================================
 # 11_employer_offers.R
-# Employer offer response (session 9, 2026-11-26): a public-data version of
-# HISIM2's firm module (hisim2_spec/02_employer_offers.md), 2019 utility form.
+# Employer offer response. A holder's willingness to pay is the disposable
+# income charge that equates the with-offer and without-offer inclusive values.
+# The 2019 model divides the inclusive value difference by its dollar scale.
+# The 2021 model solves the same equation over health-state consumption.
 #
-# WHAT CBO DOES (spec ss. 1-3). Each synthetic firm (a CPS worker plus
-# coworkers sampled from confidential tax data) offers if its objective
-#   Omega = beta_k * (beta_wtp * avg WTP + tax benefit) + intercepts + disturbance
-# beats not offering. WTP for an offer is the change in the household's
-# expected maximum utility (GEV log-sum) with and without the offer, divided by
-# the marginal utility of income; the firm averages it over coworkers with
-# weights (1/3 + 1/3 * wage percentile). Dropping an offer also removes the
-# affordability firewall, so workers can get premium tax credits, which is
-# why richer marketplace subsidies lower WTP for employer coverage.
-#
-# WHAT WE DO, AND WHY (all departures flagged).
-# 1. WTP: exactly CBO's log-sum definition on our household models. In the
-#    2019 linear form utility is in dollars, so WTP = (L_with - L_without) /
-#    beta, shifters included (CBO includes ASCs in calibration and
-#    simulation). For a single, "without" removes the ESI alternative and the
-#    firewall; for a family, offer k's alternatives (EF, EPO, ECD, S, SPO, SM
-#    with index k, and S12/SPO12) and the firewall for holder k. Not available
-#    for the 2021 form (needs a marginal utility of income); stops.
-# 2. Synthetic firms: CBO's coworker sampling uses confidential IRS data. We
-#    use coworker CELLS instead: firm size class (CPS NOEMP: <100, 100-999,
-#    1000+; NOEMP 1 <10, 2 10-49, 3 50-99, 4 100-499, 5 500-999, 6 1000+) x
-#    major industry (A_MJIND) x wage band (annual wages <$30k, $30-70k,
-#    $70k+) x state group (ACA expansion or not). A cell is a "firm type"
-#    whose workers share coworkers' WTP. Cells with fewer than
-#    `offer_min_cell_n` holders pool to size x wage x state group, then size.
-#    (T2c, prm$offer_mix: "firm_avg" drops the wage band, keeping industry; "size_state" keeps size x state group only.)
-# 3. The decision: the logit version of CBO's objective with the base-year
-#    offer rate P0 of the cell (share of wage-and-salary workers 19-64 who hold
-#    or are eligible for their employer's plan, the model's offer concept) as
-#    the intercept. A policy that changes coworkers' average WTP by dW moves
-#    the offer probability to P1 = logistic(logit(P0) + kappa * dW). kappa
-#    (per dollar of annual WTP per worker) plays the role of beta_k * beta_wtp
-#    and is calibrated (no published value exists). One kappa for all sizes
-#    (CBO has three); the tax-benefit term and the employer mandate do not
-#    change with the subsidy schedule, so they sit in the intercept.
-# 4. Who loses an offer: a holder in a cell whose offer probability falls
-#    keeps the offer with probability P1 / P0, i.e. drops with
-#    d = 1 - P1 / P0. Offer gains (dW > 0) are not modeled (no premium or
-#    contribution data for non-offering firms); for richer subsidies dW < 0
-#    almost everywhere.
-# 5. Outcomes: each household's choice probabilities are the mixture over
-#    offer states (singles: kept / dropped; families with two offers: four
-#    states, drops independent across the two holders), and the premium loop
-#    runs on the mixture, so offer-driven entrants enter the risk pool.
-# 6. Static, permanent policy, no switching costs: the response is a
-#    long-run one, comparable to CBO 60437 (permanent extension). CBO expects
-#    fewer offer changes for temporary extensions such as S. 3385.
-# Not modeled: held-constant workers (e.g. ESI plus Medicaid, 65+) and ESI
-# dependents held constant (nondependent children on a parent's plan) keep
-# their coverage; wages rising when offers are dropped (CBO assumes total
-# compensation is unchanged); the 4980H(b) penalty's small change.
+# The Phase 2 candidate uses wage-percentile-weighted synthetic coworkers with
+# explicit enterprise sizes and MEPS-IC establishment offer rates. Archived
+# configurations use the original CPS wage-cell averages. For both approaches
+# the logit probability reacts to the scenario-minus-baseline change in WTP.
+# The household probabilities mix the kept and dropped offer states before
+# premium equilibrium. Offers held by two family members drop independently.
 # =============================================================================
 
 eo_alts_offer <- list(
@@ -124,60 +81,193 @@ eo_family_variant <- function(fam, prm, drop1, drop2) {
 
 # Variant names fXY: X = offer-1 state, Y = offer-2 state (1 = kept, 0 = dropped): f01 = offer 1 dropped, f10 = offer 2 dropped, f00 = both.
 eo_setup <- function(S, F, prm) {
-  if (!identical(prm$utility_form, "2019")) stop("Employer offer module: 2019 utility form only (WTP needs dollar utilities).", call. = FALSE)
   list(d0 = eo_singles_no_offer(S$d, prm),
        f01 = eo_family_variant(F$fam, prm, TRUE, FALSE),
        f10 = eo_family_variant(F$fam, prm, FALSE, TRUE),
        f00 = eo_family_variant(F$fam, prm, TRUE, TRUE))
 }
 
+# Working mask for the expensive log utility evaluation. The unchanged
+# availability matrix still governs probabilities. Rows with zero mixture
+# weight contribute zero regardless of the placeholder utilities.
+eo_active_rows <- function(A, active, prm) {
+  if (!is.null(active) && identical(prm$utility_form, "2021")) A[!active, ] <- FALSE
+  A
+}
+
 # ---- Evaluations by offer state -------------------------------------------------------------
-eo_s_eval <- function(S, d, prm, sched, phi, no_offer, need_P = TRUE, need_L = TRUE) {
-  if (!is.null(S$po) && po_active(S$po)) return(po_s_eval(S, d, prm, sched, po_ctx(S, NULL, phi), no_offer, need_P, need_L))   # public option (R/28); S$po is NULL otherwise
+eo_s_eval <- function(S, d, prm, sched, phi, no_offer, need_P = TRUE, need_L = TRUE, cv = FALSE, active = NULL) {
+  if (!is.null(S$po) && po_active(S$po)) return(po_s_eval(S, d, prm, sched, po_ctx(S, NULL, phi), no_offer, need_P, need_L, cv))   # public option (R/28); S$po is NULL otherwise
   sp <- cm_premiums(d, prm, sched, factor = phi)
   A <- cm_availability(d, prm, sp)
   if (no_offer) A[, "ESI"] <- FALSE
-  Vs <- cm_base_utility(d, prm, sp, S$mom) + cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau)
+  shift <- cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau)
   nst <- cm_nest_of(d)[cm_alts_of(d)]; mu_s <- cm_mu_of(d, prm)
+  if (cv) return(eo_log_s_state(S, d, prm, sp, shift, A))
+  Vs <- cm_base_utility(d, prm, sp, S$mom, eo_active_rows(A, active, prm)) + shift
   list(sp = sp,
-       P = if (need_P) nl_probs(Vs, A, nst, mu_s, prm$beta) else NULL,   # Route S scenario step: PAR-aware (the same constants when OFF)
-       L = if (need_L) nl_logsum(Vs, A, nst, mu_s, prm$beta) else NULL,
+       P = if (need_P) nl_probs(Vs, A, nst, mu_s, cm_choice_beta(prm)) else NULL,   # Route S scenario step: PAR-aware (the same constants when OFF)
+       L = if (need_L) nl_logsum(Vs, A, nst, mu_s, cm_choice_beta(prm)) else NULL,
        Cl = if (need_P) cm_claims(S$sg, S$mom, sp) else NULL)
 }
 
-eo_f_eval <- function(F, fam, prm, sched, phi, dropped, need_P = TRUE, need_L = TRUE) {
+eo_f_eval <- function(F, fam, prm, sched, phi, dropped, need_P = TRUE, need_L = TRUE, cv = FALSE, active = NULL) {
   if (!is.null(F$po) && po_active(F$po$cfg)) {                                                                       # public option (R/28); F$po is NULL otherwise
     if (!is.null(F$k)) stop("public option: mk_family_alt (mBk) is not supported.", call. = FALSE)
-    return(po_f_eval(F, fam, prm, sched, po_ctx(NULL, F, phi), dropped, need_P, need_L))
+    return(po_f_eval(F, fam, prm, sched, po_ctx(NULL, F, phi), dropped, need_P, need_L, cv))
   }
   fp <- fm_premiums(fam, prm, sched, factor = phi)
   A <- fm_availability(fam, prm, fp)
   A[fm_force_index(F, nrow(A))] <- TRUE         # observed alternative reachable, as in eval_both (scenario states: only where still reachable)
   for (k in dropped) A[, eo_alts_offer[[k]]] <- FALSE   # ... unless it needs a dropped offer
   if (isTRUE(prm$off_dominance)) A[fp$ptc > 0 & fam$hiu$n_on == fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE   # session 14 (O4), after the observed forcing
-  V <- fm_base_utility(fam, prm, fp, F$mom) + F$cal$shift
+  if (cv) return(eo_log_f_state(F, fam, prm, fp, A))
+  V <- fm_base_utility(fam, prm, fp, F$mom, if (is.null(F$k)) eo_active_rows(A, active, prm) else NULL) + F$cal$shift
   fk <- NULL                                       # mBk (stage B): composite of the two variants on the UNDROPPED state only; NULL = as always
   if (!is.null(F$k)) {
     if (length(dropped) > 0 || is.null(fam$mem)) stop("eo_f_eval: mk_family_alt is not supported with offer-drop states.", call. = FALSE)
     fk <- p5_k_compose(F, V, A, prm, sched, phi); V <- fk$V; A <- fk$A
   }
-  P <- if (need_P) gnl_probs(V, A, F$alpha, prm$mu_family, prm$beta) else NULL
+  P <- if (need_P) gnl_probs(V, A, F$alpha, prm$mu_family, cm_choice_beta(prm)) else NULL
   if (!is.null(fk) && need_P) fk <- p5_k_finish(fk, F, P)
   out <- list(fp = fp, P = P,
-              L = if (need_L) gnl_logsum(V, A, F$alpha, prm$mu_family, prm$beta) else NULL,
+              L = if (need_L) gnl_logsum(V, A, F$alpha, prm$mu_family, cm_choice_beta(prm)) else NULL,
               Cl = if (need_P) fm_claims(fam, F$ca, fp) else NULL)
   if (!is.null(fk)) out$fk <- fk                   # a new element ONLY when mBk is on
   out
 }
 
-# WTP (annual dollars) of each holder for its own offer at a policy and premium factor.
-eo_wtp <- function(S, F, V0, prm, sched, phi) {
-  s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = FALSE, need_L = TRUE)
-  s0 <- eo_s_eval(S, V0$d0, prm, sched, phi, TRUE, need_P = FALSE, need_L = TRUE)
-  f11 <- eo_f_eval(F, F$fam, prm, sched, phi, character(0), need_P = FALSE, need_L = TRUE)
-  f01 <- eo_f_eval(F, V0$f01, prm, sched, phi, "1", need_P = FALSE, need_L = TRUE)
-  f10 <- eo_f_eval(F, V0$f10, prm, sched, phi, "2", need_P = FALSE, need_L = TRUE)
-  list(s = (s1$L - s0$L) / prm$beta, f1 = (f11$L - f01$L) / prm$beta, f2 = (f11$L - f10$L) / prm$beta)
+eo_log_s_state <- function(S, d, prm, prem, shift, A) {
+  list(C = prem$C, costs = cm_log_costs(d, prm, prem, S$mom), weights = S$mom$P,
+       income = d$income, scale = rep(1, nrow(d)), beta = prm$beta_single_2021, shift = shift,
+       A = A, nest = cm_nest_of(d)[cm_alts_of(d)], mu = cm_mu_of(d, prm))
+}
+
+eo_log_f_state <- function(F, fam, prm, prem, A) {
+  list(C = prem$C, costs = fm_log_costs(fam, prem, F$mom), weights = 1 / ncol(F$mom$UN$O),
+       income = fam$hiu$income, scale = fm_log_scale(fam$hiu), beta = prm$beta_family_2021,
+       shift = F$cal$shift, A = A, alpha = F$alpha, mu = prm$mu_family)
+}
+
+# A CV transfer changes disposable consumption holding the policy terms, prices,
+# available plans, and health-state costs fixed within each offer state.
+eo_log_value <- function(st, rows, charge, floor, derivative = TRUE) {
+  A <- st$A[rows, , drop = FALSE]
+  V <- st$shift[rows, , drop = FALSE]
+  if (derivative) D <- matrix(0, nrow(V), ncol(V))
+  P <- if (is.matrix(st$weights)) st$weights[rows, , drop = FALSE] else st$weights
+  cash <- st$income[rows] - charge
+  eq <- st$scale[rows]
+  threshold <- floor * eq
+  for (a in names(st$costs)) {
+    q <- st$public
+    Aq <- if (a %in% colnames(q$A)) q$A[rows, a] else rep(FALSE, length(rows))
+    i <- which(A[, a] | Aq)
+    if (!length(i)) next
+    r <- rows[i]
+    weight <- if (is.matrix(P)) P[i, , drop = FALSE] else P
+    net <- cash[i] - st$costs[[a]][r, , drop = FALSE]
+    c0 <- net - st$C[r, a]
+    c1 <- pmax(c0, threshold[i])
+    V[i, a] <- V[i, a] + st$beta * rowSums(weight * log(c1 / eq[i]))
+    j <- match(a, colnames(V))
+    if (derivative) D[i, j] <- st$beta * rowSums(weight * (c0 > threshold[i]) / c1)
+    if (any(Aq[i])) {
+      c0q <- net - q$C[r, a]
+      c1q <- pmax(c0q, threshold[i])
+      Vq <- st$shift[r, a] + st$beta * rowSums(weight * log(c1q / eq[i]))
+      mix <- po_compose(V[i, a], Vq, A[i, a], Aq[i], q$lambda, 1, q$s0[r], q$delta[r, a])
+      V[i, a] <- mix$V
+      A[i, a] <- mix$A
+      if (derivative) D[i, j] <- (1 - mix$pi) * D[i, j] + mix$pi * st$beta * rowSums(weight * (c0q > threshold[i]) / c1q)
+    }
+  }
+  if (is.null(st$alpha)) {
+    L <- nl_logsum(V, A, st$nest, st$mu, 1)
+    if (derivative) Q <- nl_probs(V, A, st$nest, st$mu, 1)
+  } else {
+    L <- gnl_logsum(V, A, st$alpha, st$mu, 1)
+    if (derivative) Q <- gnl_probs(V, A, st$alpha, st$mu, 1)
+  }
+  list(L = L, marginal = if (derivative) rowSums(Q * D) else NULL)
+}
+
+eo_log_cv <- function(with, without, rows, floor) {
+  if (!length(rows)) return(numeric())
+  target <- eo_log_value(without, rows, 0, floor, derivative = FALSE)$L
+  init <- eo_log_value(with, rows, 0, floor)
+  Y <- with$income[rows]
+  delta <- init$L - target
+  result <- numeric(length(rows))
+  active <- which(abs(delta) > 1e-13)
+  if (!length(active)) return(result)
+
+  # Bracket the signed root before the vectorized Newton updates. Once the
+  # charge reaches cash income all available alternatives are at the floor.
+  # A target below this floor has no finite root. Record the exhaustion charge.
+  lower <- pmin(-0.5 * Y, -1)
+  upper <- pmax(Y, 0)
+  top <- eo_log_value(with, rows[active], upper[active], floor, derivative = FALSE)$L
+  capped <- top > target[active] + 1e-13
+  result[active[capped]] <- upper[active[capped]]
+  active <- active[!capped]
+  if (!length(active)) return(result)
+  expand <- active[delta[active] < 0]
+  for (it in seq_len(40L)) {
+    if (!length(expand)) break
+    bottom <- eo_log_value(with, rows[expand], lower[expand], floor, derivative = FALSE)$L
+    expand <- expand[bottom < target[expand]]
+    lower[expand] <- 2 * lower[expand]
+  }
+  if (length(expand)) stop("Log-utility employer CV could not bracket a negative root.", call. = FALSE)
+  # Zero is a valid endpoint on the side indicated by the initial gap.
+  lower[delta > 0] <- 0
+  upper[delta < 0] <- 0
+  x <- pmax(lower, pmin(upper, delta / pmax(init$marginal, 1e-15)))
+  for (it in seq_len(100L)) {
+    v <- eo_log_value(with, rows[active], x[active], floor)
+    gap <- v$L - target[active]
+    done <- abs(gap) <= pmax(1e-13, 1e-8 * v$marginal) |
+      upper[active] - lower[active] < 1e-7
+    result[active[done]] <- x[active[done]]
+    active <- active[!done]; gap <- gap[!done]; marginal <- v$marginal[!done]
+    if (!length(active)) return(result)
+    up <- active[gap > 0]; down <- active[gap < 0]
+    lower[up] <- x[up]
+    upper[down] <- x[down]
+    newton <- x[active] + gap / pmax(marginal, 1e-15)
+    width <- upper[active] - lower[active]
+    use_newton <- newton > lower[active] & newton < upper[active] & newton != x[active]
+    # After the warm-start steps force interval contraction when Newton
+    # repeatedly hugs a bracket endpoint near a floor kink.
+    if (it > 2L) use_newton <- use_newton &
+      newton > lower[active] + 0.05 * width & newton < upper[active] - 0.05 * width
+    x[active] <- ifelse(use_newton, newton, lower[active] + 0.5 * width)
+  }
+  stop("Log-utility employer CV did not converge for ", length(active), " workers.", call. = FALSE)
+}
+
+# WTP (annual dollars) of each holder for their own offer.
+eo_wtp <- function(S, F, V0, prm, sched, phi, targets = NULL) {
+  log_form <- identical(prm$utility_form, "2021")
+  if (log_form && !is.null(F$k)) stop("Log-utility employer CV does not support the MediKids composite.", call. = FALSE)
+  s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = FALSE, cv = log_form)
+  s0 <- eo_s_eval(S, V0$d0, prm, sched, phi, TRUE, need_P = FALSE, cv = log_form)
+  f11 <- eo_f_eval(F, F$fam, prm, sched, phi, character(0), need_P = FALSE, cv = log_form)
+  f01 <- eo_f_eval(F, V0$f01, prm, sched, phi, "1", need_P = FALSE, cv = log_form)
+  f10 <- eo_f_eval(F, V0$f10, prm, sched, phi, "2", need_P = FALSE, cv = log_form)
+  if (!log_form) {
+    return(list(s = (s1$L - s0$L) / prm$beta, f1 = (f11$L - f01$L) / prm$beta, f2 = (f11$L - f10$L) / prm$beta))
+  }
+  solve_cv <- function(with, without, offer, source) {
+    ans <- numeric(length(offer))
+    i <- if (is.null(targets)) which(offer) else targets$row[targets$src == source]
+    ans[i] <- eo_log_cv(with, without, i, prm$log_cons_floor)
+    ans
+  }
+  list(s = solve_cv(s1, s0, S$d$elig_esi, "s"),
+       f1 = solve_cv(f11, f01, F$fam$hiu$offer1, "f1"),
+       f2 = solve_cv(f11, f10, F$fam$hiu$offer2, "f2"))
 }
 
 # ---- Holders, cells, base offer rates -----------------------------------------------------------
@@ -226,9 +316,55 @@ eo_holders <- function(p, S, F, prm) {
   h[]
 }
 
+# The matrix is indexed by the staged CPS worker ids. Held-constant people can
+# serve as trait donors, but only workers with a computed WTP enter this average.
+eo_firm_changes <- function(firms, pid, dw) {
+  if (!requireNamespace("Matrix", quietly = TRUE)) stop("Synthetic firms require the Matrix package.", call. = FALSE)
+  worker <- firms$workers
+  idx <- match(pid, worker$pid)
+  use <- which(!is.na(idx))
+  signal <- matrix(0, nrow(worker), 2L)
+  signal[idx[use], 1L] <- dw[use]
+  signal[idx[use], 2L] <- 1
+  mix <- as.matrix(firms$M %*% signal)
+  n <- c(8, 24, 48, 72)[worker$size_id]
+  mix <- mix * n + signal
+  out <- dw
+  out[use] <- mix[idx[use], 1L] / mix[idx[use], 2L]
+  out
+}
+
+eo_kappa <- function(prm, mode) {
+  if (is.null(prm$synthetic_firms_file)) {
+    return(if (mode == "temp") prm$offer_kappa_temp else prm$offer_kappa)
+  }
+  prm$offer_kappa_size * (if (mode == "temp") prm$offer_temp_mult else 1)
+}
+
+eo_worker_kappa <- function(kappa, size) {
+  if (length(kappa) == 1L) return(kappa)
+  unname(kappa[size])
+}
+
+eo_firm_rates <- function(h, firms) {
+  j <- match(h$pid, firms$workers$pid)
+  h[, firm_size := fcase(NOEMP %in% 1:2, "lt25", NOEMP == 3L, "s25_99",
+                         NOEMP %in% 4:5, "s100_999", NOEMP == 6L, "s1000p",
+                         default = "lt25")]
+  i <- which(!is.na(j))
+  h[i, `:=`(firm_size = firms$workers$size[j[i]], P0 = firms$workers$P0[j[i]])]
+  h
+}
+
 # Drop probability per holder given the change in WTP (scenario minus base).
-eo_drop_probs <- function(h, dW, kappa) {
+eo_drop_probs <- function(h, dW, kappa, firm_dw = NULL) {
   h <- data.table::copy(h)
+  if (!is.null(firm_dw)) {
+    h[, `:=`(dW = dW, dWbar = firm_dw)]
+    h[, P1 := stats::plogis(stats::qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
+    h[, d := pmax(0, 1 - P1 / P0)]
+    return(h[])
+  }
   h[, dW := dW]
   cw <- h[, .(dWbar = sum(wtp_w * dW) / sum(wtp_w)), by = cell]
   h[cw, on = "cell", dWbar := i.dWbar]
@@ -250,10 +386,10 @@ eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
   if (!is.null(S$po) && po_active(S$po)) return(po_eval_mix(S, F, prm, sched, phi, NULL, V0, dv))   # public option (R/28)
   ng <- c("mB", "mS", "mG", "oB", "oS", "oG")
   sw <- S$d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod
-  s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = TRUE, need_L = FALSE)
+  s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = TRUE, need_L = FALSE, active = dv$ds < 1)
   sP <- s1$P; sclaims <- s1$P[, ng] * s1$Cl
   if (any(dv$ds > 0)) {
-    s0 <- eo_s_eval(S, V0$d0, prm, sched, phi, TRUE, need_P = TRUE, need_L = FALSE)
+    s0 <- eo_s_eval(S, V0$d0, prm, sched, phi, TRUE, need_P = TRUE, need_L = FALSE, active = dv$ds > 0)
     sP <- (1 - dv$ds) * s1$P + dv$ds * s0$P
     sclaims <- (1 - dv$ds) * s1$P[, ng] * s1$Cl + dv$ds * s0$P[, ng] * s0$Cl
   }
@@ -264,7 +400,7 @@ eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
   fP <- 0; fclaims <- 0; fp <- NULL
   for (st in states) {
     if (!any(st$w > 0)) next
-    e <- eo_f_eval(F, st$f, prm, sched, phi, st$k, need_P = TRUE, need_L = FALSE)
+    e <- eo_f_eval(F, st$f, prm, sched, phi, st$k, need_P = TRUE, need_L = FALSE, active = st$w > 0)
     if (is.null(fp)) fp <- e$fp
     fP <- fP + st$w * e$P; fclaims <- fclaims + st$w * e$P * e$Cl
   }
@@ -297,27 +433,53 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
   wb <- c(w_base$s[h[src == "s", row]], w_base$f1[h[src == "f1", row]], w_base$f2[h[src == "f2", row]])
   ord <- c(which(h$src == "s"), which(h$src == "f1"), which(h$src == "f2"))
   phi <- phi_base; hist <- list()
+  nhp <- NULL
   wb_nh <- NULL
+  firms <- if (!is.null(prm$synthetic_firms_file)) readRDS(prm$synthetic_firms_file)
+  if (!is.null(firms)) h <- eo_firm_rates(data.table::copy(h), firms)
+  if (passes == 0L) {
+    lp <- solve_premiums(S, F, prm, sched_scen, R0, verbose = verbose, base = base, b0 = b0)
+    lp$holders <- eo_drop_probs(h, numeric(nrow(h)), kappa,
+                               if (!is.null(firms)) numeric(nrow(h)))
+    lp$passes <- data.table::data.table()
+    lp$V0 <- V0
+    return(lp)
+  }
   if (!is.null(gain)) {
     if (is.null(gain$nh$cell)) gain$nh <- eo_gain_cells(gain$nh, h, prm)
-    if (prm$offer_gain_dw != "holders") {   # the non-offering workers' own WTP change: base from the base-state universe, scenario each pass
+    if (prm$offer_gain_dw != "holders" || !is.null(firms)) {   # the non-offering workers' own WTP change: base from the base-state universe, scenario each pass
       gb <- if (is.null(gain$base)) gain else gain$base
       if (!identical(gb$nh$pid, gain$nh$pid)) stop("eo_scenario: base and scenario universes have different gainers.", call. = FALSE)
-      w0 <- eo_wtp(gb$S, gb$F, gb$V0, prm, sched_base, phi_base)
+      w0 <- eo_wtp(gb$S, gb$F, gb$V0, prm, sched_base, phi_base, targets = gb$nh)
       wb_nh <- ifelse(gain$nh$src == "s", w0$s[gain$nh$row], ifelse(gain$nh$src == "f1", w0$f1[gain$nh$row], w0$f2[gain$nh$row]))
     }
   }
   for (pass in seq_len(passes)) {
+    if (verbose) cat("Offer pass", pass, "computing scenario willingness to pay\n")
     w_s <- eo_wtp(S, F, V0, prm, sched_scen, phi)
     ws <- c(w_s$s[h[src == "s", row]], w_s$f1[h[src == "f1", row]], w_s$f2[h[src == "f2", row]])
     dW <- numeric(nrow(h)); dW[ord] <- ws - wb
-    hd <- eo_drop_probs(h, dW, kappa)
+    if (is.null(firms)) hd <- eo_drop_probs(h, dW, kappa)
+    else if (is.null(gain)) hd <- eo_drop_probs(h, dW, kappa, eo_firm_changes(firms, h$pid, dW))
     if (is.null(gain)) {
       dv <- eo_drop_vectors(hd, S, F); Su <- S; Fu <- F; V0u <- V0
     } else {   # T2d: the premium loop and the evaluation run on the full-offer universe; holders drop with d, gainers are present with probability g
       dWg <- NULL
-      if (!is.null(wb_nh)) {
-        w1 <- eo_wtp(gain$S, gain$F, gain$V0, prm, sched_scen, phi)
+      if (!is.null(firms)) {
+        w1 <- eo_wtp(gain$S, gain$F, gain$V0, prm, sched_scen, phi, targets = gain$nh)
+        nhp <- data.table::copy(gain$nh)
+        dWn <- ifelse(nhp$src == "s", w1$s[nhp$row], ifelse(nhp$src == "f1", w1$f1[nhp$row], w1$f2[nhp$row])) - wb_nh
+        firm_dw <- eo_firm_changes(firms, c(h$pid, nhp$pid), c(dW, dWn))
+        hd <- eo_drop_probs(h, dW, kappa, head(firm_dw, nrow(h)))
+        # Outside the donor pool retain the baseline CPS cell rate, where present.
+        nhp[, P0 := h$P0[match(cell, h$cell)]]
+        nhp[is.na(P0), P0 := weighted.mean(h$P0, h$wgt)]
+        nhp <- eo_firm_rates(nhp, firms)
+        nhp[, dWbar := tail(firm_dw, .N)]
+        nhp[, P1 := plogis(qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
+        nhp[, g := pmin(1, prm$offer_gain_scale * pmax(0, (P1 - P0) / (1 - P0)))]
+      } else if (!is.null(wb_nh)) {
+        w1 <- eo_wtp(gain$S, gain$F, gain$V0, prm, sched_scen, phi, targets = gain$nh)
         dWn <- ifelse(gain$nh$src == "s", w1$s[gain$nh$row], ifelse(gain$nh$src == "f1", w1$f1[gain$nh$row], w1$f2[gain$nh$row])) - wb_nh
         hs <- hd[, .(sh = sum(wtp_w * dW), wh = sum(wtp_w)), by = cell]
         nhx <- data.table::copy(gain$nh); nhx[, dWn := dWn]   # a COLUMN: inside j with by = cell a loose vector would be recycled against the group
@@ -325,10 +487,11 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
         m <- merge(hs, ns, by = "cell", all = TRUE); for (j in c("sh", "wh", "sn", "wn")) m[is.na(get(j)), (j) := 0]
         dWg <- if (prm$offer_gain_dw == "own_nonholders") m[, .(cell, d = ifelse(wn > 0, sn / wn, NA_real_))] else m[, .(cell, d = (sh + sn) / (wh + wn))]
       }
-      nhp <- eo_gain_probs(hd, gain$nh, kappa, prm, dWg)
+      if (is.null(firms)) nhp <- eo_gain_probs(hd, gain$nh, kappa, prm, dWg)
       dv <- eo_drop_vectors(rbind(hd[, .(src, row, d)], nhp[, .(src, row, d = 1 - g)]), gain$S, gain$F); Su <- gain$S; Fu <- gain$F; V0u <- gain$V0
     }
     ef <- function(S, F, prm, sched, phi) eval_both_offers(S, F, prm, sched, phi, V0u, dv)
+    if (verbose) cat("Offer pass", pass, "solving the premium equilibrium\n")
     lp <- solve_premiums(Su, Fu, prm, sched_scen, R0, verbose = verbose, eval_fun = ef, base = base, b0 = b0)
     hist[[pass]] <- data.table::data.table(pass = pass, phi_for_wtp = tier_factor(phi)[["S"]], phi = lp$phi,
                                            holders_m = sum(hd$wgt) / 1e6, offers_lost_m = sum(hd$wgt * hd$d) / 1e6,
@@ -380,10 +543,15 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
     ms <- data.table::copy(fam$mem[im]); ms[, h := match(h, chg)]
     hs <- data.table::copy(fam$hiu[chg]); hs[, h := seq_len(.N)]
     sub <- list(mem = ms, hiu = hs, Sp = fam$Sp[im, , drop = FALSE])
-    mom_s <- fm_all_moments(sub, plans, prm); ca_s <- fm_claims_all(sub, plans, prm); tc_s <- fm_type_counts(sub, dual = !is.null(F$cal$dual))
-    mom <- F$mom; for (k in names(mom)) { mom[[k]]$e[chg] <- mom_s[[k]]$e; mom[[k]]$v[chg] <- mom_s[[k]]$v }
+    mom_s <- fm_all_moments(sub, plans, prm); ca_s <- fm_claims_all(sub, plans, prm); tc_s <- fm_type_counts(sub, dual = !is.null(F$cal$dual), split_mcd = isTRUE(prm$regularize_shifters))
+    mom <- F$mom
+    for (k in names(mom)) {
+      mom[[k]]$e[chg] <- mom_s[[k]]$e
+      mom[[k]]$v[chg] <- mom_s[[k]]$v
+      if (!is.null(mom_s[[k]]$O)) mom[[k]]$O[chg, ] <- mom_s[[k]]$O
+    }
     ca <- F$ca; for (k in names(ca)) ca[[k]][chg] <- ca_s[[k]]
-    tc <- F$tc; for (t in fm_types) { tc$N[[t]][chg, ] <- tc_s$N[[t]]; tc$W[[t]][chg, ] <- tc_s$W[[t]] }
+    tc <- F$tc; for (t in names(tc$N)) { tc$N[[t]][chg, ] <- tc_s$N[[t]]; tc$W[[t]][chg, ] <- tc_s$W[[t]] }
     if (!is.null(tc_s$ND)) tc$ND[chg, ] <- tc_s$ND
     seg0 <- F$cal$segment
     seg <- if (is.null(seg0)) NULL else list(d = seg0$d, ex_num = as.numeric(seg0$exposed), types = names(seg0$d))

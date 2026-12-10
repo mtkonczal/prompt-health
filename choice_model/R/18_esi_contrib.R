@@ -27,7 +27,7 @@
 # as before (08_family_utility.R), although KFF's family tier is family coverage in general, not employee+1.
 # Employer-paid premium = total - worker, so worker + employer == total exactly (the one published employer figure that differs by
 # $1, All Firms single, is rounding in KFF's table). All 2025 dollars are scaled by prm$esi_prem_growth_2026 (flat path: the same
-# 6% the flat values used). Projection years do NOT rescale these columns: proj_build() stops if the mode is not "flat".
+# 6% the flat values used). Projection years scale the per-offer premiums and contributions through this growth factor.
 #
 # Columns attached (2026 dollars, per offer; 0 where there is no offer), for T2a / T1:
 #   singles (S$d):          esi_tot_s, esi_ee_s, esi_er_s
@@ -113,7 +113,8 @@ cm_esi_contrib <- function(prm, noemp, u, kff = cm_esi_kff_table(prm)) {
     }
     key <- substr(tr, 1, 1)
     out[[paste0(key, "_tot")]] <- tot * g
-    out[[paste0(key, "_ee")]] <- wrk * g
+    sh <- if (is.null(prm$esi_ee_share_factor)) 1 else prm$esi_ee_share_factor
+    out[[paste0(key, "_ee")]] <- pmin(wrk * sh, tot) * g
   }
   out
 }

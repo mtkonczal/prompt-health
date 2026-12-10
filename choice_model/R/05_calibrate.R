@@ -18,16 +18,88 @@
 # with tier offsets stepped by mu / beta (within-nest sensitivity is beta / mu).
 # =============================================================================
 
+# Regularize low-information cells toward the weighted prior at the next
+# available level. Effective sample size is Kish's n using observed weights.
+cm_shifter_prior <- function(weight, cell) {
+  sw <- tapply(weight, cell, sum)
+  sw2 <- tapply(weight^2, cell, sum)
+  n <- ifelse(sw2 > 0, sw^2 / sw2, 0)
+  list(weight = c(sw), strength = c(0.1 * pmax(100 / pmax(n, 1) - 1, 0)))
+}
+
+cm_shifter_step <- function(r, delta, slope, prior) {
+  if (is.null(prior)) return(list(step = r / slope, residual = r))
+  k <- names(delta)
+  band <- sub("\\|.*$", "", k)
+  w <- prior$weight[k]
+  w[!is.finite(w)] <- 0
+  target <- if (!is.null(prior$center)) prior$center else vapply(seq_along(k), function(i) {
+    other <- which(seq_along(k) != i & w > 0)
+    siblings <- other[band[other] == band[i]]
+    if (length(siblings)) other <- siblings
+    if (length(other)) weighted.mean(delta[other], w[other]) else 0
+  }, numeric(1))
+  penalty <- prior$strength[k]
+  penalty[!is.finite(penalty)] <- 0
+  residual <- r - penalty * (delta - target)
+  list(step = c(residual / (slope + penalty)), residual = c(residual))
+}
+
+# A pooled low-income taste cannot identify tastes at incomes with little
+# statutory Medicaid experience. Use the memo's effective-sample threshold
+# within the high-income support and a neutral prior outside that support.
+cm_high_mcd_cells <- function(keys, high, age, observed_weight) {
+  if (!any(high)) return(keys)
+  coarse <- rep("high_income", sum(high))
+  fine <- paste(coarse, age[high], sep = "|")
+  n_eff <- function(cell) {
+    w <- observed_weight[high]
+    total <- tapply(w, cell, sum)
+    squares <- tapply(w^2, cell, sum)
+    c(total^2 / pmax(squares, 1))
+  }
+  n_fine <- n_eff(fine)
+  n_coarse <- n_eff(coarse)
+  keys[high] <- ifelse(n_fine[fine] >= 100, fine,
+                        ifelse(n_coarse[coarse] >= 100, coarse, NA_character_))
+  keys
+}
+
+cm_cal_groups <- function(d, split) {
+  g <- cm_groups_of(d)
+  if (split) c(g[g != "MCD"], "MCD_elig", "MCD_rep") else g
+}
+
+cm_rules_mcd <- function(d) d$medicaid_chip_elig_rules %in% TRUE
+
+cm_cal_cols <- function(d, group) {
+  cm_cols_of(d, if (group %in% c("MCD_elig", "MCD_rep")) "MCD" else group)
+}
+
+cm_cal_rows <- function(d, group) {
+  if (group == "MCD_elig") cm_rules_mcd(d)
+  else if (group == "MCD_rep") !cm_rules_mcd(d)
+  else rep(TRUE, nrow(d))
+}
+
+cm_cal_obs <- function(d, group) {
+  d$obs == if (group %in% c("MCD_elig", "MCD_rep")) "MCD" else group
+}
+
 cm_cell_map <- function(d, A, prm) {
   out <- list()
-  for (g in cm_groups_of(d)) {
-    cols <- cm_cols_of(d, g)
-    avail_g <- rowSums(A[, cols, drop = FALSE]) > 0
+  for (g in cm_cal_groups(d, isTRUE(prm$regularize_shifters))) {
+    cols <- cm_cal_cols(d, g)
+    avail_g <- rowSums(A[, cols, drop = FALSE]) > 0 & cm_cal_rows(d, g)
     full <- paste(d$fpl_band, d$age_band, sep = "|")
-    n_full <- c(tapply(d$obs == g & avail_g, full, sum))      # c() drops tapply's array class
-    n_fpl <- c(tapply(d$obs == g & avail_g, d$fpl_band, sum))
+    n_full <- c(tapply(cm_cal_obs(d, g) & avail_g, full, sum))      # c() drops tapply's array class
+    n_fpl <- c(tapply(cm_cal_obs(d, g) & avail_g, d$fpl_band, sum))
     key <- unname(ifelse(unname(n_full[full]) >= prm$min_cell_n, full,
                          ifelse(unname(n_fpl[d$fpl_band]) >= prm$min_cell_n, d$fpl_band, "all")))
+    if (g == "MCD_elig") {
+      key <- cm_high_mcd_cells(key, d$fpl >= 400, d$age_band,
+                               d$wgt * (cm_cal_obs(d, g) & avail_g))
+    }
     # Every person keeps a cell key even where the group is unavailable in the
     # base year, so a policy that makes it available applies the right shifter.
     # (Before 2026-11-25 these keys were NA, which gave such people a shifter of 0.)
@@ -35,7 +107,7 @@ cm_cell_map <- function(d, A, prm) {
       has <- d$par_row %in% c("on_plan", "avail_all")
       if (identical(prm$sg_par_cells, "cell_type")) {      # SENSITIVITY arm: cells x parent type, pooled with the same min_cell_n rule
         ty <- d$par_type; full2 <- paste(full, ty, sep = "|"); fpl2 <- paste(d$fpl_band, ty, sep = "|"); all2 <- paste("all", ty, sep = "|")
-        n_full2 <- c(tapply(d$obs == g & avail_g, full2, sum)); n_fpl2 <- c(tapply(d$obs == g & avail_g, fpl2, sum))
+        n_full2 <- c(tapply(cm_cal_obs(d, g) & avail_g, full2, sum)); n_fpl2 <- c(tapply(cm_cal_obs(d, g) & avail_g, fpl2, sum))
         key <- unname(ifelse(unname(n_full2[full2]) >= prm$min_cell_n, full2, ifelse(unname(n_fpl2[fpl2]) >= prm$min_cell_n, fpl2, all2)))
       }
       key[!has] <- NA_character_
@@ -63,7 +135,11 @@ cm_shift_matrix <- function(d, cells, delta, tau) {
   for (a in alts[-1]) {
     g <- grp[[a]]
     k <- cells[[g]]
-    v <- delta[[g]][k]
+    if (g == "MCD" && !is.null(delta$MCD_elig)) {
+      v <- ifelse(cm_rules_mcd(d), delta$MCD_elig[cells$MCD_elig], delta$MCD_rep[cells$MCD_rep])
+    } else {
+      v <- delta[[g]][k]
+    }
     v[is.na(v)] <- 0
     Sh[, a] <- v + (if (!is.na(tier[[a]])) tau[[tier[[a]]]] else 0)
   }
@@ -73,14 +149,14 @@ cm_shift_matrix <- function(d, cells, delta, tau) {
 cm_calibrate <- function(d, V0, A, prm, verbose = TRUE) {
   cells <- cm_cell_map(d, A, prm)
   w <- d$wgt
-  groups <- cm_groups_of(d)
+  groups <- names(cells)
   delta <- lapply(stats::setNames(groups, groups), function(g) {
     k <- sort(unique(stats::na.omit(cells[[g]])))
     stats::setNames(rep(0, length(k)), k)
   })
   tau <- c(B = 0, S = 0, G = 0)
   tgt <- lapply(stats::setNames(groups, groups), function(g) {
-    t <- c(tapply(w * (d$obs == g), factor(cells[[g]], levels = names(delta[[g]])), sum))
+    t <- c(tapply(w * cm_cal_obs(d, g) * cm_cal_rows(d, g), factor(cells[[g]], levels = names(delta[[g]])), sum))
     t[is.na(t)] <- 0
     t
   })
@@ -91,33 +167,57 @@ cm_calibrate <- function(d, V0, A, prm, verbose = TRUE) {
   mkt_cols <- c("mB", "mS", "mG")
   # Newton-style step (see calibrate_shifters in 06_gnl.R): divide by beta * (1 - share).
   W_avail <- lapply(stats::setNames(groups, groups), function(g) {
-    av <- rowSums(A[, cm_cols_of(d, g), drop = FALSE]) > 0
+    av <- rowSums(A[, cm_cal_cols(d, g), drop = FALSE]) > 0 & cm_cal_rows(d, g)
     c(tapply(w * av, factor(cells[[g]], levels = names(delta[[g]])), sum))
   })
 
+  prior <- if (isTRUE(prm$regularize_shifters)) {
+    lapply(stats::setNames(groups, groups), function(g)
+      {
+        p <- cm_shifter_prior(w * cm_cal_obs(d, g) * cm_cal_rows(d, g), cells[[g]])
+        # A reporter-only cell can have observed participation of one, since
+        # reporting itself makes Medicaid available. A weak prior avoids separation.
+        if (g == "MCD_rep") {
+          p$strength <- pmax(p$strength, 0.005)
+          p$center <- 0
+        }
+        p
+      })
+  }
+  by_group <- stats::setNames(numeric(length(groups) + 1L), c(groups, "tier"))
   for (it in seq_len(prm$calib_maxit)) {
-    Pr <- nl_probs(V0 + cm_shift_matrix(d, cells, delta, tau), A, cm_nest_of(d)[cm_alts_of(d)], cm_mu_of(d, prm), prm$beta)
+    Pr <- nl_probs(V0 + cm_shift_matrix(d, cells, delta, tau), A, cm_nest_of(d)[cm_alts_of(d)], cm_mu_of(d, prm), cm_choice_beta(prm))
     worst <- 0
     for (g in groups) {
-      pred <- cm_group_pred(Pr, d, g, w, cells[[g]], names(delta[[g]]))
+      if (g %in% c("MCD_elig", "MCD_rep")) {
+        pred <- c(tapply(w * cm_cal_rows(d, g) * Pr[, "MCD"],
+                         factor(cells[[g]], levels = names(delta[[g]])), sum))
+      } else {
+        pred <- cm_group_pred(Pr, d, g, w, cells[[g]], names(delta[[g]]))
+      }
       r <- log(tgt[[g]]) - log(pred)
-      delta[[g]] <- delta[[g]] + r / (prm$beta * pmax(1 - pred / W_avail[[g]], 0.05))
-      worst <- max(worst, abs(r))
+      adj <- cm_shifter_step(r, delta[[g]], cm_choice_beta(prm) * pmax(1 - pred / W_avail[[g]], 0.05), prior[[g]])
+      delta[[g]] <- delta[[g]] + adj$step
+      by_group[g] <- max(abs(adj$residual))
+      worst <- max(worst, by_group[g])
     }
     tier_pred <- colSums(w * Pr[, mkt_cols]) / sum(w * Pr[, mkt_cols])
     r_t <- log(prm$tier_share_target) - log(tier_pred)
-    tau <- tau + prm$mu[["MKT"]] * r_t / prm$beta
+    tau <- tau + prm$mu[["MKT"]] * r_t / cm_choice_beta(prm)
     tau <- cm_tau_normalize(tau, prm)
-    worst <- max(worst, abs(r_t))
+    by_group["tier"] <- max(abs(r_t))
+    worst <- max(worst, by_group["tier"])
     if (worst < prm$calib_tol) break
   }
-  if (worst >= prm$calib_tol) stop(sprintf("Calibration did not converge: max |log ratio| %.2e after %d iterations", worst, it), call. = FALSE)
+  if (worst >= prm$calib_tol) stop(sprintf("Calibration did not converge: max residual %.2e after %d iterations (%s)",
+                                             worst, it, paste(sprintf("%s %.2e", names(by_group), by_group), collapse = ", ")),
+                                        call. = FALSE)
   if (verbose) cat(sprintf("Calibration converged in %d iterations (max |log ratio| %.1e)\n", it, worst))
   list(delta = delta, tau = tau, cells = cells, iterations = it, targets = tgt)
 }
 
 cm_predict <- function(d, V0, A, cal, prm) {
-  nl_probs(V0 + cm_shift_matrix(d, cal$cells, cal$delta, cal$tau), A, cm_nest_of(d)[cm_alts_of(d)], cm_mu_of(d, prm), prm$beta)
+  nl_probs(V0 + cm_shift_matrix(d, cal$cells, cal$delta, cal$tau), A, cm_nest_of(d)[cm_alts_of(d)], cm_mu_of(d, prm), cm_choice_beta(prm))
 }
 
 # Weighted enrollment by coverage group (millions).

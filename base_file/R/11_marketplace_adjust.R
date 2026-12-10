@@ -80,9 +80,9 @@
 # Pathways waiver is not the expansion). FIPS and postal codes.
 mkt_nonexp_fips <- c(AL = 1L, FL = 12L, GA = 13L, KS = 20L, MS = 28L, SC = 45L, TN = 47L, TX = 48L, WI = 55L, WY = 56L)
 
-cms_oep_2026_state <- function(root) {
-  f <- Sys.glob(file.path(root, "data/raw/cms_oep_2026_*/unzipped/2026 OEP State-Level Public Use File.csv"))[1]
-  if (is.na(f)) stop("2026 OEP state-level PUF not found.", call. = FALSE)
+cms_oep_state <- function(root, year = 2026L) {
+  f <- Sys.glob(file.path(root, sprintf("data/raw/cms_oep_%d_*/unzipped/%d OEP State-Level Public Use File.csv", year, year)))[1]
+  if (is.na(f)) stop(year, " OEP state-level PUF not found.", call. = FALSE)
   x <- data.table::fread(f, encoding = "UTF-8", header = TRUE)
   data.table::setnames(x, sub("^﻿", "", names(x)))
   x <- x[State_Abrvtn %in% c(datasets::state.abb, "DC")]
@@ -98,9 +98,16 @@ cms_oep_2026_state <- function(root) {
 
 # CMS 2026 targets: shares by state group, income band (with "other"
 # allocated above 400%), and age band; plus the CDF knots for Step B.
-cms_marketplace_targets <- function(root, oep_100_150_target = NA_real_, oep_trim_realloc = c("proportional", "150_250")) {
+cms_oep_2026_state <- function(root) cms_oep_state(root, 2026L)
+
+cms_marketplace_targets <- function(root, oep_100_150_target = NA_real_, oep_trim_realloc = c("proportional", "150_250"),
+                                    year = 2026L, improper_enr_trim = 0) {
   oep_trim_realloc <- match.arg(oep_trim_realloc)
-  x <- cms_oep_2026_state(root)
+  stopifnot(length(improper_enr_trim) == 1L, improper_enr_trim %in% c(0, 2.3e6))
+  if (improper_enr_trim != 0 && !is.na(oep_100_150_target)) {
+    stop("Choose one Marketplace enrollment adjustment.", call. = FALSE)
+  }
+  x <- cms_oep_state(root, year)
   g <- x[, lapply(.SD, sum), by = state_group, .SDcols = setdiff(names(x), c("State_Abrvtn", "Pltfrm", "state_group"))]
   # Allocate "other/unknown income" above 400% FPL, split by known 400-500 vs >500.
   g[, `:=`(hi_400_500 = FPL_400_500 + FPL_OTHR * FPL_400_500 / (FPL_400_500 + FPL_GT500),
@@ -115,6 +122,14 @@ cms_marketplace_targets <- function(root, oep_100_150_target = NA_real_, oep_tri
                                       r$FPL_300_400, r$hi_400_500, r$hi_gt500))
   }))
   oep_trim <- NULL
+  if (improper_enr_trim > 0) {
+    # CBO 61506 estimates 2.3M people enrolled in 2025 owing to intentional
+    # income overstatement. Use the 100–138% attested-income bin as a proxy.
+    low <- inc$band == "100_138"
+    L <- sum(inc$people[low])
+    if (L <= improper_enr_trim) stop("Improper-enrollment trim exceeds its OEP cell.", call. = FALSE)
+    inc[low, people := people * (1 - improper_enr_trim / L)]
+  }
   if (!is.na(oep_100_150_target)) {
     stopifnot(is.numeric(oep_100_150_target), length(oep_100_150_target) == 1L, is.finite(oep_100_150_target),
               oep_100_150_target > 0, oep_100_150_target < 1)
@@ -153,22 +168,26 @@ cms_marketplace_targets <- function(root, oep_100_150_target = NA_real_, oep_tri
   tot <- sum(g$Cnsmr); u65 <- sum(g[, age_cols, with = FALSE])
   grp <- data.table::data.table(state_group = g$state_group, people = rowSums(g[, age_cols, with = FALSE]))
   grp[, share := people / sum(people)]
-  list(by_state = x, income = inc, age = age, group = grp, total_selections = tot, under65_share = u65 / tot, oep_trim = oep_trim)
+  list(by_state = x, income = inc, age = age, group = grp, total_selections = tot,
+       under65_share = u65 / tot, oep_trim = oep_trim, year = year, improper_enr_trim = improper_enr_trim)
 }
 
 mkt_level_target <- function(root, cms, level = c("cbo", "cms")) {
   level <- match.arg(level)
+  coverage_year <- if (is.null(cms$year)) 2026L else cms$year
+  trim <- if (is.null(cms$improper_enr_trim)) 0 else cms$improper_enr_trim / 1e6
   if (level == "cbo") {
     t <- data.table::as.data.table(readr::read_csv(file.path(root, "targets/coverage_targets_long.csv"), show_col_types = FALSE))
-    v <- t[edition_pub == 62539 & year == 2026 & preferred == TRUE & age_group == "all_ages" & category == "marketplace_total", value]
+    v <- t[edition_pub == 62539 & year == coverage_year & preferred == TRUE & age_group == "all_ages" & category == "marketplace_total", value]
     stopifnot(length(v) == 1L)
-    return(v * cms$under65_share)
+    return(max(0, v * cms$under65_share - trim))
   }
   # CMS: 2026 plan selections x 2025 effectuation ratio (22.085M Feb 2025 / 24.32M plan selections).
   eff <- data.table::fread(Sys.glob(file.path(root, "data/raw/cms_effectuated_enrollment_*/Health_Insurance_Exchanges_Annual_Effectuated_Enrollment_Data_asof_*.csv"))[1])
   e25 <- eff[State == "Total" & Year == 2025 & Platform == "All", Effectuated_Enr]
   ps25 <- 24.32e6   # 2025 OEP plan selections (choice_model/output/oep_2025_2026_change.csv)
-  cms$total_selections * e25 / ps25 * cms$under65_share / 1e6
+  if (coverage_year == 2025L) return(max(0, e25 * cms$under65_share / 1e6 - trim))
+  max(0, cms$total_selections * e25 / ps25 * cms$under65_share / 1e6 - trim)
 }
 
 mkt_income_band <- function(f) {
@@ -180,11 +199,13 @@ mkt_age_band <- function(a) {
 }
 
 adjust_marketplace <- function(p, root, level = "cbo", seed = 20261125L, verbose = TRUE, oep_100_150_target = NA_real_,
-                               oep_trim_realloc = "proportional") {
+                               oep_trim_realloc = "proportional", year = 2026L, improper_enr_trim = 0) {
   need <- c("cov_marketplace_adj", "cov_offmarket_adj", "cov_nongroup_adj", "lawful_present", "pe_aca_magi_fpl_pct",
             "A_AGE", "wgt", "GESTFIPS", "hiu_id", "pid", "PH_SEQ", "tax_unit_ID_pppos")
   stopifnot(all(need %in% names(p)))
-  cms <- cms_marketplace_targets(root, oep_100_150_target = oep_100_150_target, oep_trim_realloc = oep_trim_realloc)
+  cms <- cms_marketplace_targets(root, oep_100_150_target = oep_100_150_target,
+                                 oep_trim_realloc = oep_trim_realloc, year = year,
+                                 improper_enr_trim = improper_enr_trim)
   T <- mkt_level_target(root, cms, level)
   M <- function(x) sum(x) / 1e6
 
@@ -265,7 +286,8 @@ adjust_marketplace <- function(p, root, level = "cbo", seed = 20261125L, verbose
   tu[, fpl_proj := map_one(q, fpl, grp[1]), by = grp]
   p[tu, on = .(PH_SEQ, tax_unit_ID_pppos), fpl_proj_mkt := i.fpl_proj]
   p[!(u65 & cov_marketplace_adj == 1 & lawful_present == TRUE), fpl_proj_mkt := NA_real_]
-  p[, mkt_sub_adj := !is.na(fpl_proj_mkt) & fpl_proj_mkt >= 100 & fpl_proj_mkt <= 400]
+  max_fpl <- if (year == 2025L) Inf else 400
+  p[, mkt_sub_adj := !is.na(fpl_proj_mkt) & fpl_proj_mkt >= 100 & fpl_proj_mkt <= max_fpl]
   p[, c("u_mkt", "ib_s", "mkt_rate", "mkt_ib", "mkt_ab") := NULL]
   data.table::setorder(p, PH_SEQ, A_LINENO)
 

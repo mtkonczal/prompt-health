@@ -90,7 +90,10 @@ ok(length(proj_hom_static_ok(inp)) == 0, "guards: all preconditions hold for the
 ok(brk(function(q) { q$un_cap <- c(c0 = 5000, c1 = 0); q }), "guard: finite uninsured cap")
 ok(brk(function(q) { q$un_wealth <- TRUE; q }), "guard: un_wealth")
 ok(brk(function(q) { q$generosity <- TRUE; q }), "guard: generosity")
-ok(brk(function(q) { q$utility_form <- "2021"; q }), "guard: utility_form")
+ok(brk(function(q) { q$utility_form <- "2021"; q }), "guard: utility form changes between years")
+log_inp <- inp
+log_inp$prm$utility_form <- log_inp$prm26$utility_form <- "2021"
+ok(length(proj_hom_static_ok(log_inp)) == 0, "guard: log utility can reuse exact moments when the remaining conditions hold")
 ok(brk(function(q) { q$tier_ded <- q$tier_ded * 1.01; q }), "guard: deductibles not r x 2026")
 ok(brk(function(q) { q$tier_c1 <- q$tier_c1 + 0.01; q }), "guard: coinsurance changed")
 ok(brk(function(q) { q$mcd_oop_share <- 0.03; q }), "guard: Medicaid share changed")

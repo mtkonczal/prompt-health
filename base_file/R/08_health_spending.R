@@ -23,7 +23,7 @@
 add_health_spending <- function(p, root, n_groups = 16, seed = 20260415L, refit = FALSE,
                                 write_checks = TRUE, verbose = TRUE,
                                 alignment = "bsp", calibrate = "none", level_target_2015 = NULL,
-                                checks_file = "health_spending_checks.csv") {
+                                checks_file = "health_spending_checks.csv", model_year = 2026L, asec_dir = NULL) {
   # alignment: "bsp" (default, published BSP method) or "nhea_full" (scale MEPS to
   #            full NHEA personal health care cells). See health_spending/01_nhea.R.
   # calibrate: "none" (default), "meps_total" or "meps_by_group": scale dollars so
@@ -60,11 +60,12 @@ add_health_spending <- function(p, root, n_groups = 16, seed = 20260415L, refit 
   # Aging: MEPS base year 2024 -> 2026 with growth in private spending per
   # enrollee, age/sex adjusted, from our replication of CBO's premium growth
   # model. The same series gives the 2015-equivalent used to compare with CBO.
-  prem <- env$pgm_level(inp$pgm, c(2015, 2024, 2026))
-  aging <- unname(prem["2026"] / prem["2024"])
-  defl_2015 <- unname(prem["2026"] / prem["2015"])
+  prem <- env$pgm_level(inp$pgm, c(2015, 2024, model_year))
+  aging <- unname(prem[as.character(model_year)] / prem["2024"])
+  defl_2015 <- unname(prem[as.character(model_year)] / prem["2015"])
 
-  x <- env$cps_hs_covariates(p[A_AGE <= 64], inp$asec_dir)
+  if (is.null(asec_dir)) asec_dir <- inp$asec_dir
+  x <- env$cps_hs_covariates(p[A_AGE <= 64], asec_dir, substr(model_year, 3L, 4L))
   state_rel <- env$read_state_phi_per_enrollee(inp$nhe_state)
   imp <- env$impute_cps_spending(x, obj, seed = seed, aging = aging, state_rel = state_rel, calibrate = calibrate)
   G <- ncol(imp$P)

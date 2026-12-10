@@ -51,7 +51,7 @@ p5_build_fam_k <- function(fam, p_scen, snap, F0, base_cal, prm, seg, lambda, ma
 # Composite of the two variants for the six columns (see header). fV, fA: the scenario's family utility (with shifters) and availability AFTER forcing and
 # off-dominance. mask_M / mask_K (test-only, logical Hk x 6 or NULL): force the M or the k variant unavailable; Vk_override (test-only, Hk x J): replaces V_k.
 p5_k_compose <- function(F, fV, fA, prm, sched, phi, mask_M = NULL, mask_K = NULL, Vk_override = NULL) {
-  K <- F$k; kk <- K$kk; lam <- K$lambda; beta <- prm$beta
+  K <- F$k; kk <- K$kk; lam <- K$lambda; beta <- cm_choice_beta(prm)
   if (is.null(mask_K) && isTRUE(K$mask_K)) mask_K <- matrix(TRUE, length(kk), length(FM_ALTS_K))   # test-only: scenario field mk_test_mask_k makes every k variant unavailable
   fp_k <- fm_premiums(K$fam, prm, sched, factor = phi)
   Ak <- fm_availability(K$fam, prm, fp_k)

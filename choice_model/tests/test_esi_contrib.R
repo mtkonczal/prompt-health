@@ -46,10 +46,17 @@ ok(cb$f_ee[1] < cb$f_ee[2] && cb$f_ee[2] < cb$f_ee[3] && cb$s_ee[1] < cb$s_ee[2]
 # guards
 inp_ok <- tryCatch({ proj_hom_static_ok(list(prm = pm, prm26 = pm, ix = list(r = 1))) }, error = function(e) conditionMessage(e))
 ok(any(grepl("esi_contrib_mode", inp_ok, fixed = TRUE)), "fast projection guard names esi_contrib_mode when it is not flat")
-ok(errs(proj_inputs(NULL, pm, NULL, NULL, NULL), "esi_contrib_mode must be"), "proj_inputs stops for a non-flat mode")
 
 # ---- Part 2: real person file ----------------------------------------------------------------------------------------------------
 root <- normalizePath("."); p <- readRDS(cm_base_file(root))
+small <- p[seq_len(10L)]
+ratio <- unique(small[, .(year = 2027L, g = pmin(A_AGE %/% 5L, 17L), A_SEX, ratio = 1)])
+scaled <- proj_inputs(small, pm, applicable_pct_schedules(),
+                      data.table(year = 2027L, r = 1.2, a = 1, k = 1), list(ratio = ratio))
+next_ct <- cm_esi_contrib(scaled$prm, c(1L, 5L, 6L, NA), c(0.1, 0.5, 0.9, 0.3))
+ok(isTRUE(all.equal(next_ct, lapply(ct, function(x) 1.2 * x), tolerance = 1e-12)),
+   "projected size-specific contributions and total premiums scale by the premium index")
+
 bs <- function(prm) { S <- build_singles(p, prm); F <- build_families(p, prm); list(d = S$d, hiu = F$hiu, mem = F$mem) }
 A <- bs(prm0); B <- bs(cm_params(esi_contrib_mode = "flat"))
 ok(identical(A$d, B$d) && identical(A$hiu, B$hiu), "flat explicit == default: singles and family HIU tables identical")

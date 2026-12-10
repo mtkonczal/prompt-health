@@ -98,10 +98,7 @@ proj_emp_growth <- function(root = normalizePath(".")) {
 #   income - k_t (real income growth against the poverty guidelines).
 # A part left out keeps its 2026 value (factor 1).
 proj_inputs <- function(p26, prm26, sched26, ix, pop) {
-  # T2b: the per-offer contribution columns are 2026 dollars and are not rescaled by year; fail closed rather than hold them silently.
-  if (!cm_esi_is_flat(prm26)) stop("Projection years: esi_contrib_mode must be \"flat\" (T2b contributions are not projected yet).", call. = FALSE)
   if (isTRUE(prm26$sg_par)) stop("Projection years: sg_par must be FALSE (Stage 2 Route S is a base-year switch, not projected yet).", call. = FALSE)
-  if (isTRUE(prm26$fam_ecd_shifter)) stop("Projection years: fam_ecd_shifter must be FALSE (T3d is a base-year switch, not projected yet).", call. = FALSE)
   parts <- prm26$proj_parts   # NewPath Phase 1: was HISIM_PROJ_PARTS
   stopifnot(all(parts %in% c("pop", "price", "income")))
   ix <- data.table::copy(ix)
@@ -151,7 +148,9 @@ proj_inputs <- function(p26, prm26, sched26, ix, pop) {
   sh_f <- (1 - sh_g)^(as.integer(yr) - 2026L)
   prm$esi_ee_contrib_single <- prm26$esi_ee_contrib_single * ix$r * sh_f   # worker share of premiums held at 2026 unless HISIM_ESI_SHARE_G
   prm$esi_ee_contrib_family <- prm26$esi_ee_contrib_family * ix$r * sh_f
-  if (isTRUE(prm26$esi_passthrough)) prm$esi_prem_growth_2026 <- prm26$esi_prem_growth_2026 * ix$r
+  if (isTRUE(prm26$esi_passthrough) || !cm_esi_is_flat(prm26))
+    prm$esi_prem_growth_2026 <- prm26$esi_prem_growth_2026 * ix$r
+  if (sh_f != 1 && !cm_esi_is_flat(prm26)) prm$esi_ee_share_factor <- sh_f
   prm$affordability_pct <- prm26$affordability_pct * ix$a
   cl <- sched26$current_law_2026
   cl$pct <- cl$pct * ix$a; cl$below_pct <- cl$below_pct * ix$a
@@ -170,7 +169,6 @@ proj_inputs <- function(p26, prm26, sched26, ix, pop) {
 # on failure a warning names it and that part is rebuilt in full. fast = FALSE is
 # the original full rebuild. hom: optional precomputed proj_hom_prepare() result.
 proj_build <- function(inp, S26, F26, fast = TRUE, hom = NULL) {
-  if (!identical(inp$prm$utility_form, "2019")) stop("Projection years: 2019 utility form only.", call. = FALSE)
   inp$prm$pov_scale <- 1 / inp$ix$k   # local copy; replaces options(hisim.pov_scale), read through prm by build_singles()
   prm <- inp$prm; r <- inp$ix$r
   fast_s <- fast_f <- FALSE
@@ -218,7 +216,7 @@ proj_build <- function(inp, S26, F26, fast = TRUE, hom = NULL) {
   } else {
     fmom <- fm_all_moments(fam, plans, prm); fca <- fm_claims_all(fam, plans, prm)
   }
-  F <- list(fam = fam, mom = fmom, tc = fm_type_counts(fam, dual = !is.null(F26$cal$dual)), oa = F26$oa, alpha = F26$alpha,
+  F <- list(fam = fam, mom = fmom, tc = fm_type_counts(fam, dual = !is.null(F26$cal$dual), split_mcd = isTRUE(prm$regularize_shifters)), oa = F26$oa, alpha = F26$alpha,
             probs = F26$probs, cal = F26$cal, cal0 = F26$cal, A0 = F26$A0, ca = fca)
   list(S = S, F = F, plans = plans, fast = c(singles = fast_s, families = fast_f), fast_note = paste(why, collapse = " | "))
 }
@@ -231,9 +229,16 @@ proj_align <- function(S, F, c) {
   S$cal <- S$cal0; F$cal <- F$cal0
   for (g in names(c)) {
     if (c[[g]] == 0) next
-    S$cal$delta[[g]] <- S$cal0$delta[[g]] + c[[g]]
-    F$cal$delta[[g]] <- F$cal0$delta[[g]] + c[[g]]
+    keys <- if (g == "MCD" && !is.null(S$cal$delta$MCD_elig)) c("MCD_elig", "MCD_rep") else g
+    for (k in keys) {
+      S$cal$delta[[k]] <- S$cal0$delta[[k]] + c[[g]]
+      F$cal$delta[[k]] <- F$cal0$delta[[k]] + c[[g]]
+    }
     members <- F$tc$N[[g]]
+    if (length(keys) > 1L) {
+      members <- F$tc$N$MCD_elig * (!is.na(F$cal0$cells$MCD_elig)) +
+        F$tc$N$MCD_rep * (!is.na(F$cal0$cells$MCD_rep))
+    }
     if (identical(F$cal$dual$dtype, "mcd")) {
       if (g == "ESI") members <- members - F$tc$ND
       if (g == "MCD") members <- members + F$tc$ND

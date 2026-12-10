@@ -49,6 +49,11 @@ person_benchmark <- function(p, prem_scale = 1) {
   p[, bench_imputed := base21 * ac]
   p[, bench_own := bench_imputed]
   p[A_AGE <= 64 & tax_unit_size == 1 & pe_slcsp_tu > 0, bench_own := pe_slcsp_tu]
+  if ("ra_bench21" %in% names(p)) {
+    p[is.finite(ra_bench21), `:=`(base21 = ra_bench21 * prem_scale,
+                                bench_imputed = ra_bench21 * prem_scale * ac,
+                                bench_own = ra_bench21 * prem_scale * ac)]
+  }
   # Share of the tax unit's benchmark: own over the sum across members under 65.
   p[, bench_share := {
     tot <- sum(base21[A_AGE <= 64] * ac[A_AGE <= 64])

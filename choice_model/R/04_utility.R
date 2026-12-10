@@ -21,8 +21,23 @@
 # Expected log consumption over discrete states.
 # P: n x K probabilities (rows sum to 1); O: n x K cost in each state;
 # Y, C: length n (income and premium, recycled down rows); floor: scalar.
-log_eu <- function(P, O, Y, C, floor) {
-  rowSums(P * log(pmax(Y - C - O, floor)))
+log_eu <- function(P, O, Y, C, floor, scale = 1) {
+  rowSums(P * log(pmax((Y - C - O) / scale, floor)))
+}
+
+# Log 2021 utility and its shifters are already in choice-index units.
+cm_choice_beta <- function(prm) if (identical(prm$utility_form, "2021")) 1 else prm$beta
+
+log_choice_utility <- function(P, costs, Y, C, floor, scale, beta, A = NULL) {
+  V <- matrix(0, length(Y), length(costs), dimnames = list(NULL, names(costs)))
+  scale <- rep_len(scale, length(Y))
+  for (a in names(costs)) {
+    i <- if (is.null(A)) seq_along(Y) else which(A[, a])
+    if (!length(i)) next
+    weight <- if (is.matrix(P)) P[i, , drop = FALSE] else P
+    V[i, a] <- beta * log_eu(weight, costs[[a]][i, , drop = FALSE], Y[i], C[i, a], floor, scale[i])
+  }
+  V
 }
 
 # Policy-dependent premiums. Returns n x J matrix of net premiums plus the PTC
@@ -36,7 +51,7 @@ cm_premiums <- function(d, prm, sched, factor = 1, bench_vec = NULL) {   # bench
   fv <- tier_factor(factor)
   elig_ptc <- d$ptc_base_elig & d$fpl_proj <= sched$max_fpl
   ptc <- ptc_amount(elig_ptc, d$fpl_proj, d$magi_proj, if (is.null(bench_vec)) d$bench_own * fv[["S"]] else bench_vec, d$bench_share, sched)
-  rat <- tier_ratio(d$GESTFIPS, prm)                                 # national c(B, S, G) or state matrix (real_plans)
+  rat <- tier_ratio(d$GESTFIPS, prm, d)                                 # national c(B, S, G) or state matrix (real_plans)
   g1 <- tier_mult(d$bench_own, rat)                                  # B, S, G at factor 1
   # Scale the benchmark first, then apply the tier ratio: same floating-point
   # order as before session 9, so a zero required contribution still gives a
@@ -112,8 +127,8 @@ uninsured_cost <- function(S, fpl, income, prm, part = c("cost", "paid", "debt")
   switch(part, paid = paid, debt = debt, cost = paid + theta * debt)   # theta (length n) recycles down rows
 }
 
-cm_base_utility <- function(d, prm, prem, mom) {
-  if (identical(prm$utility_form, "2021")) return(cm_log_utility(d, prm, prem, mom))
+cm_base_utility <- function(d, prm, prem, mom, A = NULL) {
+  if (identical(prm$utility_form, "2021")) return(cm_log_utility(d, prm, prem, mom, A))
   n <- nrow(d)
   ev <- function(e, v, rho) -(e + rho / 2 * v)
   # Silver: the person's CSR variant in the marketplace; standard silver outside.
@@ -140,17 +155,20 @@ cm_base_utility <- function(d, prm, prem, mom) {
 # 2021 form: expected log utility (see the header). Same alternatives and
 # plan designs as the 2019 form; marketplace silver uses the person's CSR
 # variant, silver outside the marketplace the standard design.
-cm_log_utility <- function(d, prm, prem, mom) {
+cm_log_costs <- function(d, prm, prem, mom) {
   if (is.null(mom$O)) stop("2021 form needs state costs: build moments with utility_form = \"2021\".", call. = FALSE)
-  n <- nrow(d); Y <- d$income; fl <- prm$log_cons_floor; P <- mom$P
+  n <- nrow(d); P <- mom$P
   O_ms <- matrix(0, n, ncol(P))
   for (pl in unique(prem$csr)) { i <- prem$csr == pl; O_ms[i, ] <- mom$O[[pl]][i, ] }
   state_cost <- list(UN = mom$O$UN, MCD = mom$O$MCD, ESI = mom$O$ESI, mB = mom$O$B, mS = O_ms, mG = mom$O$G,
                      oB = mom$O$B, oS = mom$O$S, oG = mom$O$G)
   if (cm_par_on(d)) state_cost$PAR <- mom$O$ESI * prm$sg_par_oop
-  V <- vapply(cm_alts_of(d), function(a) log_eu(P, state_cost[[a]], Y, prem$C[, a], fl), numeric(n))
-  if (n == 1) V <- matrix(V, 1, dimnames = list(NULL, cm_alts_of(d)))
-  V
+  state_cost[cm_alts_of(d)]
+}
+
+cm_log_utility <- function(d, prm, prem, mom, A = NULL) {
+  log_choice_utility(mom$P, cm_log_costs(d, prm, prem, mom), d$income, prem$C,
+                     prm$log_cons_floor, 1, prm$beta_single_2021, A)
 }
 
 # Availability: eligibility, then the budget constraint. The uninsured

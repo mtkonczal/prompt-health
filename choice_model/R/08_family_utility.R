@@ -82,7 +82,17 @@ fm_oop_moments <- function(fam, cover, plan, prm, esi_single = NULL) {
   }
   if (any(isS)) O <- O + rowsum(oop(Sp * (if (is.null(esi_single$gen_m_oop)) 1 else esi_single$gen_m_oop), D = esi_single$D, c0 = 1, c1 = esi_single$c1, M = esi_single$M) * isS, h, reorder = TRUE)
   O <- O + prm$mcd_oop_share * rowsum(Sp * isMD, h, reorder = TRUE)
-  if (any(isU)) O <- O + rowsum(uninsured_cost(Sp, fam$hiu$fpl[h], fam$hiu$income[h], prm, liq = fam$hiu$liq[h], nw = fam$hiu$networth[h]) * isU, h, reorder = TRUE)
+  if (any(isU)) {
+    hu <- fam$hiu
+    if (identical(prm$utility_form, "2021") && isTRUE(prm$un_wealth)) {
+      # An HIU shares one budget and one stock of liquid assets per draw.
+      uninsured_spend <- rowsum(Sp * isU, h, reorder = TRUE)
+      O <- O + uninsured_cost(uninsured_spend, hu$fpl, hu$income, prm, liq = hu$liq, nw = hu$networth)
+    } else {
+      O <- O + rowsum(uninsured_cost(Sp, hu$fpl[h], hu$income[h], prm,
+                                    liq = hu$liq[h], nw = hu$networth[h]) * isU, h, reorder = TRUE)
+    }
+  }
   e <- rowMeans(O)
   out <- list(e = e, v = pmax(rowMeans(O^2) - e^2, 0) * ncol(O) / (ncol(O) - 1))
   # 2021 form: keep the cost in every draw (H x draws); the log utility needs it.
@@ -121,7 +131,7 @@ fm_premiums <- function(fam, prm, sched, factor = 1, bench_fac = NULL) {   # ben
   b21 <- hu$base21
   elig <- hu$ptc_base_elig & hu$fpl_proj <= sched$max_fpl
   ptc <- ptc_amount(elig, hu$fpl_proj, hu$magi_proj, b21 * bf * hu$rate_elig, 1, sched)
-  rat <- tier_ratio(hu$GESTFIPS, prm)                                # national c(B, S, G) or state matrix (real_plans)
+  rat <- tier_ratio(hu$GESTFIPS, prm, hu)                                # national c(B, S, G) or state matrix (real_plans)
   g1_on <- tier_mult(b21 * hu$rate_on, rat); g1_off <- tier_mult(b21 * hu$rate_off, rat)
   g1_elig <- tier_mult(b21 * hu$rate_elig, rat)
   gross_on <- tier_gross(b21, fv, rat, hu$rate_on)     # same order as before (see cm_premiums)
@@ -183,8 +193,8 @@ fm_premiums <- function(fam, prm, sched, factor = 1, bench_fac = NULL) {   # ben
   list(C = C[, fm_alts], ptc = ptc, elig_ptc = elig, csr = csr, csr_sm = list(csr1, csr2), gross1 = G1, gross1_elig = G1e)
 }
 
-fm_base_utility <- function(fam, prm, prem, mom) {
-  if (identical(prm$utility_form, "2021")) return(fm_log_utility(fam, prm, prem, mom))
+fm_base_utility <- function(fam, prm, prem, mom, A = NULL) {
+  if (identical(prm$utility_form, "2021")) return(fm_log_utility(fam, prm, prem, mom, A))
   ev <- function(x, rho) -(x$e + rho / 2 * x$v)
   H <- nrow(fam$hiu)
   ms_e <- ms_v <- numeric(H)
@@ -215,10 +225,10 @@ fm_base_utility <- function(fam, prm, prem, mom) {
 
 # 2021 form: expected log utility over the family spending draws (equal weights).
 # Marketplace silver (and SMk silver) use the HIU's CSR variant, as in the 2019 form.
-fm_log_utility <- function(fam, prm, prem, mom) {
+fm_log_costs <- function(fam, prem, mom) {
   if (is.null(mom$UN$O)) stop("2021 form needs draw costs: build moments with utility_form = \"2021\".", call. = FALSE)
-  H <- nrow(fam$hiu); Y <- fam$hiu$income; fl <- prm$log_cons_floor
-  R <- ncol(mom$UN$O); Pu <- matrix(1 / R, H, R)
+  H <- nrow(fam$hiu)
+  R <- ncol(mom$UN$O)
   pick <- function(prefix, csr) {
     O <- matrix(0, H, R)
     for (pl in unique(csr)) { i <- csr == pl; O[i, ] <- mom[[paste0(prefix, pl)]]$O[i, ] }
@@ -227,11 +237,19 @@ fm_log_utility <- function(fam, prm, prem, mom) {
   key <- c(UN = "UN", PUB = "PUB", EF1 = "EF1", EF2 = "EF1", EPO1 = "EPO1", EPO2 = "EPO1", ECD1 = "ECD1", ECD2 = "ECD1",
            S1 = "S1", S2 = "S2", S12 = "S12", SPO1 = "SPO1", SPO2 = "SPO2", SPO12 = "SPO12",
            mB = "mB", mG = "mG", oB = "oB", oS = "oS", oG = "oG", SM1B = "SM1B", SM1G = "SM1G", SM2B = "SM2B", SM2G = "SM2G")
-  V <- matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts))
-  for (a in names(key)) V[, a] <- log_eu(Pu, mom[[key[[a]]]]$O, Y, prem$C[, a], fl)
-  V[, "mS"] <- log_eu(Pu, pick("m", prem$csr), Y, prem$C[, "mS"], fl)
-  for (k in 1:2) { a <- paste0("SM", k, "S"); V[, a] <- log_eu(Pu, pick(paste0("SM", k), prem$csr_sm[[k]]), Y, prem$C[, a], fl) }
-  V
+  costs <- lapply(key, function(a) mom[[a]]$O)
+  costs$mS <- pick("m", prem$csr)
+  costs$SM1S <- pick("SM1", prem$csr_sm[[1]])
+  costs$SM2S <- pick("SM2", prem$csr_sm[[2]])
+  costs[fm_alts]
+}
+
+fm_log_scale <- function(hu) sqrt(if (is.null(hu$hiu_size)) hu$n_mod else hu$hiu_size)
+
+fm_log_utility <- function(fam, prm, prem, mom, A = NULL) {
+  R <- ncol(mom$UN$O)
+  log_choice_utility(1 / R, fm_log_costs(fam, prem, mom), fam$hiu$income, prem$C,
+                     prm$log_cons_floor, fm_log_scale(fam$hiu), prm$beta_family_2021, A)
 }
 
 fm_availability <- function(fam, prm, prem) {
@@ -266,16 +284,19 @@ fm_availability <- function(fam, prm, prem) {
 # by coverage type for every HIU and alternative: lists by type of H x J matrices.
 # dual = TRUE (Phase 4 T3d only): also returns ND, the H x J count of "D" members (a child on the employer plan with Medicaid secondary), the regressor of
 # the ECD shifter. dual = FALSE (default) returns exactly list(N, W) as before (no ND element).
-fm_type_counts <- function(fam, dual = FALSE) {
+fm_type_counts <- function(fam, dual = FALSE, split_mcd = FALSE) {
   mem <- fam$mem; H <- nrow(fam$hiu)
   ND <- if (dual) matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts)) else NULL
-  N <- W <- lapply(stats::setNames(fm_types, fm_types), function(t) matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts)))
+  types <- if (split_mcd) c(fm_types, "MCD_elig", "MCD_rep") else fm_types
+  N <- W <- lapply(stats::setNames(types, types), function(t) matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts)))
+  eligible <- mem$medicaid_chip_elig_rules %in% TRUE
   for (a in fm_alts) {
     cv <- fm_member_cover(mem, a); ty <- fm_member_type(a, cv)
     if (dual) ND[, a] <- c(rowsum(as.numeric(cv == "D"), mem$h, reorder = TRUE))
-    for (t in fm_types) {
-      N[[t]][, a] <- c(rowsum(as.numeric(ty == t), mem$h, reorder = TRUE))
-      W[[t]][, a] <- c(rowsum(mem$wgt * (ty == t), mem$h, reorder = TRUE))
+    for (t in types) {
+      has <- switch(t, MCD_elig = ty == "MCD" & eligible, MCD_rep = ty == "MCD" & !eligible, ty == t)
+      N[[t]][, a] <- c(rowsum(as.numeric(has), mem$h, reorder = TRUE))
+      W[[t]][, a] <- c(rowsum(mem$wgt * has, mem$h, reorder = TRUE))
     }
   }
   if (dual) list(N = N, W = W, ND = ND) else list(N = N, W = W)

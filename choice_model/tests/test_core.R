@@ -1,6 +1,7 @@
 # Unit tests for the choice-model core. Run from the project root:
 #   Rscript choice_model/tests/test_core.R
 suppressPackageStartupMessages(library(data.table))
+data.table::setDTthreads(1L)
 for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 ok <- function(cond, msg) { if (!isTRUE(cond)) stop("FAIL: ", msg, call. = FALSE); cat("ok  ", msg, "\n") }
 near <- function(a, b, tol = 1e-9) isTRUE(all(abs(a - b) < tol))
@@ -115,7 +116,7 @@ ok(!isTRUE(pOff$real_plans) && !isTRUE(pOff$silver_load) && pOff$beta == cm_para
 pNoFix <- cm_params(mcd_credit_bar = FALSE, off_dominance = FALSE)
 ok(isFALSE(pNoFix$mcd_credit_bar) && isFALSE(pNoFix$off_dominance), "cm_params: mcd_credit_bar = FALSE and off_dominance = FALSE turn the fixes off")
 p21 <- cm_params(utility_form = "2021")
-ok(p21$utility_form == "2021" && p21$beta == p21$beta_2021 && p21$un_debt_theta == p21$un_debt_theta_2021,
+ok(p21$utility_form == "2021" && p21$beta == p21$beta_single_2021 && p21$un_debt_theta == p21$un_debt_theta_2021,
    "cm_params: utility_form = \"2021\" switches beta and theta to their 2021 values")
 # Hand case: 50/50 states with costs 0 and 10,000; income 50,000; premium 2,000.
 # V = 0.5 ln(48,000) + 0.5 ln(38,000) = 0.5 (10.778956 + 10.545341) = 10.662149
@@ -136,7 +137,7 @@ dd <- data.table(fpl = 200, income = 40000)
 Pq <- matrix(0.5, 1, 2); Sq <- matrix(c(0, 50000), 1)
 mq <- cm_oop_moments(dd, Pq, Sq, pl, pq)
 Cq <- matrix(c(0, 0, 1200, 900, 1500, 2100, 4000, 5000, 5600), 1, dimnames = list(NULL, cm_alts))
-Vq <- cm_base_utility(dd, pq, list(C = Cq, csr = "S87"), mq)
+Vq <- cm_base_utility(dd, pq, list(C = Cq, csr = "S87"), mq) / pq$beta_single_2021
 # Uninsured, fpl 200: kappa 0.2 -> paid 0, 10,000; debt c(200) = 0.5 x (50,000 - 10,000) = 20,000; theta 0.5 -> cost 0, 20,000.
 # ESI (D 1,000, c1 0.2, M 4,000): OOP 0 and 4,000. Marketplace silver with CSR 87 (D 500, M 3,000): 0 and 3,000.
 ok(near(Vq[1, "UN"], 0.5 * log(40000) + 0.5 * log(20000), 1e-12) &&
@@ -150,7 +151,7 @@ ok(Vq[1, "ESI"] > Vq[1, "UN"] && is.null(cm_oop_moments(dd, Pq, Sq, pl, p19)$O),
 # Families: two members on one family plan, two draws; spending (1,000; 0) and (3,000; 20,000).
 # Totals 4,000 and 20,000; family D = 2 x 1,000, M = 2 x 4,000 (family_multiplier 2), c1 0.2:
 # OOP 2,000 + 0.2 x 2,000 = 2,400 and 2,000 + 0.2 x 18,000 = 5,600.
-fam_t <- list(mem = data.table(h = c(1L, 1L)), Sp = matrix(c(1000, 3000, 0, 20000), 2), hiu = data.table(fpl = 300, income = 60000))
+fam_t <- list(mem = data.table(h = c(1L, 1L)), Sp = matrix(c(1000, 3000, 0, 20000), 2), hiu = data.table(fpl = 300, income = 60000, n_mod = 2L))
 fo <- fm_oop_moments(fam_t, c("F", "F"), pl[plan == "ESI"], pq)
 ok(near(fo$O, matrix(c(2400, 5600), 1)) && near(fo$e, 4000), "fm_oop_moments (2021): keeps per-draw family OOP")
 mom_t <- sapply(c("UN", "PUB", "EF1", "EPO1", "ECD1", "S1", "S2", "S12", "SPO1", "SPO2", "SPO12", paste0("m", c("B", "S", "G", "S73", "S87", "S94")),
@@ -158,11 +159,20 @@ mom_t <- sapply(c("UN", "PUB", "EF1", "EPO1", "ECD1", "S1", "S2", "S12", "SPO1",
                 function(k) fo, simplify = FALSE)
 mom_t$UN <- list(O = matrix(c(0, 30000), 1)); mom_t$mS73 <- list(O = matrix(c(500, 1000), 1))
 Cf <- matrix(seq(0, 2500, 100), 1, dimnames = list(NULL, fm_alts))
-Vf <- fm_base_utility(fam_t, pq, list(C = Cf, csr = "S73", csr_sm = list("S", "S")), mom_t)
+Vf <- fm_base_utility(fam_t, pq, list(C = Cf, csr = "S73", csr_sm = list("S", "S")), mom_t) / pq$beta_family_2021
+Vf <- Vf + log(sqrt(2))
 ok(near(Vf[1, "UN"], 0.5 * log(60000) + 0.5 * log(30000), 1e-12) &&
    near(Vf[1, "EF2"], 0.5 * log(60000 - 300 - 2400) + 0.5 * log(60000 - 300 - 5600), 1e-12) &&
    near(Vf[1, "mS"], 0.5 * log(60000 - 1500 - 500) + 0.5 * log(60000 - 1500 - 1000), 1e-12),
    "fm_base_utility (2021): hand-computed family log utility, EF2 reuses EF1's costs, marketplace silver uses the CSR draws")
+
+# Household SCF resources are shared across uninsured members.
+wealth_fam <- fam_t
+wealth_fam$hiu <- copy(fam_t$hiu)[, `:=`(liq = 0, networth = 0)]
+wealth_prm <- modifyList(pq, list(un_wealth = TRUE, un_w_cap = c(c0 = 1000, c1 = 0, c2 = 1),
+                                 un_debt_theta = 0, un_w_kappa = c(k0 = 1, k1 = 0)))
+wealth_mom <- fm_oop_moments(wealth_fam, c("U", "U"), pl[plan == "ESI"], wealth_prm)
+ok(all(wealth_mom$O == 1000), "2021: one SCF cash cap applies to both uninsured family members")
 
 # ---- Employer offer module: log-sums (session 9) ----
 set.seed(7)
@@ -182,4 +192,15 @@ Vq <- Vt; Vq[, 2] <- Vq[, 2] + eps
 ok(near((gnl_logsum(Vq, At, alt2, mut, 1e-3) - gnl_logsum(Vt, At, alt2, mut, 1e-3)) / (1e-3 * eps),
         gnl_probs(Vt, At, alt2, mut, 1e-3)[, 2], tol = 1e-5),
    "gnl_logsum: derivative with respect to beta * V_j is P_j with fractional allocations")
+
+# The 2025 ASEC includes a teen reference person whose parent is an otherwise
+# unparented minor. The adult HIU anchors the household's dependent chain.
+source("base_file/R/03_hiu.R")
+teen <- data.table(PH_SEQ = 1L, A_LINENO = 1:4, pid = 101:104,
+                   A_SPOUSE = 0L, PEPAR1 = c(2L, 0L, 1L, 0L), PEPAR2 = 0L,
+                   A_AGE = c(16L, 18L, 2L, 43L), PERRP = c(40L, 50L, 48L, 52L),
+                   A_FAMREL = c(1L, 4L, 3L, 2L), PF_SEQ = 1L, A_EXPRRP = 0L)
+built <- build_hius(teen)
+ok(all(built$hiu_id == 104) && identical(built$hiu_member_type, c(3L, 3L, 3L, 1L)),
+   "HIU fallback preserves an unanchored teen parent and their dependent chain")
 cat("All tests passed.\n")

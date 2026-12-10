@@ -56,11 +56,14 @@ build_hius <- function(p) {
 
   # Dependent children take a parent's HIU. A parent can itself be a dependent
   # child (a teen parent), so resolve in a few passes.
-  for (pass in 1:4) {
-    lookup <- p[!is.na(hiu_id), .(pid, hiu_id)]
-    p[dep_child & is.na(hiu_id), hiu_id := lookup$hiu_id[match(par1_pid, lookup$pid)]]
-    p[dep_child & is.na(hiu_id), hiu_id := lookup$hiu_id[match(par2_pid, lookup$pid)]]
+  attach_dependents <- function() {
+    for (pass in 1:4) {
+      lookup <- p[!is.na(hiu_id), .(pid, hiu_id)]
+      p[dep_child & is.na(hiu_id), hiu_id := lookup$hiu_id[match(par1_pid, lookup$pid)]]
+      p[dep_child & is.na(hiu_id), hiu_id := lookup$hiu_id[match(par2_pid, lookup$pid)]]
+    }
   }
+  attach_dependents()
 
   # Minors with no parent present: family reference person, else household reference person.
   fam_ref <- p[A_FAMREL == 1L & !is.na(hiu_id), .(PH_SEQ, PF_SEQ, fam_ref_hiu = hiu_id)]
@@ -69,6 +72,21 @@ build_hius <- function(p) {
   p[hh_ref,  hh_ref_hiu  := i.hh_ref_hiu,  on = .(PH_SEQ)]
   p[unparented_minor & is.na(hiu_id), hiu_id := data.table::fifelse(!is.na(fam_ref_hiu), fam_ref_hiu, hh_ref_hiu)]
   p[, c("fam_ref_hiu", "hh_ref_hiu") := NULL]
+
+  # A teen reference person can depend on another minor in the household.
+  # When neither reference-person rule finds an anchored HIU, use the oldest
+  # adult already assigned to an HIU in that household, then follow the
+  # recorded parent pointers for any remaining dependent children.
+  fallback_households <- p[unparented_minor & is.na(hiu_id), unique(PH_SEQ)]
+  if (length(fallback_households)) {
+    adults <- p[PH_SEQ %in% fallback_households & A_AGE >= 19L & !is.na(hiu_id),
+                .(PH_SEQ, A_AGE, pid, hiu_id)]
+    data.table::setorder(adults, PH_SEQ, -A_AGE, pid)
+    fallback <- adults[!duplicated(PH_SEQ)]
+    p[unparented_minor & is.na(hiu_id),
+      hiu_id := fallback$hiu_id[match(PH_SEQ, fallback$PH_SEQ)]]
+  }
+  if (p[dep_child & is.na(hiu_id), .N] > 0L) attach_dependents()
 
   unassigned <- p[is.na(hiu_id), .N]
   if (unassigned > 0) stop(unassigned, " people were not assigned to an HIU", call. = FALSE)

@@ -5,6 +5,8 @@
 #   2. "150_250": pooled 100-150% share hits the target; per state group the total, the below-100% band and every
 #      band from 250% up keep their raw CMS counts; only 150-200% and 200-250% gain, pro rata to their raw counts.
 #   3. A target above the raw 100-150% share is refused under "150_250".
+#   4. The Phase 2 improper enrollment switch removes 2.3M from the 2025
+#      proxy income band and the modeled enrollment level.
 # Run from the repository root:
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_oep_trim_realloc.R
 # =============================================================================
@@ -36,4 +38,15 @@ ok(isTRUE(all.equal(m[, sum(people[band %in% c("150_200", "200_250")]), by = sta
 ok(inherits(tryCatch(cms_marketplace_targets(root, oep_100_150_target = 0.60, oep_trim_realloc = "150_250"), error = function(e) e), "error"),
    "target above the raw share is refused")
 ok(inherits(tryCatch(cms_marketplace_targets(root, oep_trim_realloc = "bogus"), error = function(e) e), "error"), "unknown realloc refused")
+
+raw25 <- cms_marketplace_targets(root, year = 2025L)
+trim25 <- cms_marketplace_targets(root, year = 2025L, improper_enr_trim = 2.3e6)
+band25 <- raw25$income$band == "100_138"
+removed25 <- raw25$income$people - trim25$income$people
+ok(identical(raw25$year, 2025L) && raw25$improper_enr_trim == 0,
+   "2025 backcast defaults to untrimmed CMS controls")
+ok(all(removed25[!band25] == 0) && abs(sum(removed25[band25]) - 2.3e6) < 1e-8,
+   "improper enrollment trim removes 2.3M selections from the 100-138% FPL proxy band")
+ok(abs(mkt_level_target(root, raw25, "cms") - mkt_level_target(root, trim25, "cms") - 2.3) < 1e-12,
+   "improper enrollment trim lowers the 2025 effectuated level target by 2.3M")
 cat("ALL PASS test_oep_trim_realloc\n")

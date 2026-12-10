@@ -63,6 +63,11 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   hiu[head1, on = "h", `:=`(head_age = i.A_AGE, fpl = i.pe_aca_magi_fpl_pct, magi = i.pe_aca_magi_2026,
                             income = pmax(i.pe_disposable_income_hiu, 0), base21 = i.base21,
                             tax_unit_size = i.tax_unit_size, GESTFIPS = i.GESTFIPS, head_wgt = i.wgt)]
+  if (identical(prm$utility_form, "2021")) hiu[head1, on = "h", hiu_size := i.hiu_size]
+  if ("RatingAreaId" %in% names(head1)) {
+    cols <- c("RatingAreaId", "ra_bench21", "ra_s_min", "ra_ratio_b", "ra_ratio_s", "ra_ratio_g", "ra_issuers")
+    hiu[head1, on = "h", (cols) := mget(paste0("i.", cols))]
+  }
   if (isTRUE(prm$un_wealth)) cm_attach_wealth(hiu, prm$wealth_file)   # session 10: liq, networth (R/12_uninsured_wealth.R)
 
   # Offers: up to two heads, policyholders first, then older.

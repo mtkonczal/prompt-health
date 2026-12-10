@@ -1,0 +1,13 @@
+CMS Market Rating Reforms individual-market crosswalk. Retrieved 2026-12-09.
+https://www.cms.gov/CCIIO/Programs-and-Initiatives/Health-Insurance-Market-Reforms/state-gra
+State files follow the state links on that page. Only PY2026 states in the existing Exchange Rate PUF build are staged.
+County OEP selections come from the already staged CMS PY2026 county PUF.
+https://www.cms.gov/data-research/statistics-trends-reports/marketplace-products/2026-marketplace-open-enrollment-period-public-use-files
+Census 2020 ZCTA to county relationship supplies county names and codes and Alaska's overlapping ZCTA footprint.
+https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt
+
+SHA-256 of zcta_county_2020.txt: 3ed41278d637dc249e0323306f68be8a6c234e3090f4de88ef328dee71aeaaaf
+SHA-256 of generated area_weights.csv: 704b2439f3c52450dc403bf4394e5f503dd1524cfb1f3285d7cea4504dfdbbdd
+SHA-256 of the HTML checksum list, sorted by filename: 312bfe8beff44a91f65e4a935636945c287541db7ea937f6bbed089d8a2524ad
+Recreate the HTML digest in this directory with:
+LC_ALL=C shasum -a 256 [A-Z][A-Z].html state-gra.html | LC_ALL=C sort -k2 | shasum -a 256

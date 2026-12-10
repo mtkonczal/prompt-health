@@ -180,7 +180,7 @@ calibrate_baseline <- function(p_base, prm, sched_base, plans = NULL, p_file = N
   be <- tk("base_eval", eval_both(S, F, prm, sched_base, 1))
   b0 <- if (isTRUE(prm$silver_load)) silver_components(S, F, be) else NULL
   holders <- tk("holders", eo_holders(p_base, S, F, prm))
-  V0 <- if (identical(prm$utility_form, "2019")) tk("eo_setup", eo_setup(S, F, prm)) else NULL
+  V0 <- tk("eo_setup", eo_setup(S, F, prm))
   fac1 <- tier_factor(1)
   ptc_full <- if (!is.null(V0)) tk("ptc_full", proj_ptc_full(S, F, prm, V0, sched_base, fac1)) else NULL
   hc_s <- S$sg$held_constant; hc_f <- F$fam$held_constant
@@ -265,7 +265,6 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
   chr_r <- p2_elig_col(p_scen, "medicaid_chip_elig_rules") != snap$medicaid_chip_elig_rules
   viol <- (chr_h | chr_r) & (p2_elig_col(p_scen, "medicaid_chip_elig_rules") %in% TRUE) & !(p2_elig_col(p_scen, "medicaid_chip_elig_hisim") %in% TRUE)
   if (any(viol)) stop(sprintf("elig_modifier: medicaid_chip_elig_rules is TRUE where medicaid_chip_elig_hisim is FALSE on %d touched rows (rules must imply the model flag).", sum(viol)), call. = FALSE)
-  if (!identical(prm$utility_form, "2019")) stop("Scenario states: 2019 utility form only (row-wise moments).", call. = FALSE)
   if (!shifter_rule %in% c("base_cell", "neutral", "donor_cell")) stop("shifter_rule must be base_cell, neutral or donor_cell.", call. = FALSE)
   if (!alpha_rule %in% c("base", "scenario")) stop("alpha_rule must be base or scenario.", call. = FALSE)
   S0 <- base_cal$S; F0 <- base_cal$F
@@ -341,10 +340,15 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
     ms <- data.table::copy(m1[im]); ms[, h := match(h, struct)]
     hs <- data.table::copy(fam$hiu[struct]); hs[, h := seq_len(.N)]
     sub <- list(mem = ms, hiu = hs, Sp = fam$Sp[im, , drop = FALSE])
-    mom_s <- tk("moments_changed", fm_all_moments(sub, plans, prm)); ca_s <- tk("claims_changed", fm_claims_all(sub, plans, prm)); tc_s <- tk("tc_changed", fm_type_counts(sub, dual = !is.null(F0$cal$dual)))
-    mom <- F0$mom; for (k in names(mom)) { mom[[k]]$e[struct] <- mom_s[[k]]$e; mom[[k]]$v[struct] <- mom_s[[k]]$v }
+    mom_s <- tk("moments_changed", fm_all_moments(sub, plans, prm)); ca_s <- tk("claims_changed", fm_claims_all(sub, plans, prm)); tc_s <- tk("tc_changed", fm_type_counts(sub, dual = !is.null(F0$cal$dual), split_mcd = isTRUE(prm$regularize_shifters)))
+    mom <- F0$mom
+    for (k in names(mom)) {
+      mom[[k]]$e[struct] <- mom_s[[k]]$e
+      mom[[k]]$v[struct] <- mom_s[[k]]$v
+      if (!is.null(mom_s[[k]]$O)) mom[[k]]$O[struct, ] <- mom_s[[k]]$O
+    }
     ca <- F0$ca; for (k in names(ca)) ca[[k]][struct] <- ca_s[[k]]
-    tc <- F0$tc; for (t in fm_types) { tc$N[[t]][struct, ] <- tc_s$N[[t]]; tc$W[[t]][struct, ] <- tc_s$W[[t]] }
+    tc <- F0$tc; for (t in names(tc$N)) { tc$N[[t]][struct, ] <- tc_s$N[[t]]; tc$W[[t]][struct, ] <- tc_s$W[[t]] }
     if (!is.null(tc_s$ND)) tc$ND[struct, ] <- tc_s$ND
     seg0 <- F0$cal$segment
     seg <- if (is.null(seg0)) NULL else list(d = seg0$d, ex_num = as.numeric(seg0$exposed), types = names(seg0$d))
@@ -401,7 +405,7 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
       pf1 <- fm_premiums(fam, prm, base_cal$sched_base)
       A1 <- fm_availability(fam, prm, pf1); A1[cbind(seq_len(nrow(A1)), F0$oa$idx)[F$force, , drop = FALSE]] <- TRUE
       alpha <- fm_alpha(fam, A1, fallback = F0$alpha)
-      F$alpha <- alpha; F$probs <- function(V, A) gnl_probs(V, A, alpha, prm$mu_family, prm$beta)
+      F$alpha <- alpha; F$probs <- function(V, A) gnl_probs(V, A, alpha, prm$mu_family, cm_choice_beta(prm))
     }
   }
   # mBk (design v4): the second family object and the composite pieces; nothing is computed when the field is FALSE
@@ -531,7 +535,7 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
   if (isTRUE(base_cal$prm$sg_par) && !identical(mode, "none")) stop("score_policy: sg_par supports offers$mode = \"none\" only (the drop logic and pid matches are not built for split rows).", call. = FALSE)
   if (!is.na(sp$mcd_oop_1925) && !isTRUE(base_cal$prm$sg_par)) stop("score_policy: mcd_oop_1925 is set but sg_par is OFF.", call. = FALSE)
   if (!mode %in% c("none", "perm", "temp", "kappa")) stop("offers$mode must be none, perm, temp or kappa.", call. = FALSE)
-  if (mode != "none" && is.null(base_cal$V0)) stop("Offer response needs the 2019 utility form.", call. = FALSE)
+  if (mode != "none" && is.null(base_cal$V0)) stop("Offer response needs calibrated kept- and dropped-offer states.", call. = FALSE)
   prm <- base_cal$prm; sched_base <- base_cal$sched_base; sched_scen <- sp$sched_scen
   tm <- list(); t00 <- proc.time()[["elapsed"]]
   tk <- function(label, expr) { r <- p2_time(tm, label, expr); tm <<- r$tm; r$v }
@@ -557,8 +561,8 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
                             else { x <- eval_both(S, F, prm, sched_scen, base_cal$factors_base); x$factors <- base_cal$factors_base; x$phi <- 1; x })
   } else {
     if (sp$premium_loop != "solve") stop("Offers need the premium loop (premium_loop = \"solve\").", call. = FALSE)
-    kappa <- switch(mode, perm = prm$offer_kappa, temp = prm$offer_kappa_temp, kappa = sp$offers$kappa)
-    if (!is.numeric(kappa) || length(kappa) != 1) stop("offers$kappa must be one number.", call. = FALSE)
+    kappa <- if (mode == "kappa") sp$offers$kappa else eo_kappa(prm, mode)
+    if (!is.numeric(kappa) || (mode == "kappa" && length(kappa) != 1L)) stop("offers$kappa must be one number.", call. = FALSE)
     gain <- NULL
     if (isTRUE(prm$offer_two_way)) {   # Phase 4 T2d: the full-offer universe of the scenario state (same person file as the state)
       if (sp$shifter_rule != "base_cell") stop("offer_two_way: shifter_rule must be base_cell.", call. = FALSE)

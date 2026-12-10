@@ -37,7 +37,7 @@ clear_env()
 with_env <- function(env, code) {   # sets HISIM_* for `code`, then unsets them
   do.call(Sys.setenv, as.list(env)); on.exit(Sys.unsetenv(names(env))); force(code)
 }
-new_fields <- c("pov_scale", "prem_scale", "proj_parts", "emp_reweight", "esi_share_g", "plan_data_dir", "wealth_file",
+new_fields <- c("pov_scale", "prem_scale", "proj_parts", "emp_reweight", "esi_share_g", "plan_data_dir", "wealth_file", "beta_single_2021", "beta_family_2021", "synthetic_firms_file", "offer_kappa_size", "offer_temp_mult", "regularize_shifters",
                 "esi_contrib_mode", "esi_prem_growth_2026", "esi_contrib_seed",
                 "esi_passthrough", "esi_passthrough_fica", "esi_passthrough_oasdi_cap", "esi_passthrough_reporters", "offer_mix", "offer_two_way", "offer_gain_scale", "offer_gain_dw",
                 "fam_ecd_shifter", "fam_ecd_damp", "fam_ecd_cells", "fam_ecd_epo", "fam_ecd_dtype", "fam_ecd_newton", "sg_par", "sg_par_p", "sg_par_oop", "sg_par_cells", "sg_mcd_oop_1925",
@@ -46,7 +46,7 @@ new_fields <- c("pov_scale", "prem_scale", "proj_parts", "emp_reweight", "esi_sh
                 "mbi_on", "mbi_min_age", "mbi_design", "mbi_pool", "mbi_ptc_elig", "mbi_ptc_peg", "mbi_cobra_retiree", "mbi_cobra_mult", "mbi_retiree_share",
                 "mbi_price_ratio", "mbi_source_prices", "mbi_admin", "mbi_wrap_load", "mbi_ma_moop", "mbi_ma_util", "mbi_cost_share", "mbi_delta", "mbi_lambda",
                 "tau_norm", "fam_tau_scale", "base_align_mkt_u65", "ptc_bar_71301_from")   # Phase 4-5 / MediKids Phase A-B: default OFF, so the model is unchanged
-pruned_fields <- "fam_mcd_keep"
+pruned_fields <- c("fam_mcd_keep", "beta_2021")
 same_fields <- function(new, old, label) {
   common <- setdiff(names(old), pruned_fields)
   miss <- setdiff(common, names(new)); extra <- setdiff(names(new), c(names(old), new_fields))
@@ -108,7 +108,7 @@ prd <- cm_params(real_plans = "designs")
 ok(identical(prd$real_plan_parts, "designs") && is.null(prd$tier_ratio_state) && identical(prd$tier_ded, pd$tier_ded), "real_plans = \"designs\": CMS designs only")
 ok(errs(cm_params(plan_data_dir = "no/such/dir")), "plan_data_dir is used (a missing directory fails)")
 p21 <- cm_params(utility_form = "2021")
-ok(p21$beta == p21$beta_2021 && p21$un_debt_theta == p21$un_debt_theta_2021, "utility_form = \"2021\" takes the 2021 beta and theta")
+ok(p21$beta == p21$beta_single_2021 && p21$un_debt_theta == p21$un_debt_theta_2021, "utility_form = \"2021\" takes the 2021 beta and theta")
 p21b <- cm_params(utility_form = "2021", beta = 30)
 ok(p21b$beta == 30 && p21b$un_debt_theta == p21b$un_debt_theta_2021, "an explicit beta override wins over the 2021 beta")
 

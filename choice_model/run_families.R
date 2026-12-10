@@ -50,7 +50,7 @@ cat("People by observed (matched) alternative, millions:\n"); print(obs_alt_tab,
 cat(sprintf("Credit-eligible family members (current law, with income cap): %.1fM\n", M(mem$wgt * (mem$ptc_elig_m & prem0$elig_ptc[mem$h]))))
 alpha <- fm_alpha(fam, A0)
 cat("GNL allocations:\n"); print(round(alpha, 3))
-probs <- function(V, A) gnl_probs(V, A, alpha, prm$mu_family, prm$beta)
+probs <- function(V, A) gnl_probs(V, A, alpha, prm$mu_family, cm_choice_beta(prm))
 
 cal <- calibrate_member_shifters(fam, V0, A0, tc, probs, prm, obs_idx = oa$idx)
 P0 <- probs(V0 + cal$shift, A0)

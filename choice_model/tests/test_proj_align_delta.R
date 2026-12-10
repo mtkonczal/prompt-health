@@ -26,3 +26,20 @@ for (dual in list(NULL, list(dtype = "mcd", g = c(a = 0, b = 5), cells = c("a", 
   stopifnot(identical(proj_align(aligned$S, aligned$F, c(MKT = 0))$F$cal, cal))
 }
 cat("PASS: family projection alignment survives shifter rebuild and resets to the base state\n")
+
+# A high-income Medicaid cell without empirical support remains neutral in
+# an aligned run and after reconstructing the family shifter matrix.
+split <- c(delta[setdiff(names(delta), "MCD")], list(MCD_elig = delta$MCD, MCD_rep = delta$MCD))
+split_cells <- c(cells[setdiff(names(cells), "MCD")],
+                 list(MCD_elig = c("a", NA_character_), MCD_rep = c("a", "b")))
+counts$MCD_elig <- counts$MCD
+counts$MCD_rep <- counts$MCD
+counts$MCD_elig[, "PUB"] <- c(1, 2)
+counts$MCD_rep[, "PUB"] <- c(1, 0)
+counts$MCD <- counts$MCD_elig + counts$MCD_rep
+cal <- list(delta = split, cells = split_cells, shift = fm_apply_shifters(counts, split, split_cells, tau))
+aligned <- proj_align(list(cal0 = cal), list(cal0 = cal, tc = list(N = counts)), constant)
+rebuilt <- fm_apply_shifters(counts, aligned$F$cal$delta, split_cells, tau)
+error <- max(abs(aligned$F$cal$shift - rebuilt))
+if (error >= 1e-12) stop("Split Medicaid alignment differs by ", error, call. = FALSE)
+cat("PASS: split Medicaid alignment preserves unsupported cells\n")

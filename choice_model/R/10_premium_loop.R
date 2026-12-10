@@ -83,14 +83,14 @@ setup_singles <- function(p, prm, sched, plans, par_parents = NULL) {
 setup_families <- function(p, prm, sched, plans) {
   fam <- build_families(p, prm)
   need_dual <- isTRUE(prm$fam_ecd_shifter) || (!is.null(prm$ecd_cal_mode) && !identical(prm$ecd_cal_mode, "off"))
-  mom <- fm_all_moments(fam, plans, prm); tc <- fm_type_counts(fam, dual = need_dual)
+  mom <- fm_all_moments(fam, plans, prm); tc <- fm_type_counts(fam, dual = need_dual, split_mcd = isTRUE(prm$regularize_shifters))
   prem0 <- fm_premiums(fam, prm, sched)
   V0 <- fm_base_utility(fam, prm, prem0, mom); A0 <- fm_availability(fam, prm, prem0)
   prem_free <- prem0; prem_free$C[] <- 0
   od <- if (isTRUE(prm$fam_ecd_shifter)) fm_obs_dual(fam$mem) else NULL            # Phase 4 T3d (NULL = as always)
   oa <- fm_observed_alt(fam, A0, fm_availability(fam, prm, prem_free), obs_dual = od); A0 <- oa$A
   alpha <- fm_alpha(fam, A0)
-  probs <- function(V, A) gnl_probs(V, A, alpha, prm$mu_family, prm$beta)
+  probs <- function(V, A) gnl_probs(V, A, alpha, prm$mu_family, cm_choice_beta(prm))
   cal <- calibrate_member_shifters(fam, V0, A0, tc, probs, prm, obs_idx = oa$idx, verbose = FALSE, obs_dual = od)
   list(fam = fam, mom = mom, tc = tc, oa = oa, alpha = alpha, probs = probs, cal = cal, prem0 = prem0, A0 = A0,
        ca = fm_claims_all(fam, plans, prm))
@@ -109,12 +109,13 @@ fm_force_index <- function(F, n) {
 eval_both <- function(S, F, prm, sched, phi) {
   if (!is.null(S$po) && po_active(S$po)) return(eval_both_po(S, F, prm, sched, phi))   # public option (R/28_public_option.R); S$po is NULL in every other state
   sp <- cm_premiums(S$d, prm, sched, factor = phi)
-  sV <- cm_base_utility(S$d, prm, sp, S$mom); sA <- cm_availability(S$d, prm, sp)
+  sA <- cm_availability(S$d, prm, sp)
+  sV <- cm_base_utility(S$d, prm, sp, S$mom, sA)
   sP <- cm_predict(S$d, sV, sA, S$cal, prm)
   fp <- fm_premiums(F$fam, prm, sched, factor = phi)
   fA <- fm_availability(F$fam, prm, fp); fA[fm_force_index(F, nrow(fA))] <- TRUE
   if (isTRUE(prm$off_dominance)) fA[fp$ptc > 0 & F$fam$hiu$n_on == F$fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE
-  fV <- fm_base_utility(F$fam, prm, fp, F$mom) + F$cal$shift
+  fV <- fm_base_utility(F$fam, prm, fp, F$mom, if (is.null(F$k)) fA else NULL) + F$cal$shift
   fk <- NULL                                                    # mBk (design v4): composite of the two variants on k-eligible HIUs; NULL = as always
   if (!is.null(F$k)) { fk <- p5_k_compose(F, fV, fA, prm, sched, phi); fV <- fk$V; fA <- fk$A }
   fP <- F$probs(fV, fA)
@@ -196,12 +197,24 @@ tier_gross <- function(base, fv, ratio, rate = 1) {
 # c(B, S, G) vector (default; same object as before, so default arithmetic is
 # unchanged) or, with real plan prices (prm$tier_ratio_state, session 10), an
 # n x 3 matrix of state ratios.
-tier_ratio <- function(fips, prm) {
-  if (is.null(prm$tier_ratio_state)) return(prm$tier_prem_ratio)
-  st <- prm$tier_ratio_state
-  i <- match(as.integer(fips), st$GESTFIPS)
-  if (anyNA(i)) stop("tier_ratio: state missing from the real-plan table.", call. = FALSE)
-  out <- cbind(B = st$B[i], S = st$S[i], G = st$G[i])
+tier_ratio <- function(fips, prm, rows = NULL) {
+  local <- !is.null(rows$RatingAreaId) && any(!is.na(rows$RatingAreaId))
+  if (is.null(prm$tier_ratio_state)) {
+    if (!local) return(prm$tier_prem_ratio)
+    out <- matrix(rep(prm$tier_prem_ratio, each = length(fips)), length(fips),
+                  dimnames = list(NULL, c("B", "S", "G")))
+  } else {
+    st <- prm$tier_ratio_state
+    i <- match(as.integer(fips), st$GESTFIPS)
+    if (anyNA(i)) stop("tier_ratio: state missing from the real-plan table.", call. = FALSE)
+    out <- cbind(B = st$B[i], S = st$S[i], G = st$G[i])
+  }
+  if (local) {
+    for (t in c("B", "S", "G")) {
+      rt <- rows[[paste0("ra_ratio_", tolower(t))]]
+      out[is.finite(rt), t] <- rt[is.finite(rt)]
+    }
+  }
   out
 }
 

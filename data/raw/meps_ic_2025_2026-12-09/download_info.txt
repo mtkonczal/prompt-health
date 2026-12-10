@@ -1,0 +1,13 @@
+AHRQ Medical Expenditure Panel Survey, Insurance Component, 2025 private-sector tables.
+Retrieved 2026-12-09 from the MEPS-IC Complete Table Series.
+https://meps.ahrq.gov/data_stats/summ_tables/meps-ic-table-series.shtml
+
+Series I | ic25_ia_g.pdf | cceba5da68e41caf1b03b83f93d1c20fc1aa1b3ccd0eefc4a9dfc80754c950f3
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2025/ic25_ia_g.pdf
+Series V | ic25_va_e.pdf | 3719a56d0cf29fb36fbbd7d5c671ccbe5a85de2cceae0bfecbf6f2c89bc3d72a
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_5/2025/ic25_va_e.pdf
+Series VII | ic25_viia_e.pdf | 3becbab1296b88af7cf5ab258189b9635c2a26857d95166733a0b9bbe3e33491
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_7/2025/ic25_viia_e.pdf
+
+Form MEPS-15, 2025 low-wage definition in question 8d.
+https://www2.census.gov/programs-surveys/meps/technical-documentation/questionnaires/meps15_042325.pdf#page=5

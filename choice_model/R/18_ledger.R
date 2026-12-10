@@ -132,14 +132,14 @@ ledger_ptc_split <- function(S, F, prm, V0, sched, fac, dv = NULL, liab_s, liab_
   ds <- if (is.null(dv)) 0 * S$d$wgt else dv$ds
   d1 <- if (is.null(dv)) numeric(nrow(F$fam$hiu)) else dv$d1
   d2 <- if (is.null(dv)) numeric(nrow(F$fam$hiu)) else dv$d2
-  s <- ledger_ptcf_s(S, eo_s_eval(S, S$d, prm, sched, fac, FALSE), 1 - ds, liab_s)
-  if (any(ds > 0)) s <- s + ledger_ptcf_s(S, eo_s_eval(S, V0$d0, prm, sched, fac, TRUE), ds, liab_s)
+  s <- ledger_ptcf_s(S, eo_s_eval(S, S$d, prm, sched, fac, FALSE, need_L = FALSE, active = ds < 1), 1 - ds, liab_s)
+  if (any(ds > 0)) s <- s + ledger_ptcf_s(S, eo_s_eval(S, V0$d0, prm, sched, fac, TRUE, need_L = FALSE, active = ds > 0), ds, liab_s)
   states <- list(list(f = F$fam, k = character(0), w = (1 - d1) * (1 - d2)), list(f = V0$f01, k = "1", w = d1 * (1 - d2)),
                  list(f = V0$f10, k = "2", w = (1 - d1) * d2), list(f = V0$f00, k = c("1", "2"), w = d1 * d2))
   f <- c(total = 0, rev = 0)
   for (st in states) {
     if (!any(st$w > 0)) next
-    f <- f + ledger_ptcf_f(eo_f_eval(F, st$f, prm, sched, fac, st$k), st$f, fac, st$w, sched, liab_h)
+    f <- f + ledger_ptcf_f(eo_f_eval(F, st$f, prm, sched, fac, st$k, need_L = FALSE, active = st$w > 0), st$f, fac, st$w, sched, liab_h)
   }
   tot <- (s[["total"]] + f[["total"]]) / 1e9; rev <- (s[["rev"]] + f[["rev"]]) / 1e9
   list(total_B = tot, revenue_B = rev, outlay_B = tot - rev, revenue_share = if (tot > 0) rev / tot else NA_real_)

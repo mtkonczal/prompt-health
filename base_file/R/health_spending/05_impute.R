@@ -159,12 +159,12 @@ hs_test_2015 <- function(root, verbose = TRUE) {
 }
 
 # ---- CPS covariates in the MEPS codings -------------------------------------------
-cps_hs_covariates <- function(p, asec_dir) {
+cps_hs_covariates <- function(p, asec_dir, yy = "26") {
   x <- p[, .(pid, PH_SEQ, PF_SEQ, A_AGE, A_SEX, PRDTRACE, PEHSPNON, HEA, A_HGA, GESTFIPS, wgt, NOW_PRIV, cov_medicaid, uninsured,
              PEDISEAR, PEDISEYE, PEDISREM, PEDISPHY, PEDISDRS, PEDISOUT)]
   # Family income relative to the official poverty threshold and family size
   # come from the Census family file (same concept as MEPS POVLEV and FAMSZE).
-  ff_file <- file.path(asec_dir, "csv", sprintf("ffpub%s.csv", "26"))
+  ff_file <- file.path(asec_dir, "csv", sprintf("ffpub%s.csv", yy))
   ff <- data.table::fread(ff_file, select = c("FH_SEQ", "FFPOS", "FTOTVAL", "FPOVCUT", "FPERSONS"), showProgress = FALSE)
   x <- merge(x, ff, by.x = c("PH_SEQ", "PF_SEQ"), by.y = c("FH_SEQ", "FFPOS"), all.x = TRUE, sort = FALSE)
   if (anyNA(x$FPOVCUT)) stop(sprintf("%d CPS persons did not match the family file.", sum(is.na(x$FPOVCUT))), call. = FALSE)

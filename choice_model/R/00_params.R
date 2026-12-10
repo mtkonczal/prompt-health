@@ -78,7 +78,8 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     # -8.2%, out of reach at a realistic R0 as in the 2019 form. beta 33
     # matches S.3385's +4.0M instead (+4.13M), the 2021 analogue of P2 (D8).
     # See choice_model/README.md, "2021 utility form".
-    beta_2021 = 27,
+    beta_single_2021 = 27,
+    beta_family_2021 = 27,
     # 2021 form: cost per dollar of unpaid debt for the uninsured (inside the log).
     un_debt_theta_2021 = 0.10,
 
@@ -324,6 +325,10 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     offer_kappa_temp = if (p2) 7e-5 else if (d72) 6.74371042428972e-5 else 9.75e-5,
     # Coworker cells need this many holders and workers, else they pool.
     offer_min_cell_n = 30L,
+    synthetic_firms_file = NULL,
+    # Provisional size gradient for Phase 2 verification. Phase 3 fits elasticities.
+    offer_kappa_size = c(lt25 = 2e-4, s25_99 = 1e-4, s100_999 = 4e-5, s1000p = 1e-5),
+    offer_temp_mult = 0.4,
     # Phase 4 T2c (R/11_employer_offers.R eo_holders; decisions choice_model/output/p4_t2c_decisions.md): how coworkers are pooled into
     # firm types. "own_cell" (default, bit-identical): size x industry x WAGE BAND x state group, pooling to size x wage x state group,
     # then size. "firm_avg": size x industry x state group (wage band dropped, industry kept), then size x state group, then size; the
@@ -422,6 +427,7 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     # convergence guard (R/09_family_calibrate.R). fam_segment_damp: step damping;
     # fam_segment_types: types that get an intercept (HISIM_FAM_SEGMENT_TYPES, "ESI,MCD").
     fam_segment = FALSE,
+    regularize_shifters = FALSE,
     fam_segment_damp = 0.5,
     fam_segment_types = c("ESI", "MCD"),
     # ---- Phase 4 T3d (design choice_model/output/p4_t3d_design.md, v2 section): own shifter for ECD1/ECD2, default OFF ----
@@ -687,14 +693,21 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
             is.numeric(prm$mbi_delta), length(prm$mbi_delta) == 1, is.finite(prm$mbi_delta),
             is.numeric(prm$mbi_lambda), length(prm$mbi_lambda) == 1, prm$mbi_lambda > 0)
   stopifnot(prm$utility_form %in% c("2019", "2021"), prm$gen_scope %in% c("claims", "both"), prm$gen_form %in% c("price", "av", "csr"))
-  # Under the 2021 form, beta and theta take their 2021 values (the code
-  # everywhere reads prm$beta and prm$un_debt_theta; scripts that set those
-  # directly override either form).
-  # An explicit beta / un_debt_theta override wins over the 2021 values (as direct assignment after the constructor always did).
   if (prm$utility_form == "2021") {
-    if (!"beta" %in% names(ov)) prm$beta <- prm$beta_2021
+    # Retain the common-beta constructor override for existing diagnostic configs.
+    if ("beta" %in% names(ov)) {
+      if (!"beta_single_2021" %in% names(ov)) prm$beta_single_2021 <- prm$beta
+      if (!"beta_family_2021" %in% names(ov)) prm$beta_family_2021 <- prm$beta
+    }
+    prm$beta <- prm$beta_single_2021
     if (!"un_debt_theta" %in% names(ov)) prm$un_debt_theta <- prm$un_debt_theta_2021
   }
+  for (b in list(prm$beta_single_2021, prm$beta_family_2021, prm$log_cons_floor)) {
+    stopifnot(is.numeric(b), length(b) == 1L, is.finite(b), b > 0)
+  }
+  stopifnot(identical(names(prm$offer_kappa_size), c("lt25", "s25_99", "s100_999", "s1000p")),
+            all(is.finite(prm$offer_kappa_size)), all(prm$offer_kappa_size >= 0),
+            length(prm$offer_temp_mult) == 1L, is.finite(prm$offer_temp_mult), prm$offer_temp_mult >= 0)
   if (length(rp_parts)) prm <- cm_apply_real_plans(prm, parts = rp_parts)
   prm
 }

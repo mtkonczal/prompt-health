@@ -100,10 +100,20 @@ fm_member_cells <- function(fam, prm) {
   hu <- fam$hiu; mem <- fam$mem
   full <- paste(hu$fpl_band, hu$age_band, sep = "|")
   out <- list()
-  for (t in setdiff(fm_types, "UN")) {
-    n_full <- c(tapply(mem$obs_type == t, full[mem$h], sum)); n_fpl <- c(tapply(mem$obs_type == t, hu$fpl_band[mem$h], sum))
-    out[[t]] <- unname(ifelse(unname(n_full[full]) >= prm$min_cell_n, full,
-                              ifelse(unname(n_fpl[hu$fpl_band]) >= prm$min_cell_n, hu$fpl_band, "all")))
+  types <- setdiff(fm_types, "UN")
+  if (isTRUE(prm$regularize_shifters)) types <- c(setdiff(types, "MCD"), "MCD_elig", "MCD_rep")
+  for (t in types) {
+    eligible <- mem$medicaid_chip_elig_rules %in% TRUE
+    obs <- switch(t, MCD_elig = mem$obs_type == "MCD" & eligible,
+                  MCD_rep = mem$obs_type == "MCD" & !eligible, mem$obs_type == t)
+    n_full <- c(tapply(obs, full[mem$h], sum)); n_fpl <- c(tapply(obs, hu$fpl_band[mem$h], sum))
+    key <- unname(ifelse(unname(n_full[full]) >= prm$min_cell_n, full,
+                         ifelse(unname(n_fpl[hu$fpl_band]) >= prm$min_cell_n, hu$fpl_band, "all")))
+    if (t == "MCD_elig") {
+      n <- c(rowsum(mem$wgt * obs, mem$h, reorder = TRUE))
+      key <- cm_high_mcd_cells(key, hu$fpl >= 400, hu$age_band, n)
+    }
+    out[[t]] <- key
   }
   out
 }
@@ -132,12 +142,18 @@ fm_glitch_exposed <- function(fam, prm) {
 fm_tau_scale_of <- function(cal) if (is.null(cal$tau_scale)) "hiu" else cal$tau_scale
 fm_tau_count_type <- function(a) if (a %in% c("oB", "oS", "oG")) "OFF" else "MKT"
 
+cm_cell_value <- function(delta, keys) {
+  x <- unname(delta[keys])
+  x[is.na(x)] <- 0
+  x
+}
+
 fm_apply_shifters <- function(tcN, delta, cells, tau, seg = NULL, dual = NULL, tau_scale = "hiu") {
-  types <- setdiff(fm_types, "UN")
+  types <- names(delta)
   # Phase 4 T3d option B (dual$dtype "mcd"): a D child counts as a MEDICAID member in the shifter (shifter counts only; the reporting type is unchanged)
   if (!is.null(dual) && identical(dual$dtype, "mcd")) { tcN[["ESI"]] <- tcN[["ESI"]] - dual$ND; tcN[["MCD"]] <- tcN[["MCD"]] + dual$ND }
   Sh <- matrix(0, nrow(tcN[[types[1]]]), length(fm_alts), dimnames = list(NULL, fm_alts))
-  for (t in types) Sh <- Sh + tcN[[t]] * unname(delta[[t]][cells[[t]]])
+  for (t in types) Sh <- Sh + tcN[[t]] * cm_cell_value(delta[[t]], cells[[t]])
   if (!is.null(seg)) for (t in seg$types) Sh <- Sh + tcN[[t]] * (seg$d[[t]] * seg$ex_num)
   if (!is.null(dual)) {            # Phase 4 T3d: N_D(alt) x g[cell], and an EPO constant in the Medicaid-only-kids segment
     Sh <- Sh + dual$ND * unname(dual$g[dual$cells])
@@ -158,7 +174,11 @@ fm_apply_shifters <- function(tcN, delta, cells, tau, seg = NULL, dual = NULL, t
 # was empty on entry (caller changes nothing), else list(cells, note). An empty "all" is left for the caller's stop().
 fm_pool_zero_cells <- function(cells, obs_W, types) {
   tg <- function(t) c(tapply(obs_W[[t]], cells[[t]], sum))
-  zk <- function(t) { x <- tg(t); setdiff(names(x)[x <= 0], "all") }
+  zk <- function(t) {
+    x <- tg(t)
+    zero <- names(x)[x <= 0]
+    if (t == "MCD_elig") zero else setdiff(zero, "all")
+  }
   if (!any(vapply(types, function(t) length(zk(t)) > 0L, logical(1)))) return(NULL)
   note <- character(0)
   for (t in types) {
@@ -166,10 +186,12 @@ fm_pool_zero_cells <- function(cells, obs_W, types) {
       z <- zk(t); if (!length(z)) break
       for (k in z) {
         b <- sub("[|].*$", "", k)
-        fam_b <- cells[[t]] == b | startsWith(cells[[t]], paste0(b, "|"))
+        keys <- cells[[t]]
+        fam_b <- !is.na(keys) & (keys == b | startsWith(keys, paste0(b, "|")))
         band_tgt <- sum(obs_W[[t]][fam_b])
-        to <- if (band_tgt > 0) b else "all"
-        if (any(cells[[t]][fam_b] != to)) note <- c(note, sprintf("%s %s -> %s (%d HIUs)", t, k, to, sum(fam_b)))
+        to <- if (band_tgt > 0) b else if (t == "MCD_elig") NA_character_ else "all"
+        if (is.na(to) || any(cells[[t]][fam_b] != to))
+          note <- c(note, sprintf("%s %s -> %s (%d HIUs)", t, k, to, sum(fam_b)))
         cells[[t]][fam_b] <- to
       }
     }
@@ -180,8 +202,8 @@ fm_pool_zero_cells <- function(cells, obs_W, types) {
 calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol = 1e-6, maxit = 20000L, verbose = TRUE,
                                       damping = 1, trace_every = 0L, obs_dual = NULL) {
   hu <- fam$hiu; mem <- fam$mem
-  types <- setdiff(fm_types, "UN")
   cells <- fm_member_cells(fam, prm)
+  types <- names(cells)
   delta <- lapply(stats::setNames(types, types), function(t) { k <- sort(unique(cells[[t]])); stats::setNames(rep(0, length(k)), k) })
   cidx <- lapply(stats::setNames(types, types), function(t) match(cells[[t]], names(delta[[t]])))
   fac <- function(t) factor(cells[[t]], levels = names(delta[[t]]))
@@ -281,7 +303,9 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
   seg_on <- isTRUE(prm$fam_segment)
   if (seg_on) {
     exposed <- fm_glitch_exposed(fam, prm); ex_num <- as.numeric(exposed)
-    seg_types <- intersect(prm$fam_segment_types, types)
+    seg_wanted <- prm$fam_segment_types
+    if (isTRUE(prm$regularize_shifters)) seg_wanted[seg_wanted == "MCD"] <- "MCD_elig"
+    seg_types <- intersect(seg_wanted, types)
     dseg <- stats::setNames(rep(0, length(seg_types)), seg_types)
     seg_tgt <- sapply(seg_types, function(t) sum(obs_W[[t]][exposed]))
     if (any(seg_tgt <= 0)) stop("Segment target is zero for: ", paste(seg_types[seg_tgt <= 0], collapse = ", "), call. = FALSE)
@@ -294,7 +318,7 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
   shift_fast <- function() {
     if (dual_on && identical(prm$fam_ecd_dtype, "mcd")) return(shift())
     Sh <- matrix(0, nrow(hu), length(fm_alts), dimnames = list(NULL, fm_alts))
-    for (t in types) Sh <- Sh + tc$N[[t]] * unname(delta[[t]])[cidx[[t]]]
+    for (t in types) Sh <- Sh + tc$N[[t]] * cm_cell_value(delta[[t]], cidx[[t]])
     if (seg_on) for (t in seg_types) Sh <- Sh + tc$N[[t]] * (dseg[[t]] * ex_num)
     if (dual_on) {
       Sh <- Sh + tc$ND * unname(gdual[dcells])
@@ -307,39 +331,57 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
     }
     Sh
   }
+  prior <- if (isTRUE(prm$regularize_shifters)) {
+    lapply(stats::setNames(types, types), function(t) {
+      p <- cm_shifter_prior(obs_W[[t]], cells[[t]])
+      if (t == "MCD_rep") {
+        p$strength <- pmax(p$strength, 0.005)
+        p$center <- 0
+      }
+      p
+    })
+  }
   worst_by <- c(); r_mcd <- r_mcd_prev <- NULL
   for (it in seq_len(maxit)) {
     Pr <- probs(V0 + shift_fast(), A)
     worst <- 0
     for (t in types) {
-      pred <- stats::setNames(c(rowsum(rowSums(Pr * tc$W[[t]]), cidx[[t]], reorder = TRUE)), names(delta[[t]]))
+      masses <- rowSums(Pr * tc$W[[t]])
+      keep <- !is.na(cidx[[t]])
+      pred <- stats::setNames(c(rowsum(masses[keep], cidx[[t]][keep], reorder = TRUE)), names(delta[[t]]))
       r <- log(tgt[[t]]) - log(pred)
       pred_j <- pred                                           # share used in the step; the reporting-type prediction unless newton "consistent" (T3d addendum 2)
       if (newton_c && t %in% c("ESI", "MCD")) { pd_t <- stats::setNames(c(rowsum(rowSums(Pr * Wd), cidx[[t]], reorder = TRUE)), names(delta[[t]])); pred_j <- if (t == "ESI") pred - pd_t else pred + pd_t }
-      delta[[t]] <- delta[[t]] + damping * r / (prm$beta * nbar[[t]] * pmax(1 - pred_j / Wcell[[t]], 0.05))
-      worst <- max(worst, abs(r))
+      if (is.null(prior)) {
+        delta[[t]] <- delta[[t]] + damping * r / (cm_choice_beta(prm) * nbar[[t]] * pmax(1 - pred_j / Wcell[[t]], 0.05))
+        worst <- max(worst, abs(r))
+      } else {
+        adj <- cm_shifter_step(r, delta[[t]], cm_choice_beta(prm) * nbar[[t]] * pmax(1 - pred_j / Wcell[[t]], 0.05), prior[[t]])
+        delta[[t]] <- delta[[t]] + damping * adj$step
+        worst <- max(worst, abs(adj$residual))
+      }
       if (t == "MCD") { r_mcd_prev <- r_mcd; r_mcd <- r }       # T3d addendum 2b: last two MCD residuals by cell, printed only on non-convergence (diagnostic; no effect on the iteration)
       if (trace_every > 0 && it %% trace_every == 0) worst_by[t] <- max(abs(r))
     }
     if (seg_on) for (t in seg_types) {
       pr <- sum(rowSums(Pr * tc$W[[t]])[exposed]); r_s <- log(seg_tgt[[t]]) - log(pr)
       # damped Newton-style step; the shifter acts on exposed HIUs only
-      dseg[[t]] <- dseg[[t]] + prm$fam_segment_damp * r_s / (prm$beta * seg_nbar[[t]] * pmax(1 - pr / seg_W, 0.05))
+      dseg[[t]] <- dseg[[t]] + prm$fam_segment_damp * r_s / (cm_choice_beta(prm) * seg_nbar[[t]] * pmax(1 - pr / seg_W, 0.05))
       worst <- max(worst, abs(r_s))
     }
     if (dual_update) {
       pd <- c(tapply(rowSums(Pr * Wd), dfac, sum)); r_d <- log(dtgt) - log(pd)
-      gdual <- gdual + prm$fam_ecd_damp * r_d / (prm$beta * d_nbar * pmax(1 - pd / d_Wcell, 0.05))
+      gdual <- gdual + prm$fam_ecd_damp * r_d / (cm_choice_beta(prm) * d_nbar * pmax(1 - pd / d_Wcell, 0.05))
       worst <- max(worst, abs(r_d))
       if (epo_on) {
         pe <- sum(hu$W * eflag * rowSums(Pr[, epo_cols, drop = FALSE])) / eW; r_e <- log(etgt) - log(pe)
-        gepo <- gepo + prm$fam_ecd_damp * r_e / (prm$beta * pmax(1 - pe, 0.05))
+        gepo <- gepo + prm$fam_ecd_damp * r_e / (cm_choice_beta(prm) * pmax(1 - pe, 0.05))
         worst <- max(worst, abs(r_e))
       }
     }
     tp <- vapply(tiers, function(x) sum(Pr[, mkt_tier_cols[[x]]] * tc$W$MKT[, mkt_tier_cols[[x]]]), numeric(1))
     r_t <- log(prm$tier_share_target) - log(tp / sum(tp))
-    tau <- if (identical(tau_scale, "member")) tau + prm$mu_family[["MKT"]] * r_t / (prm$beta * nbar_tau) else tau + prm$mu_family[["MKT"]] * r_t / prm$beta
+    tau <- if (identical(tau_scale, "member")) tau + prm$mu_family[["MKT"]] * r_t / (cm_choice_beta(prm) * nbar_tau) else tau + prm$mu_family[["MKT"]] * r_t / cm_choice_beta(prm)
     tau <- cm_tau_normalize(tau, prm)
     worst <- max(worst, abs(r_t))
     if (trace_every > 0 && it %% trace_every == 0)

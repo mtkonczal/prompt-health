@@ -61,15 +61,15 @@ proj_ptc_full <- function(S, F, prm, V0, sched, fac, dv = NULL) {
   ds <- if (is.null(dv)) 0 * S$d$wgt else dv$ds
   d1 <- if (is.null(dv)) numeric(nrow(F$fam$hiu)) else dv$d1
   d2 <- if (is.null(dv)) numeric(nrow(F$fam$hiu)) else dv$d2
-  s <- sum(ptcf_s_state(S, eo_s_eval(S, S$d, prm, sched, fac, FALSE), 1 - ds))
+  s <- sum(ptcf_s_state(S, eo_s_eval(S, S$d, prm, sched, fac, FALSE, need_L = FALSE, active = ds < 1), 1 - ds))
   if (any(ds > 0) && nrow(V0$d0) != nrow(S$d)) stop("proj_ptc_full: V0$d0 is not aligned with S$d (row counts differ).", call. = FALSE)   # Route S: split rows
-  if (any(ds > 0)) s <- s + sum(ptcf_s_state(S, eo_s_eval(S, V0$d0, prm, sched, fac, TRUE), ds))
+  if (any(ds > 0)) s <- s + sum(ptcf_s_state(S, eo_s_eval(S, V0$d0, prm, sched, fac, TRUE, need_L = FALSE, active = ds > 0), ds))
   states <- list(list(f = F$fam, k = character(0), w = (1 - d1) * (1 - d2)), list(f = V0$f01, k = "1", w = d1 * (1 - d2)),
                  list(f = V0$f10, k = "2", w = (1 - d1) * d2), list(f = V0$f00, k = c("1", "2"), w = d1 * d2))
   f <- 0
   for (st in states) {
     if (!any(st$w > 0)) next
-    f <- f + sum(ptcf_f_state(eo_f_eval(F, st$f, prm, sched, fac, st$k), st$f, fac, st$w, sched))
+    f <- f + sum(ptcf_f_state(eo_f_eval(F, st$f, prm, sched, fac, st$k, need_L = FALSE, active = st$w > 0), st$f, fac, st$w, sched))
   }
   list(B = (s + f) / 1e9, singles_B = s / 1e9, families_B = f / 1e9)
 }

@@ -30,6 +30,7 @@
 #                       The path that ran is written per year as measures fast_singles / fast_families (1 = fast) in the CSV
 #                       and in the progress file, with any fallback reason.
 #   --config=<path>     a config file (choice_model/config/*.R: s14.R, configA.R) as the base layer; --set values go on top.
+#   --trace-offers     log timing and convergence for the employer-offer passes.
 #                       Config A: --config=choice_model/config/configA.R
 # PTC FIGURE (CHANGE IN MEANING, NewPath Phase 1): the headline credit outlay is now proj_ptc_full()
 # (R/14_ptc_full.R), written as ptc_full_outlay_*_b and d_ptc_full_*_b. It includes the worker-ESI plus
@@ -49,7 +50,8 @@ a_all <- commandArgs(trailingOnly = TRUE)
 opts <- a_all[startsWith(a_all, "--")]; a <- a_all[!startsWith(a_all, "--")]
 opt <- function(key, default = NULL) { h <- opts[startsWith(opts, paste0("--", key, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else default }
 unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "preset", "config", "fast",
-                                                              "sched", "vintage", "hgrowth", "align_source", "ledger", "po", "po_start", "decomp"))
+                                                              "sched", "vintage", "hgrowth", "align_source", "ledger", "po", "po_start", "decomp",
+                                                              "trace-offers"))
 if (length(unknown_opts)) stop("Unknown option(s): ", paste(unknown_opts, collapse = ", "), call. = FALSE)
 # --set=a=1,b=x;y -> list(a = 1, b = c("x", "y")); values typed by utils::type.convert (numbers, TRUE/FALSE, else text).
 parse_set <- function(x) {
@@ -92,9 +94,15 @@ if (sched_opt == "cbo2024") sch$current_law_2026 <- cbo2024_current_law(2026L)
 align_src <- opt("align_source", "62539"); stopifnot(align_src %in% c("62539", "60039"))
 if (!is.null(opt("config"))) prog("config file %s", opt("config"))
 if (length(cfg_ov)) prog("cm_params overrides: %s", paste(names(cfg_ov), vapply(cfg_ov, paste, "", collapse = ";"), sep = "=", collapse = ", "))
-prog("mode %s, years %s, scenarios %s; beta %.3g, theta %.3f, kappa %.3g / %.3g, silver_load %s, real_plans %s, prem_scale %.3f, spend_scale %.4f",
-     mode, paste(years, collapse = ","), paste(scen, collapse = ","), prm$beta, prm$un_debt_theta, prm$offer_kappa,
-     prm$offer_kappa_temp, prm$silver_load, prm$real_plans, prm$prem_scale, prm$spend_scale)
+format_kappa <- function(mode) {
+  k <- eo_kappa(prm, mode)
+  if (length(k) == 1L) return(format(k, digits = 4))
+  paste(paste(names(k), format(k, digits = 4), sep = "="), collapse = ",")
+}
+prog("mode %s, years %s, scenarios %s; utility %s, beta %s, theta %.3f, kappa %s / %s, silver_load %s, real_plans %s, prem_scale %.3f, spend_scale %.4f",
+     mode, paste(years, collapse = ","), paste(scen, collapse = ","), prm$utility_form,
+     if (identical(prm$utility_form, "2021")) paste(prm$beta_single_2021, prm$beta_family_2021, sep = "/") else format(prm$beta, digits = 4),
+     prm$un_debt_theta, format_kappa("perm"), format_kappa("temp"), prm$silver_load, prm$real_plans, prm$prem_scale, prm$spend_scale)
 p26 <- readRDS(cm_base_file(root, prm$base_file))
 # P.L. 119-21 sec. 71301 (default OFF): impute the barred group once; proj_inputs() applies it in years >= ptc_bar_71301_from,
 # and the 2026 setup below uses it only if the first year is 2026.
@@ -112,7 +120,9 @@ setup <- timed("setup_2026", {
 S26$cal0 <- S26$cal; F26$cal0 <- F26$cal
 # One-off 2026 decomposition for the fast projection path, computed here while only the 2026 objects are in memory.
 fast <- !identical(opt("fast", "1"), "0")
-hom <- if (fast) timed("hom_prepare", proj_hom_prepare(S26, F26, prm)) else NULL
+hom <- if (fast && !length(proj_hom_static_ok(list(prm = prm, prm26 = prm, ix = list(r = 1))))) {
+  timed("hom_prepare", proj_hom_prepare(S26, F26, prm))
+} else NULL
 b26 <- eval_both(S26, F26, prm, sch$current_law_2026, 1)
 R0 <- b26$R
 b0 <- if (isTRUE(prm$silver_load)) silver_components(S26, F26, b26) else NULL
@@ -169,7 +179,7 @@ for (yr in years) {
         for (inner in 1:12) {
           mod <- proj_modeled(e)[align_groups]; gap <- tgt - (mod + held[align_groups])
           if (max(abs(gap)) < 0.005) break
-          cst[align_groups] <- cst[align_groups] + (log(mod + gap) - log(mod)) / (prm_t$beta * (1 - mod / n_mod))
+          cst[align_groups] <- cst[align_groups] + (log(mod + gap) - log(mod)) / (cm_choice_beta(prm_t) * (1 - mod / n_mod))
           al <- proj_align(S, F, cst)
           e <- eval_both(al$S, al$F, prm_t, cl, bl$factors)
         }
@@ -215,11 +225,13 @@ for (yr in years) {
   pair_e <- list(baseline = list(e = bl, e_nd = bl, sched = cl))   # no-option states the po scenarios are reported against (Phase 3; po runs only)
   # ---- Policies ----
   pol <- function(label, e, fac, extra = list(), dv = NULL, sch_p = enh, Sx = NULL, Fx = NULL, e_nd = NULL) {   # sch_p: the policy schedule (grid arms; default enhanced); S, F: the objects the evaluation ran on (public-option states carry the plan)
-    S <- if (is.null(Sx)) S else Sx; F <- if (is.null(Fx)) F else Fx   # public-option states carry the plan in S$po / F$po
+    S <- if (is.null(Sx)) S else Sx; F <- if (is.null(Fx)) F else Fx
+    variants <- if (is.null(e$V0)) V0f else e$V0
+    dual_weights <- if (is.null(Fx)) Wd else fm_dual_weights(F$fam)
     tot <- proj_modeled(e) + held[groups]
     ptc <- proj_ptc(S, F, e, fac)   # own-marketplace-alternatives only (see header); private gross premium for public enrollees (approximation, public line: ptc_full)
-    pf <- proj_ptc_full(S, F, prm_t, V0f, sch_p, fac, dv)$B
-    dual <- sum(e$fP * Wd) / 1e6
+    pf <- proj_ptc_full(S, F, prm_t, variants, sch_p, fac, dv)$B
+    dual <- sum(e$fP * dual_weights) / 1e6
     extra <- c(extra, list(ptc_full_outlay_nominal_b = pf * ixy$I, d_ptc_full_nominal_b = (pf - ptcf_b) * ixy$I,
                            d_ptc_full_2026inc_b = pf - ptcf_b, dual_esi_mcd_modeled = dual, level_MCD_any_source = tot[["MCD"]] + dual,
                            d_medicaid_any_source = (tot[["MCD"]] + dual) - (tot_b[["MCD"]] + dual_b)))
@@ -245,7 +257,7 @@ for (yr in years) {
                              po_q = e$po$q, po_pi = S$po$pi_rate))
     }
     if (fixp_on && !is.null(dv)) {
-      ef <- eval_both_offers(S, F, prm_t, sch_p, bl$factors, V0f, dv)
+      ef <- eval_both_offers(S, F, prm_t, sch_p, bl$factors, variants, dv)
       tf <- proj_modeled(ef) + held[groups]
       extra <- c(extra, list(d_insured_fixprem = -(tf[["UN"]] - tot_b[["UN"]]), d_marketplace_fixprem = tf[["MKT"]] - tot_b[["MKT"]]))
     }
@@ -263,31 +275,38 @@ for (yr in years) {
   need_eo <- any(c("perm_offers", "s3385_offers", "grid_low", "grid_mid") %in% scen) && (any(c("perm_offers", "grid_low", "grid_mid") %in% scen) || yr <= 2028)
   if (need_eo) {
     eoh <- timed("offer_setup", list(V0 = eo_setup(S, F, prm_t), h = eo_holders(inp$p, S, F, prm_t)))
-    run_eo <- function(kap, sch_p = enh) eo_scenario(S, F, prm_t, cl, sch_p, R0, kap, V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0)
-    if ("perm_offers" %in% scen) {
-      e <- timed("perm_offers", run_eo(prm$offer_kappa))
+    gain <- if (isTRUE(prm_t$offer_two_way)) timed("gain_universe", eo_gain_universe(S, F, inp$p, prm_t, ob$plans))
+    run_eo <- function(response, sch_p) {
+      e <- eo_scenario(S, F, prm_t, cl, sch_p, R0, eo_kappa(prm_t, response),
+                       V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0, gain = gain,
+                       verbose = "--trace-offers" %in% opts)
       fac <- if (is.null(e$factors)) e$phi else e$factors
-      dv <- eo_drop_vectors(e$holders, S, F)
-      e_nd <- if (led_on || po_on) ledger_fixed_offer_eval(S, F, prm_t, enh, fac, e, dv) else NULL
-      out <- rbind(out, pol("perm_offers", e, fac,
-                            list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa),
-                            dv = dv, e_nd = e_nd))
-      if (po_on) pair_e[["perm_offers"]] <- list(e = e, e_nd = e_nd, sched = enh)
+      dv <- if (is.null(gain)) eo_drop_vectors(e$holders, S, F) else e$dv
+      e_nd <- if (led_on || po_on) {
+        if (is.null(gain)) ledger_fixed_offer_eval(S, F, prm_t, sch_p, fac, e, dv)
+        else eval_both(S, F, prm_t, sch_p, fac)
+      }
+      list(e = e, fac = fac, dv = dv, e_nd = e_nd)
     }
-    # Scenario grid (docs/research/decisions/grid_decisions.md): low and mid arms, permanent offer response; the high arm is perm_offers.
-    # Grid schedules are fixed in every year, like enhanced. Only run when named; the default scenario list is unchanged.
-    for (ga in intersect(c("grid_low", "grid_mid"), scen)) {
-      gs <- grid_schedules()[[sub("^grid_", "", ga)]]
-      e <- timed(ga, run_eo(prm$offer_kappa, gs))
-      out <- rbind(out, pol(ga, e, if (is.null(e$factors)) e$phi else e$factors,
-                            list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa),
-                            dv = eo_drop_vectors(e$holders, S, F), sch_p = gs))
-    }
-    if ("s3385_offers" %in% scen && yr <= 2028) {
-      e <- timed("s3385_offers", run_eo(prm$offer_kappa_temp))
-      out <- rbind(out, pol("s3385_offers", e, if (is.null(e$factors)) e$phi else e$factors,
-                            list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa_temp),
-                            dv = eo_drop_vectors(e$holders, S, F)))
+    offer_runs <- intersect(c("perm_offers", "grid_low", "grid_mid", "s3385_offers"), scen)
+    for (label in offer_runs) {
+      temporary <- label == "s3385_offers"
+      if (temporary && yr > 2028) next
+      response <- if (temporary) "temp" else "perm"
+      sch_p <- if (startsWith(label, "grid_")) grid_schedules()[[sub("^grid_", "", label)]] else enh
+      run <- timed(label, run_eo(response, sch_p))
+      e <- run$e
+      extra <- list(offers_lost_m = e$passes[.N, offers_lost_m],
+                    kappa = if (temporary) prm_t$offer_kappa_temp else prm_t$offer_kappa)
+      if (!is.null(gain)) extra$offers_gained_m <- e$passes[.N, gained_m]
+      if (!is.null(prm_t$synthetic_firms_file)) {
+        extra$kappa <- NULL
+        ks <- eo_kappa(prm_t, response)
+        extra <- c(extra, setNames(as.list(ks), paste0("kappa_", names(ks))))
+      }
+      out <- rbind(out, pol(label, e, run$fac, extra, dv = run$dv, sch_p = sch_p,
+                            Sx = gain$S, Fx = gain$F, e_nd = run$e_nd))
+      if (po_on && label == "perm_offers") pair_e[[label]] <- list(e = e, e_nd = run$e_nd, sched = sch_p)
     }
   }
   # ---- Public option (R/28_public_option.R): po / po_enh (current-law / enhanced credits), *_offers add the permanent offer response ----

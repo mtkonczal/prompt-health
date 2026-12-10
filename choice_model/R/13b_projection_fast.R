@@ -35,8 +35,8 @@
 
 # ---- Family: decomposed OOP moments for one coverage assignment -----------------------------------
 # Mirrors fm_oop_moments() (08_family_utility.R) term by term but keeps the
-# uninsured spending U separate from the r-homogeneous part A. Only the 2019
-# form and generosity off are supported (plans carry no gen_m_oop).
+# uninsured spending U separate from the r-homogeneous part A. The log
+# form keeps the state draws as well as their first two moments.
 fm_oop_parts <- function(fam, cover, plan, prm, esi_single = NULL) {
   mem <- fam$mem; Sp <- fam$Sp; h <- mem$h
   isF <- cover == "F"; isS <- cover == "S"; isMD <- cover %in% c("M", "D"); isU <- cover == "U"
@@ -50,9 +50,11 @@ fm_oop_parts <- function(fam, cover, plan, prm, esi_single = NULL) {
   if (any(isS)) A <- A + rowsum(oop(Sp, D = esi_single$D, c0 = 1, c1 = esi_single$c1, M = esi_single$M) * isS, h, reorder = TRUE)
   A <- A + prm$mcd_oop_share * rowsum(Sp * isMD, h, reorder = TRUE)
   out <- list(eA = rowMeans(A), aa = rowMeans(A^2), R = ncol(A), hasU = FALSE)
+  if (identical(prm$utility_form, "2021")) out$A <- A
   if (any(isU)) {
     U <- rowsum(Sp * isU, h, reorder = TRUE)
     out[c("eU", "au", "uu")] <- list(rowMeans(U), rowMeans(A * U), rowMeans(U^2))
+    if (identical(prm$utility_form, "2021")) out$U <- U
     out$hasU <- TRUE
   }
   out
@@ -85,7 +87,9 @@ fm_parts_moments <- function(parts, g, r) {
     } else {
       e <- r * x$eA; m2 <- r^2 * x$aa
     }
-    list(e = e, v = pmax(m2 - e^2, 0) * x$R / (x$R - 1))
+    out <- list(e = e, v = pmax(m2 - e^2, 0) * x$R / (x$R - 1))
+    if (!is.null(x$A)) out$O <- if (x$hasU) r * (x$A + g * x$U) else r * x$A
+    out
   })
 }
 
@@ -109,12 +113,10 @@ proj_plan_table <- function(prm) {
 proj_hom_static_ok <- function(inp) {
   prm <- inp$prm; p26 <- inp$prm26; r <- inp$ix$r; bad <- character(0)
   if (is.null(p26)) return("inp$prm26 missing (build inputs with proj_inputs())")
-  if (!identical(prm$utility_form, "2019")) bad <- c(bad, "utility_form is not 2019")
   if (!is.null(inp$po)) bad <- c(bad, "public option run (inp$po set): the fast path is not validated with the public plan, full rebuild")
   if (isTRUE(prm$generosity)) bad <- c(bad, "generosity on (induced spending depends on weighted AV)")
   if (isTRUE(prm$un_wealth)) bad <- c(bad, "un_wealth on (liquid-asset cap is a fixed dollar amount)")
-  if (!cm_esi_is_flat(prm)) bad <- c(bad, "esi_contrib_mode is not flat (per-offer contributions are fixed 2026 dollars, not r-scaled)")
-  if (isTRUE(prm$fam_ecd_shifter)) bad <- c(bad, "fam_ecd_shifter is on (T3d is a base-year switch)")
+  if (!cm_esi_is_flat(prm)) bad <- c(bad, "esi_contrib_mode is not flat (per-offer contributions use the full rebuild)")
   if (isTRUE(prm$sg_par)) bad <- c(bad, "sg_par is on (Stage 2 Route S is a base-year switch)")
   if (!is.infinite(prm$un_cap[["c0"]])) bad <- c(bad, "finite uninsured cap (fixed dollars)")
   if (!is.finite(r) || r <= 0) bad <- c(bad, "r_t not positive and finite")
@@ -196,6 +198,13 @@ proj_hom_prepare <- function(S26, F26, prm26, tol = 1e-9) {
   chk <- fm_parts_moments(parts, g26, 1)
   dev <- max(vapply(names(chk), function(a) max(abs(chk[[a]]$e - F26$mom[[a]]$e) / pmax(abs(F26$mom[[a]]$e), 1),
                                                 abs(chk[[a]]$v - F26$mom[[a]]$v) / pmax(abs(F26$mom[[a]]$v), 1)), numeric(1)))
+  if (identical(prm26$utility_form, "2021")) {
+    dev <- max(dev, vapply(names(chk), function(a) {
+      ref <- F26$mom[[a]]$O
+      if (is.null(ref)) return(Inf)
+      max(abs(chk[[a]]$O - ref) / pmax(abs(ref), 1))
+    }, numeric(1)))
+  }
   if (!all(names(chk) %in% names(F26$mom)) || dev > tol) {
     warning(sprintf("proj_hom_prepare: 2026 recombination deviates from F26$mom by %.3g; fast path disabled.", dev), call. = FALSE)
     return(NULL)
@@ -235,5 +244,11 @@ proj_hom_singles_mom <- function(S26, sg, plans, prm, r) {
   m0 <- S26$mom
   sc <- function(m) list(e = r * m$e, v = r^2 * m$v)
   O_un <- uninsured_cost(sg$S, sg$d$fpl, sg$d$income, prm, liq = sg$d$liq, nw = sg$d$networth)
-  list(plan = lapply(m0$plan[plans$plan], sc), un = oop_moments(sg$P, O_un), mcd = sc(m0$mcd))
+  out <- list(plan = lapply(m0$plan[plans$plan], sc), un = oop_moments(sg$P, O_un), mcd = sc(m0$mcd))
+  if (identical(prm$utility_form, "2021")) {
+    out$O <- lapply(m0$O, function(z) z * r)
+    out$O$UN <- O_un
+    out$P <- sg$P
+  }
+  out
 }

@@ -262,7 +262,7 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
 # ---- 4c. Variant premiums, utilities and pool pieces at one evaluation ------------------------------------------------
 mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fac, P_mbi) {
   kk <- MF$kk; hu <- MF$sub$hiu; H <- length(kk)
-  fv <- tier_factor(fac); b21 <- hu$base21; rat <- tier_ratio(hu$GESTFIPS, prm_core)
+  fv <- tier_factor(fac); b21 <- hu$base21; rat <- tier_ratio(hu$GESTFIPS, prm_core, hu)
   elig_h <- hu$ptc_base_elig & hu$fpl_proj <= sched$max_fpl
   ptcf <- function(el, rate) ptc_amount(el & rate > 0, hu$fpl_proj, hu$magi_proj, b21 * fv[["S"]] * rate, 1, sched)
   csrf <- function(el, ptc) data.table::fcase(el & ptc > 0 & hu$fpl_proj <= 150, "S94", el & ptc > 0 & hu$fpl_proj <= 200, "S87",

@@ -56,3 +56,28 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R
 - `validation/` — Held-out validation scripts (`validate.R`, `credit_check.R`, `diagnose_esi.R`, `oep_2025_2026_change.R`).
 - `analysis/` — Active Phase 5 MediKids runners; historical Session 5–15d and Phase 2–4 scripts live in `analysis/archive/`.
 - `output/` — **Gitignored runtime output directory** (CSVs, RDS, logs). Put prose reports in `docs/research/` and curated headline tables in `results/`.
+
+## Phase 2 candidate
+
+Use `choice_model/config/rebaseline_phase2.R` for the structural candidate. It inherits the civilian Phase 1 base, statewide FMAP, and BHP and Section 1332 accounting. Phase 3 will fit responsiveness to literature and lock the default.
+
+- The 2021 model uses separate single and family scales, a $1,000 floor per equivalent adult, and one SCF cash cap per HIU draw. The initial scales both equal 27 pending independent calibration. The employer calculation holds plan availability, spending, and schedule terms fixed under the compensating transfer. If the log consumption floor puts the no-offer target below the attainable range, the solver uses the cash-exhaustion bound.
+- Synthetic firms use the 2025 MEPS-IC margins and the 2022 Census SUSB employment weights. CPS NOEMP already counts all locations. The public tables publish size-by-industry and size-by-low-wage rates separately. The build combines their log-odds contrasts and pools flagged cells. Size-specific offer slopes are provisional.
+- CMS PY2026 county selections weight the rating-area draw. Alaska's ZIP3 areas use Census ZCTA land overlap to allocate county selections. The Rate PUF supplies age-21 prices and issuer counts. Under D78, SBM states continue to use the state-level fallback.
+- The 2025 backcast build uses the 2025 CPS ASEC, 2024 tax and income years, 2025 coverage law and CMS controls. The default keeps raw CMS enrollment. Set the build's argument to `2300000` for the improper-enrollment sensitivity. The 2026 ASEC remains a separate sensitivity under D79.
+
+Build inputs from the repository root after staging the files listed in the corresponding data provenance notes.
+
+```bash
+python3 choice_model/data_build/stage_meps_ic_2025.py \
+  data/raw/meps_ic_2025_2026-12-09 data/raw/meps_ic_2025_2026-12-09/offer_margins.csv
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/data_build/build_synthetic_firms.R
+
+python3 choice_model/data_build/stage_rating_area_weights.py \
+  data/raw/cms_rating_areas_2026-12-09 \
+  'data/raw/cms_oep_2026_2026-11-25/unzipped/2026 OEP County-Level Public Use File.csv' \
+  choice_model/data/exchange_py2026_rating_areas.csv \
+  data/raw/cms_rating_areas_2026-12-09/area_weights.csv
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/data_build/assign_rating_areas.R
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript base_file/build_2025_v6.R
+```

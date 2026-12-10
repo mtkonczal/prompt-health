@@ -8,9 +8,9 @@
 # liquid assets (2025 dollars) hot-decked onto every HIU of base file v4 by
 # predictive mean matching (method and validation in base_file/R/12_wealth.R
 # and choice_model/README.md, "Wealth-based uninsured cost"). Every member of
-# an HIU carries the HIU's wealth; a family's cap and theta(w) apply to each
-# uninsured member separately (as the income cap always has). Flagged: a
-# family-level cap would be closer to CBO's household budget logic.
+# an HIU carries the HIU's wealth. The 2021 form applies the cap and theta
+# to all uninsured spending in an HIU draw. The 2019 form retains its
+# member-level convention.
 # prm$wealth_file sets the file (path relative to the project root); no environment read.
 # =============================================================================
 
