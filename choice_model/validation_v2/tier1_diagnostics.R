@@ -88,7 +88,7 @@ child_crowdout <- function(bc, people) {
   -sum(changes[c("ESI", "MKT", "OFF")]) / changes[["MCD"]]
 }
 
-gross_cost_offers <- function(people, prm, x) {
+offer_diagnostics <- function(people, S, F, prm, sched, x, run) {
   firms <- readRDS(prm$synthetic_firms_file)
   crosswalk <- tier1_offer_crosswalk("data/raw/susb_2022_2026-12-09/enterprise_sizes.txt")
   workers <- firms$workers
@@ -98,12 +98,32 @@ gross_cost_offers <- function(people, prm, x) {
   contributions <- cm_esi_contrib(prm, noemp, ranks(workers$pid))
   signal <- eo_firm_changes(firms, workers$pid, -0.1 * (contributions$s_tot - contributions$s_ee))
   kappa <- c(x$kappa_lt100, x$kappa_100_999, x$kappa_1000p)
-  tier1_offer_moments(signal, kappa, firms, crosswalk)
+  gross_census <- tier1_offer_moments(signal, kappa, firms, crosswalk)
+  bins <- rownames(crosswalk)
+  identity <- diag(length(bins))
+  dimnames(identity) <- list(bins, bins)
+  gross_sizes <- tier1_offer_moments(signal, kappa, firms, identity)
+
+  gl <- cbind(lt100 = c(1, 1, 0, 0), s100_999 = c(0, 0, 1, 0), s1000p = c(0, 0, 0, 1))
+  rownames(gl) <- bins
+  tax_price <- tier1_firm_signal(people, S, F, prm, sched, firms)
+  tax_sizes <- tier1_offer_moments(tax_price, kappa, firms, gl)
+  comparisons <- rbind(
+    data.table(benchmark = "Urban HIPSM", size_group = bins, price = "gross employer cost",
+               model = as.numeric(gross_sizes), reference_lower = c(-1.16, -0.40, -0.21, NA),
+               reference_upper = c(-0.45, -0.30, -0.047, NA)),
+    data.table(benchmark = "Gruber and Lettau WP Table 4", size_group = colnames(gl),
+               price = "after-tax price", model = as.numeric(tax_sizes),
+               reference_lower = c(-0.617, -0.047, NA), reference_upper = c(-0.617, -0.047, NA))
+  )
+  fwrite(comparisons, file.path(run, "tier1_offer_comparisons.csv"))
+  gross_census
 }
 
 # The child diagnostic requires the exact external threshold input. The other
 # diagnostic outputs are saved first so they survive an unavailable input.
-results <- data.table(moment = c("worker_esi_takeup", paste0("gross_cost_", names(gross <- gross_cost_offers(people, prm, x)))),
+gross <- offer_diagnostics(people, S, F, prm, sched, x, run)
+results <- data.table(moment = c("worker_esi_takeup", paste0("gross_cost_", names(gross))),
                       value = c(worker_takeup(S, F, base, prm), unname(gross)),
                       lower = c(-0.10, NA_real_, NA_real_, NA_real_),
                       upper = c(-0.03, NA_real_, NA_real_, NA_real_))
