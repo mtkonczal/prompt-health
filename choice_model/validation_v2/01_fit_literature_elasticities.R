@@ -6,6 +6,12 @@ for (f in c("tier1_household.R", "tier1_offer_crosswalk.R", "tier1_offer_experim
   source(file.path("choice_model", "validation_v2", f))
 }
 
+fast_gnl <- identical(Sys.getenv("TIER1_FAST_GNL"), "1")
+if (fast_gnl) {
+  source("choice_model/validation_v2/tier1_gnl.R")
+  stopifnot(tier1_enable_gnl_kernel())
+}
+
 args <- commandArgs(TRUE)
 if (!length(args) %in% 2:3) {
   stop("Usage: Rscript 01_fit_literature_elasticities.R OUTPUT_DIR MAX_EVAL [PRIOR_TRACE]")
@@ -86,6 +92,12 @@ if (length(args) == 3L) {
   }
 }
 
+if (fast_gnl && length(args) == 3L) {
+  x <- c(27, 0.10)
+  stopifnot(max(abs(evaluate(x)$demand - cache[[key_at(x)]])) < 1e-8)
+  cat("Compiled GNL reproduced the recorded Phase 2 moments.\n")
+}
+
 measure <- function(x) {
   key <- key_at(x)
   if (exists(key, cache, inherits = FALSE)) return(cache[[key]])
@@ -118,12 +130,7 @@ for (b in c(27, lower[1], 128, upper[1])) {
   for (t in c(0.10, 0, 1)) measure(c(b, t))
 }
 loss <- function(z) block_loss(measure(decode(z)))
-starting <- trace[which.min(loss), c(beta, theta)]
-fit <- nloptr::nloptr(encode(starting), loss, lb = c(0, 0), ub = c(1, 1),
-                     opts = list(algorithm = "NLOPT_LN_SBPLX", maxeval = budget, xtol_rel = 0.004))
-
-# If an evaluated interval brackets the pin, explicitly search for a solution
-# with the pin enforced. Retain both the compromise and any pinned results.
+# Try the pin first. Search for an unpinned compromise only if necessary.
 pool_range <- range(trace$market_loss_ratio)
 if (pool_range[1] <= pool_target + pool_tolerance && pool_range[2] >= pool_target - pool_tolerance) {
   pool_eq <- function(z) (measure(decode(z))[["market_loss_ratio"]] - pool_target) / pool_tolerance
@@ -137,6 +144,14 @@ if (pool_range[1] <= pool_target + pool_tolerance && pool_range[2] >= pool_targe
     opts = list(algorithm = "NLOPT_LN_COBYLA", maxeval = budget, xtol_rel = 0.001))
 } else {
   pin <- list(message = "The evaluated pressure points and compromise search did not bracket the pin.")
+}
+
+if (any(abs(trace$market_loss_ratio - pool_target) <= pool_tolerance)) {
+  fit <- list(message = "A pinned point was evaluated. The unconstrained fallback was skipped.")
+} else {
+  starting <- trace[which.min(loss), c(beta, theta)]
+  fit <- nloptr::nloptr(encode(starting), loss, lb = c(0, 0), ub = c(1, 1),
+                       opts = list(algorithm = "NLOPT_LN_SBPLX", maxeval = budget, xtol_rel = 0.004))
 }
 
 moment_cols <- names(target)

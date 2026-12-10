@@ -64,3 +64,36 @@ poorer <- one
 poorer$shift[,] <- -1
 stopifnot(eo_log_cv(one, poorer, 1L, floor) == one$income)
 cat("CV floor checks passed\n")
+
+# Test the Tier 1 shock against closed-form CV in isolated offer states. Net
+# employee cost rises $10 and net wages without the offer rise another $10.
+local({
+  source("choice_model/R/08_family_utility.R", local = TRUE)
+  source("choice_model/validation_v2/tier1_household.R", local = TRUE)
+  source("choice_model/validation_v2/tier1_offer_experiment.R", local = TRUE)
+  make_state <- function(alts, active, income, employee_price) {
+    cost <- setNames(numeric(length(alts)), alts)
+    cost[active] <- employee_price
+    contribution <- matrix(cost, 1L, dimnames = list(NULL, alts))
+    list(income = income, C = contribution,
+         costs = setNames(lapply(alts, function(a) matrix(0, 1L, 1L)), alts), weights = 1,
+         scale = 1, beta = 27, A = matrix(alts == active, 1L, dimnames = list(NULL, alts)),
+         shift = contribution * 0, nest = alts, mu = setNames(rep(1, length(alts)), alts))
+  }
+  eo_s_eval <- function(S, d, prm, sched, phi, no_offer, cv) {
+    if (no_offer) make_state(c("UN", "ESI"), "UN", 10100, 0)
+    else make_state(c("UN", "ESI"), "ESI", 10000, 100)
+  }
+  eo_f_eval <- function(F, fam, prm, sched, phi, dropped, cv) {
+    if (!length(dropped)) make_state(fm_alts, "S1", 10000, 100)
+    else make_state(fm_alts, "UN", 10100, 0)
+  }
+  cm_esi_pt_singles_w <- function(d, prm) 125
+  cm_esi_pt_hiu_w <- function(fam, prm, k) 125
+  S <- list(d = data.frame(mtr = 0.2))
+  F <- list(fam = list(hiu = data.frame(mtr1 = 0.2, mtr2 = 0.2, offer1 = TRUE, offer2 = FALSE)))
+  targets <- data.frame(row = rep(1L, 3), src = c("s", "f1", "f2"))
+  changes <- tier1_offer_changes(S, F, list(), list(log_cons_floor = 1000), NULL, targets)
+  stopifnot(max(abs(changes + 20)) < 1e-7)
+  cat("Tier 1 tax-price shock changed worker CV by the expected amount\n")
+})

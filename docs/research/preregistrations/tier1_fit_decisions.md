@@ -20,3 +20,7 @@ Search beta from 1 to 512 on a log scale and theta from zero to one. Profile the
 ## December 10 addendum on computation
 
 The first two Option A evaluations verified the employer shock and showed the pool pin is bracketed at beta 27. Resume with the same targets, weights, bounds, and household grid. The offer slopes do not enter the fixed-offer household experiments or the pool pin, and their squared penalty is nonnegative. Search the household and pool objective first, using both completed evaluations as cache entries. Then solve for the offer slopes at the selected household vector. Accept this shortcut only if the employer block penalty is below 10⁻⁸, which makes the household objective a tight lower bound on the profiled joint objective there. If it is larger, run the joint profile before reporting a compromise. Compute finite differences of the full moment vector with the other parameters held fixed. This addendum uses Tier 1 evaluations only.
+
+## December 10 addendum on serial runtime
+
+Try the constrained solver first once the grid brackets the pin. Run the unconstrained compromise search if the constrained search finds no point within the declared pin tolerance. An optional compiled GNL kernel evaluates the same log-space probabilities to reduce serial runtime. When reusing completed R evaluations, require agreement within 10⁻¹² on deterministic synthetic probability checks and within 10⁻⁸ on all Phase 2 household moments and the pool ratio. Keep the same grid, target definitions, weights and pass bands.
