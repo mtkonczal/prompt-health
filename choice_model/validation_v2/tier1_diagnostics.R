@@ -52,13 +52,16 @@ child_destinations <- function(S, F, e, pids) {
   categories <- c("MCD", "ESI", "MKT", "OFF", "UN")
   sc <- cbind(e$sP[, c("MCD", "ESI")], MKT = rowSums(e$sP[, tier1_market_s]),
               OFF = rowSums(e$sP[, c("oB", "oS", "oG")]), UN = e$sP[, "UN"])
-  totals <- colSums(sc[singles, , drop = FALSE] * S$d$wgt[singles])
+  totals <- c(colSums(sc[singles, , drop = FALSE] * S$d$wgt[singles]), DUAL = 0)
   for (a in fm_alts) {
     cv <- fm_member_cover(m, a)
     type <- fm_member_type(a, cv)
     w <- m$wgt * e$fP[m$h, a]
     for (cat in categories) totals[cat] <- totals[cat] + sum(w[type == cat | (cat == "MCD" & cv == "D")])
+    totals["DUAL"] <- totals["DUAL"] + sum(w[cv == "D"])
   }
+  stopifnot(abs(sum(totals[categories]) - totals[["DUAL"]] -
+                  sum(S$d$wgt[singles]) - sum(m$wgt)) < 1e-5)
   totals
 }
 
@@ -82,7 +85,8 @@ child_crowdout <- function(bc, people) {
   e <- eval_both(scenario$S, scenario$F, bc$prm, bc$sched_base, 1)
   changes <- child_destinations(scenario$S, scenario$F, e, children) -
     child_destinations(bc$S, bc$F, bc$base_eval, children)
-  stopifnot(changes[["MCD"]] > 0)
+  stopifnot(changes[["MCD"]] > 0,
+            abs(sum(changes[names(changes) != "DUAL"]) - changes[["DUAL"]]) < 1e-5)
   fwrite(data.table(coverage = names(changes), change_people = as.numeric(changes)),
          file.path(run, "tier1_child_coverage.csv"))
   -sum(changes[c("ESI", "MKT", "OFF")]) / changes[["MCD"]]

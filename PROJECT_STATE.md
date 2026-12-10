@@ -19,7 +19,7 @@ Phase 3 has started on `v0.2-rebaseline` from Phase 2 commit `460f2d0`. The Phas
 
 ## Phase 3 and next phase
 
-3. D80 and D81 supersede the original Phase 3 scope and prospective target. The earlier after-credit search was exploratory and stopped before any lock or held-out run. D82 approves the Census employer-size crosswalk. D83 approves the 1.0267 allowed-claims proxy with its numerator and premium-vintage gaps disclosed. Use the full model pool, including mixed ESI–Marketplace families, in the registered fit. If all fit bands clear, commit the frozen config and the prospective and Tier 2 preregistrations. Tier 2 will run the expiration case with §71302 omitted, vintage-flagged silver loading, and the conditional unwinding diagnostic. ARPA is deferred. [Source checks](docs/research/designs/phase3_tier1_source_checks.md)
+3. **Tier 1 gate failed.** Option A reached the D83 pool pin using the full 2026 pool, including mixed families. Six of ten registered moments cleared, including all three offer targets. Four Tebaldi age bands missed despite local rank five. The configuration is unlocked. An owner ruling is required to resume validation past this gate. Tier 2 and the prospective registration await a successful lock. D80 defers ARPA and §71302 from Tier 2. [Fit results](docs/research/results/phase3_tier1_fit_2026-12-10.md) · [Source checks](docs/research/designs/phase3_tier1_source_checks.md)
 4. Complete and compare five policy areas, including an employer-open Public Option. Run stress and uncertainty checks and verify the release manifest.
 
 ## Records

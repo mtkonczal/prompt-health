@@ -1,0 +1,6 @@
+moment,value,lower,upper
+worker_esi_takeup,-0.0832208417904512,-0.1,-0.03
+gross_cost_offer_0_49,-2.26866967023037,,
+gross_cost_offer_50_499,-0.581797445881304,,
+gross_cost_offer_500_plus,-0.180220757144592,,
+child_chip_crowdout,0.538670153628118,0.25,0.55
