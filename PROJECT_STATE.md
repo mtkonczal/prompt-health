@@ -8,7 +8,7 @@ Release a reproducible v0.2 with empirically calibrated behavior, a locked confi
 
 ## Now
 
-Phase 2 is complete on `v0.2-rebaseline`, starting from Phase 1 commit `d74bd92`. The Phase 2 exit gates passed and work stopped at the Phase 3 boundary. Phase 1 passed 37 active checks in C and UTF-8. Its local record is `choice_model/output/phase1-gates-20261209-063322/status.json`.
+Phase 3 has started on `v0.2-rebaseline` from Phase 2 commit `460f2d0`. The Phase 2 exit gates passed. Phase 1 passed 37 active checks in C and UTF-8. Its local record is `choice_model/output/phase1-gates-20261209-063322/status.json`.
 
 - **Candidate.** [Phase 2 config](choice_model/config/rebaseline_phase2.R) uses 2021 expected log utility, a household SCF cash cap, exact-CV employer WTP for bracketed roots, two-way offers and size-bin ESI contributions, regularized statutory and reporter Medicaid shifters, family-glitch and dual-child shifters, and HealthCare.gov rating areas. Phase 3 will fit the responsiveness parameters and lock the default.
 - **Firm inputs.** D79's 2025 MEPS-IC Series I, V, and VII and the 2022 SUSB enterprise-size tables are staged. The public margins support separate size-by-industry and size-by-low-wage rates. The build estimates their joint rate. The synthetic-firm diagnostic protocol was committed as `6beb8ca` before execution.
@@ -17,9 +17,9 @@ Phase 2 is complete on `v0.2-rebaseline`, starting from Phase 1 commit `d74bd92`
 - **Backcast inputs.** `asec2025_persons_v6.rds` passed audit with 142,125 records, 2024 income and tax law, and 2025 coverage eligibility and CMS controls. The build preserves reported citizenship for 158 naturalized citizens and recalculates the 119 affected households. The existing lawful-nongroup relabeling maps 21.624M to Marketplace coverage against a 21.710M CMS level target. The expansion-state share is 63.7% against 47.2% in CMS data. D79 keeps the reweighted 2026 ASEC as a sensitivity. [Build and audit details](docs/research/results/phase2_structural_verification.md#2025-backcast-base)
 - **Governance.** `archive/v0.1.10-d72` preserves `6aee801`. The archived public-option score batch is canceled. Create one fixture after the owner locks the v0.2 default. Replacements require an owner ruling. Seek technical review before a foundation pitch.
 
-## Next phases
+## Phase 3 and next phase
 
-3. Fit independently to literature moments, lock the candidate, and run the four historical backcasts without refitting. Use statutory drift as the primary scoring baseline with CBO alignment for matched comparisons.
+3. D80 and D81 supersede the original Phase 3 scope and prospective target. The earlier after-credit search was exploratory and stopped before any lock or held-out run. Option A is at source verification. Resolve the employer-size crosswalk and the 1.0267 pool definition before committing the fit preregistration and launching the optimizer. If all fit bands clear, commit the frozen config and the prospective and Tier 2 preregistrations. Tier 2 will run the expiration case with §71302 omitted, vintage-flagged silver loading, and the conditional unwinding diagnostic. ARPA is deferred. [Source checks](docs/research/designs/phase3_tier1_source_checks.md)
 4. Complete and compare five policy areas, including an employer-open Public Option. Run stress and uncertainty checks and verify the release manifest.
 
 ## Records
