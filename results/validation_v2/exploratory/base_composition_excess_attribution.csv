@@ -1,0 +1,61 @@
+base,fpl_concept,oep_reference,kind,step,value_pp
+2025,annual,OEP_2025,level,OEP_400plus_share,6.99269709008916
+2025,annual,OEP_2025,level,CMS_PY2024_400plus_share,7.28474302762558
+2025,annual,OEP_2025,level,S0_400plus_share,31.8790184427824
+2025,annual,OEP_2025,level,S1_400plus_share,32.2242733878966
+2025,annual,OEP_2025,level,S2_400plus_share,35.697111821834
+2025,annual,OEP_2025,level,S3_400plus_share,28.6284320294475
+2025,annual,OEP_2025,pp_step,S0_minus_OEP,24.8863213526933
+2025,annual,OEP_2025,pp_step,S1_minus_S0,0.345254945114148
+2025,annual,OEP_2025,pp_step,S2_minus_S1,3.47283843393748
+2025,annual,OEP_2025,pp_step,S3_minus_S2,-7.06867979238658
+2025,annual,OEP_2025,pp_step,TOTAL_S3_minus_OEP,21.6357349393583
+2025,annual,OEP_2025,pp_step,check_sum_of_steps_minus_total,-2.77555756156289e-15
+2025,annual,OEP_2025,pp_step,"extra_S1p_minus_S0 (drop held-constant, person-file FPL)",0.392953453301237
+2025,annual,OEP_2025,pp_step,"extra_S1_minus_S1p (person-file FPL to model FPL, same people)",-0.0476985081870884
+2025,annual,OEP_2025,pp_step,S3_minus_CMS_PY2024,21.3436890018219
+2025,projected,OEP_2025,level,OEP_400plus_share,6.99269709008916
+2025,projected,OEP_2025,level,CMS_PY2024_400plus_share,7.28474302762558
+2025,projected,OEP_2025,level,S0_400plus_share,12.4385459599317
+2025,projected,OEP_2025,level,S1_400plus_share,12.6643309404297
+2025,projected,OEP_2025,level,S2_400plus_share,14.0214356295778
+2025,projected,OEP_2025,level,S3_400plus_share,14.3715087687395
+2025,projected,OEP_2025,pp_step,S0_minus_OEP,5.44584886984253
+2025,projected,OEP_2025,pp_step,S1_minus_S0,0.225784980497966
+2025,projected,OEP_2025,pp_step,S2_minus_S1,1.35710468914814
+2025,projected,OEP_2025,pp_step,S3_minus_S2,0.350073139161661
+2025,projected,OEP_2025,pp_step,TOTAL_S3_minus_OEP,7.37881167865029
+2025,projected,OEP_2025,pp_step,check_sum_of_steps_minus_total,0
+2025,projected,OEP_2025,pp_step,"extra_S1p_minus_S0 (drop held-constant, person-file FPL)",0.232015539303666
+2025,projected,OEP_2025,pp_step,"extra_S1_minus_S1p (person-file FPL to model FPL, same people)",-0.00623055880570045
+2025,projected,OEP_2025,pp_step,S3_minus_CMS_PY2024,7.08676574111387
+2026,annual,OEP_2026,level,OEP_400plus_share,4.84904867641394
+2026,annual,OEP_2026,level,CMS_PY2024_400plus_share,7.28474302762558
+2026,annual,OEP_2026,level,S0_400plus_share,29.6023273885282
+2026,annual,OEP_2026,level,S1_400plus_share,30.1929757743938
+2026,annual,OEP_2026,level,S2_400plus_share,30.5716408708194
+2026,annual,OEP_2026,level,S3_400plus_share,25.00767482178
+2026,annual,OEP_2026,pp_step,S0_minus_OEP,24.7532787121143
+2026,annual,OEP_2026,pp_step,S1_minus_S0,0.590648385865561
+2026,annual,OEP_2026,pp_step,S2_minus_S1,0.378665096425557
+2026,annual,OEP_2026,pp_step,S3_minus_S2,-5.56396604903932
+2026,annual,OEP_2026,pp_step,TOTAL_S3_minus_OEP,20.1586261453661
+2026,annual,OEP_2026,pp_step,check_sum_of_steps_minus_total,0
+2026,annual,OEP_2026,pp_step,"extra_S1p_minus_S0 (drop held-constant, person-file FPL)",0.661595392587749
+2026,annual,OEP_2026,pp_step,"extra_S1_minus_S1p (person-file FPL to model FPL, same people)",-0.0709470067221885
+2026,annual,OEP_2026,pp_step,S3_minus_CMS_PY2024,17.7229317941545
+2026,projected,OEP_2026,level,OEP_400plus_share,4.84904867641394
+2026,projected,OEP_2026,level,CMS_PY2024_400plus_share,7.28474302762558
+2026,projected,OEP_2026,level,S0_400plus_share,12.2409408663977
+2026,projected,OEP_2026,level,S1_400plus_share,12.5116141378057
+2026,projected,OEP_2026,level,S2_400plus_share,12.8541029902446
+2026,projected,OEP_2026,level,S3_400plus_share,13.5027497427653
+2026,projected,OEP_2026,pp_step,S0_minus_OEP,7.39189218998375
+2026,projected,OEP_2026,pp_step,S1_minus_S0,0.270673271408062
+2026,projected,OEP_2026,pp_step,S2_minus_S1,0.342488852438863
+2026,projected,OEP_2026,pp_step,S3_minus_S2,0.648646752520687
+2026,projected,OEP_2026,pp_step,TOTAL_S3_minus_OEP,8.65370106635136
+2026,projected,OEP_2026,pp_step,check_sum_of_steps_minus_total,0
+2026,projected,OEP_2026,pp_step,"extra_S1p_minus_S0 (drop held-constant, person-file FPL)",0.370087210418171
+2026,projected,OEP_2026,pp_step,"extra_S1_minus_S1p (person-file FPL to model FPL, same people)",-0.0994139390101095
+2026,projected,OEP_2026,pp_step,S3_minus_CMS_PY2024,6.21800671513971
