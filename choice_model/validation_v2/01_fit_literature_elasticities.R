@@ -1,214 +1,182 @@
-# Option A Tier 1. Run from the repository root, with no Tier 2 inputs.
+# D82a Phase 3 fit. Run from the repository root. No Tier 2 evidence is read.
 library(data.table)
 setDTthreads(1L)
 for (f in sort(list.files("choice_model/R", "^[0-9].*[.]R$", full.names = TRUE))) source(f)
-for (f in c("tier1_household.R", "tier1_offer_crosswalk.R", "tier1_offer_experiment.R")) {
+for (f in c("tier1_household.R", "tier1_offer_crosswalk.R", "tier1_offer_experiment.R",
+            "tier1_diagnostic_helpers.R", "tier1_gnl.R")) {
   source(file.path("choice_model", "validation_v2", f))
 }
 
-fast_gnl <- identical(Sys.getenv("TIER1_FAST_GNL"), "1")
-if (fast_gnl) {
-  source("choice_model/validation_v2/tier1_gnl.R")
-  stopifnot(tier1_enable_gnl_kernel())
-}
-
 args <- commandArgs(TRUE)
-if (!length(args) %in% 2:3) {
-  stop("Usage: Rscript 01_fit_literature_elasticities.R OUTPUT_DIR MAX_EVAL [PRIOR_TRACE]")
-}
+if (!length(args) %in% 1:2) stop("Usage: Rscript 01_fit_literature_elasticities.R OUTPUT_DIR [D28C70A_BETA_PROFILE]")
 out <- args[1]
-budget <- as.integer(args[2])
-stopifnot(is.finite(budget), budget > 0L, !dir.exists(out))
+stopifnot(!dir.exists(out))
 dir.create(out, recursive = TRUE)
+stopifnot(tier1_enable_gnl_kernel())
+stopifnot(startsWith(system2("shasum", c("-a", "256", "choice_model/validation_v2/child_income_limits_2026.csv"),
+                            stdout = TRUE),
+                     "df55a7faa283ce5624e79c9181378749fc43d19a6b876b4e6a71d1d0fa82ecb8"))
 
 phase2 <- "choice_model/config/rebaseline_phase2.R"
-defaults <- cm_params_from_config(phase2)
+theta <- 0.025
+defaults <- cm_params_from_config(phase2, un_debt_theta_2021 = theta, un_debt_theta = theta)
+defaults$mu["MKT"] <- defaults$mu_family["MKT"] <- 0.50
 people <- readRDS(cm_base_file(file = defaults$base_file))
+plans <- build_plan_designs(people, defaults)
 firms <- readRDS(defaults$synthetic_firms_file)
 sched <- applicable_pct_schedules()$current_law_2026
 crosswalk <- tier1_offer_crosswalk("data/raw/susb_2022_2026-12-09/enterprise_sizes.txt")
-targets <- fread("choice_model/validation_v2/tier1_target_spec.csv")[role == "fit"]
-targets[, block := fcase(startsWith(moment, "offer"), "offer",
-                          moment == "market_loss_ratio", "pool", default = "demand")]
-targets[, scale := fifelse(block == "pool", abs(1.111043232309 - target), se)]
-targets[, weight := 1 / .N, by = block]
-stopifnot(all(is.finite(targets$scale)), all(targets$scale > 0),
-          all(is.finite(targets$lower)), all(is.finite(targets$upper)))
-target <- setNames(targets$target, targets$moment)
-weight <- setNames(targets$weight / targets$scale^2, targets$moment)
-pool_target <- target[["market_loss_ratio"]]
-pool_tolerance <- 0.00005
-lower <- c(beta = 1, theta = 0)
-upper <- c(beta = 512, theta = 1)
+spec <- fread("choice_model/validation_v2/tier1_target_spec.csv")
+age <- spec[startsWith(moment, "tebaldi_") & !is.na(baseline_enrollment)]
+age_w <- setNames(age$baseline_enrollment, age$moment)
+fitted <- spec[role == "fit"]
+fitted[, block := fifelse(startsWith(moment, "offer_"), "offer", "household")]
+fitted[, scale := fifelse(moment == "tebaldi_overall", upper - target, se)]
+fitted[, weight := 1 / (.N * scale^2), by = block]
+weights <- setNames(fitted$weight, fitted$moment)
+targets <- setNames(fitted$target, fitted$moment)
+stopifnot(abs(weighted.mean(age$target, age_w) - targets[["tebaldi_overall"]]) < 1e-12)
+offer_names <- fitted[block == "offer", moment]
+kappa_names <- c("kappa_lt100", "kappa_100_999", "kappa_1000p")
 
-evaluate <- function(beta_theta, with_offers = FALSE) {
-  prm <- cm_params_from_config(phase2, beta_single_2021 = beta_theta[1],
-                               beta_family_2021 = beta_theta[1],
-                               un_debt_theta_2021 = beta_theta[2])
-  prm$mu["MKT"] <- prm$mu_family["MKT"] <- 0.50
-  plans <- build_plan_designs(people, prm)
-  S <- setup_singles(people, prm, sched, plans)
-  F <- setup_families(people, prm, sched, plans)
-  base <- eval_both(S, F, prm, sched, 1)
-  demand <- tier1_household_moments(S, F, prm, sched, base)
-  signal <- if (with_offers) tier1_firm_signal(people, S, F, prm, sched, firms) else NULL
-  list(demand = demand, signal = signal)
+with_aggregate <- function(m) {
+  young <- names(age_w)[1:2]
+  old <- names(age_w)[4:5]
+  c(m, tebaldi_overall = weighted.mean(m[names(age_w)], age_w),
+    tebaldi_age_gradient = abs(weighted.mean(m[young], age_w[young])) -
+      abs(weighted.mean(m[old], age_w[old])))
+}
+loss <- function(m) sum(weights[names(m)] * (m - targets[names(m)])^2)
+household_loss <- function(m) loss(m[fitted[block == "household", moment]])
+household_margin <- function(m) {
+  x <- m[fitted[block == "household", moment]]
+  h <- fitted[block == "household"]
+  c(x - h$lower, h$upper - x, m[["tebaldi_age_gradient"]])
+}
+household_pass <- function(m) {
+  g <- household_margin(m)
+  all(head(g, -1) >= 0) && tail(g, 1) > 0
 }
 
-offer <- function(signal, kappa) tier1_offer_moments(signal, kappa, firms, crosswalk)
-block_loss <- function(m) sum(weight[names(m)] * (m - target[names(m)])^2)
-profile_offers <- function(signal) {
-  # Optimize in thousandths per dollar to avoid numerical differentiation on
-  # the very small natural scale. The coefficient has no imposed upper cap.
-  fn <- function(z) block_loss(offer(signal, z / 1000))
-  start <- 1000 * defaults$offer_kappa_size[c("lt25", "s100_999", "s1000p")]
-  fit <- optim(start, fn, method = "L-BFGS-B", lower = rep(0, 3),
-               control = list(ndeps = rep(1e-5, 3), maxit = 300))
-  if (fit$convergence != 0L) stop("Offer slope optimization failed: ", fit$message)
-  unname(fit$par) / 1000
+evaluate <- function(beta, full = FALSE) {
+  prm <- defaults
+  prm$beta <- prm$beta_single_2021 <- prm$beta_family_2021 <- beta
+  if (full) {
+    bc <- calibrate_baseline(people, prm, sched, plans)
+    S <- bc$S; F <- bc$F; e <- bc$base_eval
+  } else {
+    S <- setup_singles(people, prm, sched, plans)
+    F <- setup_families(people, prm, sched, plans)
+    e <- eval_both(S, F, prm, sched, 1)
+  }
+  m <- with_aggregate(tier1_household_moments(S, F, prm, sched, e))
+  if (!full) return(m)
+  list(m = m, signal = tier1_firm_signal(people, S, F, prm, sched, firms), bc = bc)
 }
 
 trace <- data.table()
 cache <- new.env(parent = emptyenv())
-full <- new.env(parent = emptyenv())
-demand_names <- targets[block != "offer", moment]
-key_at <- function(x) paste(sprintf("%.10g", unname(x)), collapse = "/")
-record <- function(x, demand) {
-  row <- as.data.table(as.list(c(eval = nrow(trace) + 1L, beta = x[1], theta = x[2],
-                                  loss = block_loss(demand), demand)))
-  trace <<- rbindlist(list(trace, row))
+live <- new.env(parent = emptyenv())
+key <- function(b) sprintf("%.12g", b)
+record <- function(b, m, source) {
+  stopifnot(all(is.finite(m)))
+  row <- as.data.table(c(list(beta = b, loss = household_loss(m), source = source,
+                              household_pass = household_pass(m)), as.list(m)))
+  trace <<- rbind(trace, row)
   fwrite(trace, file.path(out, "tier1_trace.csv"))
-  cache[[key_at(x)]] <- demand
-  print(row[, .(eval, beta, theta, loss, market_loss_ratio, commcare_any_beta)])
-  flush.console()
+  cache[[key(b)]] <- m
+  if (source == "live") live[[key(b)]] <- m
+  message(sprintf("Beta %.6f, household loss %.8f, pass %s", b, row$loss, row$household_pass))
+  m
 }
-if (length(args) == 3L) {
-  original <- fread(args[3])
-  for (i in seq_len(nrow(original))) {
-    row <- original[i]
-    x <- c(row$beta, row$theta)
-    demand <- setNames(unlist(row[, ..demand_names], use.names = FALSE), demand_names)
-    record(x, demand)
+measure <- function(b, require_live = FALSE) {
+  entry <- if (require_live) live[[key(b)]] else cache[[key(b)]]
+  if (!is.null(entry)) return(entry)
+  record(b, evaluate(b), "live")
+}
+grid <- sort(c(seq(35, 85, 5), 57.58087))
+if (length(args) == 2L) {
+  prior <- fread(args[2])[arm == "B" & theta == 0.025]
+  precomputed <- c("commcare_any_beta", names(age_w), "market_loss_ratio")
+  stopifnot(nrow(prior) == length(grid), identical(sort(prior$beta), grid))
+  for (i in seq_len(nrow(prior))) {
+    record(prior$beta[i], with_aggregate(unlist(prior[i, ..precomputed])), "diagnostic")
+  }
+  reference <- cache[[key(57.58087)]]
+  stopifnot(max(abs(measure(57.58087, require_live = TRUE) - reference)) < 1e-8)
+}
+by_grid <- vapply(grid, function(b) household_margin(measure(b)), numeric(5))
+limits <- c(min(grid), max(grid))
+for (i in seq_len(nrow(by_grid))) {
+  g <- by_grid[i, ]
+  limits <- c(limits, grid[g == 0])
+  for (j in which(head(g, -1) * tail(g, -1) < 0)) {
+    boundary <- uniroot(function(b) household_margin(measure(b, require_live = TRUE))[i],
+                        grid[j + 0:1], tol = 0.002, check.conv = TRUE)
+    limits <- c(limits, boundary$root)
   }
 }
-
-if (fast_gnl && length(args) == 3L) {
-  x <- c(27, 0.10)
-  stopifnot(max(abs(evaluate(x)$demand - cache[[key_at(x)]])) < 1e-8)
-  cat("Compiled GNL reproduced the recorded Phase 2 moments.\n")
-}
-
-measure <- function(x) {
-  key <- key_at(x)
-  if (exists(key, cache, inherits = FALSE)) return(cache[[key]])
-  cat(sprintf("Evaluating beta %.7f, theta %.7f\n", x[1], x[2]))
-  flush.console()
-  demand <- evaluate(unname(x))$demand
-  stopifnot(all(is.finite(demand)))
-  record(unname(x), demand)
-  demand
-}
-measure_full <- function(x) {
-  key <- key_at(x)
-  if (exists(key, full, inherits = FALSE)) return(full[[key]])
-  cat(sprintf("Evaluating employer responses at beta %.7f, theta %.7f\n", x[1], x[2]))
-  flush.console()
-  state <- evaluate(unname(x), with_offers = TRUE)
-  stopifnot(max(abs(state$demand - measure(x)[names(state$demand)])) < 1e-9)
-  state$kappa <- profile_offers(state$signal)
-  state$m <- c(state$demand, offer(state$signal, state$kappa))[names(target)]
-  stopifnot(all(is.finite(state$m)))
-  full[[key]] <- state
-  state
-}
-
-# Use log beta to span weak and strong responsiveness. Grid the debt
-# coefficient in its admissible share range before a bounded local search.
-decode <- function(z) c(exp(log(lower[1]) + z[1] * log(upper[1] / lower[1])), z[2])
-encode <- function(x) c(log(x[1] / lower[1]) / log(upper[1] / lower[1]), x[2])
-for (b in c(27, lower[1], 128, upper[1])) {
-  for (t in c(0.10, 0, 1)) measure(c(b, t))
-}
-loss <- function(z) block_loss(measure(decode(z)))
-# Try the pin first. Search for an unpinned compromise only if necessary.
-pool_range <- range(trace$market_loss_ratio)
-if (pool_range[1] <= pool_target + pool_tolerance && pool_range[2] >= pool_target - pool_tolerance) {
-  pool_eq <- function(z) (measure(decode(z))[["market_loss_ratio"]] - pool_target) / pool_tolerance
-  loss_at_pin <- function(z) {
-    m <- measure(decode(z))
-    block_loss(m[names(m) != "market_loss_ratio"])
+limits <- sort(unique(limits))
+admissible <- vapply(seq_len(length(limits) - 1L), function(i) {
+  household_pass(measure(mean(limits[i + 0:1]), require_live = TRUE))
+}, logical(1))
+for (b in limits) measure(b, require_live = TRUE)
+if (any(admissible)) {
+  for (i in which(admissible)) {
+    optimize(function(b) household_loss(measure(b, require_live = TRUE)),
+             limits[i + 0:1], tol = 0.01)
   }
-  start_near_pin <- trace[which.min(abs(market_loss_ratio - pool_target)), c(beta, theta)]
-  pin <- nloptr::nloptr(encode(start_near_pin), loss_at_pin, lb = c(0, 0), ub = c(1, 1),
-    eval_g_ineq = function(z) c(pool_eq(z) - 1, -pool_eq(z) - 1),
-    opts = list(algorithm = "NLOPT_LN_COBYLA", maxeval = budget, xtol_rel = 0.001))
 } else {
-  pin <- list(message = "The evaluated pressure points and compromise search did not bracket the pin.")
+  optimize(function(b) household_loss(measure(b, require_live = TRUE)), range(grid), tol = 0.01)
 }
-
-if (any(abs(trace$market_loss_ratio - pool_target) <= pool_tolerance)) {
-  fit <- list(message = "A pinned point was evaluated. The unconstrained fallback was skipped.")
-} else {
-  starting <- trace[which.min(loss), c(beta, theta)]
-  fit <- nloptr::nloptr(encode(starting), loss, lb = c(0, 0), ub = c(1, 1),
-                       opts = list(algorithm = "NLOPT_LN_SBPLX", maxeval = budget, xtol_rel = 0.004))
-}
-
-moment_cols <- names(target)
-household_targets <- targets[block != "offer"]
-passes <- Reduce(`&`, lapply(seq_len(nrow(household_targets)), function(i) {
-  value <- trace[[household_targets$moment[i]]]
-  value >= household_targets$lower[i] & value <= household_targets$upper[i]
-}))
-pinned <- abs(trace$market_loss_ratio - pool_target) <= pool_tolerance
-best <- if (any(passes)) trace[passes][which.min(loss)] else if (any(pinned)) {
-  trace[pinned][which.min(loss)]
-} else trace[which.min(loss)]
-x <- unlist(best[, .(beta, theta)], use.names = FALSE)
-state <- measure_full(x)
-offer_block <- state$m[targets[block == "offer", moment]]
-if (block_loss(offer_block) > 1e-8) {
-  stop("The employer objective is positive at the best household point. ",
-       "A joint profile search is required before selecting a compromise.")
-}
-k <- state$kappa
-m_at <- function(state, kappa) c(state$demand, offer(state$signal, kappa))[moment_cols]
+qualified <- trace[source == "live" & household_pass == TRUE]
+best <- if (nrow(qualified)) qualified[which.min(loss)] else trace[source == "live"][which.min(loss)]
+b <- best$beta
+state <- evaluate(b, full = TRUE)
+stopifnot(max(abs(state$m - live[[key(b)]])) < 1e-8)
+offer <- function(s, k) tier1_offer_moments(s$signal, k, firms, crosswalk)
+kfit <- optim(1000 * defaults$offer_kappa_size[c("lt25", "s100_999", "s1000p")],
+              function(z) loss(offer(state, z / 1000)), method = "L-BFGS-B",
+              lower = rep(0, 3), control = list(ndeps = rep(1e-5, 3), maxit = 300))
+stopifnot(kfit$convergence == 0L)
+k <- setNames(unname(kfit$par) / 1000, kappa_names)
+offer_loss <- loss(offer(state, k))
+m_at <- function(s, k) c(s$m, offer(s, k))
 center <- m_at(state, k)
-parameter <- c("beta", "theta", "kappa_lt100", "kappa_100_999", "kappa_1000p")
-step <- c(max(0.01 * x[1], 0.01), 0.01, rep(1e-6, 3))
-derivative <- lapply(seq_along(step), function(i) {
-  if (i <= 2L) {
-    a <- b <- x
-    a[i] <- max(lower[i], x[i] - step[i])
-    b[i] <- min(upper[i], x[i] + step[i])
-    return((m_at(measure_full(b), k) - m_at(measure_full(a), k)) / (b[i] - a[i]))
-  }
-  a <- b <- k
-  j <- i - 2L
-  a[j] <- max(0, k[j] - step[i])
-  b[j] <- k[j] + step[i]
-  (m_at(state, b) - m_at(state, a)) / (b[j] - a[j])
+baseline <- evaluate(27)
+h <- 0.01 * b
+db <- (m_at(evaluate(b + h, full = TRUE), k) - m_at(evaluate(b - h, full = TRUE), k)) / (2 * h)
+derivatives <- lapply(seq_along(k), function(i) {
+  a <- z <- k
+  a[i] <- max(0, a[i] - 1e-6)
+  z[i] <- z[i] + 1e-6
+  (m_at(state, z) - m_at(state, a)) / (z[i] - a[i])
 })
-J <- do.call(cbind, derivative)
-colnames(J) <- parameter
-sensitivity <- sweep(J, 2, c(27, 0.10, rep(0.0001, 3)), "*")
-sensitivity <- sweep(sensitivity, 1, sqrt(weight[moment_cols]), "*")
+J <- do.call(cbind, c(list(db), derivatives))
+colnames(J) <- c("beta", kappa_names)
+sensitivity <- sweep(J[names(weights), , drop = FALSE], 2, c(27, rep(0.0001, 3)), "*")
+sensitivity <- sweep(sensitivity, 1, sqrt(weights), "*")
 singular <- svd(sensitivity, nu = 0, nv = 0)$d
 rank <- sum(singular > sqrt(.Machine$double.eps) * singular[1])
-condition <- if (rank == ncol(J)) max(singular) / min(singular) else Inf
-result <- targets[, .(moment, target, lower, upper, se, block, units)]
-result[, `:=`(value = as.numeric(center), gap = as.numeric(center) - target,
-              phase2 = as.numeric(measure(c(27, 0.10))[moment_cols]))]
-result[, within_band := value >= lower & value <= upper]
+condition <- if (rank == 4L) max(singular) / min(singular) else Inf
+
+bc <- state$bc
+m <- c(center, worker_esi_takeup = worker_takeup(bc$S, bc$F, bc$base_eval, bc$prm),
+       child_chip_crowdout = child_crowdout(bc, people, file.path(out, "tier1_child_coverage.csv")))
+result <- spec[moment %in% names(m), .(moment, role, target, lower, upper, se, units)]
+result[, `:=`(value = unname(m[moment]), delta_from_target = unname(m[moment]) - target,
+              beta27_theta025 = unname(baseline[moment]))]
+result[, within_band := fifelse(is.finite(lower) & is.finite(upper), value >= lower & value <= upper, NA)]
+result[moment == "tebaldi_age_gradient", within_band := value > 0]
+passes <- all(result[role %in% c("fit", "gate"), within_band]) && rank == 4L && offer_loss <= 1e-8
 fwrite(result, file.path(out, "tier1_elasticities.csv"))
 fwrite(as.data.table(J, keep.rownames = "moment"), file.path(out, "tier1_jacobian.csv"))
 fwrite(as.data.table(sensitivity, keep.rownames = "moment"), file.path(out, "tier1_scaled_sensitivity.csv"))
-fwrite(as.data.table(as.list(c(setNames(x, parameter[1:2]), setNames(k, parameter[3:5]),
-                                  loss = block_loss(center)))),
+fwrite(as.data.table(as.list(c(beta = b, theta = theta, k, loss = household_loss(center) + offer_loss))),
        file.path(out, "tier1_parameters.csv"))
-writeLines(c(fit$message, pin$message, sprintf("Local rank %d of 5. Condition number %.8g.", rank, condition),
-             sprintf("Evaluated pool range %.8f to %.8f before pin search.", pool_range[1], pool_range[2]),
-             sprintf("All target bands clear: %s.", all(result$within_band))),
-           file.path(out, "tier1_fit_status.log"))
+writeLines(c("Scalar boundary and interval search completed at the preregistered tolerances.",
+             sprintf("Local rank %d of 4. Condition number %.8g.", rank, condition),
+             sprintf("Offer block loss %.12g.", offer_loss),
+             sprintf("All amended Tier 1 gates clear: %s.", passes)), file.path(out, "tier1_fit_status.log"))
 print(result)
-if (!all(result$within_band) || rank != 5L) quit(status = 2L)
+if (!passes) quit(status = 2L)
