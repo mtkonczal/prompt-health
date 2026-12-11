@@ -87,3 +87,19 @@ Exactly as `choice_model/analysis/acs_model_jk.R`:
 - One table: v0.1.10 (registered result) beside v0.2 for A1 and A2, with intervals and verdicts, every registered sensitivity, and the estimand differences above in the table note.
 - Results go to `results/validation_v2/d34_v02/acs/`. The v0.2 columns of `d34_acs_age_a1` and `d34_acs_age_a2` in `results/validation_scorecard.csv`, and the HTML scorecard, are updated from these files. `v02_detail` notes that the ACS comparator was seen before the v0.2 run, and `protocol_commit` names the wave 2 commit.
 - One registered v0.2 run. Plumbing fixes (paths, argument names) are listed in the results memo. No input column is recoded.
+
+## Addendum 1, December 11, 2026: v0.2 model analogs (before any ACS run)
+
+`acs_model_side_v02.R` (committed `fe258d1`) ran once, exit 0. The input hash and the `market_totals.csv` reconciliation passed. No modeled person has missing `fpl`, none is 65 or older, and all 30 reproduction guards passed at 1e-9. n_hh = 37,408 (v0.1.10: 37,719). An independent recompute from the person table, outside R, matched A1 and A2 to about 1e-14.
+
+| At 400% annual FPL | Value (full precision) | JK SE |
+|---|---|---|
+| A1, enhanced stock share 50-64, Marketplace plus off-exchange | 0.361688198963359 | 0.0130444572865026 |
+| A2, 50-64 share of net change, Marketplace plus off-exchange | 0.577605917242276 | 0.0220532983645828 |
+
+- Registered-value guard constants for `v02` mode: A1 0.362, A2 0.578.
+- `model_side.csv` SHA-256 `72d27805d8479e4c4c763057ca26246b8b163276dc02b291493ea38e58db5808`.
+- `model_jk.csv` SHA-256 `09c8cef9b92ee3891befc9a75075594a24c51787b90b33a7892b203172043e70`.
+- Supporting values at 400%: current-law stock share 50-64 is 0.314 (of 5.48M); enhanced stock 6.68M; net change 1.20M; Marketplace only A1 0.389, A2 0.515.
+
+**Model-side expectations already missed.** The expectations file put A1 at 0.31 to 0.35, below v0.1.10, and A2 at 0.40 to 0.55. Both model values lie above those ranges, and v0.2 is older than v0.1.10 on both. The expectations file is not changed; the misses will be reported as misses. No ACS value has been computed on v0.2, and the port check has not run.
