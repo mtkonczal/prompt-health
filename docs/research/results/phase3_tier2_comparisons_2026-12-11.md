@@ -94,3 +94,37 @@ Both family pieces come from how `fm_observed_alt` maps a household onto one fam
 - No sampling uncertainty was computed. The 3.6 pp v0.2 miss above 400% and v0.1.10's 8.9 pp margin inside the band are point estimates on CPS microdata.
 - A v0.1.10 pass does not reinstate v0.1.10 (preregistered).
 - These results do not choose between closing Phase 3 and treating the misses as blocking.
+
+## Expiration response by income (exploratory, D74)
+
+This section is not preregistered, and its results are not used to change parameters. Script `choice_model/validation_v2/05_explore_fpl_gradient.R`, table `results/validation_v2/exploratory/fpl_gradient_2025_2026.csv`. The observed side is national CMS OEP plan selections, 2025 to 2026. The nine non-overlapping FPL bands reproduce total consumers in both years. The models' figures are Marketplace enrollment by projected FPL, 2025 base, enhanced against statutory.
+
+| FPL band | Share of OEP 2025 | Share of v0.2 base | OEP selections | v0.2 | v0.1.10 |
+|---|---|---|---|---|---|
+| <100 | 2.3 | 2.0 | −44.5 | −3.2 | −16.8 |
+| 100–150 | 46.6 | 31.8 | −1.8 | −16.8 | −11.6 |
+| 150–200 | 18.5 | 23.9 | −5.1 | −40.6 | −27.4 |
+| 200–250 | 10.7 | 9.2 | −5.3 | −38.0 | −45.4 |
+| 250–300 | 7.3 | 9.1 | −7.5 | −32.3 | −37.4 |
+| 300–400 | 7.6 | 9.6 | +7.4 | −21.8 | −33.9 |
+| 400–500 | 3.1 | 4.6 | −44.3 | −60.0 | −67.2 |
+| >500 | 3.9 | 9.8 | −27.0 | −17.9 | −26.3 |
+| 300+ pooled | 14.6 | 24.0 | −12.8 | −27.5 | −41.5 |
+| 400+ pooled | 7.0 | 14.4 | −34.7 | −31.4 | −46.1 |
+| All known bands | 100 | 100 | −5.8 | −28.1 | −27.9 |
+
+**Caveats.**
+- OEP counts selections. It misses non-payment after auto-renewal, which the effectuated figures include (KFF matched Marketplace −11.9%).
+- The 300–400% band grew while every other band fell. That is consistent with enrollees reporting income just under the cliff, a margin neither model has, so the 300+ pooled row is the comparison least affected by income re-reporting.
+- The <100% band is small and moved for eligibility reasons outside the simulation.
+- No 2026 effectuated enrollment by FPL is on disk.
+
+**Bound.** Suppose the whole 7 pp gap between effectuated (−11.9%) and selected (−4.9%) Marketplace enrollment fell only on the 150–300% bands. Those bands would still fall only about 24% to 27%, against v0.2's 32% to 41%. Reweighting v0.2's band changes to the OEP income mix gives about −27%, so the CPS base's composition does not explain the miss.
+
+**Reading (stop rule met).**
+- Both models overshoot most at 150–300% FPL, where subsidized enrollees saw the net premium rise from about 0–4% of income to about 4–8%, and where observed selections barely moved.
+- The observed response is concentrated at the 400% cliff: it is 6.0 times the all-band rate above 400%, against 1.1 for v0.2 and 1.7 for v0.1.10. Both models spread the response far too evenly across income.
+- The largest overshoot is not at the $0-premium margin (100–150%), so the $0-premium hypothesis is not the main driver.
+- Overshoot in every band is not supported either: v0.2 undershoots above 500%.
+- v0.1.10's pass above 400% comes with a larger overshoot on the 300+ pool (−41.5% against −12.8% observed; v0.2 −27.5%). That is a model more elastic above 200% FPL, not one with a better income gradient.
+- The shared problem is that both models turn moderate subsidy reductions into large exits. Observed behavior looks closer to a threshold response: little exit until the whole subsidy disappears.
