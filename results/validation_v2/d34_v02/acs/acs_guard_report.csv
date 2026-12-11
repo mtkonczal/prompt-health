@@ -1,0 +1,4 @@
+year,zip_sha256,cache_version,n_persons_all_ages,weighted_total_all_ages,max_rel_dev_replicate_total,hins_values_ok,agep_ok
+2019,18e4ece4cc24781c01e8046c2d5afbabeb1f15452ddec43f60fdf3b1f6e67b92,2,3239553,328239523,0,TRUE,TRUE
+2023,98b6ecb14b4830d1f2b54c265a5bd997828415c2dab14e17369c40e98b78d9d4,2,3405809,334914896,2.98583313629308e-09,TRUE,TRUE
+2024,afdc6d90c6e2f0bab365ed32d95ba4c4d8ac651162f46ac7861295b2dc469894,2,3422888,340110990,5.88043336247068e-09,TRUE,TRUE
