@@ -1,6 +1,6 @@
 # PROMPT v0.2 rebaseline
 
-**Active priority.** Phase 1 cleared its exit gate on December 9, 2026. Phase 2 is next. The [original rebaselining memo](prompt_rebaselining.md) governs the work. Each phase file includes the memo’s exit gate.
+**Active priority.** Phase 3 is underway. The [original rebaselining memo](prompt_rebaselining.md) governs the work. Each phase file includes the memo’s exit gate.
 
 1. [Foundation and priority bug fixes](prompt-rebaseline-01-foundation.md)
 2. [Structural core overhaul](prompt-rebaseline-02-structural-core.md)

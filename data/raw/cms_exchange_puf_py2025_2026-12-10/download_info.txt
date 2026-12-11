@@ -1,0 +1,7 @@
+Source: CMS Health Insurance Exchange Public Use Files, PY2025
+CMS revision: August 5, 2025
+Retrieved: 2026-12-10
+Rate PUF: https://download.cms.gov/marketplace-puf/2025/rate-puf.zip
+SHA-256: e39654a2f2d002e81a5fb5cbf795151ba55346b54f83bf906756889df69d42b0
+Plan Attributes PUF: https://download.cms.gov/marketplace-puf/2025/plan-attributes-puf.zip
+SHA-256: dcfe14c4be25c2db9d00e1fb013c83ae26af46bee49e889accc711325ef45a13

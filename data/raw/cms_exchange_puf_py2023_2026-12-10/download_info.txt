@@ -1,0 +1,6 @@
+Source: CMS Health Insurance Exchange Public Use Files, PY2023
+Retrieved: 2026-12-10
+https://download.cms.gov/marketplace-puf/2023/rate-puf.zip
+SHA-256: 2676dfd73b02aa3c5e73ef6c92d19d70aebeab69693bbafc045e283620a0b4f6
+https://download.cms.gov/marketplace-puf/2023/plan-attributes-puf.zip
+SHA-256: f8df96bbbd40ffabb1e96b960b68be1277855f13e2bcd8899f844b1668bf1ade

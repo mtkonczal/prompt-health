@@ -118,9 +118,11 @@ wealth_scf_donors <- function(root) {
 
 # HIU-level covariates from the person-level base file. H_TENURE comes from the
 # CPS ASEC household file (not carried on the base file).
-wealth_cps_hius <- function(p, root) {
-  hh <- data.table::fread(Sys.glob(file.path(root, "data/raw/census_asec/asec2026_*/csv/hhpub26.csv"))[1],
-                          select = c("H_SEQ", "H_TENURE"))
+wealth_cps_hius <- function(p, root, household_file = NULL) {
+  if (is.null(household_file)) {
+    household_file <- Sys.glob(file.path(root, "data/raw/census_asec/asec2026_*/csv/hhpub26.csv"))[1]
+  }
+  hh <- data.table::fread(household_file, select = c("H_SEQ", "H_TENURE"))
   q <- p[, .(hiu_id, pid, PH_SEQ, hiu_member_type, is_ref_person, A_AGE, A_HGA, PRDTRACE, PEHSPNON, wgt,
              PTOTVAL, WSAL_VAL, SEMP_VAL, FRSE_VAL, INT_VAL, DIV_VAL, SS_VAL, RINT_VAL1, RINT_VAL2, SUR_VAL1, SUR_VAL2)]
   q[hh, on = c(PH_SEQ = "H_SEQ"), H_TENURE := i.H_TENURE]

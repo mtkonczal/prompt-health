@@ -5,6 +5,7 @@
 # design PUF. Session 10 (step 3 of PROGRESS_PLAN.md section 7).
 #
 #   Rscript choice_model/data_build/exchange_puf_2026.R
+#   Rscript choice_model/data_build/exchange_puf_2026.R YEAR PLAN_DIR OEP_DIR DEDUCTIBLE_WORKBOOK OUTPUT_DIR
 #
 # Inputs (provenance in each folder's download_info.txt):
 #   data/raw/cms_exchange_puf_py2026_*/unzipped/plan-attributes-puf.csv
@@ -54,10 +55,21 @@
 suppressPackageStartupMessages(library(data.table))
 data.table::setDTthreads(1L)
 root <- normalizePath(".")
-pdir <- Sys.glob(file.path(root, "data/raw/cms_exchange_puf_py2026_*/unzipped"))[1]
-odir <- Sys.glob(file.path(root, "data/raw/cms_oep_2026_*/unzipped"))[1]
-out_dir <- file.path(root, "choice_model/data")
-dir.create(out_dir, showWarnings = FALSE)
+args <- commandArgs(TRUE)
+if (!length(args)) {
+  args <- c("2026", Sys.glob(file.path(root, "data/raw/cms_exchange_puf_py2026_*/unzipped"))[1],
+            Sys.glob(file.path(root, "data/raw/cms_oep_2026_*/unzipped"))[1],
+            "2014-2026 OEP Plan Design Public Use File.xlsx", file.path(root, "choice_model/data"))
+  args[4L] <- file.path(args[3L], args[4L])
+}
+stopifnot(length(args) == 5L, grepl("^20[0-9]{2}$", args[1L]))
+year <- args[1L]
+pdir <- args[2L]
+odir <- args[3L]
+deductibles <- args[4L]
+out_dir <- args[5L]
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+out_file <- function(suffix) file.path(out_dir, sprintf("exchange_py%s_%s.csv", year, suffix))
 options(width = 200)
 
 fips <- c(AL = 1, AK = 2, AZ = 4, AR = 5, CA = 6, CO = 8, CT = 9, DE = 10, DC = 11, FL = 12, GA = 13, HI = 15, ID = 16,
@@ -76,6 +88,7 @@ pct <- function(v) {
 # ---- 1. Plan attributes ---------------------------------------------------------------------
 pa <- fread(file.path(pdir, "plan-attributes-puf.csv"), encoding = "UTF-8")
 setnames(pa, sub("^﻿", "", names(pa)))
+stopifnot(all(pa$BusinessYear == as.integer(year)))
 pa <- pa[MarketCoverage == "Individual" & DentalOnlyPlan == "No" & ChildOnlyOffering != "Allows Child-Only" &
            MetalLevel %in% c("Bronze", "Expanded Bronze", "Silver", "Gold")]
 pa[, `:=`(scid = substr(PlanId, 1, 14), metal = substr(sub("Expanded ", "", MetalLevel), 1, 1))]
@@ -120,10 +133,10 @@ ra[, `:=`(ratio_B = B_min / S_2nd, ratio_G = G_min / S_2nd, ratio_Smin = S_min /
 cat(sprintf("Rating areas: %d; with one silver plan: %d; missing bronze %d, gold %d\n", nrow(ra),
             ra[bench_one_silver == TRUE, .N], ra[is.na(B_min), .N], ra[is.na(G_min), .N]))
 setorder(ra, state, rating_area)
-fwrite(ra, file.path(out_dir, "exchange_py2026_rating_areas.csv"))
+fwrite(ra, out_file("rating_areas"))
 
 # ---- 3. State tier ratios -------------------------------------------------------------------
-oep <- fread(file.path(odir, "2026 OEP State-Level Public Use File.csv"), encoding = "UTF-8", header = TRUE)
+oep <- fread(file.path(odir, sprintf("%s OEP State-Level Public Use File.csv", year)), encoding = "UTF-8", header = TRUE)
 setnames(oep, sub("^﻿", "", names(oep)))
 oep <- oep[State_Abrvtn %in% names(fips), .(state = State_Abrvtn, platform = Pltfrm, cms_selections = as.numeric(gsub(",", "", Cnsmr)))]
 st <- ra[, .(n_rating_areas = .N, ratio_B = mean(ratio_B, na.rm = TRUE), ratio_G = mean(ratio_G, na.rm = TRUE),
@@ -132,19 +145,19 @@ st <- ra[, .(n_rating_areas = .N, ratio_B = mean(ratio_B, na.rm = TRUE), ratio_G
              bench21_monthly = mean(S_2nd)), by = state]
 st <- merge(data.table(state = names(fips), GESTFIPS = unname(fips)), st, by = "state", all.x = TRUE)
 st <- merge(st, oep, by = "state", all.x = TRUE)
-st[, source := fifelse(is.na(ratio_B), "HealthCare.gov average (state-based exchange, not in PUF)", "Exchange PUF PY2026")]
+st[, source := fifelse(is.na(ratio_B), "HealthCare.gov average (state-based exchange, not in PUF)", paste("Exchange PUF PY", year, sep = ""))]
 hc <- st[!is.na(ratio_B)]
 fill <- c(ratio_B = hc[, weighted.mean(ratio_B, cms_selections)], ratio_G = hc[, weighted.mean(ratio_G, cms_selections)],
           ratio_Smin = hc[, weighted.mean(ratio_Smin, cms_selections)], ratio_Bmed = hc[, weighted.mean(ratio_Bmed, cms_selections)],
           ratio_Gmed = hc[, weighted.mean(ratio_Gmed, cms_selections)])
 for (v in names(fill)) st[is.na(get(v)), (v) := fill[[v]]]
-cat(sprintf("\nHealthCare.gov average (weighted by 2026 OEP plan selections): lowest bronze / benchmark %.3f, lowest gold / benchmark %.3f, lowest silver / benchmark %.3f\n",
-            fill[["ratio_B"]], fill[["ratio_G"]], fill[["ratio_Smin"]]))
+cat(sprintf("\nHealthCare.gov average (weighted by %s OEP plan selections): lowest bronze / benchmark %.3f, lowest gold / benchmark %.3f, lowest silver / benchmark %.3f\n",
+            year, fill[["ratio_B"]], fill[["ratio_G"]], fill[["ratio_Smin"]]))
 cat(sprintf("  median plans: bronze %.3f, gold %.3f. Model's representative ratios: B 0.80, S 1.00, G 1.05\n", fill[["ratio_Bmed"]], fill[["ratio_Gmed"]]))
 cat(sprintf("  across states: bronze %.3f-%.3f, gold %.3f-%.3f; states with gold below the benchmark: %d of %d\n",
             hc[, min(ratio_B)], hc[, max(ratio_B)], hc[, min(ratio_G)], hc[, max(ratio_G)], hc[ratio_G < 1, .N], nrow(hc)))
 setorder(st, GESTFIPS)
-fwrite(st, file.path(out_dir, "exchange_py2026_state_tiers.csv"))
+fwrite(st, out_file("state_tiers"))
 
 # ---- 4. Plan designs ------------------------------------------------------------------------
 # Plan sets: all on-exchange plans, and the 3 cheapest plans of each metal in
@@ -161,17 +174,19 @@ d_all <- summ(des, rep(1L, nrow(des)), "all on-exchange plans")
 d_ch <- summ(des[n_cells > 0], des[n_cells > 0, n_cells], "3 cheapest per rating area")
 
 # CMS enrollment-weighted average deductible (medical + drug), HealthCare.gov 2026 plan selections.
-pd <- suppressMessages(readxl::read_excel(file.path(odir, "2014-2026 OEP Plan Design Public Use File.xlsx"), sheet = "Deductibles", col_names = FALSE))
+pd <- suppressMessages(readxl::read_excel(deductibles, sheet = "Deductibles", col_names = FALSE))
 pd <- as.matrix(pd)
 hdr <- which(pd[, 1] == "Plan Year")
 t4 <- hdr[2]                               # Table 4: averages (Table 3 medians, header hdr[1])
 stopifnot(grepl("Table 4", pd[t4 - 2, 2]))
-row26 <- t4 + which(pd[(t4 + 1):(t4 + 20), 1] == "2026")
+row_year <- t4 + which(pd[(t4 + 1):(t4 + 20), 1] == year)
+stopifnot(length(row_year) == 1L)
 cols <- pd[t4, ]; md <- which(cols == "Bronze")[2]                # second block: medical + drug
 stopifnot(grepl("Medical \\+ Drug", pd[t4 - 1, md - 1]) || grepl("Medical \\+ Drug", paste(pd[t4 - 1, ], collapse = " ")))
 lab <- c(Bronze = "B", Silver = "S", `73% AV CSR` = "S73", `87% AV CSR` = "S87", `94% AV CSR` = "S94", Gold = "G")
-cms_d <- data.table(variant = unname(lab), D_cms = sapply(names(lab), function(k) as.numeric(pd[row26, md - 1 + which(cols[md:(md + 8)] == k)[1]])))
-cat("\nCMS 2026 enrollment-weighted average deductible (medical + drug, HealthCare.gov plan selections):\n"); print(cms_d)
+cms_d <- data.table(variant = unname(lab), D_cms = sapply(names(lab), function(k) as.numeric(pd[row_year, md - 1 + which(cols[md:(md + 8)] == k)[1]])))
+stopifnot(!anyNA(cms_d$D_cms))
+cat(sprintf("\nCMS %s enrollment-weighted average deductible (medical + drug, HealthCare.gov plan selections):\n", year)); print(cms_d)
 
 cmp <- merge(rbind(d_all, d_ch), cms_d, by = "variant")
 cat("\nPlan attributes by plan set vs CMS's enrollment-weighted deductible:\n")
@@ -196,5 +211,5 @@ out <- out[, .(plan = variant, D, c1, M, D_cms_enrollment_weighted = D_cms, M_me
                av_issuer = round(av_issuer, 3), n_plans = n_plans, plan_set = pick)]
 cat("\nChosen designs (deductible, coinsurance, out-of-pocket maximum):\n"); print(out)
 cat("Current representative designs in 00_params.R: D B 7500, S 5300, G 1600, S73 4500, S87 800, S94 100; c1 B .40, S .30, G .20, S73 .25, S87 .15, S94 .10; M B/S 10600, G 8000, S73 8450, S87/S94 3500\n")
-fwrite(out, file.path(out_dir, "exchange_py2026_designs.csv"))
-cat("Wrote", out_dir, "exchange_py2026_{rating_areas,state_tiers,designs}.csv\n")
+fwrite(out, out_file("designs"))
+cat("Wrote", out_file("{rating_areas,state_tiers,designs}"), "\n")

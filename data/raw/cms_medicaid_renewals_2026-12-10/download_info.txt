@@ -1,0 +1,4 @@
+Source: CMS State Medicaid and CHIP Eligibility Processing Data (September 2026 release)
+Retrieved: 2026-12-10
+https://download.medicaid.gov/data/renewal-dataset-september-2026-release.csv
+SHA-256: da1565a9256a3067c4c641696ea7d45f05ea7853f502fec40d9967d766b6ce7a
