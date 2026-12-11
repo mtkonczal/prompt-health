@@ -89,8 +89,8 @@ data.table::setDTthreads(1L)
 MODE <- commandArgs(TRUE)[1]   # PORT: mode selects the model files and output directory
 if (is.na(MODE) || !MODE %in% c("v0110", "v02")) stop("Usage: Rscript acs_age_test_v02.R v0110|v02", call. = FALSE)   # PORT:
 # PORT: registered v0.2 values, filled from the dated addendum before any ACS run (NA stops v02 mode).
-V02_A1 <- NA_real_; V02_A2 <- NA_real_          # PORT: filled from the dated addendum before any ACS run
-V02_SIDE_SHA <- NA_character_; V02_JK_SHA <- NA_character_   # PORT: SHA-256 of the v0.2 model_side.csv and model_jk.csv
+V02_A1 <- 0.362; V02_A2 <- 0.578          # PORT: from Addendum 1 (04b6144), before any ACS run
+V02_SIDE_SHA <- "72d27805d8479e4c4c763057ca26246b8b163276dc02b291493ea38e58db5808"; V02_JK_SHA <- "09c8cef9b92ee3891befc9a75075594a24c51787b90b33a7892b203172043e70"   # PORT: Addendum 1 SHA-256 of model_side.csv and model_jk.csv
 sha256 <- function(path) strsplit(system2("shasum", c("-a", "256", path), stdout = TRUE)[1], " ")[[1]][1]   # PORT:
 if (MODE == "v0110") {   # PORT: port check on the committed v0.1.10 model files
   MODEL_CSV <- "results/aca_ptc_reconciliation/acs_test/model_side.csv"   # PORT:
