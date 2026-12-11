@@ -32,7 +32,7 @@ cm_displaced_income <- function(p, base_hisim, rule, prm, band = c(50, 100), see
     part <- p$PEARNVAL > 0 & p$WKSWORK >= 1 & p$WKSWORK <= 51; part[is.na(part)] <- FALSE
     upl <- ifelse(part, p$PEARNVAL * 52 / p$WKSWORK - p$PEARNVAL, 0)
     s <- rowsum(upl, tuk); upl_tu <- s[match(tuk, rownames(s)), 1]
-    pl <- poverty_line_2025(p$tax_unit_size, p$GESTFIPS, prm$pov_scale)
+    pl <- poverty_line(p$tax_unit_size, p$GESTFIPS, prm$pov_scale, prm$pov_guideline_year)
     ok <- inband & upl_tu > 0
     new[ok] <- fpl[ok] + 100 * upl_tu[ok] / pl[ok]
   } else {

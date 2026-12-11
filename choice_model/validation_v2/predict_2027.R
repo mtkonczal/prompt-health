@@ -31,6 +31,10 @@ cl27 <- inp$sched$current_law
 before <- proj_baseline(2027L, year$S, year$F, p27, cl27, bc$R0, bc$b0)
 held <- proj_held(year$S, year$F)
 enrollment <- proj_modeled(before) + held[c("ESI", "MCD", "MKT", "OFF", "UN")]
+# Addendum 1 (December 11, 2026): the model's 2026 levels in the same universe (modeled plus held-constant, under 65), from the
+# unaligned 2026 base calibration, so the registered same-month direction (2026 to 2027) can be graded.
+base26 <- proj_baseline(2026L, bc$S, bc$F, bc$prm, cl26, bc$R0, bc$b0)
+enrollment26 <- proj_modeled(base26) + proj_held(bc$S, bc$F)[c("ESI", "MCD", "MKT", "OFF", "UN")]
 
 # Keep the projected baseline shifters and switch only work-requirement
 # eligibility. The static effect assumes full exposure for the early states.
@@ -62,6 +66,8 @@ work[, `:=`(state = names(state_ids)[match(GESTFIPS, state_ids)],
 result <- rbindlist(list(
   data.table(state = "US", metric = c("MKT", "MKT_plus_OFF"), units = "million people",
              forecast = c(enrollment[["MKT"]], enrollment[["MKT"]] + enrollment[["OFF"]])),
+  data.table(state = "US", metric = c("MKT_2026_level", "MKT_plus_OFF_2026_level"), units = "million people",
+             forecast = c(enrollment26[["MKT"]], enrollment26[["MKT"]] + enrollment26[["OFF"]])),
   work[, .(state, metric, units, forecast, millions_base, millions_scenario, change_pct)]), fill = TRUE)
 stopifnot(all(is.finite(result$forecast)))
 fwrite(result, args[1])

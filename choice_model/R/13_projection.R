@@ -133,6 +133,9 @@ proj_inputs <- function(p26, prm26, sched26, ix, pop) {
   hs <- paste0("hs_spend_", 1:16)
   p[, (hs) := lapply(.SD, function(z) z * ix$r), .SDcols = hs]
   p[, pe_slcsp_tu := pe_slcsp_tu * ix$r]
+  # Rating-area benchmark dollars scale with the same factor as pe_slcsp_tu, so a scenario that rebuilds singles and families from
+  # this table (build_scenario_state) sees the year-t benchmark proj_build() uses. ra_ratio_* are ratios and stay put (Addendum 1).
+  for (nm in intersect(c("ra_bench21", "ra_s_min"), names(p))) data.table::set(p, j = nm, value = p[[nm]] * ix$r)
   p[, pe_aca_magi_fpl_pct := pe_aca_magi_fpl_pct * ix$k]
   if ("fpl_proj_mkt" %in% names(p)) p[, fpl_proj_mkt := fpl_proj_mkt * ix$k]
   prm <- prm26

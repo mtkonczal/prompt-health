@@ -35,6 +35,13 @@
 # ---- helpers ------------------------------------------------------------------------------------
 p2_elig_cols <- c("medicaid_chip_elig_hisim", "medicaid_chip_elig_rules", "lawful_present", "ptc_barred")
 p2_elig_col <- function(p, nm) if (nm %in% names(p)) as.logical(p[[nm]]) else rep(FALSE, nrow(p))
+# Person columns that fix the benchmark premium (person_benchmark()): the weighted state median uses wgt, A_AGE, tax_unit_size, pe_slcsp_tu
+# and GESTFIPS, the share uses tu_id, and rows with a rating area use ra_bench21. A scenario that leaves all of them unchanged must keep
+# the base benchmark exactly: on a projected year proj_build() sets bench_own = 2026 x r_t and base21 = 2026 x r_t, which a rebuild from the
+# reweighted person file would otherwise replace by a re-estimated state median (Addendum 1, December 11, 2026).
+p2_bench_cols <- c("wgt", "A_AGE", "tax_unit_size", "tu_id", "GESTFIPS", "pe_slcsp_tu", "ra_bench21")
+p2_bench_snap <- function(p) stats::setNames(lapply(intersect(p2_bench_cols, names(p)), function(nm) data.table::copy(p[[nm]])), intersect(p2_bench_cols, names(p)))
+p2_bench_same <- function(p, snap) identical(intersect(p2_bench_cols, names(p)), names(snap)) && all(vapply(names(snap), function(nm) identical(p[[nm]], snap[[nm]]), NA))
 p2_elig_same <- function(p1, p2) nrow(p1) == nrow(p2) && all(vapply(p2_elig_cols, function(nm) identical(p2_elig_col(p1, nm), p2_elig_col(p2, nm)), NA))
 
 # FPL bands of the coverage tables: [0,50), [50,100), [100,138], (138,200], (200,Inf). Same edge convention as the model's own
@@ -149,6 +156,7 @@ cm_base_align_mkt <- function(S, F, prm, sched_base, target, tol = 0.002, maxit 
 calibrate_baseline <- function(p_base, prm, sched_base, plans = NULL, p_file = NULL) {
   tm <- list(); t00 <- proc.time()[["elapsed"]]
   tk <- function(label, expr) { r <- p2_time(tm, label, expr); tm <<- r$tm; r$v }
+  cm_check_pov_guideline(p_base, prm)   # the base file's poverty percentages must use the guideline year the parameters name (Addendum 1 to D80)
   # P.L. 119-21 sec. 71301 (default OFF): a static base at the 2027+ law. p_base is copied and barred; a p_file would be re-read
   # unbarred by build_scenario_state(), so it is refused.
   if (!is.na(prm$ptc_bar_71301_from) && prm$ptc_bar_71301_from <= 2026L) {
@@ -253,6 +261,7 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
   p0 <- p2_person_file(base_cal)                                           # base_cal$p_base, or re-read from base_cal$p_file
   # Snapshot of the base eligibility columns and keys; with p_file the freshly read table goes to the modifier as is (no 200 MB copy).
   snap <- stats::setNames(lapply(p2_elig_cols, function(nm) p2_elig_col(p0, nm) & TRUE), p2_elig_cols); pid0 <- p0$pid; n0 <- nrow(p0)   # '& TRUE' makes real copies: data.table's := edits columns in place
+  bsnap <- p2_bench_snap(p0)                                               # benchmark inputs, copied before the modifier can edit them in place
   p_scen <- elig_modifier(if (is.null(base_cal$p_base)) p0 else data.table::copy(p0))
   rm(p0)
   if (!data.table::is.data.table(p_scen) || nrow(p_scen) != n0 || !identical(p_scen$pid, pid0))
@@ -268,11 +277,17 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
   if (!shifter_rule %in% c("base_cell", "neutral", "donor_cell")) stop("shifter_rule must be base_cell, neutral or donor_cell.", call. = FALSE)
   if (!alpha_rule %in% c("base", "scenario")) stop("alpha_rule must be base or scenario.", call. = FALSE)
   S0 <- base_cal$S; F0 <- base_cal$F
+  bench_kept <- p2_bench_same(p_scen, bsnap)                              # benchmark inputs untouched by the modifier: keep the base benchmark columns
   # ---- singles: rebuild the data, reuse moments and calibration (spending and cells do not depend on eligibility)
   par_pp <- if (cm_par_on(S0$d)) base_cal$par$pp_base else NULL         # Route S: the base release set (obs_fam is base data), so rows and pids equal the base's
   sg <- tk("build_singles", if (is.null(par_pp)) build_singles(p_scen, prm) else build_singles(p_scen, prm, par_parents = par_pp)); d <- sg$d
   if (!identical(d$pid, S0$d$pid) || !identical(sg$held_constant$pid, S0$sg$held_constant$pid) || !identical(sg$P, S0$sg$P) || !identical(sg$S, S0$sg$S))
     stop("Scenario singles differ from the base in rows, held-constant membership or spending.", call. = FALSE)
+  if (bench_kept) {                                                          # same rows (pid checked above); copy() avoids aliasing S0's columns
+    stopifnot(nrow(d) == nrow(S0$d))
+    data.table::set(d, j = "bench_own", value = data.table::copy(S0$d$bench_own))
+    data.table::set(d, j = "bench_share", value = data.table::copy(S0$d$bench_share))
+  }
   chg_s <- d$elig_mcd != S0$d$elig_mcd | d$elig_mkt != S0$d$elig_mkt | d$ptc_base_elig != S0$d$ptc_base_elig | d$ptc_barred != S0$d$ptc_barred
   disp_s <- S0$d$elig_mcd & !d$elig_mcd                                      # displaced singles
   d[, obs := S0$d$obs]                                                    # the observed base-year choice is data, not scenario
@@ -323,6 +338,10 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
   if (!identical(fam$mem$pid, F0$fam$mem$pid) || !identical(fam$hiu$hiu_id, F0$fam$hiu$hiu_id) || !identical(fam$held_constant$pid, F0$fam$held_constant$pid))
     stop("Scenario families differ from the base in rows or held-constant membership.", call. = FALSE)
   stopifnot(identical(fam$hiu$h, seq_len(nrow(fam$hiu))))   # hiu row i is HIU h = i (the row-wise replacement relies on it)
+  if (bench_kept) {                                                          # same HIUs (hiu_id checked above)
+    stopifnot(nrow(fam$hiu) == nrow(F0$fam$hiu), identical(fam$hiu$hiu_id, F0$fam$hiu$hiu_id))
+    data.table::set(fam$hiu, j = "base21", value = data.table::copy(F0$fam$hiu$base21))
+  }
   fam$mem[, obs_type := F0$fam$mem$obs_type]; fam$hiu[, obs := F0$fam$hiu$obs]
   m0 <- F0$fam$mem; m1 <- fam$mem
   chg_struct_m <- m1$pub != m0$pub | m1$lawful != m0$lawful | m1$medicaid_chip_elig_rules != m0$medicaid_chip_elig_rules

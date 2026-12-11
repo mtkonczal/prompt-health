@@ -199,7 +199,7 @@ cm_esi_pt_singles_w <- function(d, prm) {
 # d0: the no-offer copy of d; modified by reference. Needs magi, magi_proj, fpl, fpl_proj, income, mtr, tax_unit_size, GESTFIPS.
 cm_esi_pt_apply_singles <- function(d, d0, prm) {
   w <- cm_esi_pt_singles_w(d, prm)
-  pl <- poverty_line_2025(d0$tax_unit_size, d0$GESTFIPS, prm$pov_scale)
+  pl <- poverty_line(d0$tax_unit_size, d0$GESTFIPS, prm$pov_scale, prm$pov_guideline_year)
   d0[, `:=`(magi = magi + w, magi_proj = magi_proj + w, fpl = fpl + 100 * w / pl, fpl_proj = fpl_proj + 100 * w / pl,
             income = income + w * (1 - mtr))]
   invisible(d0)
@@ -230,7 +230,7 @@ cm_esi_pt_apply_hiu <- function(hiu, fam, prm, drop1, drop2) {
   w1 <- if (drop1) cm_esi_pt_hiu_w(fam, prm, 1) else 0
   w2 <- if (drop2) cm_esi_pt_hiu_w(fam, prm, 2) else 0
   dw <- w1 + w2
-  pl <- poverty_line_2025(hiu$tax_unit_size, hiu$GESTFIPS, prm$pov_scale)
+  pl <- poverty_line(hiu$tax_unit_size, hiu$GESTFIPS, prm$pov_scale, prm$pov_guideline_year)
   hiu[, `:=`(magi = magi + dw, magi_proj = magi_proj + dw, fpl = fpl + 100 * dw / pl, fpl_proj = fpl_proj + 100 * dw / pl,
              income = income + w1 * (1 - mtr1) + w2 * (1 - mtr2))]
   invisible(hiu)

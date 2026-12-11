@@ -36,7 +36,9 @@ stopifnot(all(file.exists(files_2025)))
 settings_2025 <- function() {
   p <- cm_params_from_config(config, real_plans = FALSE, wealth_file = files_2025[["wealth"]],
                             affordability_pct = 9.02, esi_prem_growth_2026 = 1,
-                            base_align_mkt_u65 = NA_real_)
+                            base_align_mkt_u65 = NA_real_,
+                            # Addendum 1 (December 11, 2026): the 2025 file's poverty percentages use the 2024 HHS guideline; calibrate_baseline() checks it.
+                            pov_guideline_year = 2024L)
   prices <- fread(files_2025[["tiers"]])
   designs <- fread(files_2025[["designs"]])
   stopifnot(nrow(prices) == 51L, !anyDuplicated(prices$GESTFIPS),

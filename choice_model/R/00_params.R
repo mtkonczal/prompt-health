@@ -481,9 +481,13 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
 
     # ---- NewPath Phase 1: fields that used to be options() / environment side channels ----
     # pov_scale: poverty guidelines relative to the 2026 guidelines, 1 = 2026 (a projection year sets 1 / k_t,
-    # k_t = real income growth, in R/13_projection.R proj_build()). Read by poverty_line_2025() through
+    # k_t = real income growth, in R/13_projection.R proj_build()). Read by poverty_line() through
     # build_singles(); replaces options(hisim.pov_scale).
     pov_scale = 1,
+    # pov_guideline_year: HHS poverty guideline vintage that converts a poverty percentage to dollars (poverty_line()). The base file's
+    # pe_aca_magi_fpl_pct uses the guideline of the year BEFORE its coverage year (2026 file: 2025 guidelines, the default; 2025 file:
+    # 2024 guidelines). Checked against the file's implied poverty line in calibrate_baseline() (Addendum 1 to D80). 2025 = bit-identical.
+    pov_guideline_year = 2025L,
     # prem_scale: level of the benchmark premium relative to the base file's 2026 benchmark (historical
     # vintage checks, e.g. CBO's 2024-vintage prices, about 0.89, t8b / t9 "config A"). Applied in ONE place:
     # person_benchmark(), to the benchmark premium (pe_slcsp_tu: state base premium, singles' own benchmark
@@ -627,6 +631,7 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
             (is.numeric(prm$ptc_bar_71301_from) && prm$ptc_bar_71301_from == round(prm$ptc_bar_71301_from) && prm$ptc_bar_71301_from >= 2026 && prm$ptc_bar_71301_from <= 2036))
   stopifnot(is.numeric(prm$prem_scale), length(prm$prem_scale) == 1, is.finite(prm$prem_scale), prm$prem_scale > 0,
             is.numeric(prm$pov_scale), length(prm$pov_scale) == 1, is.finite(prm$pov_scale), prm$pov_scale > 0,
+            is.numeric(prm$pov_guideline_year), length(prm$pov_guideline_year) == 1, prm$pov_guideline_year %in% c(2024, 2025),
             all(prm$proj_parts %in% c("pop", "price", "income")), is.logical(prm$emp_reweight), is.numeric(prm$esi_share_g),
             is.character(prm$esi_contrib_mode), length(prm$esi_contrib_mode) == 1, prm$esi_contrib_mode %in% c("flat", "size_mean", "size_bins"),
             is.numeric(prm$esi_prem_growth_2026), length(prm$esi_prem_growth_2026) == 1, is.finite(prm$esi_prem_growth_2026), prm$esi_prem_growth_2026 > 0,
@@ -758,16 +763,47 @@ cm_base_file <- function(root = normalizePath("."), file = "data/processed/base_
   file.path(root, file)
 }
 
-# HHS poverty guidelines used for 2026 coverage (2025 guidelines), by tax-unit
-# size. Matches the poverty lines implied by PolicyEngine's pe_aca_magi_fpl_pct.
-# Projection years (R/13_projection.R, session 12) pass pov_scale = 1 / k_t (the
-# guidelines' growth relative to income) through prm$pov_scale; the default 1 is
-# bit-identical to before. (An options(hisim.pov_scale) side channel until NewPath Phase 1.)
-poverty_line_2025 <- function(size, state_fips, pov_scale = 1) {
+# HHS poverty guidelines by guideline year: base and per additional person, 48 states and DC (US), Alaska (AK, FIPS 2) and Hawaii
+# (HI, FIPS 15). 2025 guidelines cover 2026 coverage (matches the poverty lines implied by PolicyEngine's pe_aca_magi_fpl_pct in the
+# 2026 base file); 2024 guidelines cover 2025 coverage (the 2025 base file).
+poverty_guidelines <- function() {
+  data.frame(year = rep(c(2024L, 2025L), each = 3), area = rep(c("US", "AK", "HI"), 2),
+             base = c(15060, 18810, 17310, 15650, 19550, 17990), per_person = c(5380, 6730, 6190, 5500, 6880, 6330),
+             stringsAsFactors = FALSE)
+}
+
+# Poverty line in dollars by tax-unit size. year: guideline year (prm$pov_guideline_year; NULL = 2025). Projection years
+# (R/13_projection.R, session 12) pass pov_scale = 1 / k_t (the guidelines' growth relative to income) through prm$pov_scale on top
+# of the guideline year; the default 1 is bit-identical to before. (An options(hisim.pov_scale) side channel until NewPath Phase 1.)
+poverty_line <- function(size, state_fips, pov_scale = 1, year = 2025L) {
+  year <- if (is.null(year)) 2025L else as.integer(year)
+  g <- poverty_guidelines(); g <- g[g$year == year, ]
+  if (nrow(g) == 0L) stop("poverty_line(): no HHS guideline for year ", year, ".", call. = FALSE)
+  b <- stats::setNames(g$base, g$area); pp <- stats::setNames(g$per_person, g$area)
   size <- pmax(as.integer(size), 1L)
-  data.table::fcase(state_fips == 2L, 19550 + 6880 * (size - 1L),
-                    state_fips == 15L, 17990 + 6330 * (size - 1L),
-                    default = 15650 + 5500 * (size - 1L)) * pov_scale
+  data.table::fcase(state_fips == 2L, b[["AK"]] + pp[["AK"]] * (size - 1L),
+                    state_fips == 15L, b[["HI"]] + pp[["HI"]] * (size - 1L),
+                    default = b[["US"]] + pp[["US"]] * (size - 1L)) * pov_scale
+}
+poverty_line_2025 <- function(size, state_fips, pov_scale = 1) poverty_line(size, state_fips, pov_scale, 2025L)
+
+# Load-time check of the guideline vintage: the weighted median poverty line implied by the person file (magi over fpl / 100, size-1
+# tax units outside AK and HI with fpl in (50, 600)) must be within `tol` of the table's size-1 line for prm$pov_guideline_year times
+# prm$pov_scale. A mismatch means the file and the parameter disagree on the guideline vintage (the 2025 backcast once used the 2025
+# guideline on a file built with the 2024 one). Returns the check values invisibly. Call on a BASE-year file.
+cm_check_pov_guideline <- function(p, prm, tol = 0.005) {
+  ok <- p$tax_unit_size == 1L & !(p$GESTFIPS %in% c(2L, 15L)) & is.finite(p$pe_aca_magi_fpl_pct) & p$pe_aca_magi_fpl_pct > 50 &
+    p$pe_aca_magi_fpl_pct < 600 & is.finite(p$pe_aca_magi_2026) & p$wgt > 0
+  ok[is.na(ok)] <- FALSE
+  if (sum(ok) < 200L) return(invisible(NULL))
+  implied <- matrixStats_wmedian(p$pe_aca_magi_2026[ok] / (p$pe_aca_magi_fpl_pct[ok] / 100), p$wgt[ok])
+  year <- if (is.null(prm$pov_guideline_year)) 2025L else prm$pov_guideline_year
+  expect <- poverty_line(1L, 6L, prm$pov_scale, year)
+  out <- c(implied = implied, expected = expect, rel_gap = implied / expect - 1)
+  if (abs(out[["rel_gap"]]) > tol)
+    stop(sprintf("Poverty guideline vintage: the person file implies a size-1 poverty line of %.0f but pov_guideline_year = %d (x pov_scale %.4g) gives %.0f (gap %.2f%%). Set pov_guideline_year to the guideline the file's pe_aca_magi_fpl_pct uses.",
+                 implied, as.integer(year), prm$pov_scale, expect, 100 * out[["rel_gap"]]), call. = FALSE)
+  invisible(out)
 }
 
 # Applicable percentage schedules (percent of household income), by household

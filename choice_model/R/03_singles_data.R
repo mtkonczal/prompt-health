@@ -82,7 +82,7 @@ project_ptc_income <- function(s, prm) {
     s[, fpl_proj := fpl]
     s[ptc_reporter == TRUE, fpl_proj := pmin(pmax(fpl, 100), 400)]
   }
-  s[, magi_proj := data.table::fifelse(fpl_proj == fpl, magi, fpl_proj / 100 * poverty_line_2025(tax_unit_size, GESTFIPS, prm$pov_scale))]
+  s[, magi_proj := data.table::fifelse(fpl_proj == fpl, magi, fpl_proj / 100 * poverty_line(tax_unit_size, GESTFIPS, prm$pov_scale, prm$pov_guideline_year))]
   invisible(s)
 }
 

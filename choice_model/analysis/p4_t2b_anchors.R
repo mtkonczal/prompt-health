@@ -26,9 +26,9 @@ S <- setup_singles(p, prm, sch$current_law_2026, plans)
 F <- setup_families(p, prm, sch$current_law_2026, plans)
 b <- eval_both(S, F, prm, sch$current_law_2026, 1)
 if (pt) {   # T2a: reviewer item 3 (decisions log): Medicaid-eligible holders whose projected FPL crosses 138% after the wage gain (eligibility is NOT recomputed)
-  d <- S$d; w <- cm_esi_pt_singles_w(d, prm); pls <- poverty_line_2025(d$tax_unit_size, d$GESTFIPS, prm$pov_scale)
+  d <- S$d; w <- cm_esi_pt_singles_w(d, prm); pls <- poverty_line(d$tax_unit_size, d$GESTFIPS, prm$pov_scale, prm$pov_guideline_year)
   cs <- d$elig_mcd %in% TRUE & w > 0 & d$fpl_proj < 138 & d$fpl_proj + 100 * w / pls >= 138
-  hu0 <- F$fam$hiu; dw <- cm_esi_pt_hiu_w(F$fam, prm, 1) + cm_esi_pt_hiu_w(F$fam, prm, 2); plf <- poverty_line_2025(hu0$tax_unit_size, hu0$GESTFIPS, prm$pov_scale)
+  hu0 <- F$fam$hiu; dw <- cm_esi_pt_hiu_w(F$fam, prm, 1) + cm_esi_pt_hiu_w(F$fam, prm, 2); plf <- poverty_line(hu0$tax_unit_size, hu0$GESTFIPS, prm$pov_scale, prm$pov_guideline_year)
   cf <- hu0$n_pub > 0 & dw > 0 & hu0$fpl_proj < 138 & hu0$fpl_proj + 100 * dw / plf >= 138
   mm <- F$fam$mem; exp_ad <- if (all(c("pe_medicaid_eligible", "pe_medicaid_category") %in% names(mm))) mm$pe_medicaid_eligible %in% TRUE & mm$pe_medicaid_category %in% "ADULT" else rep(NA, nrow(mm))
   cat(sprintf("T2a Medicaid-crossing check (eligibility NOT recomputed; reviewer threshold about 50,000): singles %.0f weighted persons; family HIUs with a public-coverage member that cross 138%%: %.0f expansion-adult members (all members %.0f)\n",

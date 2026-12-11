@@ -37,7 +37,7 @@ clear_env()
 with_env <- function(env, code) {   # sets HISIM_* for `code`, then unsets them
   do.call(Sys.setenv, as.list(env)); on.exit(Sys.unsetenv(names(env))); force(code)
 }
-new_fields <- c("pov_scale", "prem_scale", "proj_parts", "emp_reweight", "esi_share_g", "plan_data_dir", "wealth_file", "beta_single_2021", "beta_family_2021", "synthetic_firms_file", "offer_kappa_size", "offer_temp_mult", "regularize_shifters",
+new_fields <- c("pov_scale", "pov_guideline_year", "prem_scale", "proj_parts", "emp_reweight", "esi_share_g", "plan_data_dir", "wealth_file", "beta_single_2021", "beta_family_2021", "synthetic_firms_file", "offer_kappa_size", "offer_temp_mult", "regularize_shifters",
                 "esi_contrib_mode", "esi_prem_growth_2026", "esi_contrib_seed",
                 "esi_passthrough", "esi_passthrough_fica", "esi_passthrough_oasdi_cap", "esi_passthrough_reporters", "offer_mix", "offer_two_way", "offer_gain_scale", "offer_gain_dw",
                 "fam_ecd_shifter", "fam_ecd_damp", "fam_ecd_cells", "fam_ecd_epo", "fam_ecd_dtype", "fam_ecd_newton", "sg_par", "sg_par_p", "sg_par_oop", "sg_par_cells", "sg_mcd_oop_1925",
@@ -98,6 +98,8 @@ ok(errs(cm_params(1)), "an unnamed override is an error")
 ok(errs(cm_params(beta = 1, beta = 2), "duplicated"), "a duplicated override is an error")
 ok(errs(cm_params(preset = "s11")), "an unknown preset is an error")
 ok(errs(cm_params(prem_scale = 0)) && errs(cm_params(prem_scale = c(1, 2))) && errs(cm_params(pov_scale = -1)), "prem_scale and pov_scale must be positive scalars")
+ok(errs(cm_params(pov_guideline_year = 2026)) && errs(cm_params(pov_guideline_year = c(2024, 2025))) && cm_params(pov_guideline_year = 2024)$pov_guideline_year == 2024 &&
+     cm_params()$pov_guideline_year == 2025, "pov_guideline_year must be 2024 or 2025 and defaults to 2025")
 ok(errs(cm_params(proj_parts = c("pop", "wages"))), "proj_parts is validated")
 ok(errs(cm_params(real_plans = "all"), "real_plans"), "real_plans accepts TRUE, FALSE, prices or designs only")
 pr0 <- cm_params(real_plans = FALSE); ok(isFALSE(pr0$real_plans) && is.null(pr0$tier_ratio_state), "real_plans = FALSE: no state tier ratios, representative designs")
@@ -163,6 +165,10 @@ ok(identical(cm_params_from_env(), cm_params("s14")), "shim with nothing set equ
 # ---- 4. pov_scale and prem_scale plumb through ---------------------------------------------------------------------
 ok(near(poverty_line_2025(c(1, 2, 4, 1, 1), c(6L, 6L, 6L, 2L, 15L), pov_scale = 0.8), 0.8 * c(15650, 21150, 32150, 19550, 17990)),
    "poverty_line_2025(pov_scale): scales every guideline")
+ok(near(poverty_line(c(1, 2, 4, 1, 1), c(6L, 6L, 6L, 2L, 15L), year = 2024L), c(15060, 20440, 31200, 18810, 17310)) &&
+     near(poverty_line(c(3, 3, 3), c(6L, 2L, 15L), 0.9, 2024L), 0.9 * c(15060 + 2 * 5380, 18810 + 2 * 6730, 17310 + 2 * 6190)) &&
+     identical(poverty_line(c(1, 3, 5), c(6L, 2L, 15L), 0.8, 2025L), poverty_line_2025(c(1, 3, 5), c(6L, 2L, 15L), 0.8)) &&
+     identical(poverty_line(3L, 6L, 1, NULL), poverty_line_2025(3L, 6L)), "poverty_line(year): 2024 and 2025 HHS guidelines, 48 states, Alaska, Hawaii; 2025 is the default")
 ok(identical(poverty_line_2025(3L, 6L), poverty_line_2025(3L, 6L, 1)) && is.null(getOption("hisim.pov_scale")), "pov_scale defaults to 1 and no hisim.pov_scale option exists")
 bf <- cm_base_file(root)
 if (!file.exists(bf)) {
@@ -185,6 +191,9 @@ if (!file.exists(bf)) {
   s1 <- build_singles(p, cm_params()); s9 <- build_singles(p, cm_params(prem_scale = 0.89))
   ok(rel(s9$d$bench_own, 0.89 * s1$d$bench_own) < 1e-12, "build_singles: prm$prem_scale scales singles' benchmark premium")
   ok(identical(cm_params(prem_scale = 0.89)$esi_ee_contrib_single, cm_params()$esi_ee_contrib_single), "... while worker contributions are not scaled")
+  gchk <- cm_check_pov_guideline(p, cm_params())
+  ok(!is.null(gchk) && abs(gchk[["rel_gap"]]) < 0.005 && errs(cm_check_pov_guideline(p, cm_params(pov_guideline_year = 2024)), "Poverty guideline vintage"),
+     "cm_check_pov_guideline: the 2026 file matches the 2025 guideline within 0.5% and fails against the 2024 guideline")
   sp <- build_singles(p, cm_params(pov_scale = 0.9))
   chg <- s1$d$fpl_proj != s1$d$fpl & s1$d$magi_proj > 0
   ok(any(chg) && near(sp$d$magi_proj[chg] / s1$d$magi_proj[chg], 0.9, 1e-12) && identical(sp$d$magi_proj[s1$d$fpl_proj == s1$d$fpl], s1$d$magi_proj[s1$d$fpl_proj == s1$d$fpl]),
