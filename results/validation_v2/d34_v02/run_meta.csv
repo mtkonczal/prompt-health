@@ -1,0 +1,7 @@
+item,value
+held_constant_marketplace_u65_m,0.584040294839408
+modeled_marketplace_base_m,14.6339991415929
+modeled_marketplace_scen_m,20.1120005699384
+modeled_persons_rows,94480
+config_sha256,9ce8923c31f9dd19804271a61c7c914725ebfe8c8535bb1af21aecc78375d079
+base_file,data/processed/base_file/asec2026_persons_v6_areas.rds
