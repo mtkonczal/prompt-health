@@ -16,6 +16,9 @@ if (length(i)) {
 }
 first_stage <- use_option_a || "--first-stage" %in% args
 args <- setdiff(args, "--first-stage")
+# --person-level: write per-person Backcast 1 mass for the v0.1.10 common-person diagnostic (533117c).
+person_level_out <- "--person-level" %in% args
+args <- setdiff(args, "--person-level")
 if (use_option_a) {
   if (length(args)) stop("Usage: Rscript 02_backcast_real_world.R --param-vector option_a [--first-stage] (output folder is fixed)")
   out <- "choice_model/output/tier2-option-a"
@@ -219,6 +222,32 @@ labelled <- function(dt) {
   dt[, param_vector := "option_a_counterfactual"]
 }
 
+
+# Per-person Backcast 1 mass, copied without edits from 03_v0110_comparison.R so both models use one definition.
+person_level <- function(bc, before, after) {
+  s <- bc$S$d; mem <- bc$F$fam$mem; h <- bc$F$fam$hiu
+  sing <- data.table(pid = s$pid, source = "single", wgt = s$wgt, fpl_proj = s$fpl_proj,
+                     mkt_base = s$wgt * rowSums(before$sP[, paste0("m", metals)]),
+                     off_base = s$wgt * rowSums(before$sP[, c("oB", "oS", "oG")]),
+                     mkt_scen = s$wgt * rowSums(after$sP[, paste0("m", metals)]),
+                     off_scen = s$wgt * rowSums(after$sP[, c("oB", "oS", "oG")]))
+  fam_mass <- function(e) {
+    m <- matrix(0, nrow(mem), 2L, dimnames = list(NULL, c("MKT", "OFF")))
+    for (a in fm_alts) {
+      kind <- fm_member_type(a, fm_member_cover(mem, a))
+      pr <- mem$wgt * e$fP[mem$h, a]
+      m[, "MKT"] <- m[, "MKT"] + pr * (kind == "MKT")
+      m[, "OFF"] <- m[, "OFF"] + pr * (kind == "OFF")
+    }
+    m
+  }
+  fb <- fam_mass(before); fs <- fam_mass(after)
+  fam <- data.table(pid = mem$pid, source = "family", wgt = mem$wgt, fpl_proj = h$fpl_proj[mem$h],
+                    mkt_base = fb[, "MKT"], off_base = fb[, "OFF"], mkt_scen = fs[, "MKT"], off_scen = fs[, "OFF"])
+  d <- rbind(sing, fam)
+  stopifnot(!anyDuplicated(d$pid))
+  d
+}
 expiration <- function() {
   prm <- settings_2025()
   people <- readRDS(files_2025[["person"]])
@@ -230,6 +259,11 @@ expiration <- function() {
     fs[, param_vector := if (use_option_a) "option_a_counterfactual" else "locked"]
     fwrite(fs, file.path(out, "first_stage.csv"))
     print(fs)
+  }
+  if (person_level_out) {
+    pl <- person_level(bc, bc$base_eval, after)
+    stopifnot(isTRUE(all.equal(sum(pl$mkt_base) / 1e6, market(bc$S, bc$F, bc$base_eval)[["marketplace"]], tolerance = 1e-9)))
+    fwrite(pl, file.path(out, "person_level_b1.csv"))
   }
   a <- market(bc$S, bc$F, bc$base_eval)
   b <- market(bc$S, bc$F, after)
