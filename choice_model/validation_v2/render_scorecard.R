@@ -4,7 +4,7 @@
 library(data.table)
 setDTthreads(1L)
 args <- commandArgs(TRUE)
-out <- if (length(args)) args[1] else "docs/research/results/validation_scorecard.html"
+out <- if (length(args)) args[1] else "validation_scorecard.html"
 d <- fread("results/validation_scorecard.csv", colClasses = "character")
 stopifnot(!anyDuplicated(d$test_id))
 

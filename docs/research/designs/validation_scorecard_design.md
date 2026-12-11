@@ -12,7 +12,7 @@ December 11, 2026. This is a design, not a ruling. It serves the finish-line ite
 
 ## Battery
 
-The source of truth is `results/validation_scorecard.csv`. `choice_model/validation_v2/render_scorecard.R` renders it to `docs/research/results/validation_scorecard.html`.
+The source of truth is `results/validation_scorecard.csv`. `choice_model/validation_v2/render_scorecard.R` renders it to `validation_scorecard.html` in the repository root.
 
 | Family | Tests | v0.1.10 | v0.2 |
 |---|---|---|---|
