@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PROMPT v0.2 changes</title>
-<meta name="claude:search" content="A three-tab memo explaining how version 0.2 of the PROMPT health insurance microsimulation model differs from version 0.1.10 and why it was rebuilt. The same story is told at three levels: a general reader, a reader with some background in health policy, and an expert. White editorial pages with simple dot and bar charts comparing model predictions with observed enrollment changes after the 2026 expiration of enhanced ACA premium tax credits.">
+<meta name="claude:search" content="A three-tab memo explaining how version 0.2 of the PROMPT health insurance microsimulation model differs from version 0.1.10 and why it was rebuilt. The same story is told at three levels: a general reader, a reader with some background in health policy, and an expert. A fourth tab lists the key model parameters, their values and sources in each version, and what they imply, with simple, medium and technical explanations. White editorial pages with simple dot and bar charts comparing model predictions with observed enrollment changes after the 2026 expiration of enhanced ACA premium tax credits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
@@ -104,6 +104,57 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 footer{border-top:1px solid var(--rule);padding:18px 0 40px;font:400 13px/1.55 var(--sans);color:var(--muted)}
 footer p{margin:0 0 8px;max-width:90ch}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--grid)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--muted)}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0;font-size:14px}}
+
+/* variables tab */
+.pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:8px;font-family:var(--sans)}
+.pipe li{padding:10px 12px 12px;background:var(--wash);border-top:4px solid var(--gray);display:flex;flex-direction:column;gap:4px}
+.pipe b{font:600 15px/1.25 var(--sans)}
+.pipe span{font-size:13px;line-height:1.35;color:var(--muted)}
+.pipe em{font-style:normal;font-size:13.5px;line-height:1.35;font-weight:500;margin-top:auto;padding-top:6px}
+.pipe .st-same em{color:var(--muted)}
+.pipe .st-new{border-top-color:var(--gold)}
+.pipe .st-big{border-top-color:var(--amber)}
+.pipe .st-big em{color:#a94700}
+.fit2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 36px;max-width:960px}
+.fit2 p{margin:0 0 10px;font-size:15.5px}
+.vn{font:600 15px/1.3 var(--sans);margin:0 0 4px}
+.vn.old,.old .vn{color:#a94700}.vn.new,.new .vn{color:var(--teal)}
+.lvctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 12px;font:500 15px/1 var(--sans)}
+.lvctl span{color:var(--muted);margin-right:4px}
+.lvctl button{font:500 15px/1 var(--sans);min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.lvctl button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.lvctl button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+html:not(.js) .lvctl{display:none}
+.jump{display:flex;gap:6px 18px;padding:4px 0 14px;font:400 14px/1.4 var(--sans);white-space:nowrap}
+.jump a{flex:none;color:var(--teal);text-decoration:none;padding:6px 0}
+.jump a:hover{text-decoration:underline}
+.var{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px 28px;padding:22px 0 26px;border-top:2px solid var(--ink);scroll-margin-top:12px}
+.vh{display:flex;flex-direction:column;gap:4px}
+.sym{font:500 52px/1 var(--serif);color:var(--teal)}
+.vh h3{font:600 18px/1.25 var(--serif);margin:6px 0 0}
+.cn{font:400 12.5px/1.4 ui-monospace,Menlo,monospace;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.vb{max-width:760px}
+.lv{font-size:16px;line-height:1.6;margin:0 0 16px}
+.lvl{display:block;font:600 13px/1.3 var(--sans);color:var(--muted);margin-bottom:2px}
+.js .lvl{display:none}
+.js .lv[hidden]{display:none}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px 24px;margin:0 0 16px}
+.cmp>div{padding:10px 0 0;border-top:3px solid var(--amber)}
+.cmp>.new{border-top-color:var(--teal)}
+.cmp .val{font:600 20px/1.25 var(--sans);font-variant-numeric:tabular-nums;margin:0 0 4px}
+.cmp .src{font:400 14px/1.45 var(--sans);color:var(--muted);margin:0}
+.imp{margin:0;font:400 15px/1.55 var(--prose)}
+.imp dt{font:600 14px/1.3 var(--sans);margin:10px 0 2px}
+.imp dd{margin:0}
+.mini{margin:4px 0 16px;font-family:var(--sans);max-width:560px}
+.mt{font:600 14px/1.3 var(--sans);margin:0 0 8px}
+.mrow{display:grid;grid-template-columns:11.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:0 0 6px}
+.mrow b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.mtrk{height:16px}
+.mtrk i{display:block;height:100%;width:calc(var(--v) / 3.1 * 100%);background:var(--c)}
+.mnote{font-size:13px;color:var(--muted);margin:6px 0 0}
+@media(max-width:600px){.var{grid-template-columns:1fr}.vh{flex-direction:row;align-items:baseline;gap:14px;flex-wrap:wrap}.sym{font-size:42px}.mrow{grid-template-columns:9em minmax(0,1fr) 2.6em}}
+@media print{.js .lvl{display:block}.js .lv[hidden]{display:block!important}.lvctl,.jump{display:none}.var{break-inside:avoid-page}}
 @media print{
   [role=tablist]{display:none}
   .js [role=tabpanel][hidden],[role=tabpanel]{display:block!important}
@@ -121,11 +172,12 @@ footer p{margin:0 0 8px;max-width:90ch}
 <div class="wrap">
 <p class="kicker">PROMPT health insurance model. Memo, December 11, 2026.</p>
 <h1>What changed between PROMPT v0.1.10 and v0.2, and why</h1>
-<p class="dek">One story at three levels of detail. v0.2 is not released: it is in Phase 3 of a four-phase rebuild, and the results below come from its locked Phase 3 configuration.</p>
+<p class="dek">One story at three levels of detail, plus a reference to the model's key variables. v0.2 is not released: it is in Phase 3 of a four-phase rebuild, and the results below come from its locked Phase 3 configuration.</p>
 <div role="tablist" aria-label="Reading level">
   <button role="tab" id="tab-general" aria-controls="p-general" aria-selected="true">General reader</button>
   <button role="tab" id="tab-background" aria-controls="p-background" aria-selected="false" tabindex="-1">Some background</button>
   <button role="tab" id="tab-expert" aria-controls="p-expert" aria-selected="false" tabindex="-1">Expert</button>
+  <button role="tab" id="tab-variables" aria-controls="p-variables" aria-selected="false" tabindex="-1">Variables</button>
 </div>
 </div>
 </header>
@@ -304,11 +356,222 @@ footer p{margin:0 0 8px;max-width:90ch}
 
 <div class="callout"><p><strong>Open ruling.</strong> Close Phase 3 on the memo gate and carry the misses into Phase 4 uncertainty reporting, or treat them as blocking and preregister a structural revision (inertia or a threshold response, for example) that reopens the lock. The ruling also needs a reading of the memo's ±25% cliff criterion. Read as ±25% of the −34.7% open-enrollment figure, the window runs from −26.0% to −43.4%: v0.2's −31.4% is inside it and v0.1.10's −46.1% is outside, the reverse of the D80 band.</p></div>
 </section>
+
+<!-- ============ VARIABLES ============ -->
+<section role="tabpanel" id="p-variables" aria-labelledby="tab-variables" tabindex="0" hidden>
+<p class="panel-label">Page 4. The key variables</p>
+<p class="lede">Is the model itself different? Mostly no. v0.2 runs the same code with different settings, but two of those settings swap one equation for another.</p>
+
+<div class="prose">
+<p>v0.2's locked configuration literally starts from the v0.1.10 preset (<code>d72</code>) and overrides 22 settings. Most are new numbers or switches that already existed as options. Two go further. Household utility moves from the 2019 linear form to CBO's 2021 log form, which changes how people weigh money at different incomes. And the employer module replaces wage-band groups of coworkers with synthetic firms built from public data. What stays the same: who is eligible for what, the menu of coverage options, the nested structure of choices, how premiums settle, and the 2026 policy rules and CMS plan prices.</p>
+</div>
+
+<div class="figure">
+<p class="ttl">Where v0.2 differs, stage by stage</p>
+<p class="sub">The model runs left to right each time it scores a policy.</p>
+<ol class="pipe">
+  <li class="st-new"><b>Survey base file</b><span>CPS ASEC with taxes and health spending</span><em>New inputs: civilian population, a 2025 base, local rating areas</em></li>
+  <li class="st-same"><b>Eligibility and taxes</b><span>PolicyEngine-US rules</span><em>Same</em></li>
+  <li class="st-big"><b>Household choice</b><span>Nested logit over coverage options</span><em>Equation swapped: linear dollars to log consumption</em></li>
+  <li class="st-new"><b>Calibration</b><span>Match base-year enrollment</span><em>Modified: shrinkage for small groups, Medicaid split</em></li>
+  <li class="st-same"><b>Premiums</b><span>Fixed point with silver loading</span><em>Same</em></li>
+  <li class="st-big"><b>Employer offers</b><span>Firms respond to what workers value</span><em>Rebuilt: synthetic firms, offer response by firm size</em></li>
+  <li class="st-new"><b>Federal budget</b><span>Credits, Medicaid, tax offsets</span><em>Modified: no cash-out for declined plans, new state lines, bug fixes</em></li>
+</ol>
+<p class="note">Rebuilt or swapped stages are marked in amber, modified ones in gold, unchanged ones in gray.</p>
+</div>
+
+<h2>What each version was fit to</h2>
+<div class="fit2">
+  <div><p class="vn old">v0.1.10: CBO's answers</p><p>CBO's estimate for a permanent enhanced-credit extension (Pub. 60437): 3.4M more insured and 3.5M fewer with employer coverage. The employer response to a temporary extension (S.3385, 2.1M fewer). A base-year insurer loss ratio of 1.035.</p></div>
+  <div><p class="vn new">v0.2: published studies</p><p>A $39 monthly premium increase cut low-income Massachusetts enrollment 24% to 27% (Finkelstein, Hendren and Shepard 2019). Tebaldi's California response to a $120 annual increase, with younger adults more responsive. Offer elasticities by firm size (Abraham, Feldman and Graven). No CBO score.</p></div>
+</div>
+
+<h2>The variables</h2>
+<div class="lvctl" role="group" aria-label="Explanation level">
+  <span>Explain at:</span>
+  <button type="button" data-lv="s" aria-pressed="true">Simple</button>
+  <button type="button" data-lv="m" aria-pressed="false">Medium</button>
+  <button type="button" data-lv="t" aria-pressed="false">Technical</button>
+</div>
+<nav class="jump scroll" aria-label="Jump to a variable">
+  <a href="#v-beta">β price sensitivity</a><a href="#v-rho">ρ risk aversion</a><a href="#v-theta">θ unpaid-bill cost</a><a href="#v-mu">μ plan similarity</a><a href="#v-kappa">κ employer offers</a><a href="#v-delta">δ shifters</a><a href="#v-spend">s spending level</a><a href="#v-pop">N population</a><a href="#v-w">w wage pass-through</a><a href="#v-phi">φ declined-plan cash-out</a><a href="#v-floor">c̲ consumption floor</a>
+</nav>
+
+<article class="var" id="v-beta">
+<div class="vh"><span class="sym">β</span><div><h3>Price sensitivity</h3><p class="cn">beta; beta_single_2021, beta_family_2021</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>How strongly people react to price. The higher it is, the more people switch plans or drop coverage when premiums change.</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>In v0.1.10 a dollar was a dollar: a $1,000 premium increase pulled just as hard on a household with $30,000 to live on as on one with $150,000. v0.2 measures money against what a household has to live on, so the same $1,000 weighs several times more for a low-income household. β then sets the overall strength.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>v0.1.10 uses the 2019 CARA form, choice index β(−C − E[OOP] − (ρ/2)Var[OOP]) + δ, with β per annual dollar. v0.2 uses the HISIM2 2021 form, β Σ<sub>s</sub> p<sub>s</sub> ln(max((Y − C − OOP<sub>s</sub>)/√n, $1,000)) + δ, with n the HIU size and one β shared by singles and families under D82a (the reset memo had proposed separate values). The scales aren't comparable: the marginal index per dollar is β/c, so v0.2 matches v0.1.10's 8.3×10⁻⁴ at about $70,700 of consumption per equivalent adult.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">8.295 × 10⁻⁴ per dollar</p><p class="src">Fit jointly with θ and κ to CBO's 60437 coverage totals and the 1.035 loss ratio (D72). Weakly identified: insured stays within 0.05M for β from about 8.1 to 8.5 × 10⁻⁴.</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">58.62 on log consumption</p><p class="src">Fit to the CommCare and Tebaldi price responses plus an age-gradient restriction (D82a). Locked December 10, 2026.</p></div>
+</div>
+<div class="mini">
+<p class="mt">Shift in an option's log-odds from a $1,000 a year price change</p>
+<div class="mrow"><span>v0.1.10, any income</span><div class="mtrk"><i style="--v:0.83;--c:var(--amber)"></i></div><b>0.83</b></div>
+<div class="mrow"><span>v0.2, $20,000 to live on</span><div class="mtrk"><i style="--v:3.01;--c:var(--teal)"></i></div><b>3.01</b></div>
+<div class="mrow"><span>v0.2, $40,000</span><div class="mtrk"><i style="--v:1.48;--c:var(--teal)"></i></div><b>1.48</b></div>
+<div class="mrow"><span>v0.2, $80,000</span><div class="mtrk"><i style="--v:0.74;--c:var(--teal)"></i></div><b>0.74</b></div>
+<p class="mnote">Arithmetic on the parameters for a single adult, ignoring health risk and nesting. Against options outside its nest.</p>
+</div>
+<dl class="imp"><dt>Why it matters</dt><dd>β sets the size of almost every coverage estimate: how many people a bigger subsidy brings in and how many a cut pushes out. The income shape matters for subsidy-cliff debates. v0.2's shape says cuts at low incomes cause the most exits. The 2026 data didn't show that: exits were concentrated above 400% FPL.</dd></dl>
+</div>
+</article>
+
+<article class="var" id="v-rho">
+<div class="vh"><span class="sym">ρ</span><div><h3>Risk aversion</h3><p class="cn">rho, rho_un (v0.1.10 only)</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>How much people dislike financial risk, like a surprise hospital bill. It's why insurance is worth more to people than its average payout.</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>v0.1.10 set a separate risk penalty that was the same at every income. v0.2 has no separate setting: risk aversion comes from the shape of the log equation, and it falls as income rises, since a $10,000 bill hurts a poor household more than a rich one.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>v0.1.10: CARA penalty (ρ/2)Var[OOP], ρ = 2×10⁻⁴ for insured alternatives and ρ<sub>un</sub> = 1×10⁻⁴ for the uninsured, set to the order of magnitude of Handel (2013). v0.2: relative risk aversion of 1, so absolute risk aversion is 1/c. That equals 2×10⁻⁴ only at c = $5,000. At $40,000 it is 2.5×10⁻⁵, an eighth of the old value. The forms aren't nested, so this local comparison is rough.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">2 × 10⁻⁴ insured, 1 × 10⁻⁴ uninsured</p><p class="src">Assumption, order of magnitude of Handel (2013). Not fit.</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">Not a parameter</p><p class="src">Implied by log utility (relative risk aversion 1), the HISIM2 2021 form.</p></div>
+</div>
+<dl class="imp"><dt>What the value means</dt><dd>For moderate bills, v0.2 puts a smaller dollar value on risk protection than v0.1.10 for nearly every household above about $5,000 of consumption, and a larger one below it.</dd>
+<dt>Why it matters</dt><dd>Risk aversion decides how much people value generous plans over high-deductible ones and how much they'll pay to avoid going uninsured. It drives the metal-tier choices that the silver-loading test checks and the value of cost-sharing reductions.</dd></dl>
+</div>
+</article>
+
+<article class="var" id="v-theta">
+<div class="vh"><span class="sym">θ</span><div><h3>Cost of unpaid medical bills</h3><p class="cn">un_debt_theta, un_debt_theta_2021; un_wealth cap</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>How much it hurts, in the person's own terms, to be uninsured and get a medical bill they can't pay. If it's low, going without insurance looks cheap.</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>Uninsured people pay part of their medical bills. The rest becomes charity care or debt. θ is the cost of each dollar of that debt: collections, credit damage, stress. The model treats lower-income people's unpaid bills as mostly charity care, phasing to fully counted as debt at 400% FPL. v0.2 also caps what uninsured people can pay at their liquid assets plus about a year of income.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>Uninsured cost = paid + θ·c(fpl)·(s − paid), with c(fpl) = min(1, fpl/400) and paid = min(k(fpl)·s, cap). v0.1.10: θ = 0.02552 in dollars, cap = ∞, fit jointly with β and κ to hold the base pool loss ratio at 1.035. v0.2: θ = 0.025 inside the log, with the SCF wealth cap 1.042·income + liquid assets. The unconstrained Option A fit put θ at 0.008; the household moments don't identify it, so D82a fixed it.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">0.0255, no payment cap</p><p class="src">Fit to a loss-ratio target of 1.035 (insurers' 2024 experience was about 1.03).</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">0.025, wealth cap on</p><p class="src">Fixed by owner ruling D82a, not fit. Cap from MEPS uninsured payments and imputed SCF wealth.</p></div>
+</div>
+<dl class="imp"><dt>What the value means</dt><dd>$10,000 of unpaid bills at or above 400% FPL counts as a $255 hit in v0.1.10 and $250 in v0.2. At 200% FPL, half that.</dd>
+<dt>Why it matters</dt><dd>θ sets the strength of adverse selection. When going uninsured is cheap, healthy people leave first as premiums rise, and premiums rise again. Policies that soften medical debt, like charity-care rules or keeping medical debt off credit reports, lower the real-world θ. The two values are close, but neither comes from data on medical debt: one was fit to a loss ratio, the other was chosen.</dd></dl>
+</div>
+</article>
+
+<article class="var" id="v-mu">
+<div class="vh"><span class="sym">μ</span><div><h3>How alike plans look</h3><p class="cn">mu, mu_family</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>How similar the plans in a group look to people. A low value means people switch easily between, say, bronze and silver, but are slower to leave the Marketplace altogether.</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>Choices are grouped: Marketplace plans together, off-exchange plans together, and Medicaid, employer coverage and uninsured each on their own. At μ = 0.5, a price change moves people between plans in the same group about twice as readily as out of the group.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>Nest dissimilarity in the singles NL (MKT and OFF at 0.5; ESI, MCD and UN singletons at 1) and the family GNL (ESI, MKT, OFF and PUB at 0.5; UN at 1). Identical in both versions. In v0.1.10 it was an assumption ("the singles grid showed μ barely moves responses"). In v0.2, D82a fixed it at 0.50 rather than fitting it, because the Tier 1 moments are extensive-margin and don't identify it.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">0.5</p><p class="src">Assumption.</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">0.5</p><p class="src">Fixed under D82a, not fit.</p></div>
+</div>
+<dl class="imp"><dt>What the value means</dt><dd>Within-group price responses are about 1/μ = 2 times the response across groups.</dd>
+<dt>Why it matters</dt><dd>μ governs metal-tier shifts (silver loading, cost-sharing reductions) and how much of a cheaper public option's enrollment comes from private plans rather than the uninsured. Both versions overshoot the silver-loading enrollment response about fourfold, and μ is one of the untested settings involved.</dd></dl>
+</div>
+</article>
+
+<article class="var" id="v-kappa">
+<div class="vh"><span class="sym">κ</span><div><h3>Employer offer response</h3><p class="cn">offer_kappa, offer_kappa_temp; offer_kappa_size</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>How readily employers stop offering health insurance when their workers can get good coverage somewhere else.</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>Each firm looks at how much its workers value the job's health plan. If outside options improve, through bigger Marketplace subsidies or a public option, that value falls and some firms stop offering. v0.1.10 used one sensitivity for every firm. v0.2 lets small firms react more than large ones, as studies find, and builds firms that mix higher- and lower-wage workers the way real ones do.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>Logit offer probability with index κ·ΔW̄, where W̄ is the firm average of coworkers' WTP for the offer per worker-year. v0.1.10: one κ, own-cell wage-band coworker groups, one-way drops, fit to CBO's −3.5M (60437) and −2.1M (S.3385) employer changes. v0.2: averages over a sparse synthetic-firm coworker matrix, exact compensating variation under log utility, two-way offers, size bins fit to Abraham, Feldman and Graven through a 2022 SUSB crosswalk. Implied elasticities are −0.81 (0–49), −0.26 (50–499) and −0.12 (500+). Temporary policies scale κ by 0.4, close to v0.1.10's fitted ratio of 0.398. The κ levels aren't comparable across versions because WTP and firms are built differently.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">1.695 × 10⁻⁴ all firms</p><p class="src">6.744 × 10⁻⁵ for temporary policies. Fit to CBO's employer coverage estimates.</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">7.97 / 6.13 / 4.75 × 10⁻⁴</p><p class="src">Under 100 workers / 100–999 / 1,000+. Fit to published offer elasticities by firm size.</p></div>
+</div>
+<dl class="imp"><dt>What the value means</dt><dd>In v0.2, a 10% rise in the after-tax cost of offering coverage cuts the share of small firms offering by about 8%, and large firms by about 1%.</dd>
+<dt>Why it matters</dt><dd>Lost employer coverage is the biggest offset in scores of subsidy expansions and public options. CBO's 60437 estimate had 3.5M fewer people with employer coverage. Drops at small firms push middle- and higher-wage workers into the Marketplace, which sets the cost per new enrollee. Claims that people can keep their employer plan, and crowd-out arguments generally, turn on this number.</dd></dl>
+</div>
+</article>
+
+<article class="var" id="v-delta">
+<div class="vh"><span class="sym">δ</span><div><h3>Shifters</h3><p class="cn">cell shifters δ, tier constants τ</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>Everything about a coverage option that price doesn't capture: hassle, stigma, awareness, habit. The model sets these so its starting point matches who actually has what coverage.</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>There are thousands of them, one per option for each group of similar people, by income, age, state and so on. They're tuned so the base year matches observed enrollment exactly. v0.2 pulls estimates for small groups toward their larger parent group instead of letting them take extreme values, and keeps separate tastes for people Medicaid rules make eligible and people who only report Medicaid.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>BLP-style contraction on cell shifters δ, with tier constants τ entering per member for families in both versions (D72). v0.1.10: unconstrained, with cells below 25 observations pooled. v0.2: choice-index units under the 2021 form; L2 shrinkage toward the parent prior when effective N is below 100; Medicaid split into rules-eligible and reporter cells; a neutral prior at 400% FPL and above without support; family-segment and dual-child shifters on. The first, unbounded Phase 2 check extrapolated high-income Medicaid tastes worth up to $22,351 for singles and $118,698 for families. The revised rule gives $0.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">Exact match, no shrinkage</p><p class="src">Calibrated to observed base-year coverage by cell.</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">Shrunk below effective N of 100</p><p class="src">Same targets, regularized; high-income Medicaid tastes at $0.</p></div>
+</div>
+<dl class="imp"><dt>What the value means</dt><dd>A shifter worth +$1,000 means a group acts as if that option were $1,000 a year cheaper than its price says.</dd>
+<dt>Why it matters</dt><dd>Shifters decide take-up when eligibility changes: people newly eligible under a Medicaid or MediKids expansion inherit the tastes of people already eligible, so inflated tastes overstate take-up and crowd-out. They also absorb misspecification, which is how an exactly calibrated model can hide a wrong utility function.</dd></dl>
+</div>
+</article>
+
+<article class="var" id="v-spend">
+<div class="vh"><span class="sym">s</span><div><h3>Health spending level</h3><p class="cn">spend_scale</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>How much health care spending the model assumes people expect. More expected spending makes insurance worth more and premiums higher.</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>The base file scales health spending up to a CBO benchmark. v0.1.10 then divided that back out in the choice model, as a stand-in for the leaner plans people buy on the Marketplace. v0.2 drops the round trip and uses the base file's level.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>spend_scale = 1/1.1253 = 0.889 in v0.1.10, kept by the owner on November 25, 2026 as a labeled stand-in for HISIM2's plan-generosity adjustment: the base pool loss ratio was 0.98 without the scalar and 1.13 with it, against insurers' 1.03. v0.2 sets it to 1. Modeled R<sub>base</sub> is 1.047, reported beside a CMS incurred ratio of 0.842 on a different claims basis.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">0.889</p><p class="src">Owner decision, as a stand-in for plan generosity.</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">1.0</p><p class="src">The circular scale-and-undo removed in Phase 1.</p></div>
+</div>
+<dl class="imp"><dt>What the value means</dt><dd>v0.2's choice model sees about 12.5% more health spending.</dd>
+<dt>Why it matters</dt><dd>Spending feeds premiums, premium tax credits and the value of coverage. A higher level raises federal credit costs per enrollee and makes going uninsured riskier.</dd></dl>
+</div>
+</article>
+
+<article class="var" id="v-pop">
+<div class="vh"><span class="sym">N</span><div><h3>Population counted</h3><p class="cn">base_file/R/10_reweight.R</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>Who counts. v0.1.10 included some people CBO's health model leaves out, such as people living in institutions or overseas.</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>v0.1.10 weighted the survey to the Social Security area population: 283.4M people under 65 in 2026. v0.2 uses the civilian noninstitutionalized population that CBO's health model uses, 275.5M, and keeps a table that bridges to the larger total.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>The v6 build reweights to 275.53M civilians under 65, with a 7.88M Social Security area residual in a bridge table. Coverage and budget totals fall about 2.8% from scope alone, before any behavioral difference.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">283.4M under 65</p><p class="src">Social Security area (ruling D4).</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">275.53M under 65</p><p class="src">Civilian noninstitutionalized, matching HISIM2.</p></div>
+</div>
+<dl class="imp"><dt>Why it matters</dt><dd>It makes headline numbers comparable to CBO's. A 3% difference in population is a 3% difference in every cost and coverage estimate.</dd></dl>
+</div>
+</article>
+
+<article class="var" id="v-w">
+<div class="vh"><span class="sym">w</span><div><h3>Wages when an employer drops coverage</h3><p class="cn">esi_passthrough, esi_passthrough_oasdi_cap</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>When an employer stops offering insurance, does the money it saves go to workers as higher pay?</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>CBO and most economists assume yes over time: total pay stays the same, so the employer's share of premiums becomes taxable wages. v0.1.10 assumed this in the budget but not in household choices. v0.2 puts the raise into workers' incomes too, net of payroll tax.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>Wage gain w = er/(1 + 0.0765), with only the 1.45% HI rate above the OASDI wage base. w raises MAGI, projected FPL and disposable income, so credits, utility and WTP all see it. Off in <code>d72</code> (on only in the unfit <code>p4</code> preset). On in v0.2, with employer contributions drawn by firm size from KFF EHBS bins.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">Budget only</p><p class="src">Household incomes unchanged when an offer is dropped.</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">Budget and households</p><p class="src">Fixed-compensation convention (CBO and JCT), OASDI cap applied.</p></div>
+</div>
+<dl class="imp"><dt>What the value means</dt><dd>A worker whose employer paid $7,000 toward single coverage gets about $6,500 more in taxable wages.</dd>
+<dt>Why it matters</dt><dd>Higher wages mean smaller premium tax credits and more income and payroll tax, which offsets part of the federal cost of offer drops. It also makes losing an employer plan less costly for workers, which changes how harmful crowd-out looks.</dd></dl>
+</div>
+</article>
+
+<article class="var" id="v-phi">
+<div class="vh"><span class="sym">φ</span><div><h3>Cash-out for a declined plan</h3><p class="cn">esi_decline_passthrough</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>If a worker turns down a health plan their employer still offers, do they get the employer's share as cash? v0.2 says no.</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>v0.1.10's budget assumed workers who declined a still-offered plan got the employer's contribution as taxable pay, while its choice model gave them nothing. That mismatch booked tax revenue that didn't exist. v0.2 sets the cash-out to zero, the usual practice, and tests 50% and 100% as sensitivities.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>Owner ruling D77: esi_decline_passthrough = 0 by default. Employer offer drops keep full pass-through (see w). Employee pretax payroll deductions are accounted separately at KFF national contributions. This retires the "Bound net" reporting carve-out used for v0.1.10's public option scores.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">100% in the budget</p><p class="src">Implicit ledger convention; 0% in household choices.</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">0%</p><p class="src">Ruling D77; 50% and 100% as sensitivities.</p></div>
+</div>
+<dl class="imp"><dt>Why it matters</dt><dd>This is large for public option scores. Under v0.1.10, every worker who left an employer plan for a public option generated tax revenue that wouldn't exist, which made the option look cheaper. Removing it makes such options cost more on paper.</dd></dl>
+</div>
+</article>
+
+<article class="var" id="v-floor">
+<div class="vh"><span class="sym">c̲</span><div><h3>Consumption floor</h3><p class="cn">log_cons_floor (v0.2 only)</p></div></div>
+<div class="vb">
+<div class="lv" data-lv="s"><span class="lvl">Simple</span>The least money the model lets anyone have left to live on after medical bills.</div>
+<div class="lv" data-lv="m"><span class="lvl">Medium</span>The log equation can't handle zero or negative money left over, so v0.2 floors it at $1,000 a year. Someone at the floor in every health outcome is indifferent between options, so they don't respond to price at all.</div>
+<div class="lv" data-lv="t"><span class="lvl">Technical</span>$1,000 per equivalent adult, applied state by state inside ln(·). The code labels it a placeholder assumption. It sets how bad a catastrophic uninsured state is for low-income households; 4.8% of people under 65 have disposable HIU income of zero or less in the CPS. Not used in v0.1.10's linear form.</div>
+<div class="cmp">
+  <div class="old"><p class="vn">v0.1.10</p><p class="val">Not used</p><p class="src">Linear utility needs no floor.</p></div>
+  <div class="new"><p class="vn">v0.2</p><p class="val">$1,000 a year</p><p class="src">Placeholder assumption, not fit.</p></div>
+</div>
+<dl class="imp"><dt>Why it matters</dt><dd>It mutes predicted responses among the poorest households and sets how bad a catastrophic uninsured outcome looks to them. That bears on the Medicaid unwinding test and on anyone below the poverty line.</dd></dl>
+</div>
+</article>
+</section>
 </main>
 
 <footer>
 <div class="wrap">
-<p>Sources: PROMPT Phase 3 results memos of December 10 and 11, 2026 and the Phase 2 structural verification on branch <code>v0.2-rebaseline</code>; locked configuration SHA-256 9ce8923c…d079. Observed figures: KFF analysis of insurer filings (individual market, June 2025 to June 2026); CMS 2026 open enrollment selections by FPL as tabulated by Families USA; Drake et al. on silver loading. v0.1.10 is preserved at the tag <code>archive/v0.1.10-d72</code>.</p>
+<p>Sources: PROMPT Phase 3 results memos of December 10 and 11, 2026 and the Phase 2 structural verification on branch <code>v0.2-rebaseline</code>; locked configuration SHA-256 9ce8923c…d079. Observed figures: KFF analysis of insurer filings (individual market, June 2025 to June 2026); CMS 2026 open enrollment selections by FPL as tabulated by Families USA; Drake et al. on silver loading. v0.1.10 is preserved at the tag <code>archive/v0.1.10-d72</code>. Parameter values on the Variables tab come from <code>choice_model/R/00_params.R</code> (preset <code>d72</code>) and the locked <code>choice_model/config/v02_literature.R</code>; the per-dollar comparisons there are arithmetic on those values, not model runs.</p>
 </div>
 </footer>
 
@@ -336,6 +599,18 @@ footer p{margin:0 0 8px;max-width:90ch}
       if(j!==null){e.preventDefault();const id=tabs[j].getAttribute('aria-controls');show(id,true);history.replaceState(null,'','#'+id.slice(2))}
     });
   });
+
+  const lvb=[...document.querySelectorAll('.lvctl button')];
+  const setLv=v=>{
+    lvb.forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===v));
+    document.querySelectorAll('.lv').forEach(d=>{d.hidden=d.dataset.lv!==v});
+  };
+  lvb.forEach(b=>b.addEventListener('click',()=>setLv(b.dataset.lv)));
+  setLv('s');
+  document.querySelectorAll('.jump a').forEach(a=>a.addEventListener('click',e=>{
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }));
   addEventListener('hashchange',fromHash);
   fromHash();
 }
