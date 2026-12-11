@@ -1,0 +1,15 @@
+case,metric,baseline,scenario,value,reference,lower,upper,units,status,note
+1_expiration,individual_market,18.2468737358701,13.4153660318671,-26.4785506489534,-18,-22,-10,percent,fail,KFF June 2025 to June 2026; MKT + OFF
+1_expiration,marketplace,16.8717531565169,12.1247524774727,-28.1357878757882,-11.9266055045872,,,percent,diagnostic,KFF matched February effectuation; MKT
+1_expiration,marketplace_gt400,2.4247254843289,1.66297674703536,-31.4158754142171,-34.7,-55,-35,percent,fail,Families USA OEP change; preregistered effectuation band
+1_expiration,individual_market_gt400,2.78127430254574,2.02942769619178,-27.0324507606383,,,,percent,diagnostic,Tracks off-exchange substitution
+1_expiration,bronze,30.3884881588227,40.908570399764,10.5200822409413,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,silver,56.1221307503013,49.0013411259591,-7.12078962434227,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,gold,13.4893810908759,10.090088474276,-3.39929261659992,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,csr,47.2484797043159,38.3574881342575,-8.8909915700583,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,marketplace_HC.gov,10.7777835385042,8.0452759559541,-25.3531495857941,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,marketplace_gt400_HC.gov,1.26486379312704,0.904027879833077,-28.5276497955478,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,individual_market_HC.gov,11.5987532514076,8.81230177412293,-24.0237154536115,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,marketplace_SBM,6.09396961801276,4.07947652151858,-33.0571568742265,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,marketplace_gt400_SBM,1.15986169120186,0.758948867202291,-34.5655716574396,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,individual_market_SBM,6.64812048446247,4.60306425774418,-30.7614194342273,,,,percent,diagnostic,2025 OEP platform grouping

@@ -91,3 +91,73 @@ The D80 graded magnitudes failed 3 of 3, while the memo's literal exit-gate item
 2. Treat the misses as a blocking finding and require a new, separately preregistered structural revision, which would reopen the lock.
 
 The ruling also needs a reading of the memo's "within ±25%" cliff criterion.
+
+## Addendum 1 results (December 11, 2026)
+
+Preregistered in `50e0f88` (decisions and expectations addenda) before the code change and reruns. Config SHA-256 `9ce8923c31f9dd19804271a61c7c914725ebfe8c8535bb1af21aecc78375d079` is unchanged, and no parameter value changed.
+
+**What changed.** (1) Projected years: `proj_inputs` scales `ra_bench21` and `ra_s_min` by the year-t benchmark factor, and `build_scenario_state` restores the base benchmark columns when the modifier leaves the benchmark inputs unchanged. (2) The 2025 backcast uses the 2024 HHS poverty guideline (`pov_guideline_year = 2024`) in both arms, with a load-time check of the file's implied size-1 poverty line. Code commit `8a08b0e`.
+
+**Gates.** `run_gates.sh` on the corrected code: 38 of 38 steps exit 0, no failures (`choice_model/output/gates-addendum1-20261211`). The new `test_scenario_projected_bench.R` was added to the runner after that run; it passed standalone on the same code. Load-time check, implied size-1 line against table: 2026 file 15,681 against 15,650 (+0.20%, passes under 2025); 2025 file 15,087 against 15,060 (+0.18%, passes under 2024); 2025 file under 2025 fails (-3.60%); 2026 file under 2024 fails (+4.12%).
+
+**Default 2026 output.** The 2026 base-year path is unchanged. The new default guideline year 2025 reproduces the old poverty lines exactly (checked with `identical()` on sizes 1 to 14 in the 48 states, AK and HI, with and without a scale factor). Backcasts 2 and 4 (2026 base) match the original to the last digit in all 29 rows. The national 2027 forecasts match to all 15 printed digits.
+
+### Backcasts 1, 2 and 4: original against corrected
+
+Values are percent change, or percentage points for the Bronze, Silver, Gold and CSR share rows. No status flipped.
+
+| Case | Metric | Value, original | Value, corrected | Status, original | Status, corrected |
+|---|---|---|---|---|---|
+| 1_expiration | individual_market | -26.86 | -26.48 | fail | fail |
+| 1_expiration | marketplace | -28.53 | -28.14 | diagnostic | diagnostic |
+| 1_expiration | marketplace_gt400 | -31.12 | -31.42 | fail | fail |
+| 1_expiration | individual_market_gt400 | -26.85 | -27.03 | diagnostic | diagnostic |
+| 1_expiration | bronze | 10.61 | 10.52 | diagnostic | diagnostic |
+| 1_expiration | silver | -7.22 | -7.12 | diagnostic | diagnostic |
+| 1_expiration | gold | -3.39 | -3.40 | diagnostic | diagnostic |
+| 1_expiration | csr | -9.07 | -8.89 | diagnostic | diagnostic |
+| 1_expiration | marketplace_HC.gov | -25.72 | -25.35 | diagnostic | diagnostic |
+| 1_expiration | marketplace_gt400_HC.gov | -28.37 | -28.53 | diagnostic | diagnostic |
+| 1_expiration | individual_market_HC.gov | -24.37 | -24.02 | diagnostic | diagnostic |
+| 1_expiration | marketplace_SBM | -33.51 | -33.06 | diagnostic | diagnostic |
+| 1_expiration | marketplace_gt400_SBM | -34.13 | -34.57 | diagnostic | diagnostic |
+| 1_expiration | individual_market_SBM | -31.21 | -30.76 | diagnostic | diagnostic |
+| 2_silver_loading | gross_silver_premium | 10.64 | 10.64 | mechanical_in_range | mechanical_in_range |
+| 2_silver_loading | bronze | -13.72 | -13.72 | direction_misses | direction_misses |
+| 2_silver_loading | silver | -14.15 | -14.15 | direction_matches | direction_matches |
+| 2_silver_loading | gold | 27.87 | 27.87 | direction_matches | direction_matches |
+| 2_silver_loading | reverse_gross_silver_premium | -19.46 | -19.46 | diagnostic | diagnostic |
+| 2_silver_loading | reverse_marketplace | -19.08 | -19.08 | diagnostic | diagnostic |
+| 2_silver_loading | marketplace_250_300 | 52.09 | 52.09 | diagnostic | diagnostic |
+| 2_silver_loading | marketplace_300_400 | 52.56 | 52.56 | diagnostic | diagnostic |
+| 2_silver_loading | marketplace_250_400 | 52.35 | 52.35 | fail | fail |
+| 4_unwinding | UN_all | 69.92 | 69.92 | ungraded_pending_KFF_conditional_CI | ungraded_pending_KFF_conditional_CI |
+| 4_unwinding | ESI_all | 4.10 | 4.10 | ungraded_pending_KFF_conditional_CI | ungraded_pending_KFF_conditional_CI |
+| 4_unwinding | MKT_all | 24.01 | 24.01 | ungraded_pending_KFF_conditional_CI | ungraded_pending_KFF_conditional_CI |
+| 4_unwinding | OFF_all | 1.98 | 1.98 | diagnostic | diagnostic |
+
+Backcast 1 baselines (millions): individual market 18.247 original, 18.247 corrected (18.24691 and 18.24687); Marketplace 16.872 original, 16.872 corrected (16.87204 and 16.87175). The remaining Backcast 4 rows (by baseline FPL band) are identical to three decimals in both runs, with the same statuses. Backcast 3 remains `DEFERRED_BY_D80`. The three graded Tier 2 magnitudes (individual market, Marketplace above 400% FPL, Marketplace at 250 to 400% FPL) remain `fail`.
+
+### D81 forecast: original against corrected
+
+Original `results/validation_v2/prospective_2027_forecasts.csv` (superseded) and corrected `results/validation_v2/prospective_2027_forecasts_addendum1.csv` (graded record).
+
+| Metric | Original | Corrected |
+|---|---|---|
+| US Marketplace 2027 (M) | 14.5317 | 14.5317 |
+| US individual market, MKT + OFF, 2027 (M) | 17.7255 | 17.7255 |
+| US Marketplace 2026 level (M) | not recorded | 15.2180 |
+| US individual market, MKT + OFF, 2026 level (M) | not recorded | 18.4875 |
+| IA work-requirement change (M, % of applicable-adult baseline) | -0.05603, -40.19% | -0.05603, -40.19% |
+| MT | -0.01656, -35.11% | -0.01655, -35.11% |
+| NE | -0.01533, -34.06% | -0.01533, -34.06% |
+
+State rows at more digits: IA -0.0560343 to -0.0560310 (-40.1900% to -40.1876%), MT -0.0165558 to -0.0165529 (-35.1130% to -35.1069%), NE -0.0153342 to -0.0153342 (-34.0602% to -34.0601%). The baselines are unchanged. The model's 2026 levels are in the same universe as the 2027 forecasts (modeled plus held-constant people under 65, unaligned 2026 base calibration), so the model's same-month direction is -0.69M for Marketplace and -0.76M for the individual market.
+
+### Runtimes
+
+`predict_2027.R`: 97 s. `02_backcast_real_world.R`: 148 s. Gates: 35 min 29 s wall time.
+
+### Disclosed, not fixed
+
+The observed-OFF relabel hardcodes `current_law_2026` and moves zero people in the 2025 file, because no observed-OFF singles there are lawfully present.
