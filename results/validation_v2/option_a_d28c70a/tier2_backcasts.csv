@@ -1,0 +1,45 @@
+case,metric,baseline,scenario,value,reference,lower,upper,units,status,note,param_vector
+1_expiration,individual_market,18.253656062981,13.4877908209897,-26.1090995992669,-18,-22,-10,percent,fail,KFF June 2025 to June 2026; MKT + OFF,option_a_counterfactual
+1_expiration,marketplace,16.8760299885389,12.1701614723724,-27.8849262496118,-11.9266055045872,,,percent,diagnostic,KFF matched February effectuation; MKT,option_a_counterfactual
+1_expiration,marketplace_gt400,2.4258707815867,1.69050656644249,-30.3134124342449,-34.7,-55,-35,percent,fail,Families USA OEP change; preregistered effectuation band,option_a_counterfactual
+1_expiration,individual_market_gt400,2.77911385351689,2.05857789150557,-25.9268241601366,,,,percent,diagnostic,Tracks off-exchange substitution,option_a_counterfactual
+1_expiration,bronze,30.3908931508271,40.9453473598679,10.5544542090408,,,,percentage points,diagnostic,Confounded diagnostic,option_a_counterfactual
+1_expiration,silver,56.117223373346,48.9086088772525,-7.20861449609347,,,,percentage points,diagnostic,Confounded diagnostic,option_a_counterfactual
+1_expiration,gold,13.4918834758258,10.1460437628793,-3.34583971294652,,,,percentage points,diagnostic,Confounded diagnostic,option_a_counterfactual
+1_expiration,csr,47.1633848158535,38.0927581621828,-9.07062665367072,,,,percentage points,diagnostic,Confounded diagnostic,option_a_counterfactual
+1_expiration,marketplace_HC.gov,10.7887340795189,8.07394723170059,-25.1631639802115,,,,percent,diagnostic,2025 OEP platform grouping,option_a_counterfactual
+1_expiration,marketplace_gt400_HC.gov,1.26775637435136,0.919948499668801,-27.4349142878904,,,,percent,diagnostic,2025 OEP platform grouping,option_a_counterfactual
+1_expiration,individual_market_HC.gov,11.6123434558417,8.85811122210216,-23.7181430622775,,,,percent,diagnostic,2025 OEP platform grouping,option_a_counterfactual
+1_expiration,marketplace_SBM,6.08729590901985,4.09621424067182,-32.7088036807567,,,,percent,diagnostic,2025 OEP platform grouping,option_a_counterfactual
+1_expiration,marketplace_gt400_SBM,1.15811440723533,0.770558066773676,-33.4644261430817,,,,percent,diagnostic,2025 OEP platform grouping,option_a_counterfactual
+1_expiration,individual_market_SBM,6.64131260713918,4.6296795988875,-30.2896901147108,,,,percent,diagnostic,2025 OEP platform grouping,option_a_counterfactual
+2_silver_loading,gross_silver_premium,1,1.10762600638002,10.7626006380017,11.4,,,percent,mechanical_in_range,Memo mechanical reference ±3 pp; not a behavioral grade,option_a_counterfactual
+2_silver_loading,bronze,40.9545389701916,27.3408040616162,-13.6137349085754,,,,percentage points,direction_misses,Expected positive,option_a_counterfactual
+2_silver_loading,silver,41.1377301924651,27.0862843775494,-14.0514458149157,,,,percentage points,direction_matches,Expected negative,option_a_counterfactual
+2_silver_loading,gold,17.9077308373432,45.5729115608337,27.6651807234906,,,,percentage points,direction_matches,Expected positive,option_a_counterfactual
+2_silver_loading,reverse_gross_silver_premium,1.10762600638002,0.89034921304754,-19.6164402136592,,,,percent,diagnostic,Direct-CSR-financing reverse diagnostic,option_a_counterfactual
+2_silver_loading,reverse_marketplace,18.0496718318302,14.7051890366437,-18.5293274379017,,,,percent,diagnostic,Direct-CSR-financing reverse diagnostic; relative to loaded arm,option_a_counterfactual
+2_silver_loading,marketplace_250_300,1.39853090613812,2.10831586698343,50.7521827175986,,,,percent,diagnostic,"",option_a_counterfactual
+2_silver_loading,marketplace_300_400,1.66154241178937,2.50088493994297,50.5158653909823,,,,percent,diagnostic,"",option_a_counterfactual
+2_silver_loading,marketplace_250_400,3.06007331792749,4.60920080692639,50.6238683865286,,8,14,percent,fail,Transported band from Drake et al. NBER w35955 abstract,option_a_counterfactual
+3_ARPA,enrollment,,,,,,,"",DEFERRED_BY_D80,Pre-ARPA model-ready vintage is deferred,option_a_counterfactual
+4_unwinding,UN_all,,9.82224052116032,70.0301152644303,43.3962264150943,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,ESI_all,,9.82224052116032,4.04191903518671,30.188679245283,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,MKT_all,,9.82224052116032,23.9595652974077,15.0943396226415,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,OFF_all,,9.82224052116032,1.96840040297554,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,UN_100_lt138,,2.79837486398398,23.1468701106049,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,ESI_100_lt138,,2.79837486398398,6.68916427493037,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,MKT_100_lt138,,2.79837486398398,67.0802280004614,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,OFF_100_lt138,,2.79837486398398,3.08373761400288,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,UN_138_lt200,,0.403516775152475,18.5924560857045,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,ESI_138_lt200,,0.403516775152475,9.34073704265663,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,MKT_138_lt200,,0.403516775152475,71.1790698460976,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,OFF_138_lt200,,0.403516775152475,0.887737025541992,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,UN_200plus,,0.483083630319409,75.3353941620805,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,ESI_200plus,,0.483083630319409,0.214021511803707,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,MKT_200plus,,0.483083630319409,24.4453170139336,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,OFF_200plus,,0.483083630319409,0.00526731218275252,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,UN_lt100,,6.13726525170445,94.3715692536368,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,ESI_lt100,,6.13726525170445,2.78778522404503,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,MKT_lt100,,6.13726525170445,1.15522268077938,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual
+4_unwinding,OFF_lt100,,6.13726525170445,1.68542284153889,,,,percent,diagnostic,scenario column is conditional denominator in millions,option_a_counterfactual

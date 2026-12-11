@@ -1,6 +1,6 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-11. Active branch `v0.2-rebaseline`. Roadmap and phase gates live in [rebaselining/](rebaselining/README.md). The [original memo](rebaselining/prompt_rebaselining.md) governs the work. Owner rulings are in [DECISIONS.md](DECISIONS.md).
+**Last updated:** 2026-12-11 (comparisons). Active branch `v0.2-rebaseline`. Roadmap and phase gates live in [rebaselining/](rebaselining/README.md). The [original memo](rebaselining/prompt_rebaselining.md) governs the work. Owner rulings are in [DECISIONS.md](DECISIONS.md).
 
 ## Finish line
 
@@ -13,7 +13,7 @@ Phase 3 is waiting on an owner ruling. The configuration is locked and the D80 T
 - **Lock.** [Config](choice_model/config/v02_literature.R) SHA-256 `9ce8923c31f9dd19804271a61c7c914725ebfe8c8535bb1af21aecc78375d079`, locked under D82a in `ccbdbc5`. Phase 2 passed all gates on `460f2d0`.
 - **Preregistrations.** D80 backcasts and D81 prospective validation, `5e38760`. The D81 2027 forecast was frozen in `c3ff448` and corrected under Addendum 1 (`results/validation_v2/prospective_2027_forecasts_addendum1.csv`, graded record): US Marketplace 14.53M (2026 level 15.22M), individual market (MKT + OFF) 17.73M (2026 level 18.49M), and work-requirement losses of −40.2% (IA), −35.1% (MT), and −34.1% (NE) of the applicable-adult Medicaid baseline.
 - **Backcast inputs.** `asec2025_persons_v6.rds` plus staged 2025 wealth, price, and design inputs, committed in `61e9391`. The file labels 21.624M under-65 people as Marketplace against a 21.710M CMS level target, with 63.7% in expansion states against 47.2% in CMS data. [Build and audit](docs/research/results/phase2_structural_verification.md#2025-backcast-base)
-- **Open question.** The Backcast 1 baseline is 16.87M Marketplace against 20.80M labeled people the model counts. Code and output do not explain the 3.93M gap, and it has not been investigated.
+- **2025 Marketplace gap (exploratory, closed).** All 3.93M of the gap between the 16.87M baseline and 20.80M is CPS Marketplace reporters that observed-choice rules assign elsewhere: Medicaid 1.67M, employer 1.18M, uninsured 1.06M (families only), off-exchange 0.03M. Within-cell calibration nets to zero. The family pieces come from `fm_observed_alt` and are not yet traced. [Memo](docs/research/results/phase3_tier2_comparisons_2026-12-11.md#the-2025-marketplace-gap-exploratory-d74)
 - **Governance.** `archive/v0.1.10-d72` preserves `6aee801`. Create the v0.2 fixture only after the owner locks the default. Replacements require an owner ruling. Seek technical review before a foundation pitch.
 
 ## Phase 3 and next phase
@@ -24,6 +24,7 @@ Phase 3 is waiting on an owner ruling. The configuration is locked and the D80 T
    - **Backcast 2, silver loading.** Gross silver +10.6% against 11.4% ± 3 pp: in range (mechanical). Metal signs 2 of 3, Bronze misses. Marketplace at 250–400% FPL +52.3% against transported band [8%, 14%]: fail (unchanged, 2026 base).
    - **Backcast 3, ARPA.** Deferred by D80.
    - **Backcast 4, unwinding.** Ungraded. Model destinations are 69.9% uninsured, 4.1% employer, 24.0% Marketplace, against KFF points of 43.4%, 30.2%, 15.1%. 62.5% of the modeled cohort is below 100% FPL.
+   - **Comparisons (Dec 11, prereg `533117c`).** The Option A parameters change no status (largest graded move 1.7 pp), so D82a did not change real-world performance. Archived v0.1.10 d72 on the same 2025 base: individual market −26.7% (fail, same as v0.2), Marketplace above 400% −46.1% (**pass**), silver loading 250–400% +56.3% (fail). Same 102,180 modeled people in both models. Gates 39 of 39 pass with the new test. [Memo](docs/research/results/phase3_tier2_comparisons_2026-12-11.md) · [Change ledger](docs/research/results/phase3_change_ledger.md)
    - **Owner ruling needed.** Close Phase 3 on the memo gate and carry the misses into Phase 4 uncertainty reporting, or treat them as blocking and require a separately preregistered structural revision that reopens the lock. The ruling also needs a reading of the memo's "within ±25%" cliff criterion.
 4. Complete and compare five policy areas, including an employer-open Public Option. Run stress and uncertainty checks and verify the release manifest. Starts after the Phase 3 ruling.
 

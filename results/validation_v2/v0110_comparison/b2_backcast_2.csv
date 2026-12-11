@@ -1,0 +1,10 @@
+case,metric,baseline,scenario,value,reference,lower,upper,units,status,note
+2_silver_loading,gross_silver_premium,1,1.08616229595204,8.61622959520363,11.4,,,percent,mechanical_in_range,Memo mechanical reference +/-3 pp; not a behavioral grade
+2_silver_loading,bronze,43.5223110287518,30.653110382379,-12.8692006463728,,,,percentage points,direction_misses,Expected positive
+2_silver_loading,silver,38.1791945657538,23.692598424623,-14.4865961411308,,,,percentage points,direction_matches,Expected negative
+2_silver_loading,gold,18.2984944054938,45.6542911929982,27.3557967875044,,,,percentage points,direction_matches,Expected positive
+2_silver_loading,marketplace_250_300,1.53776653619909,2.29930157923533,49.522149501219,,,,percent,diagnostic,""
+2_silver_loading,marketplace_300_400,1.53492595774438,2.50358791022019,63.1080572706765,,,,percent,diagnostic,""
+2_silver_loading,marketplace_250_400,3.07269249394347,4.80288948945552,56.3088235780968,,8,14,percent,fail,Transported band from Drake et al. NBER w35955 abstract
+2_silver_loading,reverse_gross_silver_premium,1.08616229595204,0.857774069090097,-21.0270811013334,,,,percent,diagnostic,Direct-CSR-financing reverse diagnostic
+2_silver_loading,reverse_marketplace,18.8443495779259,15.2519577738174,-19.0634958731432,,,,percent,diagnostic,Direct-CSR-financing reverse diagnostic; relative to loaded arm

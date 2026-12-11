@@ -1,0 +1,11 @@
+model,cohort,unit,baseline_persons_m,mean_net_premium_base,mean_net_premium_scen,mean_annual_change,units
+v0.1.10,marketplace,singles,7.90184058740794,1326.62113645517,2377.9546628099,1051.33352635473,"dollars per year; silver net premium C[, mS], floored at 0"
+v0.1.10,marketplace,families,8.892989304414,5161.27975773225,8347.31399705826,3186.03423932598,"dollars per year; silver net premium C[, mS], floored at 0"
+v0.1.10,marketplace_gt400,singles,0.638549700014515,5624.76258976729,8400.64552821151,2775.8829384442,"dollars per year; silver net premium C[, mS], floored at 0"
+v0.1.10,marketplace_gt400,families,1.74861899732975,13674.2875242961,21379.2640748884,7704.97655059234,"dollars per year; silver net premium C[, mS], floored at 0"
+v0.1.10,marketplace_250_400,singles,1.02247871001109,2610.0027088039,4070.62742428299,1460.62471547911,"dollars per year; silver net premium C[, mS], floored at 0"
+v0.1.10,marketplace_250_400,families,2.11121551557952,7133.65935073679,9863.61649527822,2729.95714454145,"dollars per year; silver net premium C[, mS], floored at 0"
+v0.1.10,individual_market,singles,8.39148106740079,1535.00741693332,2545.75222476506,1010.74480783173,"dollars per year; silver net premium C[, mS], floored at 0"
+v0.1.10,individual_market,families,9.56511814255034,5260.65944189203,8270.7169025105,3010.05746061848,"dollars per year; silver net premium C[, mS], floored at 0"
+v0.1.10,individual_market_gt400,singles,0.695915021739137,5591.56515473674,8169.89078428787,2578.3256295511,"dollars per year; silver net premium C[, mS], floored at 0"
+v0.1.10,individual_market_gt400,families,1.85794587785605,13732.0872160005,21046.7456095181,7314.65839351767,"dollars per year; silver net premium C[, mS], floored at 0"

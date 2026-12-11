@@ -1,0 +1,96 @@
+# Phase 3 Tier 2 comparisons and the 2025 Marketplace gap
+
+December 11, 2026. This memo is evidence for the owner's Phase 3 ruling and is not a ruling. The D80 Tier 2 record under the locked D82a config, Addendum 1 corrected, is unchanged. No parameter, band, config or status of record changed. Preregistrations are in `533117c`, the code in `7075403` and `1a37e01`.
+
+## Summary
+
+| Graded Tier 2 metric | D80 band | v0.2 locked (D82a) | v0.2 Option A | v0.1.10 d72 |
+|---|---|---|---|---|
+| Individual market, 2025→2026 | [−22, −10] | −26.48 fail | −26.11 fail | −26.73 fail |
+| Marketplace >400% FPL | [−55, −35] | −31.42 fail | −30.31 fail | **−46.13 pass** |
+| Marketplace 250–400% FPL, silver loading | [8, 14] | +52.35 fail | +50.62 fail | +56.31 fail |
+| Gross silver premium (mechanical, 11.4 ± 3) | [8.4, 14.4] | +10.64 | +10.76 | +8.62 |
+| Metal signs, silver loading | 3 of 3 | 2 of 3 | 2 of 3 | 2 of 3 |
+
+The D82a amendment did not change real-world performance. On the individual market, the archived v0.1.10 model does as badly as v0.2. Above 400% FPL it hits the band where v0.2 misses by 3.6 pp. No model passes all three graded magnitudes.
+
+## Run record
+
+| Run | Output | Check |
+|---|---|---|
+| Gates with `test_scenario_projected_bench` | `choice_model/output/gates-addendum1b-20261211` | 39 of 39 steps exit 0 |
+| v0.2 default path after the code change | `tier2-default-check-20261211` | `backcast_1`, `backcast_2`, scorecard byte-identical to the Addendum 1 CSVs |
+| Option A | `tier2-option-a` | Differing fields exactly the six preregistered ones, in both parameter builds |
+| v0.2 locked first stage and person-level output | `tier2-locked-firststage-20261211`, `tier2-locked-personlevel-20261211` | `backcast_1` byte-identical. The person-level run was stopped by hand in Backcast 2, after Backcast 1 was written, because it ran past 10 minutes under memory pressure. Backcast 2 had already reproduced exactly in the default check. |
+| v0.1.10 smoke, b1, b2 | `v0110-smoke`, `v0110-b1`, `v0110-b2` (`-20261211`) | Calibration feasible on the 2025 file. Statutory and enhanced schedules `identical()` across the two code bases. 2024 guideline size-1 check passed. |
+| 2025 Marketplace gap | `mkt-gap-2025-20261211` | Pieces sum to the net gap; remainder 4e-14M |
+
+Curated tables are in `results/validation_v2/option_a_d28c70a/`, `results/validation_v2/v0110_comparison/`, `results/validation_v2/tier2_first_stage_locked.csv` and `results/validation_v2/exploratory/mkt_gap_2025.csv`. v0.1.10 ran from `git archive archive/v0.1.10-d72` extracted to a scratch folder with `data/` linked. The archived code was not edited.
+
+## Option A against the locked vector
+
+Every status is unchanged. Graded moves: individual market +0.37 pp, Marketplace >400% +1.10 pp, silver loading 250–400% −1.72 pp. Unwinding uninsured share +0.11 pp. Baselines: 18.254M against 18.247M (individual market), 16.876M against 16.872M (Marketplace). Under Option A the expiration declines are slightly smaller.
+
+| Expectation | Result |
+|---|---|
+| 1. No status changes | Met |
+| 2. Each graded move at most 3 pp | Met (largest 1.72 pp) |
+| 3. Backcast 1 direction not predicted | Option A declines are smaller by 0.4 to 1.1 pp |
+| 4. Unwinding uninsured share 0 to 5 pp higher | Met (+0.11 pp) |
+| 5. First-stage net-premium changes within 1% | **Missed.** Option A changes are 1.5% to 4.4% smaller. The cohort weights are baseline enrollment, which differs between vectors, and the premium solve differs. The expectation ignored both. |
+
+## v0.1.10 against v0.2
+
+The two models simulate the same 102,180 people, with the same single and family split and the same projected FPL for every person. The common-person metrics therefore equal the full-sample metrics, and universe differences explain none of the gap. The models still differ in utility form (2019 CARA, linear in dollars, against the 2021 form), parameters, wealth handling, ESI contribution mode and calibration code. **No difference is attributed to a single component.**
+
+**Backcast 1 baselines.** v0.1.10 Marketplace is 16.795M against v0.2's 16.872M. Both are about 81% of the 20.80M target. Individual market is 17.957M against 18.247M.
+
+**First stage.** The table shows the mean annual change in the silver net premium, `C[, "mS"]`, for baseline enrollees.
+
+| Cohort | Unit | v0.2 | v0.1.10 | v0.1.10 against v0.2 |
+|---|---|---|---|---|
+| Individual market | singles | $986 | $1,011 | +2.5% |
+| Individual market | families | $2,921 | $3,010 | +3.0% |
+| Marketplace >400% | singles | $2,342 | $2,776 | +18.5% |
+| Marketplace >400% | families | $6,981 | $7,705 | +10.4% |
+
+Above 400% FPL, v0.1.10's enrollees face a 10% to 19% larger price shock, and its percent decline is 47% larger (−46.1 against −31.4). The larger shock accounts for part of the difference, and a larger response for the rest. This is a comparison of two ratios, not a decomposition.
+
+| Expectation | Result |
+|---|---|
+| 1. Feasibility about even | Feasible |
+| 2. Individual market decline larger than v0.2, fails below the floor | Met in letter. The difference is 0.25 pp, which is not meaningful. Fails. |
+| 3. >400% decline larger (low confidence); band not predicted | Larger (−46.1). Inside the band. |
+| 4. First-stage changes within 5% | **Missed** above 400% FPL (+10% and +19%). Met for the individual market. |
+| 5. Silver loading overshoots the band, 2 of 3 signs | Met (+56.3%, Bronze misses) |
+| 6. Neither model passes all three | Met |
+
+**Reading.** The individual-market miss is shared and nearly identical across two models that were fit to completely different targets: CBO aggregates for v0.1.10, local price shocks for v0.2. That points to something common to both, such as the shared 2025 base file, the fixed-offer design, or the D80 band's allowance for removals outside the policy, more than to either fit. The >400% result separates them. The model fit to a large CBO contrast responds more at the cliff. The silver-loading overshoot is shared, which points to the common fixed-point and pass-through structure.
+
+## The 2025 Marketplace gap (exploratory, D74)
+
+This section is not preregistered, and its results are not used to change parameters. Stop rule met: the 3.93M gap is broken down by cause, with no residual.
+
+The baseline calibration matches the model's observed-state Marketplace mass cell by cell. Gross churn within cells nets to zero: 6.06M of observed Marketplace enrollees predicted elsewhere, against 6.06M of others predicted into Marketplace, a net of +0.0005M. **The entire 3.93M is people the CPS labels Marketplace whom the model's observed-choice rules assign to another state.**
+
+| Assigned observed state | Labeled MKT (M) | Net gap contribution (M) | Unit |
+|---|---|---|---|
+| Medicaid | 1.666 | 1.666 | 1.579 family members, 0.087 singles |
+| Employer | 1.311 | 1.176 | 1.063 family, 0.248 single |
+| Uninsured | 1.233 | 1.063 | families only |
+| Off-exchange | 0.053 | 0.026 | families only |
+| **Total** | 4.262 | **3.930** | |
+
+The reviewer's figures are partly confirmed. Among all labeled-Marketplace people, 1.260M also report ESI and 0.691M also report Medicaid (the reviewer said 0.67M). But the reassignment is larger and differs in kind:
+- 1.58M family members go to Medicaid, more than the 0.45M modeled family members who report Medicaid. So most of these come from the family alternative matched to the household, not from a Medicaid report.
+- 1.23M labeled-Marketplace family members are assigned **uninsured**.
+
+Both family pieces come from how `fm_observed_alt` maps a household onto one family alternative. This run did not trace which households or rules produce them. That would be a new diagnostic and needs its own stop rule.
+
+**Why it matters for Tier 2.** The Backcast 1 percent changes are computed on the 16.87M base. The 3.93M of CPS Marketplace reporters outside it, mostly family members, do not enter the graded numbers. If they would respond differently to expiration, the graded percent changes are biased in an unknown direction. v0.1.10 shares the file and the observed-choice logic at the same scale (16.795M), so this does not separate the two models.
+
+## Not inferred
+
+- No sampling uncertainty was computed. The 3.6 pp v0.2 miss above 400% and v0.1.10's 8.9 pp margin inside the band are point estimates on CPS microdata.
+- A v0.1.10 pass does not reinstate v0.1.10 (preregistered).
+- These results do not choose between closing Phase 3 and treating the misses as blocking.

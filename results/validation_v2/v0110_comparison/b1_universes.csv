@@ -1,0 +1,11 @@
+model,quantity,value
+v0.1.10,baseline_marketplace_m,16.7948298918219
+v0.1.10,baseline_individual_market_m,17.9565992099512
+v0.1.10,scenario_marketplace_m,12.1122096961499
+v0.1.10,scenario_individual_market_m,13.1565109996851
+v0.1.10,modeled_persons_m,240.177497100001
+v0.1.10,held_constant_persons_m,71.3841293499997
+v0.1.10,held_constant_medicaid_m,8.70830881
+v0.1.10,marketplace_target_m,20.8
+v0.1.10,baseline_marketplace_minus_target_m,-4.00517010817806
+v0.1.10,baseline_marketplace_pct_of_target,80.7443744799132
