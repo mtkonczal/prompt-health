@@ -3,13 +3,32 @@
 library(data.table)
 setDTthreads(1L)
 args <- commandArgs(TRUE)
-if (length(args) != 1L) stop("Usage: Rscript 02_backcast_real_world.R OUTPUT_DIR")
-out <- args[1]
+# Optional flags (Option A comparison, preregistered December 11, 2026):
+#   --param-vector option_a  rerun under the original Option A beta, theta and offer slopes; outputs go to a fixed folder
+#   --first-stage            also write first_stage.csv (implied by --param-vector option_a)
+use_option_a <- FALSE
+i <- which(args == "--param-vector")
+if (length(i)) {
+  if (length(i) != 1L || i == length(args) || args[i + 1L] != "option_a")
+    stop("--param-vector takes exactly one value, option_a")
+  use_option_a <- TRUE
+  args <- args[-c(i, i + 1L)]
+}
+first_stage <- use_option_a || "--first-stage" %in% args
+args <- setdiff(args, "--first-stage")
+if (use_option_a) {
+  if (length(args)) stop("Usage: Rscript 02_backcast_real_world.R --param-vector option_a [--first-stage] (output folder is fixed)")
+  out <- "choice_model/output/tier2-option-a"
+} else {
+  if (length(args) != 1L) stop("Usage: Rscript 02_backcast_real_world.R OUTPUT_DIR [--first-stage]")
+  out <- args[1]
+}
 config <- "choice_model/config/v02_literature.R"
 hash_file <- "choice_model/config/v02_literature.sha256"
 records <- file.path("docs/research/preregistrations", c(
   "tier2_backcasts_decisions.md", "tier2_backcasts_expectations.md",
-  "prospective_2027_decisions.md", "prospective_2027_expectations.md"))
+  "prospective_2027_decisions.md", "prospective_2027_expectations.md",
+  "tier2_option_a_comparison_decisions.md", "tier2_option_a_comparison_expectations.md"))
 frozen <- c(config, hash_file, records)
 stopifnot(all(file.exists(frozen)))
 committed <- system2("git", c("ls-files", "--", frozen), stdout = TRUE)
@@ -33,12 +52,36 @@ files_2025 <- c(person = "data/processed/base_file/asec2025_persons_v6.rds",
                 platforms = "data/raw/cms_oep_2025_2026-11-25/unzipped/2025 OEP State-Level Public Use File.csv")
 stopifnot(all(file.exists(files_2025)))
 
+# Option A overrides (--param-vector option_a only). Empty in the default run, so
+# every cm_params_from_config() call below is the same call as before.
+option_a <- list()
+if (use_option_a) {
+  t1 <- fread("results/validation_v2/option_a_d28c70a/tier1_parameters.csv", colClasses = "character")
+  stopifnot(nrow(t1) == 1L, all(c("beta", "theta", "kappa_lt100", "kappa_100_999", "kappa_1000p") %in% names(t1)))
+  # The decisions file fixes beta and theta as literals; the CSV only guards against a typo.
+  stopifnot(isTRUE(all.equal(c(57.5808701096981, 0.00805932559326952),
+                             as.numeric(c(t1$beta, t1$theta)), tolerance = 1e-12)))
+  # Same map as the locked config: the <100 slope covers both small-firm bins.
+  k1 <- as.numeric(t1$kappa_lt100); k2 <- as.numeric(t1$kappa_100_999); k3 <- as.numeric(t1$kappa_1000p)
+  option_a <- list(beta_single_2021 = 57.5808701096981, beta_family_2021 = 57.5808701096981,
+                   un_debt_theta_2021 = 0.00805932559326952, un_debt_theta = 0.00805932559326952,
+                   offer_kappa_size = c(lt25 = k1, s25_99 = k1, s100_999 = k2, s1000p = k3))
+}
+# use_option_a is an argument so the pre-run check can build both vectors.
+build_params <- function(..., use_option_a = length(option_a) > 0L) {
+  do.call(cm_params_from_config, c(list(config), list(...), if (use_option_a) option_a))
+}
+
+params_2025 <- function(use_option_a = length(option_a) > 0L) {
+  build_params(real_plans = FALSE, wealth_file = files_2025[["wealth"]],
+               affordability_pct = 9.02, esi_prem_growth_2026 = 1,
+               base_align_mkt_u65 = NA_real_,
+               # Addendum 1 (December 11, 2026): the 2025 file's poverty percentages use the 2024 HHS guideline; calibrate_baseline() checks it.
+               pov_guideline_year = 2024L, use_option_a = use_option_a)
+}
+
 settings_2025 <- function() {
-  p <- cm_params_from_config(config, real_plans = FALSE, wealth_file = files_2025[["wealth"]],
-                            affordability_pct = 9.02, esi_prem_growth_2026 = 1,
-                            base_align_mkt_u65 = NA_real_,
-                            # Addendum 1 (December 11, 2026): the 2025 file's poverty percentages use the 2024 HHS guideline; calibrate_baseline() checks it.
-                            pov_guideline_year = 2024L)
+  p <- params_2025()
   prices <- fread(files_2025[["tiers"]])
   designs <- fread(files_2025[["designs"]])
   stopifnot(nrow(prices) == 51L, !anyDuplicated(prices$GESTFIPS),
@@ -117,12 +160,77 @@ market_metric <- function(case, name, before, after, pp = FALSE, ...) {
   metric(case, name, a, b, value, units = if (pp) "percentage points" else "percent", ...)
 }
 
+# First stage of Backcast 1: how much the benchmark net premium rises between the
+# enhanced (baseline) and statutory arms for people who are baseline enrollees.
+# Benchmark net premium = max(credit benchmark - credit, 0), built from the same
+# inputs the credit uses: singles bench_own * phi_S, families base21 * phi_S * rate_elig
+# (the credit-eligible coverage family's benchmark). The baseline arm has phi = 1.
+# Singles are persons; families are households, weighted by modeled member mass. The two units are
+# reported separately and never pooled.
+net_benchmark <- function(S, F, e) {
+  phi <- if (is.null(e$phi)) 1 else e$phi
+  stopifnot(length(phi) == 1L, is.finite(phi))
+  hu <- F$fam$hiu
+  list(s = pmax(S$d$bench_own * phi - e$sp$ptc, 0),
+       f = pmax(hu$base21 * phi * hu$rate_elig - e$fp$ptc, 0))
+}
+
+first_stage_table <- function(S, F, base, after) {
+  s <- S$d
+  # Baseline enrollment mass, built as in market(), split into Marketplace and off-exchange.
+  mkt_s <- rowSums(base$sP[, paste0("m", metals)]) * s$wgt
+  off_s <- rowSums(base$sP[, c("oB", "oS", "oG")]) * s$wgt
+  mkt_f <- Reduce(`+`, lapply(metals, function(tier) {
+    a <- c(paste0("m", tier), paste0("SM", 1:2, tier))
+    rowSums(F$tc$W$MKT[, a] * base$fP[, a])
+  }))
+  off_f <- rowSums(F$tc$W$OFF * base$fP)
+  gt400_s <- s$fpl_proj > 400
+  gt400_f <- F$fam$hiu$fpl_proj > 400
+  nb0 <- net_benchmark(S, F, base)
+  nb1 <- net_benchmark(S, F, after)
+  stopifnot(all(is.finite(c(nb0$s, nb0$f, nb1$s, nb1$f))))
+  cohorts <- list(individual_market = list(s = mkt_s + off_s, f = mkt_f + off_f),
+                  marketplace_gt400 = list(s = mkt_s * gt400_s, f = mkt_f * gt400_f))
+  # C[, "mS"] is the silver net premium the choice model sees; the v0.1.10 comparison driver reports the same field.
+  ms0 <- list(s = base$sp$C[, "mS"], f = base$fp$C[, "mS"])
+  ms1 <- list(s = after$sp$C[, "mS"], f = after$fp$C[, "mS"])
+  row <- function(cohort, unit, w, before, statutory, m0, m1) {
+    stopifnot(sum(w) > 0)
+    data.table(cohort, unit, enrollees_m = sum(w) / 1e6,
+               mean_net_benchmark_enhanced = sum(w * before) / sum(w),
+               mean_net_benchmark_statutory = sum(w * statutory) / sum(w),
+               mean_annual_change = sum(w * (statutory - before)) / sum(w),
+               mean_silver_net_enhanced = sum(w * m0) / sum(w),
+               mean_silver_net_statutory = sum(w * m1) / sum(w),
+               mean_silver_net_change = sum(w * (m1 - m0)) / sum(w))
+  }
+  rbindlist(lapply(names(cohorts), function(n) {
+    w <- cohorts[[n]]
+    rbind(row(n, "singles", w$s, nb0$s, nb1$s, ms0$s, ms1$s),
+          row(n, "families", w$f, nb0$f, nb1$f, ms0$f, ms1$f))
+  }))
+}
+
+# Option A rows carry a label; the default run adds no column, so its files stay byte-identical.
+labelled <- function(dt) {
+  if (!use_option_a) return(dt)
+  dt <- copy(dt)
+  dt[, param_vector := "option_a_counterfactual"]
+}
+
 expiration <- function() {
   prm <- settings_2025()
   people <- readRDS(files_2025[["person"]])
   bc <- calibrate_baseline(people, prm, schedules$enhanced)
   after <- solve_premiums(bc$S, bc$F, prm, schedules$current_law_2026, bc$R0,
                          verbose = FALSE, base = bc$base_eval, b0 = bc$b0)
+  if (first_stage) {
+    fs <- first_stage_table(bc$S, bc$F, bc$base_eval, after)
+    fs[, param_vector := if (use_option_a) "option_a_counterfactual" else "locked"]
+    fwrite(fs, file.path(out, "first_stage.csv"))
+    print(fs)
+  }
   a <- market(bc$S, bc$F, bc$base_eval)
   b <- market(bc$S, bc$F, after)
   bc1 <- "1_expiration"
@@ -253,19 +361,46 @@ unwinding <- function(people, bc) {
         rbindlist(lapply(sort(unique(d$bin)), function(b) summary(d[bin == b], b))))
 }
 
+# Option A pre-run check: the two vectors may differ only in the preregistered fields.
+# Compared for both parameter builds the script uses (2025 settings and the 2026 base).
+if (use_option_a) {
+  expected <- c("beta", "beta_single_2021", "beta_family_2021", "un_debt_theta",
+                "un_debt_theta_2021", "offer_kappa_size")
+  builds <- list(`2025 settings` = params_2025, `2026 base` = function(use_option_a) build_params(use_option_a = use_option_a))
+  for (nm_build in names(builds)) {
+    locked <- builds[[nm_build]](use_option_a = FALSE)
+    cand <- builds[[nm_build]](use_option_a = TRUE)
+    # ignore.environment: closures built inside cm_params() carry per-call environments; their code is compared.
+    differ <- Filter(function(n) !identical(locked[n], cand[n], ignore.environment = TRUE),
+                     union(names(locked), names(cand)))
+    message("Option A vs locked parameters, ", nm_build, ": differing fields = ", paste(differ, collapse = ", "))
+    for (n in differ) {
+      message("  ", n, " locked:"); print(locked[[n]], digits = 15)
+      message("  ", n, " option_a:"); print(cand[[n]], digits = 15)
+    }
+    message("  differing set equals expected set: ", setequal(differ, expected))
+    if (!all(differ %in% expected)) {
+      # Remove only the still-empty folder this run created, so the run can be repeated.
+      if (!length(list.files(out, all.files = TRUE, no.. = TRUE))) unlink(out, recursive = TRUE)
+      stop("Option A vector differs from the locked vector outside the preregistered fields: ",
+           paste(setdiff(differ, expected), collapse = ", "))
+    }
+  }
+}
+
 message("Backcast 1. Enhanced-credit expiration")
 one <- expiration()
-fwrite(one, file.path(out, "backcast_1.csv"))
-prm <- cm_params_from_config(config)
+fwrite(labelled(one), file.path(out, "backcast_1.csv"))
+prm <- build_params()
 people <- readRDS(cm_base_file(file = prm$base_file))
 bc <- calibrate_baseline(people, prm, schedules$current_law_2026)
 message("Backcast 2. Silver loading with 2026 vintage")
 two <- silver_loading(bc)
-fwrite(two, file.path(out, "backcast_2.csv"))
+fwrite(labelled(two), file.path(out, "backcast_2.csv"))
 three <- metric("3_ARPA", "enrollment", status = "DEFERRED_BY_D80", units = "",
                 note = "Pre-ARPA model-ready vintage is deferred")
 message("Backcast 4. Conditional Medicaid eligibility-loss destinations")
 four <- unwinding(people, bc)
 scorecard <- rbind(one, two, three, four)
-fwrite(scorecard, file.path(out, "tier2_real_world_scorecard.csv"))
+fwrite(labelled(scorecard), file.path(out, "tier2_real_world_scorecard.csv"))
 print(scorecard)
