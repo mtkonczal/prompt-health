@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROMPT v0.2 changes</title>
+<meta name="claude:search" content="A three-tab memo explaining how version 0.2 of the PROMPT health insurance microsimulation model differs from version 0.1.10 and why it was rebuilt. The same story is told at three levels: a general reader, a reader with some background in health policy, and an expert. White editorial pages with simple dot and bar charts comparing model predictions with observed enrollment changes after the 2026 expiration of enhanced ACA premium tax credits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--wash:#f2f6f6;--tint:#e3f0f1;--ink:#16191d;--muted:#4e5c5e;--rule:#d2dfe0;--grid:#e6eeee;--teal:#0f5c66;--amber:#d55e00;--gold:#e0a81e;--gray:#8b95a0;
+--serif:"Newsreader",Georgia,serif;--sans:"Jost",Helvetica,Arial,sans-serif;--prose:"Libre Caslon Text",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--prose);overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding-top:clamp(28px,5vw,56px);border-bottom:2px solid var(--ink)}
+.kicker{font:500 15px/1.4 var(--sans);color:var(--muted);margin:0 0 10px}
+h1{font:600 clamp(32px,5vw,48px)/1.08 var(--serif);margin:0 0 14px;max-width:22ch}
+.dek{font:400 17px/1.5 var(--sans);color:var(--muted);margin:0 0 22px;max-width:62ch}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+[role=tab]{font:500 16px/1 var(--sans);color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:14px 16px 12px;min-height:44px;cursor:pointer}
+[role=tab]:hover{color:var(--ink);background:var(--wash)}
+[role=tab][aria-selected=true]{color:var(--teal);border-bottom-color:var(--teal);font-weight:600}
+[role=tab]:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.js [role=tabpanel][hidden]{display:none}
+[role=tabpanel]:focus{outline:none}
+[role=tabpanel]{padding:clamp(24px,4vw,44px) 0 56px}
+.panel-label{display:none}
+.lede{font:500 clamp(22px,2.6vw,27px)/1.3 var(--serif);margin:0 0 22px;max-width:40ch}
+.prose{max-width:680px}
+.prose p,.prose li{margin:0 0 14px}
+h2{font:600 22px/1.25 var(--serif);margin:34px 0 10px;max-width:680px}
+h3{font:600 15px/1.3 var(--sans);margin:22px 0 6px}
+a{color:var(--teal)}
+em{font-style:italic}
+.figure{margin:26px 0 30px;padding-top:12px;border-top:2px solid var(--ink)}
+.figure .ttl{font:600 18px/1.3 var(--serif);margin:0 0 2px}
+.figure .sub{font:400 14px/1.45 var(--sans);color:var(--muted);margin:0 0 16px;max-width:70ch}
+.figure .note{font:400 13px/1.5 var(--sans);color:var(--muted);margin:14px 0 0;padding-top:10px;border-top:1px solid var(--rule);max-width:80ch}
+/* process diagram */
+.flow{display:grid;gap:18px;font-family:var(--sans)}
+.flow .row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:start}
+.flow .who{font:600 15px/1.3 var(--sans);padding-top:9px}
+.flow .old .who{color:var(--amber)}.flow .new .who{color:var(--teal)}
+.steps{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.step{flex:1 1 150px;padding:9px 12px;font-size:15px;line-height:1.35;background:var(--wash)}
+.old .step{border-left:3px solid var(--amber)}.new .step{border-left:3px solid var(--teal)}
+.step.end{background:var(--bg);font-weight:500}
+.arrow{flex:0 0 auto;align-self:center;color:var(--gray);font-size:18px}
+@media(max-width:600px){.flow .row{grid-template-columns:1fr;gap:4px}.flow .who{padding-top:0}.arrow{transform:rotate(90deg);flex-basis:100%;text-align:center;line-height:1}}
+/* bar chart */
+.bars{display:grid;gap:12px;font-family:var(--sans)}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center}
+.bar .lab{font-size:15px;line-height:1.3}
+.bar .lab small{display:block;color:var(--muted);font-size:13px}
+.bar .trk{position:relative;height:30px}
+.bar .fill{height:100%;width:calc(var(--v) / 36 * 100%);background:var(--c)}
+.bar .val{position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--v) / 36 * 100% + 8px);font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.band-note{position:relative;height:22px;margin-left:calc(13em + 12px);font:400 13px/1 var(--sans);color:var(--muted)}
+@media(max-width:600px){.bar{grid-template-columns:1fr;gap:4px}.band-note{margin-left:0}}
+/* dot plots */
+.dots{font-family:var(--sans);--lo:-60;--span:120}
+.drow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:14px;align-items:center;padding:9px 0}
+.drow+.drow{border-top:1px solid var(--grid)}
+.drow .lab{font-size:15px;line-height:1.3}
+.drow .lab small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.trk2{position:relative;height:34px}
+.trk2::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--rule)}
+.zero{position:absolute;top:2px;bottom:2px;border-left:1px dashed var(--gray);left:calc((0 - var(--lo)) / var(--span) * 100%)}
+.bnd{position:absolute;top:4px;bottom:4px;background:var(--tint);left:calc((var(--a) - var(--lo)) / var(--span) * 100%);width:calc((var(--b) - var(--a)) / var(--span) * 100%)}
+.dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);left:calc((var(--v) - var(--lo)) / var(--span) * 100%)}
+.dot.v2{background:var(--teal)}
+.dot.v1{background:var(--bg);border:3px solid var(--amber);width:18px;height:18px}
+.dot.obs{border-radius:0;width:4px;height:26px;background:var(--ink)}
+.axis{position:relative;height:20px;font:400 13px/1 var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap;left:calc((var(--v) - var(--lo)) / var(--span) * 100%)}
+.axisrow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:14px}
+.vals{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+.vals b{font-weight:600;color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font:400 14px/1.3 var(--sans);color:var(--muted);margin:0 0 10px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%}
+.key .k2{background:var(--teal)}.key .k1{border:3px solid var(--amber);width:14px;height:14px}
+.key .ko{border-radius:0;width:4px;height:16px;background:var(--ink)}
+.key .kb{border-radius:0;width:18px;height:12px;background:var(--tint)}
+@media(max-width:600px){.drow,.axisrow{grid-template-columns:1fr;gap:4px}.axisrow>div:first-child{display:none}}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:400 14.5px/1.45 var(--sans);margin:8px 0 6px}
+thead th{text-align:left;font-weight:600;border-top:2px solid var(--ink);border-bottom:1.5px solid var(--rule);padding:9px 10px 7px 0;vertical-align:bottom}
+tbody td{padding:9px 10px 9px 0;vertical-align:top;border-bottom:1px solid var(--grid)}
+tbody tr:last-child td{border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fail{color:var(--amber);font-weight:600}.pass{color:var(--teal);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:4px 36px}
+.cols p{font-size:15.5px}
+.weak ol{padding-left:1.3em;margin:0}
+.weak li{margin:0 0 12px}
+.callout{background:var(--wash);padding:16px 20px;margin:26px 0 0;max-width:680px}
+.callout p{margin:0}
+footer{border-top:1px solid var(--rule);padding:18px 0 40px;font:400 13px/1.55 var(--sans);color:var(--muted)}
+footer p{margin:0 0 8px;max-width:90ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--grid)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--muted)}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0;font-size:14px}}
+@media print{
+  [role=tablist]{display:none}
+  .js [role=tabpanel][hidden],[role=tabpanel]{display:block!important}
+  [role=tabpanel]+[role=tabpanel]{break-before:page}
+  .panel-label{display:block;font:600 14px/1.3 var(--sans);color:var(--muted);margin:0 0 8px}
+  body{font-size:13.5px}
+  .figure,.drow,.bar,tr{break-inside:avoid}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+<p class="kicker">PROMPT health insurance model. Memo, December 11, 2026.</p>
+<h1>What changed between PROMPT v0.1.10 and v0.2, and why</h1>
+<p class="dek">One story at three levels of detail. v0.2 is not released: it is in Phase 3 of a four-phase rebuild, and the results below come from its locked Phase 3 configuration.</p>
+<div role="tablist" aria-label="Reading level">
+  <button role="tab" id="tab-general" aria-controls="p-general" aria-selected="true">General reader</button>
+  <button role="tab" id="tab-background" aria-controls="p-background" aria-selected="false" tabindex="-1">Some background</button>
+  <button role="tab" id="tab-expert" aria-controls="p-expert" aria-selected="false" tabindex="-1">Expert</button>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ GENERAL ============ -->
+<section role="tabpanel" id="p-general" aria-labelledby="tab-general" tabindex="0">
+<p class="panel-label">Page 1 of 3. For a general reader</p>
+<p class="lede">We rebuilt the model so its answers are tested against what people actually did, not against another model's answers. The first real-world tests show the new version isn't more accurate yet. They also show where both versions go wrong.</p>
+
+<div class="prose">
+<p>PROMPT is an open-source computer model of health insurance in the US. It starts from a Census survey that represents everyone under 65, works out what coverage each household can get and what it would cost them, and predicts what they choose. Change a policy, such as letting the extra Affordable Care Act subsidies expire, and the model estimates who gains or loses coverage and what it costs the federal government. The Congressional Budget Office (CBO) does this for Congress with its own model, and so do the Urban Institute and RAND. Their code isn't public. Ours is.</p>
+
+<h2>The problem with version 0.1.10</h2>
+<p>A model like this needs a few settings for behavior: how readily people drop coverage when premiums rise, and how often employers stop offering insurance when other coverage gets cheaper. In v0.1.10 we chose those settings so the model reproduced CBO's estimate for one bill, a permanent extension of the enhanced subsidies: 3.4 million more people insured and 3.5 million fewer with employer coverage.</p>
+<p>That made the model agree with CBO by construction, and agreement you build in isn't evidence of anything. The settings also weren't stable. When we gave the model the information CBO had in 2024 instead of 2026, matching CBO again required making people 61% more sensitive to price. A setting that swings that much with the input year isn't measuring how people behave.</p>
+</div>
+
+<div class="figure">
+<p class="ttl">Where the behavior settings come from</p>
+<p class="sub">The old version learned from CBO's answers. The new one learns from studies of real people, then gets tested on events it never saw.</p>
+<div class="flow">
+  <div class="row old"><div class="who">v0.1.10</div>
+    <div class="steps"><div class="step">CBO's estimate for one bill</div><div class="arrow" aria-hidden="true">&#x2192;</div><div class="step">Tune settings until the model matches it</div><div class="arrow" aria-hidden="true">&#x2192;</div><div class="step end">The model agrees with CBO, which proves little</div></div></div>
+  <div class="row new"><div class="who">v0.2</div>
+    <div class="steps"><div class="step">Published studies of how people and employers responded to price changes</div><div class="arrow" aria-hidden="true">&#x2192;</div><div class="step">Set the settings, then lock them and write down what counts as passing</div><div class="arrow" aria-hidden="true">&#x2192;</div><div class="step end">Test on real events: the 2026 subsidy expiration, a 2018 pricing change, the Medicaid unwinding</div></div></div>
+</div>
+</div>
+
+<div class="prose">
+<p>We also fixed several errors, mostly in how the model scored a public option and in how its budget counted workers who turned down a job's health plan. It now counts the population the way CBO does, and it represents employers more realistically, with separate responses for small, mid-sized and large firms.</p>
+
+<h2>The first real test: honest, not yet better</h2>
+<p>The new version matched the research it was built from. Then it failed its real-world tests. After the enhanced subsidies expired, enrollment in individual health insurance fell about 18%. Both versions predicted a drop of about 27%.</p>
+</div>
+
+<div class="figure">
+<p class="ttl">Both versions overpredict how many people left after the subsidies expired</p>
+<p class="sub">Change in individual-market enrollment, 2025 to 2026, percent decline</p>
+<div class="bars">
+  <div class="bar"><div class="lab">What happened<small>KFF, insurer filings</small></div><div class="trk"><div class="fill" style="--v:18;--c:var(--gray)"></div><span class="val" style="--v:18">−18%</span></div></div>
+  <div class="bar"><div class="lab">v0.1.10<small>settings tuned to CBO</small></div><div class="trk"><div class="fill" style="--v:26.7;--c:var(--amber)"></div><span class="val" style="--v:26.7">−26.7%</span></div></div>
+  <div class="bar"><div class="lab">v0.2<small>settings from research</small></div><div class="trk"><div class="fill" style="--v:26.5;--c:var(--teal)"></div><span class="val" style="--v:26.5">−26.5%</span></div></div>
+</div>
+<p class="note">We wrote down a passing range of a 10% to 22% decline before running the test. Model figures start from a 2025 base and compare enrollment with and without the enhanced subsidies.</p>
+</div>
+
+<div class="prose">
+<p>The old version did no better here, and it did better on one other test: the drop among higher-income enrollees who lost their subsidy entirely. What both versions get wrong is the same thing. They predict that people leave when their premiums go up moderately. Real enrollees mostly stayed until their whole subsidy disappeared. That points to the model's basic design, not its settings.</p>
+<p>This is what the new approach is for. Version 0.1.10 could never have shown us this, because it was only ever checked against CBO. The next decision is whether to report these misses as known limits with uncertainty ranges, or to fix the design first and test it again under rules written in advance.</p>
+</div>
+</section>
+
+<!-- ============ BACKGROUND ============ -->
+<section role="tabpanel" id="p-background" aria-labelledby="tab-background" tabindex="0" hidden>
+<p class="panel-label">Page 2 of 3. For a reader with some background</p>
+<p class="lede">v0.2 replaces calibration to CBO scores with calibration to the empirical literature, then tests the locked model against real policy shocks. It passed the literature checks and failed all three graded real-world magnitudes, in ways it largely shares with v0.1.10.</p>
+
+<div class="prose">
+<p>PROMPT is a structural microsimulation in the tradition of CBO's HISIM2. It builds a CPS ASEC base file with PolicyEngine-US taxes and eligibility and MEPS-based health spending. Households choose among coverage options in a nested logit (families in a generalized nested logit over 26 combined alternatives), Marketplace premiums solve as a fixed point with silver loading, and employers decide whether to offer coverage based on what their workers would pay for it.</p>
+<p>The reset had three motives. v0.1.10's behavioral parameters were fit by indirect inference to CBO's 2024 score of a permanent enhanced-credit extension, so agreeing with CBO proved nothing. Those parameters were unstable: at CBO's June 2024 inputs, matching the same totals needed the price coefficient up 61%, the uninsured debt parameter up 63% and the employer parameter up 36%. And hash-locked presets meant every structural fix had to be bolted on as an option instead of repaired.</p>
+</div>
+
+<h2>What changed</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Area</th><th>v0.1.10</th><th>v0.2</th></tr></thead>
+<tbody>
+<tr><td>Behavioral parameters</td><td data-l="v0.1.10">Fit to CBO's insured and employer totals for one bill, plus a second bill's employer response</td><td data-l="v0.2">Fit to published elasticities: Massachusetts CommCare, California Marketplace by age, and offer elasticities by firm size. No CBO score is a target.</td></tr>
+<tr><td>Household utility</td><td data-l="v0.1.10">Linear in dollars: a $100 premium change means the same at every income</td><td data-l="v0.2">Expected log consumption, so $100 matters more to a low-income family. Uninsured bills capped using SCF wealth data.</td></tr>
+<tr><td>Employers</td><td data-l="v0.1.10">Workers sorted into wage-band "firms"; one offer response for all sizes</td><td data-l="v0.2">Synthetic firms from public MEPS-IC and SUSB tables; separate offer responses by size; offers can be dropped or added</td></tr>
+<tr><td>Population and prices</td><td data-l="v0.1.10">Social Security area, 283.4M under 65; state-average premiums</td><td data-l="v0.2">Civilian noninstitutionalized, 275.5M, with a bridge; 349 rating areas in the 30 HealthCare.gov states</td></tr>
+<tr><td>Budget</td><td data-l="v0.1.10">Workers who declined a still-offered plan were assumed to get the employer's share as taxable wages</td><td data-l="v0.2">No cash-out for voluntary waivers (50% and 100% as sensitivities); state Medicaid match rates and Basic Health Program and §1332 lines added</td></tr>
+<tr><td>Testing</td><td data-l="v0.1.10">Agreement with CBO scores, partly fitted</td><td data-l="v0.2">Preregistered tests: literature first, then real-world shocks, then CBO, Urban and RAND as peers</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>How the tests came out</h2>
+<div class="prose">
+<p>The literature fit passed all six gates. A $39 monthly premium increase for low-income Massachusetts adults cuts enrollment 27.0% (target 24% to 27%), younger adults respond more than older ones, and the employer offer responses by firm size land inside their bands. Only then did we run the real-world backcasts, with passing bands written down beforehand.</p>
+</div>
+
+<div class="figure">
+<p class="ttl">Neither version passes all three real-world tests</p>
+<p class="sub">Model prediction against the preregistered passing band, percent change in enrollment</p>
+<div class="key"><span><i class="kb"></i>Passing band</span><span><i class="ko"></i>Observed figure</span><span><i class="k1"></i>v0.1.10</span><span><i class="k2"></i>v0.2</span></div>
+<div class="dots" style="--lo:-60;--span:120">
+  <div class="drow"><div class="lab">Individual market, 2025 to 2026<small>Enhanced credits expire</small></div>
+    <div><div class="trk2"><div class="bnd" style="--a:-22;--b:-10"></div><div class="zero"></div><div class="dot obs" style="--v:-18"></div><div class="dot v1" style="--v:-26.7"></div><div class="dot v2" style="--v:-26.5"></div></div>
+    <div class="vals">Band −22 to −10. KFF −18. v0.1.10 <b>−26.7</b>, v0.2 <b>−26.5</b>. Both fail.</div></div></div>
+  <div class="drow"><div class="lab">Marketplace above 400% FPL<small>Same event; these enrollees lost the whole credit</small></div>
+    <div><div class="trk2"><div class="bnd" style="--a:-55;--b:-35"></div><div class="zero"></div><div class="dot obs" style="--v:-34.7"></div><div class="dot v1" style="--v:-46.1"></div><div class="dot v2" style="--v:-31.4"></div></div>
+    <div class="vals">Band −55 to −35. Open enrollment −34.7. v0.1.10 <b>−46.1</b> passes, v0.2 <b>−31.4</b> fails.</div></div></div>
+  <div class="drow"><div class="lab">Marketplace, 250–400% FPL<small>2018 silver loading</small></div>
+    <div><div class="trk2"><div class="bnd" style="--a:8;--b:14"></div><div class="zero"></div><div class="dot v1" style="--v:56.3"></div><div class="dot v2" style="--v:52.3"></div></div>
+    <div class="vals">Band +8 to +14, from Drake et al. v0.1.10 <b>+56.3</b>, v0.2 <b>+52.3</b>. Both fail.</div></div></div>
+  <div class="axisrow"><div></div><div class="axis"><span style="--v:-60">−60</span><span style="--v:-30">−30</span><span style="--v:0">0</span><span style="--v:30">+30</span><span style="--v:60;transform:translateX(-100%)">+60</span></div></div>
+</div>
+<p class="note">Both versions simulate the same 102,180 sampled people on the same 2025 base file. A fourth test, the 2021 ARPA subsidy increase, is deferred until a pre-ARPA base file exists. The Medicaid unwinding test is ungraded.</p>
+</div>
+
+<div class="prose">
+<p>Two models fit to completely different targets miss the individual market and silver loading in nearly the same way. That makes their shared parts the more likely culprits: the 2025 base file, the premium fixed point and pass-through structure, and a choice model that responds smoothly to every dollar. Broken out by income, observed enrollment barely moved between 100% and 400% FPL and fell sharply above it. Both models spread the response across all incomes.</p>
+<p>Next is an owner ruling: close Phase 3 and carry these misses into the uncertainty ranges, or treat them as blocking and preregister a structural revision. Phase 4 then scores five policy areas (enhanced credits, reversing the 2025 reconciliation cuts, a public option including an employer-open version, a Medicare buy-in at 55, and MediKids) against CBO, Urban and RAND.</p>
+</div>
+</section>
+
+<!-- ============ EXPERT ============ -->
+<section role="tabpanel" id="p-expert" aria-labelledby="tab-expert" tabindex="0" hidden>
+<p class="panel-label">Page 3 of 3. For an expert</p>
+<p class="lede">The v0.2 locked vector clears its Tier 1 literature gates with a well-conditioned Jacobian, but Tier 2 shows a shared misspecification: both versions translate moderate net-premium increases into large exits, while observed 2026 response is concentrated at the 400% FPL cliff.</p>
+
+<h2>Specification changes</h2>
+<div class="cols">
+<div>
+<h3>Households</h3>
+<p>2019 CARA, linear in dollars (β = 8.295×10⁻⁴ per dollar, fitted), replaced by the 2021 HISIM2 form: expected log utility over equivalence-scaled consumption with a floor. One shared β = 58.62 for singles and families, fit under owner ruling D82a. Uninsured debt θ is fixed at 0.025 (v0.1.10 fitted 0.02552), with SCF liquid-wealth caps. Both Marketplace nest parameters are fixed at 0.50. Shifters are in choice-index units; Medicaid shifters split rules-eligible from reporter cells, shrink toward the parent cell below an effective N of 100, and are neutral at 400% FPL and above.</p>
+<h3>Base file and ledger</h3>
+<p>Civilian noninstitutionalized base, 275.53M under 65 plus a 7.88M Social Security area residual. The circular 1.1253 spending scale and undo are gone. A 2025 base (142,125 records, 276.2M people) supports backcasting. Voluntary waivers carry no employer cash-out (D77); state FMAPs, a BHP and §1332 proxy, and 25% costing of secondary Medicaid for dual-covered children are added.</p>
+</div>
+<div>
+<h3>Employers</h3>
+<p>Own-cell wage-band coworker groups and scalar κ (permanent 1.695×10⁻⁴, temporary 6.744×10⁻⁵) replaced by public-data synthetic firms on the CBO WP 2021-15 design: 52,974 CPS workers, 2.41M coworker links, size margins within 0.003 pp of MEPS-IC and SUSB, 47.8% of coworker draws outside the anchor's wage tercile. Worker WTP is exact compensating variation under log utility (Newton, within 1.2×10⁻⁸ of <code>uniroot</code>). Three size slopes (0–49, 50–499, 500+) map to the Abraham, Feldman and Graven bins through 2022 SUSB. Two-way offers and wage pass-through with the OASDI cap are on.</p>
+<h3>Code fixes and projection</h3>
+<p>Fixed: family alignment dropped on a shifter rebuild in <code>proj_align</code>; public option preference δ applied per family instead of per member; public option persons counted as HIUs; mis-weighted effective benchmark. Statutory drift is the primary projection mode, with CBO alignment kept for comparisons.</p>
+</div>
+</div>
+
+<h2>Tier 1 fit, locked December 10</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>Moment</th><th class="num">Model</th><th class="num">Gate</th></tr></thead>
+<tbody>
+<tr><td>CommCare, $39/month (Finkelstein, Hendren and Shepard 2019)</td><td class="num">−27.00%</td><td class="num">−27 to −24</td></tr>
+<tr><td>Tebaldi pooled, $120/year</td><td class="num">−5.00%</td><td class="num">−5.68 ± 1 pp</td></tr>
+<tr><td>Age gradient, |26–37| − |56–64|</td><td class="num">+1.74 pp</td><td class="num">&gt; 0</td></tr>
+<tr><td>Offer elasticity, 0–49 / 50–499 / 500+</td><td class="num">−0.81 / −0.26 / −0.12</td><td class="num">all in band</td></tr>
+</tbody>
+</table>
+</div>
+<div class="prose"><p style="font-size:15px">Scaled Jacobian rank 4, condition number 3.58. Diagnostics outside the gate: all five Tebaldi age bins miss their original bands; worker ESI take-up elasticity −0.085; child crowd-out 53.8%; modeled R<sub>base</sub> 1.047 against a CMS incurred ratio of 0.842 on a different claims basis.</p></div>
+
+<div class="figure">
+<p class="ttl">The observed response sits at the 400% cliff; both models spread it across incomes</p>
+<p class="sub">Marketplace enrollment change, 2025 to 2026, by FPL band, percent. Observed is CMS open enrollment selections; models are enhanced against statutory credits on the 2025 base.</p>
+<div class="key"><span><i class="ko"></i>Observed selections</span><span><i class="k1"></i>v0.1.10</span><span><i class="k2"></i>v0.2</span></div>
+<div class="dots" style="--lo:-70;--span:80">
+  <div class="drow"><div class="lab">Below 100%<small>Moved for eligibility reasons outside the simulation</small></div><div><div class="trk2"><div class="zero"></div><div class="dot obs" style="--v:-44.5"></div><div class="dot v1" style="--v:-16.8"></div><div class="dot v2" style="--v:-3.2"></div></div><div class="vals">Obs −44.5, v0.1.10 −16.8, v0.2 −3.2</div></div></div>
+  <div class="drow"><div class="lab">100–150%</div><div><div class="trk2"><div class="zero"></div><div class="dot obs" style="--v:-1.8"></div><div class="dot v1" style="--v:-11.6"></div><div class="dot v2" style="--v:-16.8"></div></div><div class="vals">Obs −1.8, v0.1.10 −11.6, v0.2 −16.8</div></div></div>
+  <div class="drow"><div class="lab">150–200%</div><div><div class="trk2"><div class="zero"></div><div class="dot obs" style="--v:-5.1"></div><div class="dot v1" style="--v:-27.4"></div><div class="dot v2" style="--v:-40.6"></div></div><div class="vals">Obs −5.1, v0.1.10 −27.4, v0.2 −40.6</div></div></div>
+  <div class="drow"><div class="lab">200–250%</div><div><div class="trk2"><div class="zero"></div><div class="dot obs" style="--v:-5.3"></div><div class="dot v1" style="--v:-45.4"></div><div class="dot v2" style="--v:-38.0"></div></div><div class="vals">Obs −5.3, v0.1.10 −45.4, v0.2 −38.0</div></div></div>
+  <div class="drow"><div class="lab">250–300%</div><div><div class="trk2"><div class="zero"></div><div class="dot obs" style="--v:-7.5"></div><div class="dot v1" style="--v:-37.4"></div><div class="dot v2" style="--v:-32.3"></div></div><div class="vals">Obs −7.5, v0.1.10 −37.4, v0.2 −32.3</div></div></div>
+  <div class="drow"><div class="lab">300–400%<small>Grew; consistent with income reported just under the cliff</small></div><div><div class="trk2"><div class="zero"></div><div class="dot obs" style="--v:7.4"></div><div class="dot v1" style="--v:-33.9"></div><div class="dot v2" style="--v:-21.8"></div></div><div class="vals">Obs +7.4, v0.1.10 −33.9, v0.2 −21.8</div></div></div>
+  <div class="drow"><div class="lab">400–500%</div><div><div class="trk2"><div class="zero"></div><div class="dot obs" style="--v:-44.3"></div><div class="dot v1" style="--v:-67.2"></div><div class="dot v2" style="--v:-60.0"></div></div><div class="vals">Obs −44.3, v0.1.10 −67.2, v0.2 −60.0</div></div></div>
+  <div class="drow"><div class="lab">Above 500%</div><div><div class="trk2"><div class="zero"></div><div class="dot obs" style="--v:-27.0"></div><div class="dot v1" style="--v:-26.3"></div><div class="dot v2" style="--v:-17.9"></div></div><div class="vals">Obs −27.0, v0.1.10 −26.3, v0.2 −17.9</div></div></div>
+  <div class="drow"><div class="lab">All known bands</div><div><div class="trk2"><div class="zero"></div><div class="dot obs" style="--v:-5.8"></div><div class="dot v1" style="--v:-27.9"></div><div class="dot v2" style="--v:-28.1"></div></div><div class="vals">Obs −5.8, v0.1.10 −27.9, v0.2 −28.1</div></div></div>
+  <div class="axisrow"><div></div><div class="axis"><span style="--v:-60">−60</span><span style="--v:-40">−40</span><span style="--v:-20">−20</span><span style="--v:0">0</span></div></div>
+</div>
+<p class="note">Exploratory (D74), not preregistered and not used to change parameters. Open enrollment selections miss non-payment after auto-renewal; KFF's matched effectuated Marketplace decline is −11.9%. Above 400%, the observed decline is 6.0 times the all-band rate, against 1.1 for v0.2 and 1.7 for v0.1.10.</p>
+</div>
+
+<div class="prose">
+<p>The largest overshoot is at 150–300% FPL, where the net premium rose from roughly 0–4% of income to 4–8%, not at the $0-premium margin. A bound helps: even if the whole 7 pp gap between effectuated and selected Marketplace declines fell on 150–300%, those bands would fall 24% to 27%, against v0.2's 32% to 41%. Reweighting v0.2's band changes to the open-enrollment income mix still gives about −27%, so base-file composition does not explain it. v0.1.10's pass above 400% comes with a −41.5% decline on the pooled 300%+ group against −12.8% observed: a more elastic model above 200% FPL, not a better gradient. We attribute no difference between versions to any single component; they differ in utility form, parameters, wealth handling, contribution mode and calibration code at once.</p>
+</div>
+
+<h2>Where this will draw criticism</h2>
+<div class="prose weak">
+<ol>
+<li><strong>Household demand is thinly identified.</strong> Two household moments and a sign restriction pin β, the solution sits on the CommCare bound (−26.9998%), and all five age bins miss. Both sources are local price changes for subsidized enrollees; they say little about behavior at a subsidy cliff, which is where the model fails.</li>
+<li><strong>The 2025 base is 3.93M short.</strong> Baseline Marketplace is 16.87M against 20.80M choice-eligible CPS reporters. Observed-choice rules assign 1.67M to Medicaid, 1.18M to employer coverage and 1.06M to uninsured (families only), and the graded percentages are computed on the smaller base. The bias has unknown sign, and v0.1.10 shares it.</li>
+<li><strong>The comparisons have soft edges.</strong> The model is a steady-state effectuated equilibrium; observed series mix open-enrollment selections and insurer-filing effectuation. The silver-loading band is transported from Drake et al.'s 2015–2021 county-pair estimates to a 2026 base. No sampling uncertainty was computed. The unwinding destinations (69.9% uninsured against KFF's 43.4%) are driven by a cohort that is 62.5% below 100% FPL and lacks credit eligibility, and remain ungraded.</li>
+</ol>
+</div>
+
+<div class="callout"><p><strong>Open ruling.</strong> Close Phase 3 on the memo gate and carry the misses into Phase 4 uncertainty reporting, or treat them as blocking and preregister a structural revision (inertia or a threshold response, for example) that reopens the lock. The ruling also needs a reading of the memo's ±25% cliff criterion. Read as ±25% of the −34.7% open-enrollment figure, the window runs from −26.0% to −43.4%: v0.2's −31.4% is inside it and v0.1.10's −46.1% is outside, the reverse of the D80 band.</p></div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<p>Sources: PROMPT Phase 3 results memos of December 10 and 11, 2026 and the Phase 2 structural verification on branch <code>v0.2-rebaseline</code>; locked configuration SHA-256 9ce8923c…d079. Observed figures: KFF analysis of insurer filings (individual market, June 2025 to June 2026); CMS 2026 open enrollment selections by FPL as tabulated by Families USA; Drake et al. on silver loading. v0.1.10 is preserved at the tag <code>archive/v0.1.10-d72</code>.</p>
+</div>
+</footer>
+
+<script>
+{
+  const tabs=[...document.querySelectorAll('[role=tab]')];
+  const show=(id,focus)=>{
+    tabs.forEach(t=>{
+      const on=t.getAttribute('aria-controls')===id;
+      t.setAttribute('aria-selected',on);
+      t.tabIndex=on?0:-1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
+      if(on&&focus)t.focus();
+    });
+  };
+  const fromHash=()=>{const h='p-'+location.hash.slice(1);show(tabs.some(t=>t.getAttribute('aria-controls')===h)?h:'p-general')};
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click',()=>{const id=t.getAttribute('aria-controls');show(id);history.replaceState(null,'','#'+id.slice(2))});
+    t.addEventListener('keydown',e=>{
+      let j=null;
+      if(e.key==='ArrowRight')j=(i+1)%tabs.length;
+      if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;
+      if(e.key==='Home')j=0;
+      if(e.key==='End')j=tabs.length-1;
+      if(j!==null){e.preventDefault();const id=tabs[j].getAttribute('aria-controls');show(id,true);history.replaceState(null,'','#'+id.slice(2))}
+    });
+  });
+  addEventListener('hashchange',fromHash);
+  fromHash();
+}
+</script>
+</body>
+</html>
