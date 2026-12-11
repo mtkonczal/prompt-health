@@ -1,6 +1,6 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-10. Active branch `v0.2-rebaseline`. Roadmap and phase gates live in [rebaselining/](rebaselining/README.md). The [original memo](rebaselining/prompt_rebaselining.md) governs the work. Owner rulings are in [DECISIONS.md](DECISIONS.md).
+**Last updated:** 2026-12-11. Active branch `v0.2-rebaseline`. Roadmap and phase gates live in [rebaselining/](rebaselining/README.md). The [original memo](rebaselining/prompt_rebaselining.md) governs the work. Owner rulings are in [DECISIONS.md](DECISIONS.md).
 
 ## Finish line
 
@@ -8,19 +8,23 @@ Release a reproducible v0.2 with empirically calibrated behavior, a locked confi
 
 ## Now
 
-Phase 3 has started on `v0.2-rebaseline` from Phase 2 commit `460f2d0`. The Phase 2 exit gates passed. Phase 1 passed 37 active checks in C and UTF-8. Its local record is `choice_model/output/phase1-gates-20261209-063322/status.json`.
+Phase 3 is waiting on an owner ruling. The configuration is locked and the D80 Tier 2 backcasts have run. The three graded Tier 2 magnitudes failed, so Phase 3 cannot be declared closed. See the Phase 3 item below. No model code, config, or parameters may change until the owner rules.
 
-- **Candidate.** [Phase 2 config](choice_model/config/rebaseline_phase2.R) uses 2021 expected log utility, a household SCF cash cap, exact-CV employer WTP for bracketed roots, two-way offers and size-bin ESI contributions, regularized statutory and reporter Medicaid shifters, family-glitch and dual-child shifters, and HealthCare.gov rating areas. Phase 3 will fit the responsiveness parameters and lock the default.
-- **Firm inputs.** D79's 2025 MEPS-IC Series I, V, and VII and the 2022 SUSB enterprise-size tables are staged. The public margins support separate size-by-industry and size-by-low-wage rates. The build estimates their joint rate. The synthetic-firm diagnostic protocol was committed as `6beb8ca` before execution.
-- **Rating areas.** 40,476 HIUs have a deterministic PY2026 area in 30 states. Weights use county selections. Alaska uses Census ZCTA overlap to allocate county totals to ZIP3-based areas. D78 defers full SBM rates.
-- **Phase 2 gates.** The simulated 500-worker comparisons in each utility model matched `uniroot()` to under $0.000001. The production sample of 500 bracketed roots had a maximum error of $1.16 × 10⁻⁸. The synthetic firms passed the registered directional checks against CBO Figures 6–8 and the stylized compression and tail checks. The high-FPL statutory Medicaid shifter was neutral where observations lacked support and passed the +$1,000 bound. All 38 UTF-8 routine gates passed. The 2027–2036 statutory-drift run passed with baseline and two-way employer offers in every year. Its maximum population difference was 2.33 × 10⁻⁶ people. [Verification record](docs/research/results/phase2_structural_verification.md)
-- **Backcast inputs.** `asec2025_persons_v6.rds` passed audit with 142,125 records, 2024 income and tax law, and 2025 coverage eligibility and CMS controls. The build preserves reported citizenship for 158 naturalized citizens and recalculates the 119 affected households. The existing lawful-nongroup relabeling maps 21.624M to Marketplace coverage against a 21.710M CMS level target. The expansion-state share is 63.7% against 47.2% in CMS data. D79 keeps the reweighted 2026 ASEC as a sensitivity. [Build and audit details](docs/research/results/phase2_structural_verification.md#2025-backcast-base)
-- **Governance.** `archive/v0.1.10-d72` preserves `6aee801`. The archived public-option score batch is canceled. Create one fixture after the owner locks the v0.2 default. Replacements require an owner ruling. Seek technical review before a foundation pitch.
+- **Lock.** [Config](choice_model/config/v02_literature.R) SHA-256 `9ce8923c31f9dd19804271a61c7c914725ebfe8c8535bb1af21aecc78375d079`, locked under D82a in `ccbdbc5`. Phase 2 passed all gates on `460f2d0`.
+- **Preregistrations.** D80 backcasts and D81 prospective validation, `5e38760`. The D81 2027 forecast was frozen in `c3ff448`: US Marketplace 14.53M, individual market (MKT + OFF) 17.73M, and work-requirement losses of −40.2% (IA), −35.1% (MT), and −34.1% (NE) of the applicable-adult Medicaid baseline.
+- **Backcast inputs.** `asec2025_persons_v6.rds` plus staged 2025 wealth, price, and design inputs, committed in `61e9391`. The file labels 21.624M under-65 people as Marketplace against a 21.710M CMS level target, with 63.7% in expansion states against 47.2% in CMS data. [Build and audit](docs/research/results/phase2_structural_verification.md#2025-backcast-base)
+- **Open question.** The Backcast 1 baseline is 16.87M Marketplace against 20.80M labeled people the model counts. Code and output do not explain the 3.93M gap, and it has not been investigated.
+- **Governance.** `archive/v0.1.10-d72` preserves `6aee801`. Create the v0.2 fixture only after the owner locks the default. Replacements require an owner ruling. Seek technical review before a foundation pitch.
 
 ## Phase 3 and next phase
 
-3. **Tier 1 gate failed.** Option A reached the D83 pool pin using the full 2026 pool, including mixed families. Six of ten registered moments cleared, including all three offer targets. Four Tebaldi age bands missed despite local rank five. The configuration is unlocked. An owner ruling is required to resume validation past this gate. Tier 2 and the prospective registration await a successful lock. D80 defers ARPA and §71302 from Tier 2. [Fit results](docs/research/results/phase3_tier1_fit_2026-12-10.md) · [Source checks](docs/research/designs/phase3_tier1_source_checks.md)
-4. Complete and compare five policy areas, including an employer-open Public Option. Run stress and uncertainty checks and verify the release manifest.
+3. **Tier 1 locked, Tier 2 run, owner ruling pending.** Tier 1 cleared 6 of 6 under D82a. [Results](docs/research/results/phase3_d82a_results_2026-12-10.md) · [Memo](docs/research/results/phase3_tier2_backcasts_2026-12-10.md). D80 defers ARPA and §71302. Tier 2 results:
+   - **Backcast 1, expiration.** Individual market −26.9% against band [−22%, −10%]: fail. Marketplace above 400% FPL −31.1% against [−55%, −35%]: fail. Marketplace only −28.5% against KFF matched −11.9% (diagnostic).
+   - **Backcast 2, silver loading.** Gross silver +10.6% against 11.4% ± 3 pp: in range (mechanical). Metal signs 2 of 3, Bronze misses. Marketplace at 250–400% FPL +52.3% against transported band [8%, 14%]: fail.
+   - **Backcast 3, ARPA.** Deferred by D80.
+   - **Backcast 4, unwinding.** Ungraded. Model destinations are 69.9% uninsured, 4.1% employer, 24.0% Marketplace, against KFF points of 43.4%, 30.2%, 15.1%. 62.5% of the modeled cohort is below 100% FPL.
+   - **Owner ruling needed.** Close Phase 3 on the memo gate and carry the misses into Phase 4 uncertainty reporting, or treat them as blocking and require a separately preregistered structural revision that reopens the lock. The ruling also needs a reading of the memo's "within ±25%" cliff criterion.
+4. Complete and compare five policy areas, including an employer-open Public Option. Run stress and uncertainty checks and verify the release manifest. Starts after the Phase 3 ruling.
 
 ## Records
 

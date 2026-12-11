@@ -1,0 +1,93 @@
+# Phase 3 Tier 2 backcast results
+
+**All three graded Tier 2 magnitudes failed.** The model's individual-market decline is about 5 pp steeper than the registered band, its Marketplace decline above 400% FPL is about 4 pp smaller, and its silver-loading response at 250–400% FPL is about 3.7 times the transported upper edge. Backcast 3 is deferred under D80 and Backcast 4 is ungraded. Nothing was refit. Grading follows the D80 bands as registered, and no parameter changed after the lock. [Decisions](../preregistrations/tier2_backcasts_decisions.md) · [Expectations](../preregistrations/tier2_backcasts_expectations.md)
+
+## Run record
+
+| Item | Value |
+|---|---|
+| Script | `choice_model/validation_v2/02_backcast_real_world.R` |
+| Config | `choice_model/config/v02_literature.R`, SHA-256 `9ce8923c31f9dd19804271a61c7c914725ebfe8c8535bb1af21aecc78375d079` (matches the committed digest) |
+| Commit | `61e9391` (preregistrations `5e38760`, lock `ccbdbc5`) |
+| Output | `choice_model/output/phase3-tier2-backcasts-20261210/` and `.log` (gitignored) |
+| Wall time | 444.5 s |
+| Copies | [Backcast 1](../../../results/validation_v2/tier2_backcast_1.csv) · [Backcast 2](../../../results/validation_v2/tier2_backcast_2.csv) · [Scorecard](../../../results/validation_v2/tier2_real_world_scorecard.csv), byte-identical to the run output |
+
+## Graded results
+
+| Metric | Model | Registered band | Reference | Result |
+|---|---:|---:|---:|---|
+| B1 individual market (MKT + OFF), % | −26.9 (18.25M to 13.35M) | [−22, −10] | KFF June −18 | **Fail**, 4.9 pp below the lower edge |
+| B1 Marketplace above 400% projected FPL, % | −31.1 | [−55, −35] | Families USA OEP −34.7 | **Fail**, 3.9 pp above the upper edge |
+| B2 250–400% FPL Marketplace, % | +52.3 | [8, 14] | Drake et al. transported | **Fail**, 3.7 times the upper edge |
+| B2 gross silver premium, % | +10.6 | 11.4 ± 3 pp | memo mechanical value | In range (mechanical check only) |
+| B2 metal sign checks | Silver −14.2 pp, Gold +27.9 pp, Bronze −13.7 pp | Silver −, Gold +, Bronze + | | 2 of 3 match; Bronze **misses** |
+| B3 ARPA | | | | Deferred by D80 |
+| B4 unwinding destinations | see below | none | KFF approximate points | Ungraded, pending KFF conditional intervals |
+
+The Families USA OEP figure is 3.6 pp from the model's above-400% result. The registered band was centered on effectuation expectations, not on that figure. The 250–300% and 300–400% sub-bins are +52.1% and +52.6%.
+
+## Diagnostics (not graded)
+
+| Diagnostic | Model | Comparison |
+|---|---:|---|
+| B1 Marketplace only (MKT), % | −28.5 (16.87M to 12.06M) | KFF February matched −11.9 (21.8M to 19.2M) |
+| B1 individual market above 400%, % | −26.9 | |
+| B1 HealthCare.gov / SBM Marketplace, % | −25.7 / −33.5 | |
+| B1 metal shares, pp (confounded) | Bronze +10.6, Silver −7.2, Gold −3.4; CSR share −9.1 | |
+| B2 direct CSR funding vs loaded arm, % | Gross silver −19.5, Marketplace −19.1 | |
+| B2 Gold share, % | 17.9 to 45.8 | |
+
+**Baseline level.** The 2025 enhanced-arm baseline is 16.87M Marketplace and 18.25M MKT + OFF. The base file labels 21.624M under-65 people as Marketplace against a 21.710M CMS level target, which is February 2025 effectuated enrollment times the under-65 share (`base_file/R/11_marketplace_adjust.R:185-189`; `phase2_structural_verification.md`). A read-only tabulation of the input file with the held-constant rules (`R/03_singles_data.R:115`, `R/07_family_data.R:18`) puts 0.82M of that 21.624M in people the model holds constant and excludes from its choice counts, leaving 20.80M. The baseline is 3.93M below that. The run applies no level alignment (`base_align_mkt_u65 = NA`, script line 39). Neither the code nor the output explains the gap, and it was not investigated.
+
+**Unwinding.** The cohort is adults 19–64 with Medicaid whose eligibility is removed in all expansion states (`p3_switch_a`). Those not remaining on Medicaid total 9.82M.
+
+| Destination, % | Model | KFF approximate point |
+|---|---:|---:|
+| Uninsured | 69.9 | 43.4 |
+| Employer | 4.1 | 30.2 |
+| Marketplace | 24.0 | 15.1 |
+| Off-exchange | 2.0 | none |
+
+| FPL bin (CPS annual income) | Millions | Share of cohort, % | Uninsured, % | Marketplace, % |
+|---|---:|---:|---:|---:|
+| Below 100 | 6.14 | 62.5 | 94.3 | 1.1 |
+| 100 to below 138 | 2.80 | 28.5 | 22.8 | 67.3 |
+| 138 to below 200 | 0.40 | 4.1 | 18.6 | 71.2 |
+| 200 and above | 0.48 | 4.9 | 75.3 | 24.5 |
+
+The first three bins in the scorecard sum to 3.68M. The fourth, below 100%, holds the other 6.14M and supplies 5.79M of the 6.87M uninsured. Premium credit eligibility in the code requires projected FPL of at least 100% unless the person reports subsidized coverage (`R/03_singles_data.R:100`, `R/07_family_data.R:184`). Outside the below-100% bin the model shares are 29.2% uninsured, 6.2% employer, 62.1% Marketplace and 2.5% off-exchange (arithmetic on the scorecard rows, not a registered comparison). The bins use annual CPS income and the credit rule uses projected income, so the match is not exact. KFF's cohort composition by income is not in this scorecard.
+
+## Exit gate from the memo
+
+The memo's gate is on line 11 of `rebaselining/prompt-rebaseline-03-calibration-and-backcasts.md`.
+
+| Memo item | Status |
+|---|---|
+| Tier 1 elasticities inside peer-reviewed bands | Met under the D82a amended gate, 6 of 6 |
+| Above-400% cliff drop within ±25% | **Ambiguous.** Read as ±25% relative of the −34.7% reference, the band is about [−43.4%, −26.0%] and −31.1% is inside. Read as ±25 pp, it is [−59.7%, −9.7%] and also inside. Under D80's registered [−55%, −35%] it fails. D80 governs grading (D28). |
+| Silver to Bronze migration within ±4 pp | Ungraded. D80 classed metal shares as confounded diagnostics and registered no reference value. Model shifts are Bronze +10.6 pp (B1) and −13.7 pp (B2). |
+| Silver loading +11.4% within ±3 pp | Met, +10.6% (mechanical) |
+| Zero refitting to Tier 2 or CBO | Met. No parameter changed after the lock. |
+
+## Interpretation
+
+The model is too responsive overall and not responsive enough above 400% FPL. Relative to the observed record, its losses sit below the cliff. The Marketplace-only decline (−28.5%) is more than twice the KFF matched February change (−11.9%), though the universes differ in age and timing. In Backcast 2 the cohort moves heavily into Gold once Gold falls below the loaded benchmark. That is an observation of the output and is not attributed to any parameter. The Bronze sign miss and the 250–400% magnitude miss are in the same experiment. In Backcast 4 the model's destination mix differs from the KFF points, and 62.5% of its cohort sits below 100% FPL.
+
+## Not inferred
+
+- Which parameter, structural assumption, or data input produces any miss.
+- Whether the 3.93M baseline gap contributes to the Backcast 1 or 2 results.
+- Whether the Backcast 4 divergence reflects the model or the different cohort definitions.
+- Whether the Drake et al. band transports to a 2026 vintage. The registered band carries that caveat.
+- Any grade for the metal shares, the HealthCare.gov and SBM splits, or Backcast 4.
+- Anything about the 2027 prospective forecasts, which were frozen in `c3ff448` before these runs.
+
+## Owner decision needed
+
+The D80 graded magnitudes failed 3 of 3, while the memo's literal exit-gate items are met, ambiguous, or unscoreable. Phase 3 cannot be declared closed without a ruling. The options are:
+
+1. Close Phase 3 on the memo gate and carry the Tier 2 misses into Phase 4 uncertainty reporting.
+2. Treat the misses as a blocking finding and require a new, separately preregistered structural revision, which would reopen the lock.
+
+The ruling also needs a reading of the memo's "within ±25%" cliff criterion.
