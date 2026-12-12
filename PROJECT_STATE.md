@@ -8,13 +8,13 @@ Release a reproducible v0.2 (tag `v0.2.0`): a steady-state model with two locked
 
 ## Now
 
-**Roadmap Step 2, family Medicaid/CHIP fix (D86):** implemented under D87, criterion amended under D88 (met: 0.000M; total −0.175M against −0.415M). Tier 1 at the old β failed CommCare by 0.12 pp; under D89 β was refit alone (preregistered `e72b4b8`): β 58.0942, all Tier 1 gates pass, new L config installed. Backcasts 1 and 2 re-reported in three columns, not regraded ([Addendum 3](docs/research/designs/d86_family_medicaid_fix_design.md#addendum-3-december-12-2026-β-only-refit-under-d89-tier-1-passes-new-l)). Code, config and records uncommitted pending owner review. Next: Step 3, the v0.2 fixture for L.
+**Steps 2 and 3 closed (December 12).** D87/D88 fix in `1e56584`; D89 β-only refit in `d42e96e` (β 58.0942, all Tier 1 gates pass; Backcasts 1 and 2 re-reported in three columns, not regraded; [Addendum 3](docs/research/designs/d86_family_medicaid_fix_design.md#addendum-3-december-12-2026-β-only-refit-under-d89-tier-1-passes-new-l)). L's model version is `d42e96e`; its single v0.2 fixture (`choice_model/tests/check_v02_fixture.R`, gate `v02_fixture`) is identical in C and UTF-8 locales. **Now: Step 4, Calibration A** (preregistration reviewed; run next). Step 5 preregistrations drafted and reviewed, three items await owner rulings.
 
 ## Next tasks (roadmap order; each closes on its stated gate)
 
 1. Housekeeping commit (done, `352f5a8`).
-2. Family Medicaid/CHIP fix (D86): design note, owner approval, code, test, gates, Phase 3 reruns side by side. One-day time box to confirm the `fm_observed_alt` zero-score tie.
-3. Lock L on the fixed code; create the v0.2 fixture (D78).
+2. Family Medicaid/CHIP fix (done: `1e56584`, D89 refit `d42e96e`).
+3. Lock L on the fixed code; create the v0.2 fixture (done).
 4. Calibration A (D85): preregister, solve β so Backcast 1 = −18%, commit `v02_anchored_2026.R` with hash, freeze A's 2027 forecasts.
 5. Preregister the five policy scores.
 6. Policy modules and scores under L and A; envelope comparison without refitting.

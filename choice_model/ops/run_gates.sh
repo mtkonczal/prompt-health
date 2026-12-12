@@ -42,6 +42,7 @@ if [ "$SCOPE" != "rebaseline" ]; then
   step ident_d72 Rscript choice_model/tests/check_defaults_identity.R --fixture="$FX/defaults_d72.rds" d72
 fi
 step test_params Rscript choice_model/tests/test_params.R "$REF0"
+step v02_fixture Rscript choice_model/tests/check_v02_fixture.R   # D78/D86: the single v0.2 regression fixture for L
 step test_proj_align_delta Rscript choice_model/tests/test_proj_align_delta.R
 step test_ledger Rscript choice_model/tests/test_ledger.R
 step test_rebaseline_foundation Rscript choice_model/tests/test_rebaseline_foundation.R
