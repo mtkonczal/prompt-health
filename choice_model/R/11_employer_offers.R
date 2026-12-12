@@ -95,9 +95,58 @@ eo_active_rows <- function(A, active, prm) {
   A
 }
 
+# ---- Composite-evaluator registry (Step 6 Wave 0) ---------------------------------------------
+# A policy module whose plan enters the offer evaluators as a composite alternative registers its evaluators here from its own
+# file, so the Wave 1 modules (buy-in, mBk, public option employer arm) never edit this file's dispatch. An entry is consulted
+# only when its *_on test is TRUE for the state; every state the core model builds fails every test, so the default path is
+# the code below the dispatch, unchanged.
+# Entry fields:
+#   s_on(S), f_on(F), mix_on(S, F): is the composite active on a singles state / a family state / the mixed evaluation;
+#   s_eval(S, d, prm, sched, phi, no_offer, need_P, need_L, cv): replaces eo_s_eval() (same return structure);
+#   f_eval(F, fam, prm, sched, phi, dropped, need_P, need_L, cv): replaces eo_f_eval();
+#   mix(S, F, prm, sched, phi, V0, dv): replaces eval_both_offers();
+#   gain_universe: TRUE once the module's evaluators are valid on eo_gain_universe() states. score_policy() reads it to lift
+#     the offer_two_way refusals, so a module claims two-way support explicitly rather than by omission.
+# Rebuilt empty on every source of this file; each module registers itself from its own file, which is sourced later (the
+# public option at the end of R/28). Registry state is therefore a function of the files sourced, so a test's fake entry or a
+# stale closure from older code cannot outlive a fresh source of choice_model/R. Re-sourcing this file alone drops the later
+# files' entries: source the whole directory, as every runner and test does.
+# Known second dispatch point: eval_both() (10_premium_loop.R:114) and the silver-load solve (10_premium_loop.R:247) still test
+# S$po inline for the public option. They are outside the offer evaluators and were left as is in Wave 0; a module that needs
+# its composite in the no-offer path must handle those two lines too.
+eo_composite_registry <- new.env(parent = emptyenv())
+eo_register_composite <- function(name, s_on = function(S) FALSE, f_on = function(F) FALSE, mix_on = function(S, F) FALSE,
+                                  s_eval = NULL, f_eval = NULL, mix = NULL, gain_universe = FALSE) {
+  stopifnot(is.character(name), length(name) == 1L, nzchar(name), is.function(s_on), is.function(f_on), is.function(mix_on),
+            is.null(s_eval) || is.function(s_eval), is.null(f_eval) || is.function(f_eval), is.null(mix) || is.function(mix),
+            is.logical(gain_universe), length(gain_universe) == 1L, !is.na(gain_universe))
+  assign(name, list(name = name, s_on = s_on, f_on = f_on, mix_on = mix_on, s_eval = s_eval, f_eval = f_eval, mix = mix,
+                    gain_universe = gain_universe), envir = eo_composite_registry)
+  invisible(name)
+}
+eo_unregister_composite <- function(name) {
+  if (exists(name, envir = eo_composite_registry, inherits = FALSE)) rm(list = name, envir = eo_composite_registry)
+  invisible(name)
+}
+eo_composite_get <- function(name) if (exists(name, envir = eo_composite_registry, inherits = FALSE)) get(name, envir = eo_composite_registry) else NULL
+# The active entry for one side ("s", "f" or "mix"), or NULL. Two active composites would need a joint evaluator that no module
+# defines, so that is refused rather than resolved by registration order.
+eo_composite_for <- function(side, S = NULL, F = NULL) {
+  hit <- NULL
+  for (nm in sort(ls(eo_composite_registry))) {
+    r <- get(nm, envir = eo_composite_registry)
+    on <- switch(side, s = r$s_on(S), f = r$f_on(F), mix = r$mix_on(S, F), stop("eo_composite_for: side must be s, f or mix.", call. = FALSE))
+    if (!isTRUE(on)) next
+    if (!is.null(hit)) stop("eo_composite_for: composites \"", hit$name, "\" and \"", nm, "\" are both active; they do not stack.", call. = FALSE)
+    hit <- r
+  }
+  hit
+}
+
 # ---- Evaluations by offer state -------------------------------------------------------------
 eo_s_eval <- function(S, d, prm, sched, phi, no_offer, need_P = TRUE, need_L = TRUE, cv = FALSE, active = NULL) {
-  if (!is.null(S$po) && po_active(S$po)) return(po_s_eval(S, d, prm, sched, po_ctx(S, NULL, phi), no_offer, need_P, need_L, cv))   # public option (R/28); S$po is NULL otherwise
+  cmp <- eo_composite_for("s", S = S)
+  if (!is.null(cmp)) return(cmp$s_eval(S, d, prm, sched, phi, no_offer, need_P, need_L, cv))
   sp <- cm_premiums(d, prm, sched, factor = phi)
   A <- cm_availability(d, prm, sp)
   if (no_offer) A[, "ESI"] <- FALSE
@@ -112,10 +161,8 @@ eo_s_eval <- function(S, d, prm, sched, phi, no_offer, need_P = TRUE, need_L = T
 }
 
 eo_f_eval <- function(F, fam, prm, sched, phi, dropped, need_P = TRUE, need_L = TRUE, cv = FALSE, active = NULL) {
-  if (!is.null(F$po) && po_active(F$po$cfg)) {                                                                       # public option (R/28); F$po is NULL otherwise
-    if (!is.null(F$k)) stop("public option: mk_family_alt (mBk) is not supported.", call. = FALSE)
-    return(po_f_eval(F, fam, prm, sched, po_ctx(NULL, F, phi), dropped, need_P, need_L, cv))
-  }
+  cmp <- eo_composite_for("f", F = F)
+  if (!is.null(cmp)) return(cmp$f_eval(F, fam, prm, sched, phi, dropped, need_P, need_L, cv))
   fp <- fm_premiums(fam, prm, sched, factor = phi)
   A <- fm_availability(fam, prm, fp)
   A[fm_force_index(F, nrow(A))] <- TRUE         # observed alternative reachable, as in eval_both (scenario states: only where still reachable)
@@ -251,7 +298,8 @@ eo_log_cv <- function(with, without, rows, floor) {
 # WTP (annual dollars) of each holder for their own offer.
 eo_wtp <- function(S, F, V0, prm, sched, phi, targets = NULL) {
   log_form <- identical(prm$utility_form, "2021")
-  if (log_form && !is.null(F$k)) stop("Log-utility employer CV does not support the MediKids composite.", call. = FALSE)
+  # A registered family composite owns its CV evaluation (Wave 0 hook); the inline mBk path below has none.
+  if (log_form && !is.null(F$k) && is.null(eo_composite_for("f", F = F))) stop("Log-utility employer CV does not support the MediKids composite.", call. = FALSE)
   s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = FALSE, cv = log_form)
   s0 <- eo_s_eval(S, V0$d0, prm, sched, phi, TRUE, need_P = FALSE, cv = log_form)
   f11 <- eo_f_eval(F, F$fam, prm, sched, phi, character(0), need_P = FALSE, cv = log_form)
@@ -384,7 +432,8 @@ eo_drop_vectors <- function(h, S, F) {
 
 # ---- eval_both with offer drops (same output as eval_both) ----------------------------------------
 eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
-  if (!is.null(S$po) && po_active(S$po)) return(po_eval_mix(S, F, prm, sched, phi, NULL, V0, dv))   # public option (R/28)
+  cmp <- eo_composite_for("mix", S = S, F = F)
+  if (!is.null(cmp)) return(cmp$mix(S, F, prm, sched, phi, V0, dv))
   ng <- c("mB", "mS", "mG", "oB", "oS", "oG")
   sw <- S$d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod
   s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = TRUE, need_L = FALSE, active = dv$ds < 1)

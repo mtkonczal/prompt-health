@@ -550,3 +550,18 @@ po_decompose <- function(S, F, er, ep, sched, prm) {
   fw <- seqpieces(c("a", "b", "c", "d")); rv <- seqpieces(c("d", "c", "b", "a"))
   list(start = f0, end = fw$end, forward = fw$pieces[c("a", "b", "c", "d")], reverse = rv$pieces[c("a", "b", "c", "d")], end_reverse = rv$end)
 }
+
+# ---- Offer-evaluator registration (Step 6 Wave 0; registry in R/11_employer_offers.R) ----------------------------------------------
+# These were the inline S$po / F$po dispatches in eo_s_eval(), eo_f_eval() and eval_both_offers() before Wave 0; the tests, argument
+# order and stop message are the old ones, so PO results are unchanged. The gain universe is not claimed (16_scenario.R refuses).
+eo_register_composite("po",
+  s_on = function(S) !is.null(S$po) && po_active(S$po),
+  f_on = function(F) !is.null(F$po) && po_active(F$po$cfg),
+  mix_on = function(S, F) !is.null(S$po) && po_active(S$po),
+  s_eval = function(S, d, prm, sched, phi, no_offer, need_P, need_L, cv) po_s_eval(S, d, prm, sched, po_ctx(S, NULL, phi), no_offer, need_P, need_L, cv),
+  f_eval = function(F, fam, prm, sched, phi, dropped, need_P, need_L, cv) {
+    if (!is.null(F$k)) stop("public option: mk_family_alt (mBk) is not supported.", call. = FALSE)
+    po_f_eval(F, fam, prm, sched, po_ctx(NULL, F, phi), dropped, need_P, need_L, cv)
+  },
+  mix = function(S, F, prm, sched, phi, V0, dv) po_eval_mix(S, F, prm, sched, phi, NULL, V0, dv),
+  gain_universe = FALSE)

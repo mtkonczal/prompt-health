@@ -626,7 +626,24 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     mbi_ma_util = 1.0,
     mbi_cost_share = c(a_ded = 1736, b_ded = 283, b_coins = 0.20, d_ded = 615, d_coins = 0.25, d_cap = 2100),
     mbi_delta = 0,
-    mbi_lambda = 0.1
+    mbi_lambda = 0.1,
+    # mbi_cost_65p (Step 6 Wave 0; default NA): annual Medicare cost per beneficiary 65+ that mbi_pool = "merged_65p" pools with.
+    #   No filed source supplies it (medicare_buyin_v02_score_decisions.md), so a merged run must name one; validation stops if unset.
+    #   R/26_medicare_buyin.R does not yet branch on "merged_65p" (Wave 1, G3); until it does, cm_params() refuses that pool.
+    mbi_cost_65p = NA_real_,
+
+    # ---- Step 6 policy modules (docs/research/designs/step6_policy_modules_design.md), Wave 0: fields only, default OFF ----
+    # Every default leaves the model unchanged; the modules that read these are built in Waves 1-2.
+    # pl119_71303_cost / pl119_71304_friction (Wave 2): P.L. 119-21 sec. 71303 verification hassle on passive reenrollment and
+    #   sec. 71304 loss of the income-based SEP below 150% FPL, as annual-dollar utility costs. 0 = provision not modeled. The size
+    #   is fixed by the pl119 prereg before any MKT run; if it is taken from CBO's own effect those arms are reported, not graded.
+    pl119_71303_cost = 0,
+    pl119_71304_friction = 0,
+    # po_employer_access (Wave 1, G4): which synthetic firms may buy the public plan for their workers ("none" | "small_group" |
+    #   "all_firms"); "none" = nongroup-only plan, the v0.1.10 behavior. po_inertia_y1 (G4, R/15_transition.R): share of the
+    #   steady-state public-plan take-up reached in program year 1, rising linearly to 1 by year 3; 1 = no ramp.
+    po_employer_access = "none",
+    po_inertia_y1 = 1
   )
   # Overrides: validated against the field names above, then applied.
   unknown <- setdiff(names(ov), names(prm))
@@ -694,7 +711,7 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
             is.logical(prm$mbi_on), length(prm$mbi_on) == 1, !is.na(prm$mbi_on),
             is.numeric(prm$mbi_min_age), length(prm$mbi_min_age) == 1, prm$mbi_min_age >= 19, prm$mbi_min_age <= 65,
             is.character(prm$mbi_design), length(prm$mbi_design) == 1, prm$mbi_design %in% c("ffs_medigap", "ffs_bare", "ma_integrated"),
-            is.character(prm$mbi_pool), length(prm$mbi_pool) == 1, prm$mbi_pool %in% c("standalone_55_64", "pooled_65p"),
+            is.character(prm$mbi_pool), length(prm$mbi_pool) == 1, prm$mbi_pool %in% c("standalone_55_64", "pooled_65p", "merged_65p"),
             is.logical(prm$mbi_ptc_elig), length(prm$mbi_ptc_elig) == 1, !is.na(prm$mbi_ptc_elig),
             is.character(prm$mbi_ptc_peg), length(prm$mbi_ptc_peg) == 1, prm$mbi_ptc_peg %in% c("aca_silver", "mbi_premium"),
             is.logical(prm$mbi_cobra_retiree), length(prm$mbi_cobra_retiree) == 1, !is.na(prm$mbi_cobra_retiree),
@@ -708,7 +725,16 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
             is.numeric(prm$mbi_ma_util), length(prm$mbi_ma_util) == 1, prm$mbi_ma_util > 0,
             is.numeric(prm$mbi_cost_share), all(c("a_ded", "b_ded", "b_coins", "d_ded", "d_coins", "d_cap") %in% names(prm$mbi_cost_share)), all(prm$mbi_cost_share >= 0),
             is.numeric(prm$mbi_delta), length(prm$mbi_delta) == 1, is.finite(prm$mbi_delta),
-            is.numeric(prm$mbi_lambda), length(prm$mbi_lambda) == 1, prm$mbi_lambda > 0)
+            is.numeric(prm$mbi_lambda), length(prm$mbi_lambda) == 1, prm$mbi_lambda > 0,
+            is.numeric(prm$mbi_cost_65p), length(prm$mbi_cost_65p) == 1, is.na(prm$mbi_cost_65p) || prm$mbi_cost_65p > 0,
+            is.numeric(prm$pl119_71303_cost), length(prm$pl119_71303_cost) == 1, is.finite(prm$pl119_71303_cost), prm$pl119_71303_cost >= 0,
+            is.numeric(prm$pl119_71304_friction), length(prm$pl119_71304_friction) == 1, is.finite(prm$pl119_71304_friction), prm$pl119_71304_friction >= 0,
+            is.character(prm$po_employer_access), length(prm$po_employer_access) == 1, prm$po_employer_access %in% c("none", "small_group", "all_firms"),
+            is.numeric(prm$po_inertia_y1), length(prm$po_inertia_y1) == 1, is.finite(prm$po_inertia_y1), prm$po_inertia_y1 > 0, prm$po_inertia_y1 <= 1)
+  # R/26 has no merged-pool branch yet and would price "merged_65p" as the standalone pool, so the value is refused until G3
+  # builds it; even then it needs the 65+ cost, for which no source is filed.
+  if (identical(prm$mbi_pool, "merged_65p"))
+    stop("cm_params(): mbi_pool = \"merged_65p\" is not built (Step 6 G3); it will also need mbi_cost_65p.", call. = FALSE)
   stopifnot(prm$utility_form %in% c("2019", "2021"), prm$gen_scope %in% c("claims", "both"), prm$gen_form %in% c("price", "av", "csr"))
   if (prm$utility_form == "2021") {
     # Retain the common-beta constructor override for existing diagnostic configs.

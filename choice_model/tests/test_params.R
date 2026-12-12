@@ -45,7 +45,8 @@ new_fields <- c("fam_obs_tie2", "fam_pub_dominance", "pov_scale", "pov_guideline
                 "esi_ee1_tier", "esi_ee1_contrib_ratio", "esi_ee1_prem_ratio", "ecd_cal_mode", "ecd_target_dual_m", "ecd_penalty",
                 "mbi_on", "mbi_min_age", "mbi_design", "mbi_pool", "mbi_ptc_elig", "mbi_ptc_peg", "mbi_cobra_retiree", "mbi_cobra_mult", "mbi_retiree_share",
                 "mbi_price_ratio", "mbi_source_prices", "mbi_admin", "mbi_wrap_load", "mbi_ma_moop", "mbi_ma_util", "mbi_cost_share", "mbi_delta", "mbi_lambda",
-                "tau_norm", "fam_tau_scale", "base_align_mkt_u65", "ptc_bar_71301_from")   # Phase 4-5 / MediKids Phase A-B: default OFF, so the model is unchanged
+                "tau_norm", "fam_tau_scale", "base_align_mkt_u65", "ptc_bar_71301_from",   # Phase 4-5 / MediKids Phase A-B: default OFF, so the model is unchanged
+                "mbi_cost_65p", "pl119_71303_cost", "pl119_71304_friction", "po_employer_access", "po_inertia_y1")   # Step 6 Wave 0: default OFF
 pruned_fields <- c("fam_mcd_keep", "beta_2021")
 same_fields <- function(new, old, label) {
   common <- setdiff(names(old), pruned_fields)
@@ -103,6 +104,10 @@ ok(errs(cm_params(prem_scale = 0)) && errs(cm_params(prem_scale = c(1, 2))) && e
 ok(errs(cm_params(pov_guideline_year = 2026)) && errs(cm_params(pov_guideline_year = c(2024, 2025))) && cm_params(pov_guideline_year = 2024)$pov_guideline_year == 2024 &&
      cm_params()$pov_guideline_year == 2025, "pov_guideline_year must be 2024 or 2025 and defaults to 2025")
 ok(errs(cm_params(proj_parts = c("pop", "wages"))), "proj_parts is validated")
+ok(is.na(pdd$mbi_cost_65p) && pdd$pl119_71303_cost == 0 && pdd$pl119_71304_friction == 0 && identical(pdd$po_employer_access, "none") && pdd$po_inertia_y1 == 1 &&
+     errs(cm_params(mbi_pool = "merged_65p"), "not built") && errs(cm_params(mbi_pool = "merged_65p", mbi_cost_65p = 15000), "not built") && cm_params(mbi_cost_65p = 15000)$mbi_cost_65p == 15000 &&
+     errs(cm_params(po_employer_access = "large")) && errs(cm_params(po_inertia_y1 = 0)) && errs(cm_params(pl119_71303_cost = -1)),
+   "Step 6 Wave 0 fields: neutral defaults; merged_65p refused until G3 builds it; bad values rejected")
 ok(errs(cm_params(real_plans = "all"), "real_plans"), "real_plans accepts TRUE, FALSE, prices or designs only")
 pr0 <- cm_params(real_plans = FALSE); ok(isFALSE(pr0$real_plans) && is.null(pr0$tier_ratio_state), "real_plans = FALSE: no state tier ratios, representative designs")
 prp <- cm_params(real_plans = "prices")

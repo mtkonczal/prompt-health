@@ -534,12 +534,13 @@ p2_ptc_own_mkt <- function(S, F, e, fac) {
 #   label; sched_scen (credit schedule list, e.g. applicable_pct_schedules()$enhanced); elig_modifier (function(p) -> p or NULL);
 #   shifter_rule ("base_cell" | "neutral" | "donor_cell"); alpha_rule ("base" | "scenario"); new_mcd_rule ("base_cell" | "neutral" | "donor_cell", Phase 5);
 #   offers (list(mode = "none"|"perm"|"temp"|"kappa", kappa = NULL)); premium_loop ("solve" | "fixed" = base premium factors); year (2026 only).
+#   d88_hold_ungated (TRUE | FALSE, default FALSE; Step 6): the D88 sensitivity, attached as out$d88 by d88_hold_apply(out, base_cal, ss, e, prm).
 # The premium loop and the offer response are anchored on the BASE calibration (R0, b0 silver components, base evaluation, base phi,
 # and the base state's offer values), never on the scenario state they are run on.
 # include: any of "state" (scenario S, F, V0), "eval" (the raw evaluation, for tests and follow-on work).
 score_policy <- function(base_cal, scenario_spec, include = character(0)) {
   stopifnot(inherits(base_cal, "base_cal"))
-  known <- c("label", "sched_scen", "elig_modifier", "shifter_rule", "alpha_rule", "offers", "premium_loop", "year", "displaced_income", "displaced_band", "displaced_seed", "new_mcd_rule", "mk_family_alt", "mk_lambda", "mcd_oop_1925", "force_full", "par_iter_tol", "mk_test_mask_k", "po")
+  known <- c("label", "sched_scen", "elig_modifier", "shifter_rule", "alpha_rule", "offers", "premium_loop", "year", "displaced_income", "displaced_band", "displaced_seed", "new_mcd_rule", "mk_family_alt", "mk_lambda", "mcd_oop_1925", "force_full", "par_iter_tol", "mk_test_mask_k", "po", "d88_hold_ungated")
   bad <- setdiff(names(scenario_spec), known)
   if (length(bad)) stop("score_policy: unknown scenario_spec field(s): ", paste(bad, collapse = ", "), ". Known: ", paste(known, collapse = ", "), ".", call. = FALSE)
   sp <- utils::modifyList(list(label = "scenario", elig_modifier = NULL, shifter_rule = "base_cell", alpha_rule = "base", new_mcd_rule = "base_cell", mk_family_alt = FALSE, mk_lambda = 0.1, mk_test_mask_k = FALSE,
@@ -550,6 +551,9 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
   if (!sp$new_mcd_rule %in% c("base_cell", "neutral", "donor_cell", "anchored_decay")) stop("new_mcd_rule must be \"base_cell\", \"neutral\", \"donor_cell\" or \"anchored_decay\".", call. = FALSE)
   if (!identical(as.integer(sp$year), 2026L)) stop("score_policy: year 2026 only (a year-t base_cal comes from the projection code).", call. = FALSE)
   if (!sp$premium_loop %in% c("solve", "fixed")) stop("premium_loop must be \"solve\" or \"fixed\".", call. = FALSE)
+  if (!is.null(sp$d88_hold_ungated) && !(isTRUE(sp$d88_hold_ungated) || isFALSE(sp$d88_hold_ungated))) stop("d88_hold_ungated must be TRUE or FALSE.", call. = FALSE)
+  # D88 is preregistered for the credit extension's arm P only; with another module's composite it would have no registered meaning.
+  if (isTRUE(sp$d88_hold_ungated) && (!is.null(sp$po) || isTRUE(sp$mk_family_alt))) stop("score_policy: d88_hold_ungated does not combine with po or mk_family_alt (D88 applies to the extension's arm P only).", call. = FALSE)
   mode <- sp$offers$mode
   if (isTRUE(base_cal$prm$sg_par) && !identical(mode, "none")) stop("score_policy: sg_par supports offers$mode = \"none\" only (the drop logic and pid matches are not built for split rows).", call. = FALSE)
   if (!is.na(sp$mcd_oop_1925) && !isTRUE(base_cal$prm$sg_par)) stop("score_policy: mcd_oop_1925 is set but sg_par is OFF.", call. = FALSE)
@@ -561,11 +565,14 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
   di <- list(rule = if (is.null(sp$displaced_income)) "none" else sp$displaced_income, band = if (is.null(sp$displaced_band)) c(50, 100) else sp$displaced_band,
              seed = if (is.null(sp$displaced_seed)) 20261129L else sp$displaced_seed)
   if (!identical(di$rule, "none") && isTRUE(base_cal$prm$offer_two_way)) stop("score_policy: displaced_income with offer_two_way is not supported.", call. = FALSE)
-  if (isTRUE(sp$mk_family_alt) && mode != "none") stop("score_policy: mk_family_alt does not support offer response (offers$mode must be \"none\").", call. = FALSE)
-  if (isTRUE(sp$mk_family_alt) && isTRUE(base_cal$prm$offer_two_way)) stop("score_policy: mk_family_alt does not support offer_two_way.", call. = FALSE)
+  # Step 6 Wave 0: these refusals lift only when the module registers an offer evaluator (11_employer_offers.R registry) and,
+  # for two-way offers, claims the gain universe; a module that has not been built keeps the old refusal.
+  mbk_eo <- eo_composite_get("mbk"); po_eo <- eo_composite_get("po")
+  if (isTRUE(sp$mk_family_alt) && mode != "none" && is.null(mbk_eo)) stop("score_policy: mk_family_alt does not support offer response (offers$mode must be \"none\").", call. = FALSE)
+  if (isTRUE(sp$mk_family_alt) && isTRUE(base_cal$prm$offer_two_way) && !isTRUE(mbk_eo$gain_universe)) stop("score_policy: mk_family_alt does not support offer_two_way.", call. = FALSE)
   if (!is.null(sp$po)) {   # public option (R/28_public_option.R): a po_config() list; unsupported combinations are refused, not approximated
     if (isTRUE(sp$mk_family_alt)) stop("score_policy: po does not support mk_family_alt.", call. = FALSE)
-    if (isTRUE(prm$offer_two_way)) stop("score_policy: po does not support offer_two_way (the gain universe has no public-option evaluator).", call. = FALSE)
+    if (isTRUE(prm$offer_two_way) && !isTRUE(po_eo$gain_universe)) stop("score_policy: po does not support offer_two_way (the gain universe has no public-option evaluator).", call. = FALSE)
     if (isTRUE(prm$sg_par)) stop("score_policy: po does not support sg_par.", call. = FALSE)
     if (sp$premium_loop != "solve") stop("score_policy: po needs premium_loop = \"solve\".", call. = FALSE)
     if (is.null(base_cal$b0)) stop("score_policy: po needs the silver-load base components (b0).", call. = FALSE)
@@ -650,6 +657,14 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
   if (!is.null(sp$po)) out$public_option <- list(cfg = sp$po[setdiff(names(sp$po), "avail")], run_table = po_run_table(S, F, e), off_decomp = po_off_decomp(S, be, e),
                                                   ledger = led$public_option, silver_load_private = e$csr_load, silver_load_public = e$po$L_po)
   if (isTRUE(sp$mk_family_alt)) out$mbk <- p5_mbk_summary(ss, e, prm)   # a new element ONLY when mBk is on
+  # D88 sensitivity (Step 6, R/30_d88_hold.R, Wave 1). Contract: d88_hold_apply(out, base_cal, ss, e, prm) reads the finished
+  # arm-P score and RETURNS ONLY the sensitivity, which is attached as out$d88; every other element of out stays arm P, so the
+  # headline and the sensitivity come from one run and cannot be confused. out$d88 carries the held coverage and person-priced
+  # Medicaid/CHIP lines, with the PTC and ESI lines labeled as carried from arm P (eptc prereg).
+  if (isTRUE(sp$d88_hold_ungated)) {
+    if (!exists("d88_hold_apply", mode = "function")) stop("score_policy: d88_hold_ungated needs d88_hold_apply() (R/30_d88_hold.R, Step 6 Wave 1).", call. = FALSE)
+    out$d88 <- d88_hold_apply(out, base_cal, ss, e, prm)
+  }
   if ("state" %in% include) out$state <- ss
   if ("eval" %in% include) out$eval <- e
   structure(out, class = "policy_score")
