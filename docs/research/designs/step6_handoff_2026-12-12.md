@@ -52,3 +52,7 @@ Before any buy-in score: run and test the full two-pass `mbi_solve` with offers 
 - The owner has a staged rename (`docs/explainers/prompt_v0110_vs_v02.html` → repo root) and other uncommitted files (scorecard, Tier 2 comparisons memo). Leave them; commit through a temporary index (`GIT_INDEX_FILE=... git read-tree HEAD`, add files, commit, then `git reset -q -- <paths>`).
 - Review loop: an Opus implementer per group, an Opus critical reviewer, owner rulings only where the two disagree.
 - Speed (owner question): do not change calibrations for speed. Candidate work for Step 8 or before scoring: cache the calibrated base per calibration, make the fast scoring path safe (the §71302 gap), run L and A in parallel, split gates into quick and full tiers. The L fixture must stay identical.
+
+### G4 Part 3 result (finished after handoff, 18:13)
+
+`test_po_v02.R` passed in full (rc 0; log `choice_model/output/step6_g4/test_po_v02_run2_dev.log`). Its `small_group` score run on L (6,130 s) showed: benchmark −18.18%, employer offers lost 2.835M, firms buying the public plan for 14.52M of 101.98M holders. These numbers were seen before any graded PO score; the graded ESI-exit threshold is under 0.5M. Disclose them in the PO addendum with a freeze rule, and diagnose the employer arm (gainers' base value includes the plan; private-premium pricing in the exclusion line) before scoring. Do not tune anything to these numbers. One warning in the run: the silver CSR load loop missed 60 iterations at gap 7.3e-08.
