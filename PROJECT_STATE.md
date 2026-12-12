@@ -8,11 +8,11 @@ Release a reproducible v0.2 (tag `v0.2.0`): a steady-state model with two locked
 
 ## Now
 
-**Roadmap Step 1, housekeeping:** commit the Phase 3 exploratory work (scripts 08 to 10, `results/validation_v2/exploratory/` CSVs, the expiration mechanisms memo with its θ map addendum) using explicit pathspecs. **Next, Step 2:** design note for the family Medicaid/CHIP fix (D86), for owner approval before any code change.
+**Roadmap Step 2, family Medicaid/CHIP fix (D86):** write the design note in `docs/research/designs/` (the fix, why it is behaviorally defensible, the test) and get owner approval before any code change. Step 1 closed in `352f5a8`.
 
 ## Next tasks (roadmap order; each closes on its stated gate)
 
-1. Housekeeping commit.
+1. Housekeeping commit (done, `352f5a8`).
 2. Family Medicaid/CHIP fix (D86): design note, owner approval, code, test, gates, Phase 3 reruns side by side. One-day time box to confirm the `fm_observed_alt` zero-score tie.
 3. Lock L on the fixed code; create the v0.2 fixture (D78).
 4. Calibration A (D85): preregister, solve β so Backcast 1 = −18%, commit `v02_anchored_2026.R` with hash, freeze A's 2027 forecasts.
