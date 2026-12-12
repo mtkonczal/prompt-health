@@ -26,3 +26,7 @@ Registered December 12, 2026, before any A run. Roadmap Step 4. Reviewed by an O
 **Freeze A's 2027 forecasts.** Order: commit A's config and hash with a dated addendum here naming A's SHA-256; run `predict_2027.R --calibration=A results/validation_v2/prospective_2027_forecasts_A.csv` (its firewall covers A's config, hash, this preregistration and the D81 files); commit the forecast file. All of this precedes the first D81 source publication (CMS early-2027 effectuated enrollment). No 2027 enrollment data, including PY2027 open-enrollment snapshots, were consulted for A. Those forecasts and ARPA (once a pre-ARPA vintage exists) are A's only graded tests. L's graded 2027 forecasts remain old L's frozen file; new L's 2027 numbers are reported beside them, ungraded (D89).
 
 **Stop rule.** Stop and go to the owner if the reproduction check fails, no interval in [1, L's β] brackets the target, an evaluation fails, or the rounded root misses |f| ≤ 0.1 pp.
+
+## Addendum 1 (December 12, 2026): A's lock
+
+The search ran from `352a918` as registered: 11 evaluations; reproduction at L's β matched D89 (−26.4605%); chosen bracket [20, 30]; selected β = 25.0107547397275, Backcast 1 individual market −18.00002% (|f| = 0.00002 pp). `choice_model/config/v02_anchored_2026.R` differs from L's config only in the two β literals. SHA-256 `33be5f26b6d0c9e5a3c0b198bbcb55748a909c9a1ff6df4cbdd40b3cc2c34235`. `predict_2027.R --calibration=A` must see this hash. Trace and Tier 1 report: `results/validation_v2/calibration_a/`.

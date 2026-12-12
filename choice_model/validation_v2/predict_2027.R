@@ -14,7 +14,8 @@ frozen <- c(config, digest, docs)
 stopifnot(length(args) == 1L, all(file.exists(frozen)),
           setequal(frozen, system2("git", c("ls-files", "--", frozen), stdout = TRUE)),
           !length(system2("git", c("status", "--porcelain", "--", frozen), stdout = TRUE)),
-          system2("shasum", c("-a", "256", "-c", digest), stdout = FALSE) == 0L)
+          system2("shasum", c("-a", "256", "-c", digest), stdout = FALSE) == 0L,
+          !use_a || startsWith(readLines(digest), "33be5f26b6d0c9e5a3c0b198bbcb55748a909c9a1ff6df4cbdd40b3cc2c34235"))   # A hash registered in calibration_a_decisions.md Addendum 1
 for (f in sort(list.files("choice_model/R", "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 source("choice_model/validation_v2/tier1_gnl.R")
 stopifnot(tier1_enable_gnl_kernel())
