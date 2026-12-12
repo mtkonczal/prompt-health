@@ -121,6 +121,7 @@ eo_f_eval <- function(F, fam, prm, sched, phi, dropped, need_P = TRUE, need_L = 
   A[fm_force_index(F, nrow(A))] <- TRUE         # observed alternative reachable, as in eval_both (scenario states: only where still reachable)
   for (k in dropped) A[, eo_alts_offer[[k]]] <- FALSE   # ... unless it needs a dropped offer
   if (isTRUE(prm$off_dominance)) A[fp$ptc > 0 & fam$hiu$n_on == fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE   # session 14 (O4), after the observed forcing
+  A <- fm_pub_dominance(A, F, prm)                 # D87 Change 2, after forcing
   if (cv) return(eo_log_f_state(F, fam, prm, fp, A))
   V <- fm_base_utility(fam, prm, fp, F$mom, if (is.null(F$k)) eo_active_rows(A, active, prm) else NULL) + F$cal$shift
   fk <- NULL                                       # mBk (stage B): composite of the two variants on the UNDROPPED state only; NULL = as always

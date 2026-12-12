@@ -37,7 +37,7 @@ clear_env()
 with_env <- function(env, code) {   # sets HISIM_* for `code`, then unsets them
   do.call(Sys.setenv, as.list(env)); on.exit(Sys.unsetenv(names(env))); force(code)
 }
-new_fields <- c("pov_scale", "pov_guideline_year", "prem_scale", "proj_parts", "emp_reweight", "esi_share_g", "plan_data_dir", "wealth_file", "beta_single_2021", "beta_family_2021", "synthetic_firms_file", "offer_kappa_size", "offer_temp_mult", "regularize_shifters",
+new_fields <- c("fam_obs_tie2", "fam_pub_dominance", "pov_scale", "pov_guideline_year", "prem_scale", "proj_parts", "emp_reweight", "esi_share_g", "plan_data_dir", "wealth_file", "beta_single_2021", "beta_family_2021", "synthetic_firms_file", "offer_kappa_size", "offer_temp_mult", "regularize_shifters",
                 "esi_contrib_mode", "esi_prem_growth_2026", "esi_contrib_seed",
                 "esi_passthrough", "esi_passthrough_fica", "esi_passthrough_oasdi_cap", "esi_passthrough_reporters", "offer_mix", "offer_two_way", "offer_gain_scale", "offer_gain_dw",
                 "fam_ecd_shifter", "fam_ecd_damp", "fam_ecd_cells", "fam_ecd_epo", "fam_ecd_dtype", "fam_ecd_newton", "sg_par", "sg_par_p", "sg_par_oop", "sg_par_cells", "sg_mcd_oop_1925",
@@ -71,8 +71,10 @@ ok(identical(cm_params(preset = "d72"), pdd), "preset d72 is the default (D72)")
 ok(pdd$beta == 8.29521875056407e-4 && pdd$un_debt_theta == 0.0255193037350682 && pdd$offer_kappa == 1.69457338866767e-4 &&
      pdd$offer_kappa_temp == 6.74371042428972e-5 && identical(pdd$fam_tau_scale, "member") && identical(pdd$tau_norm, "S") &&
      identical(pdd$spend_scale, 1 / 1.1253), "d72 anchors: beta 8.2952e-4, theta 0.025519, kappa 1.6946e-4 / 6.7437e-5, fam_tau_scale member (D72 refit)")
-d72_only <- c("beta", "un_debt_theta", "offer_kappa", "offer_kappa_temp", "fam_tau_scale")
-ok(identical(pdd[setdiff(names(pdd), d72_only)], pd[setdiff(names(pd), d72_only)]), "d72 differs from s14 only in beta, theta, kappa, kappa_temp, fam_tau_scale")
+d72_only <- c("beta", "un_debt_theta", "offer_kappa", "offer_kappa_temp", "fam_tau_scale", "fam_obs_tie2", "fam_pub_dominance")
+ok(identical(pdd[setdiff(names(pdd), d72_only)], pd[setdiff(names(pd), d72_only)]), "d72 differs from s14 only in beta, theta, kappa, kappa_temp, fam_tau_scale, fam_obs_tie2, fam_pub_dominance (D87)")
+ok(isTRUE(pdd$fam_obs_tie2) && isFALSE(pd$fam_obs_tie2) && isFALSE(cm_params("p2")$fam_obs_tie2) && isFALSE(cm_params("p4s14")$fam_obs_tie2) && isTRUE(cm_params("p4")$fam_obs_tie2), "D87 fam_obs_tie2: TRUE in d72 and p4, FALSE in s14, p4s14, p2")
+ok(isTRUE(pdd$fam_pub_dominance) && isFALSE(pd$fam_pub_dominance) && isFALSE(cm_params("p2")$fam_pub_dominance) && isFALSE(cm_params("p4s14")$fam_pub_dominance) && isTRUE(cm_params("p4")$fam_pub_dominance), "D87 fam_pub_dominance: TRUE in d72 and p4, FALSE in s14, p4s14, p2")
 ok(identical(pd$fam_tau_scale, "hiu") && identical(cm_params("p2")$fam_tau_scale, "hiu"), "s14 and p2 keep fam_tau_scale \"hiu\"")
 pp4s <- cm_params("p4s14")
 ok(identical(pp4s[setdiff(names(pp4s), c("offer_mix", "offer_two_way", "esi_passthrough", "esi_passthrough_oasdi_cap", "ledger_esi_budget_split"))],

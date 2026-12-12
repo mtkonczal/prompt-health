@@ -30,7 +30,15 @@
 # EF1 and ECD1 (and EF2/ECD2) have identical member types (cover D counts as ESI), so the old rule always chose the earlier one, EF. Among the eligible
 # alternatives EXACTLY tied on the type score, the one with the highest dual score wins (weight of D members who are observed duals, minus weight of D
 # members who are not), then the earlier alternative. The type score and matched_share are unchanged.
-fm_observed_alt <- function(fam, A, A_elig, obs_dual = NULL) {
+#
+# D87 (tie2 = TRUE; design docs/research/designs/d86_family_medicaid_fix_design.md, Change 1): a SECOND score ranks alternatives exactly
+# tied on the type score, before obs_dual and before order in fm_alts. It is the full match score with two added equivalences: a
+# public-eligible member observed with nongroup coverage (MKT or OFF) matches MCD, and an observed OFF member matches a MKT type
+# (one way only: two-way matching flipped old mB/oB ties in mixed-status HIUs to oB, moving 0.077M of the 2025 MKT target to OFF). Why: a public-eligible nongroup reporter gets obs_type OFF (on_plan = lawful & !pub, 07_family_data.R) and no alternative can
+# give a public-eligible member OFF, so an HIU of such members scored 0 everywhere and fell to UN, the first alternative; likewise
+# lawful off-exchange reporters whose off alternatives off_dominance removed. Non-tied matches and matched_share are unchanged.
+# tie2 = FALSE reproduces the old index exactly.
+fm_observed_alt <- function(fam, A, A_elig, obs_dual = NULL, tie2 = FALSE) {
   mem <- fam$mem
   score <- sapply(fm_alts, function(a) {
     ty <- fm_member_type(a, fm_member_cover(mem, a))
@@ -38,14 +46,28 @@ fm_observed_alt <- function(fam, A, A_elig, obs_dual = NULL) {
   })
   score[!A_elig] <- -1
   idx <- max.col(score, ties.method = "first")
-  if (!is.null(obs_dual)) {
-    stopifnot(length(obs_dual) == nrow(mem))
-    sgn <- ifelse(obs_dual, 1, -1)
-    dsc <- sapply(fm_alts, function(a) c(rowsum(mem$wgt * (fm_member_cover(mem, a) == "D") * sgn, mem$h, reorder = TRUE)))
+  if (isTRUE(tie2) || !is.null(obs_dual)) {
     mx <- apply(score, 1, max)
-    tie <- score == mx & A_elig                       # exact ties only (EF1 and ECD1 sum the same weights in the same order)
-    dsc[!tie] <- -Inf
-    idx <- max.col(dsc, ties.method = "first")
+    cand <- score == mx & A_elig                      # exact ties only (alternatives giving the same members the same types sum the same weights in the same order)
+    if (isTRUE(tie2)) {
+      nongroup <- mem$obs_type %in% c("MKT", "OFF")
+      s2 <- sapply(fm_alts, function(a) {
+        ty <- fm_member_type(a, fm_member_cover(mem, a))
+        hit <- ty == mem$obs_type | (mem$pub & nongroup & ty == "MCD") | (mem$obs_type == "OFF" & ty == "MKT")
+        c(rowsum(mem$wgt * hit, mem$h, reorder = TRUE))
+      })
+      s2[!cand] <- -Inf
+      cand <- cand & s2 == apply(s2, 1, max)
+    }
+    if (!is.null(obs_dual)) {
+      stopifnot(length(obs_dual) == nrow(mem))
+      sgn <- ifelse(obs_dual, 1, -1)
+      dsc <- sapply(fm_alts, function(a) c(rowsum(mem$wgt * (fm_member_cover(mem, a) == "D") * sgn, mem$h, reorder = TRUE)))
+      dsc[!cand] <- -Inf
+      idx <- max.col(dsc, ties.method = "first")
+    } else {
+      idx <- max.col(cand * 1, ties.method = "first")
+    }
   }
   matched <- score[cbind(seq_len(nrow(score)), idx)]
   forced <- sum(!A[cbind(seq_len(nrow(A)), idx)])

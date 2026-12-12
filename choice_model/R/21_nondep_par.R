@@ -32,7 +32,7 @@ par_alts_fam <- c("EF1", "EF2", "EPO1", "EPO2", "ECD1", "ECD2")
 par_parent_prob <- function(F, prm, sched = NULL, phi = 1) {
   fam <- F$fam
   prem <- if (is.null(sched)) F$prem0 else fm_premiums(fam, prm, sched, factor = phi)
-  A <- if (is.null(sched)) F$A0 else { a <- fm_availability(fam, prm, prem); a[fm_force_index(F, nrow(a))] <- TRUE; a }
+  A <- if (is.null(sched)) F$A0 else { a <- fm_availability(fam, prm, prem); a[fm_force_index(F, nrow(a))] <- TRUE; fm_pub_dominance(a, F, prm) }   # D87: F$A0 already carries it
   Pr <- F$probs(fm_base_utility(fam, prm, prem, F$mom) + F$cal$shift, A)
   alt <- fm_alts[F$oa$idx]                                     # observed alternatives are base-year data: never re-derived in a scenario (R/16_scenario.R:32)
   data.table::data.table(hiu_id = fam$hiu$hiu_id, P = rowSums(Pr[, intersect(par_alts_fam, colnames(Pr)), drop = FALSE]), alt = alt, obs_fam = alt %in% par_alts_fam)

@@ -55,6 +55,7 @@ tier1_household_moments <- function(S, F, prm, sched, base) {
   if (isTRUE(prm$off_dominance)) {
     fA[base$fp$ptc > 0 & F$fam$hiu$n_on == F$fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE
   }
+  fA <- fm_pub_dominance(fA, F, prm)   # D87 Change 2, as in eval_both (unchanged when the flag is off); without it the experiments restore UN
   experiment <- function(s, f) {
     s_charge <- base$sp$C * 0
     f_charge <- base$fp$C * 0

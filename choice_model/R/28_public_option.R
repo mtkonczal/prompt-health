@@ -206,6 +206,7 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
   for (k in dropped) A[, eo_alts_offer[[k]]] <- FALSE
   if (on && any(F$po$rows$exit)) A[F$po$rows$exit, c("mS", "oS", "SM1S", "SM2S")] <- FALSE   # exit bound (after the observed-alternative forcing: the plan is gone)
   if (isTRUE(prm$off_dominance)) A[fp$ptc > 0 & hu$n_on == hu$n_off, c("oB", "oS", "oG")] <- FALSE
+  A <- fm_pub_dominance(A, F, prm)                 # D87 Change 2, after forcing
   if (!cv) V <- fm_base_utility(fam, prm, fp, F$mom) + F$cal$shift
   fpq <- NULL; Pi <- NULL; Aq <- NULL
   if (on) {

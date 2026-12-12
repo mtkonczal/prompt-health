@@ -221,6 +221,7 @@ proj_build <- function(inp, S26, F26, fast = TRUE, hom = NULL) {
   }
   F <- list(fam = fam, mom = fmom, tc = fm_type_counts(fam, dual = !is.null(F26$cal$dual), split_mcd = isTRUE(prm$regularize_shifters)), oa = F26$oa, alpha = F26$alpha,
             probs = F26$probs, cal = F26$cal, cal0 = F26$cal, A0 = F26$A0, ca = fca)
+  if (!is.null(F26$pubdom_m)) F$pubdom_m <- F26$pubdom_m      # D87 Change 2 gate (base members; pid order asserted identical above); absent when the switch is off
   list(S = S, F = F, plans = plans, fast = c(singles = fast_s, families = fast_f), fast_note = paste(why, collapse = " | "))
 }
 

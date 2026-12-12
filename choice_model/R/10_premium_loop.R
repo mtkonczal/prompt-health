@@ -88,12 +88,16 @@ setup_families <- function(p, prm, sched, plans) {
   V0 <- fm_base_utility(fam, prm, prem0, mom); A0 <- fm_availability(fam, prm, prem0)
   prem_free <- prem0; prem_free$C[] <- 0
   od <- if (isTRUE(prm$fam_ecd_shifter)) fm_obs_dual(fam$mem) else NULL            # Phase 4 T3d (NULL = as always)
-  oa <- fm_observed_alt(fam, A0, fm_availability(fam, prm, prem_free), obs_dual = od); A0 <- oa$A
+  oa <- fm_observed_alt(fam, A0, fm_availability(fam, prm, prem_free), obs_dual = od, tie2 = isTRUE(prm$fam_obs_tie2)); A0 <- oa$A   # D87 tie2
+  pubdom_m <- if (isTRUE(prm$fam_pub_dominance)) fm_pubdom_members(fam$mem, oa$idx) else NULL      # D87 Change 2 (NULL = as always)
+  A0 <- fm_pub_dominance(A0, list(fam = fam, pubdom_m = pubdom_m), prm)
   alpha <- fm_alpha(fam, A0)
   probs <- function(V, A) gnl_probs(V, A, alpha, prm$mu_family, cm_choice_beta(prm))
   cal <- calibrate_member_shifters(fam, V0, A0, tc, probs, prm, obs_idx = oa$idx, verbose = FALSE, obs_dual = od)
-  list(fam = fam, mom = mom, tc = tc, oa = oa, alpha = alpha, probs = probs, cal = cal, prem0 = prem0, A0 = A0,
+  out <- list(fam = fam, mom = mom, tc = tc, oa = oa, alpha = alpha, probs = probs, cal = cal, prem0 = prem0, A0 = A0,
        ca = fm_claims_all(fam, plans, prm))
+  if (!is.null(pubdom_m)) out$pubdom_m <- pubdom_m      # added ONLY when the switch is on, so an OFF state has exactly the old element set
+  out
 }
 
 # Matrix index of the HIU x alternative cells forced available (each HIU's observed alternative). F$force (scenario
@@ -115,6 +119,7 @@ eval_both <- function(S, F, prm, sched, phi) {
   fp <- fm_premiums(F$fam, prm, sched, factor = phi)
   fA <- fm_availability(F$fam, prm, fp); fA[fm_force_index(F, nrow(fA))] <- TRUE
   if (isTRUE(prm$off_dominance)) fA[fp$ptc > 0 & F$fam$hiu$n_on == F$fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE
+  fA <- fm_pub_dominance(fA, F, prm)                            # D87 Change 2, after forcing (before p5_k_compose reads fA)
   fV <- fm_base_utility(F$fam, prm, fp, F$mom, if (is.null(F$k)) fA else NULL) + F$cal$shift
   fk <- NULL                                                    # mBk (design v4): composite of the two variants on k-eligible HIUs; NULL = as always
   if (!is.null(F$k)) { fk <- p5_k_compose(F, fV, fA, prm, sched, phi); fV <- fk$V; fA <- fk$A }

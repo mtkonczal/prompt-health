@@ -380,6 +380,18 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     # ON by default since session 14; HISIM_OFF_DOMINANCE=0 turns it off (also
     # off under HISIM_DEFAULTS=p2).
     off_dominance = !p2,
+    # ---- D87 (2026-12-11): family Medicaid/CHIP fix, Change 1 (docs/research/designs/d86_family_medicaid_fix_design.md) ----
+    # [EMPIRICAL MEANING] fam_obs_tie2: fm_observed_alt() ranks alternatives exactly tied on the member type score by a second score in
+    # which a public-eligible nongroup reporter matches Medicaid and an observed off-exchange member matches a Marketplace type (one way). Moves the
+    # all-public-eligible nongroup-reporter HIUs (0.83M persons in the 2025 base, about 0.04M in 2026) from the UN target to PUB.
+    # TRUE in d72 and p4 (L inherits it; its config file and hash are untouched); FALSE in the frozen s14, p4s14 and p2.
+    # HISIM_FAM_OBS_TIE2=0 turns it off.
+    fam_obs_tie2 = d72,
+    # [EMPIRICAL MEANING] fam_pub_dominance (Change 2, adopted because Change 1 alone left a -0.318M fall): an HIU whose observed
+    # alternative covers a public-eligible child under 19 by Medicaid loses UN in the base and every scenario, and loses S1/S2/S12
+    # wherever SPO1/SPO2/SPO12 is available (fm_pub_dominance(), R/08_family_utility.R). This changes the base calibration and the
+    # pooled S-group nest allocation in fm_alpha(). Same defaults; HISIM_FAM_PUB_DOMINANCE=0 turns it off.
+    fam_pub_dominance = d72,
     # ---- Session 15 (task 6): plan-generosity spending adjustment (switch, default OFF) ----
     # HISIM_GENEROSITY=1 (R/01_plan_design.R, cm_generosity_m()): total spending
     # under a nongroup/employer plan k is spending_ref * m_k, with
@@ -896,7 +908,7 @@ cm_params_from_env <- function() {
   lst <- function(field, v, as_num = FALSE) { x <- g(v); if (!is.null(x)) { z <- strsplit(x, ",")[[1]]; ov[[field]] <<- if (as_num) as.numeric(z) else z } }
   chr("utility_form", "HISIM_UTILITY_FORM"); num("un_debt_full_fpl", "HISIM_DEBT_FULL_FPL"); flg("un_wealth", "HISIM_UN_WEALTH")
   num("un_w_theta_cut", "HISIM_THETA_W_CUT"); num("un_w_theta_low", "HISIM_THETA_W_LOW"); num("spend_scale", "HISIM_SPEND_SCALE")
-  flg("silver_load", "HISIM_SILVER_LOAD"); flg("mcd_credit_bar", "HISIM_MCD_BAR"); flg("off_dominance", "HISIM_OFF_DOMINANCE")
+  flg("silver_load", "HISIM_SILVER_LOAD"); flg("mcd_credit_bar", "HISIM_MCD_BAR"); flg("off_dominance", "HISIM_OFF_DOMINANCE"); flg("fam_obs_tie2", "HISIM_FAM_OBS_TIE2"); flg("fam_pub_dominance", "HISIM_FAM_PUB_DOMINANCE")
   rp <- g("HISIM_REAL_PLANS")
   if (!is.null(rp)) ov$real_plans <- if (rp == "1") TRUE else if (rp %in% c("prices", "designs")) rp else FALSE
   flg("generosity", "HISIM_GENEROSITY"); num("gen_eps", "HISIM_GEN_EPS"); num("gen_av_ref", "HISIM_GEN_AVREF")

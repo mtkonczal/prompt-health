@@ -280,6 +280,33 @@ fm_availability <- function(fam, prm, prem) {
   A
 }
 
+# D87 Change 2 (fam_pub_dominance; design docs/research/designs/d86_family_medicaid_fix_design.md): enrolled children stay enrolled.
+# pubdom_m (member-level, computed ONCE in the base by fm_pubdom_members() and carried on F into scenarios): a public-eligible child
+# under 19 whose HIU's observed alternative covers them by Medicaid (cover M or D). An HIU with such a member who is still
+# public-eligible loses UN, which PUB dominates (same private coverage, zero premium, the child stays on Medicaid); 12-month
+# continuous eligibility (CAA 2023 s. 5112) means a parent's Marketplace choice does not disenroll the child. HIUs observed on UN
+# never qualify (their children are U), newly eligible children are not gated (base flag), and a child who loses eligibility
+# releases the gate. Applied AFTER the observed-alternative forcing at every evaluation site, never inside fm_availability(),
+# which also builds the matching set and the scenario reachability check (F$force).
+fm_pubdom_members <- function(mem, obs_idx) {
+  cv <- character(nrow(mem))
+  for (j in unique(obs_idx)) { r <- obs_idx[mem$h] == j; cv[r] <- fm_member_cover(mem[r], fm_alts[j]) }
+  mem$pub & mem$A_AGE < 19 & cv %in% c("M", "D")
+}
+fm_pub_dominance <- function(A, F, prm) {
+  if (!isTRUE(prm$fam_pub_dominance) || is.null(F$pubdom_m)) return(A)
+  mem <- F$fam$mem
+  stopifnot(length(F$pubdom_m) == nrow(mem))
+  g <- c(rowsum(as.numeric(F$pubdom_m & mem$pub), mem$h, reorder = TRUE)) > 0
+  stopifnot(length(g) == nrow(A))
+  A[g, "UN"] <- FALSE
+  # Self-only alternatives leave public-eligible non-takers uninsured; SPOk is the same choice with them on Medicaid. Removed in
+  # gated HIUs where SPOk is available after the budget test (design: added because the decomposition showed eligible members'
+  # mass through S1/S2/S12 rising 0.028M under expiration, above the 0.01M trigger).
+  for (k in c("1", "2", "12")) { r <- g & A[, paste0("SPO", k)]; A[r, paste0("S", k)] <- FALSE }
+  A
+}
+
 # Member counts (unweighted N, for shifters) and weights (W, for enrollment)
 # by coverage type for every HIU and alternative: lists by type of H x J matrices.
 # dual = TRUE (Phase 4 T3d only): also returns ND, the H x J count of "D" members (a child on the employer plan with Medicaid secondary), the regressor of

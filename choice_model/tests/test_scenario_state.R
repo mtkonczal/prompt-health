@@ -194,8 +194,9 @@ for (md in c("perm", "temp")) {
   # shifted the Phase 1 snapshot from 49.768B / 36.962B to 50.246B / 37.307B.
   # D72 (2026-12-06): the default preset is d72 (per-member family tier constants + the D72 refit): 48.551B / 35.506B
   # (s14 keeps 50.246B / 37.307B; Step 2c S row and results/d72_refit_2026-12/confirmation_scorecard.csv dPTC_B 48.551).
-  if (md == "perm") ok(abs(sc$ptc$full$change_B - 48.551) < 0.01 && abs(sc$ptc$own_mkt_only$change_B - 35.506) < 0.01,
-                       sprintf("test 5: permanent offers base-year credit change %.3fB complete vs %.3fB own-marketplace-only (D72 d72: 48.55 vs 35.51; D66/a6a3986 s14: 50.25 vs 37.31; Phase 1: 49.77 vs 36.96)", sc$ptc$full$change_B, sc$ptc$own_mkt_only$change_B))
+  # D87 (2026-12-12): the d72 default turns on fam_obs_tie2 and fam_pub_dominance (family Medicaid/CHIP fix): 48.551B / 35.506B -> 49.028B / 35.711B.
+  if (md == "perm") ok(abs(sc$ptc$full$change_B - 49.028) < 0.01 && abs(sc$ptc$own_mkt_only$change_B - 35.711) < 0.01,
+                       sprintf("test 5: permanent offers base-year credit change %.3fB complete vs %.3fB own-marketplace-only (D87 d72: 49.03 vs 35.71; D72 d72 before D87: 48.55 vs 35.51; D66/a6a3986 s14: 50.25 vs 37.31; Phase 1: 49.77 vs 36.96)", sc$ptc$full$change_B, sc$ptc$own_mkt_only$change_B))
   if (md == "perm") sc_perm <- sc
   rm(sc, e, dv); invisible(gc())
 }
@@ -284,7 +285,7 @@ smc <- c("SM1B", "SM1S", "SM1G", "SM2B", "SM2S", "SM2G")
 A_no <- matrix(TRUE, nrow(hiu0), length(fm_alts), dimnames = list(NULL, fm_alts)); A_no[, smc] <- FALSE      # no HIU has an SMk alternative: den == 0 for that block
 al_nofb <- suppressWarnings(fm_alpha(F0$fam, A_no)); al_fb <- fm_alpha(F0$fam, A_no, fallback = F0$alpha)
 ok(any(!is.finite(al_nofb[smc, ])) && all(is.finite(al_fb)) && identical(al_fb[smc, ], F0$alpha[smc, ]), "test 11: fm_alpha: an alternative block available to no HIU is undefined without a fallback and takes the base values with one")
-ok(identical(fm_alpha(F0$fam, F0$oa$A), F0$alpha), "test 11: fm_alpha without a fallback reproduces the base alpha exactly")
+ok(identical(fm_alpha(F0$fam, F0$A0), F0$alpha), "test 11: fm_alpha without a fallback reproduces the base alpha exactly")   # D87: from A0 (after the Change 2 rule; equals oa$A with the flag off)
 evAl <- eval_both(ssAl$S, ssAl$F, prm, cl, 1)
 ok(sum1(evAl$fP), "test 11: probabilities sum to 1 under the scenario alpha")
 rm(ssN, ssD, ssAl, ssSn, ssSd, evAl); invisible(gc())

@@ -422,7 +422,7 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
     F$prem0 <- NULL; F$A0 <- NULL
     if (alpha_rule == "scenario") {      # sensitivity: nest allocation from the scenario's members and availability (undefined entries keep the base value)
       pf1 <- fm_premiums(fam, prm, base_cal$sched_base)
-      A1 <- fm_availability(fam, prm, pf1); A1[cbind(seq_len(nrow(A1)), F0$oa$idx)[F$force, , drop = FALSE]] <- TRUE
+      A1 <- fm_availability(fam, prm, pf1); A1[cbind(seq_len(nrow(A1)), F0$oa$idx)[F$force, , drop = FALSE]] <- TRUE; A1 <- fm_pub_dominance(A1, F, prm)   # D87
       alpha <- fm_alpha(fam, A1, fallback = F0$alpha)
       F$alpha <- alpha; F$probs <- function(V, A) gnl_probs(V, A, alpha, prm$mu_family, cm_choice_beta(prm))
     }

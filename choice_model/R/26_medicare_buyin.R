@@ -359,6 +359,7 @@ mbi_eval <- function(B, fac, P_mbi, active = TRUE) {
   fp <- mbi_reprice_fam(fm_premiums(fam, pc, sched, factor = fac), fam, pc, prm)
   fA <- fm_availability(fam, pc, fp); fA[fm_force_index(F, nrow(fA))] <- TRUE
   if (isTRUE(pc$off_dominance)) fA[fp$ptc > 0 & fam$hiu$n_on == fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE
+  fA <- fm_pub_dominance(fA, F, pc)                                # D87 Change 2, after forcing
   fV <- fm_base_utility(fam, pc, fp, F$mom) + F$cal$shift
   Pi <- matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts)); fv_out <- NULL
   MF <- B$MF
@@ -379,6 +380,7 @@ mbi_eval <- function(B, fac, P_mbi, active = TRUE) {
       if (length(onlyB)) { fV[kk[onlyB], a] <- fv_out$V[onlyB, a]; Pi[kk[onlyB], a] <- 1 }
       fA[kk, a] <- avM | avB
     }
+    fA <- fm_pub_dominance(fA, F, pc)   # D87: the MBI composite rebuilds UN and S1/S2/S12 from A_struct (no gate), so re-apply it
   }
   fP <- F$probs(fV, fA)
   fPM <- fP * (1 - Pi)

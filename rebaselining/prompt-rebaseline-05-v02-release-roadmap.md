@@ -31,7 +31,7 @@ Do these in order. Each step names what closes it. Don't start a step before the
 - **Do first:** a one-page design note in `docs/research/designs/` that states the fix, why it is behaviorally defensible, and the test. Owner approves the note before code changes.
 - **Then:** implement, add a test to `choice_model/ops/run_gates.sh`, run all gates, and rerun Backcast 1 and 2 side by side with the graded record. The graded record does not change. The D81 2027 forecasts stay graded as frozen.
 - **Time box, same ruling:** spend at most one day confirming the `fm_observed_alt` zero-score tie (0.83M assigned uninsured; [memo](../docs/research/results/base_composition_diagnostic_2026-12-11.md)). Fix it in the same change if confirmed. Otherwise document it and move on.
-- **Closes when** gates pass, the side-by-side table is written, and expiration no longer cuts Medicaid/CHIP mass among eligible members by more than 0.05M.
+- **Closes when** gates pass, the side-by-side table is written, and expiration no longer cuts Medicaid/CHIP mass among eligible members by more than 0.05M. *Amended under D88: eligible members' uninsured mass within families with an enrolled child rises by no more than 0.01M; the total change is reported with its decomposition.*
 
 ### Step 3. Lock L on the fixed code and create the v0.2 fixture (hours)
 

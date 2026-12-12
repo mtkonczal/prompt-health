@@ -5,6 +5,7 @@ worker_takeup <- function(S, F, base, prm) {
   if (isTRUE(prm$off_dominance)) {
     fA[base$fp$ptc > 0 & F$fam$hiu$n_on == F$fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE
   }
+  fA <- fm_pub_dominance(fA, F, prm)   # D87 Change 2, as in eval_both (unchanged when the flag is off)
   s_charge <- base$sp$C * 0
   s_charge[, "ESI"] <- 0.1 * base$sp$C[, "ESI"]
   shock <- tier1_choice_after_charge(S, F, prm, base, sA, fA, s_charge, 0.1 * tier1_esi_f_cost(base$fp))
