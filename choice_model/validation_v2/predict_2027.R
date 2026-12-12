@@ -1,12 +1,16 @@
 # D81 frozen forecast. This script reads projection inputs and no 2027 outcomes.
+# After D89 the committed config is new L; the frozen forecasts came from old L (config at ccbdbc5, D87 flags off).
 library(data.table)
 setDTthreads(1L)
-config <- "choice_model/config/v02_literature.R"
-digest <- "choice_model/config/v02_literature.sha256"
-docs <- file.path("docs/research/preregistrations", c("prospective_2027_decisions.md",
-                                                    "prospective_2027_expectations.md"))
-frozen <- c(config, digest, docs)
+# --calibration A (D85; calibration_a_decisions.md): A's config, hash and preregistration join the firewall. Default: L.
 args <- commandArgs(TRUE)
+use_a <- "--calibration=A" %in% args
+args <- setdiff(args, "--calibration=A")
+config <- if (use_a) "choice_model/config/v02_anchored_2026.R" else "choice_model/config/v02_literature.R"
+digest <- sub("[.]R$", ".sha256", config)
+docs <- file.path("docs/research/preregistrations", c("prospective_2027_decisions.md", "prospective_2027_expectations.md",
+                                                    if (use_a) c("calibration_a_decisions.md", "calibration_a_expectations.md")))
+frozen <- c(config, digest, docs)
 stopifnot(length(args) == 1L, all(file.exists(frozen)),
           setequal(frozen, system2("git", c("ls-files", "--", frozen), stdout = TRUE)),
           !length(system2("git", c("status", "--porcelain", "--", frozen), stdout = TRUE)),
