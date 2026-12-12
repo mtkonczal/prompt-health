@@ -1,6 +1,6 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-12 (D89 refit). Active branch `v0.2-rebaseline`. Phase 4 follows the [v0.2 release roadmap](rebaselining/prompt-rebaseline-05-v02-release-roadmap.md) (D84 to D86), which governs where it conflicts with the memo's Phase 4 text. The [original memo](rebaselining/prompt_rebaselining.md) governs the rest. Owner rulings are in [DECISIONS.md](DECISIONS.md).
+**Last updated:** 2026-12-12 (Step 6 handoff). Active branch `v0.2-rebaseline`. Phase 4 follows the [v0.2 release roadmap](rebaselining/prompt-rebaseline-05-v02-release-roadmap.md) (D84 to D86), which governs where it conflicts with the memo's Phase 4 text. The [original memo](rebaselining/prompt_rebaselining.md) governs the rest. Owner rulings are in [DECISIONS.md](DECISIONS.md).
 
 ## Finish line
 
@@ -8,7 +8,7 @@ Release a reproducible v0.2 (tag `v0.2.0`): a steady-state model with two locked
 
 ## Now
 
-**Steps 2 to 5 closed (December 12).** D87/D88 fix `1e56584`; D89 β-only refit `d42e96e` (L's model version; [Addendum 3](docs/research/designs/d86_family_medicaid_fix_design.md#addendum-3-december-12-2026-β-only-refit-under-d89-tier-1-passes-new-l)); L fixture `a209054`. **Calibration A** locked in `16c4529` (β 25.0108; CommCare −15.8, outside band by design) and its 2027 forecasts frozen in `06c28ba` ([results](docs/research/results/calibration_a_2026-12-12.md)). Five policy preregistrations committed in `352a918`; three items await owner rulings. **Now: Step 6** ([plan](docs/research/designs/step6_policy_modules_design.md), `0655e26`), Wave 0 in progress.
+**Steps 2 to 5 closed (December 12).** D87/D88 fix `1e56584`; D89 β-only refit `d42e96e` (L's model version; [Addendum 3](docs/research/designs/d86_family_medicaid_fix_design.md#addendum-3-december-12-2026-β-only-refit-under-d89-tier-1-passes-new-l)); L fixture `a209054`. **Calibration A** locked in `16c4529` (β 25.0108; CommCare −15.8, outside band by design) and its 2027 forecasts frozen in `06c28ba` ([results](docs/research/results/calibration_a_2026-12-12.md)). Five policy preregistrations committed in `352a918`, sources filed and addenda in `e7a36b1`; three items await owner rulings. **Now: Step 6** ([plan](docs/research/designs/step6_policy_modules_design.md)): Wave 0 `7291038`, G1+G2 `a17da0b`; G3 and G4 uncommitted. **Resume from the [Step 6 handoff](docs/research/designs/step6_handoff_2026-12-12.md).**
 
 ## Next tasks (roadmap order; each closes on its stated gate)
 
