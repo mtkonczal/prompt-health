@@ -1,36 +1,48 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-11 (comparisons). Active branch `v0.2-rebaseline`. Roadmap and phase gates live in [rebaselining/](rebaselining/README.md). The [original memo](rebaselining/prompt_rebaselining.md) governs the work. Owner rulings are in [DECISIONS.md](DECISIONS.md).
+**Last updated:** 2026-12-11 (Phase 3 closed). Active branch `v0.2-rebaseline`. Phase 4 follows the [v0.2 release roadmap](rebaselining/prompt-rebaseline-05-v02-release-roadmap.md) (D84 to D86), which governs where it conflicts with the memo's Phase 4 text. The [original memo](rebaselining/prompt_rebaselining.md) governs the rest. Owner rulings are in [DECISIONS.md](DECISIONS.md).
 
 ## Finish line
 
-Release a reproducible v0.2 with empirically calibrated behavior, a locked configuration, historical backcasts, five-policy institutional comparisons, uncertainty ranges, and a methods and validation note. Follow the four phases in the memo and close each exit gate before advancing.
+Release a reproducible v0.2 (tag `v0.2.0`): a steady-state model with two locked calibrations (L, literature; A, 2026-anchored), historical backcasts as graded, five-policy institutional comparisons under both calibrations, uncertainty ranges, a verified manifest, and a methods and validation note that states the 2026 miss and the other limitations.
 
 ## Now
 
-Phase 3 is waiting on an owner ruling. The configuration is locked and the D80 Tier 2 backcasts have run. The three graded Tier 2 magnitudes failed, so Phase 3 cannot be declared closed. See the Phase 3 item below. No model code, config, or parameters may change until the owner rules.
+**Roadmap Step 1, housekeeping:** commit the Phase 3 exploratory work (scripts 08 to 10, `results/validation_v2/exploratory/` CSVs, the expiration mechanisms memo with its θ map addendum) using explicit pathspecs. **Next, Step 2:** design note for the family Medicaid/CHIP fix (D86), for owner approval before any code change.
 
-- **Lock.** [Config](choice_model/config/v02_literature.R) SHA-256 `9ce8923c31f9dd19804271a61c7c914725ebfe8c8535bb1af21aecc78375d079`, locked under D82a in `ccbdbc5`. Phase 2 passed all gates on `460f2d0`.
-- **Preregistrations.** D80 backcasts and D81 prospective validation, `5e38760`. The D81 2027 forecast was frozen in `c3ff448` and corrected under Addendum 1 (`results/validation_v2/prospective_2027_forecasts_addendum1.csv`, graded record): US Marketplace 14.53M (2026 level 15.22M), individual market (MKT + OFF) 17.73M (2026 level 18.49M), and work-requirement losses of −40.2% (IA), −35.1% (MT), and −34.1% (NE) of the applicable-adult Medicaid baseline.
-- **Backcast inputs.** `asec2025_persons_v6.rds` plus staged 2025 wealth, price, and design inputs, committed in `61e9391`. The file labels 21.624M under-65 people as Marketplace against a 21.710M CMS level target, with 63.7% in expansion states against 47.2% in CMS data. [Build and audit](docs/research/results/phase2_structural_verification.md#2025-backcast-base)
-- **2025 Marketplace gap (exploratory, closed).** All 3.93M of the gap between the 16.87M baseline and 20.80M is CPS Marketplace reporters that observed-choice rules assign elsewhere: Medicaid 1.67M, employer 1.18M, uninsured 1.06M (families only), off-exchange 0.03M. Within-cell calibration nets to zero. The family pieces come from `fm_observed_alt` and are not yet traced. [Memo](docs/research/results/phase3_tier2_comparisons_2026-12-11.md#the-2025-marketplace-gap-exploratory-d74)
-- **Base composition (exploratory, closed).** The 400%+ excess is mostly in the labeled CPS file (12.4% in 2025, 12.2% in 2026, projected FPL, against OEP 7.0% and 4.9%); model stages add 1.3 to 1.9 pp, and P1's 16.7% is the enhanced arm (current-law baseline 13.5%). Of the 2.81M family reassignment in 2025, 2.11M are public-eligible members no family alternative allows on the Marketplace, mostly children the 2025 build leaves labeled Marketplace. Possible bug, reviewer did not refute it, not fixed: 0.83M are assigned uninsured by a zero-score tie in `fm_observed_alt`, which moves Medicaid and uninsured targets but not Marketplace mass. [Memo](docs/research/results/base_composition_diagnostic_2026-12-11.md)
-- **Governance.** `archive/v0.1.10-d72` preserves `6aee801`. Create the v0.2 fixture only after the owner locks the default. Replacements require an owner ruling. Seek technical review before a foundation pitch.
+## Next tasks (roadmap order; each closes on its stated gate)
 
-## Phase 3 and next phase
+1. Housekeeping commit.
+2. Family Medicaid/CHIP fix (D86): design note, owner approval, code, test, gates, Phase 3 reruns side by side. One-day time box to confirm the `fm_observed_alt` zero-score tie.
+3. Lock L on the fixed code; create the v0.2 fixture (D78).
+4. Calibration A (D85): preregister, solve β so Backcast 1 = −18%, commit `v02_anchored_2026.R` with hash, freeze A's 2027 forecasts.
+5. Preregister the five policy scores.
+6. Policy modules and scores under L and A; envelope comparison without refitting.
+7. Stress tests and uncertainty fan (around L, with A as its own row).
+8. Manifest, methods and validation note, tag.
 
-3. **Tier 1 locked, Tier 2 run, owner ruling pending.** Tier 1 cleared 6 of 6 under D82a. [Results](docs/research/results/phase3_d82a_results_2026-12-10.md) · [Memo](docs/research/results/phase3_tier2_backcasts_2026-12-10.md). D80 defers ARPA and §71302. Tier 2 results:
-   - **Addendum 1 (Dec 11).** Two input bugs fixed after review (`8a08b0e`, prereg `50e0f88`): 2027 switch-arm benchmarks and the 2025 poverty guideline (2024 vintage). Reruns below are the graded record; no status flipped. [Side by side](docs/research/results/phase3_tier2_backcasts_2026-12-10.md#addendum-1-results-december-11-2026)
-   - **Backcast 1, expiration.** Individual market −26.5% against band [−22%, −10%]: fail. Marketplace above 400% FPL −31.4% against [−55%, −35%]: fail. Marketplace only −28.1% against KFF matched −11.9% (diagnostic).
-   - **Backcast 2, silver loading.** Gross silver +10.6% against 11.4% ± 3 pp: in range (mechanical). Metal signs 2 of 3, Bronze misses. Marketplace at 250–400% FPL +52.3% against transported band [8%, 14%]: fail (unchanged, 2026 base).
-   - **Backcast 3, ARPA.** Deferred by D80.
-   - **Backcast 4, unwinding.** Ungraded. Model destinations are 69.9% uninsured, 4.1% employer, 24.0% Marketplace, against KFF points of 43.4%, 30.2%, 15.1%. 62.5% of the modeled cohort is below 100% FPL.
-   - **Comparisons (Dec 11, prereg `533117c`).** The Option A parameters change no status (largest graded move 1.7 pp), so D82a did not change real-world performance. Archived v0.1.10 d72 on the same 2025 base: individual market −26.7% (fail, same as v0.2), Marketplace above 400% −46.1% (**pass**), silver loading 250–400% +56.3% (fail). Same 102,180 modeled people in both models. Gates 39 of 39 pass with the new test. [Memo](docs/research/results/phase3_tier2_comparisons_2026-12-11.md) · [Change ledger](docs/research/results/phase3_change_ledger.md)
-   - **Response by income (exploratory).** Against 2025 to 2026 OEP selections by FPL, both models overshoot most at 150–300% FPL (v0.2 −32% to −41% against −5% to −8% selected; the overshoot survives a worst-case non-payment bound). The observed response is concentrated at the 400% cliff; both models spread it evenly. [Memo](docs/research/results/phase3_tier2_comparisons_2026-12-11.md#expiration-response-by-income-exploratory-d74)
-   - **Validation scorecard (Dec 11).** Every past test, v0.1.10 against v0.2, in [one page](validation_scorecard.html) from `results/validation_scorecard.csv`. Wave 1 (prereg `30be5ef`) reran three D34 tests on v0.2: same pattern as v0.1.10 (stock fails on 400%+ composition, state ratio passes, total selections fail high), except Bronze at 400%+ improves to inconclusive and the 400%+ response weakens to inconclusive. [Results](docs/research/results/validation_scorecard_d34_wave1_2026-12-11.md) · [Design](docs/research/designs/validation_scorecard_design.md)
-   - **Scorecard wave 2, ACS age (Dec 11, prereg `0b769d0`).** Same verdicts as v0.1.10. A1 passes: 50-64 share at 400%+ is 0.362 against ACS 0.353, +0.9 [-1.3, +3.0]. A2 is inconclusive: 0.578 against 0.413, +16.5 [+3.0, +30.0]. Both values miss the registered expectation; v0.2 is older than v0.1.10, not younger. The port check was byte-exact, and the reviewer found no artifact. [Results](docs/research/results/validation_scorecard_wave2_acs_age_2026-12-11.md)
-   - **Owner ruling needed.** Close Phase 3 on the memo gate and carry the misses into Phase 4 uncertainty reporting, or treat them as blocking and require a separately preregistered structural revision that reopens the lock. The ruling also needs a reading of the memo's "within ±25%" cliff criterion.
-4. Complete and compare five policy areas, including an employer-open Public Option. Run stress and uncertainty checks and verify the release manifest. Starts after the Phase 3 ruling.
+Parallel, not blocking: three literature questions to scope a v0.3 carry-over revision.
+
+## Fixed facts
+
+- **L lock.** [Config](choice_model/config/v02_literature.R) SHA-256 `9ce8923c31f9dd19804271a61c7c914725ebfe8c8535bb1af21aecc78375d079`, locked under D82a in `ccbdbc5`; β = 58.62, θ = 0.025. Phase 2 passed all gates on `460f2d0`.
+- **Prospective tests.** D81 2027 forecasts frozen in `c3ff448`, corrected under Addendum 1 (`results/validation_v2/prospective_2027_forecasts_addendum1.csv`): US Marketplace 14.53M (2026 level 15.22M), individual market 17.73M (18.49M), work-requirement losses −40.2% (IA), −35.1% (MT), −34.1% (NE). After D85 these and ARPA are the only held-out tests, for both calibrations.
+- **Backcast inputs.** `asec2025_persons_v6.rds` plus staged 2025 wealth, price, and design inputs (`61e9391`). [Build and audit](docs/research/results/phase2_structural_verification.md#2025-backcast-base)
+- **Governance.** `archive/v0.1.10-d72` preserves `6aee801`. One v0.2 fixture, for L, created in Step 3; replacements need an owner ruling. Seek technical review before a foundation pitch.
+
+## Phase 3 record (closed under D84)
+
+- **Tier 1:** 6 of 6 under D82a. [Results](docs/research/results/phase3_d82a_results_2026-12-10.md)
+- **Tier 2 (graded, Addendum 1):** Backcast 1 individual market −26.5% against [−22%, −10%], fail; Marketplace above 400% FPL −31.4% against [−55%, −35%], fail. Backcast 2 gross silver +10.6% (in range, mechanical); metal signs 2 of 3; 250–400% FPL +52.3% against [8%, 14%], fail. Backcast 3 (ARPA) deferred by D80. Backcast 4 ungraded (69.9% uninsured, 4.1% employer, 24.0% Marketplace against KFF 43.4%, 30.2%, 15.1%). [Memo](docs/research/results/phase3_tier2_backcasts_2026-12-10.md)
+- **Comparisons:** Option A changes no status; archived v0.1.10 fails Backcast 1 the same way (−26.7%). [Memo](docs/research/results/phase3_tier2_comparisons_2026-12-11.md)
+- **Response by income (exploratory).** Against 2025 to 2026 OEP selections by FPL, both models overshoot most at 150–300% FPL (v0.2 −32% to −41% against −5% to −8% selected; the overshoot survives a worst-case non-payment bound). The observed response is concentrated at the 400% cliff; both models spread it evenly. [Memo](docs/research/results/phase3_tier2_comparisons_2026-12-11.md#expiration-response-by-income-exploratory-d74)
+- **Why it over-responds (exploratory).** The model reproduces its studies (2.7 to 4.7% per $10/month for singles against 5.7 to 6.9); 2026 enrollees showed 0.7 to 1.5 (A1). Premium feedback and 2026 prices ruled out. The θ map (one run): θ = 0.25 refits (β 82.1) but worsens the response to −28.1%; at θ = 1 the response is −17.2% but no β in 10 to 300 passes CommCare (peak −17.5). Higher θ also pushes the fit's loss ratio from 1.05 to 1.25–1.33. [Memo and addendum](docs/research/results/expiration_mechanisms_2026-12-11.md)
+- **Validation scorecard.** Every past test, v0.1.10 against v0.2, in [one page](validation_scorecard.html) from `results/validation_scorecard.csv`. Wave 1 (prereg `30be5ef`): same pattern as v0.1.10, except Bronze at 400%+ improves to inconclusive and the 400%+ response weakens to inconclusive. Wave 2, ACS age (prereg `0b769d0`): A1 passes (0.362 against 0.353), A2 inconclusive (0.578 against 0.413). [Wave 1](docs/research/results/validation_scorecard_d34_wave1_2026-12-11.md) · [Wave 2](docs/research/results/validation_scorecard_wave2_acs_age_2026-12-11.md)
+- **Exploratory, closed:** 2025 Marketplace gap (all 3.93M is CPS reporters assigned elsewhere) and base composition (400%+ excess mostly in the labeled CPS file). [Gap](docs/research/results/phase3_tier2_comparisons_2026-12-11.md#the-2025-marketplace-gap-exploratory-d74) · [Composition](docs/research/results/base_composition_diagnostic_2026-12-11.md)
+
+## Stated limitations carried to the release note
+
+The 2026 year-one over-response (A1); the 400%+ base excess (D34c); results by income near the 400% cliff; metal switching (gold falls in the model, rose in 2026); steady-state scope.
 
 ## Records
 
