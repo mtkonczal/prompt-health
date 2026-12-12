@@ -1,0 +1,10 @@
+case,metric,baseline,scenario,value,reference,lower,upper,units,status,note
+2_silver_loading,gross_silver_premium,1,1.11571405237337,11.5714052373368,11.4,,,percent,mechanical_in_range,Memo mechanical reference ±3 pp; not a behavioral grade
+2_silver_loading,bronze,40.5884709944268,33.0165093821578,-7.57196161226899,,,,percentage points,direction_misses,Expected positive
+2_silver_loading,silver,41.4310910324123,30.2357072085861,-11.1953838238261,,,,percentage points,direction_matches,Expected negative
+2_silver_loading,gold,17.980437973161,36.747783409256,18.767345436095,,,,percentage points,direction_matches,Expected positive
+2_silver_loading,reverse_gross_silver_premium,1.11571405237337,0.89635736658658,-19.6606545664786,,,,percent,diagnostic,Direct-CSR-financing reverse diagnostic
+2_silver_loading,reverse_marketplace,16.8133151924594,14.7501204869198,-12.2711950732055,,,,percent,diagnostic,Direct-CSR-financing reverse diagnostic; relative to loaded arm
+2_silver_loading,marketplace_250_300,1.33916465843013,1.80812053619653,35.018537475156,,,,percent,diagnostic,""
+2_silver_loading,marketplace_300_400,1.76535072012003,2.32273716193005,31.5736944198898,,,,percent,diagnostic,""
+2_silver_loading,marketplace_250_400,3.10451537855016,4.13085769812658,33.0596629241288,,8,14,percent,fail,Transported band from Drake et al. NBER w35955 abstract

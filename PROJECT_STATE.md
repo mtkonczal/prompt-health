@@ -8,15 +8,15 @@ Release a reproducible v0.2 (tag `v0.2.0`): a steady-state model with two locked
 
 ## Now
 
-**Steps 2 and 3 closed (December 12).** D87/D88 fix in `1e56584`; D89 β-only refit in `d42e96e` (β 58.0942, all Tier 1 gates pass; Backcasts 1 and 2 re-reported in three columns, not regraded; [Addendum 3](docs/research/designs/d86_family_medicaid_fix_design.md#addendum-3-december-12-2026-β-only-refit-under-d89-tier-1-passes-new-l)). L's model version is `d42e96e`; its single v0.2 fixture (`choice_model/tests/check_v02_fixture.R`, gate `v02_fixture`) is identical in C and UTF-8 locales. **Now: Step 4, Calibration A** (preregistration reviewed; run next). Step 5 preregistrations drafted and reviewed, three items await owner rulings.
+**Steps 2 to 5 closed (December 12).** D87/D88 fix `1e56584`; D89 β-only refit `d42e96e` (L's model version; [Addendum 3](docs/research/designs/d86_family_medicaid_fix_design.md#addendum-3-december-12-2026-β-only-refit-under-d89-tier-1-passes-new-l)); L fixture `a209054`. **Calibration A** locked in `16c4529` (β 25.0108; CommCare −15.8, outside band by design) and its 2027 forecasts frozen in `06c28ba` ([results](docs/research/results/calibration_a_2026-12-12.md)). Five policy preregistrations committed in `352a918`; three items await owner rulings. **Now: Step 6** ([plan](docs/research/designs/step6_policy_modules_design.md), `0655e26`), Wave 0 in progress.
 
 ## Next tasks (roadmap order; each closes on its stated gate)
 
 1. Housekeeping commit (done, `352f5a8`).
 2. Family Medicaid/CHIP fix (done: `1e56584`, D89 refit `d42e96e`).
 3. Lock L on the fixed code; create the v0.2 fixture (done).
-4. Calibration A (D85): preregister, solve β so Backcast 1 = −18%, commit `v02_anchored_2026.R` with hash, freeze A's 2027 forecasts.
-5. Preregister the five policy scores.
+4. Calibration A (done: `16c4529`, forecasts `06c28ba`).
+5. Preregister the five policy scores (done: `352a918`; owner items pending).
 6. Policy modules and scores under L and A; envelope comparison without refitting.
 7. Stress tests and uncertainty fan (around L, with A as its own row).
 8. Manifest, methods and validation note, tag.
@@ -26,6 +26,7 @@ Parallel, not blocking: three literature questions to scope a v0.3 carry-over re
 ## Fixed facts
 
 - **L lock.** [Config](choice_model/config/v02_literature.R) SHA-256 `88c95418fc8a4ec4e2fa5999baaa5ccd718b096d35a2c4ab70893e6491c87935` on the D87 code (D89); β = 58.0942, θ = 0.025. Old lock (β 58.6222, `9ce8923c…d079`, `ccbdbc5`) carries the graded Phase 3 record and the D81 forecasts.
+- **A lock.** [Config](choice_model/config/v02_anchored_2026.R) SHA-256 `33be5f26b6d0c9e5a3c0b198bbcb55748a909c9a1ff6df4cbdd40b3cc2c34235`; β = 25.0108, all else L. A's graded tests: its frozen 2027 forecasts (`results/validation_v2/prospective_2027_forecasts_A.csv`) and ARPA.
 - **Prospective tests.** D81 2027 forecasts frozen in `c3ff448`, corrected under Addendum 1 (`results/validation_v2/prospective_2027_forecasts_addendum1.csv`): US Marketplace 14.53M (2026 level 15.22M), individual market 17.73M (18.49M), work-requirement losses −40.2% (IA), −35.1% (MT), −34.1% (NE). After D85 these and ARPA are the only held-out tests, for both calibrations.
 - **Backcast inputs.** `asec2025_persons_v6.rds` plus staged 2025 wealth, price, and design inputs (`61e9391`). [Build and audit](docs/research/results/phase2_structural_verification.md#2025-backcast-base)
 - **Governance.** `archive/v0.1.10-d72` preserves `6aee801`. One v0.2 fixture, for L, created in Step 3; replacements need an owner ruling. Seek technical review before a foundation pitch.
