@@ -45,3 +45,7 @@ Year-1 public enrollment about 40% of year 3 (`po_inertia_y1`), coverage gain so
 - The largest uninsured-rate drop below 400% FPL: the benchmark channel dominates, which 57020 says it should not.
 - Leakage from offered ESI above 2.44M (the v0.1.10 smoke).
 - Public share of nongroup above 70% at λ 0.25.
+
+## Addendum (December 12, 2026): sources filed
+
+The Urban and RAND sources are filed (see the decisions addendum of the same date). If that addendum is committed before the first public option run, the rows "Insured gain" and "Persons leaving offered ESI" in the table above are graded, not reported, against +0.1M to +1.2M and under 0.5M. The expectations do not change: both are **likely misses high**, by the mechanisms stated above. RAND's off-Marketplace scenario (−2.8M, 2022) is reported beside the band and is not part of it. The dollar rows stay reported; EO125's dollars are compared with the convention net only, because Urban's $27.6B includes $17.5B of income tax revenue.

@@ -46,3 +46,7 @@ No refitting; the taste bracket is fixed now and no arm is promoted after result
 - The D87 gate (`fam_pub_dominance`) is applied to the mBk variants as to every other family-state constructor, with a scan test as in the D86 Addendum.
 - `fam_ecd_shifter` and Route S run through `run_projection.R` for 2026 to 2036 if a cost window is reported.
 - The wraparound share is a ledger parameter, default 0.25, with its own test.
+
+## Addendum (December 12, 2026): sources filed
+
+Of the sources this file cites as unverified, only the Urban young-adult brief (memo citation 68) is now filed: Haley et al., Sep 2026 (`references/external/urban_young_adults_2026-09/2026-09_Urban_Haley_etal_Up_to_2.3M_young_adults_lose_Medicaid_OBBBA.pdf`, PDF p. 3: 4.9M ages 19 to 24 with expansion coverage in 2028 without OBBBA, a 22% to 48% drop under it). It concerns OBBBA losses, not a MediKids comparator, and this file registered no number from it, so nothing moves to graded; it is context for the K25 baseline only. The crowd-out literature (Gruber and Simon 2008), KFF and MACPAC were **not** filed. Items 1 and 2 (crowd-out, all newly eligible and 200% to 300% FPL) therefore stay reported only, with item 1's status still pending an owner ruling. The text above is not changed.

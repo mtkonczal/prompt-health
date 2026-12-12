@@ -43,3 +43,18 @@ No refitting. A miss gets a mechanism, with the v0.1.10 expectations beside it.
 - **Employer-open arm (build):** `po_employer_access = c("none", "small_group", "all_firms")`; eligible synthetic firms choose keep, drop, or buy the public plan, priced off the small-group ratios in `provider_price_ratios.csv`. The module records which blend of those ratios it uses.
 - **Ramp (build):** `po_inertia_y1 = 0.40` rising to 1.00 by year 3 in `15_transition.R`; a warning when the public share of nongroup exceeds 50%.
 - Phase 1 fixes stay in force: per-member `po_delta`; voluntary-ESI ledger gain $0 at `esi_decline_passthrough = 0`.
+
+## Addendum (December 12, 2026): sources filed
+
+Urban and RAND sources are now filed (`references/MANIFEST.md`, section "Step 5 preregistration sources", commit `d99f9ce`). Under the rule above, this addendum takes effect only if committed before this debate's first run; if any public option run precedes its commit, every item below stays reported only. The text above is not changed.
+
+**Moves from reported only to graded (enrollment only, item 2):**
+- NG125 insured gain +0.1M to +1.2M. Sources: Urban reform 3, −155k uninsured (`references/external/urban_po_2022-05_introducing/2020-03_Urban_Introducing_public_option_or_capped_provider_payment_rates_private_markets.pdf`, Table 2, PDF p. 17; same result in the full report, `external/urban_po_2022-05_estimating/...`, Table 1, PDF p. 11); RAND RR-3153 on-Marketplace scenarios 2 and 4, −1.1M to −1.2M, scenario 3 marginal (`references/external/rand_rr3153/2020_RAND_RR3153_Public_options_individual_health_insurance.pdf`, PDF pp. 10 to 11, p. 25).
+- Persons leaving still-offered ESI under 0.5M. Source: Urban reform 1, "a very small number of workers leave employer coverage" when the plan is nongroup only (introducing report, PDF p. 7). The source gives no count; the 0.5M threshold remains the memo's.
+
+**Stays reported:** all dollar items (item 3), the benchmark changes (Urban −13% and −28%), NG100's coverage against Urban's −230k (the registered table grades NG100 on coverage only against no band; none is added), and EO125.
+
+**Corrections to the text above.**
+1. **Urban dates.** Both Urban public option reports are dated **March 2020**, not May 2022; `2022-05` is the upload folder in the URL. "HIPSM, 2020 equilibrium" is right.
+2. **RAND year and scenario 1.** RR-3153 reports **2022** results, not a 2020 equilibrium. Its scenario 1 (a public plan sold only off the Marketplaces, providers at 79% of commercial rates, credits passed through, no effect on the benchmark) gives −2.8M uninsured (PDF p. 10), outside 0 to −1.2M. Scenario 1 is excluded from the graded band. The registered memo envelope reads "RAND COMPARE (2020): 0 to −1.2M uninsured (on-exch)", so the on-exchange limit is in the source text the band was built from. Scenario 1 is a different policy: sold off the Marketplaces only, with no effect on the benchmark, and paying providers 79% of commercial rates. NG125 is sold on the exchange and enters the benchmark. Scenario 1 is reported beside the band, which is not widened.
+3. **Urban's $27.6B (EO125).** It is the deficit effect of reform 5 and includes **$17.5B of higher income tax revenue** from lower employer premiums (introducing report, PDF p. 11), not federal spending alone. The model's commensurate line is the **convention** net (all ledger lines, including exclusion revenue from employer premium changes), not the bound. It stays reported, against the convention net only. Urban's nongroup deficit effects (−$7.3B, −$15.1B) contain no tax revenue change (PDF p. 7) and stay reported against the bound and convention lines alike.

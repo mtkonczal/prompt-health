@@ -48,3 +48,7 @@ Which design the AV rule picks decides the spillover sign: a design without a ca
 - Take-up above 7M in S50, or unraveling of the comparator design's standalone pool with credits on.
 - dESI beyond −1.5M: offer drops larger than the employer literature allows.
 - Large L versus A differences in the spillover sign.
+
+## Addendum (December 12, 2026): sources filed
+
+Urban (Feb 2021), RAND RR-4246 (2019) and MedPAC (March 2026, Ch. 12) are filed (see the decisions addendum of the same date). If that addendum is committed before the first buy-in run, the S55 and S50 take-up rows are graded against 1.5M to 5.0M and 2.1M to 7.0M; the expected grades (pass) do not change. The spillover sign stays pending an owner ruling and M65 stays reported only. The `ma_integrated` line above ("payment factor 1.14") should be read with the decisions correction: 1.14 is MedPAC's total payment ratio, 99% plus coding (+4) and favorable selection (+11), so the premium effect stated for it reflects a payment ratio, not a cost-of-care difference. The arm now runs at 0.99 (central), 1.03 and 1.14 (decisions addendum); it is reported only, and at 0.99 its premium sits about 13% below the 1.14 case. No other expectation changes.

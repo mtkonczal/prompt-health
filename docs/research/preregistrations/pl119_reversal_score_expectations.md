@@ -38,3 +38,7 @@ Federal cost: the repeal of WR raises federal Medicaid spending in proportion to
 - Rollback share above 0.56: the credit rule above 100% FPL is not binding as described.
 - §71301 insured above 1.5M: off-exchange and uninsured noncitizens are more price sensitive than citizens in the model, or the OHSS cell shares bar more people than CBO assumes.
 - Large differences between L and A on any Medicaid arm.
+
+## Addendum (December 12, 2026): sources filed
+
+Urban's March 2026 report is filed (see the decisions addendum of the same date). Its figures are drops in average monthly expansion enrollment in 2028, so they are compared with the model's Medicaid enrollment change among expansion adults, not with uninsured. Both comparisons are **reported only**. The figures follow mechanically from the switches, and RD's 1.03M on L was already known when this was written: WR total Medicaid loss is twice the screen-only count by construction (2.4M to 4.0M expected), so about 4.8M to 8.0M; WR + RD about 5.8M to 9.0M, beside 4.9M to 10.1M; WR incremental to RD about 4.6M to 7.8M, beside 3.0M to 7.0M; RD alone 1.03M, beside 2.0M to 3.1M. The behavioral test remains the graded screen-only count against CBO's 2.9M. A and L should differ by less than 0.1M on these counts, which are set by the switches, not by choice.
