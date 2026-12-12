@@ -17,6 +17,7 @@
 #   silver and gold mass change against OEP, single exit rates by expected-spending quintile, and the share of
 #   subsidized singles for whom silver (and every metal) is structurally worse than uninsured.
 # Control: theta = 0.025 must reproduce beta = 58.6222 and the graded -26.5% (stops otherwise).
+# After D89 this pins old L (config at ccbdbc5, pre-D87 code) and stops on the current tree by design.
 # Stop rule: if theta = 0.25 or 1 brings the individual-market change to -22.3% or smaller in magnitude with both
 # Tier 1 targets passing, theta is a main lever for a future revision; if not, theta is in for realism only. If beta
 # cannot be refit to pass both targets at a theta, that is the result for that theta. One run of the map, then stop.

@@ -14,6 +14,38 @@ if (length(i)) {
   use_option_a <- TRUE
   args <- args[-c(i, i + 1L)]
 }
+# --d89-arm ARM (D89 side-by-side, ungraded; preregistered in tier1_fit_decisions.md, December 12 addendum):
+#   flags_off   D87 flags FALSE at the committed config (run under old L's config, it reproduced the graded record)
+#   beta:VALUE  override both 2021 betas (used for the refit beta before the new L config was installed)
+# With no --d89-arm the run uses the committed config. After D89 that is new L (beta 58.0942); to reproduce the
+# graded Phase 3 record, run this script with old L's config from ccbdbc5 and --d89-arm flags_off. The arm is
+# recorded only in the output folder name.
+d89 <- list()
+i <- which(args == "--d89-arm")
+if (length(i)) {
+  if (length(i) != 1L || i == length(args) || use_option_a) stop("--d89-arm takes one value and excludes --param-vector")
+  arm <- args[i + 1L]
+  args <- args[-c(i, i + 1L)]
+  if (arm == "flags_off") {
+    d89 <- list(fam_obs_tie2 = FALSE, fam_pub_dominance = FALSE)
+  } else if (grepl("^beta:[0-9.]+$", arm)) {
+    b <- as.numeric(sub("^beta:", "", arm))
+    stopifnot(is.finite(b), b > 0)
+    d89 <- list(beta_single_2021 = b, beta_family_2021 = b)
+  } else stop("--d89-arm takes flags_off or beta:VALUE")
+}
+# --beta VALUE (Calibration A search, D85; calibration_a_decisions.md): override both 2021 betas, nothing else.
+# --backcast1-only: stop after writing backcast_1.csv (the Calibration A target; Backcasts 2 and 4 are not run).
+i <- which(args == "--beta")
+if (length(i)) {
+  if (length(i) != 1L || i == length(args) || use_option_a || length(d89)) stop("--beta takes one value and excludes --param-vector and --d89-arm")
+  b <- as.numeric(args[i + 1L])
+  stopifnot(is.finite(b), b > 0)
+  d89 <- list(beta_single_2021 = b, beta_family_2021 = b)
+  args <- args[-c(i, i + 1L)]
+}
+backcast1_only <- "--backcast1-only" %in% args
+args <- setdiff(args, "--backcast1-only")
 first_stage <- use_option_a || "--first-stage" %in% args
 args <- setdiff(args, "--first-stage")
 # --person-level: write per-person Backcast 1 mass for the v0.1.10 common-person diagnostic (533117c).
@@ -72,7 +104,7 @@ if (use_option_a) {
 }
 # use_option_a is an argument so the pre-run check can build both vectors.
 build_params <- function(..., use_option_a = length(option_a) > 0L) {
-  do.call(cm_params_from_config, c(list(config), list(...), if (use_option_a) option_a))
+  do.call(cm_params_from_config, c(list(config), list(...), if (use_option_a) option_a, d89))
 }
 
 params_2025 <- function(use_option_a = length(option_a) > 0L) {
@@ -425,6 +457,7 @@ if (use_option_a) {
 message("Backcast 1. Enhanced-credit expiration")
 one <- expiration()
 fwrite(labelled(one), file.path(out, "backcast_1.csv"))
+if (backcast1_only) quit(save = "no", status = 0L)
 prm <- build_params()
 people <- readRDS(cm_base_file(file = prm$base_file))
 bc <- calibrate_baseline(people, prm, schedules$current_law_2026)

@@ -1,6 +1,6 @@
 # Project State (`PROMPT`)
 
-**Last updated:** 2026-12-11 (Phase 3 closed). Active branch `v0.2-rebaseline`. Phase 4 follows the [v0.2 release roadmap](rebaselining/prompt-rebaseline-05-v02-release-roadmap.md) (D84 to D86), which governs where it conflicts with the memo's Phase 4 text. The [original memo](rebaselining/prompt_rebaselining.md) governs the rest. Owner rulings are in [DECISIONS.md](DECISIONS.md).
+**Last updated:** 2026-12-12 (D89 refit). Active branch `v0.2-rebaseline`. Phase 4 follows the [v0.2 release roadmap](rebaselining/prompt-rebaseline-05-v02-release-roadmap.md) (D84 to D86), which governs where it conflicts with the memo's Phase 4 text. The [original memo](rebaselining/prompt_rebaselining.md) governs the rest. Owner rulings are in [DECISIONS.md](DECISIONS.md).
 
 ## Finish line
 
@@ -8,7 +8,7 @@ Release a reproducible v0.2 (tag `v0.2.0`): a steady-state model with two locked
 
 ## Now
 
-**Roadmap Step 2, family Medicaid/CHIP fix (D86):** write the design note in `docs/research/designs/` (the fix, why it is behaviorally defensible, the test) and get owner approval before any code change. Step 1 closed in `352f5a8`.
+**Roadmap Step 2, family Medicaid/CHIP fix (D86):** implemented under D87, criterion amended under D88 (met: 0.000M; total −0.175M against −0.415M). Tier 1 at the old β failed CommCare by 0.12 pp; under D89 β was refit alone (preregistered `e72b4b8`): β 58.0942, all Tier 1 gates pass, new L config installed. Backcasts 1 and 2 re-reported in three columns, not regraded ([Addendum 3](docs/research/designs/d86_family_medicaid_fix_design.md#addendum-3-december-12-2026-β-only-refit-under-d89-tier-1-passes-new-l)). Code, config and records uncommitted pending owner review. Next: Step 3, the v0.2 fixture for L.
 
 ## Next tasks (roadmap order; each closes on its stated gate)
 
@@ -25,7 +25,7 @@ Parallel, not blocking: three literature questions to scope a v0.3 carry-over re
 
 ## Fixed facts
 
-- **L lock.** [Config](choice_model/config/v02_literature.R) SHA-256 `9ce8923c31f9dd19804271a61c7c914725ebfe8c8535bb1af21aecc78375d079`, locked under D82a in `ccbdbc5`; β = 58.62, θ = 0.025. Phase 2 passed all gates on `460f2d0`.
+- **L lock.** [Config](choice_model/config/v02_literature.R) SHA-256 `88c95418fc8a4ec4e2fa5999baaa5ccd718b096d35a2c4ab70893e6491c87935` on the D87 code (D89); β = 58.0942, θ = 0.025. Old lock (β 58.6222, `9ce8923c…d079`, `ccbdbc5`) carries the graded Phase 3 record and the D81 forecasts.
 - **Prospective tests.** D81 2027 forecasts frozen in `c3ff448`, corrected under Addendum 1 (`results/validation_v2/prospective_2027_forecasts_addendum1.csv`): US Marketplace 14.53M (2026 level 15.22M), individual market 17.73M (18.49M), work-requirement losses −40.2% (IA), −35.1% (MT), −34.1% (NE). After D85 these and ARPA are the only held-out tests, for both calibrations.
 - **Backcast inputs.** `asec2025_persons_v6.rds` plus staged 2025 wealth, price, and design inputs (`61e9391`). [Build and audit](docs/research/results/phase2_structural_verification.md#2025-backcast-base)
 - **Governance.** `archive/v0.1.10-d72` preserves `6aee801`. One v0.2 fixture, for L, created in Step 3; replacements need an owner ruling. Seek technical review before a foundation pitch.
