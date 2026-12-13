@@ -72,3 +72,6 @@ scratch/anch_last.csv
 
 # --- Regenerable rendered Quarto report (rebuild via quarto render) ---
 pgm_r/pgm_replication_report.html
+
+# --- Local NotebookLM drag-and-drop bundle ---
+notebook_export/
