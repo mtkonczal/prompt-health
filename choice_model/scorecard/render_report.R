@@ -159,11 +159,11 @@ build_reality_svg <- function(dt) {
 }
 
 # ---- 3. Helper: build inline SVG cross-model insured comparison chart ----
-policy_order <- c("eptc_perm", "eptc_temp", "pl119_reversal", "public_option", "medicare_buyin", "medikids")
+policy_order <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin", "medikids")
 policy_short <- c(
   eptc_perm = "ePTC Extension (Permanent)",
   eptc_temp = "ePTC Extension (Through 2028)",
-  pl119_reversal = "P.L. 119-21 (OBBBA) Health",
+  pl119_wr_rd = "P.L. 119-21 work req. + redeterm.",
   public_option = "Public Option",
   medicare_buyin = "Medicare Buy-In (Age 55+)",
   medikids = "MediKids (Ages 0-18)"
@@ -357,14 +357,16 @@ po_a_text <- if (po_a_done) {
 }
 
 cross_model_html <- paste0(
-  '<p>These comparisons are not like for like, so read them for direction and rough size. PROMPT reports a steady state on the 2026 population, one year at a time, in 2026 dollars. CBO&#39;s federal costs are ten-year averages in nominal dollars, and its coverage numbers are for a specific year (2028 for the temporary extension, 2034 for P.L. 119-21). Coverage uses the ESI-priority convention: a person with employer coverage and Medicaid counts once, as ESI. That choice matters a lot for MediKids.</p>',
+  '<p>These comparisons are not like for like, so read them for direction and rough size. PROMPT reports a steady state on the 2026 population, one year at a time, in 2026 dollars. CBO&#39;s federal costs are ten-year averages in nominal dollars, and its coverage numbers are for a specific year (2028 for the temporary extension, 2034 for P.L. 119-21). Coverage uses the ESI-priority convention: a person with employer coverage and Medicaid counts once, as ESI. CBO counts that person in both. The choice changes the Medicaid count for MediKids, not the ESI count.</p>',
 
-  sprintf('<p><strong>Enhanced credits are where the prototype does best.</strong> On the temporary extension, L gains %s million insured against CBO&#39;s +4.0 million, and L and A bracket CBO&#39;s Marketplace gain (%s and %s million against +6.2 million). On the permanent extension, L lands at %s million against CBO&#39;s +3.4 million and Urban&#39;s +4.9 million; A is lower at %s million. Both calibrations get the ordering right: the temporary extension insures more people than the permanent one, as in CBO, because employers drop fewer offers when credits are scheduled to end (%s million offers lost under permanent L, %s million under temporary L). The Medicaid spillover (%s to %s million) matches CBO and Urban (+0.4 to +0.5 million).</p>',
+  sprintf('<p><strong>Enhanced credits are where the prototype does best.</strong> On the temporary extension, L gains %s million insured against CBO&#39;s +4.0 million, and L and A bracket CBO&#39;s Marketplace gain (%s and %s million against +6.2 million). On the permanent extension, L lands at %s million against CBO&#39;s +3.4 million and Urban&#39;s +4.9 million; A is lower at %s million. Both calibrations get the ordering right: the temporary extension insures more people than the permanent one, as in CBO, because employers drop fewer offers when credits are scheduled to end (%s million offers lost under permanent L, %s million under temporary L). Under ESI priority the Medicaid spillover (%s to %s million) matches CBO and Urban (+0.4 to +0.5 million). Counted CBO&#39;s way it is smaller, %s to %s million: part of the ESI-priority gain is children who already had Medicaid alongside a parent&#39;s employer plan and drop the employer plan, and CBO&#39;s count had them in Medicaid all along.</p>',
           m1(sv("eptc_temp", "L", "d_insured_m")), m1(sv("eptc_temp", "L", "d_mkt_m")), m1(sv("eptc_temp", "A", "d_mkt_m")),
           m1(sv("eptc_perm", "L", "d_insured_m")), m1(sv("eptc_perm", "A", "d_insured_m")),
           m2(sv("eptc_perm", "L", "offers_lost_m")), m2(sv("eptc_temp", "L", "offers_lost_m")),
           m1(min(sapply(c("eptc_perm", "eptc_temp"), function(p) min(sv(p, "L", "d_mcd_m"), sv(p, "A", "d_mcd_m"))))),
-          m1(max(sapply(c("eptc_perm", "eptc_temp"), function(p) max(sv(p, "L", "d_mcd_m"), sv(p, "A", "d_mcd_m")))))),
+          m1(max(sapply(c("eptc_perm", "eptc_temp"), function(p) max(sv(p, "L", "d_mcd_m"), sv(p, "A", "d_mcd_m"))))),
+          m1(min(sapply(c("eptc_perm", "eptc_temp"), function(p) min(sv(p, "L", "d_mcd_any_m"), sv(p, "A", "d_mcd_any_m"))))),
+          m1(max(sapply(c("eptc_perm", "eptc_temp"), function(p) max(sv(p, "L", "d_mcd_any_m"), sv(p, "A", "d_mcd_any_m")))))),
 
   sprintf('<p>Two misses show up on every credit run. ESI falls too much: %s million in L and %s million in A under the permanent extension, roughly double CBO&#39;s 3.5 million and Urban&#39;s 3.2 million. The excess comes from the employer offer module, which is calibrated to Abraham-Feldman-Graven elasticities and drops %s to %s million offers once credits are permanent. Benchmark premiums also fall too little, %s to %s percent against CBO&#39;s -7.6 to -9.0 and Urban&#39;s -5.7. The model reprices only for the risk mix of people who actually move, and most of its new Marketplace enrollees come out of ESI rather than uninsurance (%s million into the Marketplace, %s million out of ESI under permanent L), so the pool improves less than it would if entrants were mostly the healthy uninsured. One-year federal cost (%s in A, %s in L) runs above CBO&#39;s ten-year average of about $35 billion a year, the direction you would expect from the larger ESI-to-Marketplace shift.</p>',
           ma(sv("eptc_perm", "L", "d_esi_m")), ma(sv("eptc_perm", "A", "d_esi_m")),
@@ -373,14 +375,15 @@ cross_model_html <- paste0(
           ma(sv("eptc_perm", "L", "d_mkt_m")), ma(sv("eptc_perm", "L", "d_esi_m")),
           b0(sv("eptc_perm", "A", "net_fed_1yr_b")), b0(sv("eptc_perm", "L", "net_fed_1yr_b"))),
 
-  sprintf('<p><strong>P.L. 119-21 is a scope miss more than a behavioral one.</strong> PROMPT switches on only Medicaid work requirements and semi-annual redeterminations. Both calibrations put the coverage loss at about %s million, with Medicaid down %s million and federal Medicaid spending down about %s a year. CBO&#39;s -10.9 million for 2034 also counts Marketplace integrity rules (-3.0 million on its Marketplace line) and other provisions the prototype leaves off, which is why PROMPT&#39;s Marketplace change is near zero. L and A agree within 0.1 million because losing eligibility is mechanical; the price coefficient barely enters.</p>',
-          ma(sv("pl119_reversal", "L", "d_insured_m")), ma(sv("pl119_reversal", "L", "d_mcd_m")), b0(sv("pl119_reversal", "L", "net_fed_1yr_b"))),
+  sprintf('<p><strong>P.L. 119-21 is close once the scope matches.</strong> PROMPT scores only two provisions: the Medicaid work requirement (sec. 71119) and six-month redeterminations (sec. 71107). CBO scored those same two at +5.3 million and +0.7 million uninsured in 2034, about 6.0 million together. Both calibrations put the loss at %s million, with Medicaid down %s million and federal Medicaid spending down about %s a year. CBO&#39;s -10.9 million for the full law also counts Marketplace integrity rules and other provisions the prototype leaves off, which is why PROMPT&#39;s Marketplace change is near zero against CBO&#39;s -3.0 million. L and A agree within 0.1 million because losing eligibility is mechanical and the price coefficient barely enters. CBO&#39;s ten-year savings for the two provisions ($375 billion over 2025 to 2034, starting in 2027) are not comparable to PROMPT&#39;s one-year steady state.</p>',
+          ma(sv("pl119_wr_rd", "L", "d_insured_m")), ma(sv("pl119_wr_rd", "L", "d_mcd_m")), b0(sv("pl119_wr_rd", "L", "net_fed_1yr_b"))),
 
-  sprintf('<p><strong>The public option is the clearest miss.</strong> Under L the insured gain (+%s million) lands just under the bottom of the +0.3 to +1.8 million envelope, but the composition is far off. ESI falls %s million and off-Marketplace nongroup coverage rises %s million, where the envelope has fewer than 0.5 million leaving ESI. The private silver premium drops %s percent. (For this row the premium column is private silver, not the credit benchmark, which falls at least as much.) That makes unsubsidized nongroup coverage cheap relative to employer plans, workers move, and the offer module amplifies it by dropping %s million offers even with no employer access to the public plan. Federal cost falls by %s a year, mostly from smaller credits (%s) and tax revenue from people leaving tax-excluded ESI (%s). %s The inner CSR loading loop hit its 60-iteration cap at several trial premium levels (largest gap 1.7e-4), and the L and A runs took 2.4 and 1.9 hours, so treat this row as the least settled.</p>',
+  sprintf('<p><strong>The public option is the clearest miss.</strong> Under L the insured gain (+%s million) lands just under the bottom of the +0.3 to +1.8 million envelope, but the composition is far off. ESI falls %s million and off-Marketplace nongroup coverage rises %s million, where the envelope has fewer than 0.5 million leaving ESI. The private silver premium drops %s percent. (For this row the premium column is private silver, not the credit benchmark, which falls at least as much.) That makes unsubsidized nongroup coverage cheap relative to employer plans, workers move, and the offer module amplifies it by dropping %s million offers even with no employer access to the public plan. Federal cost falls by %s a year: smaller credits (%s), tax revenue from people leaving tax-excluded ESI (%s), and the Basic Health Program and Section 1332 lines (%s). %s The inner CSR loading loop hit its 60-iteration cap at several trial premium levels (largest gap 1.7e-4), and the L and A runs took %.1f and %.1f hours, so treat this row as the least settled.</p>',
           m2(sv("public_option", "L", "d_insured_m")), ma(sv("public_option", "L", "d_esi_m")), ma(sv("public_option", "L", "d_off_m")),
           ma(sv("public_option", "L", "bench_pct")), m2(sv("public_option", "L", "offers_lost_m")),
-          b0(sv("public_option", "L", "net_fed_1yr_b")), fmt_dollar(sv("public_option", "L", "ptc_change_b")), fmt_dollar(sv("public_option", "L", "esi_excl_b")),
-          po_a_text),
+          b0(sv("public_option", "L", "net_fed_1yr_b")), fmt_dollar(sv("public_option", "L", "ptc_gross_b")), fmt_dollar(sv("public_option", "L", "esi_excl_b")),
+          fmt_dollar(sv("public_option", "L", "bhp_1332_b")), po_a_text,
+          sv("public_option", "L", "elapsed_s") / 3600, sv("public_option", "A", "elapsed_s") / 3600),
 
   sprintf('<p><strong>Medicare buy-in looks reasonable.</strong> Take-up is %s million in L and %s million in A, inside the 1.5 to 4.5 million envelope, and the insured gain (%s and %s million) sits at the top of the +0.2 to +1.0 million range. ESI falls less than the envelope midpoint (%s million against 0.8 million) because this run holds employer offers fixed, so no firm drops coverage in response. The ACA benchmark barely moves (%s to %s percent against about -2 percent), since the buy-in pulls only %s to %s million people out of the Marketplace. Net federal cost is %s to %s a year.</p>',
           m2(sv("medicare_buyin", "L", "d_mbi_m")), m2(sv("medicare_buyin", "A", "d_mbi_m")),
@@ -390,11 +393,17 @@ cross_model_html <- paste0(
           m2(-sv("medicare_buyin", "A", "d_mkt_m")), m2(-sv("medicare_buyin", "L", "d_mkt_m")),
           b0(sv("medicare_buyin", "A", "net_fed_1yr_b")), b0(sv("medicare_buyin", "L", "net_fed_1yr_b"))),
 
-  sprintf('<p><strong>MediKids misses partly by construction.</strong> The benchmark assumes most privately insured children move to MediKids (+19 million Medicaid, -15 million ESI). PROMPT shows Medicaid up only %s to %s million and ESI up %s to %s million. Under the ESI-priority convention a child who keeps a parent&#39;s employer plan and also enrolls in MediKids still counts as ESI, and the model lets families keep employer coverage rather than forcing substitution. The dollars tell a different story than the headcount: federal Medicaid spending rises %s to %s a year, partly because the ledger charges 25 percent of full child cost for each dual-enrolled child as secondary-payer wraparound. Net federal cost (%s to %s) also includes the ledger&#39;s 100 percent FMAP adjustment for newly eligible children, which the table does not break out. A proper MediKids comparison needs the any-source coverage split, which this scorecard does not yet save.</p>',
-          m1(sv("medikids", "L", "d_mcd_m")), m1(sv("medikids", "A", "d_mcd_m")),
-          m1(sv("medikids", "A", "d_esi_m")), m1(sv("medikids", "L", "d_esi_m")),
+  sprintf('<p><strong>MediKids gets Medicaid enrollment right and the employer side wrong.</strong> Its comparison row is a stylized envelope, not a published score: +19 million Medicaid, with most privately insured children leaving employer plans (-15 million ESI). Under ESI priority PROMPT shows Medicaid up only %s to %s million. Counted the way CBO counts, with a child who has both sources counted in each, Medicaid rises %s to %s million, bracketing the envelope, because %s to %s million children hold both. ESI does not fall under either convention; it rises %s to %s million. The model lets families add MediKids and keep the employer plan, so it has no channel for the mass exit from employer coverage that the envelope assumes. Federal Medicaid spending rises %s to %s a year, partly because the ledger charges 25 percent of full child cost for each dual-enrolled child as secondary-payer wraparound, and the 100 percent FMAP adjustment for newly eligible children adds %s to %s more, for a net cost of %s to %s. One change in meaning: these runs use the as-written credit rule (IRC 36B(c)(2)(D)), under which a child eligible for MediKids keeps Marketplace credit eligibility unless enrolled, because the family-coverage variant refuses the stricter rule that bars the credit on eligibility alone.</p>',
+          ma(sv("medikids", "L", "d_mcd_m")), ma(sv("medikids", "A", "d_mcd_m")),
+          ma(sv("medikids", "L", "d_mcd_any_m")), ma(sv("medikids", "A", "d_mcd_any_m")),
+          m2(sv("medikids", "L", "d_dual_m")), m2(sv("medikids", "A", "d_dual_m")),
+          ma(sv("medikids", "A", "d_esi_m")), ma(sv("medikids", "L", "d_esi_m")),
           b0(sv("medikids", "L", "mcd_fed_b")), b0(sv("medikids", "A", "mcd_fed_b")),
+          b0(sv("medikids", "L", "fmap100_b")), b0(sv("medikids", "A", "fmap100_b")),
           b0(sv("medikids", "L", "net_fed_1yr_b")), b0(sv("medikids", "A", "net_fed_1yr_b"))),
+
+  sprintf('<p><strong>The federal ledger closes on every row.</strong> Net cost is the ledger&#39;s PTC gross line plus Medicaid, the ESI exclusion offset, and any module lines that are switched on: Basic Health Program and Section 1332 pass-through (on in both calibrations), the MediKids FMAP adjustment, the public plan backstop and start-up outlay, and the Medicare buy-in pool. The largest gap between net cost and the sum of those lines across all %d rows is %s. Every line, including memo lines that stay out of the net, is in policy_scores_ledger.csv. The earlier version of this scorecard saved only the PTC, Medicaid, and ESI columns, so they missed net cost by the Basic Health Program and Section 1332 lines (-$2.2 to +$0.4 billion) and, for MediKids, the FMAP adjustment.</p>',
+          nrow(scores), if (all(is.na(scores$ledger_residual_b))) "n/a" else { r <- max(abs(scores$ledger_residual_b), na.rm = TRUE); if (r < 5e-4) "zero to rounding" else sprintf("$%.3f billion", r) }),
 
   '<p>The pattern across all six runs: PROMPT gets coverage levels for credit changes roughly right, and its employer side is too responsive. Whenever a policy makes nongroup coverage cheaper relative to ESI, the offer module moves too many people out of employer plans, and that one channel drives the ESI, premium, and cost misses on enhanced credits and the public option. None of these misses were tuned away; L and A are the same locked calibrations used for the reality checks above.</p>'
 )
@@ -670,7 +679,7 @@ code {
   <div class="fig-title">Change in insured population across six policy scenarios</div>
   <div class="fig-sub">Millions of under-65 people, ESI-priority convention; PROMPT L and A versus CBO or institutional reference</div>
   ', build_policy_svg(bench, scores), '
-  <figcaption>Sources: CBO letters 60437, 61734, S. 3385, and H.R. 1; Urban HIPSM (Sep 2025); institutional envelopes from results/scorecard_v02/benchmarks.csv. PROMPT runs from results/scorecard_v02/policy_scores.csv.</figcaption>
+  <figcaption>Sources: CBO letters 60437, 61734, S. 3385, H.R. 1, and 61837; Urban HIPSM (Sep 2025); institutional envelopes from results/scorecard_v02/benchmarks.csv. PROMPT runs from results/scorecard_v02/policy_scores.csv.</figcaption>
 </figure>
 
 <div class="wide">
