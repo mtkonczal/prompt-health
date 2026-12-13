@@ -1,9 +1,0 @@
-# D81 prospective expectations for 2027
-
-Use the dates, sources and coverage universes in the paired decisions. Marketplace effectuation counts people with active paid coverage. The locked model predicts equilibrium enrollment. Auto-renewal, point-in-year attrition and premiums not paid can produce February or June differences from that stock proxy. Off-exchange substitution can make the individual-market change less negative than the Marketplace-only change. Compare same months and retain the two signed errors separately.
-
-Medicaid work requirements make continued eligibility harder. The existing switch predicts fewer expansion adults on Medicaid than its same-vintage no-switch counterfactual. Administrative closures and failures of the activity screen are distinct model channels. The direct CMS renewal counts will measure realized closures under actual exclusions and rollout timing. The static model can imply a larger eligible-loss share than a system still phasing in renewals. Report the exposure and denominators before interpreting a size discrepancy. Keep missing indicators pending. The 2027 grading record will use future releases with the locked specification and no recalibration.
-
-## Addendum 1 (December 11, 2026)
-
-Two code corrections found after the original results were committed change input handling only, with no change to the config or any parameter. The national Marketplace and individual-market forecasts come from the no-switch arm and are expected to be unchanged. The state work-requirement losses used a switch arm with unscaled 2026 benchmarks on rows with a rating-area benchmark, so they may change in the corrected file. The mechanism expectations above are unchanged: the switch predicts fewer expansion-adult Medicaid enrollees than the same-input no-switch counterfactual. The corrected file is the graded record.

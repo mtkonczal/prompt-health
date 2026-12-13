@@ -2,9 +2,9 @@ suppressPackageStartupMessages(library(data.table))
 data.table::setDTthreads(1L)
 for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 
-prm <- cm_params_from_config("choice_model/config/rebaseline_phase1.R")
+prm <- cm_params_from_config("choice_model/config/v02_literature.R")
 stopifnot(prm$spend_scale == 1, prm$ledger_dual_cost_share == .25, prm$ledger_state_fmap, prm$ledger_bhp_1332,
-          basename(prm$base_file) == "asec2026_persons_v6.rds")
+          basename(prm$base_file) == "asec2026_persons_v6_areas.rds")
 
 rates <- ledger_state_fmap()
 per <- ledger_medicaid_per_enrollee()

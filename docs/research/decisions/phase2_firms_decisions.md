@@ -1,7 +1,0 @@
-# Phase 2 synthetic-firm comparison design
-
-December 9, 2026. D76 and D79 govern this build. Construct workers from the 2026 CPS ASEC civilian base and the public-use longest-job fields. The 2025 MEPS-IC tables provide establishment offer rates and an employee-weighted firm-size margin. The 2022 SUSB supplies an independent enterprise employment-size margin. The joint size, industry and low-wage offer rate is modeled from published margins. Keep the reliability flags and standard errors, and pool unusable cells.
-
-Use CBO Working Paper 2021-15 Figures 6–8 as the source for the sorting mechanisms and report a comparison against the published pattern. These figures are design targets, so the comparisons are in-sample validation. The paper's underlying 2017 linked tax records and exact covariance matrices are confidential. Report the CPS survey-weighted donor and coworker marginals, conditional coworker means and dispersion, and a comparison to the archived wage-cell method. Keep the 2026 wage amounts nominal and report CBO's 2017 dollar data separately.
-
-Use a stylized, fixed worker WTP shock for the firm-compression check. Give a $1,000 decline to workers at 100–138% FPL in nonexpansion states and zero to all others. This exploratory check tests aggregation and the small-firm tail. It is neither a Medicaid expansion score nor a comparison with CBO's policy response. Phase 3 backcasts and Phase 4 policy scores require separate registrations before execution.
