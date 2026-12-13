@@ -221,14 +221,478 @@ build_policy_slide_svg <- function() {
   paste(parts, collapse = "\n")
 }
 
+# ---- 5b. Prototype A (Tab 3): Five Proposals Coverage Channels & Net Cost ----
+build_proposals_protoA_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  titles <- c(
+    "Permanent ACA Enhanced Credits",
+    "3-Year ACA Enhanced Credits (2028)",
+    "P.L. 119-21 Work Rules & 6-Mo Checks",
+    "Public Option (ACA Marketplace)",
+    "Medicare Buy-In (Age 55+)"
+  )
+  whys <- c(
+    "Net +$49.7B: big PTC surge (+$67.1B) partly offset by -$19.1B ESI tax gain",
+    "Net +$45.3B: smaller ESI drop (-3.9M) means higher insured (+3.9M) than permanent",
+    "Net -$57.0B: Medicaid cuts (-$57.1B); credit bar keeps losers uninsured (+5.3M)",
+    "Net -$34.2B: -18% silver drop shrinks PTC (-$17.3B) + large ESI tax gain (-$15.6B)",
+    "Net +$9.4B: 2.68M enroll in buy-in; +$9.7B PTC used on buy-in, self-financing pool"
+  )
+  dt <- data.table(
+    pid = pids, title = titles, why = whys,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    mkt = vapply(pids, function(p) get_sc(p, "d_mkt_m"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "d_esi_m"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "d_mcd_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1))
+  )
+
+  w <- 920; row_h <- 88; top_m <- 52; bot_m <- 38; left_m <- 235; mid_r <- 630; right_l <- 660
+  h <- top_m + nrow(dt) * row_h + bot_m
+  # Coverage axis: -8M to +11M
+  sx <- function(v) left_m + (v - (-8)) / (11 - (-8)) * (mid_r - left_m)
+  x0 <- sx(0)
+  # Cost axis: -$65B to +$60B (leave 60px right margin for +$49.7B label)
+  sc <- function(v) right_l + (v - (-65)) / (60 - (-65)) * (w - 60 - right_l)
+  xc0 <- sc(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype A: Who gets covered and 1-year net federal cost across five health proposals">', w, h))
+  parts <- c(parts,
+    '<rect x="0" y="6" width="11" height="10" fill="#0f5c66"/><text x="16" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">Total Insured</text>',
+    '<rect x="108" y="6" width="11" height="10" fill="#2f7eb2"/><text x="124" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Marketplace</text>',
+    '<rect x="208" y="6" width="11" height="10" fill="#d55e00"/><text x="224" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Employer (ESI)</text>',
+    '<rect x="322" y="6" width="11" height="10" fill="#7c4d8b"/><text x="338" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Medicaid</text>',
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">COVERAGE CHANNELS (MILLIONS)</text>', (left_m + mid_r)/2),
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">1-YR NET COST ($B)</text>', (right_l + w - 60)/2)
+  )
+
+  for (tk in c(-8, -4, 0, 4, 8)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', x, h - bot_m + 16, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sc(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, h - bot_m + 16, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- top_m + (i - 1) * row_h
+    if (i > 1) {
+      parts <- c(parts, sprintf('<line x1="0" y1="%.1f" x2="%d" y2="%.1f" stroke="#e3ecec" stroke-width="1"/>', y0, w, y0))
+    }
+    # Left title + plain-English why underneath
+    parts <- c(parts,
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16191d">%s</text>', y0 + 22, esc(r$title)),
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#4e5c5e">%s</text>', y0 + 78, esc(r$why))
+    )
+    # 4 coverage bars
+    bars <- list(
+      list(v = r$ins, col = "#0f5c66", dy = 10),
+      list(v = r$mkt, col = "#2f7eb2", dy = 23),
+      list(v = r$esi, col = "#d55e00", dy = 36),
+      list(v = r$mcd, col = "#7c4d8b", dy = 49)
+    )
+    for (b in bars) {
+      xv <- sx(b$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="9.5" fill="%s"/>', min(x0, xv), y0 + b$dy, max(1.5, abs(xv - x0)), b$col))
+      if (abs(b$v) >= 0.25) {
+        tx <- if (b$v >= 0) xv + 4 else xv - 4
+        anc <- if (b$v >= 0) "start" else "end"
+        parts <- c(parts, sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="%s">%+.1f</text>', tx, y0 + b$dy + 8.5, anc, b$col, b$v))
+      }
+    }
+    # Cost bar
+    xc <- sc(r$net)
+    ccol <- if (r$net >= 0) "#d55e00" else "#0f5c66"
+    parts <- c(parts,
+      sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="18" fill="%s"/>', min(xc0, xc), y0 + 25, max(2, abs(xc - xc0)), ccol),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="%s">%s</text>',
+              if (r$net >= 0) xc + 5 else xc - 5, y0 + 38, if (r$net >= 0) "start" else "end", ccol, fmt_dollar(r$net))
+    )
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 5c. Prototype B (Tab 3): Cost-vs-Coverage Scatter + Federal Dollar Drivers ----
+build_proposals_protoB_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  lbls <- c("Perm. ePTC", "3-Yr ePTC", "P.L. 119-21", "Public Option", "Buy-In 55+")
+  dt <- data.table(
+    pid = pids, lbl = lbls,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1)),
+    ptc = vapply(pids, function(p) get_sc(p, "ptc_gross_b"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "mcd_fed_b"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "esi_excl_b"), numeric(1))
+  )
+
+  w <- 920; h <- 310
+  # Left scatter: x = net cost (-70 to +65), y = d_insured (-6.5 to +5.5)
+  sx <- function(v) 65 + (v - (-70)) / (65 - (-70)) * (430 - 65)
+  sy <- function(v) 260 - (v - (-6.5)) / (5.5 - (-6.5)) * (260 - 52)
+  # Right ledger driver bars: x = -65 to +75
+  sr <- function(v) 585 + (v - (-65)) / (75 - (-65)) * (895 - 585)
+  xr0 <- sr(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype B: Cost versus coverage scatter and federal budget drivers across five proposals">', w, h))
+  parts <- c(parts,
+    '<text x="0" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Coverage gained vs. 1-year federal cost</text>',
+    '<text x="485" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Where the federal dollars come from ($B)</text>',
+    '<rect x="485" y="29" width="11" height="9" fill="#2f7eb2"/><text x="500" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">PTC credits</text>',
+    '<rect x="572" y="29" width="11" height="9" fill="#7c4d8b"/><text x="587" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">Medicaid</text>',
+    '<rect x="652" y="29" width="11" height="9" fill="#e0a81e"/><text x="667" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">ESI tax offset</text>'
+  )
+
+  # Scatter axes & quadrants
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (tk in c(-6, -4, -2, 0, 2, 4)) {
+    y <- sy(tk)
+    parts <- c(parts,
+      sprintf('<line x1="65" y1="%.1f" x2="430" y2="%.1f" stroke="%s" stroke-width="%s"/>', y, y, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="58" y="%.1f" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', y + 4, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  parts <- c(parts,
+    '<text x="247" y="296" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">1-Year Net Federal Cost (deficit-increasing right)</text>',
+    '<text x="78" y="66" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0f5c66">More insured, saves $ </text>',
+    '<text x="424" y="66" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">More insured, costs $</text>',
+    '<text x="78" y="252" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#d55e00">Fewer insured, saves $</text>'
+  )
+
+  # Plot scatter dots with clean manual label offsets (zero collision with quadrant labels)
+  offs <- list(
+    eptc_perm      = c(dx = -9, dy = 16, anc = "end"),
+    eptc_temp      = c(dx = -10, dy = 3, anc = "end"),
+    pl119_wr_rd    = c(dx = 10, dy = -10, anc = "start"),
+    public_option  = c(dx = 0,  dy = -11, anc = "middle"),
+    medicare_buyin = c(dx = 10, dy = 4, anc = "start")
+  )
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    x <- sx(r$net); y <- sy(r$ins); o <- offs[[r$pid]]
+    parts <- c(parts,
+      sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="#0f5c66"/>', x, y),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">%s</text>', x + as.numeric(o[["dx"]]), y + as.numeric(o[["dy"]]), o[["anc"]], esc(r$lbl))
+    )
+  }
+
+  # Right panel grid + 3 bars per policy (PTC, MCD, ESI offset)
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sr(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- 56 + (i - 1) * 41
+    parts <- c(parts, sprintf('<text x="485" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#16191d">%s</text>', y0 + 18, esc(r$lbl)))
+    comps <- list(list(v = r$ptc, col = "#2f7eb2", dy = 0), list(v = r$mcd, col = "#7c4d8b", dy = 10), list(v = r$esi, col = "#e0a81e", dy = 20))
+    for (c1 in comps) {
+      if (!is.finite(c1$v) || abs(c1$v) < 0.3) next
+      xv <- sr(c1$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="8" fill="%s"/>', min(xr0, xv), y0 + c1$dy, max(1.5, abs(xv - xr0)), c1$col))
+    }
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 4b. Slide Graphic 2b (Tab 2): Real-World Shares & Non-Fitted Checks (0-100%) ----
+build_shares_slide_svg <- function() {
+  rows <- data.table(
+    title = c(
+      "2023-24 Medicaid unwinding: share uninsured",
+      "ACA Medicaid expansion: share from uninsured",
+      "2023-24 ACS age mix >400% poverty (ages 50-64)",
+      "Child public-coverage crowd-out share"
+    ),
+    source_why = c(
+      "REALITY (KFF unwinding survey): 43.4% became uninsured",
+      "CBO 61377 (expansion repeal): 38% to 56% uninsured share",
+      "REALITY (ACS 2023-24 direct purchasers): 35.3% (+/-5 pp)",
+      "Non-fitted literature check: 25% to 55% crowd-out band"
+    ),
+    val_P = c(69.92, 62.8, 36.2, 53.76),
+    obs_mid = c(43.4, 47.0, 35.3, 40.0),
+    obs_lo  = c(38.4, 38.0, 30.3, 25.0),
+    obs_hi  = c(48.4, 56.0, 40.3, 55.0),
+    verdict = c(
+      "High (low ESI shift)",
+      "Slightly high (low ESI)",
+      "Hit (within 0.9 pp)",
+      "Hit (inside band)"
+    ),
+    hit = c(FALSE, FALSE, TRUE, TRUE)
+  )
+
+  w <- 920; row_h <- 58; top_m <- 38; bot_m <- 42; left_m <- 300; right_m <- 148
+  h <- top_m + nrow(rows) * row_h + bot_m
+  xmin <- 0; xmax <- 85
+  sx <- function(v) left_m + (v - xmin) / (xmax - xmin) * (w - left_m - right_m)
+  ticks <- seq(0, 80, by = 20)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Additional real-world share checks: Medicaid unwinding, ACS age mix, and child crowd-out">', w, h))
+  parts <- c(parts,
+    '<circle cx="14" cy="14" r="6.5" fill="#0f5c66"/><text x="27" y="18" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT (v0.2)</text>',
+    '<rect x="155" y="8" width="20" height="12" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/><line x1="165" y1="6" x2="165" y2="22" stroke="#16191d" stroke-width="2"/><text x="183" y="18" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4e5c5e">Observed share &amp; target band</text>'
+  )
+  for (tk in ticks) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m - 4, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" fill="#4e5c5e">%d%%</text>', x, h - bot_m + 18, tk)
+    )
+  }
+  parts <- c(parts,
+    sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4e5c5e">Share (percent, 0%% to 80%%)</text>', sx(40), h - 6)
+  )
+  for (i in seq_len(nrow(rows))) {
+    r <- rows[i]
+    yc <- top_m + (i - 0.5) * row_h
+    if (i > 1) {
+      parts <- c(parts, sprintf('<line x1="0" y1="%.1f" x2="%d" y2="%.1f" stroke="#eef3f3" stroke-width="1"/>', top_m + (i - 1) * row_h, w, top_m + (i - 1) * row_h))
+    }
+    parts <- c(parts,
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">%s</text>', yc - 3, esc(r$title)),
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s</text>', yc + 13, esc(r$source_why))
+    )
+    xlo <- sx(r$obs_lo); xhi <- sx(r$obs_hi); xm <- sx(r$obs_mid); xP <- sx(r$val_P)
+    parts <- c(parts,
+      sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="18" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/>', xlo, yc - 9, max(3, xhi - xlo)),
+      sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#16191d" stroke-width="2"/>', xm, yc - 11, xm, yc + 11),
+      sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="#0f5c66"/>', xP, yc),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">%.1f%%</text>', xP, yc - 12, r$val_P)
+    )
+    vcol <- if (r$hit) "#0f5c66" else "#d55e00"
+    parts <- c(parts,
+      sprintf('<text x="%d" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="%s">%s</text>', w - right_m + 14, yc + 4, vcol, esc(r$verdict))
+    )
+  }
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 5b. Prototype A (Tab 3): Five Proposals Coverage Channels & Net Cost ----
+build_proposals_protoA_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  titles <- c(
+    "Permanent ACA Enhanced Credits",
+    "3-Year ACA Enhanced Credits (2028)",
+    "P.L. 119-21 Work Rules & 6-Mo Checks",
+    "Public Option (ACA Marketplace)",
+    "Medicare Buy-In (Age 55+)"
+  )
+  whys <- c(
+    "Net +$49.7B: big PTC surge (+$67.1B) partly offset by -$19.1B ESI tax gain",
+    "Net +$45.3B: smaller ESI drop (-3.9M) means higher insured (+3.9M) than permanent",
+    "Net -$57.0B: Medicaid cuts (-$57.1B); credit bar keeps losers uninsured (+5.3M)",
+    "Net -$34.2B: -18% silver drop shrinks PTC (-$17.3B) + large ESI tax gain (-$15.6B)",
+    "Net +$9.4B: 2.68M enroll in buy-in; +$9.7B PTC used on buy-in, self-financing pool"
+  )
+  dt <- data.table(
+    pid = pids, title = titles, why = whys,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    mkt = vapply(pids, function(p) get_sc(p, "d_mkt_m"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "d_esi_m"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "d_mcd_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1))
+  )
+
+  w <- 920; row_h <- 88; top_m <- 52; bot_m <- 38; left_m <- 235; mid_r <- 630; right_l <- 660
+  h <- top_m + nrow(dt) * row_h + bot_m
+  # Coverage axis: -8M to +11M
+  sx <- function(v) left_m + (v - (-8)) / (11 - (-8)) * (mid_r - left_m)
+  x0 <- sx(0)
+  # Cost axis: -$65B to +$60B (leave 60px right margin for +$49.7B label)
+  sc <- function(v) right_l + (v - (-65)) / (60 - (-65)) * (w - 60 - right_l)
+  xc0 <- sc(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype A: Who gets covered and 1-year net federal cost across five health proposals">', w, h))
+  parts <- c(parts,
+    '<rect x="0" y="6" width="11" height="10" fill="#0f5c66"/><text x="16" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">Total Insured</text>',
+    '<rect x="108" y="6" width="11" height="10" fill="#2f7eb2"/><text x="124" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Marketplace</text>',
+    '<rect x="208" y="6" width="11" height="10" fill="#d55e00"/><text x="224" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Employer (ESI)</text>',
+    '<rect x="322" y="6" width="11" height="10" fill="#7c4d8b"/><text x="338" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Medicaid</text>',
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">COVERAGE CHANNELS (MILLIONS)</text>', (left_m + mid_r)/2),
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">1-YR NET COST ($B)</text>', (right_l + w - 60)/2)
+  )
+
+  for (tk in c(-8, -4, 0, 4, 8)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', x, h - bot_m + 16, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sc(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, h - bot_m + 16, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- top_m + (i - 1) * row_h
+    if (i > 1) {
+      parts <- c(parts, sprintf('<line x1="0" y1="%.1f" x2="%d" y2="%.1f" stroke="#e3ecec" stroke-width="1"/>', y0, w, y0))
+    }
+    # Left title + plain-English why underneath
+    parts <- c(parts,
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16191d">%s</text>', y0 + 22, esc(r$title)),
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#4e5c5e">%s</text>', y0 + 78, esc(r$why))
+    )
+    # 4 coverage bars
+    bars <- list(
+      list(v = r$ins, col = "#0f5c66", dy = 10),
+      list(v = r$mkt, col = "#2f7eb2", dy = 23),
+      list(v = r$esi, col = "#d55e00", dy = 36),
+      list(v = r$mcd, col = "#7c4d8b", dy = 49)
+    )
+    for (b in bars) {
+      xv <- sx(b$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="9.5" fill="%s"/>', min(x0, xv), y0 + b$dy, max(1.5, abs(xv - x0)), b$col))
+      if (abs(b$v) >= 0.25) {
+        tx <- if (b$v >= 0) xv + 4 else xv - 4
+        anc <- if (b$v >= 0) "start" else "end"
+        parts <- c(parts, sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="%s">%+.1f</text>', tx, y0 + b$dy + 8.5, anc, b$col, b$v))
+      }
+    }
+    # Cost bar
+    xc <- sc(r$net)
+    ccol <- if (r$net >= 0) "#d55e00" else "#0f5c66"
+    parts <- c(parts,
+      sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="18" fill="%s"/>', min(xc0, xc), y0 + 25, max(2, abs(xc - xc0)), ccol),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="%s">%s</text>',
+              if (r$net >= 0) xc + 5 else xc - 5, y0 + 38, if (r$net >= 0) "start" else "end", ccol, fmt_dollar(r$net))
+    )
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 5c. Prototype B (Tab 3): Cost-vs-Coverage Scatter + Federal Dollar Drivers ----
+build_proposals_protoB_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  lbls <- c("Perm. ePTC", "3-Yr ePTC", "P.L. 119-21", "Public Option", "Buy-In 55+")
+  dt <- data.table(
+    pid = pids, lbl = lbls,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1)),
+    ptc = vapply(pids, function(p) get_sc(p, "ptc_gross_b"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "mcd_fed_b"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "esi_excl_b"), numeric(1))
+  )
+
+  w <- 920; h <- 310
+  # Left scatter: x = net cost (-70 to +65), y = d_insured (-6.5 to +5.5)
+  sx <- function(v) 65 + (v - (-70)) / (65 - (-70)) * (430 - 65)
+  sy <- function(v) 260 - (v - (-6.5)) / (5.5 - (-6.5)) * (260 - 52)
+  # Right ledger driver bars: x = -65 to +75
+  sr <- function(v) 585 + (v - (-65)) / (75 - (-65)) * (895 - 585)
+  xr0 <- sr(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype B: Cost versus coverage scatter and federal budget drivers across five proposals">', w, h))
+  parts <- c(parts,
+    '<text x="0" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Coverage gained vs. 1-year federal cost</text>',
+    '<text x="485" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Where the federal dollars come from ($B)</text>',
+    '<rect x="485" y="29" width="11" height="9" fill="#2f7eb2"/><text x="500" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">PTC credits</text>',
+    '<rect x="572" y="29" width="11" height="9" fill="#7c4d8b"/><text x="587" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">Medicaid</text>',
+    '<rect x="652" y="29" width="11" height="9" fill="#e0a81e"/><text x="667" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">ESI tax offset</text>'
+  )
+
+  # Scatter axes & quadrants
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (tk in c(-6, -4, -2, 0, 2, 4)) {
+    y <- sy(tk)
+    parts <- c(parts,
+      sprintf('<line x1="65" y1="%.1f" x2="430" y2="%.1f" stroke="%s" stroke-width="%s"/>', y, y, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="58" y="%.1f" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', y + 4, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  parts <- c(parts,
+    '<text x="247" y="296" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">1-Year Net Federal Cost (deficit-increasing right)</text>',
+    '<text x="78" y="66" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0f5c66">More insured, saves $ </text>',
+    '<text x="424" y="66" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">More insured, costs $</text>',
+    '<text x="78" y="252" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#d55e00">Fewer insured, saves $</text>'
+  )
+
+  # Plot scatter dots with clean manual label offsets (zero collision with quadrant labels)
+  offs <- list(
+    eptc_perm      = c(dx = -9, dy = 16, anc = "end"),
+    eptc_temp      = c(dx = -10, dy = 3, anc = "end"),
+    pl119_wr_rd    = c(dx = 10, dy = -10, anc = "start"),
+    public_option  = c(dx = 0,  dy = -11, anc = "middle"),
+    medicare_buyin = c(dx = 10, dy = 4, anc = "start")
+  )
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    x <- sx(r$net); y <- sy(r$ins); o <- offs[[r$pid]]
+    parts <- c(parts,
+      sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="#0f5c66"/>', x, y),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">%s</text>', x + as.numeric(o[["dx"]]), y + as.numeric(o[["dy"]]), o[["anc"]], esc(r$lbl))
+    )
+  }
+
+  # Right panel grid + 3 bars per policy (PTC, MCD, ESI offset)
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sr(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- 56 + (i - 1) * 41
+    parts <- c(parts, sprintf('<text x="485" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#16191d">%s</text>', y0 + 18, esc(r$lbl)))
+    comps <- list(list(v = r$ptc, col = "#2f7eb2", dy = 0), list(v = r$mcd, col = "#7c4d8b", dy = 10), list(v = r$esi, col = "#e0a81e", dy = 20))
+    for (c1 in comps) {
+      if (!is.finite(c1$v) || abs(c1$v) < 0.3) next
+      xv <- sr(c1$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="8" fill="%s"/>', min(xr0, xv), y0 + c1$dy, max(1.5, abs(xv - xr0)), c1$col))
+    }
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
 # ---- 4. Slide Graphic 2 (Tab 2): Reality Checks (Fitted vs Real History) ----
 build_reality_slide_svg <- function() {
   rows <- data.table(
-    group = c("fit", "fit", "hist", "hist", "hist", "hist"),
+    group = c("fit", "fit", "hist", "hist", "hist", "hist", "hist"),
     title = c(
       "Massachusetts CommCare ($39/mo price hike)",
       "ACA Marketplace ($120/yr price hike)",
       "2026 subsidy expiration: all individual market",
+      "2026 subsidy expiration: Marketplace-only (Feb paid)",
       "2026 subsidy expiration: above 400% poverty cliff",
       "2018 silver loading: gross silver premium jump",
       "2018 silver loading: 250-400% poverty enrollment"
@@ -237,6 +701,7 @@ build_reality_slide_svg <- function() {
       "Academic study (Finkelstein et al.): -27% to -24% band",
       "Academic study (Tebaldi): -5.7% (+/-1 pp tolerance)",
       "REALITY (KFF June filings): -18.0% [band -22% to -10%]",
+      "REALITY (KFF/ASPE Feb paid): -11.9% observed drop",
       "REALITY (Families USA OEP): -34.7% [band -55% to -35%]",
       "REALITY (CMS filings): +11.4% [mechanical check +/-3 pp]",
       "REALITY (Drake et al.): +8% to +14% observed gain"
@@ -245,22 +710,24 @@ build_reality_slide_svg <- function() {
       t1_tbl[moment == "commcare_any_beta", L],
       t1_tbl[moment == "tebaldi_overall", L],
       b1_l[metric == "individual_market", value],
+      b1_l[metric == "marketplace", value],
       b1_l[metric == "marketplace_gt400", value],
       b2_l[metric == "gross_silver_premium", value],
       b2_l[metric == "marketplace_250_400", value]
     ),
-    obs_mid = c(-25.5, -5.68, -18.0, -34.7, 11.4, 11.0),
-    obs_lo  = c(-27.0, -6.68, -22.0, -55.0, 8.4, 8.0),
-    obs_hi  = c(-24.0, -4.68, -10.0, -35.0, 14.4, 14.0),
+    obs_mid = c(-25.5, -5.68, -18.0, -11.9, -34.7, 11.4, 11.0),
+    obs_lo  = c(-27.0, -6.68, -22.0, -14.9, -55.0, 8.4, 8.0),
+    obs_hi  = c(-24.0, -4.68, -10.0,  -8.9, -35.0, 14.4, 14.0),
     verdict = c(
       "Fitted (inside band)",
       "Fitted (inside band)",
       "Overshoots by 8.5 pp",
+      "Overshoots (inertia)",
       "Close (3.3 pp shy)",
       "Nails pricing",
       "Overshoots ~4x"
     ),
-    hit = c(TRUE, TRUE, FALSE, FALSE, TRUE, FALSE)
+    hit = c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE)
   )
 
   w <- 920; row_h <- 58; header_h <- 28; top_m <- 42; bot_m <- 42; left_m <- 300; right_m <- 148
@@ -337,6 +804,469 @@ build_reality_slide_svg <- function() {
   paste(parts, collapse = "\n")
 }
 
+# ---- 5b. Prototype A (Tab 3): Five Proposals Coverage Channels & Net Cost ----
+build_proposals_protoA_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  titles <- c(
+    "Permanent ACA Enhanced Credits",
+    "3-Year ACA Enhanced Credits (2028)",
+    "P.L. 119-21 Work Rules & 6-Mo Checks",
+    "Public Option (ACA Marketplace)",
+    "Medicare Buy-In (Age 55+)"
+  )
+  whys <- c(
+    "Net +$49.7B: big PTC surge (+$67.1B) partly offset by -$19.1B ESI tax gain",
+    "Net +$45.3B: smaller ESI drop (-3.9M) means higher insured (+3.9M) than permanent",
+    "Net -$57.0B: Medicaid cuts (-$57.1B); credit bar keeps losers uninsured (+5.3M)",
+    "Net -$34.2B: -18% silver drop shrinks PTC (-$17.3B) + large ESI tax gain (-$15.6B)",
+    "Net +$9.4B: 2.68M enroll in buy-in; +$9.7B PTC used on buy-in, self-financing pool"
+  )
+  dt <- data.table(
+    pid = pids, title = titles, why = whys,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    mkt = vapply(pids, function(p) get_sc(p, "d_mkt_m"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "d_esi_m"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "d_mcd_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1))
+  )
+
+  w <- 920; row_h <- 88; top_m <- 52; bot_m <- 38; left_m <- 235; mid_r <- 630; right_l <- 660
+  h <- top_m + nrow(dt) * row_h + bot_m
+  # Coverage axis: -8M to +11M
+  sx <- function(v) left_m + (v - (-8)) / (11 - (-8)) * (mid_r - left_m)
+  x0 <- sx(0)
+  # Cost axis: -$65B to +$60B (leave 60px right margin for +$49.7B label)
+  sc <- function(v) right_l + (v - (-65)) / (60 - (-65)) * (w - 60 - right_l)
+  xc0 <- sc(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype A: Who gets covered and 1-year net federal cost across five health proposals">', w, h))
+  parts <- c(parts,
+    '<rect x="0" y="6" width="11" height="10" fill="#0f5c66"/><text x="16" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">Total Insured</text>',
+    '<rect x="108" y="6" width="11" height="10" fill="#2f7eb2"/><text x="124" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Marketplace</text>',
+    '<rect x="208" y="6" width="11" height="10" fill="#d55e00"/><text x="224" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Employer (ESI)</text>',
+    '<rect x="322" y="6" width="11" height="10" fill="#7c4d8b"/><text x="338" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Medicaid</text>',
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">COVERAGE CHANNELS (MILLIONS)</text>', (left_m + mid_r)/2),
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">1-YR NET COST ($B)</text>', (right_l + w - 60)/2)
+  )
+
+  for (tk in c(-8, -4, 0, 4, 8)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', x, h - bot_m + 16, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sc(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, h - bot_m + 16, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- top_m + (i - 1) * row_h
+    if (i > 1) {
+      parts <- c(parts, sprintf('<line x1="0" y1="%.1f" x2="%d" y2="%.1f" stroke="#e3ecec" stroke-width="1"/>', y0, w, y0))
+    }
+    # Left title + plain-English why underneath
+    parts <- c(parts,
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16191d">%s</text>', y0 + 22, esc(r$title)),
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#4e5c5e">%s</text>', y0 + 78, esc(r$why))
+    )
+    # 4 coverage bars
+    bars <- list(
+      list(v = r$ins, col = "#0f5c66", dy = 10),
+      list(v = r$mkt, col = "#2f7eb2", dy = 23),
+      list(v = r$esi, col = "#d55e00", dy = 36),
+      list(v = r$mcd, col = "#7c4d8b", dy = 49)
+    )
+    for (b in bars) {
+      xv <- sx(b$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="9.5" fill="%s"/>', min(x0, xv), y0 + b$dy, max(1.5, abs(xv - x0)), b$col))
+      if (abs(b$v) >= 0.25) {
+        tx <- if (b$v >= 0) xv + 4 else xv - 4
+        anc <- if (b$v >= 0) "start" else "end"
+        parts <- c(parts, sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="%s">%+.1f</text>', tx, y0 + b$dy + 8.5, anc, b$col, b$v))
+      }
+    }
+    # Cost bar
+    xc <- sc(r$net)
+    ccol <- if (r$net >= 0) "#d55e00" else "#0f5c66"
+    parts <- c(parts,
+      sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="18" fill="%s"/>', min(xc0, xc), y0 + 25, max(2, abs(xc - xc0)), ccol),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="%s">%s</text>',
+              if (r$net >= 0) xc + 5 else xc - 5, y0 + 38, if (r$net >= 0) "start" else "end", ccol, fmt_dollar(r$net))
+    )
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 5c. Prototype B (Tab 3): Cost-vs-Coverage Scatter + Federal Dollar Drivers ----
+build_proposals_protoB_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  lbls <- c("Perm. ePTC", "3-Yr ePTC", "P.L. 119-21", "Public Option", "Buy-In 55+")
+  dt <- data.table(
+    pid = pids, lbl = lbls,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1)),
+    ptc = vapply(pids, function(p) get_sc(p, "ptc_gross_b"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "mcd_fed_b"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "esi_excl_b"), numeric(1))
+  )
+
+  w <- 920; h <- 310
+  # Left scatter: x = net cost (-70 to +65), y = d_insured (-6.5 to +5.5)
+  sx <- function(v) 65 + (v - (-70)) / (65 - (-70)) * (430 - 65)
+  sy <- function(v) 260 - (v - (-6.5)) / (5.5 - (-6.5)) * (260 - 52)
+  # Right ledger driver bars: x = -65 to +75
+  sr <- function(v) 585 + (v - (-65)) / (75 - (-65)) * (895 - 585)
+  xr0 <- sr(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype B: Cost versus coverage scatter and federal budget drivers across five proposals">', w, h))
+  parts <- c(parts,
+    '<text x="0" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Coverage gained vs. 1-year federal cost</text>',
+    '<text x="485" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Where the federal dollars come from ($B)</text>',
+    '<rect x="485" y="29" width="11" height="9" fill="#2f7eb2"/><text x="500" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">PTC credits</text>',
+    '<rect x="572" y="29" width="11" height="9" fill="#7c4d8b"/><text x="587" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">Medicaid</text>',
+    '<rect x="652" y="29" width="11" height="9" fill="#e0a81e"/><text x="667" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">ESI tax offset</text>'
+  )
+
+  # Scatter axes & quadrants
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (tk in c(-6, -4, -2, 0, 2, 4)) {
+    y <- sy(tk)
+    parts <- c(parts,
+      sprintf('<line x1="65" y1="%.1f" x2="430" y2="%.1f" stroke="%s" stroke-width="%s"/>', y, y, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="58" y="%.1f" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', y + 4, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  parts <- c(parts,
+    '<text x="247" y="296" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">1-Year Net Federal Cost (deficit-increasing right)</text>',
+    '<text x="78" y="66" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0f5c66">More insured, saves $ </text>',
+    '<text x="424" y="66" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">More insured, costs $</text>',
+    '<text x="78" y="252" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#d55e00">Fewer insured, saves $</text>'
+  )
+
+  # Plot scatter dots with clean manual label offsets (zero collision with quadrant labels)
+  offs <- list(
+    eptc_perm      = c(dx = -9, dy = 16, anc = "end"),
+    eptc_temp      = c(dx = -10, dy = 3, anc = "end"),
+    pl119_wr_rd    = c(dx = 10, dy = -10, anc = "start"),
+    public_option  = c(dx = 0,  dy = -11, anc = "middle"),
+    medicare_buyin = c(dx = 10, dy = 4, anc = "start")
+  )
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    x <- sx(r$net); y <- sy(r$ins); o <- offs[[r$pid]]
+    parts <- c(parts,
+      sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="#0f5c66"/>', x, y),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">%s</text>', x + as.numeric(o[["dx"]]), y + as.numeric(o[["dy"]]), o[["anc"]], esc(r$lbl))
+    )
+  }
+
+  # Right panel grid + 3 bars per policy (PTC, MCD, ESI offset)
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sr(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- 56 + (i - 1) * 41
+    parts <- c(parts, sprintf('<text x="485" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#16191d">%s</text>', y0 + 18, esc(r$lbl)))
+    comps <- list(list(v = r$ptc, col = "#2f7eb2", dy = 0), list(v = r$mcd, col = "#7c4d8b", dy = 10), list(v = r$esi, col = "#e0a81e", dy = 20))
+    for (c1 in comps) {
+      if (!is.finite(c1$v) || abs(c1$v) < 0.3) next
+      xv <- sr(c1$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="8" fill="%s"/>', min(xr0, xv), y0 + c1$dy, max(1.5, abs(xv - xr0)), c1$col))
+    }
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 4b. Slide Graphic 2b (Tab 2): Real-World Shares & Non-Fitted Checks (0-100%) ----
+build_shares_slide_svg <- function() {
+  rows <- data.table(
+    title = c(
+      "2023-24 Medicaid unwinding: share uninsured",
+      "ACA Medicaid expansion: share from uninsured",
+      "2023-24 ACS age mix >400% poverty (ages 50-64)",
+      "Child public-coverage crowd-out share"
+    ),
+    source_why = c(
+      "REALITY (KFF unwinding survey): 43.4% became uninsured",
+      "CBO 61377 (expansion repeal): 38% to 56% uninsured share",
+      "REALITY (ACS 2023-24 direct purchasers): 35.3% (+/-5 pp)",
+      "Non-fitted literature check: 25% to 55% crowd-out band"
+    ),
+    val_P = c(69.92, 62.8, 36.2, 53.76),
+    obs_mid = c(43.4, 47.0, 35.3, 40.0),
+    obs_lo  = c(38.4, 38.0, 30.3, 25.0),
+    obs_hi  = c(48.4, 56.0, 40.3, 55.0),
+    verdict = c(
+      "High (low ESI shift)",
+      "Slightly high (low ESI)",
+      "Hit (within 0.9 pp)",
+      "Hit (inside band)"
+    ),
+    hit = c(FALSE, FALSE, TRUE, TRUE)
+  )
+
+  w <- 920; row_h <- 58; top_m <- 38; bot_m <- 42; left_m <- 300; right_m <- 148
+  h <- top_m + nrow(rows) * row_h + bot_m
+  xmin <- 0; xmax <- 85
+  sx <- function(v) left_m + (v - xmin) / (xmax - xmin) * (w - left_m - right_m)
+  ticks <- seq(0, 80, by = 20)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Additional real-world share checks: Medicaid unwinding, ACS age mix, and child crowd-out">', w, h))
+  parts <- c(parts,
+    '<circle cx="14" cy="14" r="6.5" fill="#0f5c66"/><text x="27" y="18" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT (v0.2)</text>',
+    '<rect x="155" y="8" width="20" height="12" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/><line x1="165" y1="6" x2="165" y2="22" stroke="#16191d" stroke-width="2"/><text x="183" y="18" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4e5c5e">Observed share &amp; target band</text>'
+  )
+  for (tk in ticks) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m - 4, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" fill="#4e5c5e">%d%%</text>', x, h - bot_m + 18, tk)
+    )
+  }
+  parts <- c(parts,
+    sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4e5c5e">Share (percent, 0%% to 80%%)</text>', sx(40), h - 6)
+  )
+  for (i in seq_len(nrow(rows))) {
+    r <- rows[i]
+    yc <- top_m + (i - 0.5) * row_h
+    if (i > 1) {
+      parts <- c(parts, sprintf('<line x1="0" y1="%.1f" x2="%d" y2="%.1f" stroke="#eef3f3" stroke-width="1"/>', top_m + (i - 1) * row_h, w, top_m + (i - 1) * row_h))
+    }
+    parts <- c(parts,
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">%s</text>', yc - 3, esc(r$title)),
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s</text>', yc + 13, esc(r$source_why))
+    )
+    xlo <- sx(r$obs_lo); xhi <- sx(r$obs_hi); xm <- sx(r$obs_mid); xP <- sx(r$val_P)
+    parts <- c(parts,
+      sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="18" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/>', xlo, yc - 9, max(3, xhi - xlo)),
+      sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#16191d" stroke-width="2"/>', xm, yc - 11, xm, yc + 11),
+      sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="#0f5c66"/>', xP, yc),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">%.1f%%</text>', xP, yc - 12, r$val_P)
+    )
+    vcol <- if (r$hit) "#0f5c66" else "#d55e00"
+    parts <- c(parts,
+      sprintf('<text x="%d" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="%s">%s</text>', w - right_m + 14, yc + 4, vcol, esc(r$verdict))
+    )
+  }
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 5b. Prototype A (Tab 3): Five Proposals Coverage Channels & Net Cost ----
+build_proposals_protoA_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  titles <- c(
+    "Permanent ACA Enhanced Credits",
+    "3-Year ACA Enhanced Credits (2028)",
+    "P.L. 119-21 Work Rules & 6-Mo Checks",
+    "Public Option (ACA Marketplace)",
+    "Medicare Buy-In (Age 55+)"
+  )
+  whys <- c(
+    "Net +$49.7B: big PTC surge (+$67.1B) partly offset by -$19.1B ESI tax gain",
+    "Net +$45.3B: smaller ESI drop (-3.9M) means higher insured (+3.9M) than permanent",
+    "Net -$57.0B: Medicaid cuts (-$57.1B); credit bar keeps losers uninsured (+5.3M)",
+    "Net -$34.2B: -18% silver drop shrinks PTC (-$17.3B) + large ESI tax gain (-$15.6B)",
+    "Net +$9.4B: 2.68M enroll in buy-in; +$9.7B PTC used on buy-in, self-financing pool"
+  )
+  dt <- data.table(
+    pid = pids, title = titles, why = whys,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    mkt = vapply(pids, function(p) get_sc(p, "d_mkt_m"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "d_esi_m"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "d_mcd_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1))
+  )
+
+  w <- 920; row_h <- 88; top_m <- 52; bot_m <- 38; left_m <- 235; mid_r <- 630; right_l <- 660
+  h <- top_m + nrow(dt) * row_h + bot_m
+  # Coverage axis: -8M to +11M
+  sx <- function(v) left_m + (v - (-8)) / (11 - (-8)) * (mid_r - left_m)
+  x0 <- sx(0)
+  # Cost axis: -$65B to +$60B (leave 60px right margin for +$49.7B label)
+  sc <- function(v) right_l + (v - (-65)) / (60 - (-65)) * (w - 60 - right_l)
+  xc0 <- sc(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype A: Who gets covered and 1-year net federal cost across five health proposals">', w, h))
+  parts <- c(parts,
+    '<rect x="0" y="6" width="11" height="10" fill="#0f5c66"/><text x="16" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">Total Insured</text>',
+    '<rect x="108" y="6" width="11" height="10" fill="#2f7eb2"/><text x="124" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Marketplace</text>',
+    '<rect x="208" y="6" width="11" height="10" fill="#d55e00"/><text x="224" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Employer (ESI)</text>',
+    '<rect x="322" y="6" width="11" height="10" fill="#7c4d8b"/><text x="338" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Medicaid</text>',
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">COVERAGE CHANNELS (MILLIONS)</text>', (left_m + mid_r)/2),
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">1-YR NET COST ($B)</text>', (right_l + w - 60)/2)
+  )
+
+  for (tk in c(-8, -4, 0, 4, 8)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', x, h - bot_m + 16, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sc(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, h - bot_m + 16, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- top_m + (i - 1) * row_h
+    if (i > 1) {
+      parts <- c(parts, sprintf('<line x1="0" y1="%.1f" x2="%d" y2="%.1f" stroke="#e3ecec" stroke-width="1"/>', y0, w, y0))
+    }
+    # Left title + plain-English why underneath
+    parts <- c(parts,
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16191d">%s</text>', y0 + 22, esc(r$title)),
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#4e5c5e">%s</text>', y0 + 78, esc(r$why))
+    )
+    # 4 coverage bars
+    bars <- list(
+      list(v = r$ins, col = "#0f5c66", dy = 10),
+      list(v = r$mkt, col = "#2f7eb2", dy = 23),
+      list(v = r$esi, col = "#d55e00", dy = 36),
+      list(v = r$mcd, col = "#7c4d8b", dy = 49)
+    )
+    for (b in bars) {
+      xv <- sx(b$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="9.5" fill="%s"/>', min(x0, xv), y0 + b$dy, max(1.5, abs(xv - x0)), b$col))
+      if (abs(b$v) >= 0.25) {
+        tx <- if (b$v >= 0) xv + 4 else xv - 4
+        anc <- if (b$v >= 0) "start" else "end"
+        parts <- c(parts, sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="%s">%+.1f</text>', tx, y0 + b$dy + 8.5, anc, b$col, b$v))
+      }
+    }
+    # Cost bar
+    xc <- sc(r$net)
+    ccol <- if (r$net >= 0) "#d55e00" else "#0f5c66"
+    parts <- c(parts,
+      sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="18" fill="%s"/>', min(xc0, xc), y0 + 25, max(2, abs(xc - xc0)), ccol),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="%s">%s</text>',
+              if (r$net >= 0) xc + 5 else xc - 5, y0 + 38, if (r$net >= 0) "start" else "end", ccol, fmt_dollar(r$net))
+    )
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 5c. Prototype B (Tab 3): Cost-vs-Coverage Scatter + Federal Dollar Drivers ----
+build_proposals_protoB_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  lbls <- c("Perm. ePTC", "3-Yr ePTC", "P.L. 119-21", "Public Option", "Buy-In 55+")
+  dt <- data.table(
+    pid = pids, lbl = lbls,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1)),
+    ptc = vapply(pids, function(p) get_sc(p, "ptc_gross_b"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "mcd_fed_b"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "esi_excl_b"), numeric(1))
+  )
+
+  w <- 920; h <- 310
+  # Left scatter: x = net cost (-70 to +65), y = d_insured (-6.5 to +5.5)
+  sx <- function(v) 65 + (v - (-70)) / (65 - (-70)) * (430 - 65)
+  sy <- function(v) 260 - (v - (-6.5)) / (5.5 - (-6.5)) * (260 - 52)
+  # Right ledger driver bars: x = -65 to +75
+  sr <- function(v) 585 + (v - (-65)) / (75 - (-65)) * (895 - 585)
+  xr0 <- sr(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype B: Cost versus coverage scatter and federal budget drivers across five proposals">', w, h))
+  parts <- c(parts,
+    '<text x="0" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Coverage gained vs. 1-year federal cost</text>',
+    '<text x="485" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Where the federal dollars come from ($B)</text>',
+    '<rect x="485" y="29" width="11" height="9" fill="#2f7eb2"/><text x="500" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">PTC credits</text>',
+    '<rect x="572" y="29" width="11" height="9" fill="#7c4d8b"/><text x="587" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">Medicaid</text>',
+    '<rect x="652" y="29" width="11" height="9" fill="#e0a81e"/><text x="667" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">ESI tax offset</text>'
+  )
+
+  # Scatter axes & quadrants
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (tk in c(-6, -4, -2, 0, 2, 4)) {
+    y <- sy(tk)
+    parts <- c(parts,
+      sprintf('<line x1="65" y1="%.1f" x2="430" y2="%.1f" stroke="%s" stroke-width="%s"/>', y, y, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="58" y="%.1f" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', y + 4, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  parts <- c(parts,
+    '<text x="247" y="296" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">1-Year Net Federal Cost (deficit-increasing right)</text>',
+    '<text x="78" y="66" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0f5c66">More insured, saves $ </text>',
+    '<text x="424" y="66" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">More insured, costs $</text>',
+    '<text x="78" y="252" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#d55e00">Fewer insured, saves $</text>'
+  )
+
+  # Plot scatter dots with clean manual label offsets (zero collision with quadrant labels)
+  offs <- list(
+    eptc_perm      = c(dx = -9, dy = 16, anc = "end"),
+    eptc_temp      = c(dx = -10, dy = 3, anc = "end"),
+    pl119_wr_rd    = c(dx = 10, dy = -10, anc = "start"),
+    public_option  = c(dx = 0,  dy = -11, anc = "middle"),
+    medicare_buyin = c(dx = 10, dy = 4, anc = "start")
+  )
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    x <- sx(r$net); y <- sy(r$ins); o <- offs[[r$pid]]
+    parts <- c(parts,
+      sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="#0f5c66"/>', x, y),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">%s</text>', x + as.numeric(o[["dx"]]), y + as.numeric(o[["dy"]]), o[["anc"]], esc(r$lbl))
+    )
+  }
+
+  # Right panel grid + 3 bars per policy (PTC, MCD, ESI offset)
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sr(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- 56 + (i - 1) * 41
+    parts <- c(parts, sprintf('<text x="485" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#16191d">%s</text>', y0 + 18, esc(r$lbl)))
+    comps <- list(list(v = r$ptc, col = "#2f7eb2", dy = 0), list(v = r$mcd, col = "#7c4d8b", dy = 10), list(v = r$esi, col = "#e0a81e", dy = 20))
+    for (c1 in comps) {
+      if (!is.finite(c1$v) || abs(c1$v) < 0.3) next
+      xv <- sr(c1$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="8" fill="%s"/>', min(xr0, xv), y0 + c1$dy, max(1.5, abs(xv - xr0)), c1$col))
+    }
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
 # ---- 5. Slide Graphic 3 (Tab 2): Under the Hood on Enhanced Credits ----
 build_eptc_anatomy_svg <- function() {
   w <- 920; h <- 260
@@ -401,6 +1331,469 @@ build_eptc_anatomy_svg <- function() {
     draw_bars(78,  "Permanent",         c(-7.6, -5.7, P_bp),  cols3, sR, x0R, 495, "%"),
     draw_bars(152, "Through 2028",      c(-9.0, NA_real_, P_bt), cols3, sR, x0R, 495, "%")
   )
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 5b. Prototype A (Tab 3): Five Proposals Coverage Channels & Net Cost ----
+build_proposals_protoA_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  titles <- c(
+    "Permanent ACA Enhanced Credits",
+    "3-Year ACA Enhanced Credits (2028)",
+    "P.L. 119-21 Work Rules & 6-Mo Checks",
+    "Public Option (ACA Marketplace)",
+    "Medicare Buy-In (Age 55+)"
+  )
+  whys <- c(
+    "Net +$49.7B: big PTC surge (+$67.1B) partly offset by -$19.1B ESI tax gain",
+    "Net +$45.3B: smaller ESI drop (-3.9M) means higher insured (+3.9M) than permanent",
+    "Net -$57.0B: Medicaid cuts (-$57.1B); credit bar keeps losers uninsured (+5.3M)",
+    "Net -$34.2B: -18% silver drop shrinks PTC (-$17.3B) + large ESI tax gain (-$15.6B)",
+    "Net +$9.4B: 2.68M enroll in buy-in; +$9.7B PTC used on buy-in, self-financing pool"
+  )
+  dt <- data.table(
+    pid = pids, title = titles, why = whys,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    mkt = vapply(pids, function(p) get_sc(p, "d_mkt_m"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "d_esi_m"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "d_mcd_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1))
+  )
+
+  w <- 920; row_h <- 88; top_m <- 52; bot_m <- 38; left_m <- 235; mid_r <- 630; right_l <- 660
+  h <- top_m + nrow(dt) * row_h + bot_m
+  # Coverage axis: -8M to +11M
+  sx <- function(v) left_m + (v - (-8)) / (11 - (-8)) * (mid_r - left_m)
+  x0 <- sx(0)
+  # Cost axis: -$65B to +$60B (leave 60px right margin for +$49.7B label)
+  sc <- function(v) right_l + (v - (-65)) / (60 - (-65)) * (w - 60 - right_l)
+  xc0 <- sc(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype A: Who gets covered and 1-year net federal cost across five health proposals">', w, h))
+  parts <- c(parts,
+    '<rect x="0" y="6" width="11" height="10" fill="#0f5c66"/><text x="16" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">Total Insured</text>',
+    '<rect x="108" y="6" width="11" height="10" fill="#2f7eb2"/><text x="124" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Marketplace</text>',
+    '<rect x="208" y="6" width="11" height="10" fill="#d55e00"/><text x="224" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Employer (ESI)</text>',
+    '<rect x="322" y="6" width="11" height="10" fill="#7c4d8b"/><text x="338" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Medicaid</text>',
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">COVERAGE CHANNELS (MILLIONS)</text>', (left_m + mid_r)/2),
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">1-YR NET COST ($B)</text>', (right_l + w - 60)/2)
+  )
+
+  for (tk in c(-8, -4, 0, 4, 8)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', x, h - bot_m + 16, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sc(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, h - bot_m + 16, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- top_m + (i - 1) * row_h
+    if (i > 1) {
+      parts <- c(parts, sprintf('<line x1="0" y1="%.1f" x2="%d" y2="%.1f" stroke="#e3ecec" stroke-width="1"/>', y0, w, y0))
+    }
+    # Left title + plain-English why underneath
+    parts <- c(parts,
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16191d">%s</text>', y0 + 22, esc(r$title)),
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#4e5c5e">%s</text>', y0 + 78, esc(r$why))
+    )
+    # 4 coverage bars
+    bars <- list(
+      list(v = r$ins, col = "#0f5c66", dy = 10),
+      list(v = r$mkt, col = "#2f7eb2", dy = 23),
+      list(v = r$esi, col = "#d55e00", dy = 36),
+      list(v = r$mcd, col = "#7c4d8b", dy = 49)
+    )
+    for (b in bars) {
+      xv <- sx(b$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="9.5" fill="%s"/>', min(x0, xv), y0 + b$dy, max(1.5, abs(xv - x0)), b$col))
+      if (abs(b$v) >= 0.25) {
+        tx <- if (b$v >= 0) xv + 4 else xv - 4
+        anc <- if (b$v >= 0) "start" else "end"
+        parts <- c(parts, sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="%s">%+.1f</text>', tx, y0 + b$dy + 8.5, anc, b$col, b$v))
+      }
+    }
+    # Cost bar
+    xc <- sc(r$net)
+    ccol <- if (r$net >= 0) "#d55e00" else "#0f5c66"
+    parts <- c(parts,
+      sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="18" fill="%s"/>', min(xc0, xc), y0 + 25, max(2, abs(xc - xc0)), ccol),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="%s">%s</text>',
+              if (r$net >= 0) xc + 5 else xc - 5, y0 + 38, if (r$net >= 0) "start" else "end", ccol, fmt_dollar(r$net))
+    )
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 5c. Prototype B (Tab 3): Cost-vs-Coverage Scatter + Federal Dollar Drivers ----
+build_proposals_protoB_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  lbls <- c("Perm. ePTC", "3-Yr ePTC", "P.L. 119-21", "Public Option", "Buy-In 55+")
+  dt <- data.table(
+    pid = pids, lbl = lbls,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1)),
+    ptc = vapply(pids, function(p) get_sc(p, "ptc_gross_b"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "mcd_fed_b"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "esi_excl_b"), numeric(1))
+  )
+
+  w <- 920; h <- 310
+  # Left scatter: x = net cost (-70 to +65), y = d_insured (-6.5 to +5.5)
+  sx <- function(v) 65 + (v - (-70)) / (65 - (-70)) * (430 - 65)
+  sy <- function(v) 260 - (v - (-6.5)) / (5.5 - (-6.5)) * (260 - 52)
+  # Right ledger driver bars: x = -65 to +75
+  sr <- function(v) 585 + (v - (-65)) / (75 - (-65)) * (895 - 585)
+  xr0 <- sr(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype B: Cost versus coverage scatter and federal budget drivers across five proposals">', w, h))
+  parts <- c(parts,
+    '<text x="0" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Coverage gained vs. 1-year federal cost</text>',
+    '<text x="485" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Where the federal dollars come from ($B)</text>',
+    '<rect x="485" y="29" width="11" height="9" fill="#2f7eb2"/><text x="500" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">PTC credits</text>',
+    '<rect x="572" y="29" width="11" height="9" fill="#7c4d8b"/><text x="587" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">Medicaid</text>',
+    '<rect x="652" y="29" width="11" height="9" fill="#e0a81e"/><text x="667" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">ESI tax offset</text>'
+  )
+
+  # Scatter axes & quadrants
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (tk in c(-6, -4, -2, 0, 2, 4)) {
+    y <- sy(tk)
+    parts <- c(parts,
+      sprintf('<line x1="65" y1="%.1f" x2="430" y2="%.1f" stroke="%s" stroke-width="%s"/>', y, y, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="58" y="%.1f" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', y + 4, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  parts <- c(parts,
+    '<text x="247" y="296" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">1-Year Net Federal Cost (deficit-increasing right)</text>',
+    '<text x="78" y="66" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0f5c66">More insured, saves $ </text>',
+    '<text x="424" y="66" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">More insured, costs $</text>',
+    '<text x="78" y="252" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#d55e00">Fewer insured, saves $</text>'
+  )
+
+  # Plot scatter dots with clean manual label offsets (zero collision with quadrant labels)
+  offs <- list(
+    eptc_perm      = c(dx = -9, dy = 16, anc = "end"),
+    eptc_temp      = c(dx = -10, dy = 3, anc = "end"),
+    pl119_wr_rd    = c(dx = 10, dy = -10, anc = "start"),
+    public_option  = c(dx = 0,  dy = -11, anc = "middle"),
+    medicare_buyin = c(dx = 10, dy = 4, anc = "start")
+  )
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    x <- sx(r$net); y <- sy(r$ins); o <- offs[[r$pid]]
+    parts <- c(parts,
+      sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="#0f5c66"/>', x, y),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">%s</text>', x + as.numeric(o[["dx"]]), y + as.numeric(o[["dy"]]), o[["anc"]], esc(r$lbl))
+    )
+  }
+
+  # Right panel grid + 3 bars per policy (PTC, MCD, ESI offset)
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sr(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- 56 + (i - 1) * 41
+    parts <- c(parts, sprintf('<text x="485" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#16191d">%s</text>', y0 + 18, esc(r$lbl)))
+    comps <- list(list(v = r$ptc, col = "#2f7eb2", dy = 0), list(v = r$mcd, col = "#7c4d8b", dy = 10), list(v = r$esi, col = "#e0a81e", dy = 20))
+    for (c1 in comps) {
+      if (!is.finite(c1$v) || abs(c1$v) < 0.3) next
+      xv <- sr(c1$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="8" fill="%s"/>', min(xr0, xv), y0 + c1$dy, max(1.5, abs(xv - xr0)), c1$col))
+    }
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 4b. Slide Graphic 2b (Tab 2): Real-World Shares & Non-Fitted Checks (0-100%) ----
+build_shares_slide_svg <- function() {
+  rows <- data.table(
+    title = c(
+      "2023-24 Medicaid unwinding: share uninsured",
+      "ACA Medicaid expansion: share from uninsured",
+      "2023-24 ACS age mix >400% poverty (ages 50-64)",
+      "Child public-coverage crowd-out share"
+    ),
+    source_why = c(
+      "REALITY (KFF unwinding survey): 43.4% became uninsured",
+      "CBO 61377 (expansion repeal): 38% to 56% uninsured share",
+      "REALITY (ACS 2023-24 direct purchasers): 35.3% (+/-5 pp)",
+      "Non-fitted literature check: 25% to 55% crowd-out band"
+    ),
+    val_P = c(69.92, 62.8, 36.2, 53.76),
+    obs_mid = c(43.4, 47.0, 35.3, 40.0),
+    obs_lo  = c(38.4, 38.0, 30.3, 25.0),
+    obs_hi  = c(48.4, 56.0, 40.3, 55.0),
+    verdict = c(
+      "High (low ESI shift)",
+      "Slightly high (low ESI)",
+      "Hit (within 0.9 pp)",
+      "Hit (inside band)"
+    ),
+    hit = c(FALSE, FALSE, TRUE, TRUE)
+  )
+
+  w <- 920; row_h <- 58; top_m <- 38; bot_m <- 42; left_m <- 300; right_m <- 148
+  h <- top_m + nrow(rows) * row_h + bot_m
+  xmin <- 0; xmax <- 85
+  sx <- function(v) left_m + (v - xmin) / (xmax - xmin) * (w - left_m - right_m)
+  ticks <- seq(0, 80, by = 20)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Additional real-world share checks: Medicaid unwinding, ACS age mix, and child crowd-out">', w, h))
+  parts <- c(parts,
+    '<circle cx="14" cy="14" r="6.5" fill="#0f5c66"/><text x="27" y="18" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT (v0.2)</text>',
+    '<rect x="155" y="8" width="20" height="12" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/><line x1="165" y1="6" x2="165" y2="22" stroke="#16191d" stroke-width="2"/><text x="183" y="18" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4e5c5e">Observed share &amp; target band</text>'
+  )
+  for (tk in ticks) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m - 4, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" fill="#4e5c5e">%d%%</text>', x, h - bot_m + 18, tk)
+    )
+  }
+  parts <- c(parts,
+    sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4e5c5e">Share (percent, 0%% to 80%%)</text>', sx(40), h - 6)
+  )
+  for (i in seq_len(nrow(rows))) {
+    r <- rows[i]
+    yc <- top_m + (i - 0.5) * row_h
+    if (i > 1) {
+      parts <- c(parts, sprintf('<line x1="0" y1="%.1f" x2="%d" y2="%.1f" stroke="#eef3f3" stroke-width="1"/>', top_m + (i - 1) * row_h, w, top_m + (i - 1) * row_h))
+    }
+    parts <- c(parts,
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">%s</text>', yc - 3, esc(r$title)),
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s</text>', yc + 13, esc(r$source_why))
+    )
+    xlo <- sx(r$obs_lo); xhi <- sx(r$obs_hi); xm <- sx(r$obs_mid); xP <- sx(r$val_P)
+    parts <- c(parts,
+      sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="18" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/>', xlo, yc - 9, max(3, xhi - xlo)),
+      sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#16191d" stroke-width="2"/>', xm, yc - 11, xm, yc + 11),
+      sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="#0f5c66"/>', xP, yc),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">%.1f%%</text>', xP, yc - 12, r$val_P)
+    )
+    vcol <- if (r$hit) "#0f5c66" else "#d55e00"
+    parts <- c(parts,
+      sprintf('<text x="%d" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="%s">%s</text>', w - right_m + 14, yc + 4, vcol, esc(r$verdict))
+    )
+  }
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 5b. Prototype A (Tab 3): Five Proposals Coverage Channels & Net Cost ----
+build_proposals_protoA_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  titles <- c(
+    "Permanent ACA Enhanced Credits",
+    "3-Year ACA Enhanced Credits (2028)",
+    "P.L. 119-21 Work Rules & 6-Mo Checks",
+    "Public Option (ACA Marketplace)",
+    "Medicare Buy-In (Age 55+)"
+  )
+  whys <- c(
+    "Net +$49.7B: big PTC surge (+$67.1B) partly offset by -$19.1B ESI tax gain",
+    "Net +$45.3B: smaller ESI drop (-3.9M) means higher insured (+3.9M) than permanent",
+    "Net -$57.0B: Medicaid cuts (-$57.1B); credit bar keeps losers uninsured (+5.3M)",
+    "Net -$34.2B: -18% silver drop shrinks PTC (-$17.3B) + large ESI tax gain (-$15.6B)",
+    "Net +$9.4B: 2.68M enroll in buy-in; +$9.7B PTC used on buy-in, self-financing pool"
+  )
+  dt <- data.table(
+    pid = pids, title = titles, why = whys,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    mkt = vapply(pids, function(p) get_sc(p, "d_mkt_m"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "d_esi_m"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "d_mcd_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1))
+  )
+
+  w <- 920; row_h <- 88; top_m <- 52; bot_m <- 38; left_m <- 235; mid_r <- 630; right_l <- 660
+  h <- top_m + nrow(dt) * row_h + bot_m
+  # Coverage axis: -8M to +11M
+  sx <- function(v) left_m + (v - (-8)) / (11 - (-8)) * (mid_r - left_m)
+  x0 <- sx(0)
+  # Cost axis: -$65B to +$60B (leave 60px right margin for +$49.7B label)
+  sc <- function(v) right_l + (v - (-65)) / (60 - (-65)) * (w - 60 - right_l)
+  xc0 <- sc(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype A: Who gets covered and 1-year net federal cost across five health proposals">', w, h))
+  parts <- c(parts,
+    '<rect x="0" y="6" width="11" height="10" fill="#0f5c66"/><text x="16" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">Total Insured</text>',
+    '<rect x="108" y="6" width="11" height="10" fill="#2f7eb2"/><text x="124" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Marketplace</text>',
+    '<rect x="208" y="6" width="11" height="10" fill="#d55e00"/><text x="224" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Employer (ESI)</text>',
+    '<rect x="322" y="6" width="11" height="10" fill="#7c4d8b"/><text x="338" y="15" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Medicaid</text>',
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">COVERAGE CHANNELS (MILLIONS)</text>', (left_m + mid_r)/2),
+    sprintf('<text x="%.1f" y="38" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">1-YR NET COST ($B)</text>', (right_l + w - 60)/2)
+  )
+
+  for (tk in c(-8, -4, 0, 4, 8)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', x, h - bot_m + 16, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sc(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, top_m, x, h - bot_m, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, h - bot_m + 16, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- top_m + (i - 1) * row_h
+    if (i > 1) {
+      parts <- c(parts, sprintf('<line x1="0" y1="%.1f" x2="%d" y2="%.1f" stroke="#e3ecec" stroke-width="1"/>', y0, w, y0))
+    }
+    # Left title + plain-English why underneath
+    parts <- c(parts,
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16191d">%s</text>', y0 + 22, esc(r$title)),
+      sprintf('<text x="0" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.8" fill="#4e5c5e">%s</text>', y0 + 78, esc(r$why))
+    )
+    # 4 coverage bars
+    bars <- list(
+      list(v = r$ins, col = "#0f5c66", dy = 10),
+      list(v = r$mkt, col = "#2f7eb2", dy = 23),
+      list(v = r$esi, col = "#d55e00", dy = 36),
+      list(v = r$mcd, col = "#7c4d8b", dy = 49)
+    )
+    for (b in bars) {
+      xv <- sx(b$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="9.5" fill="%s"/>', min(x0, xv), y0 + b$dy, max(1.5, abs(xv - x0)), b$col))
+      if (abs(b$v) >= 0.25) {
+        tx <- if (b$v >= 0) xv + 4 else xv - 4
+        anc <- if (b$v >= 0) "start" else "end"
+        parts <- c(parts, sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="%s">%+.1f</text>', tx, y0 + b$dy + 8.5, anc, b$col, b$v))
+      }
+    }
+    # Cost bar
+    xc <- sc(r$net)
+    ccol <- if (r$net >= 0) "#d55e00" else "#0f5c66"
+    parts <- c(parts,
+      sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="18" fill="%s"/>', min(xc0, xc), y0 + 25, max(2, abs(xc - xc0)), ccol),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="%s">%s</text>',
+              if (r$net >= 0) xc + 5 else xc - 5, y0 + 38, if (r$net >= 0) "start" else "end", ccol, fmt_dollar(r$net))
+    )
+  }
+
+  parts <- c(parts, '</svg>')
+  paste(parts, collapse = "\n")
+}
+
+# ---- 5c. Prototype B (Tab 3): Cost-vs-Coverage Scatter + Federal Dollar Drivers ----
+build_proposals_protoB_svg <- function() {
+  pids <- c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin")
+  lbls <- c("Perm. ePTC", "3-Yr ePTC", "P.L. 119-21", "Public Option", "Buy-In 55+")
+  dt <- data.table(
+    pid = pids, lbl = lbls,
+    ins = vapply(pids, function(p) get_sc(p, "d_insured_m"), numeric(1)),
+    net = vapply(pids, function(p) get_sc(p, "net_fed_1yr_b"), numeric(1)),
+    ptc = vapply(pids, function(p) get_sc(p, "ptc_gross_b"), numeric(1)),
+    mcd = vapply(pids, function(p) get_sc(p, "mcd_fed_b"), numeric(1)),
+    esi = vapply(pids, function(p) get_sc(p, "esi_excl_b"), numeric(1))
+  )
+
+  w <- 920; h <- 310
+  # Left scatter: x = net cost (-70 to +65), y = d_insured (-6.5 to +5.5)
+  sx <- function(v) 65 + (v - (-70)) / (65 - (-70)) * (430 - 65)
+  sy <- function(v) 260 - (v - (-6.5)) / (5.5 - (-6.5)) * (260 - 52)
+  # Right ledger driver bars: x = -65 to +75
+  sr <- function(v) 585 + (v - (-65)) / (75 - (-65)) * (895 - 585)
+  xr0 <- sr(0)
+
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Prototype B: Cost versus coverage scatter and federal budget drivers across five proposals">', w, h))
+  parts <- c(parts,
+    '<text x="0" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Coverage gained vs. 1-year federal cost</text>',
+    '<text x="485" y="20" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="600" fill="#16191d">Where the federal dollars come from ($B)</text>',
+    '<rect x="485" y="29" width="11" height="9" fill="#2f7eb2"/><text x="500" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">PTC credits</text>',
+    '<rect x="572" y="29" width="11" height="9" fill="#7c4d8b"/><text x="587" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">Medicaid</text>',
+    '<rect x="652" y="29" width="11" height="9" fill="#e0a81e"/><text x="667" y="37" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#16191d">ESI tax offset</text>'
+  )
+
+  # Scatter axes & quadrants
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sx(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (tk in c(-6, -4, -2, 0, 2, 4)) {
+    y <- sy(tk)
+    parts <- c(parts,
+      sprintf('<line x1="65" y1="%.1f" x2="430" y2="%.1f" stroke="%s" stroke-width="%s"/>', y, y, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="58" y="%.1f" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%sM</text>', y + 4, if (tk > 0) paste0("+", tk) else as.character(tk))
+    )
+  }
+  parts <- c(parts,
+    '<text x="247" y="296" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">1-Year Net Federal Cost (deficit-increasing right)</text>',
+    '<text x="78" y="66" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0f5c66">More insured, saves $ </text>',
+    '<text x="424" y="66" text-anchor="end" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">More insured, costs $</text>',
+    '<text x="78" y="252" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#d55e00">Fewer insured, saves $</text>'
+  )
+
+  # Plot scatter dots with clean manual label offsets (zero collision with quadrant labels)
+  offs <- list(
+    eptc_perm      = c(dx = -9, dy = 16, anc = "end"),
+    eptc_temp      = c(dx = -10, dy = 3, anc = "end"),
+    pl119_wr_rd    = c(dx = 10, dy = -10, anc = "start"),
+    public_option  = c(dx = 0,  dy = -11, anc = "middle"),
+    medicare_buyin = c(dx = 10, dy = 4, anc = "start")
+  )
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    x <- sx(r$net); y <- sy(r$ins); o <- offs[[r$pid]]
+    parts <- c(parts,
+      sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="#0f5c66"/>', x, y),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">%s</text>', x + as.numeric(o[["dx"]]), y + as.numeric(o[["dy"]]), o[["anc"]], esc(r$lbl))
+    )
+  }
+
+  # Right panel grid + 3 bars per policy (PTC, MCD, ESI offset)
+  for (tk in c(-60, -30, 0, 30, 60)) {
+    x <- sr(tk)
+    parts <- c(parts,
+      sprintf('<line x1="%.1f" y1="52" x2="%.1f" y2="260" stroke="%s" stroke-width="%s"/>', x, x, if (tk == 0) "#16191d" else "#e6eeee", if (tk == 0) "1.5" else "1"),
+      sprintf('<text x="%.1f" y="276" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">%s$%dB</text>', x, if (tk > 0) "+" else if (tk < 0) "-" else "", abs(tk))
+    )
+  }
+  for (i in seq_len(nrow(dt))) {
+    r <- dt[i]
+    y0 <- 56 + (i - 1) * 41
+    parts <- c(parts, sprintf('<text x="485" y="%.1f" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#16191d">%s</text>', y0 + 18, esc(r$lbl)))
+    comps <- list(list(v = r$ptc, col = "#2f7eb2", dy = 0), list(v = r$mcd, col = "#7c4d8b", dy = 10), list(v = r$esi, col = "#e0a81e", dy = 20))
+    for (c1 in comps) {
+      if (!is.finite(c1$v) || abs(c1$v) < 0.3) next
+      xv <- sr(c1$v)
+      parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="8" fill="%s"/>', min(xr0, xv), y0 + c1$dy, max(1.5, abs(xv - xr0)), c1$col))
+    }
+  }
 
   parts <- c(parts, '</svg>')
   paste(parts, collapse = "\n")
@@ -763,7 +2156,7 @@ code {
 <header class="site-header">
   <div class="accent-bar"></div>
   <h1>PROMPT v0.2: Can an Open Health Insurance Model Match Reality and CBO?</h1>
-  <p class="dek">A six-tab evaluation of our health-coverage microsimulation prototype, written at three levels of detail: overview, plain-English walkthrough, and full technical validation.</p>
+  <p class="dek">A seven-tab evaluation of our health-coverage microsimulation prototype, written at three levels of detail: overview and visual proposals, plain-English walkthrough, and AI-ready technical validation.</p>
   <p class="byline">Updated ', format(Sys.Date(), "%B %d, %Y"), ' | PROMPT v0.2 (literature-calibrated steady-state model) | Generated from live CSVs in results/</p>
 </header>
 
@@ -771,12 +2164,13 @@ code {
   <div class="tab-bar" role="tablist">
     <button class="tab-btn" role="tab" aria-selected="true"  aria-controls="tab-goal"       id="btn-goal"       data-tab="tab-goal">1. What We Set Out to Do</button>
     <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-found"      id="btn-found"      data-tab="tab-found">2. What We Found</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-proposals"  id="btn-proposals"  data-tab="tab-proposals">3. Five Proposals: Coverage &amp; Cost</button>
     <span class="tab-group-sep" aria-hidden="true"></span>
-    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-gen-real"   id="btn-gen-real"   data-tab="tab-gen-real">3. Plain English: Reality Tests</button>
-    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-gen-pol"    id="btn-gen-pol"    data-tab="tab-gen-pol">4. Plain English: Policies vs. CBO</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-gen-real"   id="btn-gen-real"   data-tab="tab-gen-real">4. Plain English: Reality Tests</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-gen-pol"    id="btn-gen-pol"    data-tab="tab-gen-pol">5. Plain English: Policies vs. CBO</button>
     <span class="tab-group-sep" aria-hidden="true"></span>
-    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-exp-val"    id="btn-exp-val"    data-tab="tab-exp-val">5. Expert: Validation Scorecard</button>
-    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-exp-pol"    id="btn-exp-pol"    data-tab="tab-exp-pol">6. Expert: Policy Ledger &amp; Misses</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-exp-val"    id="btn-exp-val"    data-tab="tab-exp-val">6. Expert: Validation Scorecard</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-exp-pol"    id="btn-exp-pol"    data-tab="tab-exp-pol">7. Expert: AI Code &amp; Miss Map</button>
   </div>
 </nav>
 
@@ -830,7 +2224,14 @@ code {
     <div class="fig-title">Reality checks: setting the dials vs. testing against what actually happened</div>
     <div class="fig-sub">Top panel shows the academic experiments used to calibrate PROMPT; bottom panel shows real-world history (out-of-sample tests)</div>
     ', build_reality_slide_svg(), '
-    <figcaption>Sources: Finkelstein, Hendren, and Shepard (CommCare); Tebaldi (ACA Marketplace); KFF June 2025 to June 2026 insurer filings; Families USA OEP; CMS filings; Drake et al. (2018 silver loading). Shaded boxes mark published confidence intervals or acceptable hit bands around observed real-world outcomes.</figcaption>
+    <figcaption>Sources: Finkelstein, Hendren, and Shepard (CommCare); Tebaldi (ACA Marketplace); KFF June 2025 to June 2026 insurer filings and Feb matched effectuation; Families USA OEP; CMS filings; Drake et al. (2018 silver loading). Shaded boxes mark published confidence intervals or acceptable hit bands around observed real-world outcomes.</figcaption>
+  </figure>
+
+  <figure class="wide">
+    <div class="fig-title">Additional out-of-sample reality checks: shares &amp; cross-section benchmarks</div>
+    <div class="fig-sub">Percent shares (0% to 80% scale) tested without refitting; also passed (not shown on this scale): 2023 Family Glitch (+0.33M insured / +0.45M MKT vs. CBO +0.44M and yr-1 real-world ~0.2-0.3M) and Cutler worker ESI take-up (-0.085 vs. -0.10 to -0.03)</div>
+    ', build_shares_slide_svg(), '
+    <figcaption>Sources: KFF Medicaid unwinding survey (43.4% uninsured, 30.2% ESI, 15.1% Marketplace vs. PROMPT 69.9%, 4.1%, 24.0%); CBO 61377 ACA Medicaid expansion repeal (38% to 56% uninsured share vs. PROMPT 62.8%); ACS 2023-24 direct purchasers above 400% FPL; standard child public-coverage crowd-out literature (25% to 55%).</figcaption>
   </figure>
 
   <figure class="wide">
@@ -863,7 +2264,31 @@ code {
 </section>
 
 <!-- ======================================================================= -->
-<!-- TAB 3: PLAIN ENGLISH - HOW IT WORKS & REALITY TESTS                     -->
+<!-- TAB 3: FIVE PROPOSALS - COVERAGE & COST VISUAL PROTOTYPES               -->
+<!-- ======================================================================= -->
+<section id="tab-proposals" class="tab-panel" role="tabpanel" aria-labelledby="btn-proposals">
+  <div class="prose">
+    <h2>Five health proposals: who gets covered, what it costs, and why</h2>
+    <p>Below are two different visual prototypes showing the same five policy proposals scored by PROMPT. <strong>Prototype A</strong> pairs each proposal&#39;s coverage channels (total insured, Marketplace, employer, Medicaid) directly beside its one-year federal cost and a one-line explanation. <strong>Prototype B</strong> maps cost against coverage on a four-quadrant scatter plot beside a breakdown of where the federal dollars actually come from.</p>
+  </div>
+
+  <figure class="wide">
+    <div class="fig-title">Prototype A: Coverage shifts and 1-year net federal cost side by side</div>
+    <div class="fig-sub">Millions of under-65 people by coverage channel (left) and 1-year net federal cost in 2026 dollars (right), with plain-English mechanism notes</div>
+    ', build_proposals_protoA_svg(), '
+    <figcaption>Source: PROMPT v0.2 locked calibration (results/scorecard_v02/policy_scores.csv). Positive federal cost increases the deficit; negative cost reduces it.</figcaption>
+  </figure>
+
+  <figure class="wide">
+    <div class="fig-title">Prototype B: Coverage-vs-cost map and federal budget drivers</div>
+    <div class="fig-sub">Left: each proposal plotted by 1-year net federal cost ($B) and net change in insured people (M). Right: gross PTC, Medicaid, and ESI tax-exclusion revenue components ($B).</div>
+    ', build_proposals_protoB_svg(), '
+    <figcaption>Reading the right panel: on permanent enhanced credits, gross tax credits rise +$67.1B, but -$19.1B in extra income/payroll taxes from shrinking employer coverage pulls net federal cost down to +$49.7B. On the public option, lower silver premiums cut PTC outlays (-$17.3B) while employer exits add -$15.6B in tax revenue, yielding -$34.2B net savings.</figcaption>
+  </figure>
+</section>
+
+<!-- ======================================================================= -->
+<!-- TAB 4: PLAIN ENGLISH - HOW IT WORKS & REALITY TESTS                     -->
 <!-- ======================================================================= -->
 <section id="tab-gen-real" class="tab-panel" role="tabpanel" aria-labelledby="btn-gen-real">
   <div class="prose">
@@ -1072,15 +2497,77 @@ code {
   </div>
 
   <div class="prose">
-    <h2>Mechanistic anatomy of misses and technical flags</h2>
-    <ul>
-      <li><strong>Employer offer over-response (ePTC and Public Option):</strong> On permanent ePTC, the offer module drops 4.77M policyholders&#39; offers, driving total ESI down -7.30M against CBO&#39;s -3.5M and Urban&#39;s -3.2M. On the public option (even with employer access OFF), private silver falls -18.1%, dropping 3.45M offers and pulling ESI down -6.44M. Immediate next diagnostic: rerun <code>eptc_perm</code> with fixed offers to separate firm offer drops from voluntary worker switching.</li>
-      <li><strong>Benchmark premium feedback gap:</strong> Enhanced-credit benchmark silver falls -4.0% permanent and -5.1% temporary, closer to Urban (-5.7%) than CBO (-7.6% to -9.0%). Prior decomposition showed the model&#39;s selection response is governed by &theta;; raising &theta; destroys the CommCare fit and inflates the base loss ratio above 1.25.</li>
-      <li><strong>MediKids credit rule &amp; dual stacking:</strong> MediKids runs with <code>credit = "enrolled_only"</code> (IRC 36B(c)(2)(D)) because <code>mk_family_alt</code> refuses <code>"bar"</code>. Families add MediKids without dropping employer coverage (<code>d_dual_m</code> = +16.75M), causing ESI to rise +1.40M instead of falling ~15M.</li>
-      <li><strong>Public Option solver warning:</strong> The inner CSR silver-load loop hit its 60-iteration cap 5 times (max gap <code>1.7e-4</code>; runtime 2.0h). Treat the public-option row as the least numerically settled of the six.</li>
-      <li><strong>Medicare Buy-In ledger scope:</strong> Offers are held fixed (so <code>offers_lost_m</code> is NA), and <code>mbi_ledger()</code> omits BHP and Section 1332 pass-through lines even when <code>ledger_bhp_1332 = TRUE</code>.</li>
-      <li><strong>Timing and dollar basis:</strong> CBO coverage numbers are specific future years (2028 or 2034) and CBO costs are 10-year nominal averages; PROMPT reports one-year steady-state impacts in 2026 dollars.</li>
-    </ul>
+    <h2>Structured Misses, Mechanisms &amp; Code Map (AI-Ready Reference)</h2>
+    <p>This table maps every major discrepancy between PROMPT v0.2 and reality or CBO directly to its underlying economic mechanism, the exact R files in <code>choice_model/R/</code> responsible, and the concrete v0.3 diagnostic or fix. Feed this tab alongside the codebase into another AI to trace any miss directly to code.</p>
+  </div>
+
+  <div class="wide">
+    <div class="fig-title">Diagnostic map: where PROMPT misses, why, and where in the code it lives</div>
+    <div class="fig-sub">One row per structural miss or technical flag; zero behavioral parameters were refit to close these gaps</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Miss / Flag</th>
+            <th>PROMPT vs. Benchmark</th>
+            <th>Economic Mechanism</th>
+            <th>Code Files Responsible</th>
+            <th>Next Diagnostic / v0.3 Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Employer offer drop-off (~2x too large)</strong></td>
+            <td>ePTC ESI -7.30M vs. CBO -3.5M / Urban -3.2M; PO ESI -6.44M vs. &lt;0.5M</td>
+            <td>Offer module drops 4.77M (ePTC) and 3.45M (PO) policyholders&#39; offers when nongroup outside option improves; inflates Marketplace (+9.9M) and PTC cost (+$49.7B).</td>
+            <td><code>11_employer_offers.R</code><br><code>18_esi_contrib.R</code><br><code>28_public_option.R</code></td>
+            <td>Rerun <code>eptc_perm</code> with <code>offers = none</code> to decompose firm offer drops vs. voluntary switching; audit <code>eo_kappa_size</code> and compensating-variation scaling.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Weak voluntary Medicaid-to-ESI switching</strong></td>
+            <td>Unwinding to ESI 4.1% vs. KFF 30.2%; Expansion ESI -3.3% (uninsured share 62.8% vs. CBO 38-56%); Family Glitch ESI -0.09M vs. CBO -0.66M</td>
+            <td>Households leaving or gaining Medicaid rarely shift voluntarily into/out of job coverage when employer offers are held fixed; pushes uninsured share up.</td>
+            <td><code>04_utility.R</code><br><code>08_family_utility.R</code><br><code>05_calibrate.R</code><br><code>09_family_calibrate.R</code></td>
+            <td>Inspect ESI cell shifters and offer-eligibility flags for Medicaid-eligible adults; verify whether <code>cov_esi_adj</code> / offer imputation understates ESI access among low-wage Medicaid adults.</td>
+          </tr>
+          <tr>
+            <td><strong>3. 2026 year-one inertia &amp; 400% cliff</strong></td>
+            <td>2026 indiv. market -26.5% vs. KFF -18.0%; exits spread across 150-300% FPL instead of concentrating at 400% cliff</td>
+            <td>Steady-state literature &beta; (58.09) reproduces CommCare/Tebaldi but lacks auto-renewal inertia and switching costs; year-one attrition in reality is ~4x slower below 400% FPL.</td>
+            <td><code>04_utility.R</code><br><code>08_family_utility.R</code><br><code>15_transition.R</code></td>
+            <td>Add explicit carry-over / auto-renewal switching-cost parameter in v0.3 for year-one transitions (keep steady-state &beta; for long-run scores).</td>
+          </tr>
+          <tr>
+            <td><strong>4. Benchmark premium feedback too small</strong></td>
+            <td>ePTC bench silver -4.0% (perm) / -5.1% (temp) vs. Urban -5.7%, CBO -7.6% to -9.0%</td>
+            <td>Risk-pool selection is governed by uninsured debt parameter &theta; (0.025); raising &theta; breaks CommCare and pushes base loss ratio above 1.25.</td>
+            <td><code>10_premium_loop.R</code><br><code>12_uninsured_wealth.R</code><br><code>01_plan_design.R</code></td>
+            <td>Investigate morbidity correlation of entrants (health-risk heterogeneity in <code>03_singles_data.R</code> / <code>07_family_data.R</code>) rather than raising &theta;.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Silver-loading metal switching</strong></td>
+            <td>250-400% FPL +52.3% vs. Drake +8-14%; Bronze share falls -13.7 pp instead of rising</td>
+            <td>Model moves subsidized households into gold or uninsurance rather than $0-premium bronze plans; high price sensitivity amplifies 250-400% entry.</td>
+            <td><code>01_plan_design.R</code><br><code>04_utility.R</code><br><code>10_premium_loop.R</code></td>
+            <td>Audit bronze vs. gold OOP/AV valuation and zero-dollar premium salience in <code>01_plan_design.R</code> and <code>04_utility.R</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>6. MediKids dual-coverage stacking</strong></td>
+            <td>MediKids ESI +1.40M instead of ~-15M; dual coverage +16.75M; <code>credit = enrolled_only</code></td>
+            <td><code>mk_family_alt</code> allows families to enroll kids in MediKids while retaining private family ESI, and refuses <code>credit = "bar"</code>.</td>
+            <td><code>20_kids_switch.R</code><br><code>21_kids_family_alt.R</code></td>
+            <td>Revisit family alternative availability so MediKids substitutes for dependent ESI tier rather than stacking as dual coverage.</td>
+          </tr>
+          <tr>
+            <td><strong>7. Technical solver &amp; scope flags</strong></td>
+            <td>PO CSR loop hit 60-iter cap (max gap 1.7e-4, 2.0h); MBI omits BHP/1332 and holds offers fixed; work reqs borrow CBO 1:1 procedural ratio</td>
+            <td>Tight inner CSR loop on public option; <code>mbi_ledger()</code> lacks BHP/1332 hook; CPS ASEC lacks monthly hours volatility (Option A SIPP sensitivity gives -24.4% vs. Urban SIPP -27%).</td>
+            <td><code>28_public_option.R</code><br><code>26_medicare_buyin.R</code><br><code>17_switches.R</code></td>
+            <td>Relax/accelerate PO inner CSR solver; wire BHP/1332 into <code>mbi_ledger()</code>; adopt SIPP-imputed monthly hours volatility in <code>17_switches.R</code> for v0.3.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 

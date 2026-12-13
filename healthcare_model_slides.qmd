@@ -1,0 +1,296 @@
+---
+title: "PROMPT v0.2: Open Health Insurance Microsimulation"
+subtitle: "Testing an Under-65 U.S. Coverage & Federal Cost Prototype Against Reality, CBO, Urban, and RAND"
+author: "Mike Konczal | Living Methodology & Results Deck"
+date: last-modified
+date-format: "MMM D, YYYY"
+format:
+  revealjs:
+    theme: [default, slides_assets/healthcare_slides.scss]
+    slide-number: true
+    footer: "PROMPT v0.2 (Literature-Calibrated Steady-State Prototype)"
+    embed-resources: true
+    transition: fade
+    width: 1280
+    height: 720
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+suppressPackageStartupMessages(library(data.table))
+data.table::setDTthreads(1L)
+# Load live CSVs so every number in the deck is deterministic
+t1_tbl <- fread("results/validation_v2/calibration_a/tier1_A.csv")
+b1_l   <- fread("results/validation_v2/tier2_backcast_1_addendum1.csv")
+b2_l   <- fread("results/validation_v2/tier2_backcast_2_addendum1.csv")
+f27_l  <- fread("results/validation_v2/prospective_2027_forecasts_addendum1.csv")
+scores <- fread("results/scorecard_v02/policy_scores.csv")[calibration == "L"]
+hist_t <- fread("results/scorecard_v02/historical_tests.csv")
+
+get_sc <- function(pid, col) as.numeric(scores[policy_id == pid][[col]][1])
+fmt_d  <- function(x) sprintf("%s$%.1fB", if (x >= 0) "+" else "-", abs(x))
+```
+
+## Why build an open health insurance model? {#why}
+
+::: {.lead-box}
+Whenever Congress debates a major health bill, the **Congressional Budget Office (CBO)** scores coverage, premiums, and federal costs using **HISIM2**. CBO publishes methodology papers, but never releases HISIM2's code, parameters, or confidential tax/claims inputs.
+:::
+
+- **Our goal:** Build **PROMPT** (Prompt-coded Reform Outlay Microsimulation & Policy Testbed), a clean, reproducible R microsimulation of the under-65 U.S. population (283.4M people) from public data.
+- **Public inputs:** Census CPS ASEC, PolicyEngine tax and Medicaid rules, CMS PY2026 Marketplace plan designs (with silver-only CSR loading), SCF wealth data, and synthetic MEPS-IC firms.
+- **Core discipline:** Calibrate once to published health-economics experiments (CommCare, Tebaldi, Abraham-Feldman-Graven), lock the parameters, and test out-of-sample against **real history**, **2027 forecasts**, and **CBO / Urban / RAND**. Never refit to outside policy scores.
+
+## How PROMPT works in four steps {#how}
+
+1. **Households re-shop:** Singles choose via nested logit and families via 12-alternative Generalized Nested Logit (2021 log utility, SCF wealth-capped uninsured debt cost $\theta = 0.025$).
+2. **Insurers reprice:** Marketplace premiums loop endogenously until premiums match the medical claims of the risk pool that actually enrolls, with silver-only CSR loading.
+3. **Employers react:** Synthetic firms (matched to 2025 MEPS-IC and 2022 SUSB employment shares) drop or add health-insurance offers based on workers' compensating-variation willingness to pay.
+4. **Federal ledger closes:** One-year steady-state federal budget impact in 2026 dollars (PTC outlays and revenue reductions, state-FMAP Medicaid/CHIP, ESI tax-exclusion revenue offsets, BHP, and Section 1332 pass-throughs; zero residual on every row).
+
+## What is being tested against what? {#ladder}
+
+```{r ladder_svg, results='asis'}
+cat('<div class="svg-wrap">
+<svg viewBox="0 0 1120 260" width="100%" role="img" aria-label="Four-rung testing ladder">
+  <rect x="0" y="16" width="255" height="6" fill="#8b95a0"/>
+  <text x="0" y="48" font-family="Jost, sans-serif" font-size="16" font-weight="600" fill="#4e5c5e">1. SET THE DIALS</text>
+  <text x="0" y="78" font-family="Newsreader, serif" font-size="21" font-weight="600" fill="#16191d">Calibrate once, lock</text>
+  <text x="0" y="110" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Fit to academic studies:</text>
+  <text x="0" y="134" font-family="Jost, sans-serif" font-size="16" fill="#16191d">CommCare, Tebaldi, and</text>
+  <text x="0" y="158" font-family="Jost, sans-serif" font-size="16" fill="#16191d">AFG employer offer slopes.</text>
+  <text x="0" y="205" font-family="Jost, sans-serif" font-size="15" font-weight="600" fill="#4e5c5e">Role: Fitted by design</text>
+
+  <rect x="288" y="16" width="255" height="6" fill="#0f5c66"/>
+  <text x="288" y="48" font-family="Jost, sans-serif" font-size="16" font-weight="600" fill="#0f5c66">2. TEST REAL HISTORY</text>
+  <text x="288" y="78" font-family="Newsreader, serif" font-size="21" font-weight="600" fill="#16191d">Historical backcasts</text>
+  <text x="288" y="110" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Replay 2026 expiration,</text>
+  <text x="288" y="134" font-family="Jost, sans-serif" font-size="16" fill="#16191d">2018 silver loading, 2023</text>
+  <text x="288" y="158" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Family Glitch &amp; unwinding.</text>
+  <text x="288" y="205" font-family="Jost, sans-serif" font-size="15" font-weight="600" fill="#0f5c66">Role: Out-of-sample reality</text>
+
+  <rect x="576" y="16" width="255" height="6" fill="#2f7eb2"/>
+  <text x="576" y="48" font-family="Jost, sans-serif" font-size="16" font-weight="600" fill="#2f7eb2">3. LOCK 2027 BETS</text>
+  <text x="576" y="78" font-family="Newsreader, serif" font-size="21" font-weight="600" fill="#16191d">Prospective forecasts</text>
+  <text x="576" y="110" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Freeze 2027 Marketplace</text>
+  <text x="576" y="134" font-family="Jost, sans-serif" font-size="16" fill="#16191d">and IA, MT, NE work-rule</text>
+  <text x="576" y="158" font-family="Jost, sans-serif" font-size="16" fill="#16191d">losses before data arrive.</text>
+  <text x="576" y="205" font-family="Jost, sans-serif" font-size="15" font-weight="600" fill="#2f7eb2">Role: Future blind test</text>
+
+  <rect x="864" y="16" width="255" height="6" fill="#d55e00"/>
+  <text x="864" y="48" font-family="Jost, sans-serif" font-size="16" font-weight="600" fill="#d55e00">4. SCORE POLICIES</text>
+  <text x="864" y="78" font-family="Newsreader, serif" font-size="21" font-weight="600" fill="#16191d">Compare to CBO</text>
+  <text x="864" y="110" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Score 5 major health bills</text>
+  <text x="864" y="134" font-family="Jost, sans-serif" font-size="16" fill="#16191d">with zero refitting. Report</text>
+  <text x="864" y="158" font-family="Jost, sans-serif" font-size="16" fill="#16191d">hits and misses plainly.</text>
+  <text x="864" y="205" font-family="Jost, sans-serif" font-size="15" font-weight="600" fill="#d55e00">Role: Peer-model test</text>
+</svg></div>')
+```
+
+## Headline verdict: where PROMPT hits and misses {#verdict}
+
+:::: {.columns}
+::: {.column width="49%"}
+### Where PROMPT hits
+- **ACA enhanced subsidies (insured):** `+3.21M` permanent vs. CBO `+3.4M`; `+3.91M` temporary vs. CBO `+4.0M`. Reproduces CBO's counterintuitive result that temporary insures *more* people than permanent.
+- **P.L. 119-21 Medicaid cuts (matched scope):** `-5.26M` insured vs. CBO `-6.0M` (work rules + 6-month checks).
+- **Medicare Buy-In (55+):** `2.68M` enroll and `+0.99M` insured, inside Urban/RAND studies (`+0.2M` to `+1.0M`).
+- **2023 Family Glitch & mechanical checks:** `+0.33M` insured / `+0.45M` MKT (CBO `+0.44M`, yr-1 real-world `~0.2-0.3M`); silver-load pricing `+10.6%` vs. `+11.4%`; ACS age mix `36.2%` vs. `35.3%`.
+:::
+::: {.column width="49%"}
+### Where PROMPT misses
+- **Employer offer drops are ~2x too large:** Permanent ePTC ESI falls `-7.30M` (vs. CBO `-3.5M` / Urban `-3.2M`); Public Option ESI falls `-6.44M` (vs. `<0.5M` in Urban/RAND).
+- **2026 year-one inertia:** Predicts `-26.5%` individual-market drop vs. `-18.0%` observed in KFF June filings; spreads exits across 150-300% poverty instead of concentrating at the 400% cliff.
+- **Weak voluntary Medicaid-to-ESI switching:** Unwinding sends `4.1%` to ESI vs. KFF `30.2%`; expansion uninsured share is `62.8%` vs. CBO `38%-56%`.
+- **Silver loading & benchmark premiums:** Overshoots 250-400% FPL entry (`+52.3%` vs. `+8%-14%`); ePTC benchmark silver falls `-4.0%` to `-5.1%` vs. CBO `-7.6%` to `-9.0%`.
+:::
+::::
+
+## Reality checks: setting dials vs. real history {#reality}
+
+```{r reality_svg, results='asis'}
+# Re-use clean inline SVG for slide 6
+rows <- data.table(
+  group = c("fit", "fit", "hist", "hist", "hist", "hist", "hist"),
+  title = c(
+    "CommCare ($39/mo price hike)",
+    "ACA Marketplace ($120/yr hike)",
+    "2026 expiration: all individual market",
+    "2026 expiration: Marketplace Feb paid",
+    "2026 expiration: >400% poverty cliff",
+    "2018 silver loading: silver premium jump",
+    "2018 silver loading: 250-400% enrollment"
+  ),
+  src = c(
+    "Finkelstein et al. (-27% to -24%)",
+    "Tebaldi (-5.7% +/-1 pp)",
+    "KFF June filings (-18.0%)",
+    "KFF/ASPE Feb paid (-11.9%)",
+    "Families USA OEP (-34.7%)",
+    "CMS filings (+11.4% mechanical)",
+    "Drake et al. (+8% to +14%)"
+  ),
+  val_P = c(t1_tbl[moment=="commcare_any_beta", L], t1_tbl[moment=="tebaldi_overall", L],
+            b1_l[metric=="individual_market", value], b1_l[metric=="marketplace", value],
+            b1_l[metric=="marketplace_gt400", value], b2_l[metric=="gross_silver_premium", value],
+            b2_l[metric=="marketplace_250_400", value]),
+  lo = c(-27, -6.68, -22, -14.9, -55, 8.4, 8),
+  hi = c(-24, -4.68, -10, -8.9, -35, 14.4, 14),
+  mid = c(-25.5, -5.68, -18, -11.9, -34.7, 11.4, 11),
+  verd = c("Fitted", "Fitted", "Overshoots +8.5 pp", "Overshoots (inertia)", "3.3 pp shy", "Nails pricing", "Overshoots ~4x"),
+  hit = c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE)
+)
+w <- 1140; rh <- 52; hh <- 28; tm <- 38; bm <- 36; lm <- 345; rm <- 185
+h <- tm + 2*hh + nrow(rows)*rh + bm
+sx <- function(v) lm + (v + 60)/120 * (w - lm - rm)
+parts <- c(sprintf('<div class="svg-wrap"><svg viewBox="0 0 %d %d" width="100%%">', w, h))
+parts <- c(parts,
+  '<circle cx="14" cy="14" r="6.5" fill="#0f5c66"/><text x="27" y="19" font-family="Jost, sans-serif" font-size="14" font-weight="600" fill="#0f5c66">PROMPT (v0.2)</text>',
+  '<rect x="175" y="8" width="22" height="12" fill="#e3f0f1" stroke="#8b95a0"/><line x1="186" y1="6" x2="186" y2="22" stroke="#16191d" stroke-width="2"/><text x="206" y="19" font-family="Jost, sans-serif" font-size="14" fill="#4e5c5e">Observed result &amp; target band</text>'
+)
+for (tk in seq(-60, 60, 20)) {
+  x <- sx(tk)
+  parts <- c(parts, sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, tm, x, h-bm, if(tk==0) "#16191d" else "#e6eeee", if(tk==0) "1.5" else "1"),
+             sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">%s%%</text>', x, h-bm+20, if(tk>0) paste0("+",tk) else tk))
+}
+yc <- tm
+for (g in c("fit", "hist")) {
+  bt <- if (g=="fit") "A. SETTING THE DIALS (Academic experiments used to calibrate PROMPT)" else "B. TESTING REAL HISTORY (What actually happened in 2018 & 2026; out-of-sample)"
+  parts <- c(parts, sprintf('<rect x="0" y="%.1f" width="%d" height="24" fill="%s"/><text x="8" y="%.1f" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">%s</text>', yc, w, if(g=="fit") "#f2f6f6" else "#e3f0f1", yc+16, bt))
+  yc <- yc + hh
+  sub <- rows[group==g]
+  for (i in seq_len(nrow(sub))) {
+    r <- sub[i]; ym <- yc + rh/2
+    parts <- c(parts,
+      sprintf('<text x="0" y="%.1f" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">%s</text>', ym-3, r$title),
+      sprintf('<text x="0" y="%.1f" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">%s</text>', ym+14, r$src),
+      sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="18" fill="#e3f0f1" stroke="#8b95a0"/>', sx(r$lo), ym-9, max(3, sx(r$hi)-sx(r$lo))),
+      sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#16191d" stroke-width="2"/>', sx(r$mid), ym-11, sx(r$mid), ym+11),
+      sprintf('<circle cx="%.1f" cy="%.1f" r="6.5" fill="#0f5c66"/>', sx(r$val_P), ym),
+      sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">%+.1f%%</text>', if(abs(r$val_P+5)<1.5) sx(r$val_P)-16 else sx(r$val_P), ym-11, r$val_P),
+      sprintf('<text x="%d" y="%.1f" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="%s">%s</text>', w-rm+14, ym+4, if(r$hit) "#0f5c66" else "#d55e00", r$verd)
+    )
+    yc <- yc + rh
+  }
+}
+cat(paste(c(parts, '</svg></div>'), collapse="\n"))
+```
+
+## Five major health proposals vs. CBO, Urban, and RAND {#policies}
+
+```{r policies_svg, results='asis'}
+rows <- data.table(
+  pid = c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin"),
+  title = c("Extend ACA enhanced subsidies (permanent)", "Extend ACA enhanced subsidies (through 2028)",
+            "2025 law: Medicaid work rules & 6-mo checks", "Public option on ACA Marketplace", "Medicare Buy-In starting at age 55"),
+  src = c("CBO 60437 (+3.4M) & Urban (+4.9M)", "CBO S. 3385 2028 peak (+4.0M)", "CBO 61837 matched-scope 2034 (-6.0M)",
+          "Urban (2020/22) & RAND RR-3153 (no CBO score)", "Urban (2021) ~+0.2M to RAND RR-4246 ~+1.0M (no CBO)"),
+  cbo = c(3.4, 4.0, -6.0, NA, NA), urb = c(4.9, NA, NA, NA, NA),
+  lo = c(NA, NA, NA, 0.3, 0.2), hi = c(NA, NA, NA, 1.8, 1.0),
+  verd = c("Within 0.2M of CBO", "Within 0.1M of CBO", "Within 0.7M of CBO", "Low (large ESI drop)", "Inside Urban/RAND"),
+  hit = c(TRUE, TRUE, TRUE, FALSE, TRUE)
+)
+rows[, val_P := vapply(pid, function(p) get_sc(p, "d_insured_m"), numeric(1))]
+w <- 1140; rh <- 78; tm <- 48; bm <- 46; lm <- 365; rm <- 185
+h <- tm + nrow(rows)*rh + bm
+sx <- function(v) lm + (v + 7.5)/13.5 * (w - lm - rm)
+parts <- c(sprintf('<div class="svg-wrap"><svg viewBox="0 0 %d %d" width="100%%">', w, h))
+parts <- c(parts,
+  '<circle cx="14" cy="16" r="7" fill="#0f5c66"/><text x="28" y="21" font-family="Jost, sans-serif" font-size="14" font-weight="600" fill="#0f5c66">PROMPT (v0.2)</text>',
+  '<rect x="175" y="10" width="13" height="13" fill="#16191d"/><text x="196" y="21" font-family="Jost, sans-serif" font-size="14" fill="#16191d">CBO official score</text>',
+  '<polygon points="355,10 362,17 355,24 348,17" fill="#e0a81e" stroke="#8a6500"/><text x="372" y="21" font-family="Jost, sans-serif" font-size="14" fill="#16191d">Urban HIPSM</text>',
+  '<rect x="500" y="10" width="24" height="13" fill="#e3f0f1" stroke="#8b95a0"/><text x="532" y="21" font-family="Jost, sans-serif" font-size="14" fill="#4e5c5e">Urban / RAND study range (no CBO score)</text>'
+)
+for (tk in c(-6, -4, -2, 0, 2, 4, 6)) {
+  x <- sx(tk)
+  parts <- c(parts, sprintf('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="%s"/>', x, tm-6, x, h-bm, if(tk==0) "#16191d" else "#e6eeee", if(tk==0) "1.5" else "1"),
+             sprintf('<text x="%.1f" y="%d" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">%sM</text>', x, h-bm+22, if(tk>0) paste0("+",tk) else tk))
+}
+for (i in seq_len(nrow(rows))) {
+  r <- rows[i]; ym <- tm + (i-0.5)*rh
+  if (i > 1) parts <- c(parts, sprintf('<line x1="0" y1="%.1f" x2="%d" y2="%.1f" stroke="#eef3f3"/>', tm+(i-1)*rh, w, tm+(i-1)*rh))
+  parts <- c(parts,
+    sprintf('<text x="0" y="%.1f" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">%s</text>', ym-4, r$title),
+    sprintf('<text x="0" y="%.1f" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">%s</text>', ym+15, r$src)
+  )
+  if (is.finite(r$lo)) parts <- c(parts, sprintf('<rect x="%.1f" y="%.1f" width="%.1f" height="24" fill="#e3f0f1" stroke="#8b95a0"/>', sx(r$lo), ym-12, sx(r$hi)-sx(r$lo)))
+  xP <- sx(r$val_P)
+  if (is.finite(r$cbo)) {
+    xc <- sx(r$cbo)
+    parts <- c(parts, sprintf('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#8b95a0" stroke-width="2.2"/>', xP, ym, xc, ym),
+               sprintf('<rect x="%.1f" y="%.1f" width="13" height="13" fill="#16191d"/>', xc-6.5, ym-6.5),
+               sprintf('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">CBO %+.1f</text>', xc, ym+26, r$cbo))
+  }
+  if (is.finite(r$urb)) {
+    xu <- sx(r$urb)
+    parts <- c(parts, sprintf('<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="#e0a81e" stroke="#8a6500"/>', xu, ym-8, xu+8, ym, xu, ym+8, xu-8, ym),
+               sprintf('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#8a6500">Urban %+.1f</text>', xu-8, ym-14, r$urb))
+  }
+  anc <- if (r$pid %in% c("public_option", "medicare_buyin")) "start" else if (r$pid=="eptc_perm") "end" else "middle"
+  xl  <- if (r$pid %in% c("public_option", "medicare_buyin")) xP-4 else if (r$pid=="eptc_perm") xP+8 else xP
+  parts <- c(parts,
+    sprintf('<circle cx="%.1f" cy="%.1f" r="7" fill="#0f5c66"/>', xP, ym),
+    sprintf('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT %+.2f</text>', xl, ym-14, anc, r$val_P),
+    sprintf('<text x="%d" y="%.1f" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="%s">%s</text>', w-rm+14, ym+5, if(r$hit) "#0f5c66" else "#d55e00", r$verd)
+  )
+}
+cat(paste(c(parts, '</svg></div>'), collapse="\n"))
+```
+
+## Under the hood on enhanced ACA subsidies {#eptc-anatomy}
+
+PROMPT matches CBO on total newly insured (`+3.21M` vs. `+3.4M`), but drops roughly twice as much employer coverage (`-7.30M` vs. `-3.5M`) and lowers benchmark premiums closer to Urban (`-4.0%` vs. `-5.7%`) than CBO (`-7.6%`).
+
+| Measure | CBO 60437 / 61734 | Urban HIPSM (2025) | PROMPT (v0.2) | Read |
+|---|---:|---:|---:|---|
+| **Total Insured (M)** | `+3.4` | `+4.9` | **`+3.21`** | Within 0.2M of CBO |
+| **ACA Marketplace (M)** | `+6.9` | `+7.3` | **`+9.87`** | Inflated by employer drops |
+| **Employer Coverage (M)** | `-3.5` | `-3.2` | **`-7.30`** | ~2x CBO & Urban (top v0.3 fix) |
+| **Medicaid, any source (M)** | `+0.5` | `+0.4` | **`+0.17`** | Matches only on ESI-priority (`+0.54M`) |
+| **Benchmark Silver Prem.** | `-7.6%` | `-5.7%` | **`-4.0%`** | Closer to Urban than CBO |
+| **1-Yr Net Federal Cost** | `+$35.0B` (10-yr avg) | n/a | **`+$49.7B`** (2026 $) | High via MKT surge + smaller prem. drop |
+
+## Five proposals: who gets covered and what it costs {#proposals-table}
+
+::: {.compact-table style="font-size: 0.72em;"}
+| Policy Proposal | Δ Insured | Δ MKT | Δ ESI | Bench. | 1-Yr Net Fed. | Main Budget Driver |
+|---|---:|---:|---:|---:|---:|---|
+| **Permanent ePTC** | `+3.21M` | `+9.87M` | `-7.30M` | `-4.0%` | **`+$49.7B`** | `+$67.1B` PTC; `-$19.1B` ESI tax gain |
+| **3-Year ePTC (2028)** | `+3.91M` | `+7.61M` | `-3.92M` | `-5.1%` | **`+$45.3B`** | Smaller ESI drop -> higher insured |
+| **P.L. 119-21 WR + RD** | `-5.26M` | `+0.05M` | `+0.11M` | `-0.1%` | **`-$57.0B`** | `-$57.1B` Medicaid cuts; credit bar |
+| **Public Option (MKT)** | `+0.26M` | `+2.23M` | `-6.44M` | `-18.1%` | **`-$34.2B`** | `-$17.3B` PTC + `-$15.6B` ESI tax |
+| **Medicare Buy-In (55+)** | `+0.99M` | `-1.32M` | `-0.35M` | `-0.3%` | **`+$9.4B`** | `2.68M` enroll; `+$9.7B` buy-in PTC |
+:::
+
+## Federal cost estimates vs. CBO {#costs}
+
+- **Baseline levels are tight:** Modeled 2026 average gross Marketplace premium (`$737/mo`) matches CMS PY2026 Table 5 (`$741/mo`) within 0.5%, and current-law PTC outlays sit in CBO's `~$90B-$100B` baseline range.
+- **Enhanced credits (`+$49.7B` perm / `+$45.3B` temp vs. CBO `+$35.0B` / `+$27.6B`):** Run ~35%–42% high for three concrete reasons:
+  1. Over-active employer drops push `+9.9M` into subsidized Marketplace (vs. CBO `+6.9M`).
+  2. Smaller benchmark silver drop (`-4.0%` vs. `-7.6%`) leaves per-enrollee credits ~3.5% higher across all ~20M enrollees (`~$5B-$7B/yr`).
+  3. PROMPT reports a full-year 2026 steady state rather than averaging in phase-in years.
+- **P.L. 119-21 (`-$57.0B` vs. CBO `-$37.5B` 10-yr avg / `~-$47B` active-yr avg):** Within ~20% of CBO's active-year average (`-$375B` across 8 active years 2027–2034).
+
+## Five blind bets locked for 2027 {#forecasts-2027}
+
+True out-of-sample predictions frozen before 2027 administrative data arrive:
+
+| 2027 Target | PROMPT Forecast | Grading Source |
+|---|---:|---|
+| **US Marketplace enrollment (2027)** | **`14.53M`** | CMS Early 2027 effectuation snapshot |
+| **US Individual market, MKT + OFF (2027)** | **`17.73M`** | KFF June 2027 insurer-filing analysis |
+| **Iowa Medicaid work requirements (applicable adults)** | **`-40.2%`** | CMS monthly Medicaid/CHIP releases |
+| **Montana Medicaid work requirements (applicable adults)** | **`-35.1%`** | CMS monthly Medicaid/CHIP releases |
+| **Nebraska Medicaid work requirements (applicable adults)** | **`-34.1%`** | CMS monthly Medicaid/CHIP releases |
+
+## Where we go next (v0.3 priorities) {#next}
+
+The v0.2 prototype is locked and verified. Our testing points cleanly to four targeted upgrades for v0.3:
+
+1. **Tame employer offer drop-off (`11_employer_offers.R`):** Decompose firm offer drops vs. voluntary worker switching on `eptc_perm` first, then audit firm-size offer slopes and compensating-variation scaling.
+2. **Fix voluntary Medicaid-to-ESI switching (`04_utility.R`, `08_family_utility.R`):** Understand why Medicaid unwinding and expansion send too few adults into employer coverage when offers are fixed.
+3. **Add year-one auto-renewal inertia (`15_transition.R`):** Separate steady-state elasticities from year-one switching friction so large price shocks like 2026 don't overshoot below 400% FPL.
+4. **SIPP monthly hours volatility (`17_switches.R`):** Replace CBO's uniform 1:1 procedural ratio with SIPP-imputed monthly hours volatility (our initial Option A SIPP test gave `-24.4%` Medicaid loss vs. Urban's `-27%` SIPP medium-mitigation estimate).
