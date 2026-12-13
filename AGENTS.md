@@ -3,13 +3,13 @@
 ## Goal
 
 Maintain a clean, reproducible health-insurance microsimulation prototype (`choice_model/`) to:
-1. Run two locked calibrations: **L** (`choice_model/config/v02_literature.R`, literature elasticities, β = 58.09) and **A** (`choice_model/config/v02_anchored_2026.R`, 2026-anchored, β = 25.01).
+1. Run the locked **PROMPT** calibration (`choice_model/config/v02_literature.R`, literature elasticities, β = 58.09). An optional 2026-anchored sensitivity (`choice_model/config/v02_anchored_2026.R`, β = 25.01) stays on the shelf for occasional reference, not routine runs.
 2. Compare model outputs against real-world data (2025–2026 expiration, silver loading, 2027 prospective targets) and outside models (CBO, Urban, RAND) across policy scenarios and timings.
 3. Explain, in both text and graphics, where the prototype aligns and misses.
 
 ## Scientific & Engineering Rules
 
-1. **Never refit behavioral parameters to held-out targets or outside scores.** Keep `L` and `A` fixed when comparing against CBO, Urban, RAND, or prospective data. Report misses plainly alongside hits.
+1. **Never refit behavioral parameters to held-out targets or outside scores.** Keep the locked PROMPT parameters fixed when comparing against CBO, Urban, RAND, or prospective data. Report misses plainly alongside hits.
 2. **Verify accounting and conservation.** Enrollment must sum to the population universe, federal ledger identities must close, and premium loops must converge cleanly.
 3. **Truthfulness & empirical integrity.** Never claim a run or test that did not execute. Flag any change to sample definition, weighting, deflators, units, or empirical meaning.
 4. **Writing style.** Keep prose concise and direct. No em dashes; use they/them for generic people.

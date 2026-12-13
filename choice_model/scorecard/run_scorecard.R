@@ -9,7 +9,7 @@
 # Options:
 #   --policy=all | comma list of:
 #       eptc_perm, eptc_temp, pl119_wr_rd, public_option, medicare_buyin, medikids
-#   --cal=L,A            Calibrations to run (default: L,A)
+#   --cal=L              Calibration to run (default: L; optional sensitivity: L,A)
 #   --po-access=none     Public option employer access: none | small_group | all_firms (default: none)
 #   --dry-run            Validate configs, inputs, and policy specs without solving (~2s)
 #   --out=results/scorecard_v02/policy_scores.csv
@@ -42,7 +42,7 @@ policies <- if (identical(pol_arg, "all")) ALL_POLICIES else strsplit(pol_arg, "
 bad_pol <- setdiff(policies, ALL_POLICIES)
 if (length(bad_pol)) stop("Unknown policy: ", paste(bad_pol, collapse = ", "), call. = FALSE)
 
-cals <- strsplit(opt("cal", "L,A"), ",", fixed = TRUE)[[1]]
+cals <- strsplit(opt("cal", "L"), ",", fixed = TRUE)[[1]]
 bad_cal <- setdiff(cals, c("L", "A"))
 if (length(bad_cal)) stop("Unknown calibration: ", paste(bad_cal, collapse = ", "), call. = FALSE)
 
