@@ -8,7 +8,7 @@ Release a reproducible v0.2 (tag `v0.2.0`): a steady-state model with two locked
 
 ## Now
 
-**Steps 2 to 5 closed (December 12).** D87/D88 fix `1e56584`; D89 β-only refit `d42e96e` (L's model version; [Addendum 3](docs/research/designs/d86_family_medicaid_fix_design.md#addendum-3-december-12-2026-β-only-refit-under-d89-tier-1-passes-new-l)); L fixture `a209054`. **Calibration A** locked in `16c4529` (β 25.0108; CommCare −15.8, outside band by design) and its 2027 forecasts frozen in `06c28ba` ([results](docs/research/results/calibration_a_2026-12-12.md)). Five policy preregistrations committed in `352a918`, sources filed and addenda in `e7a36b1`; three items await owner rulings. **Now: Step 6** ([plan](docs/research/designs/step6_policy_modules_design.md)): Wave 0 `7291038`, G1+G2 `a17da0b`; G3 and G4 uncommitted. **Resume from the [Step 6 handoff](docs/research/designs/step6_handoff_2026-12-12.md).**
+**Steps 2 to 5 closed (December 12).** D87/D88 fix `1e56584`; D89 β-only refit `d42e96e` (L's model version; [Addendum 3](docs/research/designs/d86_family_medicaid_fix_design.md#addendum-3-december-12-2026-β-only-refit-under-d89-tier-1-passes-new-l)); L fixture `a209054`. **Calibration A** locked in `16c4529` (β 25.0108; CommCare −15.8, outside band by design) and its 2027 forecasts frozen in `06c28ba` ([results](docs/research/results/calibration_a_2026-12-12.md)). Five policy preregistrations committed in `352a918`, sources filed and addenda in `e7a36b1`; three items await owner rulings. **Now: Step 6** ([plan](docs/research/designs/step6_policy_modules_design.md)), scoped by **D90** to a version 1 scorecard (every debate under L and A, hits and misses, then reassess; open conventions become sensitivity rows; Wave 3 deferred to v0.3). Wave 0 `7291038`, G1+G2 `a17da0b`, G3+G4 committed (reviewed; [G3](docs/research/designs/step6_g3_status.md), [G4](docs/research/designs/step6_g4_status.md)). Next: G5 (MediKids), Wave 2, a one-time speed profile of the PO path, then the scores. [Handoff](docs/research/designs/step6_handoff_2026-12-12.md) for background.
 
 ## Next tasks (roadmap order; each closes on its stated gate)
 
@@ -18,8 +18,8 @@ Release a reproducible v0.2 (tag `v0.2.0`): a steady-state model with two locked
 4. Calibration A (done: `16c4529`, forecasts `06c28ba`).
 5. Preregister the five policy scores (done: `352a918`; owner items pending).
 6. Policy modules and scores under L and A; envelope comparison without refitting.
-7. Stress tests and uncertainty fan (around L, with A as its own row).
-8. Manifest, methods and validation note, tag.
+7. Stress tests and uncertainty fan (around L, with A as its own row). May pause after the version 1 review (owner, 2026-12-12).
+8. Manifest, methods and validation note, tag. The owner wants fuller documentation of everything here than first planned.
 
 Parallel, not blocking: three literature questions to scope a v0.3 carry-over revision.
 
