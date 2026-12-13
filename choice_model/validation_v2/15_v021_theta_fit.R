@@ -8,7 +8,9 @@
 # rejected. The gate-constrained minimum here bounds the unconstrained profile from above, so the test is conservative
 # in the direction of rejecting the joint fit only when the data cannot exclude theta = 0.
 # Writes OUTPUT_DIR/v02_literature_candidate.R (beta, theta and offer_temp_mult changed); never touches the locked file.
-# Usage: OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/validation_v2/15_v021_theta_fit.R OUTPUT_DIR THETA
+# Usage: OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/validation_v2/15_v021_theta_fit.R OUTPUT_DIR THETA [CONFIG]
+# CONFIG defaults to the committed L config; once v0.2.1 L is installed, pass the v0.2.0 config
+# (git show v0.2.0:choice_model/config/v02_literature.R > FILE) so the start state and control are unchanged.
 library(data.table)
 setDTthreads(1L)
 for (f in sort(list.files("choice_model/R", "^[0-9].*[.]R$", full.names = TRUE))) source(f)
@@ -18,7 +20,7 @@ for (f in c("tier1_household.R", "tier1_offer_crosswalk.R", "tier1_offer_experim
 }
 
 args <- commandArgs(TRUE)
-if (length(args) != 2L) stop("Usage: Rscript 15_v021_theta_fit.R OUTPUT_DIR THETA")
+if (!length(args) %in% 2:3) stop("Usage: Rscript 15_v021_theta_fit.R OUTPUT_DIR THETA [CONFIG]")
 out <- args[1]
 theta <- as.numeric(args[2])
 stopifnot(is.finite(theta), theta >= 0, theta <= 1, !dir.exists(out))
@@ -28,7 +30,7 @@ code_files <- c(sort(Sys.glob("choice_model/R/*.R")), sort(Sys.glob("choice_mode
                 "choice_model/validation_v2/tier1_gnl.cpp")
 digest <- substr(system(paste("cat", paste(shQuote(code_files), collapse = " "), "| shasum -a 256"), intern = TRUE), 1, 64)
 
-config <- "choice_model/config/v02_literature.R"
+config <- if (length(args) == 3L) args[3] else "choice_model/config/v02_literature.R"
 l_beta <- 58.0942365471909
 # Rule 1 (preregistered, final): m_s = 1 - exp(-(r + delta_s) T), r = 0.122, BDS delta_s, T = 3.
 m_s <- c(lt25 = 0.411, s25_99 = 0.371, s100_999 = 0.338, s1000p = 0.309)
