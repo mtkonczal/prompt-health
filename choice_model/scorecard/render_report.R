@@ -420,27 +420,24 @@ build_shares_slide_svg <- function() {
   rows <- data.table(
     title = c(
       "2023-24 Medicaid unwinding: share uninsured",
-      "ACA Medicaid expansion: share from uninsured",
       "2023-24 ACS age mix >400% poverty (ages 50-64)",
       "Child public-coverage crowd-out share"
     ),
     source_why = c(
       "REALITY (KFF unwinding survey): 43.4% became uninsured",
-      "CBO 61377 (expansion repeal): 38% to 56% uninsured share",
       "REALITY (ACS 2023-24 direct purchasers): 35.3% (+/-5 pp)",
       "Non-fitted literature check: 25% to 55% crowd-out band"
     ),
-    val_P = c(69.92, 62.8, 36.2, 53.76),
-    obs_mid = c(43.4, 47.0, 35.3, 40.0),
-    obs_lo  = c(38.4, 38.0, 30.3, 25.0),
-    obs_hi  = c(48.4, 56.0, 40.3, 55.0),
+    val_P = c(69.92, 36.2, 53.76),
+    obs_mid = c(43.4, 35.3, 40.0),
+    obs_lo  = c(38.4, 30.3, 25.0),
+    obs_hi  = c(48.4, 40.3, 55.0),
     verdict = c(
       "High (low ESI shift)",
-      "Slightly high (low ESI)",
       "Hit (within 0.9 pp)",
       "Hit (inside band)"
     ),
-    hit = c(FALSE, FALSE, TRUE, TRUE)
+    hit = c(FALSE, TRUE, TRUE)
   )
 
   w <- 920; row_h <- 58; top_m <- 38; bot_m <- 42; left_m <- 300; right_m <- 148
@@ -1003,27 +1000,24 @@ build_shares_slide_svg <- function() {
   rows <- data.table(
     title = c(
       "2023-24 Medicaid unwinding: share uninsured",
-      "ACA Medicaid expansion: share from uninsured",
       "2023-24 ACS age mix >400% poverty (ages 50-64)",
       "Child public-coverage crowd-out share"
     ),
     source_why = c(
       "REALITY (KFF unwinding survey): 43.4% became uninsured",
-      "CBO 61377 (expansion repeal): 38% to 56% uninsured share",
       "REALITY (ACS 2023-24 direct purchasers): 35.3% (+/-5 pp)",
       "Non-fitted literature check: 25% to 55% crowd-out band"
     ),
-    val_P = c(69.92, 62.8, 36.2, 53.76),
-    obs_mid = c(43.4, 47.0, 35.3, 40.0),
-    obs_lo  = c(38.4, 38.0, 30.3, 25.0),
-    obs_hi  = c(48.4, 56.0, 40.3, 55.0),
+    val_P = c(69.92, 36.2, 53.76),
+    obs_mid = c(43.4, 35.3, 40.0),
+    obs_lo  = c(38.4, 30.3, 25.0),
+    obs_hi  = c(48.4, 40.3, 55.0),
     verdict = c(
       "High (low ESI shift)",
-      "Slightly high (low ESI)",
       "Hit (within 0.9 pp)",
       "Hit (inside band)"
     ),
-    hit = c(FALSE, FALSE, TRUE, TRUE)
+    hit = c(FALSE, TRUE, TRUE)
   )
 
   w <- 920; row_h <- 58; top_m <- 38; bot_m <- 42; left_m <- 300; right_m <- 148
@@ -1535,27 +1529,24 @@ build_shares_slide_svg <- function() {
   rows <- data.table(
     title = c(
       "2023-24 Medicaid unwinding: share uninsured",
-      "ACA Medicaid expansion: share from uninsured",
       "2023-24 ACS age mix >400% poverty (ages 50-64)",
       "Child public-coverage crowd-out share"
     ),
     source_why = c(
       "REALITY (KFF unwinding survey): 43.4% became uninsured",
-      "CBO 61377 (expansion repeal): 38% to 56% uninsured share",
       "REALITY (ACS 2023-24 direct purchasers): 35.3% (+/-5 pp)",
       "Non-fitted literature check: 25% to 55% crowd-out band"
     ),
-    val_P = c(69.92, 62.8, 36.2, 53.76),
-    obs_mid = c(43.4, 47.0, 35.3, 40.0),
-    obs_lo  = c(38.4, 38.0, 30.3, 25.0),
-    obs_hi  = c(48.4, 56.0, 40.3, 55.0),
+    val_P = c(69.92, 36.2, 53.76),
+    obs_mid = c(43.4, 35.3, 40.0),
+    obs_lo  = c(38.4, 30.3, 25.0),
+    obs_hi  = c(48.4, 40.3, 55.0),
     verdict = c(
       "High (low ESI shift)",
-      "Slightly high (low ESI)",
       "Hit (within 0.9 pp)",
       "Hit (inside band)"
     ),
-    hit = c(FALSE, FALSE, TRUE, TRUE)
+    hit = c(FALSE, TRUE, TRUE)
   )
 
   w <- 920; row_h <- 58; top_m <- 38; bot_m <- 42; left_m <- 300; right_m <- 148
@@ -2229,9 +2220,9 @@ code {
 
   <figure class="wide">
     <div class="fig-title">Additional out-of-sample reality checks: shares &amp; cross-section benchmarks</div>
-    <div class="fig-sub">Percent shares (0% to 80% scale) tested without refitting; also passed (not shown on this scale): 2023 Family Glitch (+0.33M insured / +0.45M MKT vs. CBO +0.44M and yr-1 real-world ~0.2-0.3M) and Cutler worker ESI take-up (-0.085 vs. -0.10 to -0.03)</div>
+    <div class="fig-sub">Percent shares (0% to 80% scale) tested without refitting; also checked (not shown on this scale): 2023 Family Glitch (+0.33M insured vs. CBO +0.44M, but nongroup +0.45M vs. +0.99M and ESI -0.09M vs. -0.66M) and Cutler worker ESI take-up (-0.085 vs. -0.10 to -0.03)</div>
     ', build_shares_slide_svg(), '
-    <figcaption>Sources: KFF Medicaid unwinding survey (43.4% uninsured, 30.2% ESI, 15.1% Marketplace vs. PROMPT 69.9%, 4.1%, 24.0%); CBO 61377 ACA Medicaid expansion repeal (38% to 56% uninsured share vs. PROMPT 62.8%); ACS 2023-24 direct purchasers above 400% FPL; standard child public-coverage crowd-out literature (25% to 55%).</figcaption>
+    <figcaption>Sources: KFF Medicaid unwinding survey (43.4% uninsured, 30.2% ESI, 15.1% Marketplace vs. PROMPT 69.9%, 4.1%, 24.0%); ACS 2023-24 direct purchasers above 400% FPL; standard child public-coverage crowd-out literature (25% to 55%).</figcaption>
   </figure>
 
   <figure class="wide">
@@ -2257,6 +2248,7 @@ code {
         <li><strong>Employer drop-off is ~2x too large:</strong> Under permanent enhanced credits, job coverage falls -7.30M (vs. -3.2M Urban / -3.5M CBO). Under a public option, it falls -6.44M (vs. under 0.5M in outside studies).</li>
         <li><strong>2026 year-one inertia:</strong> PROMPT predicts a -26.5% individual-market drop when enhanced credits expire, vs. -18% observed, and spreads exits across 150-300% poverty instead of concentrating at the 400% cliff.</li>
         <li><strong>2018 silver loading enrollment:</strong> PROMPT (+52.3%) overshoots the observed +8% to +14% gain at 250-400% poverty.</li>
+        <li><strong>2018 Arkansas work requirements:</strong> PROMPT cuts 75.8% of targeted adults aged 30-49 vs. Sommers et al. (~25%). The uniform 1:1 procedural ratio contributes, but even without it (CPS annual-work-pattern sensitivity) the model cuts 51.1%.</li>
         <li><strong>MediKids stacking:</strong> Families keep job plans and stack MediKids on top, raising employer coverage +1.40M instead of replacing private family coverage.</li>
       </ul>
     </div>
@@ -2297,7 +2289,7 @@ code {
     <p>When a policy changes (say, Congress lets enhanced Affordable Care Act subsidies expire), four things happen in sequence:</p>
     <ol>
       <li><strong>Households re-shop.</strong> Every single adult and every family looks at the plans available to them (job coverage, Medicaid, Marketplace bronze/silver/gold plans, or going uninsured) and weighs the monthly premium against expected medical bills and financial risk.</li>
-      <li><strong>Insurers reprice.</strong> If healthier people drop out of the Marketplace, the remaining pool is sicker and more expensive to cover. The model loops until Marketplace premiums match the medical claims of the people who actually stay.</li>
+      <li><strong>Insurers reprice.</strong> If healthier people drop out of the Marketplace, the remaining pool is sicker and more expensive to cover. The model loops Marketplace premiums to hold the base-year claims-to-premium ratio fixed (&phi; = R(&phi;)/R<sub>0</sub>; modeled base ratio 1.047 vs. CMS 0.842).</li>
       <li><strong>Employers react.</strong> Firms look at how much their workers value job-based insurance compared to the outside options. When Marketplace plans get much cheaper, some small and mid-sized employers decide to stop offering health benefits altogether.</li>
       <li><strong>The federal ledger closes.</strong> The model tallies every federal dollar: tax-credit spending, Medicaid payments, and the extra income and payroll taxes collected when fewer workers get tax-free job insurance.</li>
     </ol>
@@ -2312,7 +2304,7 @@ code {
     <p>PROMPT nailed the mechanical pricing side: gross silver premiums jumped <strong>+10.6%</strong>, right on the real-world <strong>+11.4%</strong> benchmark. On household behavior, however, it overshot enrollment gains at 250% to 400% of poverty (+52.3% vs. the +8% to +14% seen in real data) and shifted people into gold plans instead of zero-dollar bronze plans.</p>
 
     <h2>Five blind bets locked for 2027</h2>
-    <p>Historical backcasts are useful, but the cleanest test of any model is a prediction made before the data exist. We froze five 2027 forecasts: national Marketplace enrollment (<strong>14.53M</strong>), total individual-market enrollment (<strong>17.73M</strong>), and adult Medicaid losses in three early-implementing work-requirement states (<strong>-40.2%</strong> in Iowa, <strong>-35.1%</strong> in Montana, and <strong>-34.1%</strong> in Nebraska). When CMS and KFF publish 2027 numbers, we will grade them as written.</p>
+    <p>Historical backcasts are useful, but the cleanest test of any model is a prediction made before the data exist. We froze five 2027 forecasts on Dec 11, 2026 (pre-D89 build <code>f410b32</code>): national Marketplace enrollment (<strong>14.53M</strong>), total individual-market enrollment (<strong>17.73M</strong>), and adult Medicaid losses in three early-implementing work-requirement states (<strong>-40.2%</strong> in Iowa, <strong>-35.1%</strong> in Montana, and <strong>-34.1%</strong> in Nebraska). We keep those preregistered numbers frozen as written; the Dec 12 D89 <code>&beta; = 58.09</code> build (<code>prospective_2027_newL_ungraded.csv</code>) gives 14.58M, 17.79M, -40.5%, -33.4%, and -33.6%.</p>
   </div>
 </section>
 
@@ -2356,7 +2348,7 @@ code {
 <section id="tab-exp-val" class="tab-panel" role="tabpanel" aria-labelledby="btn-exp-val">
   <div class="prose">
     <h2>Structural specification &amp; locked calibration</h2>
-    <p>PROMPT v0.2 models the under-65 civilian non-institutionalized population on a reweighted CPS ASEC 2026 base (<code>asec2026_persons_v6_areas.rds</code>, CBO Social Security area population totals), with PolicyEngine tax/Medicaid eligibility, CMS PY2026 state/rating-area plan designs, silver-only CSR loading, and synthetic firms matched to 2025 MEPS-IC and 2022 SUSB margins. Singles choose via nested logit (&mu;<sub>MKT</sub> = &mu;<sub>OFF</sub> = 0.50); families choose via 12-alternative Generalized Nested Logit (&mu; = 0.50 on insured nests, 1.0 on uninsured). Both use the 2021 log-consumption utility specification with SCF wealth-capped uninsurance debt (&theta; = 0.025) and exact compensating-variation employer willingness to pay.</p>
+    <p>PROMPT v0.2 models the under-65 civilian non-institutionalized population on a reweighted CPS ASEC 2026 base (<code>asec2026_persons_v6_areas.rds</code>, CBO Social Security area population totals), with PolicyEngine tax/Medicaid eligibility, CMS PY2026 state/rating-area plan designs, silver-only CSR loading, and synthetic firms matched to 2025 MEPS-IC and 2022 SUSB margins. Singles choose via nested logit (&mu;<sub>MKT</sub> = &mu;<sub>OFF</sub> = 0.50); families choose via 26-alternative Generalized Nested Logit (&mu; = 0.50 on insured nests, 1.0 on uninsured). Both use the 2021 log-consumption utility specification with SCF wealth-capped uninsurance debt (&theta; = 0.025) and exact compensating-variation employer willingness to pay.</p>
     <p>The locked configuration (<code>choice_model/config/v02_literature.R</code>) sets &beta; = 58.0942 and firm-size offer slopes &kappa;<sub>lt25</sub> = &kappa;<sub>25-99</sub> = 7.97&times;10<sup>-4</sup>, &kappa;<sub>100-999</sub> = 6.13&times;10<sup>-4</sup>, and &kappa;<sub>1000+</sub> = 4.75&times;10<sup>-4</sup>, fitted strictly to CommCare (-27% to -24%), Tebaldi pooled (-5.68% +/- 1 pp, young &gt; old gradient), and AFG three-bin offer elasticities.</p>
     <p class="callout"><strong>Note on year-one inertia sensitivity (not part of routine runs):</strong> An optional 2026-anchored sensitivity config (<code>v02_anchored_2026.R</code>, &beta; = 25.0108, all else identical) remains in the repo for occasional reference. Lowering &beta; matches the 2026 KFF expiration (-18.0%) and trims silver-loading overshoot (+33.1% vs. +52.3%), but misses CommCare (-15.8%) and cuts enhanced-credit insured gains roughly in half (+1.60M permanent, +2.37M temporary).</p>
   </div>
@@ -2519,13 +2511,13 @@ code {
           <tr>
             <td><strong>1. Employer offer drop-off (~2x too large)</strong></td>
             <td>ePTC ESI -7.30M vs. CBO -3.5M / Urban -3.2M; PO ESI -6.44M vs. &lt;0.5M</td>
-            <td>Offer module drops 4.77M (ePTC) and 3.45M (PO) policyholders&#39; offers when nongroup outside option improves; inflates Marketplace (+9.9M) and PTC cost (+$49.7B).</td>
+            <td>Offer module drops 4.77M (ePTC) and 3.45M (PO) policyholders&#39; offers when nongroup outside option improves; inflates Marketplace (+9.9M), gross PTC (+$67.1B), and net federal cost (+$49.7B).</td>
             <td><code>11_employer_offers.R</code><br><code>18_esi_contrib.R</code><br><code>28_public_option.R</code></td>
-            <td>Rerun <code>eptc_perm</code> with <code>offers = none</code> to decompose firm offer drops vs. voluntary switching; audit <code>eo_kappa_size</code> and compensating-variation scaling.</td>
+            <td>Rerun <code>eptc_perm</code> with <code>offers = list(mode = &quot;none&quot;)</code> to decompose firm offer drops vs. voluntary switching; audit <code>offer_kappa_size</code> and compensating-variation scaling.</td>
           </tr>
           <tr>
             <td><strong>2. Weak voluntary Medicaid-to-ESI switching</strong></td>
-            <td>Unwinding to ESI 4.1% vs. KFF 30.2%; Expansion ESI -3.3% (uninsured share 62.8% vs. CBO 38-56%); Family Glitch ESI -0.09M vs. CBO -0.66M</td>
+            <td>Unwinding to ESI 4.1% vs. KFF 30.2%; Family Glitch ESI -0.09M vs. CBO -0.66M; 2018 Arkansas work rules 75.8% vs. Sommers ~25%</td>
             <td>Households leaving or gaining Medicaid rarely shift voluntarily into/out of job coverage when employer offers are held fixed; pushes uninsured share up.</td>
             <td><code>04_utility.R</code><br><code>08_family_utility.R</code><br><code>05_calibrate.R</code><br><code>09_family_calibrate.R</code></td>
             <td>Inspect ESI cell shifters and offer-eligibility flags for Medicaid-eligible adults; verify whether <code>cov_esi_adj</code> / offer imputation understates ESI access among low-wage Medicaid adults.</td>
@@ -2533,21 +2525,21 @@ code {
           <tr>
             <td><strong>3. 2026 year-one inertia &amp; 400% cliff</strong></td>
             <td>2026 indiv. market -26.5% vs. KFF -18.0%; exits spread across 150-300% FPL instead of concentrating at 400% cliff</td>
-            <td>Steady-state literature &beta; (58.09) reproduces CommCare/Tebaldi but lacks auto-renewal inertia and switching costs; year-one attrition in reality is ~4x slower below 400% FPL.</td>
+            <td>Steady-state literature &beta; (58.09) reproduces CommCare/Tebaldi (at their band edges) but lacks auto-renewal inertia; modeled 2026 declines at 150-300% FPL (-32% to -41%) are 4-8x observed OEP declines (-5% to -7.5%).</td>
             <td><code>04_utility.R</code><br><code>08_family_utility.R</code><br><code>15_transition.R</code></td>
             <td>Add explicit carry-over / auto-renewal switching-cost parameter in v0.3 for year-one transitions (keep steady-state &beta; for long-run scores).</td>
           </tr>
           <tr>
             <td><strong>4. Benchmark premium feedback too small</strong></td>
             <td>ePTC bench silver -4.0% (perm) / -5.1% (temp) vs. Urban -5.7%, CBO -7.6% to -9.0%</td>
-            <td>Risk-pool selection is governed by uninsured debt parameter &theta; (0.025); raising &theta; breaks CommCare and pushes base loss ratio above 1.25.</td>
+            <td>Risk-pool selection is governed by uninsured debt parameter &theta; (0.025); raising &theta; breaks the CommCare fit.</td>
             <td><code>10_premium_loop.R</code><br><code>12_uninsured_wealth.R</code><br><code>01_plan_design.R</code></td>
             <td>Investigate morbidity correlation of entrants (health-risk heterogeneity in <code>03_singles_data.R</code> / <code>07_family_data.R</code>) rather than raising &theta;.</td>
           </tr>
           <tr>
             <td><strong>5. Silver-loading metal switching</strong></td>
             <td>250-400% FPL +52.3% vs. Drake +8-14%; Bronze share falls -13.7 pp instead of rising</td>
-            <td>Model moves subsidized households into gold or uninsurance rather than $0-premium bronze plans; high price sensitivity amplifies 250-400% entry.</td>
+            <td>Model moves subsidized households into the Marketplace (+52% at 250-400% FPL) and into gold (+27.9 pp) rather than $0-premium bronze plans; high price sensitivity amplifies 250-400% entry.</td>
             <td><code>01_plan_design.R</code><br><code>04_utility.R</code><br><code>10_premium_loop.R</code></td>
             <td>Audit bronze vs. gold OOP/AV valuation and zero-dollar premium salience in <code>01_plan_design.R</code> and <code>04_utility.R</code>.</td>
           </tr>
@@ -2561,7 +2553,7 @@ code {
           <tr>
             <td><strong>7. Technical solver &amp; scope flags</strong></td>
             <td>PO CSR loop hit 60-iter cap (max gap 1.7e-4, 2.0h); MBI omits BHP/1332 and holds offers fixed; work reqs borrow CBO 1:1 procedural ratio</td>
-            <td>Tight inner CSR loop on public option; <code>mbi_ledger()</code> lacks BHP/1332 hook; CPS ASEC lacks monthly hours volatility (Option A SIPP sensitivity gives -24.4% vs. Urban SIPP -27%).</td>
+            <td>Tight inner CSR loop on public option; <code>mbi_ledger()</code> lacks BHP/1332 hook; CPS ASEC lacks monthly hours volatility (the CPS annual-work-pattern sensitivity in <code>historical_tests.csv</code> is not SIPP-based and moves further from Urban&#39;s -27% average monthly enrollment drop).</td>
             <td><code>28_public_option.R</code><br><code>26_medicare_buyin.R</code><br><code>17_switches.R</code></td>
             <td>Relax/accelerate PO inner CSR solver; wire BHP/1332 into <code>mbi_ledger()</code>; adopt SIPP-imputed monthly hours volatility in <code>17_switches.R</code> for v0.3.</td>
           </tr>

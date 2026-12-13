@@ -3,9 +3,9 @@
 # choice_model/scorecard/run_historical_tests.R
 # Apples-to-apples out-of-sample historical tests on locked PROMPT (v02_literature.R):
 #   1a. 2018 Arkansas Medicaid Work Requirements (ages 30-49, baseline p3_switch_b)
-#   1b. 2018 Arkansas Medicaid Work Requirements (ages 30-49, Option A SIPP monthly volatility)
+#   1b. 2018 Arkansas Medicaid Work Requirements (ages 30-49, CPS annual-work-pattern sensitivity)
 #   2a. National Work Requirements (baseline p3_switch_b) vs CBO 61837 (-5.3M) & Urban (-4.9M)
-#   2b. National Work Requirements (Option A SIPP monthly volatility)
+#   2b. National Work Requirements (CPS annual-work-pattern sensitivity)
 #   3.  2023 IRS Family Glitch Fix under 2023 enhanced-credit schedule (sch$enhanced)
 #
 # Run from repository root:
@@ -36,11 +36,12 @@ get_cov <- function(res) {
   setNames(as.numeric(cov$change), cov$group)
 }
 
-# ---- Helper: age-restricted + optional Option-A SIPP monthly-volatility work-req modifier ----
-# Grounded in Urban March 2026 SIPP analysis (2018-19 & 2023-24 SIPP, lines 908-940 & 1815-1840):
-#   - Full-year, full-time workers (WKSWORK >= 48 & HRSWK >= 35): 8% monthly dip/verification risk
-#   - Part-year or part-time workers (annual-compliant but <48 wks or <35 hrs/wk): 35% monthly dip risk
-#   - Remaining exempt/compliant adults: 15% pure paperwork/red-tape loss (replaces uniform procedural_ratio=1)
+# ---- Helper: age-restricted + optional CPS annual-work-pattern work-req sensitivity ----
+# Hand-set stylized dropout probabilities by CPS annual weeks/hours (NOT SIPP-imputed;
+# replaces uniform procedural_ratio=1 for diagnostic sensitivity only):
+#   - Full-year, full-time workers (WKSWORK >= 48 & HRSWK >= 35): 8%
+#   - Part-year or part-time workers (annual-compliant but <48 wks or <35 hrs/wk): 35%
+#   - Remaining exempt/compliant adults: 15%
 make_wr_modifier <- function(states = "all_adult_group", age_min = 19L, age_max = 64L,
                              sipp_mode = FALSE, seed = 20261128L) {
   base_mod <- p3_switch_b(states = states, procedural_ratio = if (sipp_mode) 0 else 1, seed = seed)
@@ -63,7 +64,7 @@ make_wr_modifier <- function(states = "all_adult_group", age_min = 19L, age_max 
       return(p)
     }
 
-    # SIPP Option A: run annual screen (procedural_ratio = 0) to get substantive noncompliers
+    # CPS annual-work-pattern sensitivity: run annual screen (procedural_ratio = 0) to get substantive noncompliers
     p_orig_elig <- p$medicaid_chip_elig_hisim
     p_orig_rules <- p$medicaid_chip_elig_rules
     p <- base_mod(p)
@@ -84,7 +85,7 @@ make_wr_modifier <- function(states = "all_adult_group", age_min = 19L, age_max 
       working <- (wks > 0) | (earns > 0)
       ft_fy <- working & (wks >= 48) & (hrs >= 35)
       pt_py <- working & !ft_fy
-      # Conditional monthly-dip + paperwork loss probability (Urban SIPP grounded)
+      # Hand-set stylized dropout probabilities (not SIPP-imputed)
       prob <- ifelse(ft_fy, 0.08, ifelse(pt_py, 0.35, 0.15))
       u_draw <- p3_with_seed(seed + 77L, stats::runif(length(still_ok)))
       drop_rows <- still_ok[u_draw < prob]
@@ -150,13 +151,13 @@ cat(sprintf("National applicable expansion adults (19-64): unweighted N = %d, we
 rows[[1]] <- run_wr_case("ar_30_49_base", "Arkansas 2018 Work Req (ages 30-49, baseline CPS)",
                          "AR", 30L, 49L, FALSE, ar_30_49_m,
                          "Sommers et al. (NEJM 2019): ~25% of targeted 30-49 lost Medicaid; ~0 ESI shift")
-rows[[2]] <- run_wr_case("ar_30_49_sipp", "Arkansas 2018 Work Req (ages 30-49, Option A SIPP volatility)",
+rows[[2]] <- run_wr_case("ar_30_49_sipp", "Arkansas 2018 Work Req (ages 30-49, CPS annual-work-pattern sensitivity)",
                          "AR", 30L, 49L, TRUE, ar_30_49_m,
                          "Sommers et al. (NEJM 2019): ~25% of targeted 30-49 lost Medicaid; ~0 ESI shift")
 rows[[3]] <- run_wr_case("nat_wr_base", "National Work Req (19-64, baseline CPS)",
                          "all_adult_group", 19L, 64L, FALSE, nat_app_m,
                          "CBO 61837 (-5.3M uninsured, sec. 71119); Urban Mar 2026 (-3.0M to -7.0M, med -4.9M / -27%)")
-rows[[4]] <- run_wr_case("nat_wr_sipp", "National Work Req (19-64, Option A SIPP volatility)",
+rows[[4]] <- run_wr_case("nat_wr_sipp", "National Work Req (19-64, CPS annual-work-pattern sensitivity)",
                          "all_adult_group", 19L, 64L, TRUE, nat_app_m,
                          "CBO 61837 (-5.3M uninsured, sec. 71119); Urban Mar 2026 (-3.0M to -7.0M, med -4.9M / -27%)")
 

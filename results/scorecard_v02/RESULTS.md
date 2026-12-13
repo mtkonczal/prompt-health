@@ -1,6 +1,6 @@
 # v0.2 cross-model scorecard: results
 
-Status as of 2026-12-13, branch `v0.2-rebaseline`. All six policies were scored under the locked calibrations L (β = 58.09) and A (β = 25.01), giving 12 rows. No behavioral parameter was refit.
+Status as of 2026-12-13, branch `main` (tag `v0.2.0`). The headline PROMPT model is the locked literature calibration **L** (`choice_model/config/v02_literature.R`, β = 58.09). An optional 2026-anchored sensitivity (**A**, `choice_model/config/v02_anchored_2026.R`, β = 25.01) is retained in the CSVs below for reference (12 rows across six policies). MediKids has no published outside score and is omitted from the headline slide deck while kept in the full scorecard table below. No behavioral parameter was refit to outside scores.
 
 Files:
 - `policy_scores.csv`: one row per policy and calibration.
@@ -45,6 +45,7 @@ The headline columns use the ESI-priority count: a person with both ESI and Medi
 - **Benchmark premiums fall too little** on enhanced credits: −3% to −5%, against −5.7% to −9.0%.
 - **The enhanced-credit Medicaid spillover** counted CBO's way is +0.1M to +0.2M, against CBO's +0.5M. It matches only under the ESI-priority count.
 - **MediKids ESI** rises 1.3M to 1.4M instead of falling 15M. The model lets families add MediKids and keep the employer plan, so this is a behavioral gap, not a counting one.
+- **2018 Arkansas work-requirement backcast:** `historical_tests.csv` shows PROMPT cuts 75.8% of targeted expansion adults aged 30 to 49 (51.1% under the CPS annual-work-pattern sensitivity) against Sommers et al. (~25%).
 
 ## Checks
 
@@ -60,14 +61,9 @@ The headline columns use the ESI-priority count: a person with both ESI and Medi
 - **Buy-in ledger:** `mbi_ledger()` has no BHP/1332 line, even with `ledger_bhp_1332 = TRUE`. This is flagged, not changed.
 - **Timing and units:** CBO costs are ten-year averages in nominal dollars, and its coverage figures are for specific years. PROMPT is a one-year steady state in 2026 dollars.
 
-## How the next step was chosen
+## Next step (v0.3 priorities)
 
-A second Opus agent reviewed the code read-only and debated the next step. It corrected the attribution of the ledger gap and pushed for saving the full ledger and any-source columns. We agreed on that plan, and it is what this commit implements. Nothing has been pushed or tagged.
-
-## Next step
-
-Decompose the enhanced-credit ESI loss into employer offer drops and voluntary switching, with no refit:
-- **Enhanced credits:** rerun `eptc_perm` with offers held fixed, under L and A. That takes about 15 minutes of compute. The saved slim results in `choice_model/output/scorecard_v02/` (gitignored) already hold the dollar split.
+`v0.2.0` is locked and tagged on `main`. The first diagnostic for v0.3 is to decompose the enhanced-credit ESI loss into employer offer drops and voluntary switching, with no refit:
+- **Enhanced credits:** rerun `eptc_perm` with `offers = list(mode = "none")`, under L (about 15 minutes of compute). The saved slim results in `choice_model/output/scorecard_v02/` (gitignored) already hold the dollar split.
 - **Public option:** the same check would add about 3.5 hours. Do it only if the enhanced-credit result calls for it.
-
-Push and tag v0.2 after that.
+- Follow with voluntary Medicaid-to-ESI switching, year-one auto-renewal inertia, and true SIPP-imputed monthly hours volatility for work requirements.
