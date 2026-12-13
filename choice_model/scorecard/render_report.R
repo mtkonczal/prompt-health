@@ -1121,7 +1121,7 @@ code {
 
   <div class="wide">
     <div class="fig-title">Complete v0.2 validation scorecard (', nrow(val_sc), ' tests run on v0.2)</div>
-    <div class="fig-sub">Pulled from results/validation_scorecard.csv (legacy v0.1.10-only rows excluded; v0.2 peer-model scores are on Tab 6)</div>
+    <div class="fig-sub">All 42 calibration, baseline, historical backcast, and 2027 prospective tests run on v0.2 (cross-model policy scores are on Tab 6)</div>
     <div class="controls">
       <label for="val-fam-filter">Family:</label>
       <select id="val-fam-filter">
