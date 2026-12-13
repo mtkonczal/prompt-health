@@ -109,56 +109,53 @@ build_ladder_svg <- function() {
   ), collapse = "\n")
 }
 
-# ---- 3. Slide Graphic 1 (Tab 2): Policy Scorecard vs CBO/Urban/Envelopes ----
+# ---- 3. Slide Graphic 1 (Tab 2): Policy Scorecard vs CBO/Urban/RAND ----
 build_policy_slide_svg <- function() {
   rows <- data.table(
-    pid = c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin", "medikids"),
+    pid = c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin"),
     title = c(
       "Extend ACA enhanced subsidies (permanent)",
       "Extend ACA enhanced subsidies (through 2028)",
       "2025 law: Medicaid work rules & 6-mo checks",
       "Public option on ACA Marketplace",
-      "Medicare Buy-In starting at age 55",
-      "MediKids: universal coverage under age 19"
+      "Medicare Buy-In starting at age 55"
     ),
     bench_explain = c(
       "Against CBO (+3.4M) & Urban (+4.9M)",
       "Against CBO 2028 peak (+4.0M)",
       "Against CBO matched-scope 2034 (-6.0M)",
-      "Outside-study range: +0.3M to +1.8M",
-      "Outside-study range: +0.2M to +1.0M",
-      "Stylized benchmark: ~+2.5M newly insured"
+      "Urban (2020/22) & RAND RR-3153 (no CBO score): +0.3M to +1.8M",
+      "Urban (2021) ~+0.2M to RAND RR-4246 ~+1.0M (no CBO score)"
     ),
-    cbo_val   = c(3.4, 4.0, -6.0, NA_real_, NA_real_, NA_real_),
-    urban_val = c(4.9, NA_real_, NA_real_, NA_real_, NA_real_, NA_real_),
-    env_lo    = c(NA_real_, NA_real_, NA_real_, 0.3, 0.2, 2.0),
-    env_hi    = c(NA_real_, NA_real_, NA_real_, 1.8, 1.0, 3.0),
+    cbo_val   = c(3.4, 4.0, -6.0, NA_real_, NA_real_),
+    urban_val = c(4.9, NA_real_, NA_real_, NA_real_, NA_real_),
+    env_lo    = c(NA_real_, NA_real_, NA_real_, 0.3, 0.2),
+    env_hi    = c(NA_real_, NA_real_, NA_real_, 1.8, 1.0),
     verdict   = c(
       "Within 0.2M of CBO",
       "Within 0.1M of CBO",
       "Within 0.7M of CBO",
       "Low (large ESI drop)",
-      "Inside study range",
-      "Low (stacks on ESI)"
+      "Inside Urban/RAND"
     ),
-    verdict_hit = c(TRUE, TRUE, TRUE, FALSE, TRUE, FALSE)
+    verdict_hit = c(TRUE, TRUE, TRUE, FALSE, TRUE)
   )
   rows[, val_P := vapply(pid, function(p) get_sc(p, "d_insured_m"), numeric(1))]
 
-  w <- 920; row_h <- 64; top_m <- 46; bot_m <- 44; left_m <- 280; right_m <- 155
+  w <- 920; row_h <- 64; top_m <- 46; bot_m <- 44; left_m <- 310; right_m <- 148
   h <- top_m + nrow(rows) * row_h + bot_m
   xmin <- -7.5; xmax <- 6.0
   sx <- function(v) left_m + (v - xmin) / (xmax - xmin) * (w - left_m - right_m)
   ticks <- c(-6, -4, -2, 0, 2, 4, 6)
 
-  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Change in insured people across six health policies: PROMPT compared to CBO, Urban Institute, and outside-study ranges">', w, h))
+  parts <- c(sprintf('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Change in insured people across five health policies: PROMPT compared to CBO, Urban Institute, and RAND">', w, h))
 
   # Top legend
   parts <- c(parts,
     '<circle cx="14" cy="16" r="6.5" fill="#0f5c66"/><text x="27" y="20" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT (v0.2)</text>',
     '<rect x="148" y="10" width="12" height="12" fill="#16191d"/><text x="167" y="20" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#16191d">CBO official score</text>',
     '<polygon points="308,10 314,16 308,22 302,16" fill="#e0a81e" stroke="#8a6500" stroke-width="0.9"/><text x="322" y="20" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#16191d">Urban HIPSM</text>',
-    '<rect x="432" y="10" width="22" height="12" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/><text x="462" y="20" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4e5c5e">Outside-study range (not observed data)</text>'
+    '<rect x="432" y="10" width="22" height="12" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/><text x="462" y="20" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4e5c5e">Urban / RAND study range (no CBO score)</text>'
   )
 
   # Gridlines & axis
@@ -823,10 +820,10 @@ code {
   </div>
 
   <figure class="wide">
-    <div class="fig-title">How close is PROMPT to CBO and Urban across six major health policies?</div>
-    <div class="fig-sub">Change in insured people under age 65 (millions); every row names the exact benchmark source (CBO score, Urban HIPSM, or range of outside studies)</div>
+    <div class="fig-title">How close is PROMPT to CBO, Urban, and RAND across five major health policies?</div>
+    <div class="fig-sub">Change in insured people under age 65 (millions); top three rows compare against official CBO scores, bottom two against published Urban and RAND studies</div>
     ', build_policy_slide_svg(), '
-    <figcaption>Sources: CBO letters 60437, 61734, S. 3385, and 61837 (matched to secs. 71119 + 71107); Urban HIPSM (Buettgens et al., Sep 2025); institutional study ranges from results/scorecard_v02/benchmarks.csv. PROMPT runs from results/scorecard_v02/policy_scores.csv (ESI-priority count; no parameters refit to these scores).</figcaption>
+    <figcaption>Sources: CBO letters 60437, 61734, S. 3385, and 61837 (matched to secs. 71119 + 71107); Urban HIPSM (Buettgens et al., Sep 2025; Blumberg et al., 2020/2022; Garrett, Feb 2021); RAND COMPARE (Liu et al., RR-3153, 2020; Eibner et al., RR-4246, 2019). MediKids has no published outside score and is reported separately on Tabs 4 and 6.</figcaption>
   </figure>
 
   <figure class="wide">
