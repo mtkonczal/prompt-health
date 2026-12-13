@@ -1,7 +1,7 @@
 # =============================================================================
 # check_v02_fixture.R: the single v0.2 regression fixture for calibration L (D78; roadmap Step 3; L config under D89).
 #   Compare (gate):  Rscript choice_model/tests/check_v02_fixture.R
-#   Write:           Rscript choice_model/tests/check_v02_fixture.R --write --decision=D86   (D86 authorizes the L fixture)
+#   Write:           Rscript choice_model/tests/check_v02_fixture.R --write --decision=V8    (v0.2.1 log row V8 authorizes the L fixture)
 #   Test:            Rscript choice_model/tests/check_v02_fixture.R --dry
 #     Writing needs a clean tree for the model code, Tier 1 harness and L config, a decision id recorded in DECISIONS.md,
 #     and no existing fixture (replacement is an owner decision under D78: delete the old file deliberately first).
@@ -89,12 +89,14 @@ if ("--dry" %in% args) {   # compute and print only (testing the script before t
   quit(save = "no", status = 0L)
 }
 if (write_mode) {
-  stopifnot(length(decision) == 1L, any(startsWith(readLines("DECISIONS.md"), paste0("| ", decision, " |"))),
+  # v0.2.1 (docs/v021_decisions.md V8): DECISIONS.md was removed in 01384a3; the decision id must be a row of the v0.2.1 log,
+  # and the fixture is written only from the state the v0.2.1 refit selected.
+  stopifnot(length(decision) == 1L, any(startsWith(readLines("docs/v021_decisions.md"), paste0("| ", decision, " |"))),
             !file.exists(fixture),
             !length(system2("git", c("status", "--porcelain", "--", code_files, config, "choice_model/config/v02_literature.sha256"), stdout = TRUE)))
-  ref <- fread("results/validation_v2/d89_refit/tier1_elasticities.csv")
+  ref <- fread("results/validation_v2/v021_refit/tier1_elasticities.csv")
   ref <- setNames(ref$value, ref$moment)[intersect(names(fp$tier1), ref$moment)]
-  stopifnot(max(abs(fp$tier1[names(ref)] - ref)) < 1e-8)   # written only from the state the D89 refit selected
+  stopifnot(max(abs(fp$tier1[names(ref)] - ref)) < 1e-8)   # written only from the state the v0.2.1 refit selected
   fp$provenance <- list(decision = decision, written = format(Sys.time(), tz = "UTC", usetz = TRUE),
                         git_head = system2("git", c("rev-parse", "HEAD"), stdout = TRUE), code_digest = code_digest,
                         r = R.version.string, rcpp = as.character(utils::packageVersion("Rcpp")),
