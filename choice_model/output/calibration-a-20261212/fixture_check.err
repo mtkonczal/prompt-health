@@ -1,0 +1,4 @@
+Pooled zero-target member cells: MCD_elig f_gt400 -> NA (1 HIUs)
+Warning message:
+proj_build: fast path off (un_wealth on (liquid-asset cap is a fixed dollar amount); esi_contrib_mode is not flat (per-offer contributions use the full rebuild)); full rebuild. 
+Pooled zero-target member cells: MCD_elig f_gt400 -> NA (1 HIUs)

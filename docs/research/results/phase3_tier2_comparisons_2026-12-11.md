@@ -128,3 +128,18 @@ This section is not preregistered, and its results are not used to change parame
 - Overshoot in every band is not supported either: v0.2 undershoots above 500%.
 - v0.1.10's pass above 400% comes with a larger overshoot on the 300+ pool (−41.5% against −12.8% observed; v0.2 −27.5%). That is a model more elastic above 200% FPL, not one with a better income gradient.
 - The shared problem is that both models turn moderate subsidy reductions into large exits. Observed behavior looks closer to a threshold response: little exit until the whole subsidy disappears.
+
+## Addendum 1 (December 11, 2026): why v0.2 over-responds (exploratory, D74)
+
+Diagnostics on the locked v0.2 Backcast 1, with no parameter or model code changed. Full tables, stop rules and the peer read are in the [mechanisms memo](expiration_mechanisms_2026-12-11.md). Scripts: `choice_model/validation_v2/08_explore_expiration_mechanisms.R` and `09_explore_2026_prices.R`.
+
+| Check | Result | Cause |
+|---|---|---|
+| Gross premiums frozen at 2025 | Individual market −25.5% (graded run −26.5%) | Premium feedback ruled out |
+| Real 2026 benchmarks (+26%) and tier ratios | −25.7%; bronze +9.4%, silver −40.4%, gold −44.5%, against OEP +25.9%, −28.0%, +24.1% | 2026 prices ruled out for the total; partly in for bronze |
+| Response per $10/month, singles at 100–400% FPL | 2.7 to 4.7, against 5.7 to 6.9 in the two Tier 1 studies and 0.7 to 1.5 observed | Literature transport ruled in as the source of the level |
+| Value of each metal tier over uninsured, without shifters | Negative for about 99% of subsidized singles; uninsured pay about 8% of bills in every state | No structural value of insurance, ruled in |
+| Exits by baseline probability and spending | 81% of exits from probability below 0.9; exit rates 22 to 34% across spending quintiles; about 90% go uninsured | No selection on health risk, ruled in |
+| Family Medicaid/CHIP mass under expiration | −0.42M | Likely artifact of the all-uninsured family alternative; not fixed |
+
+This sharpens the reading above. The shared problem is not only a smooth response where the data show a threshold. In the model, insurance has no value of its own against health risk, so enrollment rests on calibration constants and price alone moves people. The model also routes the shock to uninsured, while in 2026 people moved from silver to bronze and gold. OEP new consumers fell 12.8% and returning consumers 3.3%, so the gap from the literature is not only about incumbents.

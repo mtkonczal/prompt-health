@@ -102,6 +102,7 @@ select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .filter{margin-top:28px}
 .wrap{overflow-x:auto}
 table{border-collapse:collapse}
+.callout{border-left:3px solid var(--teal);padding:10px 16px;background:var(--wash);margin-top:14px}.callout a{color:var(--teal)}
 section table{width:100%;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 section th{text-align:left;font-weight:600;padding:8px 12px 8px 0;border-bottom:1.5px solid var(--ink);white-space:nowrap}
 section td{vertical-align:top;padding:10px 12px 10px 0}
@@ -141,6 +142,7 @@ section td.s{display:none}
 <div class="intro">
 <p>Every test the project has run against outside data or peer models, with the verdict for the archived v0.1.10 model and for v0.2 under its locked configuration. A test that has not been run on a version says <strong>not run</strong>. Nothing is carried over from one version to the other.</p>
 <p>Updated ', format(Sys.Date(), "%B %e, %Y"), ' from <code>results/validation_scorecard.csv</code>. Verdicts follow each test&rsquo;s registered rule. Rows marked held out were never used to set parameters.</p>
+<p class="callout"><strong>What the misses mean (December 11 diagnostics, exploratory).</strong> The 2026 expiration and 2018 silver-loading misses share one cause. v0.2 responds to price about as much as the two studies it was fit to, and those studies are several times more price sensitive than 2026 enrollees were. In the model, an uninsured person pays about 8% of their medical bills in every health state, so no plan is worth more than going uninsured on its own terms; calibration constants hold enrollment up, and a price rise tips people out. In 2026, people mostly switched from silver to bronze and gold; the model sends them to uninsured. Premium feedback and the 2026 price path are ruled out. See the <a href="prompt_v0110_vs_v02.html#question">Current question tab</a> and the <a href="docs/research/results/expiration_mechanisms_2026-12-11.md">mechanisms memo</a>.</p>
 </div>
 <div class="top">
 <table class="sum"><thead><tr><th>Verdicts</th><th>v0.1.10</th><th>v0.2</th></tr></thead><tbody>
