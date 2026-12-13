@@ -1,101 +1,51 @@
 policy_id,calibration,line,change_B,in_net
-eptc_perm,A,PTC outlays,32.8367215127198,FALSE
-eptc_perm,A,PTC revenue reductions,20.473485304041,FALSE
-eptc_perm,A,PTC gross,53.3102068167608,TRUE
-eptc_perm,A,Medicaid/CHIP federal,1.13896745190289,TRUE
-eptc_perm,A,ESI exclusion offset (labeled; revenue gain shown negative),-15.061116456307,TRUE
-eptc_perm,A,Basic Health Program PTC component,0.492783740732222,TRUE
-eptc_perm,A,Section 1332 pass-through proxy,-0.119463086738687,TRUE
-eptc_perm,A,Net federal cost,39.7613784663503,FALSE
-eptc_perm,L,PTC outlays,41.1672135857658,FALSE
-eptc_perm,L,PTC revenue reductions,25.9005045344093,FALSE
-eptc_perm,L,PTC gross,67.0677181201752,TRUE
-eptc_perm,L,Medicaid/CHIP federal,1.46409769894132,TRUE
-eptc_perm,L,ESI exclusion offset (labeled; revenue gain shown negative),-19.0698883978791,TRUE
-eptc_perm,L,Basic Health Program PTC component,0.431588431340706,TRUE
-eptc_perm,L,Section 1332 pass-through proxy,-0.151454837841066,TRUE
-eptc_perm,L,Net federal cost,49.742061014737,FALSE
-eptc_temp,A,PTC outlays,26.9100272179623,FALSE
-eptc_temp,A,PTC revenue reductions,16.1094080580369,FALSE
-eptc_temp,A,PTC gross,43.0194352759992,TRUE
-eptc_temp,A,Medicaid/CHIP federal,0.677470990044981,TRUE
-eptc_temp,A,ESI exclusion offset (labeled; revenue gain shown negative),-7.21966923179471,TRUE
-eptc_temp,A,Basic Health Program PTC component,0.453868193809448,TRUE
-eptc_temp,A,Section 1332 pass-through proxy,-0.139807399130364,TRUE
-eptc_temp,A,Net federal cost,36.7912978289286,FALSE
-eptc_temp,L,PTC outlays,33.5343749066703,FALSE
-eptc_temp,L,PTC revenue reductions,20.0654499476546,FALSE
-eptc_temp,L,PTC gross,53.599824854325,TRUE
-eptc_temp,L,Medicaid/CHIP federal,0.86546243105937,TRUE
-eptc_temp,L,ESI exclusion offset (labeled; revenue gain shown negative),-9.335525879622,TRUE
-eptc_temp,L,Basic Health Program PTC component,0.355482502106697,TRUE
-eptc_temp,L,Section 1332 pass-through proxy,-0.191241579172704,TRUE
-eptc_temp,L,Net federal cost,45.2940023286963,FALSE
-medicare_buyin,A,PTC gross,8.0692235623319,TRUE
-medicare_buyin,A,Medicaid/CHIP federal,0.0332963322730961,TRUE
-medicare_buyin,A,ESI exclusion offset (labeled; revenue gain shown negative),-0.224789524866424,TRUE
-medicare_buyin,A,Buy-in pool outlays less premium receipts,-4.57498927630695e-06,TRUE
-medicare_buyin,A,Net federal cost,7.8777257947493,FALSE
-medicare_buyin,L,PTC gross,9.70650645201856,TRUE
-medicare_buyin,L,Medicaid/CHIP federal,0.0581096715580429,TRUE
-medicare_buyin,L,ESI exclusion offset (labeled; revenue gain shown negative),-0.336054467822407,TRUE
-medicare_buyin,L,Buy-in pool outlays less premium receipts,0.000306534840433415,TRUE
-medicare_buyin,L,Net federal cost,9.42886819059463,FALSE
-medikids,A,PTC outlays,-0.794234551218892,FALSE
-medikids,A,PTC revenue reductions,-0.80884044057424,FALSE
-medikids,A,PTC gross,-1.60307499179314,TRUE
-medikids,A,Medicaid/CHIP federal,16.6745370273854,TRUE
-medikids,A,ESI exclusion offset (labeled; revenue gain shown negative),2.26111373074201,TRUE
-medikids,A,"100% FMAP adjustment, newly eligible (P2 headline; covers ages 0-18)",12.1469629588393,TRUE
-medikids,A,Basic Health Program PTC component,0.0699336306040319,TRUE
-medikids,A,Section 1332 pass-through proxy,0.0365599802699936,TRUE
-medikids,A,Net federal cost,29.5860323360476,FALSE
-medikids,L,PTC outlays,-0.355088643744892,FALSE
-medikids,L,PTC revenue reductions,-0.507050908180908,FALSE
-medikids,L,PTC gross,-0.862139551925793,TRUE
-medikids,L,Medicaid/CHIP federal,14.4827633796783,TRUE
-medikids,L,ESI exclusion offset (labeled; revenue gain shown negative),2.20150215127029,TRUE
-medikids,L,"100% FMAP adjustment, newly eligible (P2 headline; covers ages 0-18)",10.5335224562666,TRUE
-medikids,L,Basic Health Program PTC component,0.0554792208802333,TRUE
-medikids,L,Section 1332 pass-through proxy,0.0290034880679979,TRUE
-medikids,L,Net federal cost,26.4401311442376,FALSE
-pl119_wr_rd,A,PTC outlays,-0.0954358671146025,FALSE
-pl119_wr_rd,A,PTC revenue reductions,-0.183889658602155,FALSE
-pl119_wr_rd,A,PTC gross,-0.279325525716757,TRUE
-pl119_wr_rd,A,Medicaid/CHIP federal,-57.1530615202988,TRUE
-pl119_wr_rd,A,ESI exclusion offset (labeled; revenue gain shown negative),0.247463062994441,TRUE
-pl119_wr_rd,A,Basic Health Program PTC component,-0.0120011699013762,TRUE
-pl119_wr_rd,A,Section 1332 pass-through proxy,-0.0062739847913118,TRUE
-pl119_wr_rd,A,Net federal cost,-57.2031991377138,FALSE
-pl119_wr_rd,L,PTC outlays,0.0483203673548189,FALSE
-pl119_wr_rd,L,PTC revenue reductions,-0.0417220213614371,FALSE
-pl119_wr_rd,L,PTC gross,0.00659834599338183,TRUE
-pl119_wr_rd,L,Medicaid/CHIP federal,-57.0600176855649,TRUE
-pl119_wr_rd,L,ESI exclusion offset (labeled; revenue gain shown negative),0.0871999365083696,TRUE
-pl119_wr_rd,L,Basic Health Program PTC component,-0.00872360303317077,TRUE
-pl119_wr_rd,L,Section 1332 pass-through proxy,-0.00456053478163732,TRUE
-pl119_wr_rd,L,Net federal cost,-56.979503540878,FALSE
-public_option,A,PTC outlays,-10.062150564976,FALSE
-public_option,A,PTC revenue reductions,-1.04647807841924,FALSE
-public_option,A,PTC gross,-11.1086286433953,TRUE
-public_option,A,Medicaid/CHIP federal,0.565282146494837,TRUE
-public_option,A,ESI exclusion offset (labeled; revenue gain shown negative),-12.4550136252081,TRUE
-public_option,A,Basic Health Program PTC component,-1.08161690447818,TRUE
-public_option,A,Section 1332 pass-through proxy,-0.563594673865651,TRUE
-public_option,A,"Public plan premium receipts (memo, not in net)",84.8691199934694,FALSE
-public_option,A,"Public plan cost (memo, not in net)",84.8691199934694,FALSE
-public_option,A,Public plan backstop,0,TRUE
-public_option,A,Public plan start-up outlay,0,TRUE
-public_option,A,Net federal cost,-24.6435717004524,FALSE
-public_option,L,PTC outlays,-14.4025304520359,FALSE
-public_option,L,PTC revenue reductions,-2.90176344204327,FALSE
-public_option,L,PTC gross,-17.3042938940792,TRUE
-public_option,L,Medicaid/CHIP federal,0.831756045678787,TRUE
-public_option,L,ESI exclusion offset (labeled; revenue gain shown negative),-15.5675653624851,TRUE
-public_option,L,Basic Health Program PTC component,-1.44726680052859,TRUE
-public_option,L,Section 1332 pass-through proxy,-0.75485996548099,TRUE
-public_option,L,"Public plan premium receipts (memo, not in net)",114.088866513741,FALSE
-public_option,L,"Public plan cost (memo, not in net)",114.088866513741,FALSE
+eptc_perm,L,PTC outlays,41.5621822689355,FALSE
+eptc_perm,L,PTC revenue reductions,25.8108571686864,FALSE
+eptc_perm,L,PTC gross,67.3730394376219,TRUE
+eptc_perm,L,Medicaid/CHIP federal,1.49174438311189,TRUE
+eptc_perm,L,ESI exclusion offset (labeled; revenue gain shown negative),-19.1438314844125,TRUE
+eptc_perm,L,Basic Health Program PTC component,0.447092459891042,TRUE
+eptc_perm,L,Section 1332 pass-through proxy,-0.143349624755314,TRUE
+eptc_perm,L,Net federal cost,50.024695171457,FALSE
+eptc_temp,L,PTC outlays,34.2572059237426,FALSE
+eptc_temp,L,PTC revenue reductions,19.9624782376502,FALSE
+eptc_temp,L,PTC gross,54.2196841613928,TRUE
+eptc_temp,L,Medicaid/CHIP federal,0.864105556762013,TRUE
+eptc_temp,L,ESI exclusion offset (labeled; revenue gain shown negative),-9.02689169673762,TRUE
+eptc_temp,L,Basic Health Program PTC component,0.391158609538809,TRUE
+eptc_temp,L,Section 1332 pass-through proxy,-0.172590784518371,TRUE
+eptc_temp,L,Net federal cost,46.2754658464377,FALSE
+medicare_buyin,L,PTC gross,10.1869722468606,TRUE
+medicare_buyin,L,Medicaid/CHIP federal,0.067654139885633,TRUE
+medicare_buyin,L,ESI exclusion offset (labeled; revenue gain shown negative),-0.338594726568786,TRUE
+medicare_buyin,L,Buy-in pool outlays less premium receipts,2.14397942457367e-05,TRUE
+medicare_buyin,L,Net federal cost,9.91605309997173,FALSE
+medikids,L,PTC outlays,-0.394830466918023,FALSE
+medikids,L,PTC revenue reductions,-0.503562607641534,FALSE
+medikids,L,PTC gross,-0.89839307455955,TRUE
+medikids,L,Medicaid/CHIP federal,14.2234532432386,TRUE
+medikids,L,ESI exclusion offset (labeled; revenue gain shown negative),2.27921044605252,TRUE
+medikids,L,"100% FMAP adjustment, newly eligible (P2 headline; covers ages 0-18)",10.3551145267076,TRUE
+medikids,L,Basic Health Program PTC component,0.0506920901489725,TRUE
+medikids,L,Section 1332 pass-through proxy,0.026500866602861,TRUE
+medikids,L,Net federal cost,26.036578098191,FALSE
+pl119_wr_rd,L,PTC outlays,0.0784421562127733,FALSE
+pl119_wr_rd,L,PTC revenue reductions,-0.0350372910544259,FALSE
+pl119_wr_rd,L,PTC gross,0.043404865158351,TRUE
+pl119_wr_rd,L,Medicaid/CHIP federal,-57.0887918187519,TRUE
+pl119_wr_rd,L,ESI exclusion offset (labeled; revenue gain shown negative),0.0942226848238334,TRUE
+pl119_wr_rd,L,Basic Health Program PTC component,-0.00693753729221847,TRUE
+pl119_wr_rd,L,Section 1332 pass-through proxy,-0.00362681337055015,TRUE
+pl119_wr_rd,L,Net federal cost,-56.9617286194325,FALSE
+public_option,L,PTC outlays,-13.9535133642819,FALSE
+public_option,L,PTC revenue reductions,-2.82608061985258,FALSE
+public_option,L,PTC gross,-16.7795939841345,TRUE
+public_option,L,Medicaid/CHIP federal,0.84315809632335,TRUE
+public_option,L,ESI exclusion offset (labeled; revenue gain shown negative),-15.7953688318867,TRUE
+public_option,L,Basic Health Program PTC component,-1.4379341705144,TRUE
+public_option,L,Section 1332 pass-through proxy,-0.749978224174667,TRUE
+public_option,L,"Public plan premium receipts (memo, not in net)",114.963756790512,FALSE
+public_option,L,"Public plan cost (memo, not in net)",114.963756790512,FALSE
 public_option,L,Public plan backstop,0,TRUE
 public_option,L,Public plan start-up outlay,0,TRUE
-public_option,L,Net federal cost,-34.2422299768951,FALSE
+public_option,L,Net federal cost,-33.9197171143869,FALSE
