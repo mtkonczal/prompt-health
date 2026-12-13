@@ -46,7 +46,8 @@ new_fields <- c("fam_obs_tie2", "fam_pub_dominance", "pov_scale", "pov_guideline
                 "mbi_on", "mbi_min_age", "mbi_design", "mbi_pool", "mbi_ptc_elig", "mbi_ptc_peg", "mbi_cobra_retiree", "mbi_cobra_mult", "mbi_retiree_share",
                 "mbi_price_ratio", "mbi_source_prices", "mbi_admin", "mbi_wrap_load", "mbi_ma_moop", "mbi_ma_util", "mbi_cost_share", "mbi_delta", "mbi_lambda",
                 "tau_norm", "fam_tau_scale", "base_align_mkt_u65", "ptc_bar_71301_from",   # Phase 4-5 / MediKids Phase A-B: default OFF, so the model is unchanged
-                "mbi_cost_65p", "pl119_71303_cost", "pl119_71304_friction", "po_employer_access", "po_inertia_y1")   # Step 6 Wave 0: default OFF
+                "mbi_cost_65p", "pl119_71303_cost", "pl119_71304_friction", "po_employer_access", "po_inertia_y1",   # Step 6 Wave 0: default OFF
+                "pl119_71302_repeal_from")   # Step 6 Wave 2: default OFF
 pruned_fields <- c("fam_mcd_keep", "beta_2021")
 same_fields <- function(new, old, label) {
   common <- setdiff(names(old), pruned_fields)

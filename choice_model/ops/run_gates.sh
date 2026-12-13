@@ -50,6 +50,8 @@ for t in test_core test_log_cv_wtp test_transition test_generosity test_generosi
   step "$t" Rscript "choice_model/tests/$t.R"
 done
 step test_mbi_v02 Rscript choice_model/tests/test_mbi_v02.R   # Step 6 G3: Medicare buy-in on L (2021 log utility, offers, merged_65p)
+step test_medikids_v02 Rscript choice_model/tests/test_medikids_v02.R   # Step 6 G5: mBk offer evaluator on L (offers, two-way universe, D87 scan, new_mcd_rule bracket)
+step test_step6_wave2 Rscript choice_model/tests/test_step6_wave2.R   # Step 6 Wave 2: gain base fix, needs_force_full stop, chg_h, sec. 71302 in proj_inputs()
 if [ "$SCOPE" != "full" ]; then
   :
 elif [ "$MODE" = "live" ]; then

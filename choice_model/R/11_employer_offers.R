@@ -200,6 +200,9 @@ eo_log_f_state <- function(F, fam, prm, prem, A) {
 # A CV transfer changes disposable consumption holding the policy terms, prices,
 # available plans, and health-state costs fixed within each offer state.
 eo_log_value <- function(st, rows, charge, floor, derivative = TRUE) {
+  # Step 6 G5: a registered composite whose variants differ in OOP draws or shifters (mBk, R/21) carries its own value function on the
+  # state; it values non-composite rows by calling this function on the state without $value. Every core and PO state lacks $value.
+  if (!is.null(st$value)) return(st$value(st, rows, charge, floor, derivative))
   A <- st$A[rows, , drop = FALSE]
   V <- st$shift[rows, , drop = FALSE]
   if (derivative) D <- matrix(0, nrow(V), ncol(V))

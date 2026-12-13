@@ -81,3 +81,24 @@ Urban's March 2026 report is now filed (`references/external/urban_obbba_medicai
 The model's Medicaid drops are set mechanically by the switches: WR is the screen-only count times 2 by construction (`procedural_ratio = 1`), and RD is CBO's 10% churn. The only behavioral part is the screen-only noncompliance count, already graded against CBO's 2.9M (item 3). The registered text called Urban context only, with no criterion, so filing it adds no graded item.
 
 **Also reported:** RD alone against 2.0M to 3.1M. Its size is set by CBO's 10% churn parameter, and the Step 6 G2 addendum already records 1.03M on L, below Urban's floor before any run. A grade known in advance is not a test; the gap is a statement about CBO's and Urban's different redetermination assumptions.
+
+## Addendum, December 12, 2026 (Step 6 Wave 2: code-error correction, gainers' base offer value)
+
+A code correction, not a change of design; written before any reversal run. The text above stands.
+
+**The error.** Under two-way offers, `eo_scenario()` (`R/11_employer_offers.R`) takes a potential gainer's BASE offer value from `gain$base` whenever `offer_gain_dw` is not "holders" or synthetic firms are on; with `gain$base` empty it uses the scenario universe. `score_policy()` (`R/16_scenario.R`) filled `gain$base` only when `offer_gain_dw` was not "holders" (and, after G4 and G5, for the public option and mBk). L and A keep "holders" but set synthetic firms, so in an eligibility scenario a gainer's base value came from the scenario world, which already carries the eligibility change. The gainer's own change in offer value then omitted the direct effect of the change, unlike the holders', whose base comes from the base world. This is the same class of error as the G4 gainer fix.
+
+**The fix.** `score_policy()` builds the base-world universe (base person file, base calibration state) whenever `eo_scenario()` reads it (`p2_gain_reads_base()`, `p2_gain_base()`). Schedule-only scores are unchanged (the scenario universe is the base world). Test: `choice_model/tests/test_step6_wave2.R`, part 3, which runs the real `eo_scenario()` to the premium solve and fails on the old behavior.
+
+**Before and after (exploratory, D74).** L, 2026 base, current-law schedule, fixed base premium factors, `score_policy()` stopped at the first premium solve. Offer values and counts only; no coverage, cost or take-up outcome was computed. Gainers: 13,647 rows (35.78M persons by CPS weight). After minus before is the gainer's base offer value from the base world minus the old value from the scenario universe (`choice_model/output/step6_w2/B_before_after.log`).
+
+| Arm | Gainers in units whose eligibility changed | Base value moved by more than $1 | Among moved: weighted mean (mean absolute), dollars | All gainers: weighted mean, dollars |
+|---|---|---|---|---|
+| WR, `p3_switch_b()` defaults | 816 rows (2.157M) | 484 rows (1.245M) | −124 (376) | −4.31 |
+| RD, `p3_switch_redeterm()` defaults | 145 rows (0.389M) | 91 rows (0.234M) | −262 (640) | −1.72 |
+
+No gainer outside a changed unit moved.
+
+**Earlier results.** Any earlier reported L or A result that combined an eligibility modifier with two-way offers would move; such results are to be reported old and new side by side later, not rerun or edited here. None is known among the frozen results: the D81 forecasts (`choice_model/validation_v2/predict_2027.R`) use no offer response.
+
+**Also corrected in Wave 2 (same file, before any run).** (1) `score_policy()` now stops a modifier marked `needs_force_full` (the §71302 repeal) unless `force_full = TRUE`. (2) `build_scenario_state()` counts as changed the HIUs whose credit rule changes with no member flag change; with the §71302 repeal alone the old code kept the base families, so the family targets (11 HIUs on L) had no effect. (3) The §71302 repeal is available in the projection (`pl119_71302_repeal_from`, applied in `proj_inputs()` after the FPL indexing). §71303 and §71304 are not built: their sizes, and the §71303 affected population, are still open for the owner.

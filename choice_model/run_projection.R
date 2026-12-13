@@ -316,13 +316,22 @@ for (yr in years) {
     cfg <- do.call(po_config, c(po_args, list(years_since = yr - po_start)))
     sch_p <- if (grepl("enh", pn)) enh else cl
     Sp <- po_attach_singles(S, cfg, b0$L); Fp <- po_attach_families(F, cfg, b0$L)
+    Sr <- Sp; Fr <- Fp                  # the objects the evaluation ran on (the gain universe under offer_two_way), for the reporting rows below
     if (grepl("offers", pn)) {
       eoh <- timed("offer_setup", list(V0 = eo_setup(S, F, prm_t), h = eo_holders(inp$p, S, F, prm_t)))
-      e <- timed(pn, eo_scenario(Sp, Fp, prm_t, cl, sch_p, R0, prm$offer_kappa, V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0,
-                                 base_state = list(S = S, F = F, V0 = eoh$V0)))   # base WTP on the state WITHOUT the plan
-      dv <- eo_drop_vectors(e$holders, Sp, Fp)
-      e_nd <- if (led_on) ledger_fixed_offer_eval(Sp, Fp, prm_t, sch_p, e$factors, e, dv) else NULL
-      out <- rbind(out, pol(pn, e, e$factors, list(offers_lost_m = e$passes[.N, offers_lost_m], kappa = prm$offer_kappa), dv = dv, sch_p = sch_p, Sx = Sp, Fx = Fp, e_nd = e_nd))
+      # Step 6 Wave 2: size-specific kappa and, under offer_two_way, the gain universe with the gainers' no-plan base (as score_policy()).
+      poi <- timed("po_offer_inputs", proj_po_offer_inputs(Sp, Fp, inp$p, prm_t, ob$plans)); gain_po <- poi$gain
+      e <- timed(pn, eo_scenario(Sp, Fp, prm_t, cl, sch_p, R0, poi$kappa, V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0,
+                                 base_state = list(S = S, F = F, V0 = eoh$V0), gain = gain_po))   # base WTP on the state WITHOUT the plan
+      dv <- if (is.null(gain_po)) eo_drop_vectors(e$holders, Sp, Fp) else e$dv
+      e_nd <- if (led_on) ledger_fixed_offer_eval(Sp, Fp, prm_t, sch_p, e$factors, e, dv) else NULL   # offers fixed on the plan's state before any gain (as score_policy)
+      extra <- list(offers_lost_m = e$passes[.N, offers_lost_m])
+      if (!is.null(gain_po)) extra$offers_gained_m <- e$passes[.N, gained_m]
+      ks <- poi$kappa
+      extra <- c(extra, if (length(ks) == 1L) list(kappa = ks) else setNames(as.list(ks), paste0("kappa_", names(ks))))
+      if (!is.null(gain_po)) { Sr <- gain_po$S; Fr <- gain_po$F }
+      out <- rbind(out, pol(pn, e, e$factors, extra, dv = dv, sch_p = sch_p, Sx = Sr, Fx = Fr, e_nd = e_nd))
+      rm(gain_po, poi)
     } else {
       e <- timed(pn, solve_premiums(Sp, Fp, prm_t, sch_p, R0, verbose = FALSE, b0 = b0))
       e_nd <- e
@@ -332,8 +341,8 @@ for (yr in years) {
       pk <- c(po = "baseline", po_offers = "baseline", po_enh = "perm_hh", po_enh_offers = "perm_offers")[[pn]]
       if (is.null(pair_e[[pk]])) prog("    %s: pairing %s not in the scenario list; reporting rows skipped", pn, pk) else {
         pe <- pair_e[[pk]]
-        rp <- po_report(Sp, Fp, e, pe$e, e_nd, pe$e_nd)
-        xs <- po_exclusion_split(Sp, Fp, e, pe$e, e_nd, pe$e_nd, yr, prm, mt_y)
+        rp <- po_report(Sr, Fr, e, pe$e, e_nd, pe$e_nd)
+        xs <- po_exclusion_split(Sr, Fr, e, pe$e, e_nd, pe$e_nd, yr, prm, mt_y)
         if (identical(opt("decomp"), as.character(yr)) && !grepl("offers", pn)) {   # PTC decomposition against the pairing (no-offer arm only; R/28 po_decompose)
           dc <- po_decompose(Sp, Fp, pe$e, e, sch_p, prm_t)
           out <- rbind(out, data.table(year = yr, mode = mode, scenario = pn, measure = c(paste0("po_decomp_fwd_", names(dc$forward)), paste0("po_decomp_rev_", names(dc$reverse)), "po_decomp_ptc_start", "po_decomp_ptc_end"),
@@ -343,7 +352,7 @@ for (yr in years) {
                                      value = c(unname(rp), unname(xs[c("total", "decline", "drops", "decline_employer")]))))
       }
     }
-    prog("    %s: converged %s, public persons %.2fM, silver loads private %.3f public %.3f", pn, e$po$converged, po_ledger(Sp, Fp, e)$public_persons_m, e$csr_load, e$po$L_po)
+    prog("    %s: converged %s, public persons %.2fM, silver loads private %.3f public %.3f", pn, e$po$converged, po_ledger(Sr, Fr, e)$public_persons_m, e$csr_load, e$po$L_po)
   }
   fwrite(out, fn, append = file.exists(fn))
   sm <- dcast(out[measure %in% c("d_insured", "d_marketplace", "d_employer", "bench_pct")], scenario ~ measure, value.var = "value")

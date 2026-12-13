@@ -77,11 +77,17 @@ cat(sprintf("     (informational, not asserted: full credit ON minus OFF at the 
 
 # ---- S4: eo_f_eval on the undropped state is the composite eval_both uses ----
 ok(identical(o_on$ee$P, o_on$e$fP) && !is.null(o_on$ee$fk), "S4: eo_f_eval (undropped state) returns the same composite probabilities and an fk element")
-ok(errs(eo_f_eval(F_on, F_on$fam, prm, sched, 1, "1"), "offer-drop"), "S4: eo_f_eval stops with mBk ON for an offer-drop state")
+# Step 6 G5 registered the mBk offer evaluator (R/21, test_medikids_v02.R): an offer-drop state now goes to it; the stage-B refusals hold only
+# without that entry, and are checked that way.
+ed <- eo_f_eval(F_on, eo_family_variant(F_on$fam, prm, TRUE, FALSE), prm, sched, 1, "1")
+ok(!is.null(ed$fk) && max(abs(rowSums(ed$P) - 1)) < 1e-10, "S4 (G5): eo_f_eval on an offer-drop state returns the composite through the mbk entry")
+mbk_e <- as.list(eo_composite_get("mbk"))[c("s_on", "f_on", "mix_on", "s_eval", "f_eval", "mix", "gain_universe")]; eo_unregister_composite("mbk")
+ok(errs(eo_f_eval(F_on, F_on$fam, prm, sched, 1, "1"), "offer-drop"), "S4: without the mbk entry eo_f_eval stops with mBk ON for an offer-drop state")
 
-# ---- S5: score_policy refusals kept for offers and the two-way offer path (before any heavy work) ----
+# ---- S5: score_policy refusals without the G5 mbk entry, for offers and the two-way offer path (before any heavy work) ----
 ok(errs(score_policy(bc, list(sched_scen = cl, elig_modifier = mod, mk_family_alt = TRUE, offers = list(mode = "perm"))), "offer response"), "S5: score_policy stops with mk_family_alt and offers != none")
 bc2 <- bc; bc2$prm$offer_two_way <- TRUE
 ok(errs(score_policy(bc2, list(sched_scen = cl, elig_modifier = mod, mk_family_alt = TRUE)), "offer_two_way"), "S5: score_policy stops with mk_family_alt and offer_two_way")
+do.call(eo_register_composite, c(list(name = "mbk"), mbk_e))
 
 cat(sprintf("All p5 mBk stage B tests passed. Wall time %.1f min (thread-pinned, one R process).\n", (proc.time()[["elapsed"]] - .t_start) / 60))

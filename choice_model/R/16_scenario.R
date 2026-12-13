@@ -82,8 +82,11 @@ p5_donor_mcd <- function(S, F, prm) {
   nf <- cnt(sel_f, hu$fpl_band[mem$h], hu$age_band[mem$h])
   sel_s <- (d$obs %in% "MCD") & (d$A_AGE %in% 0:18) & (d$medicaid_chip_elig_rules %in% TRUE)
   ns <- cnt(sel_s, d$fpl_band, d$age_band)
-  list(F = p2_donor_map(names(F$cal$delta[["MCD"]]), nf$full, nf$band, prm$min_cell_n),
-       S = p2_donor_map(names(S$cal$delta[["MCD"]]), ns$full, ns$band, prm$min_cell_n))
+  # Step 6 G5: under regularize_shifters (L) the rule-eligible MCD shifter is MCD_elig (no "MCD" type exists), and the support counted here is
+  # rule-eligible children, so the donor keys come from MCD_elig. Without the split this is the old call exactly.
+  mt <- function(cal) if (!is.null(cal$delta[["MCD_elig"]])) "MCD_elig" else "MCD"
+  list(F = p2_donor_map(names(F$cal$delta[[mt(F$cal)]]), nf$full, nf$band, prm$min_cell_n),
+       S = p2_donor_map(names(S$cal$delta[[mt(S$cal)]]), ns$full, ns$band, prm$min_cell_n))
 }
 
 # MediKids Phase A: empirically anchored income-decay MCD shifter for newly eligible members (new_mcd_rule = "anchored_decay").
@@ -307,8 +310,29 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
     S$cal <- cal
   }
   # ---- Phase 5: MCD shifter of newly ELIGIBLE singles (new_mcd_rule). Nothing is computed when the rule is "base_cell".
+  # Step 6 G5: under regularize_shifters (L) the MCD shifter is split into MCD_elig (rule-eligible) and MCD_rep (reporters only); there is no "MCD"
+  # cell or delta, so the rules below act on the split types (mcd_split). Before G5 neutral and donor_cell did nothing (singles) or failed (families)
+  # on L. The meaning is the registered one: neutral = no MCD shifter for newly eligible members; donor_cell = the donor cell's delta of the type
+  # the member is counted in (MCD_elig; a newly eligible reporter-only member has no donor support and is refused). anchored_decay is not built
+  # for the split (MediKids v0.2 does not use it: memo Workstream D).
+  mcd_split <- !is.null(F0$cal$delta[["MCD_elig"]]) || !is.null(S0$cal$delta[["MCD_elig"]])
+  if (mcd_split && new_mcd_rule == "anchored_decay") stop("new_mcd_rule = \"anchored_decay\" is not built for regularized (split MCD_elig / MCD_rep) shifters.", call. = FALSE)
   donor_mcd <- if (new_mcd_rule == "donor_cell") p5_donor_mcd(S0, F0, prm) else NULL
-  if (new_mcd_rule != "base_cell") {
+  if (new_mcd_rule != "base_cell" && mcd_split) {
+    new_s <- !S0$d$elig_mcd & d$elig_mcd
+    if (any(new_s)) {
+      cal <- S$cal; rl <- cm_rules_mcd(d)                                     # the scenario's rule flag picks MCD_elig or MCD_rep (cm_shift_matrix)
+      if (new_mcd_rule == "donor_cell" && any(new_s & !rl)) stop(sprintf("new_mcd_rule = \"donor_cell\": %d newly eligible singles are reporters only (MCD_rep), which has no donor rule.", sum(new_s & !rl)), call. = FALSE)
+      for (g in c("MCD_elig", "MCD_rep")) {
+        sel <- new_s & (if (g == "MCD_elig") rl else !rl)
+        if (!any(sel)) next
+        k <- cal$cells[[g]]
+        k[sel] <- if (new_mcd_rule == "neutral") NA_character_ else unname(donor_mcd$S[paste(S0$d$fpl_band[sel], S0$d$age_band[sel], sep = "|")])
+        cal$cells[[g]] <- k                                                  # an NA key has no delta: cm_shift_matrix() gives 0 (neutral)
+      }
+      S$cal <- cal
+    }
+  } else if (new_mcd_rule != "base_cell") {
     new_s <- !S0$d$elig_mcd & d$elig_mcd
     if (any(new_s)) {
       cal <- S$cal
@@ -346,7 +370,19 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
   m0 <- F0$fam$mem; m1 <- fam$mem
   chg_struct_m <- m1$pub != m0$pub | m1$lawful != m0$lawful | m1$medicaid_chip_elig_rules != m0$medicaid_chip_elig_rules
   chg_bar_m <- m1$ptc_barred != m0$ptc_barred
-  struct <- sort(unique(m1$h[chg_struct_m])); anyc <- sort(unique(m1$h[chg_struct_m | chg_bar_m]))
+  # Step 6 Wave 2: HIUs whose credit rule changed with no member flag change (the sec. 71302 reporter route sets only mkt_sub_adj /
+  # fpl_proj_mkt, R/29_pl119_switches.R) are changed units too: F$fam must carry their new credit eligibility (before, with no other HIU
+  # changed, the scenario kept the base families) and chg_h must count them ("changed_only"). Moments, claims, type counts and shifters do not
+  # read credit eligibility, so, like ptc_barred-only HIUs, they are not in struct. Under the eligibility-column modifiers these columns move only
+  # in HIUs that already have a member flag change, so those scenarios are unchanged.
+  neq <- function(a, b) (is.na(a) != is.na(b)) | (!is.na(a) & !is.na(b) & a != b)
+  h0c <- F0$fam$hiu; h1c <- fam$hiu
+  chg_ptc_h <- rep(FALSE, nrow(h1c))
+  for (nm in intersect(c("ptc_reporter", "ptc_base_elig", "fpl_proj", "magi_proj", "fpl_proj_mkt", "mkt_sub_adj", "n_ptc_elig", "rate_elig"), intersect(names(h0c), names(h1c))))
+    chg_ptc_h <- chg_ptc_h | neq(h1c[[nm]], h0c[[nm]])
+  if (all(c("ptc_elig_m") %in% names(m0)) && "ptc_elig_m" %in% names(m1)) chg_ptc_h[unique(m1$h[neq(m1$ptc_elig_m, m0$ptc_elig_m)])] <- TRUE
+  rm(h0c, h1c)
+  struct <- sort(unique(m1$h[chg_struct_m])); anyc <- sort(union(unique(m1$h[chg_struct_m | chg_bar_m]), which(chg_ptc_h)))
   chg_h <- logical(nrow(fam$hiu)); chg_h[anyc] <- TRUE
   disp_m <- m0$pub & !m1$pub
   disp_ad <- disp_m & m1$A_AGE >= 19                                         # displaced ADULTS (the ECD exposure guardrail, p2_ecd_guardrail)
@@ -382,20 +418,27 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
       }
     }
     Nn <- NULL                                                              # Phase 5: newly ELIGIBLE members of type MCD, per alternative (only when the rule is on)
+    Nn_rep <- NULL                                                          # G5 (mcd_split only): the part of Nn that is reporters only (MCD_rep)
     if (new_mcd_rule != "base_cell") {
       new_m <- !m0$pub & m1$pub
       if (any(new_m)) {
         Nn <- matrix(0, nrow(fam$hiu), length(fm_alts), dimnames = list(NULL, fm_alts))
-        nsub <- new_m[im]
+        if (mcd_split) Nn_rep <- Nn
+        nsub <- new_m[im]; rsub <- !(ms$medicaid_chip_elig_rules %in% TRUE)
         for (a in fm_alts) {
           ty <- fm_member_type(a, fm_member_cover(ms, a))
           Nn[struct, a] <- c(rowsum(as.numeric(ty == "MCD" & nsub), ms$h, reorder = TRUE))
+          if (mcd_split) Nn_rep[struct, a] <- c(rowsum(as.numeric(ty == "MCD" & nsub & rsub), ms$h, reorder = TRUE))
         }
       }
     }
+    if (!is.null(Nn_rep) && new_mcd_rule == "donor_cell" && any(Nn_rep > 0)) stop("new_mcd_rule = \"donor_cell\": newly eligible family members who are reporters only (MCD_rep) have no donor rule.", call. = FALSE)
     tcN <- tc$N
     if (!is.null(Nd) && shifter_rule == "neutral") for (t in c("MKT", "OFF")) tcN[[t]] <- tcN[[t]] - Nd[[t]]    # displaced members contribute 0 for MKT / OFF
-    if (!is.null(Nn) && new_mcd_rule == "neutral") tcN[["MCD"]] <- tcN[["MCD"]] - Nn                         # newly eligible members contribute 0 for MCD (Phase 5)
+    if (!is.null(Nn) && new_mcd_rule == "neutral") {                          # newly eligible members contribute 0 for MCD (Phase 5)
+      if (mcd_split) { tcN[["MCD_elig"]] <- tcN[["MCD_elig"]] - (Nn - Nn_rep); tcN[["MCD_rep"]] <- tcN[["MCD_rep"]] - Nn_rep }   # G5: the split types
+      else tcN[["MCD"]] <- tcN[["MCD"]] - Nn
+    }
     shift <- fm_apply_shifters(tcN, F0$cal$delta, F0$cal$cells, F0$cal$tau, seg, fm_dual_arg(F0$cal, tc$ND), tau_scale = fm_tau_scale_of(F0$cal))     # base delta / cells / tau / segment on the scenario's counts
     if (!is.null(Nd) && shifter_rule == "donor_cell") for (t in c("MKT", "OFF")) {
       dk <- unname(base_cal$donor$F[[t]][paste(fam$hiu$fpl_band, fam$hiu$age_band, sep = "|")])
@@ -404,9 +447,10 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
       shift <- shift + Nd[[t]] * (dv - cv)
     }
     if (!is.null(Nn) && new_mcd_rule == "donor_cell") {                       # Phase 5: newly eligible members take the donor cell's MCD delta
+      mt <- if (mcd_split) "MCD_elig" else "MCD"                              # G5: under the split the newly eligible (rule-eligible) members are counted in MCD_elig
       dkm <- unname(donor_mcd$F[paste(fam$hiu$fpl_band, fam$hiu$age_band, sep = "|")])
-      dvm <- unname(F0$cal$delta[["MCD"]][dkm]); dvm[is.na(dvm)] <- 0         # no donor = neutral
-      cvm <- unname(F0$cal$delta[["MCD"]][F0$cal$cells[["MCD"]]])
+      dvm <- unname(F0$cal$delta[[mt]][dkm]); dvm[is.na(dvm)] <- 0         # no donor = neutral
+      cvm <- unname(F0$cal$delta[[mt]][F0$cal$cells[[mt]]]); if (mcd_split) cvm[is.na(cvm)] <- 0   # an NA own cell (MCD_elig pools zero-target cells to NA) has shifter 0, as cm_cell_value
       shift <- shift + Nn * (dvm - cvm)
     }
     if (!is.null(Nn) && new_mcd_rule == "anchored_decay") {                   # MediKids Phase A: anchored f_138_250 donor with exponential income decay above fpl0
@@ -415,6 +459,11 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
       shift <- shift + Nn * (dvm - cvm)
     }
     F$mom <- mom; F$ca <- ca; F$tc <- tc; F$cal$shift <- shift
+    # G5: the rule's correction to the shifter matrix (rule minus the base_cell matrix on the same counts), kept only when a rule is on, so that the
+    # full-offer universe (eo_gain_universe(), which recomputes the matrix from the counts) can re-apply it (score_policy). Affine shifters: exact as
+    # long as offer gains do not change the newly eligible members' counts (checked there).
+    if (new_mcd_rule != "base_cell" && !is.null(Nn))
+      F$cal$rule_adj <- shift - fm_apply_shifters(tc$N, F0$cal$delta, F0$cal$cells, F0$cal$tau, seg, fm_dual_arg(F0$cal, tc$ND), tau_scale = fm_tau_scale_of(F0$cal))
     # Observed alternative forced available only where it is still reachable (budget ignored); fm_observed_alt() is not re-run.
     pf <- fm_premiums(fam, prm, base_cal$sched_base); pf$C[] <- 0
     Ael <- fm_availability(fam, prm, pf)
@@ -540,7 +589,24 @@ p2_ptc_own_mkt <- function(S, F, e, fac) {
 # The base-state gain universe for a public option run (Step 6 G4): the scenario universe with the plan removed. With offer_gain_dw = "holders"
 # eo_scenario() otherwise takes the gainers' BASE offer value from the scenario universe, which carries the plan, so a gainer's own dW would
 # omit the plan's direct effect. eo_setup() variants (V0) do not depend on $po, so they are reused.
+# The no-plan base applies only where eo_scenario() reads gain$base at all (p2_gain_reads_base(): offer_gain_dw != "holders" or synthetic
+# firms on); otherwise the gainers' cell-level gain rule never reads a gainer's own base value. p2_gain_base() selects it.
 p2_gain_base_noplan <- function(gain) { gb <- gain; gb$S$po <- NULL; gb$F$po <- NULL; gb$base <- NULL; gb }
+# Step 6 Wave 2 (code-error fix, the class of the G4 gainer bug): eo_scenario() (R/11_employer_offers.R, the gainers' base WTP block) reads
+# gain$base for the gainers' BASE offer value whenever offer_gain_dw != "holders" OR synthetic firms are on (L and A set
+# synthetic_firms_file), and falls back to the scenario universe when gain$base is NULL. Before the fix score_policy() built the base-world
+# universe only when offer_gain_dw != "holders" (and for mBk), so on L and A an eligibility scenario's gainers took their base offer value
+# from the scenario universe, which carries the eligibility change: a gainer's own dW omitted the change's direct effect.
+p2_gain_reads_base <- function(prm) !identical(prm$offer_gain_dw, "holders") || !is.null(prm$synthetic_firms_file)
+# gain$base for score_policy() (and the projection's public option, run_projection.R). same_world: the scenario state IS the base world
+# apart from a public option (no elig_modifier, the fast-path state, no mBk composite); then the scenario universe without the plan is the
+# base-world universe (NULL = eo_scenario() uses the scenario universe itself, identical inputs). Otherwise the base-world universe is built from
+# the base calibration state and a FRESH base person file (with p_file the modifier edits the read table in place). NULL when not read.
+p2_gain_base <- function(gain, base_cal, same_world, po) {
+  if (!p2_gain_reads_base(base_cal$prm)) return(NULL)
+  if (same_world) return(if (po) p2_gain_base_noplan(gain) else NULL)
+  eo_gain_universe(base_cal$S, base_cal$F, p2_person_file(base_cal), base_cal$prm, base_cal$plans)
+}
 
 # include: any of "state" (scenario S, F, V0), "eval" (the raw evaluation, for tests and follow-on work).
 score_policy <- function(base_cal, scenario_spec, include = character(0)) {
@@ -555,6 +621,10 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
   if (!sp$alpha_rule %in% c("base", "scenario")) stop("alpha_rule must be \"base\" or \"scenario\".", call. = FALSE)
   if (!sp$new_mcd_rule %in% c("base_cell", "neutral", "donor_cell", "anchored_decay")) stop("new_mcd_rule must be \"base_cell\", \"neutral\", \"donor_cell\" or \"anchored_decay\".", call. = FALSE)
   if (!identical(as.integer(sp$year), 2026L)) stop("score_policy: year 2026 only (a year-t base_cal comes from the projection code).", call. = FALSE)
+  # Step 6 Wave 2: a modifier that changes columns outside p2_elig_cols (attr needs_force_full, e.g. p3_pl119_71302(): mkt_sub_adj / fpl_proj_mkt)
+  # would hit build_scenario_state()'s fast path and be scored as the base world; refuse it rather than return a silent zero.
+  if (isTRUE(attr(sp$elig_modifier, "needs_force_full")) && !isTRUE(sp$force_full))
+    stop("score_policy: the elig_modifier changes columns the fast path does not compare (attr needs_force_full, e.g. p3_pl119_71302()); set scenario_spec$force_full = TRUE.", call. = FALSE)
   if (!sp$premium_loop %in% c("solve", "fixed")) stop("premium_loop must be \"solve\" or \"fixed\".", call. = FALSE)
   if (!is.null(sp$d88_hold_ungated) && !(isTRUE(sp$d88_hold_ungated) || isFALSE(sp$d88_hold_ungated))) stop("d88_hold_ungated must be TRUE or FALSE.", call. = FALSE)
   # D88 is preregistered for the credit extension's arm P only; with another module's composite it would have no registered meaning.
@@ -597,12 +667,26 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
     gain <- NULL
     if (isTRUE(prm$offer_two_way)) {   # Phase 4 T2d: the full-offer universe of the scenario state (same person file as the state)
       if (sp$shifter_rule != "base_cell") stop("offer_two_way: shifter_rule must be base_cell.", call. = FALSE)
-      if (sp$new_mcd_rule != "base_cell") stop("offer_two_way: new_mcd_rule must be base_cell (eo_gain_universe recomputes the shifter matrix from the base delta).", call. = FALSE)
+      # G5: neutral and donor_cell are carried into the universe through F$cal$rule_adj (below); anchored_decay is not.
+      if (sp$new_mcd_rule == "anchored_decay") stop("offer_two_way: new_mcd_rule = \"anchored_decay\" is not supported (eo_gain_universe recomputes the shifter matrix from the base delta).", call. = FALSE)
       p0 <- p2_person_file(base_cal)
+      snap_k <- if (is.null(F$k)) NULL else stats::setNames(lapply(c("medicaid_chip_elig_hisim", "medicaid_chip_elig_rules"), function(nm) p2_elig_col(p0, nm) & TRUE),
+                                                             c("medicaid_chip_elig_hisim", "medicaid_chip_elig_rules"))   # BASE flags, copied before the modifier can edit p0 in place
       p_s <- if (is.null(sp$elig_modifier)) data.table::copy(p0) else sp$elig_modifier(if (is.null(base_cal$p_base)) p0 else data.table::copy(p0))
-      gain <- tk("gain_universe", eo_gain_universe(S, F, p_s, prm, base_cal$plans)); rm(p_s)
-      if (prm$offer_gain_dw != "holders") gain$base <- tk("gain_universe_base", eo_gain_universe(base_cal$S, base_cal$F, p2_person_file(base_cal), prm, base_cal$plans))   # a FRESH base file: with p_file the modifier edits p0 in place   # base-state universe for the gainers' base WTP
-      if (is.null(gain$base) && !is.null(sp$po)) gain$base <- p2_gain_base_noplan(gain)   # G4 fix: the gainers' base offer value without the public option (else eo_scenario() takes it from the plan's universe)
+      gain <- tk("gain_universe", eo_gain_universe(S, F, p_s, prm, base_cal$plans))
+      if (!is.null(F$cal$rule_adj) && gain$n_struct_hiu > 0) {   # G5: the universe recomputed the shifter matrix from the counts; re-apply the new_mcd_rule correction
+        # The pid check suffices: a gained offer changes the type counts of its holder only (is_o1 / is_o2 mark holders only,
+        # R/07_family_data.R:89), so if no gainer is newly eligible, no newly eligible member's counts move with the offer.
+        newm <- F$fam$mem$pid[F$fam$mem$pub & !base_cal$F$fam$mem$pub]
+        if (any(gain$nh$pid %in% newm)) stop("offer_two_way: a gainer is a newly eligible member; the new_mcd_rule correction would change with the offer.", call. = FALSE)
+        gain$F$cal$shift <- gain$F$cal$shift + F$cal$rule_adj
+      }
+      if (!is.null(F$k)) gain$F$k <- tk("fam_k_universe", p5_k_gain_universe(F$k, gain, p_s, snap_k, S, F, base_cal, prm))   # G5: the k variant with the gainers' offers
+      rm(p_s, snap_k)
+      # The gainers' base offer value comes from the BASE world, as the holders' comes from base_state: built whenever eo_scenario() reads it
+      # (Wave 2 fix; subsumes the G4 public-option rule, p2_gain_base_noplan, and the G5 mBk rule: for mBk the program is the eligibility change).
+      same_world <- is.null(sp$elig_modifier) && isTRUE(ss$fast_path) && is.null(F$k)
+      gain$base <- tk("gain_universe_base", p2_gain_base(gain, base_cal, same_world, !is.null(sp$po)))
       rm(p0)
     }
     e <- tk("offers_and_loop", eo_scenario(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = V0, h = base_cal$holders, base = be, phi_base = base_cal$phi_base,

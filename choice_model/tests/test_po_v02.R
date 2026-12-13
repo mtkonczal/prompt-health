@@ -14,8 +14,9 @@
 #   5. firm outcomes are conserved: keep private + buy public + drop = holders, buy = 0 at ineligible firms;
 #   6. gain universe at fixed factors: with an unaffordable nongroup plan and the employer variant at the private price attached,
 #      holder and gainer offer values (eo_wtp) and po_eval_mix with gain drop vectors equal the no-plan values (1e-9);
-#   7. gainers' base offer value (score_policy's gain$base, p2_gain_base_noplan) equals the no-plan value (G4 code-error fix);
-#   8. exclusion line: public employer coverage priced at q_esi x the private premium (G4 code-error fix).
+#   7. gainers' base offer value (G4 code-error fix) through the real eo_scenario() (premium solve mocked): equals the no-plan value; the projection's
+#      po_offers inputs (proj_po_offer_inputs, Wave 2) use the same kappa, universe and base;
+#   8. exclusion line: public employer coverage priced at q_esi x the private premium (G4 code-error fix): exact for singles, bounded for families.
 # Part 3 (slow tier, GATE_SCOPE=full only; about 1.7 hours): small_group score_policy on L with two-way offers; reports public
 #   employer persons (po_esi_persons on the solved evaluation) and buying firms.
 #   bash <rslot wrapper> Rscript choice_model/tests/test_po_v02.R      (OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1)
@@ -141,23 +142,46 @@ hdg <- rbind(hd[, .(src, row, d)], nh[, .(src, row, d = 0.7)])   # holders drop 
 dvg <- eo_drop_vectors(hdg, gN$S, gN$F)
 eGU <- po_eval_mix(gU$S, gU$F, prmS, cl, fac, NULL, gU$V0, dvg); eGN <- eval_both_offers(gN$S, gN$F, prmS, cl, fac, gN$V0, dvg)
 ok(max(abs(eGU$sP - eGN$sP)) < 1e-9 && max(abs(eGU$fP - eGN$fP)) < 1e-9 && abs(eGU$R / eGN$R - 1) < 1e-9, "gain universe with gain drop vectors: po_eval_mix equals the no-plan evaluation (1e-9)")
-# 7. gainers' base offer value (G4 code-error fix): score_policy sets gain$base to the plan's universe without the plan
-ok(any(grepl("p2_gain_base_noplan(gain)", deparse(score_policy), fixed = TRUE)), "score_policy sets gain$base = p2_gain_base_noplan(gain) for public option runs")
-gP <- eo_gain_universe(a$S, a$F, copy(p), prmS, bc$plans); gb <- p2_gain_base_noplan(gP)
-wB <- pick(eo_wtp(gb$S, gb$F, gb$V0, prmS, cl, fac, targets = gt), gt); wNP <- pick(eo_wtp(gN$S, gN$F, gN$V0, prmS, cl, fac, targets = gt), gt)
-wOld <- pick(eo_wtp(gP$S, gP$F, gP$V0, prmS, cl, fac, targets = gt), gt)
-ok(is.null(gb$S$po) && is.null(gb$F$po) && identical(gb$nh, gP$nh) && max(abs(wB - wNP)) < 1e-9,
-   sprintf("gainers' base offer value equals the no-plan value (n %d); the plan's universe (the old base) differs by mean %+.0f dollars", nrow(gt), mean(wOld - wNP)))
-# 8. exclusion line (G4 code-error fix): public employer coverage at q_esi x the private premium; no change at q_esi = 1
+# 7. gainers' base offer value (G4 code-error fix), through the REAL eo_scenario() (Wave 2: replaces a source-text grep). score_policy() on L with
+#    two-way offers runs to eo_scenario()'s first premium solve (solve_premiums mocked to capture eo_scenario()'s frame); the gainers' base offer
+#    value it uses (wb_nh) equals the no-plan universe's value. The projection's inputs (proj_po_offer_inputs, run_projection.R po_offers) match:
+#    the same kappa (eo_kappa, size-specific) and the same universe and no-plan base. The plan's universe (the pre-G4 base) is shown beside.
+bcS <- bc; bcS$prm <- prmS
+cap <- NULL; real_solve <- solve_premiums
+solve_premiums <- function(...) { fr <- parent.frame(); cap <<- mget(c("wb_nh", "gain", "kappa", "phi_base", "sched_base"), envir = fr); stop("captured", call. = FALSE) }
+msg <- tryCatch({ score_policy(bcS, list(label = "po_eo", sched_scen = cl, offers = list(mode = "perm"), po = po_config())); "" }, error = function(e) conditionMessage(e))
+solve_premiums <- real_solve
+gP <- cap$gain; gb <- gP$base   # eo_scenario() adds the gainers' cell column to its local gain$nh, so gainers are compared by pid
+ok(identical(msg, "captured") && !is.null(gP$S$po) && !is.null(gb) && is.null(gb$S$po) && is.null(gb$F$po) && identical(gb$nh$pid, gP$nh$pid) && identical(gP$nh$pid, gN$nh$pid),
+   "score_policy (public option, two-way offers) reaches eo_scenario()'s premium solve; gain$base is the plan's universe without the plan, same gainers")
+iw <- match(paste(gt$src, gt$row), paste(gP$nh$src, gP$nh$row))
+wNP <- pick(eo_wtp(gN$S, gN$F, gN$V0, prmS, cap$sched_base, cap$phi_base, targets = gt), gt)
+wOld <- pick(eo_wtp(gP$S, gP$F, gP$V0, prmS, cap$sched_base, cap$phi_base, targets = gt), gt)
+ok(!anyNA(iw) && max(abs(cap$wb_nh[iw] - wNP)) < 1e-9,
+   sprintf("eo_scenario()'s gainers' base offer value equals the no-plan value (n %d, max diff %.1e); the plan's universe (the pre-G4 base) differs by mean %+.0f dollars", nrow(gt), max(abs(cap$wb_nh[iw] - wNP)), mean(wOld - wNP)))
+poi <- proj_po_offer_inputs(a$S, a$F, copy(p), prmS, bc$plans)
+ok(identical(poi$kappa, cap$kappa) && identical(poi$kappa, eo_kappa(prmS, "perm")) && length(poi$kappa) == 4L && identical(poi$gain$nh[, .(src, row, pid)], gP$nh[, .(src, row, pid)]) &&
+     is.null(poi$gain$base$S$po) && identical(poi$gain$base$nh$pid, gb$nh$pid) && max(abs(poi$gain$F$cal$shift - gP$F$cal$shift)) == 0,
+   "projection inputs for po_offers (Wave 2): kappa = eo_kappa(prm, \"perm\") (size-specific, as score_policy), same gain universe and no-plan base")
+rm(cap, gP, gb, poi); invisible(gc())
+# 8. exclusion line (G4 code-error fix): public employer coverage at q_esi x the private premium. At q_esi = 1 the saving factor (1 - q_esi)
+#    is 0, so that check is trivial; the binding checks are the exact recompute for singles and the bound for families (Wave 2).
 mt <- ledger_mtr(S, F); g26 <- prmS$esi_prem_growth_2026
 tx <- function(e) ledger_esi_tax_state(S, F, e, prmS, g26, mt)
 strip <- function(e) { e$po$esi <- NULL; e }
-tS <- tx(eS); tS0 <- tx(strip(eS)); tU <- tx(eU); tU0 <- tx(strip(eU))
-x <- eS$po$esi; pubB <- (sum(d$wgt * x$s_pub) * LEDGER_KFF$single_total * g26) / 1e9
+nofam <- function(e) { e$po$esi$f_pub[] <- 0; e }
+tS <- tx(eS); tS0 <- tx(strip(eS)); tSs <- tx(nofam(eS)); tU <- tx(eU); tU0 <- tx(strip(eU))
+x <- eS$po$esi; sv <- 1 - x$q_esi
+b1 <- ledger_esi_base(1, growth = g26, ee1_tier = isTRUE(prmS$esi_ee1_tier), ee1_prem_ratio = if (is.null(prmS$esi_ee1_prem_ratio)) 0.70 else prmS$esi_ee1_prem_ratio)
+bF <- ledger_esi_base(3, growth = g26, ee1_tier = isTRUE(prmS$esi_ee1_tier), ee1_prem_ratio = if (is.null(prmS$esi_ee1_prem_ratio)) 0.70 else prmS$esi_ee1_prem_ratio)
 ok(abs(tU$base_B - tU0$base_B) < 1e-9 && max(abs(tU$tax_parts_B - tU0$tax_parts_B)) < 1e-9 && abs(tS$esi_persons_m - tS0$esi_persons_m) < 1e-12,
-   "exclusion line: no change at the private price (q_esi = 1); ESI persons unchanged by the repricing")
-ok(tS$base_B < tS0$base_B && tS0$base_B - tS$base_B >= (1 - eS$po$esi$q_esi) * pubB - 1e-9 && tS$tax_parts_B[1, "employee"] < tS0$tax_parts_B[1, "employee"],
-   sprintf("exclusion line prices public employer coverage at q_esi x private: premium base %.2f -> %.2f $B (synthetic drops)", tS0$base_B, tS$base_B))
+   "exclusion line: no change at the private price (q_esi = 1, trivially: saving factor 0); ESI persons unchanged by the repricing")
+sav_s <- tS0$base_B - tSs$base_B; exp_s <- sv * sum(d$wgt * x$s_pub) * b1 / 1e9
+ok(sv > 0 && exp_s > 0 && abs(sav_s - exp_s) < 1e-9 * max(1, exp_s), sprintf("exclusion line, singles: premium base saving = (1 - q_esi) x public employer singles x single premium, exactly (%.4f $B; diff %.1e)", exp_s, abs(sav_s - exp_s)))
+fwh <- hu$W / hu$n_mod; Bh <- pmax(hu$n_mod * b1, bF)
+sav_f <- tSs$base_B - tS$base_B; ub_f <- sv * sum(fwh * rowSums(x$f_pub[, intersect(PO_FESI, colnames(x$f_pub)), drop = FALSE]) * Bh) / 1e9
+ok(sav_f > 0 && sav_f <= ub_f + 1e-9 && tS$tax_parts_B[1, "employee"] < tS0$tax_parts_B[1, "employee"],
+   sprintf("exclusion line, families: saving %.4f $B positive and within the bound (1 - q_esi) x public employer probability x max(n_mod x single, family premium) = %.4f $B", sav_f, ub_f))
 cat(sprintf("part 2 done in %.0f s\n", proc.time()[["elapsed"]] - t0))
 
 # ---- Part 3 (slow tier, GATE_SCOPE=full): small_group score_policy on L with two-way offers ---------------------------------

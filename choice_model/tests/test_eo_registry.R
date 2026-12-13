@@ -1,7 +1,8 @@
 # =============================================================================
 # test_eo_registry.R   (Step 6 Wave 0: the offer-evaluator registry in R/11_employer_offers.R and the score_policy() refusals)
 #   1. two active composites stop; unregistering removes an entry;
-#   2. with no "mbk" / "po" gain-universe entry the old refusals hold; registering lifts them; unregistering restores them;
+#   2. with no "mbk" / "po" gain-universe entry the old refusals hold; registering lifts them; unregistering restores them; the real
+#      entries (po, Step 6 G4; mbk, Step 6 G5) claim the gain universe;
 #      d88_hold_ungated refuses po and mk_family_alt;
 #   3. the registry dispatch of the public option equals the direct po_* call exactly (d72 base, one premium factor).
 # Fake entries are registered through with_fake(), which unregisters them on exit, so none leaks into later checks.
@@ -19,7 +20,8 @@ with_fake <- function(entries, code) {
   force(code)
 }
 reg0 <- sort(ls(eo_composite_registry))
-ok(identical(reg0, "po"), "after a full source the registry holds the public option only")
+ok(identical(reg0, c("mbk", "po")), "after a full source the registry holds mbk (R/21, G5) and the public option (R/28)")
+mbk_real <- as.list(eo_composite_get("mbk"))[c("s_on", "f_on", "mix_on", "s_eval", "f_eval", "mix", "gain_universe")]
 
 # ---- 1. stacking and unregistering -----------------------------------------------------------------------------
 on_all <- list(s_on = function(S) TRUE, f_on = function(F) TRUE, mix_on = function(S, F) TRUE)
@@ -36,6 +38,9 @@ ok(isTRUE(pL$offer_two_way) && !isTRUE(pD$offer_two_way), "L has two-way offers,
 r_off <- "mk_family_alt does not support offer response"; r_mk2 <- "mk_family_alt does not support offer_two_way"; r_po2 <- "po does not support offer_two_way"
 sp_mk_off <- list(sched_scen = sc, mk_family_alt = TRUE, offers = list(mode = "perm"))
 sp_mk <- list(sched_scen = sc, mk_family_alt = TRUE); sp_po <- list(sched_scen = sc, po = po_config())
+ok(!grepl(r_off, err_of(score_policy(stub(pD), sp_mk_off))) && !grepl(r_mk2, err_of(score_policy(stub(pL), sp_mk))),
+   "the real mbk entry (G5): mBk with an offer response and under two-way offers is not refused")
+eo_unregister_composite("mbk")   # the refusals below are checked with no mbk entry; the real one is restored after them
 ok(grepl(r_off, err_of(score_policy(stub(pD), sp_mk_off))), "no mbk entry: mBk with an offer response is refused")
 ok(grepl(r_mk2, err_of(score_policy(stub(pL), sp_mk))), "no mbk entry: mBk under two-way offers is refused")
 ok(!grepl(r_po2, err_of(score_policy(stub(pL), sp_po))), "the real po entry claims the gain universe (G4): po under two-way offers is not refused")
@@ -48,7 +53,10 @@ ok(grepl(r_po2, with_fake(list(po = c(po_entry, list(gain_universe = FALSE))), e
 eo_unregister_composite("po")   # the fake po replaced the real one by name; put the real entry back exactly as R/28 registers it
 do.call(eo_register_composite, c(list(name = "po"), po_entry, list(gain_universe = TRUE)))
 ok(grepl(r_off, err_of(score_policy(stub(pD), sp_mk_off))) && grepl(r_mk2, err_of(score_policy(stub(pL), sp_mk))) &&
-     !grepl(r_po2, err_of(score_policy(stub(pL), sp_po))) && identical(sort(ls(eo_composite_registry)), reg0), "after restoring, the mbk refusals are back and po is accepted as R/28 registers it")
+     !grepl(r_po2, err_of(score_policy(stub(pL), sp_po))), "after restoring po (mbk still unregistered), the mbk refusals hold and po is accepted as R/28 registers it")
+do.call(eo_register_composite, c(list(name = "mbk"), mbk_real))
+ok(identical(sort(ls(eo_composite_registry)), reg0) && isTRUE(eo_composite_get("mbk")$gain_universe) && !grepl(r_mk2, err_of(score_policy(stub(pL), sp_mk))),
+   "the real mbk entry restored: registry as after a full source, two-way refusal lifted")
 r_d88 <- "d88_hold_ungated does not combine with po or mk_family_alt"
 ok(grepl(r_d88, err_of(score_policy(stub(pD), c(sp_po, list(d88_hold_ungated = TRUE))))) && grepl(r_d88, err_of(score_policy(stub(pD), c(sp_mk, list(d88_hold_ungated = TRUE))))),
    "d88_hold_ungated refuses po and mk_family_alt")

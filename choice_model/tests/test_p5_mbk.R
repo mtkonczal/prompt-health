@@ -27,7 +27,10 @@ bc_mu <- bc; bc_mu$prm$mu_family[["PUB"]] <- 0.3
 ok(errs(build_scenario_state(bc_mu, mod, mk_family_alt = TRUE, mk_lambda = 0.4), "PUB"), "validation reads mu of every allocated nest: lambda 0.4 stops when mu_PUB = 0.3 although mu_MKT = mu_OFF = 0.5")
 ok(errs(build_scenario_state(bc, mod, mk_family_alt = TRUE, alpha_rule = "scenario"), "alpha_rule"), "mk_family_alt refuses alpha_rule = scenario")
 ok(errs(build_scenario_state(bc, mod, mk_family_alt = TRUE, displaced_income = list(rule = "cps_runrate")), "displaced_income"), "mk_family_alt refuses displaced_income != none")
-ok(errs(score_policy(bc, list(sched_scen = cl, elig_modifier = mod, mk_family_alt = TRUE, offers = list(mode = "perm"))), "offer response"), "score_policy (stage B) still refuses mk_family_alt with offers; score_policy itself is exercised in check_mbk_stageb_identity.R")
+# Step 6 G5 registered the mBk offer evaluator (R/21, test_medikids_v02.R); the stage-B refusal now holds only without that entry.
+mbk_e <- as.list(eo_composite_get("mbk"))[c("s_on", "f_on", "mix_on", "s_eval", "f_eval", "mix", "gain_universe")]; eo_unregister_composite("mbk")
+ok(errs(score_policy(bc, list(sched_scen = cl, elig_modifier = mod, mk_family_alt = TRUE, offers = list(mode = "perm"))), "offer response"), "without the G5 mbk entry, score_policy refuses mk_family_alt with offers")
+do.call(eo_register_composite, c(list(name = "mbk"), mbk_e))
 ok(errs(build_scenario_state(bc, p5_kids_all(), mk_family_alt = TRUE), "mk_new"), "mk_family_alt needs the mk_new column (p5_medikids modifier)")
 
 # ---- T1: OFF identity ----

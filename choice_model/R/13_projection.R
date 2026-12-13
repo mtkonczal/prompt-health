@@ -138,6 +138,11 @@ proj_inputs <- function(p26, prm26, sched26, ix, pop) {
   for (nm in intersect(c("ra_bench21", "ra_s_min"), names(p))) data.table::set(p, j = nm, value = p[[nm]] * ix$r)
   p[, pe_aca_magi_fpl_pct := pe_aca_magi_fpl_pct * ix$k]
   if ("fpl_proj_mkt" %in% names(p)) p[, fpl_proj_mkt := fpl_proj_mkt * ix$k]
+  # P.L. 119-21 sec. 71302 REPEAL (Step 6 Wave 2; default OFF): the base already has sec. 71302 in force (the reference), so a reversal run
+  # sets pl119_71302_repeal_from and the year-t person file gets p3_pl119_71302() (R/29). Applied AFTER the FPL indexing, so the target (credit
+  # income below 100% FPL) and the fpl_proj_mkt it sets are year-t values; after the sec. 71301 bar, which still overrides (ptc_barred).
+  # The modifier refuses family_glitch "2" (design flag 7: rep_ok would block the family route); L and A use "0".
+  if (!is.na(prm26$pl119_71302_repeal_from) && yr >= prm26$pl119_71302_repeal_from) p <- p3_pl119_71302(prm26)(p)
   prm <- prm26
   prm$year <- as.integer(yr)
   prm$tier_ded <- prm26$tier_ded * ix$r
@@ -223,6 +228,20 @@ proj_build <- function(inp, S26, F26, fast = TRUE, hom = NULL) {
             probs = F26$probs, cal = F26$cal, cal0 = F26$cal, A0 = F26$A0, ca = fca)
   if (!is.null(F26$pubdom_m)) F$pubdom_m <- F26$pubdom_m      # D87 Change 2 gate (base members; pid order asserted identical above); absent when the switch is off
   list(S = S, F = F, plans = plans, fast = c(singles = fast_s, families = fast_f), fast_note = paste(why, collapse = " | "))
+}
+
+# ---- Public option with the offer response in a projection year (run_projection.R po_offers, po_enh_offers) -------------------------
+# Step 6 Wave 2: the same offer inputs as score_policy() (R/16_scenario.R). kappa: eo_kappa(prm, "perm") (size-specific on L and A; was the
+# scalar prm$offer_kappa, design shared blocker 3). gain (offer_two_way): the full-offer universe of the plan's state (Sp, Fp carry $po), with
+# gain$base = the gainers' base-world universe without the plan (p2_gain_base(), same world: a projection year has no eligibility change).
+# p: the year-t person file the state was built from; plans: proj_build()'s plan table.
+proj_po_offer_inputs <- function(Sp, Fp, p, prm, plans) {
+  gain <- NULL
+  if (isTRUE(prm$offer_two_way)) {
+    gain <- eo_gain_universe(Sp, Fp, p, prm, plans)
+    gain$base <- p2_gain_base(gain, list(prm = prm), same_world = TRUE, po = TRUE)
+  }
+  list(kappa = eo_kappa(prm, "perm"), gain = gain)
 }
 
 # ---- Alignment constants (year-specific, by coverage group) ----------------------------------------

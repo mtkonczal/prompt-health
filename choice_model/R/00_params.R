@@ -639,6 +639,10 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     #   is fixed by the pl119 prereg before any MKT run; if it is taken from CBO's own effect those arms are reported, not graded.
     pl119_71303_cost = 0,
     pl119_71304_friction = 0,
+    # pl119_71302_repeal_from (Wave 2; default NA = OFF, bit-identical): REPEAL of P.L. 119-21 sec. 71302 in the projection. proj_inputs()
+    #   (R/13_projection.R) applies p3_pl119_71302() (R/29) to the year-t person file in years >= this year, after the FPL indexing. The base
+    #   already has sec. 71302 in force (the reference), so only a reversal run sets it; calibration never sees it.
+    pl119_71302_repeal_from = NA_integer_,
     # po_employer_access (Wave 1, G4): which synthetic firms may buy the public plan for their workers ("none" | "small_group" |
     #   "all_firms"); "none" = nongroup-only plan, the v0.1.10 behavior. po_inertia_y1 (G4, R/15_transition.R): share of the
     #   steady-state public-plan take-up reached in program year 1, rising linearly to 1 by year 3; 1 = no ramp.
@@ -656,6 +660,8 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     stop("cm_params(): real_plans must be TRUE, FALSE, \"prices\" or \"designs\".", call. = FALSE)
   prm$real_plans <- length(rp_parts) > 0
   stopifnot(is.numeric(prm$base_align_mkt_u65), length(prm$base_align_mkt_u65) == 1, is.na(prm$base_align_mkt_u65) || prm$base_align_mkt_u65 > 0)
+  stopifnot(length(prm$pl119_71302_repeal_from) == 1, is.na(prm$pl119_71302_repeal_from) ||
+            (is.numeric(prm$pl119_71302_repeal_from) && prm$pl119_71302_repeal_from == round(prm$pl119_71302_repeal_from) && prm$pl119_71302_repeal_from >= 2026 && prm$pl119_71302_repeal_from <= 2036))
   stopifnot(length(prm$ptc_bar_71301_from) == 1, is.na(prm$ptc_bar_71301_from) ||
             (is.numeric(prm$ptc_bar_71301_from) && prm$ptc_bar_71301_from == round(prm$ptc_bar_71301_from) && prm$ptc_bar_71301_from >= 2026 && prm$ptc_bar_71301_from <= 2036))
   stopifnot(is.numeric(prm$prem_scale), length(prm$prem_scale) == 1, is.finite(prm$prem_scale), prm$prem_scale > 0,
