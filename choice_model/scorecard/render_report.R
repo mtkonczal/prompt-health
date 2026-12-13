@@ -50,7 +50,8 @@ b2_l   <- fread("results/validation_v2/tier2_backcast_2_addendum1.csv")
 b2_a   <- fread("results/validation_v2/calibration_a/backcast_2_A.csv")
 f27_l  <- fread("results/validation_v2/prospective_2027_forecasts_addendum1.csv")
 f27_a  <- fread("results/validation_v2/prospective_2027_forecasts_A.csv")
-val_sc <- fread("results/validation_scorecard.csv")
+val_sc_all <- fread("results/validation_scorecard.csv")
+val_sc     <- val_sc_all[v02_verdict != "not run"]
 bench  <- fread("results/scorecard_v02/benchmarks.csv")
 scores <- fread("results/scorecard_v02/policy_scores.csv")
 ledger <- fread("results/scorecard_v02/policy_scores_ledger.csv")
@@ -1119,8 +1120,8 @@ code {
   </div>
 
   <div class="wide">
-    <div class="fig-title">Complete validation scorecard (', nrow(val_sc), ' recorded tests)</div>
-    <div class="fig-sub">Pulled directly from results/validation_scorecard.csv; filter by test family or v0.2 verdict</div>
+    <div class="fig-title">Complete v0.2 validation scorecard (', nrow(val_sc), ' tests run on v0.2)</div>
+    <div class="fig-sub">Pulled from results/validation_scorecard.csv (legacy v0.1.10-only rows excluded; v0.2 peer-model scores are on Tab 6)</div>
     <div class="controls">
       <label for="val-fam-filter">Family:</label>
       <select id="val-fam-filter">
