@@ -36,6 +36,13 @@ ok(errs(cm_params(betta = 1), "unknown parameter name(s): betta"), "unknown over
 ok(errs(cm_params(beta = 1, fam_mcd_keep = TRUE), "fam_mcd_keep"), "pruned field rejected")
 ok(errs(cm_params(pov_scale = -1)), "negative pov_scale rejected")
 ok(errs(cm_params(utility_form = "9999")), "invalid utility_form rejected")
+m4 <- c(lt25 = 0.411, s25_99 = 0.371, s100_999 = 0.338, s1000p = 0.309)
+ok(!errs(cm_params(offer_temp_mult = 0.4)), "scalar offer_temp_mult accepted")
+ok(identical(cm_params(offer_temp_mult = m4)$offer_temp_mult, m4), "per-size offer_temp_mult accepted")
+ok(errs(cm_params(offer_temp_mult = m4[c(4, 3, 2, 1)]), "in that order"), "reordered offer_temp_mult names rejected")
+ok(errs(cm_params(offer_temp_mult = unname(m4)), "in that order"), "unnamed per-size offer_temp_mult rejected")
+ok(errs(cm_params(offer_temp_mult = c(lt25 = 0.4, s25_99 = 0.4))), "wrong-length offer_temp_mult rejected")
+ok(errs(cm_params(offer_temp_mult = -0.1)), "negative offer_temp_mult rejected")
 
 # 4. Config override plumbing
 pL_ov <- cm_params_from_config("choice_model/config/v02_literature.R", mbi_on = TRUE)
