@@ -537,6 +537,11 @@ p2_ptc_own_mkt <- function(S, F, e, fac) {
 #   d88_hold_ungated (TRUE | FALSE, default FALSE; Step 6): the D88 sensitivity, attached as out$d88 by d88_hold_apply(out, base_cal, ss, e, prm).
 # The premium loop and the offer response are anchored on the BASE calibration (R0, b0 silver components, base evaluation, base phi,
 # and the base state's offer values), never on the scenario state they are run on.
+# The base-state gain universe for a public option run (Step 6 G4): the scenario universe with the plan removed. With offer_gain_dw = "holders"
+# eo_scenario() otherwise takes the gainers' BASE offer value from the scenario universe, which carries the plan, so a gainer's own dW would
+# omit the plan's direct effect. eo_setup() variants (V0) do not depend on $po, so they are reused.
+p2_gain_base_noplan <- function(gain) { gb <- gain; gb$S$po <- NULL; gb$F$po <- NULL; gb$base <- NULL; gb }
+
 # include: any of "state" (scenario S, F, V0), "eval" (the raw evaluation, for tests and follow-on work).
 score_policy <- function(base_cal, scenario_spec, include = character(0)) {
   stopifnot(inherits(base_cal, "base_cal"))
@@ -597,6 +602,7 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
       p_s <- if (is.null(sp$elig_modifier)) data.table::copy(p0) else sp$elig_modifier(if (is.null(base_cal$p_base)) p0 else data.table::copy(p0))
       gain <- tk("gain_universe", eo_gain_universe(S, F, p_s, prm, base_cal$plans)); rm(p_s)
       if (prm$offer_gain_dw != "holders") gain$base <- tk("gain_universe_base", eo_gain_universe(base_cal$S, base_cal$F, p2_person_file(base_cal), prm, base_cal$plans))   # a FRESH base file: with p_file the modifier edits p0 in place   # base-state universe for the gainers' base WTP
+      if (is.null(gain$base) && !is.null(sp$po)) gain$base <- p2_gain_base_noplan(gain)   # G4 fix: the gainers' base offer value without the public option (else eo_scenario() takes it from the plan's universe)
       rm(p0)
     }
     e <- tk("offers_and_loop", eo_scenario(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = V0, h = base_cal$holders, base = be, phi_base = base_cal$phi_base,

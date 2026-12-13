@@ -43,9 +43,16 @@ Calibration L, 2026 base, current-law schedule, base factors, synthetic drop vec
 - `q_esi` = 0.687 against a nongroup `q` of 0.806.
 - The employer public shares look large. That follows from λ = 0.25 with a public variant 31% cheaper; review it before EO125.
 
+## December 12 fixes (after the G4 review)
+
+- Prereg: two new addenda (disclosure and freeze rule; code-error corrections with before/after).
+- `16_scenario.R`: `p2_gain_base_noplan()`; `score_policy()` uses it as `gain$base` for PO runs. Gainers' base value minus no-plan: −$118 before, $0 after.
+- `18_ledger.R`: with the employer arm on, public employer coverage is priced at `q_esi` x private premium, labeled "no wage pass-through". Exclusion change: +$0.10B before, −$3.77B after (fixed factors, no drops).
+- `28_public_option.R`: redundant `spq$C <- Cq` dropped. `15_transition.R`: `po_ramp_apply()` requires `cols`.
+- `test_po_v02.R`: family WTP sample and S12/SPO12 half share; fixed-factor gain-universe check; gainers' base-value check; exclusion pricing check. The `small_group` `score_policy` run moved to `GATE_SCOPE=full` (about 1.7 hours) and reports `po_esi_persons`.
+
 ## Open
 
-- Gainers' base offer value includes the plan: a one-line fix in `score_policy()`, owned by the hub.
+- Owner questions in the prereg addendum: firm-size cut (under 100 or under 50), s0 as the employer equal-price share, no wage pass-through against Urban's $27.6B.
 - Fix the projection's offer κ in `run_projection.R:321` (Wave 2).
-- The exclusion line prices public employer coverage at private premiums.
-- Part 3 may be too slow for the gates; consider cutting it to one `score_policy` run.
+- `GATE_SCOPE=full` Part 3 not rerun after the fixes.

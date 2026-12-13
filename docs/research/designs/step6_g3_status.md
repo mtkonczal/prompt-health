@@ -21,7 +21,15 @@ Nothing is committed. Nothing is half-edited.
    - The written-out log-sum matches the module's to within 4.5e-13.
    - The CV is $7,419.33 from the solver and $7,419.33 from `uniroot` on the hand-written log-sum.
 
-## Final test run
+## Second review, should-fixes (done, uncommitted)
+
+1. **Addendum freeze rule** reworded: the addendum was written after the exploratory run; nothing in it responds to that run, and nothing changes after its commit. It also discloses that the comparator AVs were computed after that run, although the rule required them first.
+2. **Two open owner items** recorded in the addendum: (a) `mbi_ma_pay_ratio` does not exist; `mbi_ma_util` scales spending and so moves OOP and AV; (b) the AV divides Medicare-priced OOP by commercial-priced spending. No buy-in score runs until both are ruled.
+3. **`test_mbi_v02.R`:** section 4b hand-checks, from the raw CSVs, one single's and one family's (column UN) Medicare OOP and net premium, and `oop_medicare()` under `ffs_bare` and `ma_integrated` (`mbi_ma_util` 1.0 and 1.1). Section 5 hand-checks the buy-in-only branch of the family CV solver. The ledger reference is now buy-in off at the base offer state `dv0` (as `mbi_reference()`), not at the scenario drops.
+
+Test after these fixes: `test_mbi_v02` ALL PASS (33 checks, 168 s), log `/private/tmp/claude-501/s/474342502124/scratchpad/g3fix_test.log`. The other three tests below were not rerun (no model file changed).
+
+## Final test run (before the second review)
 
 All four tests passed. Logs are in `choice_model/output/step6_g3/`, which is gitignored.
 

@@ -629,7 +629,7 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     mbi_lambda = 0.1,
     # mbi_cost_65p (Step 6 Wave 0; default NA): annual Medicare cost per beneficiary 65+ that mbi_pool = "merged_65p" pools with.
     #   No filed source supplies it (medicare_buyin_v02_score_decisions.md), so a merged run must name one; validation stops if unset.
-    #   R/26_medicare_buyin.R does not yet branch on "merged_65p" (Wave 1, G3); until it does, cm_params() refuses that pool.
+    #   R/26_medicare_buyin.R (G3) charges it as the buy-in premium under "merged_65p"; units: medicare_buyin_v02_score_decisions.md addendum of 2026-12-12.
     mbi_cost_65p = NA_real_,
 
     # ---- Step 6 policy modules (docs/research/designs/step6_policy_modules_design.md), Wave 0: fields only, default OFF ----
@@ -731,10 +731,9 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
             is.numeric(prm$pl119_71304_friction), length(prm$pl119_71304_friction) == 1, is.finite(prm$pl119_71304_friction), prm$pl119_71304_friction >= 0,
             is.character(prm$po_employer_access), length(prm$po_employer_access) == 1, prm$po_employer_access %in% c("none", "small_group", "all_firms"),
             is.numeric(prm$po_inertia_y1), length(prm$po_inertia_y1) == 1, is.finite(prm$po_inertia_y1), prm$po_inertia_y1 > 0, prm$po_inertia_y1 <= 1)
-  # R/26 has no merged-pool branch yet and would price "merged_65p" as the standalone pool, so the value is refused until G3
-  # builds it; even then it needs the 65+ cost, for which no source is filed.
-  if (identical(prm$mbi_pool, "merged_65p"))
-    stop("cm_params(): mbi_pool = \"merged_65p\" is not built (Step 6 G3); it will also need mbi_cost_65p.", call. = FALSE)
+  # "merged_65p" (R/26, G3) prices the buy-in at mbi_cost_65p, which has no default (no filed source), so it must be set.
+  if (identical(prm$mbi_pool, "merged_65p") && is.na(prm$mbi_cost_65p))
+    stop("cm_params(): mbi_pool = \"merged_65p\" needs mbi_cost_65p (no default; no filed source).", call. = FALSE)
   stopifnot(prm$utility_form %in% c("2019", "2021"), prm$gen_scope %in% c("claims", "both"), prm$gen_form %in% c("price", "av", "csr"))
   if (prm$utility_form == "2021") {
     # Retain the common-beta constructor override for existing diagnostic configs.

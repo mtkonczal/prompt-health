@@ -360,6 +360,20 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
   }
   base_h <- fw * base_f
   worker_h <- fw * worker_f
+  if (!is.null(e[["po"]][["esi"]])) {   # public option employer arm (Step 6 G4): public employer coverage at its own premium, q_esi x the private premium
+    # (total and worker share alike, as the worker sees it); no wage pass-through of the employer's saving is modeled
+    sv <- 1 - e$po$esi$q_esi; ps_pub <- ws * e$po$esi$s_pub; fpub <- e$po$esi$f_pub
+    base_s <- base_s - sv * ps_pub * ledger_esi_base(1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
+    worker_s <- worker_s - sv * ps_pub * LEDGER_KFF$single_worker * growth
+    pb <- pw <- numeric(nh)
+    for (a in intersect(PO_FESI, colnames(fpub))) {   # f_pub = P x pi_E x share; S12/SPO12 share 1/2 when one holder is eligible = one self-only plan
+      ty <- fm_member_type(a, fm_member_cover(mem, a)); n_a <- numeric(nh)
+      agg <- rowsum(as.numeric(ty == "ESI"), mem$h); n_a[as.integer(rownames(agg))] <- agg[, 1]
+      pb <- pb + fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * ledger_esi_base(1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio) else ledger_esi_base(n_a, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
+      pw <- pw + fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * worker_premium(1) else worker_premium(n_a))
+    }
+    base_h <- base_h - sv * fw * pb; worker_h <- worker_h - sv * fw * pw
+  }
   # Ending a salary deduction restores gross taxable wages dollar for dollar.
   # Only the employer premium uses the constant-compensation FICA adjustment.
   tax_parts <- function(rate_s, rate_h, employer_fica_s, employer_fica_h) {
@@ -578,6 +592,8 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
               n_na_mtr_units = sum(is.na(mt_s$s)) + sum(is.na(mt_s$h)),
               note = "Employee deductions use national KFF premium contributions and assume pretax treatment.",
               label = "ESI tax-exclusion offset: employee pretax deductions and taxable employer pass-through; revenue gain lowers net cost")
+  po_esi_lbl <- "public employer plan priced at its own premium (q_esi x private); no wage pass-through"
+  if (!is.null(e[["po"]][["esi"]])) esi$po_employer_label <- po_esi_lbl   # Step 6 G4: only when the public option employer arm is on
   if (bsplit) {
     esi$on_budget_gain_B <- gain$gain[["on_budget"]]
     esi$off_budget_gain_B <- gain$gain[["off_budget"]]
@@ -600,6 +616,7 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
                    scen_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$scen$outlay_B, ptc$scen$revenue_B, ptc$scen$total_B), NA_real_, NA_real_, NA_real_),
                    change_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$change$outlay_B, ptc$change$revenue_B, ptc$change$total_B), medicaid$change_B, -esi$revenue_gain_B, net_B),
                    stringsAsFactors = FALSE)
+  if (!is.null(e[["po"]][["esi"]])) cy$line[5] <- paste0(cy$line[5], "; ", po_esi_lbl)
   if (!is.null(fm100)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ], data.frame(line = fm100$cy_label, base_B = NA_real_, scen_B = NA_real_, change_B = fm100$adj_total_B, stringsAsFactors = FALSE), cy[nrow(cy), ])
   if (!is.null(state_program)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ],
     data.frame(line = c("Basic Health Program PTC component", "Section 1332 pass-through proxy"),

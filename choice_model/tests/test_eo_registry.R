@@ -38,17 +38,17 @@ sp_mk_off <- list(sched_scen = sc, mk_family_alt = TRUE, offers = list(mode = "p
 sp_mk <- list(sched_scen = sc, mk_family_alt = TRUE); sp_po <- list(sched_scen = sc, po = po_config())
 ok(grepl(r_off, err_of(score_policy(stub(pD), sp_mk_off))), "no mbk entry: mBk with an offer response is refused")
 ok(grepl(r_mk2, err_of(score_policy(stub(pL), sp_mk))), "no mbk entry: mBk under two-way offers is refused")
-ok(grepl(r_po2, err_of(score_policy(stub(pL), sp_po))), "po entry without the gain universe: po under two-way offers is refused")
+ok(!grepl(r_po2, err_of(score_policy(stub(pL), sp_po))), "the real po entry claims the gain universe (G4): po under two-way offers is not refused")
 mbk_off <- list(f_on = function(F) !is.null(F$k)); mbk_gain <- c(mbk_off, list(gain_universe = TRUE))
 ok(!grepl(r_off, with_fake(list(mbk = mbk_off), err_of(score_policy(stub(pD), sp_mk_off)))), "registering mbk lifts the offer-response refusal")
 ok(grepl(r_mk2, with_fake(list(mbk = mbk_off), err_of(score_policy(stub(pL), sp_mk)))), "an mbk entry without the gain universe keeps the two-way refusal")
 ok(!grepl(r_mk2, with_fake(list(mbk = mbk_gain), err_of(score_policy(stub(pL), sp_mk)))), "an mbk entry claiming the gain universe lifts the two-way refusal")
 po_entry <- as.list(eo_composite_get("po"))[c("s_on", "f_on", "mix_on", "s_eval", "f_eval", "mix")]
-ok(!grepl(r_po2, with_fake(list(po = c(po_entry, list(gain_universe = TRUE))), err_of(score_policy(stub(pL), sp_po)))), "a po entry claiming the gain universe lifts the po two-way refusal")
+ok(grepl(r_po2, with_fake(list(po = c(po_entry, list(gain_universe = FALSE))), err_of(score_policy(stub(pL), sp_po)))), "a po entry without the gain universe keeps the po two-way refusal")
 eo_unregister_composite("po")   # the fake po replaced the real one by name; put the real entry back exactly as R/28 registers it
-do.call(eo_register_composite, c(list(name = "po"), po_entry, list(gain_universe = FALSE)))
+do.call(eo_register_composite, c(list(name = "po"), po_entry, list(gain_universe = TRUE)))
 ok(grepl(r_off, err_of(score_policy(stub(pD), sp_mk_off))) && grepl(r_mk2, err_of(score_policy(stub(pL), sp_mk))) &&
-     grepl(r_po2, err_of(score_policy(stub(pL), sp_po))) && identical(sort(ls(eo_composite_registry)), reg0), "after unregistering, every refusal is back")
+     !grepl(r_po2, err_of(score_policy(stub(pL), sp_po))) && identical(sort(ls(eo_composite_registry)), reg0), "after restoring, the mbk refusals are back and po is accepted as R/28 registers it")
 r_d88 <- "d88_hold_ungated does not combine with po or mk_family_alt"
 ok(grepl(r_d88, err_of(score_policy(stub(pD), c(sp_po, list(d88_hold_ungated = TRUE))))) && grepl(r_d88, err_of(score_policy(stub(pD), c(sp_mk, list(d88_hold_ungated = TRUE))))),
    "d88_hold_ungated refuses po and mk_family_alt")

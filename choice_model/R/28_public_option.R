@@ -40,7 +40,9 @@ po_rate_presets <- list(rates_100_100 = c(hosp = 1.00, phys = 1.00), rates_125_1
 # Rate-growth path (ruling 14): public rates are Medicare-linked, so they drift against commercial rates after the start year. Annual growth, from the
 # coordinator brief (CBO / MedPAC-style projections; ASSUMPTIONS, not verified here): hospitals Medicare 2.3% vs commercial 4.2%, physicians 0.3% vs 2.9%.
 po_rate_growth <- list(hosp = c(public = 0.023, private = 0.042), phys = c(public = 0.003, private = 0.029))
-po_pi_rate <- function(rates, blended_private = 1.5, years_since = 0) {
+# market: the provider_price_ratios.csv row the private prices come from ("marketplace" for the nongroup plan; the employer arm,
+# Step 6 G4, prices off "small_group_esi").
+po_pi_rate <- function(rates, blended_private = 1.5, years_since = 0, market = "marketplace") {
   pr <- if (is.character(rates)) po_rate_presets[[rates]] else rates
   if (is.null(pr)) stop("po: unknown rates preset ", rates, call. = FALSE)
   k <- blended_private / 1.5
@@ -50,7 +52,7 @@ po_pi_rate <- function(rates, blended_private = 1.5, years_since = 0) {
   hosp <- pr[["hosp"]] * drift(po_rate_growth$hosp)
   pub <- c(inpatient = hosp, outpatient = hosp, phys = pr[["phys"]] * drift(po_rate_growth$phys), rx = 0.95, other = 1.00)
   mkt <- provider_price_ratios()
-  mkt <- mkt[mkt$market == "marketplace", , drop = FALSE]
+  mkt <- mkt[mkt$market == market, , drop = FALSE]
   stopifnot(nrow(mkt) == 1L)
   prv <- c(inpatient = mkt$inpatient_hospital * k, outpatient = mkt$outpatient_hospital * k,
            phys = mkt$professional * k, rx = mkt$rx_assumption, other = 1.30)
@@ -59,7 +61,8 @@ po_pi_rate <- function(rates, blended_private = 1.5, years_since = 0) {
 
 po_config <- function(rates = "rates_125_110", blended_private = 1.5, util = 1.05, l_priv = 0.17, l_po = 0.08, lambda = 0.25, delta = 0,
                       rho = 0.25, wedge = 0, startup_B = 0, statute = c("current_law", "po_benchmark"), avail = NULL, s0 = NULL,
-                      q_override = NULL, pi_rate = NULL, years_since = 0, tiers = c("B", "S", "G"), damp = 0.7, inner_maxit = 60L, inner_tol = 1e-8, price_equal = FALSE, exit_bound = FALSE, data_dir = "choice_model/data", ...) {
+                      q_override = NULL, pi_rate = NULL, years_since = 0, tiers = c("B", "S", "G"), damp = 0.7, inner_maxit = 60L, inner_tol = 1e-8, price_equal = FALSE, exit_bound = FALSE, data_dir = "choice_model/data",
+                      esi_market = "small_group_esi", q_esi_override = NULL, ...) {
   stopifnot(...length() == 0L, util > 0, l_priv >= 0, l_priv < 1, l_po >= 0, l_po < 1, lambda > 0, lambda <= 0.5, rho >= 0, rho <= 1,
             damp > 0, damp <= 1, all(tiers %in% c("B", "S", "G")))
   statute <- match.arg(statute)
@@ -67,9 +70,48 @@ po_config <- function(rates = "rates_125_110", blended_private = 1.5, util = 1.0
   pi_r <- if (is.null(pi_rate)) po_pi_rate(rates, blended_private, years_since) else pi_rate
   r <- pi_r * util * (1 - l_priv) / (1 - l_po) * (1 + wedge)
   m <- 1 - rho * (1 - r)
+  # Employer arm (Step 6 G4; read only when cm_params()$po_employer_access != "none"): the public plan sold to a firm, priced off the
+  # esi_market row with the same rates, service weights, utilization and loads. No private ESI price response is modeled (m = 1), so
+  # q_esi = r_esi. The ratios used are recorded in esi_blend.
+  pi_e <- po_pi_rate(rates, blended_private, years_since, market = esi_market)
+  r_e <- pi_e * util * (1 - l_priv) / (1 - l_po) * (1 + wedge)
+  eb <- provider_price_ratios(); eb <- eb[eb$market == esi_market, c("market", "inpatient_hospital", "outpatient_hospital", "professional", "rx_assumption")]
   list(rates = rates, blended_private = blended_private, pi_rate = pi_r, util = util, l_priv = l_priv, l_po = l_po, lambda = lambda, delta = delta,
        years_since = years_since, rho = rho, wedge = wedge, startup_B = startup_B, statute = statute, avail = avail, s0 = s0, q_override = q_override, tiers = tiers, exit_bound = exit_bound, damp = damp, inner_maxit = inner_maxit, inner_tol = inner_tol, price_equal = price_equal,
-       r = r, m = m, q = if (is.null(q_override)) r / m else q_override, data_dir = data_dir)
+       r = r, m = m, q = if (is.null(q_override)) r / m else q_override, data_dir = data_dir,
+       esi_market = esi_market, esi_blend = as.list(eb), pi_rate_esi = pi_e, q_esi = if (is.null(q_esi_override)) r_e else q_esi_override)
+}
+
+# ---- 1b. Employer access (Step 6 G4; prereg public_option_v02_score_decisions.md, December 12 addendum) ------------------------
+# cm_params()$po_employer_access: "none" (nongroup-only plan; every function below is bypassed), "small_group" (offers held at firms
+# under 100 workers, CPS NOEMP 1-3, the narrowest firm-size cut the person file and synthetic firms carry) or "all_firms" (every
+# offer). At an eligible firm the employer plan has a public variant: same plan design and OOP, the worker contribution times q_esi.
+# Within each employer column the private and public variants form a composite with the plan's lambda, s0 and delta (po_compose),
+# so the offer value (log CV), the drop and gain probabilities and take-up all see it. A firm buys the public plan with the composite
+# share pi_E of its kept offer: keep private (1 - d)(1 - pi_E), buy public (1 - d) pi_E, drop d (po_esi_firms).
+PO_FESI <- c("EF1", "EF2", "EPO1", "EPO2", "ECD1", "ECD2", "S1", "S2", "S12", "SPO1", "SPO2", "SPO12")   # family employer columns (SMk excluded: the taker keeps private ESI)
+PO_FESI_K <- c(EF1 = 1, EF2 = 2, EPO1 = 1, EPO2 = 2, ECD1 = 1, ECD2 = 2, S1 = 1, S2 = 2, S12 = 12, SPO1 = 1, SPO2 = 2, SPO12 = 12)
+po_esi_access <- function(prm) if (is.null(prm$po_employer_access)) "none" else prm$po_employer_access
+po_esi_on <- function(prm) !identical(po_esi_access(prm), "none")
+po_esi_firm_ok <- function(noemp, prm) switch(po_esi_access(prm), all_firms = rep(TRUE, length(noemp)), small_group = noemp %in% 1:3,
+                                              stop("po: unknown po_employer_access.", call. = FALSE))
+# Family offer-k eligibility (fam may be an offer-drop variant without mem; members come from F).
+po_esi_fam_ok <- function(F, fam, prm) {
+  mem <- F$fam$mem; hu <- fam$hiu; av <- F$po$rows$avail
+  list(e1 = av & hu$offer1 & po_esi_firm_ok(mem$NOEMP[match(hu$pid1, mem$pid)], prm),
+       e2 = av & hu$offer2 & po_esi_firm_ok(mem$NOEMP[match(hu$pid2, mem$pid)], prm))
+}
+# Public-variant costs and availability of the family employer columns. C: private cost matrix; A: private availability.
+po_esi_fam_cols <- function(C, A, ek, q) {
+  q1 <- ifelse(ek$e1, q, 1); q2 <- ifelse(ek$e2, q, 1)
+  CE <- C[, PO_FESI, drop = FALSE]; AE <- A[, PO_FESI, drop = FALSE]; share <- matrix(1, nrow(C), length(PO_FESI), dimnames = list(NULL, PO_FESI))
+  for (a in PO_FESI) {
+    k <- PO_FESI_K[[a]]
+    if (k == 1) { CE[, a] <- q1 * C[, a]; AE[, a] <- A[, a] & ek$e1 }
+    else if (k == 2) { CE[, a] <- q2 * C[, a]; AE[, a] <- A[, a] & ek$e2 }
+    else { CE[, a] <- q1 * C[, "S1"] + q2 * C[, "S2"]; AE[, a] <- A[, a] & (ek$e1 | ek$e2); share[, a] <- (ek$e1 + ek$e2) / 2 }   # both holders self-only: each eligible one switches
+  }
+  list(C = CE, A = AE, share = share)
 }
 
 # State table (GESTFIPS -> ratio_Smin, s0, share_le2), built by data_build/po_state_inputs_2026.R.
@@ -178,10 +220,17 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
     a <- PO_NG[j]; on <- substr(a, 1, 1) == "m"
     Aq[, a] <- po$rows$avail & tier_ok[j] & !over[, a] & (if (on) d$elig_mkt else !credit)   # off-exchange public plan only where no credit is paid (same unsubsidized price)
   }
+  esi <- po_esi_on(prm)                            # employer arm (G4): the ESI column gets a public variant at eligible firms
+  if (esi) {
+    AqE <- po$rows$avail & sA[, "ESI"] & po_esi_firm_ok(d$NOEMP, prm)
+    spq$C[, "ESI"] <- po$q_esi * sp$C[, "ESI"]
+  }
   if (cv) {
     state <- eo_log_s_state(S, d, prm, sp, Sh, sA)
     state$public <- list(C = Cq, A = Aq, lambda = po$lambda, s0 = po$rows$s0,
                          delta = matrix(po$delta, n, length(PO_NG), dimnames = list(NULL, PO_NG)))
+    if (esi) state$public <- list(C = spq$C, A = cbind(Aq, ESI = AqE), lambda = po$lambda, s0 = po$rows$s0,
+                                  delta = matrix(po$delta, n, length(PO_NG) + 1L, dimnames = list(NULL, c(PO_NG, "ESI"))))
     return(state)
   }
   sV <- cm_base_utility(d, prm, sp, S$mom)
@@ -190,8 +239,13 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
   names(comp) <- PO_NG
   V <- sV + Sh; A <- sA
   for (a in PO_NG) { V[, a] <- comp[[a]]$V; A[, a] <- comp[[a]]$A }
+  PiE <- NULL
+  if (esi) {
+    cE <- po_compose(sV[, "ESI"] + Sh[, "ESI"], sVq[, "ESI"] + Sh[, "ESI"], sA[, "ESI"], AqE, po$lambda, cm_choice_beta(prm), po$rows$s0, po$delta)
+    V[, "ESI"] <- cE$V; A[, "ESI"] <- cE$A; PiE <- cE$pi
+  }
   nst <- cm_nest_of(d)[cm_alts_of(d)]; mu_s <- cm_mu_of(d, prm)
-  list(sp = sp, Cq = Cq, gross_po = gross_po, net_po = net_po, Aq = Aq,
+  list(sp = sp, Cq = Cq, gross_po = gross_po, net_po = net_po, Aq = Aq, PiE = PiE,
        P = if (need_P) nl_probs(V, A, nst, mu_s, cm_choice_beta(prm)) else NULL,
        Pi = if (need_P) vapply(comp, function(x) x$pi, numeric(n)) else NULL,       # n x 6, P(public | column)
        L = if (need_L) nl_logsum(V, A, nst, mu_s, cm_choice_beta(prm)) else NULL,
@@ -218,22 +272,35 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
     Aq[, setdiff(colnames(Aq), PO_FNG)] <- FALSE
     for (k in dropped) Aq[, eo_alts_offer[[k]]] <- FALSE
     ng_members <- F$tc$N$MKT + F$tc$N$OFF
+    esi <- po_esi_on(prm); fpu <- fpq; dmat <- po$delta * ng_members
+    if (esi) {                                     # employer arm (G4): public variants of the employer columns at eligible firms
+      ek <- po_esi_fam_ok(F, fam, prm); ce <- po_esi_fam_cols(fp$C, A, ek, po$q_esi)
+      for (k in dropped) ce$A[, intersect(eo_alts_offer[[k]], PO_FESI)] <- FALSE
+      fpu$C[, PO_FESI] <- ce$C; Aq[, PO_FESI] <- ce$A; dmat[, PO_FESI] <- po$delta * F$tc$N$ESI[, PO_FESI]
+    }
     if (cv) {
       state <- eo_log_f_state(F, fam, prm, fp, A)
-      state$public <- list(C = fpq$C, A = Aq, lambda = po$lambda, s0 = F$po$rows$s0,
-                           delta = po$delta * ng_members)
+      state$public <- list(C = fpu$C, A = Aq, lambda = po$lambda, s0 = F$po$rows$s0,
+                           delta = dmat)
       return(state)
     }
-    Vq <- fm_base_utility(fam, prm, fpq, F$mom) + F$cal$shift
+    Vq <- fm_base_utility(fam, prm, fpu, F$mom) + F$cal$shift
     comp <- lapply(PO_FNG, function(a) po_compose(V[, a], Vq[, a], A[, a], Aq[, a], po$lambda, cm_choice_beta(prm), F$po$rows$s0, po$delta * ng_members[, a]))
     names(comp) <- PO_FNG
     for (a in PO_FNG) { V[, a] <- comp[[a]]$V; A[, a] <- comp[[a]]$A }
     Pi <- matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts))
     for (a in PO_FNG) Pi[, a] <- comp[[a]]$pi
+    if (esi) {                                     # kept out of Pi: Pi is the nongroup split every pool and ledger function reads
+      PiE <- Pi * 0; EshE <- PiE
+      for (a in PO_FESI) { cE <- po_compose(V[, a], Vq[, a], A[, a], Aq[, a], po$lambda, cm_choice_beta(prm), F$po$rows$s0, dmat[, a])
+        V[, a] <- cE$V; A[, a] <- cE$A; PiE[, a] <- cE$pi; EshE[, a] <- cE$pi * ce$share[, a] }
+    }
   }
   P <- if (need_P) gnl_probs(V, A, F$alpha, prm$mu_family, cm_choice_beta(prm)) else NULL
-  list(fp = fp, fpq = fpq, Aq = Aq, P = P, Pi = Pi, fpo = ctx$fpo, bfac = ctx$bfac, L = if (need_L) gnl_logsum(V, A, F$alpha, prm$mu_family, cm_choice_beta(prm)) else NULL,
+  out <- list(fp = fp, fpq = fpq, Aq = Aq, P = P, Pi = Pi, fpo = ctx$fpo, bfac = ctx$bfac, L = if (need_L) gnl_logsum(V, A, F$alpha, prm$mu_family, cm_choice_beta(prm)) else NULL,
        Cl = if (need_P) fm_claims(fam, F$ca, fp) else NULL)
+  if (on && esi) { out$PiE <- PiE; out$EshE <- EshE }   # P(public variant | column) and the public share of the column's ESI persons
+  out
 }
 
 # Evaluation of the whole model at private factors phi (and the public silver load), with optional offer drops dv / variants V0.
@@ -254,14 +321,15 @@ po_eval_mix <- function(S, F, prm, sched, phi, L_po = NULL, V0 = NULL, dv = NULL
   states <- if (is.null(V0)) list(list(f = F$fam, k = character(0), w = rep(1, H))) else
     list(list(f = F$fam, k = character(0), w = (1 - d1) * (1 - d2)), list(f = V0$f01, k = "1", w = d1 * (1 - d2)),
          list(f = V0$f10, k = "2", w = (1 - d1) * d2), list(f = V0$f00, k = c("1", "2"), w = d1 * d2))
-  fP <- 0; fwpri <- 0; fwpub <- 0; fCp <- 0; fCq <- 0; fp1 <- NULL; fpq1 <- NULL
+  fP <- 0; fwpri <- 0; fwpub <- 0; fCp <- 0; fCq <- 0; fp1 <- NULL; fpq1 <- NULL; fE <- 0; fPiE1 <- NULL
   for (st in states) {
     if (!any(st$w > 0)) next
     e <- po_f_eval(F, st$f, prm, sched, ctx, st$k)
-    if (is.null(fp1)) { fp1 <- e$fp; fpq1 <- e$fpq }
+    if (is.null(fp1)) { fp1 <- e$fp; fpq1 <- e$fpq; fPiE1 <- e$PiE }
     Pp <- if (is.null(e$Pi)) e$P else e$P * (1 - e$Pi); Pq <- if (is.null(e$Pi)) 0 * e$P else e$P * e$Pi
     fP <- fP + st$w * e$P; fwpri <- fwpri + st$w * Pp; fwpub <- fwpub + st$w * Pq
     fCp <- fCp + st$w * Pp * e$Cl; fCq <- fCq + st$w * Pq * e$Cl
+    if (!is.null(e$EshE)) fE <- fE + st$w * e$P * e$EshE
   }
   m <- po$m
   claims_priv <- m * (sum(sw * sCp) + sum(fw * fCp))
@@ -274,7 +342,35 @@ po_eval_mix <- function(S, F, prm, sched, phi, L_po = NULL, V0 = NULL, dv = NULL
   out$po <- list(claims_priv = claims_priv, wpri = wpri, wpub = wpub, fwpri = fwpri, fwpub = fwpub, sCp = sCp, sCq = sCq, fCp = fCp, fCq = fCq,
                  fv = ctx$fv, fpo = ctx$fpo, L_po = ctx$L_po, bench = ctx$bench, bench_ratio = ctx$x, gross_po = s1$gross_po, net_po = s1$net_po,
                  Cq = s1$Cq, fpq = fpq1, rawC = rawC, rawP = rawP, m = m, q = po$q, r = po$r, Pi = ifelse(sP[, PO_NG] > 0, wpub / pmax(sP[, PO_NG], 1e-300), 0))
+  if (!is.null(s1$PiE)) {   # employer arm (G4): public employer enrollment (singles: probability; families: probability x public share of the column's ESI persons),
+                            # and the kept-offer composite shares the firm outcomes use (po_esi_firms). The offer-dropped singles state has no ESI.
+    out$po$esi <- list(access = po_esi_access(prm), q_esi = po$q_esi, s_pub = (1 - ds) * s1$P[, "ESI"] * s1$PiE, f_pub = if (is.numeric(fE) && length(fE) > 1) fE else 0 * fP,
+                       s_pi = s1$PiE, f_pi = fPiE1)
+  }
   out
+}
+
+# Persons (weighted) in the public employer plan, from an evaluation with the employer arm on.
+po_esi_persons <- function(S, F, e) {
+  x <- e$po$esi; if (is.null(x)) return(0)
+  sum(S$d$wgt * x$s_pub) + sum(x$f_pub[, PO_FESI, drop = FALSE] * F$tc$W$ESI[, PO_FESI, drop = FALSE])
+}
+
+# Firm outcomes for offer holders: keep the private plan, buy the public plan, drop. holders: eo_holders() rows with the drop
+# probability d (eo_scenario()$holders). pi_E is the composite public share of the holder's kept offer: the ESI column for singles,
+# the employer family column EFk for family offer k (defined whenever the offer is kept, whatever the family enrolls in).
+# Returns millions of holders (CPS weights) and the per-holder table.
+po_esi_firms <- function(e, holders, prm) {
+  x <- e$po$esi; h <- data.table::copy(holders)
+  if (is.null(x)) stop("po_esi_firms: the evaluation has no employer arm (po_employer_access is \"none\").", call. = FALSE)
+  pi <- numeric(nrow(h))
+  i <- h$src == "s"; pi[i] <- x$s_pi[h$row[i]]
+  for (k in 1:2) { i <- h$src == paste0("f", k); if (any(i) && !is.null(x$f_pi)) pi[i] <- x$f_pi[h$row[i], paste0("EF", k)] }
+  h[, `:=`(eligible = po_esi_firm_ok(NOEMP, prm), pi_E = pi)]
+  h[, `:=`(keep = (1 - d) * (1 - pi_E), buy = (1 - d) * pi_E)]
+  list(summary = h[, .(holders_m = sum(wgt) / 1e6, keep_private_m = sum(wgt * keep) / 1e6, buy_public_m = sum(wgt * buy) / 1e6, drop_m = sum(wgt * d) / 1e6,
+                       buy_public_eligible_m = sum(wgt * buy * eligible) / 1e6, eligible_holders_m = sum(wgt * eligible) / 1e6)],
+       holders = h[])
 }
 eval_both_po <- function(S, F, prm, sched, phi, L_po = NULL) po_eval_mix(S, F, prm, sched, phi, L_po)
 
@@ -553,7 +649,11 @@ po_decompose <- function(S, F, er, ep, sched, prm) {
 
 # ---- Offer-evaluator registration (Step 6 Wave 0; registry in R/11_employer_offers.R) ----------------------------------------------
 # These were the inline S$po / F$po dispatches in eo_s_eval(), eo_f_eval() and eval_both_offers() before Wave 0; the tests, argument
-# order and stop message are the old ones, so PO results are unchanged. The gain universe is not claimed (16_scenario.R refuses).
+# order and stop message are the old ones, so PO results are unchanged.
+# Gain universe (Step 6 G4): claimed. eo_gain_universe() copies the scenario state with $po attached and keeps its singles and HIU rows
+# (it stops otherwise), so po$rows stay aligned; the evaluators read the universe's offer flags (elig_esi, offer1/2) and NOEMP, so
+# gainers get the employer arm too. With offer_gain_dw = "holders", score_policy() sets gain$base to the universe with $po removed
+# (p2_gain_base_noplan, 16_scenario.R), so a gainer's base offer value is measured without the plan, as the holders' is.
 eo_register_composite("po",
   s_on = function(S) !is.null(S$po) && po_active(S$po),
   f_on = function(F) !is.null(F$po) && po_active(F$po$cfg),
@@ -564,4 +664,4 @@ eo_register_composite("po",
     po_f_eval(F, fam, prm, sched, po_ctx(NULL, F, phi), dropped, need_P, need_L, cv)
   },
   mix = function(S, F, prm, sched, phi, V0, dv) po_eval_mix(S, F, prm, sched, phi, NULL, V0, dv),
-  gain_universe = FALSE)
+  gain_universe = TRUE)

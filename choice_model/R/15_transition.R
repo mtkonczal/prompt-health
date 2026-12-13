@@ -96,3 +96,45 @@ transition_apply <- function(static, last_year, v2026, phi2026, prm = cm_params(
   if (!isTRUE(prm$transition)) return(data.table::as.data.table(static))   # layer OFF: static path unchanged
   trans_path(static, last_year, v2026, phi2026, prm$trans_lambda_cov, prm$trans_lambda_prem, w_inc)
 }
+
+# =============================================================================
+# Public option take-up ramp (Step 6 G4; prereg docs/research/preregistrations/public_option_v02_score_decisions.md and its
+# December 12 addendum). A reduced-form filter on the static steady state, like the layer above.
+#
+# SWITCH. cm_params()$po_inertia_y1 (share of the steady-state effect reached in program year 1). At the default 1 the filter is OFF:
+# po_ramp_apply() returns the static path untouched, so no result changes.
+#
+# THE RAMP. Program year k = year - start_year + 1 (the plan starts January 2028). Weight
+#   w(k) = 0 for k < 1;   w(k) = min(1, y1 + (1 - y1) (k - 1) / 2) for k >= 1,
+# so y1 = 0.40 gives 0.40, 0.70, 1.00 and 1 from year 3 on. Every effect column (a change against the paired no-plan state: public
+# enrollment, coverage, leavers, dollars) is multiplied by w(k); the realized level is the pairing plus the scaled change. The year-3
+# score is the static steady state exactly. Shares (share_col) are carried, not scaled, and checked: a public share of nongroup above
+# 50 percent warns (prereg), whether or not the ramp is on.
+# =============================================================================
+po_ramp_weight <- function(program_year, y1) ifelse(program_year < 1, 0, pmin(1, y1 + (1 - y1) * (program_year - 1) / 2))
+
+# A one-row steady state (columns = effects) repeated for program years 1 to n_years.
+po_ramp_years <- function(steady, start_year = 2028L, n_years = 3L) {
+  st <- data.table::as.data.table(steady)
+  if (nrow(st) != 1L) stop("po_ramp_years: steady must have one row.", call. = FALSE)
+  cbind(data.table::data.table(year = start_year + seq_len(n_years) - 1L), st[rep(1L, n_years)])
+}
+
+# static: data.table with `year` and effect columns. cols: the effect columns to scale (required: a level column scaled by mistake
+# would be wrong silently, so no default).
+po_ramp_apply <- function(static, prm = cm_params(), start_year = 2028L, cols, share_col = "public_share_ng") {
+  st <- data.table::as.data.table(static)
+  if (!"year" %in% names(st)) stop("po_ramp_apply: static needs a year column.", call. = FALSE)
+  if (missing(cols) || !is.character(cols) || !length(cols) || !all(cols %in% names(st)) || any(cols %in% c("year", share_col)))
+    stop("po_ramp_apply: cols must name the effect columns of static (not year or the share column).", call. = FALSE)
+  if (share_col %in% names(st) && any(st[[share_col]] > 0.5, na.rm = TRUE))
+    warning(sprintf("po_ramp_apply: public share of nongroup above 50 percent (max %.1f percent, years %s).", 100 * max(st[[share_col]], na.rm = TRUE),
+                    paste(st$year[st[[share_col]] > 0.5 & !is.na(st[[share_col]])], collapse = ", ")), call. = FALSE)
+  y1 <- prm$po_inertia_y1
+  if (is.null(y1) || y1 == 1) return(st)                                   # ramp OFF: static path unchanged
+  out <- data.table::copy(st)
+  k <- out$year - start_year + 1L; w <- po_ramp_weight(k, y1)
+  for (j in cols) data.table::set(out, j = j, value = out[[j]] * w)
+  out[, `:=`(program_year = k, ramp_w = w)]
+  out[]
+}
