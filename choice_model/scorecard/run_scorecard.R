@@ -58,12 +58,15 @@ sch <- applicable_pct_schedules()
 
 # ---- Helper: extract standardized coverage & ledger row from score_policy() ----
 extract_score_row <- function(res, policy_id, policy_label, cal_name, timing_label, elapsed_s, note = "") {
-  cov <- res$coverage[scope == "all" & fpl_def == "fpl" & unit_set == "all" &
-                        convention == "esi_priority" & band == "All"]
+  # p2_coverage() schema: scope in singles/families/total, band "ALL" for the all-income row, delta in `change`.
+  cov <- res$coverage[scope == "total" & fpl_def == "fpl" & unit_set == "all" &
+                        convention == "esi_priority" & band == "ALL"]
   get_d <- function(g) {
-    v <- cov[group == g, change_m]
+    v <- cov[group == g, change]
     if (length(v) == 1L) as.numeric(v) else NA_real_
   }
+  # Route S puts PAR on its own line; absent when the split is off, so treat as 0 for conservation checks.
+  d_par <- if ("PAR" %in% cov$group) get_d("PAR") else 0
   d_un <- get_d("UN")
   d_ins <- -d_un
   led <- res$ledger
@@ -84,6 +87,8 @@ extract_score_row <- function(res, policy_id, policy_label, cal_name, timing_lab
     d_mcd_m = get_d("MCD"),
     d_off_m = get_d("OFF"),
     d_un_m = d_un,
+    d_par_m = d_par,
+    d_mbi_m = 0,
     bench_pct = as.numeric(res$premiums$bench_pct),
     ptc_change_b = as.numeric(res$ptc$full$change_B),
     mcd_fed_b = if (!is.null(led$medicaid$change_B)) as.numeric(led$medicaid$change_B) else NA_real_,
@@ -98,11 +103,12 @@ extract_score_row <- function(res, policy_id, policy_label, cal_name, timing_lab
 
 # ---- Helper: extract standardized row from mbi_solve() ----
 extract_mbi_row <- function(B, sol, ref, cal_name, elapsed_s, note = "") {
-  led <- mbi_ledger(B, sol$state, ref)
+  # mbi_solve() returns the solved state itself (factors, P_mbi, outer$converged); ref is mbi_reference(B).
+  led <- mbi_ledger(B, sol, ref)
   dc <- led$coverage$change_total
   get_c <- function(k) if (k %in% names(dc)) as.numeric(dc[[k]]) else NA_real_
   d_un <- get_c("UN")
-  bench_pct <- 100 * (as.numeric(sol$state$fac[["S"]]) - 1)
+  bench_pct <- 100 * (as.numeric(sol$factors[["S"]]) / as.numeric(ref$factors[["S"]]) - 1)
   data.table(
     policy_id = "medicare_buyin",
     policy_label = "Medicare Buy-In (Age 55+)",
@@ -114,6 +120,8 @@ extract_mbi_row <- function(B, sol, ref, cal_name, elapsed_s, note = "") {
     d_mcd_m = get_c("MCD"),
     d_off_m = get_c("OFF"),
     d_un_m = d_un,
+    d_par_m = 0,
+    d_mbi_m = get_c("MBI"),
     bench_pct = bench_pct,
     ptc_change_b = as.numeric(led$ptc$change_B),
     mcd_fed_b = as.numeric(led$medicaid_change_B),
@@ -124,7 +132,7 @@ extract_mbi_row <- function(B, sol, ref, cal_name, elapsed_s, note = "") {
     run_date = format(Sys.Date(), "%Y-%m-%d"),
     note = sprintf("MBI take-up %.2fM at $%.0f/yr (%s)%s",
                    led$mbi$persons_fw_m, led$mbi$premium,
-                   if (isTRUE(sol$converged)) "converged" else "unconverged",
+                   if (isTRUE(sol$outer$converged)) "converged" else "unconverged",
                    if (nzchar(note)) paste0("; ", note) else "")
   )
 }
@@ -132,7 +140,8 @@ extract_mbi_row <- function(B, sol, ref, cal_name, elapsed_s, note = "") {
 # ---- Upsert helper so every completed policy is saved immediately ----
 upsert_row <- function(row_dt, path) {
   if (file.exists(path)) {
-    old <- fread(path)
+    # Keep text columns as text: fread otherwise parses run_date as IDate and empty notes as logical, and rbind then NAs them.
+    old <- fread(path, colClasses = list(character = c("timing", "run_date", "note")))
     old <- old[!(policy_id == row_dt$policy_id & calibration == row_dt$calibration)]
     out <- rbindlist(list(old, row_dt), fill = TRUE)
   } else {
@@ -243,14 +252,16 @@ for (cn in cals) {
     } else if (pol == "medicare_buyin") {
       prm_mbi <- cm_params_from_config(CAL_CONFIGS[[cn]], mbi_on = TRUE)
       B <- mbi_setup(bc, prm_mbi, sch$current_law_2026, root = root, offers = "none")
-      ref <- mbi_eval(B, P_mbi = B$P_pop, active = FALSE)
-      sol <- mbi_solve(B)
+      ref <- mbi_reference(B)            # buy-in off, ACA root at the base (as in tests/test_medicare_buyin.R)
+      sol <- mbi_solve(B, ref = ref)
       row <- extract_mbi_row(B, sol, ref, cn, proc.time()[["elapsed"]] - t0,
                              note = "Standalone pool, fixed offers (full ledger)")
       upsert_row(row, out_csv)
 
     } else if (pol == "medikids") {
-      mod_mk <- p5_medikids(age_lt = 19L)
+      # mk_family_alt (the mBk family variant) refuses credit = "bar"; "enrolled_only" is the as-written 36B(c)(2)(D) rule,
+      # matching tests/test_medikids_v02.R.
+      mod_mk <- p5_medikids(age_lt = 19L, credit = "enrolled_only")
       res <- score_policy(bc, list(
         label = paste0("MediKids K18 (", cn, ")"),
         sched_scen = sch$current_law_2026,
