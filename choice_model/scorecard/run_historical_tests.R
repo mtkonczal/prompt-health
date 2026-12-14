@@ -177,7 +177,7 @@ cat(sprintf("  Family Glitch (enhanced) done in %.1fs: dIns=%+.3fM, dMKT=%+.3fM,
 rows[[5]] <- data.table(
   test_id = "family_glitch_2023_enh",
   test_name = "2023 IRS Family Glitch Fix (2023 enhanced PTC schedule)",
-  comparator = "CBO 58313 (+0.44M insured, +0.99M nongroup, -0.66M ESI); early CMS/Urban yr-1 ~+0.2-0.3M MKT",
+  comparator = "CBO 58313 (2023-32 avg: +0.4M insured, +0.9M nongroup, -0.6M ESI, +0.1M MCD); early CMS/Urban yr-1 ~+0.2-0.3M MKT",
   d_insured_m = -d_fg[["UN"]],
   d_mcd_m = d_fg[["MCD"]],
   d_esi_m = d_fg[["ESI"]],

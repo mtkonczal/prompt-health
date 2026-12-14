@@ -17,7 +17,7 @@ for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.name
 ok <- function(cond, msg) { if (!isTRUE(cond)) stop("FAIL: ", msg, call. = FALSE); cat("ok  ", msg, "\n") }
 errs <- function(expr, pat) tryCatch({ force(expr); FALSE }, error = function(err) grepl(pat, conditionMessage(err), fixed = TRUE))
 bf <- cm_base_file(normalizePath("."))
-if (!file.exists(bf)) { cat("SKIP: person file not found:", bf, "\n"); quit(status = 0) }
+if (!file.exists(bf)) stop("Base person file not found: ", bf, call. = FALSE)
 prm <- cm_params()
 ok(isTRUE(prm$fam_pub_dominance), "default preset has the D87 gate on")
 sch <- applicable_pct_schedules(); cl <- sch$current_law_2026; enh <- sch$enhanced

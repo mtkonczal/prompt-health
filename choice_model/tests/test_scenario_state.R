@@ -28,7 +28,7 @@ errs <- function(expr, pattern = NULL) { r <- tryCatch({ force(expr); NULL }, er
 }
 
 root <- normalizePath("."); bf <- cm_base_file(root)
-if (!file.exists(bf)) { cat("SKIP: person file not found:", bf, "\n"); quit(status = 0) }
+if (!file.exists(bf)) stop("Base person file not found: ", bf, call. = FALSE)
 prm <- cm_params(); sch <- applicable_pct_schedules(); cl <- sch$current_law_2026; enh <- sch$enhanced
 p <- readRDS(bf)
 cat("calibrating the base (one time)...\n")

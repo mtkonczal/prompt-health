@@ -15,11 +15,11 @@ eptc_temp,L,ESI exclusion offset (labeled; revenue gain shown negative),-9.02689
 eptc_temp,L,Basic Health Program PTC component,0.391158609538809,TRUE
 eptc_temp,L,Section 1332 pass-through proxy,-0.172590784518371,TRUE
 eptc_temp,L,Net federal cost,46.2754658464377,FALSE
-medicare_buyin,L,PTC gross,10.1869722468606,TRUE
-medicare_buyin,L,Medicaid/CHIP federal,0.067654139885633,TRUE
-medicare_buyin,L,ESI exclusion offset (labeled; revenue gain shown negative),-0.338594726568786,TRUE
-medicare_buyin,L,Buy-in pool outlays less premium receipts,2.14397942457367e-05,TRUE
-medicare_buyin,L,Net federal cost,9.91605309997173,FALSE
+medicare_buyin,L,PTC gross,9.53733897983255,TRUE
+medicare_buyin,L,Medicaid/CHIP federal,0.233003537935645,TRUE
+medicare_buyin,L,ESI exclusion offset (labeled; revenue gain shown negative),,TRUE
+medicare_buyin,L,Buy-in pool outlays less premium receipts,0.000100258644245343,TRUE
+medicare_buyin,L,Net federal cost,,FALSE
 medikids,L,PTC outlays,-0.394830466918023,FALSE
 medikids,L,PTC revenue reductions,-0.503562607641534,FALSE
 medikids,L,PTC gross,-0.89839307455955,TRUE

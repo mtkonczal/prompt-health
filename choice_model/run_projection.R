@@ -23,15 +23,13 @@
 #   --set=name=value,name=value   cm_params() overrides, validated (unknown names are an error); a vector value is
 #                       separated by semicolons (--set=proj_parts=pop;price). Example, config A of session 15d:
 #                       --set=prem_scale=0.89,spend_scale=0.7909,fam_segment=TRUE,un_debt_theta=0.0528,beta=1.085e-3
-#   --preset=d72|s14|p2|p4|p4s14   parameter preset (default d72 since D72; overrides the preset of --config)
+#   --preset=v02        parameter preset (default v02; overrides the preset of --config)
 #   --fast=1|0          1 (default): proj_build() reuses the 2026 moments scaled by r_t, with the uninsured piece exact
-#                       (R/13b_projection_fast.R; agrees with the full rebuild to ~1e-10, tests/test_homogeneity.R);
-#                       0: the original full rebuild every year (used by tests/check_projection_identity.R for bit identity).
+#                       (R/13b_projection_fast.R); 0: full rebuild every year.
 #                       The path that ran is written per year as measures fast_singles / fast_families (1 = fast) in the CSV
 #                       and in the progress file, with any fallback reason.
-#   --config=<path>     a config file (choice_model/config/*.R: s14.R, configA.R) as the base layer; --set values go on top.
-#   --trace-offers     log timing and convergence for the employer-offer passes.
-#                       Config A: --config=choice_model/config/configA.R
+#   --config=<path>     a config file (default: choice_model/config/v02_literature.R) as the base layer; --set values go on top.
+#   --trace-offers      log timing and convergence for the employer-offer passes.
 # PTC FIGURE (CHANGE IN MEANING, NewPath Phase 1): the headline credit outlay is now proj_ptc_full()
 # (R/14_ptc_full.R), written as ptc_full_outlay_*_b and d_ptc_full_*_b. It includes the worker-ESI plus
 # marketplace alternatives (SM1*, SM2*) and the offer-dropped states. Base-year enhanced-credit change:
@@ -79,7 +77,7 @@ timed <- function(label, expr) { t0 <- tick(); v <- force(expr); timing[[label]]
 # ---- Base year: calibrate once ---------------------------------------------------------------
 set_ov <- parse_set(opt("set"))
 if (!is.null(opt("parts"))) set_ov$proj_parts <- strsplit(opt("parts"), ",")[[1]]
-cfg <- if (!is.null(opt("config"))) cm_read_config(opt("config")) else list(preset = "d72", overrides = list())
+cfg <- if (!is.null(opt("config"))) cm_read_config(opt("config")) else cm_read_config("choice_model/config/v02_literature.R")
 cfg_ov <- cfg$overrides; for (n in names(set_ov)) cfg_ov[n] <- list(set_ov[[n]])
 prm <- do.call(cm_params, c(list(preset = opt("preset", cfg$preset)), cfg_ov)); sch <- applicable_pct_schedules()
 # Vintage-test options (2026-12-08; all default OFF, so the default run is unchanged):

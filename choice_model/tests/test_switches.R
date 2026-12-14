@@ -114,7 +114,7 @@ ok(errs(p3_compose(p3_switch_a("OH"), p3_switch_b("OH"))(data.table::copy(pb)), 
 
 # ---- Part 2: the real person file (structure and counts of affected people only) -----------------------------------------------------------------
 root <- normalizePath("."); bf <- cm_base_file(root)
-if (!file.exists(bf)) { cat("SKIP part 2: person file not found:", bf, "\n"); cat("Part 1 passed.\n"); quit(status = 0) }
+if (!file.exists(bf)) stop("Base person file not found: ", bf, call. = FALSE)
 p <- readRDS(bf)
 ok(setequal(unique(p$GESTFIPS), unname(p3_state_fips())), "the FIPS table covers exactly the GESTFIPS values in the person file (50 states and DC)")
 es <- p3_expansion_states(p)

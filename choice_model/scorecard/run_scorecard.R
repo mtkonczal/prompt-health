@@ -52,6 +52,10 @@ if (length(bad_cal)) stop("Unknown calibration: ", paste(bad_cal, collapse = ", 
 
 po_access <- opt("po-access", "none")
 if (!po_access %in% c("none", "small_group", "all_firms")) stop("Invalid --po-access", call. = FALSE)
+mbi_design_opt <- opt("mbi-design", "ma_integrated")
+if (!mbi_design_opt %in% c("ma_integrated", "ffs_medigap", "ffs_bare")) stop("Invalid --mbi-design", call. = FALSE)
+mbi_offers_opt <- opt("mbi-offers", "perm")
+if (!mbi_offers_opt %in% c("perm", "none", "temp")) stop("Invalid --mbi-offers", call. = FALSE)
 
 dry_run <- has_flag("dry-run")
 out_csv <- opt("out", "results/scorecard_v02/policy_scores.csv")
@@ -182,11 +186,13 @@ extract_mbi_row <- function(B, sol, ref, cal_name, elapsed_s, note = "") {
     mbi_pool_b = as.numeric(led$mbi$net_federal_B),
     ledger_residual_b = as.numeric(led$net_federal_B) - (as.numeric(led$ptc$change_B) + as.numeric(led$medicaid_change_B) -
                           as.numeric(led$esi$revenue_gain_B) + as.numeric(led$mbi$net_federal_B)),
-    offers_lost_m = NA_real_,
+    offers_lost_m = if (!is.null(sol$offers) && !is.null(sol$offers$passes) && nrow(sol$offers$passes)) {
+      as.numeric(tail(sol$offers$passes$offers_lost_m, 1L))
+    } else NA_real_,
     elapsed_s = round(elapsed_s, 1),
     run_date = format(Sys.Date(), "%Y-%m-%d"),
     note = sprintf("MBI take-up %.2fM at $%.0f/yr (%s)%s",
-                   led$mbi$persons_fw_m, led$mbi$premium,
+                   get_c("MBI"), led$mbi$premium,
                    if (isTRUE(sol$outer$converged)) "converged" else "unconverged",
                    if (nzchar(note)) paste0("; ", note) else "")
   )
@@ -334,12 +340,12 @@ for (cn in cals) {
       finish_score(res, row)
 
     } else if (pol == "medicare_buyin") {
-      prm_mbi <- load_cal(CAL_CONFIGS[[cn]], mbi_on = TRUE)
-      B <- mbi_setup(bc, prm_mbi, sch$current_law_2026, root = root, offers = "none")
+      prm_mbi <- load_cal(CAL_CONFIGS[[cn]], mbi_on = TRUE, mbi_design = mbi_design_opt, mbi_ma_util = 1.0)
+      B <- mbi_setup(bc, prm_mbi, sch$current_law_2026, root = root, offers = mbi_offers_opt)
       ref <- mbi_reference(B)            # buy-in off, ACA root at the base (as in tests/test_medicare_buyin.R)
       sol <- mbi_solve(B, ref = ref)
       row <- extract_mbi_row(B, sol, ref, cn, proc.time()[["elapsed"]] - t0,
-                             note = "Standalone pool, fixed offers (full ledger)")
+                             note = sprintf("Standalone pool, %s, offers=%s (full ledger)", mbi_design_opt, mbi_offers_opt))
       upsert_row(row, out_csv)
       led_m <- mbi_ledger(B, sol, ref)
       mbi_cy <- data.frame(line = c("PTC gross", "Medicaid/CHIP federal", "ESI exclusion offset (labeled; revenue gain shown negative)",

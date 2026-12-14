@@ -17,7 +17,7 @@ relmax <- function(a, b) max(abs(a - b) / pmax(abs(b), 1e-12))
 
 prm <- cm_params_from_config("choice_model/config/v02_literature.R", ptc_bar_71301_from = 2027L)
 bf <- cm_base_file(file = prm$base_file)
-if (!file.exists(bf)) { cat("SKIP: person file not found:", bf, "\n"); quit(status = 0) }
+if (!file.exists(bf)) stop("Base person file not found: ", bf, call. = FALSE)
 p26 <- readRDS(bf)
 p26[, ptc_bar_71301 := cm_ptc_bar_71301(p26, prm)]
 sched <- applicable_pct_schedules(); cl26 <- sched$current_law_2026

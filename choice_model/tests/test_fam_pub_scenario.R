@@ -11,7 +11,7 @@ data.table::setDTthreads(1L)
 for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 ok <- function(cond, msg) { if (!isTRUE(cond)) stop("FAIL: ", msg, call. = FALSE); cat("ok  ", msg, "\n") }
 bf <- cm_base_file(normalizePath("."))
-if (!file.exists(bf)) { cat("SKIP: person file not found:", bf, "\n"); quit(status = 0) }
+if (!file.exists(bf)) stop("Base person file not found: ", bf, call. = FALSE)
 prm <- cm_params()
 ok(isTRUE(prm$fam_obs_tie2) && isTRUE(prm$fam_pub_dominance), "default preset has both D87 flags on")
 cl <- applicable_pct_schedules()$current_law_2026
