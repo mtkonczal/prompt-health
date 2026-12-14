@@ -12,6 +12,10 @@
 #   --cal=L              Calibration to run (default: L; optional sensitivity: L,A)
 #   --po-access=none     Public option employer access: none | small_group | all_firms (default: none)
 #   --dry-run            Validate configs, inputs, and policy specs without solving (~2s)
+#   --offer-temp-mult=x | a,b,c,d   Sensitivity only (v0.2.1 V10): override offer_temp_mult (scalar, or the four size
+#                        bins lt25,s25_99,s100_999,s1000p in that order). Affects only eptc_temp.
+#   --temp-offers=none   Sensitivity only: hold employer offers fixed in eptc_temp (diagnostic).
+#   --rds-dir=DIR        Where the slim per-policy .rds copies go (default choice_model/output/scorecard_v02).
 #   --out=results/scorecard_v02/policy_scores.csv
 #                        Every federal ledger line goes to <out>_ledger.csv (long format); a slim copy of each result
 #                        goes to choice_model/output/scorecard_v02/<policy>_<cal>.rds (gitignored) for later reads.
@@ -53,7 +57,19 @@ dry_run <- has_flag("dry-run")
 out_csv <- opt("out", "results/scorecard_v02/policy_scores.csv")
 dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
 ledger_csv <- sub("[.]csv$", "_ledger.csv", out_csv)
-rds_dir <- "choice_model/output/scorecard_v02"
+rds_dir <- opt("rds-dir", "choice_model/output/scorecard_v02")
+otm_arg <- opt("offer-temp-mult", NULL)
+otm <- if (is.null(otm_arg)) NULL else {
+  v <- as.numeric(strsplit(otm_arg, ",", fixed = TRUE)[[1]])
+  if (length(v) == 4L) v <- setNames(v, c("lt25", "s25_99", "s100_999", "s1000p"))
+  v
+}
+temp_offers_mode <- opt("temp-offers", "temp")
+if (!temp_offers_mode %in% c("temp", "none")) stop("--temp-offers must be none (default: temp)", call. = FALSE)
+# Config loader: adds the sensitivity override only when given, so the default run is unchanged.
+load_cal <- function(cfg, ...) {
+  if (is.null(otm)) cm_params_from_config(cfg, ...) else cm_params_from_config(cfg, ..., offer_temp_mult = otm)
+}
 dir.create(rds_dir, recursive = TRUE, showWarnings = FALSE)
 
 CAL_CONFIGS <- list(
@@ -228,7 +244,7 @@ finish_score <- function(res, row) {
 if (dry_run) {
   cat("DRY RUN: checking configs, base file, and policy list...\n")
   for (cn in cals) {
-    prm <- cm_params_from_config(CAL_CONFIGS[[cn]])
+    prm <- load_cal(CAL_CONFIGS[[cn]])
     bf <- cm_base_file(root, prm$base_file)
     stopifnot(file.exists(bf))
     cat(sprintf("  [OK] %s: beta_2021=%.4f, base=%s\n", cn, prm$beta_single_2021, basename(bf)))
@@ -248,7 +264,7 @@ if (dry_run) {
 # ---- Main execution loop ----
 for (cn in cals) {
   cat(sprintf("\n================ Calibration %s (%s) ================\n", cn, CAL_CONFIGS[[cn]]))
-  prm_base <- cm_params_from_config(CAL_CONFIGS[[cn]])
+  prm_base <- load_cal(CAL_CONFIGS[[cn]])
   bf <- cm_base_file(root, prm_base$base_file)
   p_master <- readRDS(bf)
 
@@ -277,7 +293,7 @@ for (cn in cals) {
       res <- score_policy(bc, list(
         label = paste0("ePTC Temporary (", cn, ")"),
         sched_scen = sch$enhanced,
-        offers = list(mode = "temp")
+        offers = list(mode = temp_offers_mode)
       ))
       row <- extract_score_row(res, "eptc_temp", "Enhanced PTC Extension (Through 2028)", cn,
                                "Temporary (temp offers)", proc.time()[["elapsed"]] - t0)
@@ -302,7 +318,7 @@ for (cn in cals) {
 
     } else if (pol == "public_option") {
       bc_po <- if (po_access == "none") bc else {
-        prm_po <- cm_params_from_config(CAL_CONFIGS[[cn]], po_employer_access = po_access)
+        prm_po <- load_cal(CAL_CONFIGS[[cn]], po_employer_access = po_access)
         b_tmp <- calibrate_baseline(copy(p_master), prm_po, sch$current_law_2026)
         b_tmp$p_file <- bf
         b_tmp
@@ -319,7 +335,7 @@ for (cn in cals) {
       finish_score(res, row)
 
     } else if (pol == "medicare_buyin") {
-      prm_mbi <- cm_params_from_config(CAL_CONFIGS[[cn]], mbi_on = TRUE)
+      prm_mbi <- load_cal(CAL_CONFIGS[[cn]], mbi_on = TRUE)
       B <- mbi_setup(bc, prm_mbi, sch$current_law_2026, root = root, offers = "none")
       ref <- mbi_reference(B)            # buy-in off, ACA root at the base (as in tests/test_medicare_buyin.R)
       sol <- mbi_solve(B, ref = ref)

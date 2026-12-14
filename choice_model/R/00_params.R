@@ -755,7 +755,13 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
   }
   stopifnot(identical(names(prm$offer_kappa_size), c("lt25", "s25_99", "s100_999", "s1000p")),
             all(is.finite(prm$offer_kappa_size)), all(prm$offer_kappa_size >= 0),
-            length(prm$offer_temp_mult) == 1L, is.finite(prm$offer_temp_mult), prm$offer_temp_mult >= 0)
+            is.numeric(prm$offer_temp_mult), all(is.finite(prm$offer_temp_mult)), all(prm$offer_temp_mult >= 0))
+  # offer_temp_mult: a scalar, or a per-size vector named exactly as offer_kappa_size. R multiplies vectors by position,
+  # not by name (eo_kappa(), R/11_employer_offers.R), so the names must match in the same order.
+  if (length(prm$offer_temp_mult) != 1L &&
+      !identical(names(prm$offer_temp_mult), names(prm$offer_kappa_size)))
+    stop("offer_temp_mult must be length 1 or a vector named ", paste(names(prm$offer_kappa_size), collapse = ", "),
+         " in that order.", call. = FALSE)
   if (length(rp_parts)) prm <- cm_apply_real_plans(prm, parts = rp_parts)
   prm
 }

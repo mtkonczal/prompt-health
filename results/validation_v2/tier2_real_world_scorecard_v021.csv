@@ -1,0 +1,45 @@
+case,metric,baseline,scenario,value,reference,lower,upper,units,status,note
+1_expiration,individual_market,18.2686218085455,13.4862008998708,-26.1783344074568,-18,-22,-10,percent,fail,KFF June 2025 to June 2026; MKT + OFF
+1_expiration,marketplace,16.8818854168887,12.1484044394374,-28.0388171140876,-11.9266055045872,,,percent,diagnostic,KFF matched February effectuation; MKT
+1_expiration,marketplace_gt400,2.42726685714767,1.69905107573609,-30.0014717898514,-34.7,-55,-35,percent,fail,Families USA OEP change; preregistered effectuation band
+1_expiration,individual_market_gt400,2.78199926394498,2.07037019589508,-25.5797719745184,,,,percent,diagnostic,Tracks off-exchange substitution
+1_expiration,bronze,30.4029978551209,41.0425907981046,10.6395929429837,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,silver,56.1095890943858,48.8105501777169,-7.29903891666889,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,gold,13.4874130504926,10.146859024178,-3.34055402631459,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,csr,47.2180769008377,37.9689808303501,-9.24909607048759,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,marketplace_HC.gov,10.7919437630576,8.04843152877669,-25.4218544361988,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,marketplace_gt400_HC.gov,1.26922953624215,0.925228171193937,-27.1031641815322,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,individual_market_HC.gov,11.6193308137762,8.84340426121987,-23.8905888561599,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,marketplace_SBM,6.08994165383108,4.09997291066077,-32.6763186954091,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,marketplace_gt400_SBM,1.15803732090552,0.773822904542155,-33.1780685671625,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,individual_market_SBM,6.64929099476923,4.64279663865098,-30.1760647518163,,,,percent,diagnostic,2025 OEP platform grouping
+2_silver_loading,gross_silver_premium,1,1.10766708746529,10.7667087465291,11.4,,,percent,mechanical_in_range,Memo mechanical reference ±3 pp; not a behavioral grade
+2_silver_loading,bronze,40.9701305525397,27.2822365214366,-13.6878940311031,,,,percentage points,direction_misses,Expected positive
+2_silver_loading,silver,41.105432785363,27.0604879588095,-14.0449448265536,,,,percentage points,direction_matches,Expected negative
+2_silver_loading,gold,17.9244366620978,45.6572755197541,27.7328388576564,,,,percentage points,direction_matches,Expected positive
+2_silver_loading,reverse_gross_silver_premium,1.10766708746529,0.889776335436736,-19.6711407691242,,,,percent,diagnostic,Direct-CSR-financing reverse diagnostic
+2_silver_loading,reverse_marketplace,18.0945565907474,14.7693277011575,-18.3769570307697,,,,percent,diagnostic,Direct-CSR-financing reverse diagnostic; relative to loaded arm
+2_silver_loading,marketplace_250_300,1.40960594361079,2.11596356993226,50.1102900085745,,,,percent,diagnostic,""
+2_silver_loading,marketplace_300_400,1.68025558851934,2.5114429745944,49.4679137956336,,,,percent,diagnostic,""
+2_silver_loading,marketplace_250_400,3.08986153213014,4.62740654452666,49.7609681342757,,8,14,percent,fail,Transported band from Drake et al. NBER w35955 abstract
+3_ARPA,enrollment,,,,,,,"",DEFERRED_BY_D80,Pre-ARPA model-ready vintage is deferred
+4_unwinding,UN_all,,9.82224052116032,70.366447152724,43.3962264150943,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions
+4_unwinding,ESI_all,,9.82224052116032,3.8257666524447,30.188679245283,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions
+4_unwinding,MKT_all,,9.82224052116032,23.8461277612476,15.0943396226415,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions
+4_unwinding,OFF_all,,9.82224052116032,1.96165843358355,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,UN_100_lt138,,2.79837486398398,23.8716985867363,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,ESI_100_lt138,,2.79837486398398,6.31014336307773,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,MKT_100_lt138,,2.79837486398398,66.6998413895429,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,OFF_100_lt138,,2.79837486398398,3.11831666064354,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,UN_138_lt200,,0.403516775152475,18.5985682490455,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,ESI_138_lt200,,0.403516775152475,9.36234471982586,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,MKT_138_lt200,,0.403516775152475,71.1493567769402,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,OFF_138_lt200,,0.403516775152475,0.889730254187063,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,UN_200plus,,0.483083630319409,75.3378999245938,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,ESI_200plus,,0.483083630319409,0.213833198950705,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,MKT_200plus,,0.483083630319409,24.4434346437243,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,OFF_200plus,,0.483083630319409,0.00483223273066998,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,UN_lt100,,6.13726525170445,94.5787485115006,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,ESI_lt100,,6.13726525170445,2.61326348752452,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,MKT_lt100,,6.13726525170445,1.1492188063974,,,,percent,diagnostic,scenario column is conditional denominator in millions
+4_unwinding,OFF_lt100,,6.13726525170445,1.65876919457739,,,,percent,diagnostic,scenario column is conditional denominator in millions

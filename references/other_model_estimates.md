@@ -1,7 +1,5 @@
 # Other modelers' estimates of the enhanced ACA premium tax credits (ePTC)
 
-An illustrated version with charts is in `othermodelestimates.html` (project root).
-
 Compiled 2026-11-26 for option A of the project write-up ("Urban and RAND" tab of `checkpoint_2026-11-26.html`): put CBO, our replica and outside estimates in one table.
 
 Rules for this file. Every number is copied from a downloaded page or PDF, and the file path is given. "np" means the source does not publish it. Anything I computed is marked "(my arithmetic)". Where a number comes only from a secondary report, it is marked "secondary". All downloads are in `references/external/other_models/` (hashes in `SHA256SUMS.txt` there; inventory in `references/MANIFEST.md`).
