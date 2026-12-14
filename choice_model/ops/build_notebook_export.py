@@ -1,0 +1,95 @@
+"""Rebuild notebook_export/ (gitignored) from the repo: the AI / NotebookLM reading bundle.
+
+Run from the repository root after rendering the report and slides:
+    python3 choice_model/ops/build_notebook_export.py
+Writes 01 (results, miss map from prompt_v02_report.html, CSVs), 02 (core R codebase), 03 (rules, HISIM2 spec,
+outside estimates) and copies the slides PDF to 04. Every embedded file is copied verbatim.
+"""
+import html
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "notebook_export"
+RULE = "=" * 80
+OUT.mkdir(exist_ok=True)
+
+
+def read(rel):
+    return (ROOT / rel).read_text()
+
+
+def csv_block(title, rel):
+    return f"## {title} ({rel})\n```csv\n{read(rel).rstrip()}\n```\n"
+
+
+def miss_map_markdown():
+    """Tab 7 miss-to-code table from the rendered report, as a Markdown table."""
+    page = read("prompt_v02_report.html")
+    start = page.index("<th>Miss / Flag</th>")
+    table = page[page.rindex("<table", 0, start):page.index("</table>", start)]
+    rows = re.findall(r"<tr>(.*?)</tr>", table, flags=re.S)
+    out = []
+    for i, row in enumerate(rows):
+        cells = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row, flags=re.S)
+        cells = [html.unescape(re.sub(r"<[^>]+>", "", c)).replace("|", "/").strip() for c in cells]
+        cells = [re.sub(r"\s+", " ", c) for c in cells]
+        out.append("| " + " | ".join(cells) + " |")
+        if i == 0:
+            out.append("|" + "---|" * len(cells))
+    return "\n".join(out)
+
+
+# ---- 01: results and miss map ----
+p01 = [
+    "# PROMPT v0.2.1: Master Results, Validation & Miss-to-Code Map",
+    "This file bundles the v0.2.1 headline results, federal ledger lines, outside benchmarks, historical tests, the "
+    "frozen 2027 forecasts and the structural miss map for PROMPT (locked literature calibration "
+    "`choice_model/config/v02_literature.R`, beta = 58.50, theta = 0; no parameter fit to a CBO score). "
+    "Changes from v0.2.0 and every judgment call are in docs/v021_decisions.md.\n",
+    "## 1. Executive Results Note (results/scorecard_v02/RESULTS.md)",
+    read("results/scorecard_v02/RESULTS.md").rstrip() + "\n",
+    "## 2. Structural Misses & Code Map (prompt_v02_report.html, Tab 7)",
+    miss_map_markdown() + "\n",
+    csv_block("3. Policy Scores CSV", "results/scorecard_v02/policy_scores.csv"),
+    csv_block("4. Federal Budget Ledger CSV", "results/scorecard_v02/policy_scores_ledger.csv"),
+    csv_block("5. Outside Model Benchmarks", "results/scorecard_v02/benchmarks.csv"),
+    csv_block("6. Historical Tests", "results/scorecard_v02/historical_tests.csv"),
+    csv_block("7. Temporary-Extension Employer-Multiplier Sensitivities", "results/scorecard_v02/eptc_temp_sensitivities_v021.csv"),
+    csv_block("8. Tier 1 Calibration Moments at v0.2.1 L", "results/validation_v2/v021_refit/tier1_elasticities.csv"),
+    csv_block("9. Real-World Backcasts, v0.2.1 build", "results/validation_v2/tier2_real_world_scorecard_v021.csv"),
+    csv_block("10. Frozen 2027 Prospective Forecasts (Dec 11 bets, graded as made)", "results/validation_v2/prospective_2027_forecasts_addendum1.csv"),
+    csv_block("11. Ungraded v0.2.1 2027 Re-forecast", "results/validation_v2/prospective_2027_v021_ungraded.csv"),
+    "Note: results/validation_scorecard.csv (42 tests) holds v0.2.0-build values and was not regenerated for v0.2.1.\n",
+    csv_block("12. All 42 Validation Scorecard Tests (v0.2.0 build)", "results/validation_scorecard.csv"),
+]
+(OUT / "01_PROMPT_RESULTS_AND_MISS_MAP.md").write_text("\n".join(p01))
+
+# ---- 02: core codebase ----
+code = ["choice_model/config/v02_literature.R"] + sorted(
+    str(p.relative_to(ROOT)) for p in (ROOT / "choice_model/R").glob("[0-9]*.R")
+) + ["choice_model/scorecard/run_scorecard.R", "choice_model/scorecard/run_historical_tests.R"]
+head = [
+    f"# PROMPT v0.2.1 CORE CHOICE-MODEL R CODEBASE ({len(code)} files, concatenated for AI / NotebookLM inspection)",
+    "# Scope: choice_model/config/v02_literature.R, choice_model/R/*, and the two scorecard runners.",
+    "# Omitted: base_file/R/, data_build/, choice_model/validation_v2/, render_report.R, the retired A config, and tests.",
+    "# Note: 00_params.R header comments describe pre-v0.2 indirect inference / d72 defaults; locked PROMPT is defined",
+    "# by v02_literature.R (v0.2.1: beta 58.50, theta 0, BDS-based offer_temp_mult; no parameter fit to a CBO score).",
+    "",
+]
+body = [f"\n{RULE}\nFILE: {f}\n{RULE}\n{read(f).rstrip()}\n" for f in code]
+(OUT / "02_PROMPT_CODEBASE.txt").write_text("\n".join(head) + "".join(body))
+
+# ---- 03: rules, HISIM2 spec, outside estimates ----
+spec = ["AGENTS.md"] + sorted(str(p.relative_to(ROOT)) for p in (ROOT / "hisim2_spec").glob("*.md")) + [
+    "references/other_model_estimates.md"]
+note = ("# PROMPT Working Rules, HISIM2 Reference Spec & Outside Model Estimates\n\n"
+        "> **Scope note:** `hisim2_spec/*.md` documents CBO's HISIM2 methodology (and early indirect-inference notes). "
+        "Locked **PROMPT v0.2.1** follows `AGENTS.md` working rule 1 (no refitting to outside scores) and is defined by "
+        "`choice_model/config/v02_literature.R` (beta = 58.50, theta = 0).\n")
+(OUT / "03_HISIM2_SPEC_AND_OUTSIDE_MODELS.md").write_text(
+    note + "".join(f"\n{RULE}\nFILE: {f}\n{RULE}\n{read(f).rstrip()}\n" for f in spec))
+
+shutil.copyfile(ROOT / "healthcare_model_slides.pdf", OUT / "04_healthcare_model_slides.pdf")
+print(f"Wrote {OUT}: 01, 02 ({len(code)} code files), 03 ({len(spec)} files), 04")

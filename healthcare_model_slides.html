@@ -442,7 +442,7 @@
   <meta name="generator" content="quarto-1.6.42">
 
   <meta name="author" content="Mike Konczal | Living Methodology &amp; Results Deck">
-  <title>PROMPT v0.2: Open Health Insurance Microsimulation</title>
+  <title>PROMPT v0.2.1: Open Health Insurance Microsimulation</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -986,7 +986,7 @@ margin-right: 0; }
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">PROMPT v0.2: Open Health Insurance Microsimulation</h1>
+  <h1 class="title">PROMPT v0.2.1: Open Health Insurance Microsimulation</h1>
   <p class="subtitle">Testing an Under-65 U.S. Coverage &amp; Federal Cost Prototype Against Reality, CBO, Urban, and RAND</p>
 
 <div class="quarto-title-authors">
@@ -1007,17 +1007,120 @@ Mike Konczal | Living Methodology &amp; Results Deck
 <ul>
 <li><strong>Our goal:</strong> Build <strong>PROMPT</strong> (Prompt-coded Reform Outlay Microsimulation &amp; Policy Testbed), a clean, reproducible R microsimulation of the under-65 U.S. population (283.4M people) from public data.</li>
 <li><strong>Public inputs:</strong> Census CPS ASEC, PolicyEngine tax and Medicaid rules, CMS PY2026 Marketplace plan designs (with silver-only CSR loading), SCF wealth data, and synthetic MEPS-IC firms.</li>
-<li><strong>Core discipline:</strong> Calibrate to published health-economics experiments (CommCare, Tebaldi, Abraham-Feldman-Graven), lock the parameters (with one beta-only refit in D89 after the D87 family-Medicaid code fix), and test out-of-sample against <strong>real history</strong>, <strong>2027 forecasts</strong>, and <strong>CBO / Urban / RAND</strong>. Never refit to outside policy scores.</li>
+<li><strong>Core discipline:</strong> Calibrate to published health-economics experiments (CommCare, Tebaldi, Abraham-Feldman-Graven), lock the parameters (with one beta-only refit in D89 after the D87 family-Medicaid code fix, and a v0.2.1 beta refit after removing the two CBO-fitted values), and test out-of-sample against <strong>real history</strong>, <strong>2027 forecasts</strong>, and <strong>CBO / Urban / RAND</strong>. Never refit to outside policy scores; no parameter is fit to a CBO score.</li>
 </ul>
 </section>
 <section id="how" class="slide level2">
 <h2>How PROMPT works in four steps</h2>
 <ol type="1">
-<li><strong>Households re-shop:</strong> Singles choose via nested logit and families via 26-alternative Generalized Nested Logit (2021 log utility, SCF wealth-capped uninsured debt cost <code>θ = 0.025</code>).</li>
-<li><strong>Insurers reprice:</strong> Marketplace premiums loop endogenously to hold the base-year claims-to-premium ratio fixed (<code>φ = R(φ)/R₀</code>; modeled base ratio <code>1.047</code> vs. CMS <code>0.842</code>), with silver-only CSR loading.</li>
+<li><strong>Households re-shop:</strong> Singles choose via nested logit and families via 26-alternative Generalized Nested Logit (2021 log utility, SCF wealth-capped uninsured debt cost share <code>θ = 0</code>, the preregistered fallback, not a data-preferred value).</li>
+<li><strong>Insurers reprice:</strong> Marketplace premiums loop endogenously to hold the base-year claims-to-premium ratio fixed (<code>φ = R(φ)/R₀</code>; modeled base ratio <code>1.017</code> vs. CMS <code>0.842</code>, or <code>0.870</code> on PROMPT’s basis; a known claims-level miss), with silver-only CSR loading.</li>
 <li><strong>Employers react:</strong> Synthetic firms (matched to 2025 MEPS-IC and 2022 SUSB employment shares) drop or add health-insurance offers based on workers’ compensating-variation willingness to pay.</li>
 <li><strong>Federal ledger closes:</strong> One-year steady-state federal budget impact in 2026 dollars (PTC outlays and revenue reductions, state-FMAP Medicaid/CHIP, ESI tax-exclusion revenue offsets, BHP, and Section 1332 pass-throughs; zero residual on every row).</li>
 </ol>
+</section>
+<section id="v021" class="slide level2">
+<h2>What changed in v0.2.1</h2>
+<div style="font-size: 0.8em;">
+<p><strong>v0.2.1 removes the two parameters that traced to fits to CBO scores.</strong> No parameter is now fit to a CBO score.</p>
+<ul>
+<li><strong>Temporary-extension employer multiplier:</strong> was <code>0.4</code>, inherited from offer slopes fit to CBO S. 3385 and 60437. Now a firm-size vector <code>(0.411, 0.371, 0.338, 0.309)</code> = <code>1 − exp(−(r + δ_s)T)</code>, with r = <code>0.122</code> (Poterba-Summers), <code>δ_s</code> = Census BDS firm death rates, <code>T = 3</code>.</li>
+<li><strong>Uninsured unpaid-debt cost share θ:</strong> was <code>0.025</code>, a rounded CBO-fitted value. Now <code>θ = 0</code>, the preregistered fallback, not a data-preferred value. CommCare and pooled Tebaldi cannot pin θ (sum of squared z <code>0.54</code> at θ = 0, <code>1.37</code> at θ = 1, both under <code>3.84</code>). At θ = 1 no β reaches the CommCare band.</li>
+<li><strong>Refit:</strong> β = <code>58.50</code> (was <code>58.09</code>). CommCare sits at the <code>-27%</code> band edge; Tebaldi <code>-4.97%</code>. AFG offer slopes unchanged. Base claims ratio R₀ = <code>1.017</code> (was <code>1.047</code>).</li>
+<li><strong>Headlines move little:</strong> permanent ePTC <code>+3.21M</code> → <code>+3.16M</code> insured, <code>+$49.7B</code> → <code>+$50.0B</code>; temporary <code>+3.91M</code> → <code>+3.88M</code>, <code>+$45.3B</code> → <code>+$46.3B</code>. The multiplier swap alone is nearly neutral (bridge run: temporary offers lost <code>−0.10M</code>, net <code>+$0.01B</code>); θ = 0 drives the rest. One verdict changes: the Medicare buy-in insured gain (<code>+1.02M</code>) is now just above the <code>+1.0M</code> outside ceiling.</li>
+<li><strong>Retired:</strong> Calibration A (β <code>25.01</code>, θ <code>0.025</code>).</li>
+<li><strong>CBO-derived inputs that remain (not fits):</strong> base-file population reweighting, Marketplace level, Medicaid target (<code>74.4M</code>); P.L. 119-21 churn (<code>10%</code>), procedural share (<code>70%</code>) and procedural ratio (<code>1</code>) from CBO 61837, so that row is not held out.</li>
+</ul>
+</div>
+</section>
+<section id="v021-sens" class="slide level2">
+<h2>Temporary extension: how much the employer multiplier matters</h2>
+<div style="font-size: 0.72em;">
+<p>Enhanced credits through 2028 (<code>eptc_temp</code>), v0.2.1 L. Only the employer-offer multiplier m changes across rows. Vectors by firm size (&lt;25, 25-99, 100-999, 1000+): T = 3 <code>(0.411, 0.371, 0.338, 0.309)</code>; T = 2 <code>(0.298, 0.266, 0.240, 0.219)</code>; firm-weighted <code>(0.460, 0.375, 0.344, 0.314)</code>.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Multiplier m</th>
+<th style="text-align: right;">Insured</th>
+<th style="text-align: right;">MKT</th>
+<th style="text-align: right;">ESI</th>
+<th style="text-align: right;">Offers lost</th>
+<th style="text-align: right;">Bench. prem.</th>
+<th style="text-align: right;">1-yr net fed.</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Headline: T = 3</strong></td>
+<td style="text-align: right;"><strong><code>+3.88M</code></strong></td>
+<td style="text-align: right;"><code>+7.51M</code></td>
+<td style="text-align: right;"><code>-3.81M</code></td>
+<td style="text-align: right;"><code>1.98M</code></td>
+<td style="text-align: right;"><code>-4.6%</code></td>
+<td style="text-align: right;"><strong><code>+$46.3B</code></strong></td>
+</tr>
+<tr class="even">
+<td>T = 2</td>
+<td style="text-align: right;"><code>+4.00M</code></td>
+<td style="text-align: right;"><code>+7.02M</code></td>
+<td style="text-align: right;"><code>-3.11M</code></td>
+<td style="text-align: right;"><code>1.46M</code></td>
+<td style="text-align: right;"><code>-4.7%</code></td>
+<td style="text-align: right;"><code>+$45.3B</code></td>
+</tr>
+<tr class="odd">
+<td>Discount rate only (<code>0.306</code>)</td>
+<td style="text-align: right;"><code>+3.96M</code></td>
+<td style="text-align: right;"><code>+7.14M</code></td>
+<td style="text-align: right;"><code>-3.30M</code></td>
+<td style="text-align: right;"><code>1.62M</code></td>
+<td style="text-align: right;"><code>-4.7%</code></td>
+<td style="text-align: right;"><code>+$45.5B</code></td>
+</tr>
+<tr class="even">
+<td>Firm-weighted death rates</td>
+<td style="text-align: right;"><code>+3.85M</code></td>
+<td style="text-align: right;"><code>+7.65M</code></td>
+<td style="text-align: right;"><code>-4.01M</code></td>
+<td style="text-align: right;"><code>2.12M</code></td>
+<td style="text-align: right;"><code>-4.5%</code></td>
+<td style="text-align: right;"><code>+$46.6B</code></td>
+</tr>
+<tr class="odd">
+<td>m = 1 (same as permanent)</td>
+<td style="text-align: right;"><code>+3.16M</code></td>
+<td style="text-align: right;"><code>+9.86M</code></td>
+<td style="text-align: right;"><code>-7.34M</code></td>
+<td style="text-align: right;"><code>4.79M</code></td>
+<td style="text-align: right;"><code>-3.8%</code></td>
+<td style="text-align: right;"><code>+$50.0B</code></td>
+</tr>
+<tr class="even">
+<td>Offers frozen (diagnostic)</td>
+<td style="text-align: right;"><code>+4.31M</code></td>
+<td style="text-align: right;"><code>+5.43M</code></td>
+<td style="text-align: right;"><code>-0.97M</code></td>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>-5.2%</code></td>
+<td style="text-align: right;"><code>+$41.9B</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Reasonable multipliers move the ESI loss only between <code>-3.1M</code> and <code>-4.0M</code>, against CBO’s <code>-2.1M</code> for 2028 (S. 3385). Most of the gap comes from the permanent offer slope the temporary run inherits (about 2x CBO’s), not from the temporariness multiplier.</li>
+<li>The m = 1 row reproduces the permanent-extension score exactly, a built-in consistency check.</li>
+<li>This row inherits the permanent offer slope; it is not an independent test of temporariness.</li>
+</ul>
+</div>
 </section>
 <section id="ladder" class="slide level2">
 <h2>What is being tested against what?</h2>
@@ -1033,18 +1136,18 @@ Mike Konczal | Living Methodology &amp; Results Deck
 <div class="column" style="width:49%;">
 <h3 id="where-prompt-hits">Where PROMPT hits</h3>
 <ul>
-<li><strong>ACA enhanced subsidies (insured):</strong> <code>+3.21M</code> permanent vs. CBO <code>+3.4M</code>; <code>+3.91M</code> temporary vs. CBO <code>+4.0M</code>. Reproduces CBO’s counterintuitive result that temporary insures <em>more</em> people than permanent.</li>
-<li><strong>P.L. 119-21 Medicaid cuts (matched scope):</strong> <code>-5.26M</code> insured vs. CBO <code>-6.0M</code> (work rules + 6-month checks).</li>
-<li><strong>Medicare Buy-In (55+):</strong> <code>2.68M</code> enroll and <code>+0.99M</code> insured, inside Urban/RAND studies (<code>+0.2M</code> to <code>+1.0M</code>).</li>
-<li><strong>Mechanical &amp; cross-section checks:</strong> Silver-load pricing <code>+10.6%</code> vs. <code>+11.4%</code>; ACS age mix <code>36.2%</code> vs. <code>35.3%</code>; 2023 Family Glitch total insured <code>+0.33M</code> vs. CBO <code>+0.44M</code> (though nongroup <code>+0.45M</code> and ESI <code>-0.09M</code> miss CBO’s <code>+0.99M</code> and <code>-0.66M</code>).</li>
+<li><strong>ACA enhanced subsidies (insured):</strong> <code>+3.16M</code> permanent vs. CBO <code>+3.4M</code>; <code>+3.88M</code> temporary vs. CBO <code>+4.0M</code>. Reproduces CBO’s counterintuitive result that temporary insures <em>more</em> people than permanent.</li>
+<li><strong>P.L. 119-21 Medicaid cuts (matched scope):</strong> <code>-5.27M</code> insured vs. CBO <code>-6.0M</code> (work rules + 6-month checks); not held out (CBO 61837 inputs).</li>
+<li><strong>Medicare Buy-In (55+):</strong> <code>2.77M</code> enroll and <code>+1.02M</code> insured, just above Urban/RAND studies (<code>+0.2M</code> to <code>+1.0M</code>): a narrow miss (v0.2.0 was <code>+0.99M</code>).</li>
+<li><strong>Mechanical &amp; cross-section checks:</strong> Silver-load pricing <code>+10.8%</code> vs. <code>+11.4%</code>; ACS age mix <code>36.2%</code> vs. <code>35.3%</code> (v0.2.0 check); 2023 Family Glitch total insured <code>+0.33M</code> vs. CBO <code>+0.44M</code> (though nongroup <code>+0.44M</code> and ESI <code>-0.09M</code> miss CBO’s <code>+0.99M</code> and <code>-0.66M</code>).</li>
 </ul>
 </div><div class="column" style="width:49%;">
 <h3 id="where-prompt-misses">Where PROMPT misses</h3>
 <ul>
-<li><strong>Employer offer drops are ~2x too large:</strong> Permanent ePTC ESI falls <code>-7.30M</code> (vs. CBO <code>-3.5M</code> / Urban <code>-3.2M</code>); Public Option ESI falls <code>-6.44M</code> (vs. <code>&lt;0.5M</code> in Urban/RAND).</li>
-<li><strong>2026 year-one inertia:</strong> Predicts <code>-26.5%</code> individual-market drop vs. <code>-18.0%</code> observed in KFF June filings; 150-300% FPL declines (<code>-32%</code> to <code>-41%</code>) are <code>4-8x</code> observed OEP declines (<code>-5%</code> to <code>-7.5%</code>).</li>
-<li><strong>Weak Medicaid-to-ESI switching &amp; Arkansas work rules:</strong> Unwinding sends <code>4.1%</code> to ESI vs. KFF <code>30.2%</code>; Family Glitch ESI falls <code>-0.09M</code> vs. CBO <code>-0.66M</code>; 2018 Arkansas work rules cut <code>75.8%</code> of targeted adults vs. Sommers <code>~25%</code>.</li>
-<li><strong>Silver loading &amp; benchmark premiums:</strong> Overshoots 250-400% FPL entry (<code>+52.3%</code> vs. <code>+8%-14%</code>); ePTC benchmark silver falls <code>-4.0%</code> to <code>-5.1%</code> vs. CBO <code>-7.6%</code> to <code>-9.0%</code>.</li>
+<li><strong>Employer offer drops are ~2x too large:</strong> Permanent ePTC ESI falls <code>-7.34M</code> (vs. CBO <code>-3.5M</code> / Urban <code>-3.2M</code>); Public Option ESI falls <code>-6.53M</code> (vs. <code>&lt;0.5M</code> in Urban/RAND).</li>
+<li><strong>2026 year-one inertia:</strong> Predicts <code>-26.2%</code> individual-market drop vs. <code>-18.0%</code> (KFF June); v0.2.0-era exploratory runs put 150-300% FPL declines (<code>-32%</code> to <code>-41%</code>) at <code>4-8x</code> observed (<code>-5%</code> to <code>-7.5%</code>).</li>
+<li><strong>Weak Medicaid-to-ESI switching &amp; Arkansas work rules:</strong> Unwinding sends <code>3.8%</code> to ESI vs. KFF <code>30.2%</code>; Family Glitch ESI falls <code>-0.09M</code> vs. CBO <code>-0.66M</code>; 2018 Arkansas work rules cut <code>75.9%</code> of targeted adults vs. Sommers <code>~25%</code>.</li>
+<li><strong>Silver loading &amp; benchmark premiums:</strong> Overshoots 250-400% FPL entry (<code>+49.8%</code> vs. <code>+8-14%</code>); ePTC benchmark silver falls <code>-3.8%</code> to <code>-4.6%</code> vs. CBO <code>-7.6%</code> to <code>-9.0%</code>.</li>
 </ul>
 </div></div>
 </section>
@@ -1052,24 +1155,27 @@ Mike Konczal | Living Methodology &amp; Results Deck
 <h2>Reality checks: setting dials vs. real history</h2>
 <div class="svg-wrap">
 <svg viewbox="0 0 1140 494" width="100%">
-<circle cx="14" cy="14" r="6.5" fill="#0f5c66"></circle><text x="27" y="19" font-family="Jost, sans-serif" font-size="14" font-weight="600" fill="#0f5c66">PROMPT (v0.2)</text> <rect x="175" y="8" width="22" height="12" fill="#e3f0f1" stroke="#8b95a0" /><line x1="186" y1="6" x2="186" y2="22" stroke="#16191d" stroke-width="2"></line><text x="206" y="19" font-family="Jost, sans-serif" font-size="14" fill="#4e5c5e">Observed result &amp; target band</text> <line x1="345.0" y1="38" x2="345.0" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="345.0" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-60%</text> <line x1="446.7" y1="38" x2="446.7" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="446.7" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-40%</text> <line x1="548.3" y1="38" x2="548.3" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="548.3" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-20%</text> <line x1="650.0" y1="38" x2="650.0" y2="458" stroke="#16191d" stroke-width="1.5"></line> <text x="650.0" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">0%</text> <line x1="751.7" y1="38" x2="751.7" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="751.7" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+20%</text> <line x1="853.3" y1="38" x2="853.3" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="853.3" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+40%</text> <line x1="955.0" y1="38" x2="955.0" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="955.0" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+60%</text> <rect x="0" y="38.0" width="1140" height="24" fill="#f2f6f6" /><text x="8" y="54.0" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">A. SETTING THE DIALS (Academic experiments used to calibrate PROMPT)</text> <text x="0" y="89.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">CommCare ($39/mo price hike)</text> <text x="0" y="106.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">Finkelstein et al. (-27% to -24%)</text> <rect x="512.8" y="83.0" width="15.2" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="520.4" y1="81.0" x2="520.4" y2="103.0" stroke="#16191d" stroke-width="2"></line> <circle cx="512.8" cy="92.0" r="6.5" fill="#0f5c66"></circle> <text x="512.8" y="81.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">-27.0%</text> <text x="969" y="96.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#0f5c66">Fitted (band edge)</text> <text x="0" y="141.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">ACA Marketplace ($120/yr hike)</text> <text x="0" y="158.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">Tebaldi (-5.7% +/-1 pp)</text> <rect x="616.0" y="135.0" width="10.2" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="621.1" y1="133.0" x2="621.1" y2="155.0" stroke="#16191d" stroke-width="2"></line> <circle cx="624.6" cy="144.0" r="6.5" fill="#0f5c66"></circle> <text x="608.6" y="133.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">-5.0%</text> <text x="969" y="148.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#0f5c66">Fitted (near edge)</text> <rect x="0" y="170.0" width="1140" height="24" fill="#e3f0f1" /><text x="8" y="186.0" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">B. TESTING REAL HISTORY (What actually happened in 2018 &amp; 2026; out-of-sample)</text> <text x="0" y="221.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">2026 expiration: all individual market</text> <text x="0" y="238.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">KFF June filings (-18.0%)</text> <rect x="538.2" y="215.0" width="61.0" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="558.5" y1="213.0" x2="558.5" y2="235.0" stroke="#16191d" stroke-width="2"></line> <circle cx="515.4" cy="224.0" r="6.5" fill="#0f5c66"></circle> <text x="515.4" y="213.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">-26.5%</text> <text x="969" y="228.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#d55e00">Overshoots +8.5 pp</text> <text x="0" y="273.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">2026 expiration: Marketplace Feb paid</text> <text x="0" y="290.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">KFF/ASPE Feb paid (-11.9%)</text> <rect x="574.3" y="267.0" width="30.5" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="589.5" y1="265.0" x2="589.5" y2="287.0" stroke="#16191d" stroke-width="2"></line> <circle cx="507.0" cy="276.0" r="6.5" fill="#0f5c66"></circle> <text x="507.0" y="265.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">-28.1%</text> <text x="969" y="280.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#d55e00">Overshoots (inertia)</text> <text x="0" y="325.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">2026 expiration: &gt;400% poverty cliff</text> <text x="0" y="342.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">Families USA OEP (-34.7%)</text> <rect x="370.4" y="319.0" width="101.7" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="473.6" y1="317.0" x2="473.6" y2="339.0" stroke="#16191d" stroke-width="2"></line> <circle cx="490.3" cy="328.0" r="6.5" fill="#0f5c66"></circle> <text x="490.3" y="317.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">-31.4%</text> <text x="969" y="332.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#d55e00">3.3 pp shy</text> <text x="0" y="377.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">2018 silver loading: silver premium jump</text> <text x="0" y="394.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">CMS filings (+11.4% mechanical)</text> <rect x="692.7" y="371.0" width="30.5" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="708.0" y1="369.0" x2="708.0" y2="391.0" stroke="#16191d" stroke-width="2"></line> <circle cx="704.1" cy="380.0" r="6.5" fill="#0f5c66"></circle> <text x="704.1" y="369.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">+10.6%</text> <text x="969" y="384.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#0f5c66">Nails pricing</text> <text x="0" y="429.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">2018 silver loading: 250-400% enrollment</text> <text x="0" y="446.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">Drake et al. (+8% to +14%)</text> <rect x="690.7" y="423.0" width="30.5" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="705.9" y1="421.0" x2="705.9" y2="443.0" stroke="#16191d" stroke-width="2"></line> <circle cx="916.1" cy="432.0" r="6.5" fill="#0f5c66"></circle> <text x="916.1" y="421.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">+52.3%</text> <text x="969" y="436.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#d55e00">Overshoots ~4x</text>
+<circle cx="14" cy="14" r="6.5" fill="#0f5c66"></circle><text x="27" y="19" font-family="Jost, sans-serif" font-size="14" font-weight="600" fill="#0f5c66">PROMPT (v0.2.1)</text> <rect x="175" y="8" width="22" height="12" fill="#e3f0f1" stroke="#8b95a0" /><line x1="186" y1="6" x2="186" y2="22" stroke="#16191d" stroke-width="2"></line><text x="206" y="19" font-family="Jost, sans-serif" font-size="14" fill="#4e5c5e">Observed result &amp; target band</text> <line x1="345.0" y1="38" x2="345.0" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="345.0" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-60%</text> <line x1="446.7" y1="38" x2="446.7" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="446.7" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-40%</text> <line x1="548.3" y1="38" x2="548.3" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="548.3" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-20%</text> <line x1="650.0" y1="38" x2="650.0" y2="458" stroke="#16191d" stroke-width="1.5"></line> <text x="650.0" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">0%</text> <line x1="751.7" y1="38" x2="751.7" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="751.7" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+20%</text> <line x1="853.3" y1="38" x2="853.3" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="853.3" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+40%</text> <line x1="955.0" y1="38" x2="955.0" y2="458" stroke="#e6eeee" stroke-width="1"></line> <text x="955.0" y="478" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+60%</text> <rect x="0" y="38.0" width="1140" height="24" fill="#f2f6f6" /><text x="8" y="54.0" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">A. SETTING THE DIALS (Academic experiments used to calibrate PROMPT)</text> <text x="0" y="89.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">CommCare ($39/mo price hike)</text> <text x="0" y="106.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">Finkelstein et al. (-27% to -24%)</text> <rect x="512.8" y="83.0" width="15.2" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="520.4" y1="81.0" x2="520.4" y2="103.0" stroke="#16191d" stroke-width="2"></line> <circle cx="512.8" cy="92.0" r="6.5" fill="#0f5c66"></circle> <text x="512.8" y="81.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">-27.0%</text> <text x="969" y="96.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#0f5c66">Fitted (band edge)</text> <text x="0" y="141.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">ACA Marketplace ($120/yr hike)</text> <text x="0" y="158.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">Tebaldi (-5.7% +/-1 pp)</text> <rect x="616.0" y="135.0" width="10.2" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="621.1" y1="133.0" x2="621.1" y2="155.0" stroke="#16191d" stroke-width="2"></line> <circle cx="624.7" cy="144.0" r="6.5" fill="#0f5c66"></circle> <text x="608.7" y="133.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">-5.0%</text> <text x="969" y="148.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#0f5c66">Fitted (near edge)</text> <rect x="0" y="170.0" width="1140" height="24" fill="#e3f0f1" /><text x="8" y="186.0" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">B. TESTING REAL HISTORY (What actually happened in 2018 &amp; 2026; out-of-sample)</text> <text x="0" y="221.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">2026 expiration: all individual market</text> <text x="0" y="238.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">KFF June filings (-18.0%)</text> <rect x="538.2" y="215.0" width="61.0" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="558.5" y1="213.0" x2="558.5" y2="235.0" stroke="#16191d" stroke-width="2"></line> <circle cx="516.9" cy="224.0" r="6.5" fill="#0f5c66"></circle> <text x="516.9" y="213.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">-26.2%</text> <text x="969" y="228.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#d55e00">Overshoots +8.2 pp</text> <text x="0" y="273.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">2026 expiration: Marketplace Feb paid</text> <text x="0" y="290.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">KFF/ASPE Feb paid (-11.9%)</text> <rect x="574.3" y="267.0" width="30.5" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="589.5" y1="265.0" x2="589.5" y2="287.0" stroke="#16191d" stroke-width="2"></line> <circle cx="507.5" cy="276.0" r="6.5" fill="#0f5c66"></circle> <text x="507.5" y="265.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">-28.0%</text> <text x="969" y="280.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#d55e00">Overshoots (inertia)</text> <text x="0" y="325.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">2026 expiration: &gt;400% poverty cliff</text> <text x="0" y="342.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">Families USA OEP (-34.7%)</text> <rect x="370.4" y="319.0" width="101.7" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="473.6" y1="317.0" x2="473.6" y2="339.0" stroke="#16191d" stroke-width="2"></line> <circle cx="497.5" cy="328.0" r="6.5" fill="#0f5c66"></circle> <text x="497.5" y="317.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">-30.0%</text> <text x="969" y="332.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#d55e00">4.7 pp shy</text> <text x="0" y="377.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">2018 silver loading: silver premium jump</text> <text x="0" y="394.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">CMS filings (+11.4% mechanical)</text> <rect x="692.7" y="371.0" width="30.5" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="708.0" y1="369.0" x2="708.0" y2="391.0" stroke="#16191d" stroke-width="2"></line> <circle cx="704.7" cy="380.0" r="6.5" fill="#0f5c66"></circle> <text x="704.7" y="369.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">+10.8%</text> <text x="969" y="384.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#0f5c66">Nails pricing</text> <text x="0" y="429.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#16191d">2018 silver loading: 250-400% enrollment</text> <text x="0" y="446.0" font-family="Jost, sans-serif" font-size="12" fill="#4e5c5e">Drake et al. (+8% to +14%)</text> <rect x="690.7" y="423.0" width="30.5" height="18" fill="#e3f0f1" stroke="#8b95a0" /> <line x1="705.9" y1="421.0" x2="705.9" y2="443.0" stroke="#16191d" stroke-width="2"></line> <circle cx="903.0" cy="432.0" r="6.5" fill="#0f5c66"></circle> <text x="903.0" y="421.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">+49.8%</text> <text x="969" y="436.0" font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#d55e00">Overshoots ~4.5x</text>
 </svg>
 </div>
 <div class="footnote" style="font-size: 0.65em; color: #4e5c5e; margin-top: 6px;">
-<p>Note: Addendum 1 backcasts above (<code>-26.5%</code>, <code>-31.4%</code>, <code>+52.3%</code>) come from the Dec 11 pre-D89 build (<code>f410b32</code>). The locked D89 <code>beta = 58.09</code> build shifts them by at most 0.65 pp (<code>-26.5%</code>, <code>-31.3%</code>, <code>+51.7%</code>).</p>
+<p>Note: Backcasts above are from the v0.2.1 build (<code>tier2_backcast_*_v021.csv</code>). The Dec 11 Addendum 1 build (<code>f410b32</code>) gave <code>-26.5%</code>, <code>-31.4%</code>, <code>+52.3%</code>.</p>
 </div>
 </section>
 <section id="policies" class="slide level2">
 <h2>Five major health proposals vs. CBO, Urban, and RAND</h2>
 <div class="svg-wrap">
 <svg viewbox="0 0 1140 484" width="100%">
-<circle cx="14" cy="16" r="7" fill="#0f5c66"></circle><text x="28" y="21" font-family="Jost, sans-serif" font-size="14" font-weight="600" fill="#0f5c66">PROMPT (v0.2)</text> <rect x="175" y="10" width="13" height="13" fill="#16191d" /><text x="196" y="21" font-family="Jost, sans-serif" font-size="14" fill="#16191d">CBO official score</text> <polygon points="355,10 362,17 355,24 348,17" fill="#e0a81e" stroke="#8a6500"></polygon><text x="372" y="21" font-family="Jost, sans-serif" font-size="14" fill="#16191d">Urban HIPSM</text> <rect x="500" y="10" width="24" height="13" fill="#e3f0f1" stroke="#8b95a0" /><text x="532" y="21" font-family="Jost, sans-serif" font-size="14" fill="#4e5c5e">Urban / RAND study range (no CBO score)</text> <line x1="430.6" y1="42" x2="430.6" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="430.6" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-6M</text> <line x1="518.0" y1="42" x2="518.0" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="518.0" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-4M</text> <line x1="605.4" y1="42" x2="605.4" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="605.4" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-2M</text> <line x1="692.8" y1="42" x2="692.8" y2="438" stroke="#16191d" stroke-width="1.5"></line> <text x="692.8" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">0M</text> <line x1="780.2" y1="42" x2="780.2" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="780.2" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+2M</text> <line x1="867.6" y1="42" x2="867.6" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="867.6" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+4M</text> <line x1="955.0" y1="42" x2="955.0" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="955.0" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+6M</text> <text x="0" y="83.0" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">Extend ACA enhanced subsidies (permanent)</text> <text x="0" y="102.0" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">CBO 60437 (+3.4M) &amp; Urban (+4.9M)</text> <line x1="832.9" y1="87.0" x2="841.4" y2="87.0" stroke="#8b95a0" stroke-width="2.2"></line> <rect x="834.9" y="80.5" width="13" height="13" fill="#16191d" /> <text x="841.4" y="113.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">CBO +3.4</text> <polygon points="906.9,79.0 914.9,87.0 906.9,95.0 898.9,87.0" fill="#e0a81e" stroke="#8a6500"></polygon> <text x="898.9" y="73.0" text-anchor="start" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#8a6500">Urban +4.9</text> <circle cx="832.9" cy="87.0" r="7" fill="#0f5c66"></circle> <text x="840.9" y="73.0" text-anchor="end" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT +3.21</text> <text x="969" y="92.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#0f5c66">Within 0.2M of CBO</text> <line x1="0" y1="126.0" x2="1140" y2="126.0" stroke="#eef3f3"></line> <text x="0" y="161.0" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">Extend ACA enhanced subsidies (through 2028)</text> <text x="0" y="180.0" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">CBO S. 3385 2028 peak (+4.0M)</text> <line x1="863.5" y1="165.0" x2="867.6" y2="165.0" stroke="#8b95a0" stroke-width="2.2"></line> <rect x="861.1" y="158.5" width="13" height="13" fill="#16191d" /> <text x="867.6" y="191.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">CBO +4.0</text> <circle cx="863.5" cy="165.0" r="7" fill="#0f5c66"></circle> <text x="863.5" y="151.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT +3.91</text> <text x="969" y="170.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#0f5c66">Within 0.1M of CBO</text> <line x1="0" y1="204.0" x2="1140" y2="204.0" stroke="#eef3f3"></line> <text x="0" y="239.0" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">2025 law: Medicaid work rules &amp; 6-mo checks</text> <text x="0" y="258.0" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">CBO 61837 matched-scope 2034 (-6.0M)</text> <line x1="462.8" y1="243.0" x2="430.6" y2="243.0" stroke="#8b95a0" stroke-width="2.2"></line> <rect x="424.1" y="236.5" width="13" height="13" fill="#16191d" /> <text x="430.6" y="269.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">CBO -6.0</text> <circle cx="462.8" cy="243.0" r="7" fill="#0f5c66"></circle> <text x="462.8" y="229.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT -5.26</text> <text x="969" y="248.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#0f5c66">Within 0.7M of CBO</text> <line x1="0" y1="282.0" x2="1140" y2="282.0" stroke="#eef3f3"></line> <text x="0" y="317.0" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">Public option on ACA Marketplace</text> <text x="0" y="336.0" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">Urban (2020/22) &amp; RAND RR-3153 (no CBO score)</text> <rect x="705.9" y="309.0" width="65.6" height="24" fill="#e3f0f1" stroke="#8b95a0" /> <circle cx="704.2" cy="321.0" r="7" fill="#0f5c66"></circle> <text x="700.2" y="307.0" text-anchor="start" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT +0.26</text> <text x="969" y="326.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#d55e00">Low (large ESI drop)</text> <line x1="0" y1="360.0" x2="1140" y2="360.0" stroke="#eef3f3"></line> <text x="0" y="395.0" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">Medicare Buy-In starting at age 55</text> <text x="0" y="414.0" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">Urban (2021) ~+0.2M to RAND RR-4246 ~+1.0M (no CBO)</text> <rect x="701.5" y="387.0" width="35.0" height="24" fill="#e3f0f1" stroke="#8b95a0" /> <circle cx="736.2" cy="399.0" r="7" fill="#0f5c66"></circle> <text x="732.2" y="385.0" text-anchor="start" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT +0.99</text> <text x="969" y="404.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#0f5c66">Inside Urban/RAND</text>
+<circle cx="14" cy="16" r="7" fill="#0f5c66"></circle><text x="28" y="21" font-family="Jost, sans-serif" font-size="14" font-weight="600" fill="#0f5c66">PROMPT (v0.2.1)</text> <rect x="175" y="10" width="13" height="13" fill="#16191d" /><text x="196" y="21" font-family="Jost, sans-serif" font-size="14" fill="#16191d">CBO official score</text> <polygon points="355,10 362,17 355,24 348,17" fill="#e0a81e" stroke="#8a6500"></polygon><text x="372" y="21" font-family="Jost, sans-serif" font-size="14" fill="#16191d">Urban HIPSM</text> <rect x="500" y="10" width="24" height="13" fill="#e3f0f1" stroke="#8b95a0" /><text x="532" y="21" font-family="Jost, sans-serif" font-size="14" fill="#4e5c5e">Urban / RAND study range (no CBO score)</text> <line x1="430.6" y1="42" x2="430.6" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="430.6" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-6M</text> <line x1="518.0" y1="42" x2="518.0" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="518.0" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-4M</text> <line x1="605.4" y1="42" x2="605.4" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="605.4" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">-2M</text> <line x1="692.8" y1="42" x2="692.8" y2="438" stroke="#16191d" stroke-width="1.5"></line> <text x="692.8" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">0M</text> <line x1="780.2" y1="42" x2="780.2" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="780.2" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+2M</text> <line x1="867.6" y1="42" x2="867.6" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="867.6" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+4M</text> <line x1="955.0" y1="42" x2="955.0" y2="438" stroke="#e6eeee" stroke-width="1"></line> <text x="955.0" y="460" text-anchor="middle" font-family="Jost, sans-serif" font-size="13" fill="#4e5c5e">+6M</text> <text x="0" y="83.0" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">Extend ACA enhanced subsidies (permanent)</text> <text x="0" y="102.0" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">CBO 60437 (+3.4M) &amp; Urban (+4.9M)</text> <line x1="830.9" y1="87.0" x2="841.4" y2="87.0" stroke="#8b95a0" stroke-width="2.2"></line> <rect x="834.9" y="80.5" width="13" height="13" fill="#16191d" /> <text x="841.4" y="113.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">CBO +3.4</text> <polygon points="906.9,79.0 914.9,87.0 906.9,95.0 898.9,87.0" fill="#e0a81e" stroke="#8a6500"></polygon> <text x="898.9" y="73.0" text-anchor="start" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#8a6500">Urban +4.9</text> <circle cx="830.9" cy="87.0" r="7" fill="#0f5c66"></circle> <text x="838.9" y="73.0" text-anchor="end" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT +3.16</text> <text x="969" y="92.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#0f5c66">0.24M below CBO</text> <line x1="0" y1="126.0" x2="1140" y2="126.0" stroke="#eef3f3"></line> <text x="0" y="161.0" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">Extend ACA enhanced subsidies (through 2028)</text> <text x="0" y="180.0" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">CBO S. 3385 2028 peak (+4.0M)</text> <line x1="862.3" y1="165.0" x2="867.6" y2="165.0" stroke="#8b95a0" stroke-width="2.2"></line> <rect x="861.1" y="158.5" width="13" height="13" fill="#16191d" /> <text x="867.6" y="191.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">CBO +4.0</text> <circle cx="862.3" cy="165.0" r="7" fill="#0f5c66"></circle> <text x="862.3" y="151.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT +3.88</text> <text x="969" y="170.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#0f5c66">0.12M below CBO</text> <line x1="0" y1="204.0" x2="1140" y2="204.0" stroke="#eef3f3"></line> <text x="0" y="239.0" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">2025 law: Medicaid work rules &amp; 6-mo checks</text> <text x="0" y="258.0" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">CBO 61837 matched-scope 2034 (-6.0M)</text> <line x1="462.4" y1="243.0" x2="430.6" y2="243.0" stroke="#8b95a0" stroke-width="2.2"></line> <rect x="424.1" y="236.5" width="13" height="13" fill="#16191d" /> <text x="430.6" y="269.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">CBO -6.0</text> <circle cx="462.4" cy="243.0" r="7" fill="#0f5c66"></circle> <text x="462.4" y="229.0" text-anchor="middle" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT -5.27</text> <text x="969" y="248.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#0f5c66">0.73M short of CBO*</text> <line x1="0" y1="282.0" x2="1140" y2="282.0" stroke="#eef3f3"></line> <text x="0" y="317.0" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">Public option on ACA Marketplace</text> <text x="0" y="336.0" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">Urban (2020/22) &amp; RAND RR-3153 (no CBO score)</text> <rect x="705.9" y="309.0" width="65.6" height="24" fill="#e3f0f1" stroke="#8b95a0" /> <circle cx="705.0" cy="321.0" r="7" fill="#0f5c66"></circle> <text x="701.0" y="307.0" text-anchor="start" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT +0.28</text> <text x="969" y="326.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#d55e00">Low (large ESI drop)</text> <line x1="0" y1="360.0" x2="1140" y2="360.0" stroke="#eef3f3"></line> <text x="0" y="395.0" font-family="Jost, sans-serif" font-size="14.5" font-weight="600" fill="#16191d">Medicare Buy-In starting at age 55</text> <text x="0" y="414.0" font-family="Jost, sans-serif" font-size="12.5" fill="#4e5c5e">Urban (2021) ~+0.2M to RAND RR-4246 ~+1.0M (no CBO)</text> <rect x="701.5" y="387.0" width="35.0" height="24" fill="#e3f0f1" stroke="#8b95a0" /> <circle cx="737.3" cy="399.0" r="7" fill="#0f5c66"></circle> <text x="733.3" y="385.0" text-anchor="start" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT +1.02</text> <text x="969" y="404.0" font-family="Jost, sans-serif" font-size="13.5" font-weight="600" fill="#d55e00">Just above range</text>
 </svg>
+</div>
+<div class="footnote" style="font-size: 0.65em; color: #4e5c5e; margin-top: 6px;">
+<p>*Not held out: the P.L. 119-21 row uses CBO 61837 administrative-loss inputs (10% churn, 70% procedural share, procedural ratio 1).</p>
 </div>
 </section>
 <section id="eptc-anatomy" class="slide level2">
 <h2>Under the hood on enhanced ACA subsidies</h2>
-<p>PROMPT matches CBO on total newly insured (<code>+3.21M</code> vs. <code>+3.4M</code>), but drops roughly twice as much employer coverage (<code>-7.30M</code> vs. <code>-3.5M</code>) and lowers benchmark premiums closer to Urban (<code>-4.0%</code> vs. <code>-5.7%</code>) than CBO (<code>-7.6%</code>).</p>
+<p>PROMPT comes close to CBO on total newly insured (<code>+3.16M</code> vs. <code>+3.4M</code>), but drops roughly twice as much employer coverage (<code>-7.34M</code> vs. <code>-3.5M</code>) and lowers benchmark premiums closer to Urban (<code>-3.8%</code> vs. <code>-5.7%</code>) than CBO (<code>-7.6%</code>).</p>
 <table class="caption-top" style="width:100%;">
 <colgroup>
 <col style="width: 16%">
@@ -1083,7 +1189,7 @@ Mike Konczal | Living Methodology &amp; Results Deck
 <th>Measure</th>
 <th style="text-align: right;">CBO 60437 / 61734</th>
 <th style="text-align: right;">Urban HIPSM (2025)</th>
-<th style="text-align: right;">PROMPT (v0.2)</th>
+<th style="text-align: right;">PROMPT (v0.2.1)</th>
 <th>Read</th>
 </tr>
 </thead>
@@ -1092,21 +1198,21 @@ Mike Konczal | Living Methodology &amp; Results Deck
 <td><strong>Total Insured (M)</strong></td>
 <td style="text-align: right;"><code>+3.4</code></td>
 <td style="text-align: right;"><code>+4.9</code></td>
-<td style="text-align: right;"><strong><code>+3.21</code></strong></td>
-<td>Within 0.2M of CBO</td>
+<td style="text-align: right;"><strong><code>+3.16</code></strong></td>
+<td>0.24M below CBO</td>
 </tr>
 <tr class="even">
 <td><strong>ACA Marketplace (M)</strong></td>
 <td style="text-align: right;"><code>+6.9</code></td>
 <td style="text-align: right;"><code>+7.3</code></td>
-<td style="text-align: right;"><strong><code>+9.87</code></strong></td>
+<td style="text-align: right;"><strong><code>+9.86</code></strong></td>
 <td>Inflated by employer drops</td>
 </tr>
 <tr class="odd">
 <td><strong>Employer Coverage (M)</strong></td>
 <td style="text-align: right;"><code>-3.5</code></td>
 <td style="text-align: right;"><code>-3.2</code></td>
-<td style="text-align: right;"><strong><code>-7.30</code></strong></td>
+<td style="text-align: right;"><strong><code>-7.34</code></strong></td>
 <td>~2x CBO &amp; Urban (top v0.3 fix)</td>
 </tr>
 <tr class="even">
@@ -1114,20 +1220,20 @@ Mike Konczal | Living Methodology &amp; Results Deck
 <td style="text-align: right;"><code>+0.5</code></td>
 <td style="text-align: right;"><code>+0.4</code></td>
 <td style="text-align: right;"><strong><code>+0.17</code></strong></td>
-<td>Matches only on ESI-priority (<code>+0.54M</code>)</td>
+<td>Matches only on ESI-priority (<code>+0.55M</code>)</td>
 </tr>
 <tr class="odd">
 <td><strong>Benchmark Silver Prem.</strong></td>
 <td style="text-align: right;"><code>-7.6%</code></td>
 <td style="text-align: right;"><code>-5.7%</code></td>
-<td style="text-align: right;"><strong><code>-4.0%</code></strong></td>
+<td style="text-align: right;"><strong><code>-3.8%</code></strong></td>
 <td>Closer to Urban than CBO</td>
 </tr>
 <tr class="even">
 <td><strong>1-Yr Net Federal Cost</strong></td>
 <td style="text-align: right;"><code>+$35.0B</code> (10-yr avg)</td>
 <td style="text-align: right;">n/a</td>
-<td style="text-align: right;"><strong><code>+$49.7B</code></strong> (2026 $)</td>
+<td style="text-align: right;"><strong><code>+$50.0B</code></strong> (2026 $)</td>
 <td>High via MKT surge + smaller prem. drop</td>
 </tr>
 </tbody>
@@ -1160,48 +1266,48 @@ Mike Konczal | Living Methodology &amp; Results Deck
 <tbody>
 <tr class="odd">
 <td><strong>Permanent ePTC</strong></td>
-<td style="text-align: right;"><code>+3.21M</code></td>
-<td style="text-align: right;"><code>+9.87M</code></td>
-<td style="text-align: right;"><code>-7.30M</code></td>
-<td style="text-align: right;"><code>-4.0%</code></td>
-<td style="text-align: right;"><strong><code>+$49.7B</code></strong></td>
-<td><code>+$67.1B</code> PTC; <code>-$19.1B</code> ESI tax gain</td>
+<td style="text-align: right;"><code>+3.16M</code></td>
+<td style="text-align: right;"><code>+9.86M</code></td>
+<td style="text-align: right;"><code>-7.34M</code></td>
+<td style="text-align: right;"><code>-3.8%</code></td>
+<td style="text-align: right;"><strong><code>+$50.0B</code></strong></td>
+<td><code>+$67.4B</code> PTC; <code>-$19.1B</code> ESI tax gain</td>
 </tr>
 <tr class="even">
 <td><strong>3-Year ePTC (2028)</strong></td>
-<td style="text-align: right;"><code>+3.91M</code></td>
-<td style="text-align: right;"><code>+7.61M</code></td>
-<td style="text-align: right;"><code>-3.92M</code></td>
-<td style="text-align: right;"><code>-5.1%</code></td>
-<td style="text-align: right;"><strong><code>+$45.3B</code></strong></td>
+<td style="text-align: right;"><code>+3.88M</code></td>
+<td style="text-align: right;"><code>+7.51M</code></td>
+<td style="text-align: right;"><code>-3.81M</code></td>
+<td style="text-align: right;"><code>-4.6%</code></td>
+<td style="text-align: right;"><strong><code>+$46.3B</code></strong></td>
 <td>Smaller ESI drop -&gt; higher insured</td>
 </tr>
 <tr class="odd">
 <td><strong>P.L. 119-21 WR + RD</strong></td>
-<td style="text-align: right;"><code>-5.26M</code></td>
+<td style="text-align: right;"><code>-5.27M</code></td>
 <td style="text-align: right;"><code>+0.05M</code></td>
-<td style="text-align: right;"><code>+0.11M</code></td>
+<td style="text-align: right;"><code>+0.10M</code></td>
 <td style="text-align: right;"><code>-0.1%</code></td>
 <td style="text-align: right;"><strong><code>-$57.0B</code></strong></td>
 <td><code>-$57.1B</code> Medicaid cuts; credit bar</td>
 </tr>
 <tr class="even">
 <td><strong>Public Option (MKT)</strong></td>
-<td style="text-align: right;"><code>+0.26M</code></td>
-<td style="text-align: right;"><code>+2.23M</code></td>
-<td style="text-align: right;"><code>-6.44M</code></td>
-<td style="text-align: right;"><code>-18.1%</code></td>
-<td style="text-align: right;"><strong><code>-$34.2B</code></strong></td>
-<td><code>-$17.3B</code> PTC + <code>-$15.6B</code> ESI tax</td>
+<td style="text-align: right;"><code>+0.28M</code></td>
+<td style="text-align: right;"><code>+2.29M</code></td>
+<td style="text-align: right;"><code>-6.53M</code></td>
+<td style="text-align: right;"><code>-18.0%</code></td>
+<td style="text-align: right;"><strong><code>-$33.9B</code></strong></td>
+<td><code>-$16.8B</code> PTC + <code>-$15.8B</code> ESI tax</td>
 </tr>
 <tr class="odd">
 <td><strong>Medicare Buy-In (55+)</strong></td>
-<td style="text-align: right;"><code>+0.99M</code></td>
-<td style="text-align: right;"><code>-1.32M</code></td>
+<td style="text-align: right;"><code>+1.02M</code></td>
+<td style="text-align: right;"><code>-1.37M</code></td>
 <td style="text-align: right;"><code>-0.35M</code></td>
-<td style="text-align: right;"><code>-0.3%</code></td>
-<td style="text-align: right;"><strong><code>+$9.4B</code></strong></td>
-<td><code>2.68M</code> enroll; <code>+$9.7B</code> buy-in PTC</td>
+<td style="text-align: right;"><code>+0.0%</code></td>
+<td style="text-align: right;"><strong><code>+$9.9B</code></strong></td>
+<td><code>2.77M</code> enroll; <code>+$10.2B</code> buy-in PTC</td>
 </tr>
 </tbody>
 </table>
@@ -1211,11 +1317,11 @@ Mike Konczal | Living Methodology &amp; Results Deck
 <h2>Federal cost estimates vs. CBO</h2>
 <ul>
 <li><strong>Baseline gross premium:</strong> Prior base-file check (<code>references/other_model_estimates.md</code>) put modeled 2026 average gross Marketplace premium at <code>$737/mo</code> vs. CMS PY2026 Table 5 <code>$741/mo</code> (not yet logged to a saved scorecard CSV).</li>
-<li><strong>Enhanced credits (<code>+$49.7B</code> perm / <code>+$45.3B</code> temp vs. CBO <code>+$35.0B</code> / <code>+$27.6B</code>):</strong> Run <code>+42%</code> high on permanent and <code>+64%</code> high on temporary for two main structural reasons, and timing makes the permanent gap <em>larger</em>, not smaller:
+<li><strong>Enhanced credits (<code>+$50.0B</code> perm / <code>+$46.3B</code> temp vs. CBO <code>+$35.0B</code> / <code>+$27.6B</code>):</strong> Run <code>+43%</code> high on permanent and <code>+68%</code> high on temporary for two main structural reasons, and timing makes the permanent gap <em>larger</em>, not smaller:
 <ol type="1">
 <li>Over-active employer drops push <code>+9.9M</code> into subsidized Marketplace (vs. CBO <code>+6.9M</code>).</li>
-<li>Smaller benchmark silver drop (<code>-4.0%</code> vs. <code>-7.6%</code>) leaves per-enrollee credits ~3.5% higher across all ~20M enrollees (<code>~$5B-$7B/yr</code>).</li>
-<li><strong>Timing &amp; nominal growth:</strong> CBO’s <code>$35.0B</code> is a 10-year <em>nominal</em> FY26-35 average pulled up by later-year inflation (<code>$43.9B</code> by FY35 vs. <code>$23.4B</code> in FY26 and <code>$30.4B-$31.9B</code> in FY27-28). Comparing 2026 dollars to CBO’s early full years widens the permanent overshoot to <code>+56%-64%</code>. (For S. 3385, FY26 phase-in pulls the 3-year average slightly below its <code>$30B</code> FY27-28 peak, leaving PROMPT <code>+51%</code> above peak years.)</li>
+<li>Smaller benchmark silver drop (<code>-3.8%</code> vs. <code>-7.6%</code>) leaves per-enrollee credits ~4% higher across all ~20M enrollees (<code>~$5B-$7B/yr</code>, a v0.2.0-era rough estimate).</li>
+<li><strong>Timing &amp; nominal growth:</strong> CBO’s <code>$35.0B</code> is a 10-year <em>nominal</em> FY26-35 average pulled up by later-year inflation (<code>$43.9B</code> by FY35 vs. <code>$23.4B</code> in FY26 and <code>$30.4B-$31.9B</code> in FY27-28). Comparing 2026 dollars to CBO’s early full years widens the permanent overshoot to <code>+57%-65%</code>. (For S. 3385, FY26 phase-in pulls the 3-year average slightly below its <code>$30B</code> FY27-28 peak, leaving PROMPT <code>+54%</code> above peak years.)</li>
 </ol></li>
 <li><strong>P.L. 119-21 (<code>-$57.0B</code> in 2026 $ vs. CBO <code>-$37.5B</code> 10-yr nominal avg / <code>~-$47B</code> FY27-34 active-yr nominal avg):</strong> Comparing 2026 dollars to nominal 2027-34 averages likewise understates the real-dollar gap.</li>
 </ul>
@@ -1265,24 +1371,24 @@ Mike Konczal | Living Methodology &amp; Results Deck
 </tbody>
 </table>
 <div class="footnote" style="font-size: 0.65em; color: #4e5c5e; margin-top: 8px;">
-<p>Provenance: Frozen on Dec 11, 2026 (<code>f410b32</code>, pre-D89 build) and kept locked as preregistered. The Dec 12 D89 <code>beta = 58.09</code> build (<code>prospective_2027_newL_ungraded.csv</code>) gives <code>14.58M</code>, <code>17.79M</code>, IA <code>-40.5%</code>, MT <code>-33.4%</code>, NE <code>-33.6%</code>.</p>
+<p>Provenance: Frozen on Dec 11, 2026 (<code>f410b32</code>, pre-D89 build), kept locked as preregistered and graded as made. The v0.2.1 build’s ungraded re-forecast (<code>prospective_2027_v021_ungraded.csv</code>) gives <code>14.58M</code>, <code>17.83M</code>, IA <code>-40.7%</code>, MT <code>-33.5%</code>, NE <code>-33.6%</code>.</p>
 </div>
 </section>
 <section id="next" class="slide level2">
 <h2>Where we go next (v0.3 priorities)</h2>
-<p>The v0.2 prototype is locked and verified. Our testing points cleanly to four targeted upgrades for v0.3:</p>
+<p>The v0.2.1 calibration is locked (branch <code>v0.2.1-remove-cbo-fits</code>, not yet merged or tagged). Our testing points cleanly to four targeted upgrades for v0.3:</p>
 <ol type="1">
 <li><strong>Tame employer offer drop-off (<code>11_employer_offers.R</code>):</strong> Decompose firm offer drops vs. voluntary worker switching on <code>eptc_perm</code> first, then audit firm-size offer slopes and compensating-variation scaling.</li>
 <li><strong>Fix voluntary Medicaid-to-ESI switching (<code>04_utility.R</code>, <code>08_family_utility.R</code>):</strong> Understand why Medicaid unwinding and expansion send too few adults into employer coverage when offers are fixed.</li>
 <li><strong>Add year-one auto-renewal inertia (<code>15_transition.R</code>):</strong> Separate steady-state elasticities from year-one switching friction so large price shocks like 2026 don’t overshoot below 400% FPL.</li>
-<li><strong>SIPP monthly hours volatility (<code>17_switches.R</code>):</strong> Replace CBO’s uniform 1:1 procedural ratio with actual SIPP-imputed monthly hours volatility (both to address the Arkansas work-requirement miss, <code>75.8%</code> vs. Sommers <code>~25%</code>, and to align the national work-requirement denominator with Urban’s SIPP model).</li>
+<li><strong>SIPP monthly hours volatility (<code>17_switches.R</code>):</strong> Replace CBO’s uniform 1:1 procedural ratio with actual SIPP-imputed monthly hours volatility (both to address the Arkansas work-requirement miss, <code>75.9%</code> vs. Sommers <code>~25%</code>, and to align the national work-requirement denominator with Urban’s SIPP model).</li>
 </ol>
 
 </section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
-<p>PROMPT v0.2 (Literature-Calibrated Steady-State Prototype)</p>
+<p>PROMPT v0.2.1 (Literature-Calibrated Steady-State Prototype)</p>
 </div>
 </div></div>
 
