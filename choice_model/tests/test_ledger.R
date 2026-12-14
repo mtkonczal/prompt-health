@@ -131,7 +131,7 @@ if (file.exists(bf)) {
 
 # ---- Part 3: full model (LEDGER_FULL=1) ---------------------------------------------------------------------------------------------------------
 if (nzchar(Sys.getenv("LEDGER_FULL"))) {
-  prm <- cm_params(preset = "s14"); sch <- applicable_pct_schedules()
+  prm <- cm_params(); sch <- applicable_pct_schedules()
   cat("calibrating the base (one time)...\n")
   bc <- calibrate_baseline(readRDS(bf), prm, sch$current_law_2026, p_file = bf)
   out <- score_policy(bc, list(label = "enhanced", sched_scen = sch$enhanced, premium_loop = "solve"))

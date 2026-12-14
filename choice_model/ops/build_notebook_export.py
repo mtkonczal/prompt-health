@@ -71,11 +71,10 @@ code = ["choice_model/config/v02_literature.R"] + sorted(
     str(p.relative_to(ROOT)) for p in (ROOT / "choice_model/R").glob("[0-9]*.R")
 ) + ["choice_model/scorecard/run_scorecard.R", "choice_model/scorecard/run_historical_tests.R"]
 head = [
-    f"# PROMPT v0.2.1 CORE CHOICE-MODEL R CODEBASE ({len(code)} files, concatenated for AI / NotebookLM inspection)",
+    f"# PROMPT v0.2.2 CORE CHOICE-MODEL R CODEBASE ({len(code)} files, concatenated for AI / code inspection)",
     "# Scope: choice_model/config/v02_literature.R, choice_model/R/*, and the two scorecard runners.",
-    "# Omitted: base_file/R/, data_build/, choice_model/validation_v2/, render_report.R, the retired A config, and tests.",
-    "# Note: 00_params.R header comments describe pre-v0.2 indirect inference / d72 defaults; locked PROMPT is defined",
-    "# by v02_literature.R (v0.2.1: beta 58.50, theta 0, BDS-based offer_temp_mult; no parameter fit to a CBO score).",
+    "# Omitted: base_file/R/, data_build/, choice_model/validation_v2/, render_report.R, and tests.",
+    "# Locked PROMPT is defined by v02_literature.R (v0.2.1/v0.2.2: beta 58.50, theta 0, BDS-based offer_temp_mult; no parameter fit to a CBO score).",
     "",
 ]
 body = [f"\n{RULE}\nFILE: {f}\n{RULE}\n{read(f).rstrip()}\n" for f in code]
@@ -92,4 +91,41 @@ note = ("# PROMPT Working Rules, HISIM2 Reference Spec & Outside Model Estimates
     note + "".join(f"\n{RULE}\nFILE: {f}\n{RULE}\n{read(f).rstrip()}\n" for f in spec))
 
 shutil.copyfile(ROOT / "healthcare_model_slides.pdf", OUT / "04_healthcare_model_slides.pdf")
-print(f"Wrote {OUT}: 01, 02 ({len(code)} code files), 03 ({len(spec)} files), 04")
+
+# ---- 05: Plain-English narrative & v0.2.1 scientific-integrity story (ideal for NotebookLM podcasts/slides/flashcards) ----
+def extract_report_prose():
+    page = read("prompt_v02_report.html")
+    blocks = re.findall(r'<div class="prose">(.*?)</div>', page, flags=re.S)
+    out = []
+    for b in blocks:
+        t = re.sub(r"<h2[^>]*>(.*?)</h2>", r"\n## \1\n", b, flags=re.S)
+        t = re.sub(r"<h3[^>]*>(.*?)</h3>", r"\n### \1\n", t, flags=re.S)
+        t = re.sub(r"<li[^>]*>(.*?)</li>", r"- \1\n", t, flags=re.S)
+        t = re.sub(r"<p[^>]*>(.*?)</p>", r"\1\n\n", t, flags=re.S)
+        t = html.unescape(re.sub(r"<[^>]+>", "", t))
+        t = re.sub(r"\n{3,}", "\n\n", t).strip()
+        if t:
+            out.append(t)
+    return "\n\n---\n\n".join(out)
+
+narr_files = [
+    "README.md",
+    "docs/offer_temp_mult_derivation.md",
+    "docs/prereg_v021_remove_cbo_fits.md",
+    "docs/v021_decisions.md",
+]
+p05 = [
+    "# PROMPT v0.2.2: Plain-English Narrative, Policy Walkthroughs & Scientific-Integrity Story",
+    "",
+    "> **NotebookLM tip:** Upload files `01`, `03`, `04`, and `05` for podcasts, slideshows, and flashcards. Omit `02_PROMPT_CODEBASE.txt` unless you specifically want code debugging.",
+    "",
+    RULE,
+    "SECTION: Plain-English Report Narrative (extracted from prompt_v02_report.html)",
+    RULE,
+    extract_report_prose(),
+    "",
+]
+for rel in narr_files:
+    p05.append(f"\n{RULE}\nFILE: {rel}\n{RULE}\n{read(rel).rstrip()}\n")
+(OUT / "05_PROMPT_NARRATIVE_AND_V021_STORY.md").write_text("\n".join(p05))
+print(f"Wrote {OUT}: 01, 02 ({len(code)} code files), 03 ({len(spec)} files), 04, 05 (narrative + {len(narr_files)} docs)")

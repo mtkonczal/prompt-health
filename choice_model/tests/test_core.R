@@ -98,21 +98,16 @@ project_ptc_income(d, pp)
 ok(near(d$fpl_proj, c(100, 260, 260, 450)) && identical(d$ptc_reporter, c(TRUE, TRUE, FALSE, FALSE)),
    "project_ptc_income: legacy rule clamps NOW_MRKS reporters' annual income to 100-400%")
 
-# ---- 2021 utility form: expected log utility (session 7) ----
-p19 <- cm_params(preset = "s14")
-ok(p19$utility_form == "2019" && p19$beta == 1.05e-3, "cm_params: s14 uses the 2019 form and its fitted beta")
-# Historical Session 14 and P2 presets.
-ok(isTRUE(p19$real_plans) && isTRUE(p19$silver_load) && p19$un_debt_theta == 0.030 && p19$offer_kappa == 2.45e-4 && p19$offer_kappa_temp == 9.75e-5 &&
-     isTRUE(p19$mcd_credit_bar) && isTRUE(p19$off_dominance),
-   "cm_params: s14 preserves real plans, silver loading, theta 0.030, kappa 2.45e-4 / 9.75e-5, M4 and O4")
-pP2 <- cm_params(preset = "p2")
-ok(!isTRUE(pP2$real_plans) && !isTRUE(pP2$silver_load) && pP2$beta == 6.5e-4 && pP2$un_debt_theta == 0.08 &&
-     pP2$offer_kappa == 1.879e-4 && identical(pP2$tier_prem_ratio, c(B = 0.80, S = 1.00, G = 1.05)) &&
-     !isTRUE(pP2$mcd_credit_bar) && !isTRUE(pP2$off_dominance),
-   "cm_params: preset p2 restores P2 (representative plans, one premium factor, no M4/O4)")
+# ---- 2021 utility form and v02 constructor defaults ----
+pDef <- cm_params()
+ok(pDef$utility_form == "2021" && isTRUE(pDef$real_plans) && isTRUE(pDef$silver_load) &&
+     pDef$un_debt_theta == 0 && isTRUE(pDef$mcd_credit_bar) && isTRUE(pDef$off_dominance) &&
+     isTRUE(pDef$fam_obs_tie2) && isTRUE(pDef$fam_pub_dominance),
+   "cm_params: default v02 preset enables 2021 log utility, real plans, silver loading, theta 0, M4, O4, and D87 fixes")
 pOff <- cm_params(real_plans = FALSE, silver_load = FALSE)
-ok(!isTRUE(pOff$real_plans) && !isTRUE(pOff$silver_load) && pOff$beta == cm_params()$beta, "cm_params: plan and silver-loading switches leave beta alone")
-# Session 14 (task 1) switches: on by default (s14), off under p2, overridable.
+ok(!isTRUE(pOff$real_plans) && !isTRUE(pOff$silver_load) && pOff$beta == cm_params()$beta &&
+     identical(pOff$tier_prem_ratio, c(B = 0.80, S = 1.00, G = 1.05)),
+   "cm_params: plan and silver-loading switches leave beta alone and restore representative ratios")
 pNoFix <- cm_params(mcd_credit_bar = FALSE, off_dominance = FALSE)
 ok(isFALSE(pNoFix$mcd_credit_bar) && isFALSE(pNoFix$off_dominance), "cm_params: mcd_credit_bar = FALSE and off_dominance = FALSE turn the fixes off")
 p21 <- cm_params(utility_form = "2021")
@@ -146,7 +141,7 @@ ok(near(Vq[1, "UN"], 0.5 * log(40000) + 0.5 * log(20000), 1e-12) &&
    near(Vq[1, "oS"], 0.5 * log(40000 - 5000) + 0.5 * log(40000 - 5000 - 8000), 1e-12) &&
    near(Vq[1, "MCD"], 0.5 * log(40000) + 0.5 * log(40000 - p21$mcd_oop_share * 50000), 1e-12),
    "cm_base_utility (2021): hand-computed log utility for uninsured (theta x debt), ESI, CSR silver, Medicaid")
-ok(Vq[1, "ESI"] > Vq[1, "UN"] && is.null(cm_oop_moments(dd, Pq, Sq, pl, p19)$O),
+ok(Vq[1, "ESI"] > Vq[1, "UN"] && is.null(cm_oop_moments(dd, Pq, Sq, pl, cm_params(utility_form = "2019"))$O),
    "cm_base_utility (2021): insurance beats a 50% chance of $20,000 of uninsured cost; 2019 moments carry no state costs")
 # Families: two members on one family plan, two draws; spending (1,000; 0) and (3,000; 20,000).
 # Totals 4,000 and 20,000; family D = 2 x 1,000, M = 2 x 4,000 (family_multiplier 2), c1 0.2:

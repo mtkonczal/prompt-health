@@ -4,10 +4,10 @@
 suppressPackageStartupMessages(library(data.table)); data.table::setDTthreads(1)
 for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 ok <- function(cond, msg) { if (!isTRUE(cond)) stop("FAIL: ", msg, call. = FALSE); cat("ok  ", msg, "\n") }
-prm <- cm_params(preset = "d72")
+prm <- cm_params()
 ok(is.na(prm$ptc_bar_71301_from), "default ptc_bar_71301_from is NA (OFF)")
-ok(inherits(try(cm_params(preset = "d72", ptc_bar_71301_from = 2025), silent = TRUE), "try-error"), "ptc_bar_71301_from before 2026 is refused")
-ok(!inherits(try(cm_params(preset = "d72", ptc_bar_71301_from = 2027), silent = TRUE), "try-error"), "ptc_bar_71301_from = 2027 is accepted")
+ok(inherits(try(cm_params(ptc_bar_71301_from = 2025), silent = TRUE), "try-error"), "ptc_bar_71301_from before 2026 is refused")
+ok(!inherits(try(cm_params(ptc_bar_71301_from = 2027), silent = TRUE), "try-error"), "ptc_bar_71301_from = 2027 is accepted")
 p <- readRDS(cm_base_file(normalizePath(".")))
 b1 <- cm_ptc_bar_71301(p, prm)
 b2 <- cm_ptc_bar_71301(p, prm)
@@ -26,7 +26,7 @@ ok(abs(got / expct - 1) < 0.05, "weighted barred count within 5% of its expectat
 q <- copy(p); q[, ptc_barred := FALSE]; q[1, ptc_barred := TRUE]
 cm_apply_ptc_bar_71301(q, b1)
 ok(isTRUE(q$ptc_barred[1]) && identical(q$ptc_barred[-1], b1[-1]), "cm_apply_ptc_bar_71301 adds bars and keeps existing ones")
-pb <- cm_params(preset = "d72", ptc_bar_71301_from = 2026)
+pb <- cm_params(ptc_bar_71301_from = 2026)
 e <- tryCatch(calibrate_baseline(p, pb, applicable_pct_schedules()$current_law_2026, p_file = "x.rds"), error = function(e) conditionMessage(e))
 ok(is.character(e) && grepl("needs p_base in memory", e, fixed = TRUE), "static base with the bar refuses p_file (it would be re-read unbarred)")
 cat("All sec. 71301 tests passed.\n")

@@ -3,7 +3,7 @@
 ## Goal
 
 Maintain a clean, reproducible health-insurance microsimulation prototype (`choice_model/`) to:
-1. Run the locked **PROMPT** calibration (`choice_model/config/v02_literature.R`, literature elasticities, v0.2.1: β = 58.50, θ = 0, BDS-based temporary-offer multiplier; no CBO-fitted parameters). The 2026-anchored Calibration A (`choice_model/config/v02_anchored_2026.R`, β = 25.01, θ = 0.025) is retired as of v0.2.1 and kept only for reference.
+1. Run the locked **PROMPT** calibration (`choice_model/config/v02_literature.R`, literature elasticities, v0.2.1/v0.2.2: β = 58.50, θ = 0, BDS-based temporary-offer multiplier; no CBO-fitted parameters; legacy v0.1 presets and retired Calibration A removed in v0.2.2).
 2. Compare model outputs against real-world data (2025–2026 expiration, silver loading, 2027 prospective targets) and outside models (CBO, Urban, RAND) across policy scenarios and timings.
 3. Explain, in both text and graphics, where the prototype aligns and misses.
 

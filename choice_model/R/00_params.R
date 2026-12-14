@@ -1,151 +1,62 @@
 # =============================================================================
 # 00_params.R
-# Every parameter of the single-person choice model in one place.
+# Model parameters and configuration constructor for PROMPT (v0.2+).
 #
-# CBO publishes no parameter values (hisim2_spec/01_household_choice.md, s. 8).
-# Each value below is either from a named public source or a first-pass
-# assumption, marked ASSUMPTION. Assumptions are placeholders to be tuned to
-# CBO's published policy responses (indirect inference); the base-year fit
-# does not depend on them because the shifters are recalibrated to it.
-# All dollars are 2026 dollars, annual.
+# All behavioral parameters in the locked PROMPT calibration
+# (choice_model/config/v02_literature.R) come from published academic
+# elasticities or preregistered non-CBO rules (zero parameters fit to CBO
+# policy scores). All dollars are 2026 dollars, annual.
 # =============================================================================
 
-# cm_params(preset, ...): the ONE explicit constructor of the model configuration.
-#   preset "d72" (DEFAULT since D72, 2026-12-06): s14 with per-member family tier constants (fam_tau_scale = "member") and
-#     the D72 joint refit: beta 8.29521875056407e-4, theta 0.0255193037350682, offer kappa 1.69457338866767e-4 (permanent)
-#     and 6.74371042428972e-5 (temporary). Presets "p4" = d72 + Phase 4 employer switches; "p4s14" = the pre-D72 p4, frozen.
-#   preset "s14" (FROZEN since D72; the default before it): the Session 14 configuration (PROGRESS_PLAN.md D19; the v0.9 anchor):
-#     real 2026 plan prices and designs, silver-only CSR loading, beta 1.05e-3, theta 0.030, offer kappa
-#     2.45e-4 (permanent) and 9.75e-5 (temporary), the M4 Medicaid-credit bar and the O4 off-exchange
-#     dominance both ON, base file v4, spend_scale 1/1.1253. (Called "s11" in the code before NewPath
-#     Phase 1; the values are the Session 14 ones.)
-#   preset "p2": the session 6-10 default exactly (beta 6.5e-4, theta 0.08, kappa 1.879e-4 / 7e-5,
-#     representative plans, one premium factor for every tier, no M4/O4 fixes); verified bit-identical
-#     to commit 1c6c78a (choice_model/tests/check_defaults_identity.R).
-#   ...: named overrides of any field below. An unknown name is an ERROR (a typo must not silently
-#     leave a default in place). real_plans takes TRUE, FALSE, "prices" or "designs" (one part only).
-# No environment variable is read here. The old HISIM_* variables are mapped to overrides by the single
-# legacy shim cm_params_from_env() at the end of this file (kept so the older analysis scripts run).
-# Fields added in NewPath Phase 1: pov_scale (poverty guidelines relative to income, a projection year's
-# 1/k_t, passed through prm instead of options()), prem_scale (benchmark premium level, see
-# person_benchmark()), proj_parts / emp_reweight / esi_share_g (projection switches, R/13_projection.R),
-# plan_data_dir, wealth_file. Pruned: fam_mcd_keep (HISIM_FAM_MCDKEEP; never converged, t8c).
-# Presets (D72, 2026-12-06): "d72" (DEFAULT) = s14 with per-member family tier constants (fam_tau_scale = "member") and the D72
-# joint refit of beta, un_debt_theta, offer_kappa, offer_kappa_temp (results/d72_refit_2026-12/summary.csv; prereg 27adb67,
-# results 5178923). "s14" is FROZEN at the D19 values with fam_tau_scale = "hiu" (legacy identity gates). "p2" legacy, unchanged.
-# "p4" = d72 + the Phase 4 employer switches (no separate fit); "p4s14" = the pre-D72 p4 (s14 + the same switches), frozen.
-cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
+# cm_params(preset = "v02", ...): the single explicit constructor of the model
+# configuration.
+#   preset "v02" (default): 2021 expected log-utility specification with
+#     per-member family tier constants (fam_tau_scale = "member"), real CMS
+#     PY2026 plans, silver-only CSR loading, and the D87 family-Medicaid fixes.
+#   ...: named overrides of any field below. An unknown name is an ERROR (a typo
+#     must not silently leave a default in place). real_plans takes TRUE, FALSE,
+#     "prices" or "designs" (one part only).
+cm_params <- function(preset = c("v02"), ...) {
   preset <- match.arg(preset)
   ov <- list(...)
   if (length(ov) && (is.null(names(ov)) || any(!nzchar(names(ov)))))
     stop("cm_params(): every override must be named.", call. = FALSE)
   if (anyDuplicated(names(ov))) stop("cm_params(): duplicated override names: ", paste(names(ov)[duplicated(names(ov))], collapse = ", "), call. = FALSE)
-  p2 <- preset == "p2"; p4 <- preset %in% c("p4", "p4s14"); d72 <- preset %in% c("d72", "p4")
   prm <- list(
     year = 2026L,
 
-    # ---- Utility form (session 7, 2026-11-25) ----
-    # "2019": CBO's released code, linear in dollars with a CARA mean-variance
-    #   penalty: V = -C - E[OOP] - rho/2 Var[OOP] (+ shifter, in dollars).
-    # "2021": CBO's 2021 deck (slides 23, 26, 30), expected log utility over
-    #   health states: V = sum_s p(s) ln(Y - C - OOP(s) - theta * debt(s))
-    #   (+ shifter, in log points), Y = the HIU's disposable income
-    #   (pe_disposable_income_hiu; the deck's gross income minus taxes).
-    #   Dollars matter less as income rises (marginal utility 1 / consumption),
-    #   and risk aversion comes from the curvature (relative risk aversion 1),
-    #   so rho and rho_un are not used.
-    # Not in the 2021 form here (no wealth on our base file): the uninsured
-    #   OOP cap rising with wealth and theta(w) rising with wealth; theta is
-    #   one constant (un_debt_theta_2021). Mandate penalty k_pi is moot (no
-    #   federal penalty in 2026). 16 MEPS health states, not CBO's 14.
-    # cm_params(utility_form = "2021") selects the 2021 form (beta and theta then take their 2021 values below).
-    utility_form = "2019",
-    # 2021 form: consumption floor in each health state (annual dollars per
-    # HIU). ln() needs Y - C - OOP(s) > 0; 4.8% of people under 65 have
-    # disposable HIU income <= 0 in the CPS, and catastrophic states can
-    # exceed income. Consumption is floored here. ASSUMPTION: $1,000, a
-    # placeholder; it sets how bad a catastrophic uninsured state is for
-    # low-income HIUs. People whose consumption is at the floor in every
-    # state are price-insensitive (all options give ln(floor)).
+    # ---- Utility form ----
+    # "2021" (default): expected log utility over health states:
+    #   V = sum_s p(s) ln(max(Y - C - OOP(s) - theta * debt(s), floor)) + shifter
+    #   where Y is HIU disposable income (pe_disposable_income_hiu) and
+    #   un_wealth = TRUE caps uninsured OOP using SCF wealth.
+    # "2019": legacy linear CARA form retained only for unit-test compatibility.
+    utility_form = "2021",
+    # Consumption floor in each health state (annual dollars per HIU).
     log_cons_floor = 1000,
-    # 2021 form: logit scale on log utility (CBO's beta_1: "set exogenously",
-    # 2021 deck). Not comparable to the 2019 beta: a dollar moves log utility
-    # by 1 / consumption, so the 2019 beta of 6.5e-4 per dollar corresponds
-    # to about 6.5e-4 x consumption, about 20-30 for HIUs with $30-50k.
-    # Fitted in session 7 on base file v4 (analysis/fit_joint.R u2021, 9-point
-    # grid plus a point run): beta 27, theta 0.10 gives CBO 61734's -3.6M
-    # uninsured (-3.62M) and R0 1.024 (insurers 1.03); premiums -3.6% vs CBO
-    # -8.2%, out of reach at a realistic R0 as in the 2019 form. beta 33
-    # matches S.3385's +4.0M instead (+4.13M), the 2021 analogue of P2 (D8).
-    # See choice_model/README.md, "2021 utility form".
-    beta_single_2021 = 27,
-    beta_family_2021 = 27,
-    # 2021 form: cost per dollar of unpaid debt for the uninsured (inside the log).
-    un_debt_theta_2021 = 0.10,
+    # Logit scale on 2021 log utility (locked v0.2.1 literature fit: CommCare + Tebaldi).
+    beta_single_2021 = 58.500831016448,
+    beta_family_2021 = 58.500831016448,
+    # Cost per dollar of unpaid medical debt above the uninsured OOP cap (v0.2.1 preregistered fallback = 0).
+    un_debt_theta_2021 = 0,
 
-    # ---- Preferences (2019 linear form: V = -C - E[OOP] - rho/2 Var[OOP] + shifter) ----
-    # beta: logit scale per annual dollar. Current best 6.5e-4 (2026-11-25,
-    # second-pass fit "P2"): with theta 0.08 and spend_scale 0.889 it matches
-    # CBO's held-out S.3385/H.R.1834 2028 effects on insured (+4.2M vs +4.0M)
-    # and employer coverage (-1.85M vs -2.1M); it undershoots marketplace
-    # (+5.5M vs +6.2M) and premiums (-6.3% vs -9.0%). The alternative P1
-    # (1.23e-3) matches the marketplace gain but overshoots insured (+5.6M).
-    # Base file v4 (session 6, CMS marketplace calibration): P2 still gives
-    # +4.20M insured, but employer -1.28M and premiums -4.9%; beta 5e-4
-    # ("P3") matches CBO 61734's 3.6M instead. Kept at P2 pending the owner
-    # (PROGRESS_PLAN.md D8).
-    # History: 6e-4 (first build), 1.0e-3 (D7, from the singles bridge).
-    # Finkelstein-Hendren-Shepard (2019) would imply about 2.3e-3.
-    # Session 11 joint refit (real plans, silver-only loading; D17): 1.05e-3.
-    # With R0 held at 1.035 (theta 0.027) and the employer offer response, it
-    # reproduces CBO 60437's insured +3.4M with the permanent kappa (fitted to
-    # -3.5M employer) and S.3385's +4.0M with the temporary kappa (fitted to
-    # -2.1M employer). Real plans flatten the coverage response (likely
-    # because cheaper real bronze already gives many low-income households
-    # near-zero net premiums at current law; not decomposed), hence the rise
-    # from P2. choice_model/README.md, "Joint refit and new defaults".
-    # D72 (2026-12-06): 8.29521875056407e-4 under fam_tau_scale = "member" (joint refit; weakly identified, insured within 0.05M
-    # for beta in about [8.1e-4, 8.5e-4]).
-    beta = if (p2) 6.5e-4 else if (d72) 8.29521875056407e-4 else 1.05e-3,
-    # CARA risk aversion for insured alternatives and (smaller, per the 2019 deck
-    # slide 21) for the uninsured. ASSUMPTION: order of magnitude of Handel (2013).
+    # Active logit scale (set from beta_single_2021 in 2021 mode).
+    beta = 58.500831016448,
+    # CARA risk aversion (used only when utility_form = "2019").
     rho = 2e-4,
     rho_un = 1e-4,
-    # Nest dissimilarity. Singleton nests (uninsured, Medicaid, ESI) are
-    # unaffected by mu. ASSUMPTION for the two nongroup nests.
+    # Nest dissimilarity. Singleton nests (UN, MCD, ESI) are unaffected by mu.
     mu = c(UN = 1, MCD = 1, ESI = 1, MKT = 0.5, OFF = 0.5),
 
     # ---- Out-of-pocket rules for nonplan alternatives ----
-    mcd_oop_share = 0.02,          # Medicaid cost sharing as a share of spending (CBO's MCD_pct). ASSUMPTION.
-    # Uninsured, CBO 2021 deck slides 25-26 structure. What the uninsured PAY:
+    mcd_oop_share = 0.02,          # Medicaid cost sharing as a share of spending.
+    # Uninsured out-of-pocket rule fitted to MEPS-HC 2023-24 uninsured adults 19-64:
     #   paid = min(kappa(fpl) * s, cap), kappa = min(1, k0 + k1 * fpl / 100)
-    # k0, k1 fitted 2026-11-25 to mean and SD of out-of-pocket payments of
-    # full-year uninsured adults 19-64 in MEPS-HC 2023-24 by income band
-    # (choice_model/analysis/fit_uninsured_rule.R): they pay about 4-9% of
-    # typical-plan spending. The cap is not identified by MEPS (Inf).
-    # What being uninsured COSTS in utility adds unpaid bills:
     #   cost = paid + theta * c(fpl) * (s - paid),  c(fpl) = min(1, fpl / un_debt_full_fpl)
-    # c(fpl) is the share of unpaid spending that lands as debt rather than
-    # charity care: CBO scales spending down for lower-income people (slide 26);
-    # ASSUMPTION that charity care phases out linearly up to 400% FPL.
-    # theta is the cost per dollar of unpaid debt (borrowing, collections,
-    # credit damage, possible repayment; CBO: theta < 1, rising with wealth).
-    # MEPS sees payments, not unpaid bills, so theta is identified by the
-    # nongroup premium response (adverse selection), fitted jointly with beta
-    # to CBO 61734 (choice_model/analysis/fit_joint.R). 0 until that fit.
     un_kappa = c(k0 = 0.0419, k1 = 0.00465),
     un_cap = c(c0 = Inf, c1 = 0),
-    # P2 (2026-11-25): 0.08. Session 11 (D17): 0.027, which puts the base pool's
-    # loss ratio R0 at 1.035 (insurers' 2024 experience 1.03) on real 2026
-    # premiums; 0.08 was set on representative premiums 4.5% too high.
-    # Session 14 (D19): 0.030. The M4 Medicaid-credit bar removes costly single
-    # Medicaid reporters from the credit-eligible pool, dropping R0 to 1.029 at
-    # theta 0.027; 0.030 restores R0 1.035.
-    # D72: 0.0255193037350682 (R0 1.035 under fam_tau_scale = "member").
-    un_debt_theta = if (p2) 0.08 else if (d72) 0.0255193037350682 else 0.030,
-    # Income at which all unpaid spending counts as debt (c(fpl) = 1). Default
-    # 400. Override un_debt_full_fpl for sensitivity runs (session 9
-    # selection test: 100 = full debt cost from 100% FPL; 1 = flat).
+    un_debt_theta = 0,
+    # Income at which all unpaid spending counts as debt (c(fpl) = 1).
     un_debt_full_fpl = 400,
     # ---- Session 10: CBO 2021 wealth-based uninsured cost (switch, default OFF) ----
     # HISIM_UN_WEALTH=1 (R/12_uninsured_wealth.R; wealth imputed from the SCF
@@ -266,132 +177,42 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     # sum of tau is 0. Singles are invariant to it by algebra (a constant moved from tau to the MKT and OFF deltas);
     # families are not while tau enters once per HIU and delta once per member. [EMPIRICAL MEANING for families]
     tau_norm = "S",
-    # fam_tau_scale: how tau enters family utility. "hiu" = once per HIU on every tiered alternative;
-    # "member" = times the number of nongroup members under the alternative (N_MKT on m* and SM*, N_OFF on o*), with the
-    # tier Newton step divided by the observed mean MKT member count. The Medicare buy-in carries the same term (26_medicare_buyin.R, D72).
-    # [EMPIRICAL MEANING] D72: "member" in presets d72 and p4 (the default); "hiu" in s14, p2, p4s14.
-    fam_tau_scale = if (d72) "member" else "hiu",
-    # Spending level used by the choice model, relative to base file v2's
-    # health spending (which carries the D1 level scalar 1.1253 to CBO's
-    # $6,700). 1 = as in the base file; 1 / 1.1253 = the pre-scalar
-    # (nhea_phc + meps_by_group) level. What the uninsured PAY is held at the
-    # MEPS fit whatever the level (kappa is rescaled). Tested 2026-11-25
-    # against insurers' actual loss ratio (URR PUF 1.03 in 2024).
-    # Set to 1 / 1.1253 on 2026-11-25 (second-pass fit): without the D1 scalar the
-    # base pool loss ratio (0.98) matches insurers' 2024 experience (1.03); with it,
-    # 1.13. Owner decision 2026-11-25: KEEP, as a labeled stand-in for HISIM2's
-    # unmodeled plan-generosity (moral hazard) spending adjustment: CBO's level is
-    # spending in a "typical private plan", while marketplace enrollees are in
-    # leaner plans. Report headline results both ways; replace with an explicit
-    # plan-generosity adjustment later and then return to 1.
-    # Session 15 (t6): overridden with cm_params(spend_scale = ...) for the generosity tests
-    # (the DEFAULT is not changed).
-    spend_scale = 1 / 1.1253,
+    # fam_tau_scale: "member" (default) scales tier constants by nongroup member count.
+    fam_tau_scale = "member",
+    # Spending level multiplier (1 = base-file health spending without ad-hoc scaling).
+    spend_scale = 1,
     # A shifter cell needs at least this many unweighted observed choosers;
     # otherwise it pools to the income band, then to the whole group.
     min_cell_n = 25L,
-    # ---- Employer offer response (R/11_employer_offers.R, session 9) ----
-    # kappa: logit coefficient of a firm's offer decision on its coworkers'
-    # average willingness to pay for the offer (per annual dollar per worker);
-    # CBO's beta_k * beta_wtp, value unpublished. Calibrated 2026-11-26 to CBO
-    # 60437 (permanent enhanced credits: employment-based coverage -3.5M,
-    # "driven primarily by a reduction in offers"); see choice_model/README.md.
-    # Fitted value 1.879e-4 (choice_model/analysis/fit_offers.R fit, run
-    # 2026-11-26 01:48): employer -3.50M at P2 with the premium loop. It is a
-    # long-run, permanent-policy value; scripts use it only when they opt in
-    # (validate.R and premium_gap.R with HISIM_OFFERS=1), so every other
-    # script's results are unchanged.
-    # Session 11 joint refit (D17): 2.36e-4 at beta 1.05e-3, theta 0.027, real
-    # plans and silver-only loading (employer -3.5M, insured +3.4M vs CBO
-    # 60437's -3.5M and +3.4M). P2 value 1.879e-4.
-    # Session 12 (D18): refit to 2.52e-4 after fixing eo_scenario()'s second
-    # pass (WTP now at the solved tier factors under silver loading; with the
-    # fix, 2.36e-4 gave employer -3.34M). Fit points (analysis/fit_offers.R,
-    # output/fit_offers_progress_s12_perm.txt): 2.50e-4 -3.49M, 2.53e-4
-    # -3.51M (insured +3.40M, benchmark -3.95%).
-    # Session 14 (D19): refit to 2.45e-4 on the M4/O4 fixes (beta 1.05e-3,
-    # theta 0.030): employer -3.50M, insured +3.41M, benchmark -4.87%.
-    # D72: 1.69457338866767e-4 (employer -3.50M, insured +3.39M under fam_tau_scale = "member").
-    offer_kappa = if (p2) 1.879e-4 else if (d72) 1.69457338866767e-4 else 2.45e-4,
-    # Temporary-policy kappa (D12): fitted to CBO S.3385's -2.1M employer
-    # change (temporary extension through 2028; firms anticipate expiry and
-    # have switching costs). A reading of CBO, not a model result. Used by
-    # validate.R and premium_gap.R with HISIM_OFFERS=temp. P2 value 7e-5.
-    # Session 12 (D18): 1.07e-4 after the eo_scenario() fix (employer -2.10M,
-    # insured +4.02M, benchmark -4.58%).
-    # Session 14 (D19): refit to 9.75e-5 on the M4/O4 fixes: employer -2.10M,
-    # insured +4.04M, benchmark -5.57%.
-    # D72: 6.74371042428972e-5 (employer -2.11M, insured +3.89M held out).
-    offer_kappa_temp = if (p2) 7e-5 else if (d72) 6.74371042428972e-5 else 9.75e-5,
+    # ---- Employer offer response (R/11_employer_offers.R) ----
+    # Unused scalar placeholders (when synthetic_firms_file is set, eo_kappa()
+    # reads offer_kappa_size and offer_temp_mult).
+    offer_kappa = NA_real_,
+    offer_kappa_temp = NA_real_,
     # Coworker cells need this many holders and workers, else they pool.
     offer_min_cell_n = 30L,
     synthetic_firms_file = NULL,
-    # Provisional size gradient for Phase 2 verification. Phase 3 fits elasticities.
-    offer_kappa_size = c(lt25 = 2e-4, s25_99 = 1e-4, s100_999 = 4e-5, s1000p = 1e-5),
-    offer_temp_mult = 0.4,
-    # Phase 4 T2c (R/11_employer_offers.R eo_holders; decisions choice_model/output/p4_t2c_decisions.md): how coworkers are pooled into
-    # firm types. "own_cell" (default, bit-identical): size x industry x WAGE BAND x state group, pooling to size x wage x state group,
-    # then size. "firm_avg": size x industry x state group (wage band dropped, industry kept), then size x state group, then size; the
-    # cell's WTP change is the (1/3 + 1/3 x wage percentile)-weighted average over the pooled wage distribution (CBO WP 2021-15 pp. 39-40).
-    # "size_state": size x state group (6 cells), then size (sensitivity). kappa is NOT refit. [EMPIRICAL MEANING when not "own_cell"]
-    offer_mix = if (p4) "firm_avg" else "own_cell",
-    # Phase 4 T2d (R/11_employer_offers.R eo_gain_*; decisions choice_model/output/p4_t2d_decisions.md): offer_two_way = TRUE lets cells with
-    # dWbar > 0 (the offer is worth MORE under the scenario) start offering: among a cell's non-offering workers the probability of gaining an
-    # offer is offer_gain_scale x max(0, (P1 - P0) / (1 - P0)). Default FALSE = the one-way clamp, bit-identical. offer_gain_scale = 0 reproduces
-    # the one-way result through the new machinery (identity test; also a labeled sensitivity). kappa is the same for gains and drops, not refit.
-    # [EMPIRICAL MEANING when TRUE]
-    offer_two_way = p4,
+    # Literature-calibrated firm-size offer slopes (Abraham, Feldman & Graven).
+    offer_kappa_size = c(lt25 = 0.000797028345188818, s25_99 = 0.000797028345188818,
+                         s100_999 = 0.000613321354956082, s1000p = 0.00047538497908204),
+    # Temporary-policy multiplier by firm size: 1 - exp(-(r + delta_s) * T),
+    # r = 0.122 (Poterba & Summers 1995), delta_s from Census BDS 2017-2022, T = 3.
+    offer_temp_mult = c(lt25 = 0.411, s25_99 = 0.371, s100_999 = 0.338, s1000p = 0.309),
+    offer_mix = "own_cell",
+    offer_two_way = FALSE,
     offer_gain_scale = 1,
-    # offer_gain_dw: which WTP change drives a cell's GAIN probability (drops always use the holders' dWbar). "holders" (default): the holders' weighted mean
-    # (a non-offering firm decides on the WTP of workers at offering firms in the same cell); "own_nonholders": the weighted mean of the non-offering
-    # workers' OWN WTP change for the offer they would get (computed in the full-offer universe); "all": holders and non-holders pooled (CBO averages
-    # over all of a firm's employees). Only read when offer_two_way is TRUE.
     offer_gain_dw = "holders",
-    # Silver-only CSR loading in the premium loop (D11, built session 9):
-    # FALSE = one factor for every tier; TRUE = index rate from standard
-    # claims, CSR cost loaded on silver (R/10_premium_loop.R). Default TRUE
-    # since session 11 (D13, D17); HISIM_SILVER_LOAD=0 turns it off.
-    silver_load = !p2,
-    # Real 2026 plan prices and designs (session 10, step 3 of PROGRESS_PLAN.md
-    # section 7): FALSE = the representative tier ratios and designs above;
-    # TRUE (default since session 11, D13, D17) = state tier price ratios (lowest bronze and lowest gold
-    # over the second-lowest silver, age 21, CMS PY2026 Exchange PUF) and
-    # national designs by metal and CSR level from CMS 2026 data
-    # (choice_model/data_build/exchange_puf_2026.R; see cm_apply_real_plans()).
-    # The benchmark level stays PolicyEngine's. HISIM_REAL_PLANS=0 turns it off;
-    # HISIM_REAL_PLANS=prices or =designs applies one part only (decomposition).
-    real_plans = !p2,   # TRUE/FALSE, or "prices" / "designs" for one part only; stored as TRUE when any part is on
-    # ---- Session 14: two fixes to held-out CBO misses (task 1; D19) ----
-    # mcd_credit_bar (M4): singles' PTC eligibility excludes everyone flagged
-    # Medicaid/CHIP-eligible (medicaid_chip_elig_hisim), as families already do
-    # (family members with pub = TRUE are never on a marketplace plan). Without
-    # it, single Medicaid reporters who are ineligible on PolicyEngine's rules
-    # are also credit-eligible and can leave Medicaid for a credit, which is the
-    # model's Medicaid/CHIP miss (session 13, analysis/medicaid_outside_diagnosis.R).
-    # ON by default since session 14; HISIM_MCD_BAR=0 turns it off (also off
-    # under HISIM_DEFAULTS=p2).
-    mcd_credit_bar = !p2,
-    # off_dominance (O4): outside-marketplace alternatives are unavailable to a
-    # unit whose plan members can all buy on the exchange and who has a positive
-    # credit (CBO's logic: the same plan, with the credit only on the exchange).
-    # Applied in the base year (observed off-marketplace holders with a credit
-    # are relabeled marketplace in build_singles / handled by fm_observed_alt for
-    # families) and in scenarios, with shifters recalibrated.
-    # ON by default since session 14; HISIM_OFF_DOMINANCE=0 turns it off (also
-    # off under HISIM_DEFAULTS=p2).
-    off_dominance = !p2,
-    # ---- D87 (2026-12-11): family Medicaid/CHIP fix, Change 1 (docs/research/designs/d86_family_medicaid_fix_design.md) ----
-    # [EMPIRICAL MEANING] fam_obs_tie2: fm_observed_alt() ranks alternatives exactly tied on the member type score by a second score in
-    # which a public-eligible nongroup reporter matches Medicaid and an observed off-exchange member matches a Marketplace type (one way). Moves the
-    # all-public-eligible nongroup-reporter HIUs (0.83M persons in the 2025 base, about 0.04M in 2026) from the UN target to PUB.
-    # TRUE in d72 and p4 (L inherits it; its config file and hash are untouched); FALSE in the frozen s14, p4s14 and p2.
-    # HISIM_FAM_OBS_TIE2=0 turns it off.
-    fam_obs_tie2 = d72,
-    # [EMPIRICAL MEANING] fam_pub_dominance (Change 2, adopted because Change 1 alone left a -0.318M fall): an HIU whose observed
-    # alternative covers a public-eligible child under 19 by Medicaid loses UN in the base and every scenario, and loses S1/S2/S12
-    # wherever SPO1/SPO2/SPO12 is available (fm_pub_dominance(), R/08_family_utility.R). This changes the base calibration and the
-    # pooled S-group nest allocation in fm_alpha(). Same defaults; HISIM_FAM_PUB_DOMINANCE=0 turns it off.
-    fam_pub_dominance = d72,
+    # Silver-only CSR loading in the premium loop (R/10_premium_loop.R).
+    silver_load = TRUE,
+    # Real CMS PY2026 Exchange PUF state tier price ratios and national plan designs.
+    real_plans = TRUE,   # TRUE/FALSE, or "prices" / "designs" for one part only; stored as TRUE when any part is on
+    # Singles' PTC eligibility excludes Medicaid/CHIP-eligible adults.
+    mcd_credit_bar = TRUE,
+    # Outside-marketplace alternatives unavailable to units with a positive credit.
+    off_dominance = TRUE,
+    # Family Medicaid/CHIP tie-break and child public-dominance gate (D87).
+    fam_obs_tie2 = TRUE,
+    fam_pub_dominance = TRUE,
     # ---- Session 15 (task 6): plan-generosity spending adjustment (switch, default OFF) ----
     # HISIM_GENEROSITY=1 (R/01_plan_design.R, cm_generosity_m()): total spending
     # under a nongroup/employer plan k is spending_ref * m_k, with
@@ -538,9 +359,9 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     # w raises magi_proj and fpl_proj, and w x (1 - mtr) raises disposable income, so the no-offer utility, the credit and WTP all see it.
     # Default FALSE = bit-identical. esi_passthrough_oasdi_cap: TRUE applies the OASDI taxable wage cap (LEDGER_OASDI_CAP_2026)
     # so wages above the cap bear only the 1.45% Medicare HI employer rate rather than 7.65%. Medicaid eligibility is not recomputed. [EMPIRICAL MEANING when TRUE]
-    esi_passthrough = p4,
+    esi_passthrough = FALSE,
     esi_passthrough_fica = 0.0765,
-    esi_passthrough_oasdi_cap = p4,
+    esi_passthrough_oasdi_cap = FALSE,
     # esi_passthrough_reporters: FALSE = sensitivity, w = 0 for ptc_reporter units (CMS-mapped projected income; the reporter flag overrides the
     # firewall). TRUE (default) = reporters get w like everyone else. Only read when esi_passthrough is TRUE.
     esi_passthrough_reporters = TRUE,
@@ -563,9 +384,9 @@ cm_params <- function(preset = c("d72", "s14", "p2", "p4", "p4s14"), ...) {
     ledger_dual_cost_share = 0.25,
     ledger_state_fmap = FALSE,
     ledger_bhp_1332 = FALSE,
-    base_file = "data/processed/base_file/asec2026_persons_v4.rds",
+    base_file = "data/processed/base_file/asec2026_persons_v6_areas.rds",
     esi_decline_passthrough = 0,
-    ledger_esi_budget_split = p4,
+    ledger_esi_budget_split = FALSE,
     ledger_chip_reading = "a",
     new_mcd_decay_fpl0 = 200,
     new_mcd_decay_rate = 0.50,
@@ -915,55 +736,6 @@ cm_params_from_config <- function(path, ...) {
   ov <- cfg$overrides
   for (n in names(extra)) ov[n] <- list(extra[[n]])
   do.call(cm_params, c(list(preset = cfg$preset), ov))
-}
-
-# =============================================================================
-# LEGACY SHIM (the ONLY place in choice_model/R/ that reads the environment)
-# cm_params_from_env(): maps the old HISIM_* environment variables to cm_params()
-# overrides so the many pre-NewPath analysis and validation scripts (which call
-# cm_params() after setting HISIM_* in the shell) keep running unchanged in meaning.
-# Production code (the R/ modules, run_projection.R) never calls this; new work
-# should call cm_params(preset, ...) with explicit overrides and a config record.
-# A variable that is unset or empty gives no override (the preset default, or the HISIM_CONFIG file's value, stands).
-# Differences from the old reads: HISIM_DEFAULTS "s11" or unset = preset "s14"; HISIM_FAM_MCDKEEP=1
-# is an error (switch pruned); the projection variables HISIM_PROJ_PARTS, HISIM_EMP_REWEIGHT and
-# HISIM_ESI_SHARE_G map to prm$proj_parts / emp_reweight / esi_share_g; HISIM_PLAN_DATA and
-# HISIM_WEALTH_FILE map to prm$plan_data_dir / wealth_file.
-# =============================================================================
-cm_params_from_env <- function() {
-  g <- function(v) { x <- Sys.getenv(v, ""); if (nzchar(x)) x else NULL }
-  dflt <- g("HISIM_DEFAULTS")
-  if (!is.null(dflt) && !dflt %in% c("s11", "s14", "p2")) stop("HISIM_DEFAULTS must be s11 (default) or p2.", call. = FALSE)
-  # HISIM_CONFIG=<path to a choice_model/config/*.R file> is the BASE layer; every other HISIM_* variable is applied on top.
-  cfgp <- g("HISIM_CONFIG")
-  cfg <- if (is.null(cfgp)) list(preset = "s14", overrides = list()) else cm_read_config(cfgp)
-  preset <- if (!is.null(dflt)) { if (identical(dflt, "p2")) "p2" else "s14" } else cfg$preset
-  ov <- cfg$overrides
-  num <- function(field, v) { x <- g(v); if (!is.null(x)) ov[[field]] <<- as.numeric(x) }
-  flg <- function(field, v) { x <- g(v); if (!is.null(x)) ov[[field]] <<- x == "1" }
-  chr <- function(field, v) { x <- g(v); if (!is.null(x)) ov[[field]] <<- x }
-  lst <- function(field, v, as_num = FALSE) { x <- g(v); if (!is.null(x)) { z <- strsplit(x, ",")[[1]]; ov[[field]] <<- if (as_num) as.numeric(z) else z } }
-  chr("utility_form", "HISIM_UTILITY_FORM"); num("un_debt_full_fpl", "HISIM_DEBT_FULL_FPL"); flg("un_wealth", "HISIM_UN_WEALTH")
-  num("un_w_theta_cut", "HISIM_THETA_W_CUT"); num("un_w_theta_low", "HISIM_THETA_W_LOW"); num("spend_scale", "HISIM_SPEND_SCALE")
-  flg("silver_load", "HISIM_SILVER_LOAD"); flg("mcd_credit_bar", "HISIM_MCD_BAR"); flg("off_dominance", "HISIM_OFF_DOMINANCE"); flg("fam_obs_tie2", "HISIM_FAM_OBS_TIE2"); flg("fam_pub_dominance", "HISIM_FAM_PUB_DOMINANCE")
-  rp <- g("HISIM_REAL_PLANS")
-  if (!is.null(rp)) ov$real_plans <- if (rp == "1") TRUE else if (rp %in% c("prices", "designs")) rp else FALSE
-  flg("generosity", "HISIM_GENEROSITY"); num("gen_eps", "HISIM_GEN_EPS"); num("gen_av_ref", "HISIM_GEN_AVREF")
-  chr("gen_scope", "HISIM_GEN_SCOPE"); chr("gen_form", "HISIM_GEN_FORM"); num("gen_eta", "HISIM_GEN_ETA")
-  lst("gen_csr_idf", "HISIM_GEN_CSR_IDF", TRUE); chr("family_glitch", "HISIM_FAMILY_GLITCH")
-  flg("fam_segment", "HISIM_FAM_SEGMENT"); num("fam_segment_damp", "HISIM_FAM_SEGMENT_DAMP"); lst("fam_segment_types", "HISIM_FAM_SEGMENT_TYPES")
-  flg("fam_ecd_shifter", "HISIM_FAM_ECD_SHIFTER"); num("fam_ecd_damp", "HISIM_FAM_ECD_DAMP"); chr("fam_ecd_cells", "HISIM_FAM_ECD_CELLS"); chr("fam_ecd_epo", "HISIM_FAM_ECD_EPO"); chr("fam_ecd_dtype", "HISIM_FAM_ECD_DTYPE"); chr("fam_ecd_newton", "HISIM_FAM_ECD_NEWTON"); flg("sg_par", "HISIM_SG_PAR"); chr("sg_par_p", "HISIM_SG_PAR_P"); num("sg_par_oop", "HISIM_SG_PAR_OOP"); chr("sg_par_cells", "HISIM_SG_PAR_CELLS"); num("sg_mcd_oop_1925", "HISIM_SG_MCD_OOP_1925")   # Phase 5 Stage 2 sg_par: unset = FALSE, "scenario". Phase 4 T3d; unset = FALSE, 0.5, "all", "none", "esi"
-  if (identical(g("HISIM_FAM_MCDKEEP"), "1")) stop("HISIM_FAM_MCDKEEP was pruned (it never converged, t8c); unset it.", call. = FALSE)
-  flg("transition", "HISIM_TRANSITION"); num("trans_lambda_cov", "HISIM_TRANS_LAMBDA_COV"); num("trans_lambda_prem", "HISIM_TRANS_LAMBDA_PREM")
-  lst("proj_parts", "HISIM_PROJ_PARTS"); flg("emp_reweight", "HISIM_EMP_REWEIGHT"); num("esi_share_g", "HISIM_ESI_SHARE_G")
-  chr("esi_contrib_mode", "HISIM_ESI_CONTRIB_MODE")   # Phase 4 T2b; unset = "flat"
-  flg("esi_passthrough", "HISIM_ESI_PASSTHROUGH")      # Phase 4 T2a; unset = FALSE
-  flg("esi_passthrough_reporters", "HISIM_ESI_PASSTHROUGH_REPORTERS")   # T2a sensitivity; unset = TRUE
-  chr("offer_mix", "HISIM_OFFER_MIX")                  # Phase 4 T2c; unset = "own_cell"
-  flg("offer_two_way", "HISIM_OFFER_TWO_WAY"); num("offer_gain_scale", "HISIM_OFFER_GAIN_SCALE"); chr("offer_gain_dw", "HISIM_OFFER_GAIN_DW")   # Phase 4 T2d; unset = FALSE, 1
-
-  chr("plan_data_dir", "HISIM_PLAN_DATA"); chr("wealth_file", "HISIM_WEALTH_FILE")
-  do.call(cm_params, c(list(preset = preset), ov))
 }
 
 # Legacy counterpart of cm_base_file(): honours HISIM_BASE_FILE (path relative to the project root).
