@@ -19,7 +19,7 @@ suppressPackageStartupMessages(library(data.table))
 data.table::setDTthreads(1L)
 args <- commandArgs(TRUE)
 write_mode <- "--write" %in% args
-decision <- sub("^--decision=", "", grep("^--decision=D[0-9]+$", args, value = TRUE))
+decision <- sub("^--decision=", "", grep("^--decision=[DV][0-9]+$", args, value = TRUE))
 fixture <- "choice_model/tests/fixtures_v02/L/fingerprint.rds"   # not tests/fixtures: that is a symlink into the v0.1.10 archive
 config <- "choice_model/config/v02_literature.R"
 stopifnot(system2("shasum", c("-a", "256", "-c", "choice_model/config/v02_literature.sha256"), stdout = FALSE) == 0L)
