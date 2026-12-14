@@ -342,10 +342,11 @@ for (cn in cals) {
     } else if (pol == "medicare_buyin") {
       prm_mbi <- load_cal(CAL_CONFIGS[[cn]], mbi_on = TRUE, mbi_design = mbi_design_opt, mbi_ma_util = 1.0)
       B <- mbi_setup(bc, prm_mbi, sch$current_law_2026, root = root, offers = mbi_offers_opt)
-      ref <- mbi_reference(B)            # buy-in off, ACA root at the base (as in tests/test_medicare_buyin.R)
+      ref <- mbi_reference(B)            # buy-in off, ACA root at the base (as in tests/test_mbi_v02.R)
       sol <- mbi_solve(B, ref = ref)
       row <- extract_mbi_row(B, sol, ref, cn, proc.time()[["elapsed"]] - t0,
-                             note = sprintf("Standalone pool, %s, offers=%s (full ledger)", mbi_design_opt, mbi_offers_opt))
+                             note = sprintf("Standalone pool, %s, offers=%s (%s)", mbi_design_opt, mbi_offers_opt,
+                                    if (mbi_offers_opt == "none") "full ledger" else "partial ledger: ESI exclusion and net NA"))
       upsert_row(row, out_csv)
       led_m <- mbi_ledger(B, sol, ref)
       mbi_cy <- data.frame(line = c("PTC gross", "Medicaid/CHIP federal", "ESI exclusion offset (labeled; revenue gain shown negative)",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PROMPT v0.2.3: What We Built, What We Tested, and How Close We Got</title>
+<title>PROMPT v0.2.4: What We Built, What We Tested, and How Close We Got</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
@@ -259,9 +259,9 @@ code {
 
 <header class="site-header">
   <div class="accent-bar"></div>
-  <h1>PROMPT v0.2.3: Can an Open Health Insurance Model Match Reality and CBO?</h1>
+  <h1>PROMPT v0.2.4: Can an Open Health Insurance Model Match Reality and CBO?</h1>
   <p class="dek">A seven-tab evaluation of our health-coverage microsimulation prototype, written at three levels of detail: overview and visual proposals, plain-English walkthrough, and AI-ready technical validation.</p>
-  <p class="byline">Updated December 14, 2026 | PROMPT v0.2.1 (literature-calibrated steady-state model; branch v0.2.1-remove-cbo-fits, not yet merged) | Generated from live CSVs in results/</p>
+  <p class="byline">Updated December 14, 2026 | PROMPT v0.2.4 (literature-calibrated steady-state model; main branch) | Generated from live CSVs in results/</p>
 </header>
 
 <nav class="tab-bar-wrap" aria-label="Report sections">
@@ -352,9 +352,9 @@ code {
 <section id="tab-found" class="tab-panel" role="tabpanel" aria-labelledby="btn-found">
   <div class="prose">
     <h2>The honest bottom line</h2>
-    <p>PROMPT v0.2.3 is already doing real economic work. No behavioral parameter is fit to a CBO score (base-file population reweighting, Marketplace level, Medicaid target 74.4M, and P.L. 119-21 administrative inputs remain CBO-derived). Under the preregistered <code>ma_integrated</code> / offers-on specification, Medicare Buy-In at age 55+ lands cleanly inside the filed Urban 103577 / RAND RR-4246 range (<code>2.94M</code> take-up, <code>+0.54M</code> net insured, <code>+2.3%</code> ACA benchmark). On permanent and temporary ACA enhanced subsidies, net insured (<code>+3.16M</code> vs. <code>+3.4M</code>; <code>+3.88M</code> vs. <code>+4.0M</code>) is close to CBO, but that headline masks offsetting ~2x misses in Marketplace and ESI.</p>
+    <p>PROMPT v0.2.4 is already doing real economic work. No behavioral parameter is fit to a CBO score (base-file population reweighting, Marketplace level, Medicaid target 74.4M, and P.L. 119-21 administrative inputs remain CBO-derived). Medicare Buy-In at age 55+ passes its one preregistered grade, take-up (<code>2.94M</code> against a <code>1.5M</code> to <code>5.0M</code> band), but it draws mostly from job-based coverage and costs far more than Urban finds. On permanent and temporary ACA enhanced subsidies, net insured (<code>+3.16M</code> vs. <code>+3.4M</code>; <code>+3.88M</code> vs. <code>+4.0M</code>) is close to CBO, but that headline masks offsetting ~2x misses in Marketplace and ESI.</p>
     <p>Four clear structural misses show up across reality checks and policy comparisons: (1) employers drop job-based insurance roughly twice as much as CBO and Urban expect (inflating Marketplace enrollment and net federal cost to $50.0B vs. CBO&#39;s $35.0B 10-yr nominal avg), (2) all five Tebaldi age-bin elasticities miss outside the paper&#39;s SEs (age gradient too flat), (3) steady-state elasticities overshoot year-one attrition in real-world shocks like 2026, and (4) Marketplace benchmark premiums fall less than CBO expects.</p>
-    <p class="callout"><strong>What changed in v0.2.1.</strong> v0.2.1 removes the two parameters that traced to fits to CBO scores. The temporary-extension employer response multiplier was 0.4, inherited from offer slopes fit to CBO S. 3385 and CBO 60437. It is now a firm-size vector (0.411, 0.371, 0.338, 0.309) = 1 &minus; exp(&minus;(r + &delta;<sub>s</sub>)T), with r = 0.122 (Poterba and Summers), &delta;<sub>s</sub> the Census BDS firm death rate by size, and T = 3. The uninsured unpaid-debt cost share &theta; was 0.025, a rounded CBO-fitted value. It is now 0. &theta; = 0 is the preregistered fallback, not a data-preferred value: CommCare and pooled Tebaldi cannot pin &theta;: the sum of squared z is 0.54 at &theta; = 0, 0.07 at &theta; = 0.25 (&beta; 82.2) and 1.37 at &theta; = 1, all under 3.84, and at &theta; = 1 no &beta; reaches the CommCare band. The moments mildly prefer &theta; near 0.25 but cannot exclude 0. &theta; = 0.25 would also raise the base claims ratio to 1.25, against CMS&#39;s 0.87 on PROMPT&#39;s basis. &beta; was refit to 58.50 (was 58.09). Headlines move little: permanent enhanced credits go from +3.21M to +3.16M insured and from +$49.7B to +$50.0B net federal cost; the temporary extension goes from +3.91M to +3.88M and from +$45.3B to +$46.3B. A bridge run shows the multiplier swap alone is nearly neutral (temporary extension: offers lost &minus;0.10M, net cost +$0.01B), so &theta; = 0 drives the rest. Calibration A (&beta; = 25.01, &theta; = 0.025) is retired. Some CBO-derived inputs remain, none of them a fit: base-file population reweighting, the Marketplace level and Medicaid target (74.4M), and the P.L. 119-21 churn (10%), procedural share (70%) and procedural ratio (1) from CBO 61837.</p>
+    <p class="callout"><strong>What changed in v0.2.1.</strong> v0.2.1 removes the two parameters that traced to fits to CBO scores. The temporary-extension employer response multiplier was 0.4, inherited from offer slopes fit to CBO S. 3385 and CBO 60437. It is now a firm-size vector (0.411, 0.371, 0.338, 0.309) = 1 &minus; exp(&minus;(r + &delta;<sub>s</sub>)T), with r = 0.122 (Poterba and Summers), &delta;<sub>s</sub> the Census BDS firm death rate by size, and T = 3. The uninsured unpaid-debt cost share &theta; was 0.025, a rounded CBO-fitted value. It is now 0. &theta; = 0 is the preregistered fallback, not a data-preferred value: CommCare and pooled Tebaldi cannot pin &theta;: the sum of squared z is 0.54 at &theta; = 0, 0.07 at &theta; = 0.25 (&beta; 82.2) and 1.37 at &theta; = 1 (a loose fit measure, not a formal test), and at &theta; = 1 no &beta; reaches the CommCare band. The moments mildly prefer &theta; near 0.25 but cannot exclude 0. &theta; = 0.25 would also raise the base claims ratio to 1.25, against CMS&#39;s 0.87 on PROMPT&#39;s basis. &beta; was refit to 58.50 (was 58.09). Headlines move little: permanent enhanced credits go from +3.21M to +3.16M insured and from +$49.7B to +$50.0B net federal cost; the temporary extension goes from +3.91M to +3.88M and from +$45.3B to +$46.3B. A bridge run shows the multiplier swap alone is nearly neutral (temporary extension: offers lost &minus;0.10M, net cost +$0.01B), so &theta; = 0 drives the rest. Calibration A (&beta; = 25.01, &theta; = 0.025) is retired. Some CBO-derived inputs remain, none of them a fit: base-file population reweighting, the Marketplace level and Medicaid target (74.4M), and the P.L. 119-21 churn (10%), procedural share (70%) and procedural ratio (1) from CBO 61837.</p>
     <p><strong>Temporary extension: how much the employer multiplier matters.</strong> Enhanced credits through 2028 under v0.2.1 L, changing only the employer-offer multiplier (<code>results/scorecard_v02/eptc_temp_sensitivities_v021.csv</code>):</p>
     <table class="data-table">
       <thead><tr><th>Multiplier (firm size &lt;25, 25-99, 100-999, 1000+)</th><th>Insured</th><th>ESI</th><th>Offers lost</th><th>1-yr net federal</th></tr></thead>
@@ -374,7 +374,7 @@ code {
     <div class="fig-title">How close is PROMPT to CBO, Urban, and RAND across five major health policies?</div>
     <div class="fig-sub">Change in insured people under age 65 (millions); top three rows compare against official CBO scores, bottom two against published Urban and RAND studies</div>
     <svg viewBox="0 0 920 410" width="100%" role="img" aria-label="Change in insured people across five health policies: PROMPT compared to CBO, Urban Institute, and RAND">
-<circle cx="14" cy="16" r="6.5" fill="#0f5c66"/><text x="27" y="20" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT (v0.2.3)</text>
+<circle cx="14" cy="16" r="6.5" fill="#0f5c66"/><text x="27" y="20" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT (v0.2.4)</text>
 <rect x="148" y="10" width="12" height="12" fill="#16191d"/><text x="167" y="20" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#16191d">CBO official score</text>
 <polygon points="308,10 314,16 308,22 302,16" fill="#e0a81e" stroke="#8a6500" stroke-width="0.9"/><text x="322" y="20" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#16191d">Urban HIPSM</text>
 <rect x="432" y="10" width="22" height="12" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/><text x="462" y="20" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4e5c5e">Urban / RAND study range (no CBO score)</text>
@@ -431,11 +431,10 @@ code {
 <text x="788" y="274.0" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#d55e00">In range (ESI miss)</text>
 <line x1="0" y1="302.0" x2="920" y2="302.0" stroke="#eef3f3" stroke-width="1"/>
 <text x="0" y="331.0" font-family="Jost, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#16191d">Medicare Buy-In starting at age 55</text>
-<text x="0" y="347.0" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4e5c5e">Filed Urban 103577 &amp; RAND RR-4246 (50-64): +0.1M to +1.0M</text>
-<rect x="570.1" y="323.0" width="30.8" height="22" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/>
+<text x="0" y="347.0" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4e5c5e">Reported, not graded (50-64): Urban +0.07M; RAND ~1M from uninsured</text>
 <circle cx="585.2" cy="334.0" r="6.5" fill="#0f5c66"/>
 <text x="581.2" y="322.0" text-anchor="start" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">PROMPT +0.54</text>
-<text x="788" y="338.0" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0f5c66">Inside range (2.94M)</text>
+<text x="788" y="338.0" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0f5c66">Take-up in band</text>
 </svg>
     <figcaption>Sources: CBO letters 60437, 61734, S. 3385, and 61837 (matched to secs. 71119 + 71107); Urban HIPSM (Buettgens et al., Sep 2025; Blumberg et al., 2020/2022; Garrett, Feb 2021); RAND COMPARE (Liu et al., RR-3153, 2020; Eibner et al., RR-4246, 2019). MediKids has no published outside score and is reported separately on Tabs 5 and 7. *The P.L. 119-21 row is not held out: it uses CBO 61837 administrative-loss inputs.</figcaption>
   </figure>
@@ -444,7 +443,7 @@ code {
     <div class="fig-title">Reality checks: setting the dials vs. testing against what actually happened</div>
     <div class="fig-sub">Top panel shows the academic experiments used to calibrate PROMPT; bottom panel shows real-world history (out-of-sample tests)</div>
     <svg viewBox="0 0 920 546" width="100%" role="img" aria-label="Reality checks separating academic calibration studies from out-of-sample historical tests">
-<circle cx="14" cy="15" r="6.5" fill="#0f5c66"/><text x="27" y="19" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT (v0.2.1)</text>
+<circle cx="14" cy="15" r="6.5" fill="#0f5c66"/><text x="27" y="19" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT (v0.2.4)</text>
 <rect x="155" y="9" width="20" height="12" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/><line x1="165" y1="7" x2="165" y2="23" stroke="#16191d" stroke-width="2"/><text x="183" y="19" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4e5c5e">Observed real-world result &amp; acceptable hit band</text>
 <line x1="300.0" y1="42" x2="300.0" y2="504" stroke="#e6eeee" stroke-width="1"/>
 <text x="300.0" y="522" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" fill="#4e5c5e">-60%</text>
@@ -527,7 +526,7 @@ code {
     <div class="fig-title">Additional out-of-sample reality checks: shares &amp; cross-section benchmarks</div>
     <div class="fig-sub">Percent shares (0% to 80% scale) tested without refitting; also checked (not shown on this scale): 2023 Family Glitch insured close (+0.33M vs. CBO 58313 +0.4M 2023-32 avg), composition missed (nongroup +0.37M vs. +0.9M, ESI -0.09M vs. -0.6M; PROMPT is 2023 only), and Cutler worker ESI take-up (-0.084 vs. -0.10 to -0.03)</div>
     <svg viewBox="0 0 920 254" width="100%" role="img" aria-label="Additional real-world share checks: Medicaid unwinding, ACS age mix, and child crowd-out">
-<circle cx="14" cy="14" r="6.5" fill="#0f5c66"/><text x="27" y="18" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT (v0.2.1)</text>
+<circle cx="14" cy="14" r="6.5" fill="#0f5c66"/><text x="27" y="18" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f5c66">PROMPT (v0.2.4)</text>
 <rect x="155" y="8" width="20" height="12" fill="#e3f0f1" stroke="#8b95a0" stroke-width="1"/><line x1="165" y1="6" x2="165" y2="22" stroke="#16191d" stroke-width="2"/><text x="183" y="18" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12.5" fill="#4e5c5e">Observed share &amp; target band</text>
 <line x1="300.0" y1="34" x2="300.0" y2="212" stroke="#16191d" stroke-width="1.5"/>
 <text x="300.0" y="230" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="12" fill="#4e5c5e">0%</text>
@@ -639,7 +638,7 @@ code {
     <div class="callout">
       <strong>Where the prototype aligns (and what is by construction)</strong>
       <ul>
-        <li><strong>Medicare Buy-In (55+, preregistered <code>ma_integrated</code>, offers on):</strong> Take-up (2.94M) and net insured (+0.54M) both land cleanly inside the filed Urban 103577 / RAND RR-4246 range (2.1M-7.0M take-up, +0.1M to +1.0M insured, 50-64 scope), with +2.3% ACA benchmark spillover.</li>
+        <li><strong>Medicare Buy-In (55+, preregistered <code>ma_integrated</code>, offers on):</strong> Take-up of 2.94M is inside the preregistered 1.5M to 5.0M band for ages 55-64 (graded after an exploratory pass was seen, as the Dec 12 addendum discloses). Net insured (+0.54M) and the ACA spillover (+2.3% benchmark, -0.065M under 55) are reported, not graded, beside Urban&#39;s +0.07M and RAND&#39;s ~1M from uninsured (both ages 50-64).</li>
         <li><strong>ACA enhanced subsidies (net insured only, with offsetting misses):</strong> PROMPT gets +3.16M permanent vs. CBO&#39;s +3.4M and +3.88M temporary vs. +4.0M, but the permanent headline nets out ~2x offsetting misses in Marketplace (+9.86M vs. +6.9M) and ESI (-7.34M vs. -3.5M).</li>
         <li><strong>Not held out or by construction:</strong> P.L. 119-21 (-5.27M vs. CBO -6.0M, uses CBO 61837 administrative inputs), temp &gt; perm insured (follows from the 0.31-0.41 temporary-offer multiplier), AFG offer elasticities (3 slopes fit to 3 targets), and mechanical silver-load pricing (+10.8% vs. +11.4% mechanical reference).</li>
       </ul>
@@ -648,10 +647,11 @@ code {
       <strong>Where the prototype misses</strong>
       <ul>
         <li><strong>Employer drop-off (~2x too large) &amp; federal cost:</strong> Permanent ePTC ESI falls -7.34M (vs. -3.2M Urban / -3.5M CBO), pushing net federal cost to $50.0B (vs. CBO $35.0B 10-yr nominal avg; $46.3B vs. $27.6B temporary). Public option ESI falls -6.53M.</li>
-        <li><strong>Tebaldi age gradient (too flat):</strong> All five age bins miss outside the paper&#39;s SEs (ages 26-31: -5.82% vs. -7.43%, SE 0.20; ages 62-64: -3.83% vs. -3.14%, SE 0.08).</li>
+        <li><strong>Medicare Buy-In composition &amp; cost:</strong> PROMPT draws more buy-in enrollees from ESI (-1.57M, 1.17M offers lost) than from the Marketplace (-0.85M); Urban draws 1.9M of its 2.1M from the Marketplace. PTC plus Medicaid rise +$9.8B before the ESI tax-exclusion offset (not yet computed; it would lower the total somewhat), against Urban&#39;s +$95M net federal change.</li>
+        <li><strong>Tebaldi age gradient (too flat):</strong> All five age bins miss outside the paper&#39;s SEs (ages 26-31: -5.82% vs. -7.43%, SE 0.20; ages 62-64: -3.83% vs. -3.14%, SE 0.08). Older adults are too price-elastic, which bears on the 55+ buy-in.</li>
         <li><strong>2023 Family Glitch composition:</strong> Insured is close (+0.33M vs. CBO 58313 +0.4M 2023-32 avg), but nongroup (+0.37M vs. +0.9M) and ESI (-0.09M vs. -0.6M) miss.</li>
         <li><strong>2026 year-one inertia &amp; 2018 silver loading:</strong> 2026 individual-market drop overshoots (-26.2% vs. -18.0%); 2018 silver-loading 250-400% FPL entry overshoots (+49.8% vs. +8% to +14%).</li>
-        <li><strong>2018 Arkansas work requirements:</strong> PROMPT cuts 75.9% of targeted adults aged 30-49 (51.0% under CPS annual-work-pattern sensitivity) vs. Sommers et al. (~25%).</li>
+        <li><strong>2018 Arkansas work requirements:</strong> PROMPT cuts 75.9% of targeted adults aged 30-49 (51.0% under CPS annual-work-pattern sensitivity) vs. Sommers et al. (~25%; source not yet filed in <code>references/</code>).</li>
       </ul>
     </div>
   </div>
@@ -757,7 +757,7 @@ code {
 <rect x="401.3" y="453.0" width="1.5" height="9.5" fill="#7c4d8b"/>
 <text x="770.0" y="442.0" text-anchor="start" font-family="Jost, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">n/a (PTC +$9.5B)</text>
 </svg>
-    <figcaption>Source: PROMPT v0.2.1 locked calibration (results/scorecard_v02/policy_scores.csv). Positive federal cost increases the deficit; negative cost reduces it.</figcaption>
+    <figcaption>Source: PROMPT v0.2.4 locked calibration (results/scorecard_v02/policy_scores.csv). Positive federal cost increases the deficit; negative cost reduces it.</figcaption>
   </figure>
 
   <figure class="wide">
@@ -885,11 +885,11 @@ code {
 
     <h3>4. Adding a public option to the ACA Marketplace</h3>
     <p><strong>The policy:</strong> Create a government-run health plan sold alongside private insurers on the ACA Marketplace at lower provider payment rates. Filed nongroup-only studies project <strong>+0.16M to +1.2M</strong> newly insured (Urban Mar 2020 Table 2: +0.16M to +0.23M, -13% to -28% benchmark, -$7.3B to -$15.1B deficit; RAND RR-3153 on-Marketplace scenarios 2 &amp; 4: +1.1M to +1.2M insured, $7B-$24B APTC savings).</p>
-    <p><strong>What PROMPT gets:</strong> This is our roughest policy row. Private silver premiums drop sharply (-18.0%), which makes non-job coverage so attractive that employers drop coverage for 6.53M people. Net newly insured (+<strong>0.28M</strong>) sits inside the filed range, and federal spending falls sharply (-$33.9B) because lower silver premiums shrink ACA tax credits and ESI exits raise payroll/income tax revenue, confirming the same over-active employer module seen on enhanced credits.</p>
+    <p><strong>What PROMPT gets:</strong> This is our roughest policy row. Private silver premiums drop sharply (-18.0%), which makes non-job coverage so attractive that employers drop coverage for 6.53M people. Net newly insured (+<strong>0.28M</strong>) sits inside the filed range, and federal spending falls sharply (-$33.9B) because lower silver premiums shrink ACA tax credits and ESI exits raise payroll/income tax revenue, confirming the same over-active employer module seen on enhanced credits. Most of the -18.0% comes from modeling choices, not estimated behavior: about 7 points from an assumed 25% pass-through of public prices into private provider prices (&rho; = 0.25) and about 12 from enrollees with cost-sharing reductions sorting into the public plan. The public plan&#39;s price also rests on unsourced administrative loads (8% vs. 17%).</p>
 
     <h3>5. Letting people aged 55 to 64 buy into Medicare</h3>
-    <p><strong>The policy:</strong> Allow older adults aged 55 to 64 to buy into a self-financing Medicare plan using ACA tax credits. Filed standalone-pool studies for ages 50-64 (Urban 103577 FFS 85% AV; RAND RR-4246 80% AV) find <strong>2.1M to 7.0M</strong> total enrollees and <strong>+0.1M to +1.0M</strong> net newly insured (PROMPT models 55-64, so it should sit toward the lower end).</p>
-    <p><strong>What PROMPT gets:</strong> Under the preregistered Dec 12 specification (<code>ma_integrated</code>, <code>mbi_ma_util = 1.0</code>, employer offers on), PROMPT lands cleanly inside both filed ranges: <strong>2.94M</strong> enroll (at $10,030/yr), net insured rises <strong>+0.54M</strong> (+0.61M aged 55-64, -0.065M under 55 as ACA benchmark silver rises +2.3%), and ESI falls -1.57M (1.17M offers lost). Gross PTC rises +$9.54B and Medicaid +$0.23B, while the ESI tax-exclusion offset and net federal cost are reported as <code>NA</code> until <code>mbi_ledger()</code> adds the offer/voluntary split. The prior v0.2.1/v0.2.2 sensitivity (<code>ffs_medigap</code>, fixed offers: 2.76M take-up at $12,570/yr, +1.02M insured, +$9.9B net federal) is preserved in <code>mbi_sensitivities_v023.csv</code>.</p>
+    <p><strong>The policy:</strong> Allow older adults aged 55 to 64 to buy into a self-financing Medicare plan using ACA tax credits. Filed standalone-pool studies for ages 50-64 (Urban 103577 FFS 85% AV; RAND RR-4246 80% AV) find 2.1M (Urban) and 2.8M to 7.0M (RAND) enrollees. Urban finds +0.07M net newly insured (+176k aged 50-64, -110k under 50); RAND finds about 1M coming from the uninsured, with 0.1M to 0.8M fewer enrollees under 50. For a 55-64 buy-in, the preregistered grade is take-up only: 1.5M to 5.0M.</p>
+    <p><strong>What PROMPT gets:</strong> Under the preregistered Dec 12 specification (<code>ma_integrated</code>, <code>mbi_ma_util = 1.0</code>, employer offers on), <strong>2.94M</strong> enroll (at $10,030/yr), inside the 1.5M to 5.0M band (graded after an exploratory pass was seen). Reported, not graded: net insured rises <strong>+0.54M</strong> (+0.61M aged 55-64, -0.065M under 55 as ACA benchmark silver rises +2.3%). The miss is where enrollees come from: ESI falls -1.57M (1.17M offers lost) and the Marketplace only -0.85M, while Urban draws 1.9M of its 2.1M enrollees from the Marketplace. Gross PTC rises +$9.54B and Medicaid +$0.23B, far above Urban&#39;s +$95M net federal change; the ESI tax-exclusion offset (which would lower PROMPT&#39;s figure somewhat) and net federal cost are reported as <code>NA</code> until <code>mbi_ledger()</code> adds the offer/voluntary split. The prior v0.2.1/v0.2.2 sensitivity (<code>ffs_medigap</code>, fixed offers: 2.76M take-up at $12,570/yr, +1.02M insured, +$9.9B net federal) is preserved in <code>mbi_sensitivities_v023.csv</code>.</p>
 
     <h3>6. MediKids: automatic public coverage for every child under 19</h3>
     <p><strong>The policy:</strong> Enroll all children under 19 in a universal public program modeled on S. 5037. There is no CBO, Urban or RAND score, so PROMPT reports this row without a comparator and does not grade it.</p>
@@ -903,7 +903,7 @@ code {
 <section id="tab-exp-val" class="tab-panel" role="tabpanel" aria-labelledby="btn-exp-val">
   <div class="prose">
     <h2>Structural specification &amp; locked calibration</h2>
-    <p>PROMPT v0.2.1 models the under-65 civilian non-institutionalized population on a reweighted CPS ASEC 2026 base (<code>asec2026_persons_v6_areas.rds</code>, CBO Social Security area population totals), with PolicyEngine tax/Medicaid eligibility, CMS PY2026 state/rating-area plan designs, silver-only CSR loading, and synthetic firms matched to 2025 MEPS-IC and 2022 SUSB margins. Singles choose via nested logit (&mu;<sub>MKT</sub> = &mu;<sub>OFF</sub> = 0.50); families choose via 26-alternative Generalized Nested Logit (&mu; = 0.50 on insured nests, 1.0 on uninsured). Both use the 2021 log-consumption utility specification with SCF wealth-capped uninsurance debt (&theta; = 0, the preregistered fallback, not a data-preferred value) and exact compensating-variation employer willingness to pay.</p>
+    <p>PROMPT v0.2.4 models the under-65 civilian non-institutionalized population on a reweighted CPS ASEC 2026 base (<code>asec2026_persons_v6_areas.rds</code>, CBO Social Security area population totals), with PolicyEngine tax/Medicaid eligibility, CMS PY2026 state/rating-area plan designs, silver-only CSR loading, and synthetic firms matched to 2025 MEPS-IC and 2022 SUSB margins. Singles choose via nested logit (&mu;<sub>MKT</sub> = &mu;<sub>OFF</sub> = 0.50); families choose via 26-alternative Generalized Nested Logit (&mu; = 0.50 on insured nests, 1.0 on uninsured). Both use the 2021 log-consumption utility specification with SCF wealth-capped uninsurance debt (&theta; = 0, the preregistered fallback, not a data-preferred value) and exact compensating-variation employer willingness to pay.</p>
     <p>The locked configuration (<code>choice_model/config/v02_literature.R</code>) sets &beta; = 58.5008 and firm-size offer slopes &kappa;<sub>lt25</sub> = &kappa;<sub>25-99</sub> = 7.97&times;10<sup>-4</sup>, &kappa;<sub>100-999</sub> = 6.13&times;10<sup>-4</sup>, and &kappa;<sub>1000+</sub> = 4.75&times;10<sup>-4</sup>, anchored to CommCare (-27% to -24% point-estimate range), Tebaldi pooled (-5.68% +/- 1 pp tolerance), and AFG three-bin offer elasticities (3 slopes fit to 3 targets). The temporary-policy offer multiplier is m<sub>s</sub> = (0.411, 0.371, 0.338, 0.309) by firm size, from Census BDS firm death rates (r = 0.122, T = 3).</p>
     <p>Three disclosures. First, at &theta; = 0 CommCare sits at the -27% band edge while Tebaldi is 0.71 pp less responsive than target, so the band edge sets &beta; (a gate-constrained corner, not an unconstrained best fit, which lies near &beta; &approx; 70). Second, all five individual Tebaldi age bins miss outside the paper&#39;s SEs (ages 26-31: -5.82% vs. -7.43%, SE 0.20; ages 62-64: -3.83% vs. -3.14%, SE 0.08): the age gradient is too flat. Third, the base claims-to-premium ratio R<sub>0</sub> = 1.017 against CMS PY2026 0.842 (0.870 on PROMPT&#39;s basis with net reinsurance) is a known claims-level miss; &theta; is not used to absorb it. No behavioral parameter is fit to a CBO score, though CBO-derived base inputs remain: population reweighting, Marketplace level (<code>level = &quot;cbo&quot;</code>), Medicaid target (74.4M), and P.L. 119-21 churn (10%), procedural share (70%) and procedural ratio (1) from CBO 61837.</p>
     <p class="callout"><strong>Calibration A, retired as of v0.2.1:</strong> The 2026-anchored sensitivity (<code>v02_anchored_2026.R</code>, &beta; = 25.0108, &theta; = 0.025) also used the CBO-fitted &theta;, so it is retired and kept only as a v0.2.0 reference. At v0.2.0, lowering &beta; matched the 2026 KFF expiration (-18.0%) and trimmed silver-loading overshoot (+33.1% vs. +52.3% for v0.2.0 L), but missed CommCare (-15.8%) and cut enhanced-credit insured gains roughly in half (+1.60M permanent, +2.37M temporary).</p>
@@ -961,7 +961,7 @@ code {
 
   <div class="wide">
     <div class="fig-title">Complete validation scorecard (42 tests run on the v0.2.0 build)</div>
-    <div class="fig-sub">All 42 calibration, baseline, historical backcast, and 2027 prospective tests run on v0.2.0 (cross-model policy scores are on Tab 7). The Detail column comes from the v0.2.0 build: <code>results/validation_scorecard.csv</code> has not been regenerated for v0.2.1. Current v0.2.1 Tier 1, backcast and policy values are in the tables above and on Tab 7.</div>
+    <div class="fig-sub">All 42 calibration, baseline, historical backcast, and 2027 prospective tests run on v0.2.0 (cross-model policy scores are on Tab 7). The Detail column comes from the v0.2.0 build: <code>results/validation_scorecard.csv</code> has not been regenerated for v0.2.1. Tier 1 and backcast values from the v0.2.1 build and policy values from v0.2.3 (parameters unchanged through v0.2.4) are in the tables above and on Tab 7.</div>
     <div class="controls">
       <label for="val-fam-filter">Family:</label>
       <select id="val-fam-filter">
@@ -1037,7 +1037,7 @@ code {
 <section id="tab-exp-pol" class="tab-panel" role="tabpanel" aria-labelledby="btn-exp-pol">
   <div class="prose">
     <h2>Cross-model scorecard and accounting conventions</h2>
-    <p>All six scenarios ran under locked PROMPT v0.2.3 (<code>v02_literature.R</code>) with zero parameter refitting (saved in <code>results/scorecard_v02/policy_scores.csv</code>). Internal plumbing checks (not empirical validation): modeled coverage levels sum identically to the <code>238.12M</code> under-65 civilian non-Medicare choice universe in base and scenario on verified runs; algebraic coverage conservation holds to <code>1.2e-12</code> on every row; and federal ledger lines sum to net federal cost with <code>0.00</code> residual on every row where net cost is defined.</p>
+    <p>All six scenarios ran under locked PROMPT v0.2.4 parameters (<code>v02_literature.R</code>) with zero parameter refitting (saved in <code>results/scorecard_v02/policy_scores.csv</code>). Internal plumbing checks (not empirical validation): modeled coverage levels sum identically to the <code>238.12M</code> under-65 civilian non-Medicare choice universe in base and scenario on verified runs; algebraic coverage conservation holds to <code>1.2e-12</code> on every row; and federal ledger lines sum to net federal cost with <code>0.00</code> residual on every row where net cost is defined. The public option and MediKids rows were not rerun on current code; three other policies reran bit-identically, and parameters have not changed since v0.2.1. The Tebaldi and AFG papers and the Census BDS pull are not yet filed in <code>references/</code>.</p>
     <p>Two Medicaid columns appear below because counting conventions matter. The headline <strong>&#916; MCD (ESI-pri)</strong> column uses ESI-priority primary-source accounting (a person with both ESI and Medicaid counts once under ESI, so coverage changes sum cleanly to zero). The <strong>&#916; MCD (Any-src)</strong> column matches CBO&#39;s any-source convention (dual-covered persons count in both). Notice how dramatically that changes MediKids (+0.81M vs. +17.54M) and enhanced-credit Medicaid spillover (+0.55M vs. +0.17M).</p>
   </div>
 
@@ -1062,17 +1062,17 @@ code {
         <tbody>
           <tr class="bench-row"><td><strong>Enhanced PTC Extension (Permanent)</strong><div class="sub">Steady state (avg 2025-34 / 2030)</div></td><td>CBO 60437 / 61734</td><td class="num">+3.4</td><td class="num">+6.9</td><td class="num">-3.5</td><td class="num">+0.5</td><td class="num muted">n/a</td><td class="num">-7.6%</td><td class="num">+$35.0B</td></tr>
 <tr class="bench-row"><td><strong></strong><div class="sub">2026 full adjustment</div></td><td>Urban HIPSM (Sep 2025)</td><td class="num">+4.9</td><td class="num">+7.3</td><td class="num">-3.2</td><td class="num">+0.4</td><td class="num muted">n/a</td><td class="num">-5.7%</td><td class="num">n/a</td></tr>
-<tr class="group-end"><td></td><td><strong>PROMPT (v0.2.1)</strong></td><td class="num teal">+3.16</td><td class="num">+9.86</td><td class="num">-7.34</td><td class="num">+0.55</td><td class="num">+0.17</td><td class="num">-3.8%</td><td class="num">+$50.0B</td></tr>
+<tr class="group-end"><td></td><td><strong>PROMPT (v0.2.4)</strong></td><td class="num teal">+3.16</td><td class="num">+9.86</td><td class="num">-7.34</td><td class="num">+0.55</td><td class="num">+0.17</td><td class="num">-3.8%</td><td class="num">+$50.0B</td></tr>
 <tr class="bench-row"><td><strong>Enhanced PTC Extension (Through 2028)</strong><div class="sub">2028 peak (temporary)</div></td><td>CBO S. 3385 (Dec 2025)</td><td class="num">+4.0</td><td class="num">+6.2</td><td class="num">-2.1</td><td class="num">+0.4</td><td class="num muted">n/a</td><td class="num">-9.0%</td><td class="num">+$27.6B</td></tr>
-<tr class="group-end"><td></td><td><strong>PROMPT (v0.2.1)</strong></td><td class="num teal">+3.88</td><td class="num">+7.51</td><td class="num">-3.81</td><td class="num">+0.33</td><td class="num">+0.09</td><td class="num">-4.6%</td><td class="num">+$46.3B</td></tr>
+<tr class="group-end"><td></td><td><strong>PROMPT (v0.2.4)</strong></td><td class="num teal">+3.88</td><td class="num">+7.51</td><td class="num">-3.81</td><td class="num">+0.33</td><td class="num">+0.09</td><td class="num">-4.6%</td><td class="num">+$46.3B</td></tr>
 <tr class="bench-row"><td><strong>P.L. 119-21 Work Req. + Redeterminations</strong><div class="sub">2034 (matched scope)</div></td><td>CBO 61837 (secs. 71119 + 71107)</td><td class="num">-6.0</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td><td class="num muted">n/a</td><td class="num">n/a</td><td class="num">n/a</td></tr>
-<tr class="bench-row"><td><strong></strong><div class="sub">2034 (full law, wider scope)</div></td><td>CBO H.R. 1 / P.L. 119-21</td><td class="num">-10.9</td><td class="num">-3.0</td><td class="num">+0.6</td><td class="num">-7.8</td><td class="num muted">n/a</td><td class="num">n/a</td><td class="num">n/a</td></tr>
-<tr class="group-end"><td></td><td><strong>PROMPT (v0.2.1)</strong></td><td class="num teal">-5.27</td><td class="num">+0.05</td><td class="num">+0.10</td><td class="num">-5.75</td><td class="num">-5.60</td><td class="num">-0.1%</td><td class="num">-$57.0B</td></tr>
+<tr class="bench-row"><td><strong></strong><div class="sub">2034 (full law, wider scope)</div></td><td>CBO H.R. 1 / P.L. 119-21</td><td class="num">-10.9</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td><td class="num muted">n/a</td><td class="num">n/a</td><td class="num">n/a</td></tr>
+<tr class="group-end"><td></td><td><strong>PROMPT (v0.2.4)</strong></td><td class="num teal">-5.27</td><td class="num">+0.05</td><td class="num">+0.10</td><td class="num">-5.75</td><td class="num">-5.60</td><td class="num">-0.1%</td><td class="num">-$57.0B</td></tr>
 <tr class="bench-row"><td><strong>Public Option (Marketplace only)</strong><div class="sub">Steady state</div></td><td>Urban 2020 / RAND RR-3153 (filed)</td><td class="num">+0.7</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td><td class="num muted">n/a</td><td class="num">-13.0%</td><td class="num">n/a</td></tr>
-<tr class="group-end"><td></td><td><strong>PROMPT (v0.2.1)</strong></td><td class="num teal">+0.28</td><td class="num">+2.29</td><td class="num">-6.53</td><td class="num">+0.38</td><td class="num">+0.10</td><td class="num">-18.0%</td><td class="num">-$33.9B</td></tr>
-<tr class="bench-row"><td><strong>Medicare Buy-In (Age 55+)</strong><div class="sub">Steady state</div></td><td>Urban 103577 / RAND RR-4246 (filed, 50-64)</td><td class="num">+0.5</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td><td class="num muted">n/a</td><td class="num">n/a</td><td class="num">n/a</td></tr>
-<tr class="group-end"><td></td><td><strong>PROMPT (v0.2.1)</strong></td><td class="num teal">+0.54</td><td class="num">-0.85</td><td class="num">-1.57</td><td class="num">+0.07</td><td class="num">n/a</td><td class="num">+2.3%</td><td class="num">n/a</td></tr>
-<tr class="group-end"><td><strong>MediKids (S. 5037, Ages 0-18)</strong><div class="sub">No outside score; not graded</div></td><td><strong>PROMPT (v0.2.1)</strong></td><td class="num teal">+1.13</td><td class="num">-0.86</td><td class="num">+1.44</td><td class="num">+0.81</td><td class="num">+17.54</td><td class="num">+0.7%</td><td class="num">+$26.0B</td></tr>
+<tr class="group-end"><td></td><td><strong>PROMPT (v0.2.4)</strong></td><td class="num teal">+0.28</td><td class="num">+2.29</td><td class="num">-6.53</td><td class="num">+0.38</td><td class="num">+0.10</td><td class="num">-18.0%</td><td class="num">-$33.9B</td></tr>
+<tr class="bench-row"><td><strong>Medicare Buy-In (Age 55+)</strong><div class="sub">Steady state</div></td><td>Urban 103577 / RAND RR-4246 (filed, 50-64; insured reported, not graded)</td><td class="num">+0.1</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td><td class="num muted">n/a</td><td class="num">n/a</td><td class="num">n/a</td></tr>
+<tr class="group-end"><td></td><td><strong>PROMPT (v0.2.4)</strong></td><td class="num teal">+0.54</td><td class="num">-0.85</td><td class="num">-1.57</td><td class="num">+0.07</td><td class="num">n/a</td><td class="num">+2.3%</td><td class="num">n/a</td></tr>
+<tr class="group-end"><td><strong>MediKids (S. 5037, Ages 0-18)</strong><div class="sub">No outside score; not graded</div></td><td><strong>PROMPT (v0.2.4)</strong></td><td class="num teal">+1.13</td><td class="num">-0.86</td><td class="num">+1.44</td><td class="num">+0.81</td><td class="num">+17.54</td><td class="num">+0.7%</td><td class="num">+$26.0B</td></tr>
         </tbody>
       </table>
     </div>
@@ -1152,7 +1152,7 @@ code {
 
   <div class="prose">
     <h2>Structured Misses, Mechanisms &amp; Code Map (AI-Ready Reference)</h2>
-    <p>This table maps every major discrepancy between PROMPT v0.2.1 and reality or CBO directly to its underlying economic mechanism, the exact R files in <code>choice_model/R/</code> responsible, and the concrete v0.3 diagnostic or fix. Feed this tab alongside the codebase into another AI to trace any miss directly to code.</p>
+    <p>This table maps every major discrepancy between PROMPT v0.2.4 and reality or CBO directly to its underlying economic mechanism, the exact R files in <code>choice_model/R/</code> responsible, and the concrete v0.3 diagnostic or fix. Feed this tab alongside the codebase into another AI to trace any miss directly to code.</p>
   </div>
 
   <div class="wide">
@@ -1172,7 +1172,7 @@ code {
         <tbody>
           <tr>
             <td><strong>1. Employer offer drop-off (~2x too large)</strong></td>
-            <td>ePTC ESI -7.34M vs. CBO -3.5M / Urban -3.2M; PO ESI -6.53M vs. &lt;0.5M</td>
+            <td>ePTC ESI -7.34M vs. CBO -3.5M / Urban -3.2M; PO ESI -6.53M; MBI ESI -1.57M vs. Urban&#39;s mostly-Marketplace take-up</td>
             <td>Offer module drops 4.79M (ePTC) and 3.51M (PO) policyholders&#39; offers when nongroup outside option improves; inflates Marketplace (+9.9M), gross PTC (+$67.4B), and net federal cost (+$50.0B).</td>
             <td><code>11_employer_offers.R</code><br><code>18_esi_contrib.R</code><br><code>28_public_option.R</code></td>
             <td>Rerun <code>eptc_perm</code> with <code>offers = list(mode = &quot;none&quot;)</code> to decompose firm offer drops vs. voluntary switching; audit <code>offer_kappa_size</code> and compensating-variation scaling.</td>
@@ -1187,7 +1187,7 @@ code {
           <tr>
             <td><strong>3. 2026 year-one inertia &amp; 400% cliff</strong></td>
             <td>2026 indiv. market -26.2% vs. KFF -18.0%; exits spread across 150-300% FPL instead of concentrating at 400% cliff</td>
-            <td>Steady-state literature &beta; (58.50) reproduces CommCare/Tebaldi (inside their bands, CommCare at the edge) but lacks auto-renewal inertia; modeled 2026 declines at 150-300% FPL (-32% to -41%, from v0.2.0-era exploratory runs not rerun for v0.2.1) are 4-8x observed OEP declines (-5% to -7.5%).</td>
+            <td>Steady-state literature &beta; (58.50) matches CommCare (at the band edge) and pooled Tebaldi (not its age gradient) but lacks auto-renewal inertia; modeled 2026 declines at 150-300% FPL (-32% to -41%, from v0.2.0-era exploratory runs not rerun for v0.2.1) are 4-8x observed OEP declines (-5% to -7.5%).</td>
             <td><code>04_utility.R</code><br><code>08_family_utility.R</code><br><code>15_transition.R</code></td>
             <td>Add explicit carry-over / auto-renewal switching-cost parameter in v0.3 for year-one transitions (keep steady-state &beta; for long-run scores).</td>
           </tr>
@@ -1214,7 +1214,7 @@ code {
           </tr>
           <tr>
             <td><strong>7. Technical solver &amp; scope flags</strong></td>
-            <td>PO CSR loop hit 60-iter cap twice (max gap 3.7e-5, 1.4h); MBI omits BHP/1332 and holds offers fixed; work reqs borrow CBO 1:1 procedural ratio</td>
+            <td>PO CSR loop hit 60-iter cap twice (max gap 3.7e-5, 1.4h); MBI ledger omits BHP/1332 and, with offers on, the ESI exclusion and net cost (NA); work reqs borrow CBO 1:1 procedural ratio</td>
             <td>Tight inner CSR loop on public option; <code>mbi_ledger()</code> lacks BHP/1332 hook; CPS ASEC lacks monthly hours volatility (the CPS annual-work-pattern sensitivity in <code>historical_tests.csv</code> is not SIPP-based and moves further from Urban&#39;s -27% average monthly enrollment drop).</td>
             <td><code>28_public_option.R</code><br><code>26_medicare_buyin.R</code><br><code>17_switches.R</code></td>
             <td>Relax/accelerate PO inner CSR solver; wire BHP/1332 into <code>mbi_ledger()</code>; adopt SIPP-imputed monthly hours volatility in <code>17_switches.R</code> for v0.3.</td>
