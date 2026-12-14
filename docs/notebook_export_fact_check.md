@@ -13,17 +13,21 @@ Updated 2026-12-13: items fixed by the fact-check edits to the slides, report, `
 
 ## Open items
 
-1. **`offer_temp_mult = 0.4` is a CBO-fitted value** (`00_params.R:331`). It is the ratio of the pre-v0.2 kappas fit to CBO S.3385 and CBO 60437, so the `eptc_temp` employer margin is not held out. *Status:* the replacement $m_s$ = (0.411, 0.371, 0.338, 0.309) is preregistered (`docs/prereg_v021_remove_cbo_fits.md`, commit `b84b2f8`). The bridge run is under way, and the L config is not yet changed.
+Status as of 2026-12-13, after v0.2.1 (branch `v0.2.1-remove-cbo-fits`).
 
-2. **θ = 0.025 is a rounded CBO-fitted value.** D82a fixed it with no source recorded. It equals D72's 0.02552 rounded, and D72 was jointly fit to CBO 60437, S.3385 and R0. β = 58.09 was fit with θ held there. *Status:* the replacement rule is preregistered: a joint β-θ fit if θ is identified, otherwise θ = 0 with β refit, plus a θ = 1 sensitivity.
+1. **Resolved in v0.2.1: `offer_temp_mult = 0.4` was a CBO-fitted value.** Replaced by the BDS-based size vector (0.411, 0.371, 0.338, 0.309), installed in L (`f321329`). Sensitivities are in `results/scorecard_v02/eptc_temp_sensitivities_v021.csv`.
 
-3. **Arkansas wording overclaims** (`render_report.R`, Tab 3 misses list). It says the miss shows "the uniform 1:1 procedural ratio overstates state-level losses." Without the ratio the model still cuts 51.1% against Sommers' ~25%, so the ratio is only part of the miss. Suggested wording: "the 1:1 ratio contributes; even without it the model cuts 51.1%."
+2. **Resolved in v0.2.1: θ = 0.025 was a rounded CBO-fitted value.** Replaced by θ = 0, the preregistered fallback (`docs/v021_decisions.md` R1, R2, R5). The moments cannot pin θ, and they mildly prefer θ near 0.25.
 
-4. **Stale header comment in the source.** The `00_params.R` header still says parameters are "to be tuned to CBO's published policy responses (indirect inference)" and calls d72 the default. The bundle now carries a scope note, but the source comment itself is unchanged.
+3. **Fixed: Arkansas wording overclaimed** (`6f249f6`).
 
-5. **CBO-derived inputs that are not score fits.** These are flagged for a decision, not yet changed:
-   - The base file's population reweighting, its Marketplace level (`level = "cbo"`) and its Medicaid imputation target (74.4M, `09_medicaid_adjust.R`). These are baseline level targets, so they are disclosed without a row label.
-   - The P.L. 119-21 inputs from CBO 61837: churn 10%, procedural share 70% and `procedural_ratio` = 1. The `pl119_wr_rd` row is compared with that same CBO score, so it should be labeled "not held out". The 70% has an independent near-match in KFF's unwinding tracker (69% procedural). The other two have no non-CBO source yet.
+4. **Open: stale header comment in the source.** The `00_params.R` header still says parameters are "to be tuned to CBO's published policy responses (indirect inference)" and calls d72 the default. The bundle carries a scope note, but the source comment is unchanged.
+
+5. **Open: CBO-derived inputs that are not score fits.**
+   - The base file's population reweighting, its Marketplace level (`level = "cbo"`) and its Medicaid target (74.4M). These are baseline level targets, disclosed without a row label.
+   - The P.L. 119-21 inputs from CBO 61837: churn 10%, procedural share 70% and `procedural_ratio` = 1. The `pl119_wr_rd` row is labeled "not held out". The 70% has an independent near-match in KFF's unwinding tracker (69% procedural).
+
+6. **Open: `results/validation_scorecard.csv` (42 tests) holds v0.2.0-build values.** It was not regenerated for v0.2.1, and the report labels that tab "v0.2.0 build".
 
 ## Parameter audit: CBO-fitted values the locked config could inherit from d72
 
@@ -31,10 +35,10 @@ I read every default in `cm_params()` and checked whether `v02_literature.R` ove
 
 | Default | CBO-fitted? | Live under L? |
 |---|---|---|
-| `offer_temp_mult = 0.4` | Yes (ratio of the S14/D72 kappas fit to S.3385) | **Yes**: `eo_kappa()`, `11_employer_offers.R:393` (open item 1) |
+| `offer_temp_mult = 0.4` | Yes (ratio of the S14/D72 kappas fit to S.3385) | Was live; replaced in v0.2.1 (item 1) |
 | `offer_kappa`, `offer_kappa_temp` | Yes (60437, S.3385) | No: unused once `synthetic_firms_file` is set (`11_employer_offers.R:390-391`) |
 | `beta` (2019 form) | Yes (joint refit) | No: replaced by `beta_single_2021` in 2021 mode (`00_params.R:750`) |
-| `un_debt_theta` | Yes (61734 / loss ratio) | **Yes, through the override**: L sets θ = 0.025, the rounded D72 fit (open item 2) |
+| `un_debt_theta` | Yes (61734 / loss ratio) | Was live through the override; L now sets θ = 0 (item 2) |
 | `spend_scale = 1/1.1253` | Loss-ratio stand-in | No: overridden to 1 |
 
 Everything else either comes from CMS, MEPS, MEPS-IC, KFF or SCF data, or is a labeled assumption that wasn't fit to any score (`budget_frac`, `tier_prem_ratio`, `ledger_dual_cost_share`, `mbi_lambda`, ...), or is switched off under L. `fam_obs_tie2` and `fam_pub_dominance` are code fixes (D87/D88), not fitted values.
