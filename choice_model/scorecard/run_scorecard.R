@@ -73,8 +73,7 @@ load_cal <- function(cfg, ...) {
 dir.create(rds_dir, recursive = TRUE, showWarnings = FALSE)
 
 CAL_CONFIGS <- list(
-  L = "choice_model/config/v02_literature.R",
-  A = "choice_model/config/v02_anchored_2026.R"
+  L = "choice_model/config/v02_literature.R"
 )
 
 sch <- applicable_pct_schedules()

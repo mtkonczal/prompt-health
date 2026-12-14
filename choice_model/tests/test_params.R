@@ -12,10 +12,9 @@ errs <- function(expr, pattern = NULL) {
   !is.null(r) && (is.null(pattern) || grepl(pattern, r, fixed = TRUE))
 }
 
-# 1. Both v0.2 configs load cleanly. v0.2.1 (docs/v021_decisions.md V7): L has theta = 0, the BDS offer_temp_mult vector
-#    and the refit beta; Calibration A is retired and left at its v0.2.0 values, so it differs from L in exactly those fields.
+# 1. Default cm_params() and v0.2 locked L config load cleanly with zero CBO-fitted parameters.
 pL <- cm_params_from_config("choice_model/config/v02_literature.R")
-pA <- cm_params_from_config("choice_model/config/v02_anchored_2026.R")
+pDef <- cm_params()
 
 ok(identical(pL$utility_form, "2021") && isTRUE(pL$un_wealth) && pL$spend_scale == 1,
    "L config uses 2021 log utility, SCF wealth, spend_scale = 1")
@@ -24,11 +23,10 @@ ok(abs(pL$beta_single_2021 - 58.500831016448) < 1e-9 && abs(pL$beta_family_2021 
 ok(pL$un_debt_theta_2021 == 0 && pL$un_debt_theta == 0, "L config theta = 0 (v0.2.1 fallback)")
 ok(identical(pL$offer_temp_mult, c(lt25 = 0.411, s25_99 = 0.371, s100_999 = 0.338, s1000p = 0.309)),
    "L config offer_temp_mult = BDS m_s vector")
-ok(abs(pA$beta_single_2021 - 25.0107547397275) < 1e-9 && abs(pA$beta_family_2021 - 25.0107547397275) < 1e-9,
-   "A config beta_2021 = 25.0108")
-v021_fields <- c("beta_single_2021", "beta_family_2021", "beta", "un_debt_theta_2021", "un_debt_theta", "offer_temp_mult")
-ok(identical(pL[setdiff(names(pL), v021_fields)], pA[setdiff(names(pA), v021_fields)]),
-   "retired A config matches L on every field except beta, theta and offer_temp_mult")
+ok(identical(pDef$utility_form, "2021") && pDef$un_debt_theta == 0 && abs(pDef$beta - 58.500831016448) < 1e-9,
+   "default cm_params() uses clean v02 2021-utility defaults")
+ok(errs(cm_params(preset = "d72")) && errs(cm_params(preset = "s14")) && errs(cm_params(preset = "p2")),
+   "legacy v0.1 presets (d72, s14, p2) are rejected")
 
 # 2. Policy modules default OFF in both L and A
 ok(!isTRUE(pL$mbi_on) && identical(pL$po_employer_access, "none") && pL$pl119_71303_cost == 0 &&
