@@ -54,19 +54,21 @@ to_prm <- function(x) {
   p <- L
   if (mode == "step") { p$beta_age_values <- exp(x); p$beta_age_form <- "step" }
   if (mode == "monotone") p$beta_age_values <- exp(x[1] - cumsum(c(0, exp(x[-1]))))
-  if (mode == "quadratic") { p$beta_age_knots <- ages; p$beta_age_values <- exp(x[1] + x[2] * (ages - 45) + x[3] * (ages - 45)^2) }
+  if (mode == "quadratic") { u <- (ages - 45) / 10; p$beta_age_knots <- ages; p$beta_age_values <- exp(x[1] + x[2] * u + x[3] * u^2) }
   p
 }
 x <- switch(mode,
   step = log(b_pri),
   monotone = { iso <- rev(cummax(rev(b_pri)))   # start: primary knots pushed to the nearest non-increasing profile from above
                iso <- pmax(iso, rev(cummin(rev(iso)))); d <- pmax(-diff(log(iso)), 1e-3); c(log(iso[1]), log(d)) },
-  quadratic = unname(coef(lm(log(b_pri) ~ I(V025_TB$knot - 45) + I((V025_TB$knot - 45)^2)))))
+  quadratic = { u <- (V025_TB$knot - 45) / 10; unname(coef(lm(log(b_pri) ~ u + I(u^2)))) })
 trace <- data.table(); cache <- new.env(parent = emptyenv())
 measure <- function(x) {
   key <- paste(sprintf("%.10f", x), collapse = ",")
   if (!is.null(cache[[key]])) return(cache[[key]])
-  m <- household(to_prm(x)); cache[[key]] <- m
+  # A candidate the solver cannot evaluate (scale underflow, shifter calibration failure) is a rejected step, not a crash.
+  m <- tryCatch(household(to_prm(x)), error = function(e) { message("  rejected: ", conditionMessage(e)); setNames(rep(1e6, length(V025_TARGETS)), names(V025_TARGETS)) })
+  cache[[key]] <- m
   trace <<- rbind(trace, as.data.table(c(list(eval = nrow(trace) + 1L, loss = v025_loss(m)), as.list(setNames(x, paste0("x", seq_along(x)))), as.list(m))))
   fwrite(trace, file.path(out, "trace.csv"))
   message(sprintf("%s eval %d loss %.5f", stamp(), nrow(trace), v025_loss(m)))
@@ -76,6 +78,7 @@ jac <- function(x, m) vapply(seq_along(x), function(k) { xk <- x; xk[k] <- xk[k]
 m <- measure(x); r <- v025_z(m); J <- jac(x, m); lambda <- 1e-3
 for (it in 1:25) {
   step <- -solve(crossprod(J) + lambda * diag(diag(crossprod(J)) + 1e-12), crossprod(J, r))[, 1]
+  if (max(abs(step)) > 0.25) step <- step * 0.25 / max(abs(step))   # trust region in log units
   x_new <- x + step; m_new <- measure(x_new); r_new <- v025_z(m_new)
   if (sum(r_new^2) < sum(r^2)) {
     dx <- x_new - x; J <- J + outer(drop((r_new - r) - J %*% dx), dx) / sum(dx^2)
