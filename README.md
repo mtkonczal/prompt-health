@@ -1,8 +1,8 @@
 # PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed)
 
-**Status: v0.2.5 on branch `v0.2.5-age-beta` (December 2026; v0.2.4 is on `main`).** An open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026; 238.12M modeled under-65 civilian non-Medicare choice universe), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
+**Status: v0.2.5 on `main` (December 2026; tag `v0.2.5`).** An open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026; 238.12M modeled under-65 civilian non-Medicare choice universe), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
 
-> **Start here: Slides & Interactive 7-Tab Report** (these still show v0.2.4; v0.2.5 results are in [`results/scorecard_v025/RESULTS.md`](results/scorecard_v025/RESULTS.md))
+> **Start here: Slides & Interactive 7-Tab Report** (v0.2.5; full results in [`results/scorecard_v025/RESULTS.md`](results/scorecard_v025/RESULTS.md))
 > - **PDF slideshow:** [View on GitHub](healthcare_model_slides.pdf) | [Direct raw PDF](https://raw.githubusercontent.com/mtkonczal/prompt-health/main/healthcare_model_slides.pdf)
 > - **HTML slideshow (interactive):** [Open rendered deck in browser](https://htmlpreview.github.io/?https://github.com/mtkonczal/prompt-health/blob/main/healthcare_model_slides.html) | [Direct raw HTML](https://raw.githubusercontent.com/mtkonczal/prompt-health/main/healthcare_model_slides.html) | [Source (`.qmd`)](healthcare_model_slides.qmd)
 > - **7-Tab Evaluation Report:** [Open interactive report in browser](https://htmlpreview.github.io/?https://github.com/mtkonczal/prompt-health/blob/main/prompt_v02_report.html) | [Local file (`prompt_v02_report.html`)](prompt_v02_report.html) | [Markdown summary (`RESULTS.md`)](results/scorecard_v02/RESULTS.md)

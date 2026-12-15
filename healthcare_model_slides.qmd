@@ -45,7 +45,7 @@ Whenever Congress debates a major health bill, the **Congressional Budget Office
 
 - **Our goal:** Build **PROMPT** (Prompt-coded Reform Outlay Microsimulation & Policy Testbed), a clean, reproducible R microsimulation of the under-65 U.S. population (283.4M people) from public data.
 - **Public inputs:** Census CPS ASEC, PolicyEngine tax and Medicaid rules, CMS PY2026 Marketplace plan designs (with silver-only CSR loading), SCF wealth data, and synthetic MEPS-IC firms.
-- **Core discipline:** Published estimates are inputs, matched in their own sample and in 2026 dollars (Tebaldi's seven age bins, CommCare, Abraham-Feldman-Graven). The calibration is locked, then tested out of sample against **real history**, **2027 forecasts**, and **CBO / Urban / RAND**. No behavioral parameter is fit to a CBO score. CBO-derived level inputs and HISIM2 structural assumptions that remain are disclosed in `results/scorecard_v025/RESULTS.md`.
+- **Core discipline:** Published estimates are inputs, matched in their own sample and in 2026 dollars (Tebaldi's seven age bins, CommCare, Abraham-Feldman-Graven). The calibration is locked, then tested against **real history** (v0.2.5 backcasts are post-revision reruns), **2027 forecasts** made before the data exist, and **CBO / Urban / RAND**. No behavioral parameter is fit to a CBO score. CBO-derived level inputs and HISIM2 structural assumptions that remain are disclosed in `results/scorecard_v025/RESULTS.md`.
 
 ## How PROMPT works in four steps {#how}
 
@@ -100,7 +100,7 @@ cat('<div class="svg-wrap">
   <text x="288" y="110" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Replay 2026 expiration,</text>
   <text x="288" y="134" font-family="Jost, sans-serif" font-size="16" fill="#16191d">2018 silver loading, 2023</text>
   <text x="288" y="158" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Family Glitch &amp; unwinding.</text>
-  <text x="288" y="205" font-family="Jost, sans-serif" font-size="15" font-weight="600" fill="#0f5c66">Role: Out-of-sample reality</text>
+  <text x="288" y="205" font-family="Jost, sans-serif" font-size="15" font-weight="600" fill="#0f5c66">Role: Backcast, post-revision</text>
   <rect x="576" y="16" width="255" height="6" fill="#2f7eb2"/>
   <text x="576" y="48" font-family="Jost, sans-serif" font-size="16" font-weight="600" fill="#2f7eb2">3. LOCK 2027 BETS</text>
   <text x="576" y="78" font-family="Newsreader, serif" font-size="21" font-weight="600" fill="#16191d">Prospective forecasts</text>

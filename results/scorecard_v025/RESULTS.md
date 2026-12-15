@@ -1,6 +1,6 @@
 # v0.2.5 cross-model scorecard: results
 
-Status as of 2026-12-14, branch `v0.2.5-age-beta`. The headline model is the locked literature calibration **L** (`choice_model/config/v02_literature.R`, SHA-256 `23ddb0d5…`). Planning and decision records: `docs/prereg_v025_age_beta.md` (preregistration), `docs/v025_decisions.md` (decisions W1 to W19) and `docs/research/age_beta_consensus/` (referee record). v0.2.4 results stay in `results/scorecard_v02/` as the graded record.
+Status as of 2026-12-15, `main` (tag `v0.2.5`). The headline model is the locked literature calibration **L** (`choice_model/config/v02_literature.R`, SHA-256 `23ddb0d5…`). Planning and decision records: `docs/prereg_v025_age_beta.md` (preregistration), `docs/v025_decisions.md` (decisions W1 to W20) and `docs/research/age_beta_consensus/` (referee record). v0.2.4 results stay in `results/scorecard_v02/` as the graded record.
 
 ## What changed in v0.2.5
 
