@@ -28,14 +28,64 @@ log_eu <- function(P, O, Y, C, floor, scale = 1) {
 # Log 2021 utility and its shifters are already in choice-index units.
 cm_choice_beta <- function(prm) if (identical(prm$utility_form, "2021")) 1 else prm$beta
 
+# v0.2.5 age-specific logit scale on the 2021 log index (docs/prereg_v025_age_beta.md). Tebaldi (2025, RES 92, p. 599)
+# estimates a separate premium coefficient in each of seven age bins; one scalar beta cannot reproduce his age gradient.
+# prm$beta_age_knots NULL (every earlier config) keeps the scalar. Otherwise beta(age) is continuous piecewise-linear
+# through (beta_age_knots, beta_age_values), flat outside the knots; beta_age_form = "step" holds it constant within
+# Tebaldi's bins (sensitivity). Returns one value per age, or the scalar itself when there are no knots (so every
+# earlier config computes exactly as before).
+CM_TEBALDI_UPPER <- c(31, 37, 43, 49, 55, 61)   # upper ages of Tebaldi's first six bins; the seventh is 62-64
+cm_beta_age <- function(age, prm, scalar) {
+  if (is.null(prm$beta_age_knots)) return(scalar)
+  k <- prm$beta_age_knots; v <- prm$beta_age_values
+  stopifnot(length(k) == length(v), !is.unsorted(k), all(is.finite(v)), all(v > 0))
+  if (identical(prm$beta_age_form, "step")) {
+    stopifnot(length(v) == length(CM_TEBALDI_UPPER) + 1L)
+    return(v[findInterval(age, CM_TEBALDI_UPPER, left.open = TRUE) + 1L])
+  }
+  stats::approx(k, v, xout = age, rule = 2, ties = "ordered")$y
+}
+cm_beta_single <- function(d, prm) cm_beta_age(d$A_AGE, prm, prm$beta_single_2021)
+# HIU scale: mean of member beta(age) over modeled members 19+ (prereg item 4); beta(26) for HIUs with no member 19+.
+# beta_family_rule = "oldest_adult" is the sensitivity.
+fm_beta_hiu <- function(fam, prm) {
+  H <- nrow(fam$hiu)
+  if (is.null(prm$beta_age_knots)) return(prm$beta_family_2021)
+  mem <- fam$mem
+  if (is.null(mem)) {
+    # Offer and policy variants carry hiu only (eo_family_variant() drops mem): use the scale build_families() stored.
+    # NA (families built without knots) or a missing column is an error, never a silent default.
+    b <- fam$hiu$beta_hiu
+    if (is.null(b) || length(b) != H || anyNA(b))
+      stop("fm_beta_hiu(): a family state without members needs hiu$beta_hiu from build_families() under the same knots.", call. = FALSE)
+    return(b)
+  }
+  stopifnot(all(mem$h >= 1L & mem$h <= H))
+  adult <- mem$A_AGE >= 19
+  b <- cm_beta_age(mem$A_AGE, prm, NA_real_)
+  out <- rep(cm_beta_age(26, prm, NA_real_), H)
+  if (identical(prm$beta_family_rule, "oldest_adult")) {
+    a <- mem$A_AGE; a[!adult] <- -Inf
+    top <- tapply(a, mem$h, max)
+    has <- is.finite(top)
+    out[as.integer(names(top))[has]] <- cm_beta_age(top[has], prm, NA_real_)
+  } else {
+    num <- tapply(b * adult, mem$h, sum); den <- tapply(adult, mem$h, sum)
+    has <- den > 0
+    out[as.integer(names(num))[has]] <- (num / den)[has]
+  }
+  out
+}
+
 log_choice_utility <- function(P, costs, Y, C, floor, scale, beta, A = NULL) {
   V <- matrix(0, length(Y), length(costs), dimnames = list(NULL, names(costs)))
   scale <- rep_len(scale, length(Y))
+  beta <- rep_len(beta, length(Y))                 # scalar, or one scale per row (v0.2.5 beta(age))
   for (a in names(costs)) {
     i <- if (is.null(A)) seq_along(Y) else which(A[, a])
     if (!length(i)) next
     weight <- if (is.matrix(P)) P[i, , drop = FALSE] else P
-    V[i, a] <- beta * log_eu(weight, costs[[a]][i, , drop = FALSE], Y[i], C[i, a], floor, scale[i])
+    V[i, a] <- beta[i] * log_eu(weight, costs[[a]][i, , drop = FALSE], Y[i], C[i, a], floor, scale[i])
   }
   V
 }
@@ -168,7 +218,7 @@ cm_log_costs <- function(d, prm, prem, mom) {
 
 cm_log_utility <- function(d, prm, prem, mom, A = NULL) {
   log_choice_utility(mom$P, cm_log_costs(d, prm, prem, mom), d$income, prem$C,
-                     prm$log_cons_floor, 1, prm$beta_single_2021, A)
+                     prm$log_cons_floor, 1, cm_beta_single(d, prm), A)
 }
 
 # Availability: eligibility, then the budget constraint. The uninsured

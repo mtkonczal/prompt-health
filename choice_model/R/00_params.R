@@ -37,6 +37,14 @@ cm_params <- function(preset = c("v02"), ...) {
     # Logit scale on 2021 log utility (locked v0.2.1 literature fit: CommCare + Tebaldi).
     beta_single_2021 = 58.500831016448,
     beta_family_2021 = 58.500831016448,
+    # v0.2.5 age-specific scale (docs/prereg_v025_age_beta.md; cm_beta_age() in R/04_utility.R). NULL knots = scalar
+    # beta_single_2021 / beta_family_2021 (every earlier config). Values are absolute scales at the knots (ages);
+    # beta_age_form "linear" (continuous, flat outside the knots) or "step" (constant within Tebaldi's seven bins);
+    # beta_family_rule "adult_mean" (members 19+) or "oldest_adult".
+    beta_age_knots = NULL,
+    beta_age_values = NULL,
+    beta_age_form = "linear",
+    beta_family_rule = "adult_mean",
     # Cost per dollar of unpaid medical debt above the uninsured OOP cap (v0.2.1 preregistered fallback = 0).
     un_debt_theta_2021 = 0,
 
@@ -184,6 +192,11 @@ cm_params <- function(preset = c("v02"), ...) {
     # A shifter cell needs at least this many unweighted observed choosers;
     # otherwise it pools to the income band, then to the whole group.
     min_cell_n = 25L,
+    # v0.2.5 shifter age bands (cm_age_band(), R/05_calibrate.R): NULL = CBO's <=30, 31-50, 51+; a vector of upper ages
+    # cuts bands there (Tebaldi edges: c(25, 31, 37, 43, 49, 55, 61)). shifter_pool_adjacent: a thin FPL x age cell joins
+    # the more populated adjacent age band in its FPL band (if that band clears min_cell_n) before the FPL-band rule.
+    shifter_age_cuts = NULL,
+    shifter_pool_adjacent = FALSE,
     # ---- Employer offer response (R/11_employer_offers.R) ----
     # Unused scalar placeholders (when synthetic_firms_file is set, eo_kappa()
     # reads offer_kappa_size and offer_temp_mult).

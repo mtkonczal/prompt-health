@@ -171,7 +171,7 @@ build_singles <- function(p, prm, gain_pids = NULL, par_parents = NULL) {
 
   # Shifter cells, CBO's bands (calc_U_nongroup_hiu1.sas): age <=30, 31-50, 51+;
   # income bands in percent of poverty.
-  s[, age_band := data.table::fcase(A_AGE <= 30, "a_le30", A_AGE <= 50, "a_31_50", default = "a_51p")]
+  s[, age_band := cm_age_band(A_AGE, prm)]   # CBO's bands unless prm$shifter_age_cuts (v0.2.5)
   # Cell income: projected income for marketplace enrollees when cells_on_proj_income
   # (base file v4: CMS-measured income, as in CBO's targets), annual otherwise.
   s[, fpl_cell := if (isTRUE(prm$cells_on_proj_income)) fpl_proj else fpl]

@@ -215,14 +215,14 @@ p5_k_log_value <- function(st, rows, charge, floor, derivative = TRUE) {
   r <- rows[ik]; q <- pos[ik]; n <- length(r)
   A <- st$A[r, , drop = FALSE]; V <- st$shift[r, , drop = FALSE]; D <- matrix(0, n, ncol(V))
   W <- st$weights; if (is.matrix(W)) stop("p5_k_log_value: family states carry scalar draw weights.", call. = FALSE)
-  term <- function(cash, cost, C, eq) {           # beta * E log(c / eq) and its derivative in cash, as eo_log_value
+  term <- function(cash, cost, C, eq, b) {        # beta * E log(c / eq) and its derivative in cash, as eo_log_value
     c0 <- (cash - cost) - C; thr <- floor * eq; c1 <- pmax(c0, thr)
-    list(v = st$beta * rowSums(W * log(c1 / eq)), d = st$beta * rowSums(W * (c0 > thr) / c1))
+    list(v = b * rowSums(W * log(c1 / eq)), d = b * rowSums(W * (c0 > thr) / c1))
   }
   cashM <- st$income[r] - ch[ik]; eqM <- st$scale[r]
   for (a in names(st$costs)) {
     i <- which(A[, a]); if (!length(i)) next
-    t1 <- term(cashM[i], st$costs[[a]][r[i], , drop = FALSE], st$C[r[i], a], eqM[i])
+    t1 <- term(cashM[i], st$costs[[a]][r[i], , drop = FALSE], st$C[r[i], a], eqM[i], cm_bsub(st$beta, r[i]))
     V[i, a] <- V[i, a] + t1$v; D[i, match(a, colnames(V))] <- t1$d
   }
   cashK <- K$income[q] - ch[ik]; eqK <- K$scale[q]; lam <- K$lambda
@@ -230,7 +230,7 @@ p5_k_log_value <- function(st, rows, charge, floor, derivative = TRUE) {
     j <- match(a, colnames(V)); avM <- A[, a]; avK <- K$A[q, a]
     VK <- K$shift[q, a]; DK <- numeric(n)
     i <- which(avK)
-    if (length(i)) { t1 <- term(cashK[i], K$costs[[a]][q[i], , drop = FALSE], K$C[q[i], a], eqK[i]); VK[i] <- VK[i] + t1$v; DK[i] <- t1$d }
+    if (length(i)) { t1 <- term(cashK[i], K$costs[[a]][q[i], , drop = FALSE], K$C[q[i], a], eqK[i], cm_bsub(st$beta, r[i])); VK[i] <- VK[i] + t1$v; DK[i] <- t1$d }
     both <- which(avM & avK); onlyK <- which(avK & !avM)
     if (length(both)) {
       VM <- V[both, a]; m <- pmax(VM, VK[both])

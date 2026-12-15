@@ -1,0 +1,4 @@
+source: https://www.pietrotebaldi.com/uploads/8/1/3/6/81364040/restud_2025_92.pdf
+downloaded: 2026-12-14T22:51:18Z
+bytes: 1604400
+sha256: c0c74a3d4f08fb466fe034abf816ba1664b15d025203477b319f16bfd3f41a54

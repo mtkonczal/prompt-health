@@ -324,7 +324,8 @@ mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fa
   log_form <- identical(prm_core$utility_form, "2021")
   if (log_form) {
     R <- ncol(MF$mom$UN$O); sc <- fm_log_scale(hu)
-    lu <- function(O, Ca) prm_core$beta_family_2021 * log_eu(1 / R, O, hu$income, Ca, prm_core$log_cons_floor, sc)   # fm_log_utility()
+    bh <- fm_beta_hiu(list(hiu = hu, mem = MF$sub$mem), prm_core)   # v0.2.5: HIU scale (kk rows share MF$sub's member numbering)
+    lu <- function(O, Ca) bh * log_eu(1 / R, O, hu$income, Ca, prm_core$log_cons_floor, sc)   # fm_log_utility()
   }
   pick <- function(prefix, csr, what = c("mom", "ca", "O")) {
     what <- match.arg(what)
@@ -422,7 +423,7 @@ mbi_s_state <- function(B, d, no_offer, fac, P_mbi, active) {
   if (no_offer) As[, "ESI"] <- FALSE
   Vs <- cm_base_utility(d, pc, sp, S$mom, As) + (Sh <- cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau))
   V_mbi <- if (identical(pc$utility_form, "2021")) {
-    pc$beta_single_2021 * log_eu(S$mom$P, B$MS$O, d$income, C_mbi, pc$log_cons_floor) + Sh[, "mS"] + prm$mbi_delta   # cm_log_utility()
+    cm_beta_single(d, pc) * log_eu(S$mom$P, B$MS$O, d$income, C_mbi, pc$log_cons_floor) + Sh[, "mS"] + prm$mbi_delta   # cm_log_utility()
   } else -(B$MS$e + pc$rho / 2 * B$MS$v) - C_mbi + Sh[, "mS"] + prm$mbi_delta
   A_mbi <- active & B$MS$elig & !(C_mbi >= pc$budget_frac * d$income & C_mbi > 0)
   nst <- c(cm_nest_of(d)[cm_alts_of(d)], MBI = "MKT")
@@ -590,7 +591,7 @@ mbi_log_value_f <- function(st, rows, charge, floor) {
   A0 <- (if (is.null(cm)) st$A else cm$A0)[rows, , drop = FALSE]
   V <- st$shift[rows, , drop = FALSE]
   cash <- st$income[rows] - charge; eq <- st$scale[rows]; thr <- floor * eq
-  lv <- function(cost, C, i) st$beta * rowSums(st$weights * log(pmax(cash[i] - cost - C, thr[i]) / eq[i]))
+  lv <- function(cost, C, i) cm_bsub(st$beta, rows[i]) * rowSums(st$weights * log(pmax(cash[i] - cost - C, thr[i]) / eq[i]))
   for (a in names(st$costs)) {
     i <- which(A0[, a]); if (!length(i)) next
     V[i, a] <- V[i, a] + lv(st$costs[[a]][rows[i], , drop = FALSE], st$C[rows[i], a], i)

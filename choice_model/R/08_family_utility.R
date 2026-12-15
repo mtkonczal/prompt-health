@@ -249,7 +249,7 @@ fm_log_scale <- function(hu) sqrt(if (is.null(hu$hiu_size)) hu$n_mod else hu$hiu
 fm_log_utility <- function(fam, prm, prem, mom, A = NULL) {
   R <- ncol(mom$UN$O)
   log_choice_utility(1 / R, fm_log_costs(fam, prem, mom), fam$hiu$income, prem$C,
-                     prm$log_cons_floor, fm_log_scale(fam$hiu), prm$beta_family_2021, A)
+                     prm$log_cons_floor, fm_log_scale(fam$hiu), fm_beta_hiu(fam, prm), A)
 }
 
 fm_availability <- function(fam, prm, prem) {
