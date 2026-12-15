@@ -190,13 +190,8 @@ for (md in c("perm", "temp")) {
   ok(identical(sc$eval$sP, e$sP) && identical(sc$eval$fP, e$fP) && identical(sc$eval$factors, e$factors) && identical(sc$offers$offers_lost_m, e$passes[.N, offers_lost_m]),
      sprintf("test 5: score_policy, %s offers equals the existing eo_scenario path exactly (offers lost %.3fM, benchmark %+.2f%%) [%.0fs]", md, sc$offers$offers_lost_m, sc$premiums$bench_pct, t5[["elapsed"]]))
   ok(identical(sc$ptc$full$scen_B, proj_ptc_full(S0, F0, prm, V0d, enh, fac, dv)$B), sprintf("test 5: %s offers: complete PTC outlay equals proj_ptc_full() exactly (change %.3fB)", md, sc$ptc$full$change_B))
-  # D66 (a6a3986): 03_singles_data.R off_dominance bench_share fix (+0.478B complete / +0.353B own-mkt) and 08_family_utility.R PTC cap (-0.008B own-mkt)
-  # shifted the Phase 1 snapshot from 49.768B / 36.962B to 50.246B / 37.307B.
-  # D72 (2026-12-06): the default preset is d72 (per-member family tier constants + the D72 refit): 48.551B / 35.506B
-  # (s14 keeps 50.246B / 37.307B; Step 2c S row and results/d72_refit_2026-12/confirmation_scorecard.csv dPTC_B 48.551).
-  # D87 (2026-12-12): the d72 default turns on fam_obs_tie2 and fam_pub_dominance (family Medicaid/CHIP fix): 48.551B / 35.506B -> 49.028B / 35.711B.
-  if (md == "perm") ok(abs(sc$ptc$full$change_B - 49.028) < 0.01 && abs(sc$ptc$own_mkt_only$change_B - 35.711) < 0.01,
-                       sprintf("test 5: permanent offers base-year credit change %.3fB complete vs %.3fB own-marketplace-only (D87 d72: 49.03 vs 35.71; D72 d72 before D87: 48.55 vs 35.51; D66/a6a3986 s14: 50.25 vs 37.31; Phase 1: 49.77 vs 36.96)", sc$ptc$full$change_B, sc$ptc$own_mkt_only$change_B))
+  # v0.2.5 (audit E): the d72/D87 base-year PTC dollar pins (49.028B / 35.711B) were removed; they pinned v0.1 preset outputs.
+  # The identity checks above (score_policy equals the existing solver paths exactly) are the test.
   if (md == "perm") sc_perm <- sc
   rm(sc, e, dv); invisible(gc())
 }

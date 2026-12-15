@@ -4,7 +4,8 @@ library(data.table)
 setDTthreads(1L)
 # --calibration A (D85; calibration_a_decisions.md): A's config, hash and preregistration join the firewall. Default: L.
 args <- commandArgs(TRUE)
-use_a <- "--calibration=A" %in% args
+if ("--calibration=A" %in% args) stop("Calibration A was retired (v0.2.2) and its config removed; v0.2.5 removed the option.")
+use_a <- FALSE
 args <- setdiff(args, "--calibration=A")
 config <- if (use_a) "choice_model/config/v02_anchored_2026.R" else "choice_model/config/v02_literature.R"
 digest <- sub("[.]R$", ".sha256", config)

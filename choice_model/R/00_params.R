@@ -67,6 +67,8 @@ cm_params <- function(preset = c("v02"), ...) {
     # Income at which all unpaid spending counts as debt (c(fpl) = 1).
     un_debt_full_fpl = 400,
     # ---- Session 10: CBO 2021 wealth-based uninsured cost (switch, default OFF) ----
+    # (Comments below that name HISIM_* environment variables use the v0.1 switch names; v0.2 configs set the
+    # fields directly and no code reads those variables except the legacy cm_base_file_from_env().)
     # HISIM_UN_WEALTH=1 (R/12_uninsured_wealth.R; wealth imputed from the SCF
     # 2022 by base_file/run_wealth_impute.R):
     #   paid = min(kappa_w(fpl) * s, cap),  cap = c0 + c1 * income + c2 * liquid assets
@@ -319,9 +321,12 @@ cm_params <- function(preset = c("v02"), ...) {
     # the realized and the steady-state insured effect closed each year (coverage
     # inertia, also the decay speed after expiry); trans_lambda_prem: same for the
     # benchmark premium effect (premiums set a year ahead, persistence after expiry).
+    # v0.2.5 (docs/v025_decisions.md, audit A1): the former 0.70 values were fitted to CBO's S.3385 path (session 15,
+    # analysis/t4_transition.R, not in the repository), so they are a CBO fit and are removed. NA: transition = TRUE
+    # stops until a literature- or data-sourced value is registered.
     transition = FALSE,
-    trans_lambda_cov = 0.70,
-    trans_lambda_prem = 0.70,
+    trans_lambda_cov = NA_real_,
+    trans_lambda_prem = NA_real_,
     calib_tol = 1e-7,
     calib_maxit = 5000L,
 
@@ -488,6 +493,14 @@ cm_params <- function(preset = c("v02"), ...) {
   if (length(unknown)) stop("cm_params(): unknown parameter name(s): ", paste(unknown, collapse = ", "),
                             ". Known names: ", paste(names(prm), collapse = ", "), ".", call. = FALSE)
   for (n in names(ov)) prm[n] <- list(ov[[n]])
+  # v0.2.5 guards (docs/v025_decisions.md W14): age knots act only on the 2021 log index, and with knots set the scalar
+  # 2021 scales are inert, so an explicit scalar override would be silently ignored.
+  if (!is.null(prm$beta_age_knots)) {
+    if (!identical(prm$utility_form, "2021")) stop("cm_params(): beta_age_knots require utility_form = \"2021\".", call. = FALSE)
+    bad <- intersect(names(ov), c("beta", "beta_single_2021", "beta_family_2021"))
+    if (length(bad)) stop("cm_params(): ", paste(bad, collapse = ", "), " would be ignored with beta_age_knots set; ",
+                          "the age-specific scale (beta_age_values) is the logit scale.", call. = FALSE)
+  }
   if ("mbi_price_ratio" %in% names(ov) && !"mbi_source_prices" %in% names(ov)) prm$mbi_source_prices <- FALSE
   rp_parts <- if (isTRUE(prm$real_plans)) c("prices", "designs") else if (is.character(prm$real_plans)) prm$real_plans else NULL
   if (is.character(prm$real_plans) && !all(prm$real_plans %in% c("prices", "designs")))

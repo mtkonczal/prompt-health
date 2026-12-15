@@ -33,7 +33,7 @@ Data inputs (CPS ASEC, MEPS-HC, MEPS-IC tables, NHIS, NHE tables, KFF/HRET surve
 
 Still to get by hand (PMC and some journals block automated downloads): Finkelstein-Hendren-Luttmer accepted manuscript (PMC8081392; we hold the 2015 NBER and 2018 resubmission versions); MEPS-IC tables; Dobkin et al. (2018 AER), Mahoney (2015 AER), Saltzman (2019 JHE).
 
-Filed 2026-12-14: Tebaldi (2025 RESTUD 92(1):586-620), published version from the author's site, in `external/tebaldi_2025_restud/` with `download_info.txt` (URL, bytes, SHA256). Table 3 (p. 603) gives seven age bins; PROMPT's target spec uses five.
+Filed 2026-12-14: Tebaldi (2025 RESTUD 92(1):586-620), published version from the author's site, in `external/tebaldi_2025_restud/` with `download_info.txt` (URL, bytes, SHA256). Table 3 (p. 603) gives seven age bins; PROMPT's target spec uses five. The online appendix (`2025_Tebaldi_RESTUD_online_appendix_rdae020.pdf`, supplied by the owner) has Tables S2/S3: the premium coefficient by age bin and year, linear in income (Appendix A of the paper).
 
 ## model_docs/
 

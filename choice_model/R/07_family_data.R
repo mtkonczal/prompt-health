@@ -123,7 +123,8 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
                                       cov_marketplace_adj == 1 | cov_offmarket_adj == 1, "OFF", default = "UN")]
   hiu[, age_band := cm_age_band(head_age, prm)]   # CBO's bands unless prm$shifter_age_cuts (v0.2.5)
   # v0.2.5 HIU logit scale, stored so member-less variants (eo_family_variant) use the same scale; NA without knots.
-  hiu[, beta_hiu := if (is.null(prm$beta_age_knots)) NA_real_ else fm_beta_hiu(list(hiu = hiu, mem = mem), prm)]
+  hiu[, `:=`(beta_hiu = if (is.null(prm$beta_age_knots)) NA_real_ else fm_beta_hiu(list(hiu = hiu, mem = mem), prm),
+             beta_sig = cm_beta_sig(prm))]
   # Cell income: projected income for marketplace enrollees when cells_on_proj_income
   # (base file v4: CMS-measured income, as in CBO's targets), annual otherwise.
   hiu[, fpl_cell := if (isTRUE(prm$cells_on_proj_income)) fpl_proj else fpl]

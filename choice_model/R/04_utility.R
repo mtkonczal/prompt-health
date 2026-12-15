@@ -46,6 +46,13 @@ cm_beta_age <- function(age, prm, scalar) {
   stats::approx(k, v, xout = age, rule = 2, ties = "ordered")$y
 }
 cm_beta_single <- function(d, prm) cm_beta_age(d$A_AGE, prm, prm$beta_single_2021)
+# Signature of the age-scale settings, stamped on hiu with beta_hiu so a member-less variant can be checked against prm.
+cm_beta_sig <- function(prm) if (is.null(prm$beta_age_knots)) NA_character_ else
+  paste(c(sprintf("%.10g", prm$beta_age_knots), sprintf("%.12g", prm$beta_age_values), prm$beta_age_form, prm$beta_family_rule), collapse = "|")
+# Human-readable scale for logs.
+cm_beta_label <- function(prm) if (is.null(prm$beta_age_knots)) sprintf("beta %.4f / %.4f", prm$beta_single_2021, prm$beta_family_2021) else
+  sprintf("beta(age) %s at ages %s (%s)", paste(sprintf("%.2f", prm$beta_age_values), collapse = ","),
+          paste(prm$beta_age_knots, collapse = ","), prm$beta_age_form)
 # HIU scale: mean of member beta(age) over modeled members 19+ (prereg item 4); beta(26) for HIUs with no member 19+.
 # beta_family_rule = "oldest_adult" is the sensitivity.
 fm_beta_hiu <- function(fam, prm) {
@@ -55,9 +62,11 @@ fm_beta_hiu <- function(fam, prm) {
   if (is.null(mem)) {
     # Offer and policy variants carry hiu only (eo_family_variant() drops mem): use the scale build_families() stored.
     # NA (families built without knots) or a missing column is an error, never a silent default.
-    b <- fam$hiu$beta_hiu
+    b <- fam$hiu$beta_hiu; sig <- fam$hiu$beta_sig
     if (is.null(b) || length(b) != H || anyNA(b))
       stop("fm_beta_hiu(): a family state without members needs hiu$beta_hiu from build_families() under the same knots.", call. = FALSE)
+    if (is.null(sig) || !all(sig == cm_beta_sig(prm)))
+      stop("fm_beta_hiu(): hiu$beta_hiu was stamped under different age-scale settings than prm.", call. = FALSE)
     return(b)
   }
   stopifnot(all(mem$h >= 1L & mem$h <= H))

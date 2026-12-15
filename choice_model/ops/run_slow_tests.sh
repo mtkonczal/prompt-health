@@ -19,6 +19,7 @@ DEFAULT_TESTS=(
   test_po_v02
   test_medikids_v02
   test_step6_wave2
+  test_age_beta_flat
 )
 
 if [ "$#" -gt 0 ]; then

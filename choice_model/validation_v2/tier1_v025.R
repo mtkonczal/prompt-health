@@ -25,10 +25,14 @@ v025_moments <- function(S, F, prm, sched, base, takeup = FALSE, tb_shock = V025
   fA[fm_force_index(F, nrow(fA))] <- TRUE
   if (isTRUE(prm$off_dominance)) fA[base$fp$ptc > 0 & h$n_on == h$n_off, c("oB", "oS", "oG")] <- FALSE
   fA <- fm_pub_dominance(fA, F, prm)
+  # Dependents among modeled members and held-constant members of the same HIU (W12): Tebaldi excludes any HIU
+  # with a dependent, whatever that dependent's coverage.
   has_dep <- drop(rowsum(as.integer(m$hiu_member_type == 3L), m$h, reorder = FALSE)) > 0
+  hc <- F$fam$held_constant
+  if (!is.null(hc) && nrow(hc)) has_dep <- has_dep | h$hiu_id %in% hc$hiu_id[hc$hiu_member_type == 3L]
   in_fpl <- function(x) is.finite(x) & x >= 138 & x <= 400
   us <- in_fpl(s$fpl_proj) & base$sp$ptc > 0
-  uf <- in_fpl(h$fpl_proj[m$h]) & base$fp$ptc[m$h] > 0 & !has_dep[m$h]
+  uf <- in_fpl(h$fpl_proj[m$h]) & base$fp$ptc[m$h] > 0 & m$ptc_elig_m & !has_dep[m$h]   # member credit-eligible (W12)
   member_mkt <- vapply(tier1_market_f, function(a) fm_member_cover(m, a) == "F", logical(nrow(m)))
   bins <- function(age, w, keep) vapply(seq_len(nrow(V025_TB)), function(i) w * keep * (age >= V025_TB$start[i] & age <= V025_TB$end[i]),
                                         numeric(length(age)))

@@ -75,6 +75,9 @@ eo_family_variant <- function(fam, prm, drop1, drop2) {
   if (drop1) f$hiu[, offer1 := FALSE]
   if (drop2) f$hiu[, offer2 := FALSE]
   fm_ptc_eligibility(f$hiu, m, prm)
+  # v0.2.5: restamp the HIU scale from the members under the current prm before mem is dropped, so a variant can never
+  # carry a scale built under other knots (fm_beta_hiu() reads hiu$beta_hiu when mem is absent).
+  if (!is.null(prm$beta_age_knots)) f$hiu[, `:=`(beta_hiu = fm_beta_hiu(fam, prm), beta_sig = cm_beta_sig(prm))]
   f$mem <- NULL
   f
 }

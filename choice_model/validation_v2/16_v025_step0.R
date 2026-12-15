@@ -17,8 +17,8 @@ out <- args[1]
 stopifnot(!dir.exists(out))
 dir.create(out, recursive = TRUE)
 
-prm <- cm_params_from_config("choice_model/config/v02_literature.R")
-stopifnot(prm$beta_single_2021 == 58.500831016448, prm$un_debt_theta_2021 == 0)
+prm <- cm_params_from_config(Sys.getenv("V025_START_CONFIG", "choice_model/config/v02_literature.R"))   # v0.2.4 L
+stopifnot(prm$beta_single_2021 == 58.500831016448, prm$un_debt_theta_2021 == 0, is.null(prm$beta_age_knots))
 people <- readRDS(cm_base_file(file = prm$base_file))
 plans <- build_plan_designs(people, prm)
 sched <- applicable_pct_schedules()$current_law_2026
@@ -51,11 +51,13 @@ fA[fm_force_index(F, nrow(fA))] <- TRUE
 if (isTRUE(prm$off_dominance)) fA[base$fp$ptc > 0 & h$n_on == h$n_off, c("oB", "oS", "oG")] <- FALSE
 fA <- fm_pub_dominance(fA, F, prm)
 has_dep <- drop(rowsum(as.integer(m$hiu_member_type == 3L), m$h, reorder = FALSE)) > 0
+hc <- F$fam$held_constant   # W12: dependents held constant also exclude the HIU
+if (!is.null(hc) && nrow(hc)) has_dep <- has_dep | h$hiu_id %in% hc$hiu_id[hc$hiu_member_type == 3L]
 
 universe <- function(fpl_lo, fpl_hi) {
   in_fpl <- function(x) is.finite(x) & x >= fpl_lo & x <= fpl_hi
   list(s = in_fpl(s$fpl_proj) & base$sp$ptc > 0,
-       f = in_fpl(h$fpl_proj[m$h]) & base$fp$ptc[m$h] > 0 & !has_dep[m$h])
+       f = in_fpl(h$fpl_proj[m$h]) & base$fp$ptc[m$h] > 0 & m$ptc_elig_m & !has_dep[m$h])   # W12: member credit-eligible
 }
 U_tb <- universe(138, 400)
 U_lo <- universe(100, 137.9999)

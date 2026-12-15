@@ -21,9 +21,11 @@ stopifnot(mode %in% c("scalar", "knots", "step"), !dir.exists(out))
 if (mode != "scalar") stopifnot(length(args) == 3L)
 dir.create(out, recursive = TRUE)
 stopifnot(tier1_enable_gnl_kernel())
-config <- "choice_model/config/v02_literature.R"
+# Start state: the v0.2.4 L config. Once v0.2.5 L is installed, pass the v0.2.4 file (git show aa261b3:choice_model/config/v02_literature.R)
+# in V025_START_CONFIG so the control and the starting overrides are unchanged.
+config <- Sys.getenv("V025_START_CONFIG", "choice_model/config/v02_literature.R")
 locked <- cm_params_from_config(config)
-stopifnot(locked$beta_single_2021 == 58.500831016448, locked$un_debt_theta_2021 == 0)
+stopifnot(locked$beta_single_2021 == 58.500831016448, locked$un_debt_theta_2021 == 0, is.null(locked$beta_age_knots))
 people <- readRDS(cm_base_file(file = locked$base_file))
 plans <- build_plan_designs(people, locked)
 firms <- readRDS(locked$synthetic_firms_file)
@@ -182,8 +184,9 @@ ov$offer_kappa_size <- c(lt25 = k_new[[1]], s25_99 = k_new[[1]], s100_999 = k_ne
 if (mode == "scalar") {
   ov$beta_single_2021 <- ov$beta_family_2021 <- exp(x)
 } else {
+  ov$beta_single_2021 <- NULL; ov$beta_family_2021 <- NULL   # inert with knots, and refused by cm_params() (W14)
   ov$beta_age_knots <- V025_TB$knot
-  ov$beta_age_values <- exp(x)
+  ov$beta_age_values <- unname(exp(x))
   ov$beta_age_form <- if (mode == "step") "step" else "linear"
   ov$beta_family_rule <- "adult_mean"
 }

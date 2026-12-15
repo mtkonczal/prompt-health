@@ -31,7 +31,12 @@ ok(identical(cm_pool_cells(fpl, age, n_full, n_fpl, q), c("f_138_250|a_56_61", "
 q$shifter_pool_adjacent <- TRUE
 ok(identical(cm_pool_cells(fpl, age, n_full, n_fpl, q), c("f_138_250|a_56_61", "f_138_250|a_56_61", "f_138_250|a_50_55")),
    "thin cell joins its adjacent age band in the same FPL band")
-fv <- list(hiu = data.frame(id = 1:3, beta_hiu = c(47, 62, 70)), mem = NULL)
+fv <- list(hiu = data.frame(id = 1:3, beta_hiu = c(47, 62, 70), beta_sig = cm_beta_sig(p)), mem = NULL)
 ok(isTRUE(all.equal(fm_beta_hiu(fv, p), c(47, 62, 70))), "member-less variant uses the stored hiu$beta_hiu")
 ok(inherits(try(fm_beta_hiu(list(hiu = data.frame(id = 1:3), mem = NULL), p), silent = TRUE), "try-error"),
    "member-less variant without a stored scale is an error, not a silent beta(26)")
+q2 <- try(cm_params("v02", beta_age_knots = c(30, 60), beta_age_values = c(40, 30), beta_single_2021 = 50), silent = TRUE)
+ok(inherits(q2, "try-error"), "an explicit scalar beta override with age knots set is an error")
+q3 <- try(cm_params("v02", beta_age_knots = c(30, 60), beta_age_values = c(40, 30), utility_form = "2019"), silent = TRUE)
+ok(inherits(q3, "try-error"), "age knots outside the 2021 form are an error")
+ok(is.na(cm_params("v02")$trans_lambda_cov), "transition lambdas are NA (the former values were a CBO fit)")

@@ -29,7 +29,7 @@ code_files <- c(sort(Sys.glob("choice_model/R/*.R")), sort(Sys.glob("choice_mode
 code_digest <- substr(system(paste("cat", paste(shQuote(code_files), collapse = " "), "| shasum -a 256"), intern = TRUE), 1, 64)
 for (f in sort(list.files("choice_model/R", "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 for (f in c("tier1_household.R", "tier1_offer_crosswalk.R", "tier1_offer_experiment.R",
-            "tier1_diagnostic_helpers.R", "tier1_gnl.R")) source(file.path("choice_model", "validation_v2", f))
+            "tier1_diagnostic_helpers.R", "tier1_gnl.R", "tier1_v025.R")) source(file.path("choice_model", "validation_v2", f))
 
 obj_md5 <- function(x) {   # serialize, drop the 18-byte-plus-encoding header (format, R versions, native encoding)
   tf <- tempfile(fileext = ".bin"); on.exit(unlink(tf), add = TRUE)
@@ -81,6 +81,9 @@ crosswalk <- tier1_offer_crosswalk("data/raw/susb_2022_2026-12-09/enterprise_siz
 k <- setNames(unname(prm$offer_kappa_size[c("lt25", "s100_999", "s1000p")]), c("kappa_lt100", "kappa_100_999", "kappa_1000p"))
 off <- tier1_offer_moments(tier1_firm_signal(people, bk$S, bk$F, prm, cl26, firms), k, firms, crosswalk)
 fp$tier1 <- c(m, off, worker_esi_takeup = worker_takeup(bk$S, bk$F, bk$base_eval, bk$prm))
+# v0.2.5 (docs/v025_decisions.md): with age knots set, also pin the v0.2.5 Tier 1 vector (Tebaldi seven bins + CommCare,
+# 2026 CPI-U) that the fit minimized.
+if (!is.null(prm$beta_age_knots)) fp$tier1_v025 <- v025_moments(bk$S, bk$F, prm, cl26, bk$base_eval)
 
 if ("--dry" %in% args) {   # compute and print only (testing the script before the tree is clean)
   saveRDS(fp, file.path(tempdir(), "fingerprint_dry.rds"))
@@ -91,12 +94,20 @@ if ("--dry" %in% args) {   # compute and print only (testing the script before t
 if (write_mode) {
   # v0.2.1 (docs/v021_decisions.md V8): DECISIONS.md was removed in 01384a3; the decision id must be a row of the v0.2.1 log,
   # and the fixture is written only from the state the v0.2.1 refit selected.
-  stopifnot(length(decision) == 1L, any(startsWith(readLines("docs/v021_decisions.md"), paste0("| ", decision, " |"))),
+  # v0.2.5: the decision id may be a row of docs/v025_decisions.md, and with age knots the fixture is written only from the
+  # state the v0.2.5 seven-knot fit selected (results/validation_v2/v025_fit/knots/moments_table.csv).
+  logs <- c("docs/v021_decisions.md", "docs/v025_decisions.md")
+  stopifnot(length(decision) == 1L, any(startsWith(unlist(lapply(logs[file.exists(logs)], readLines)), paste0("| ", decision, " |"))),
             !file.exists(fixture),
             !length(system2("git", c("status", "--porcelain", "--", code_files, config, "choice_model/config/v02_literature.sha256"), stdout = TRUE)))
-  ref <- fread("results/validation_v2/v021_refit/tier1_elasticities.csv")
-  ref <- setNames(ref$value, ref$moment)[intersect(names(fp$tier1), ref$moment)]
-  stopifnot(max(abs(fp$tier1[names(ref)] - ref)) < 1e-8)   # written only from the state the v0.2.1 refit selected
+  if (is.null(prm$beta_age_knots)) {
+    ref <- fread("results/validation_v2/v021_refit/tier1_elasticities.csv")
+    ref <- setNames(ref$value, ref$moment)[intersect(names(fp$tier1), ref$moment)]
+    stopifnot(max(abs(fp$tier1[names(ref)] - ref)) < 1e-8)   # written only from the state the v0.2.1 refit selected
+  } else {
+    ref <- fread("results/validation_v2/v025_fit/knots/moments_table.csv")
+    stopifnot(max(abs(fp$tier1_v025[ref$moment] - ref$full_baseline)) < 1e-8)
+  }
   fp$provenance <- list(decision = decision, written = format(Sys.time(), tz = "UTC", usetz = TRUE),
                         git_head = system2("git", c("rev-parse", "HEAD"), stdout = TRUE), code_digest = code_digest,
                         r = R.version.string, rcpp = as.character(utils::packageVersion("Rcpp")),
@@ -123,11 +134,12 @@ maxdiff <- function(a, b) {
 ok <- c(config = identical(fp$config_sha256, fx$config_sha256),
         prm = identical(fp$prm[names(fx$prm)], fx$prm),
         base = identical(fp$base, fx$base), cases = identical(fp$cases, fx$cases),
-        proj_2027 = identical(fp$proj_2027, fx$proj_2027), tier1 = identical(fp$tier1, fx$tier1))
+        proj_2027 = identical(fp$proj_2027, fx$proj_2027), tier1 = identical(fp$tier1, fx$tier1),
+        tier1_v025 = identical(fp$tier1_v025, fx$tier1_v025))
 for (n in names(ok)) {
   extra <- ""
   if (!ok[[n]] && n == "prm") extra <- paste("fields:", paste(names(fx$prm)[!mapply(identical, fp$prm[names(fx$prm)], fx$prm)], collapse = ", "))
-  if (!ok[[n]] && n %in% c("base", "cases", "proj_2027", "tier1")) {
+  if (!ok[[n]] && n %in% c("base", "cases", "proj_2027", "tier1", "tier1_v025")) {
     strip <- function(x) rapply(x, function(v) if (is.character(v)) NULL else v, how = "list")
     extra <- sprintf("max |diff| of readable values %.3e", suppressWarnings(maxdiff(strip(fp[[n]]), strip(fx[[n]]))))
   }

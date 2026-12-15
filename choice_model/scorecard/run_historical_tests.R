@@ -24,7 +24,7 @@ sch <- applicable_pct_schedules()
 bf  <- cm_base_file(root, prm$base_file)
 p_master <- readRDS(bf)
 
-cat(sprintf("[%s] Calibrating PROMPT baseline (beta=%.4f)...\n", format(Sys.time(), "%H:%M:%S"), prm$beta_single_2021))
+cat(sprintf("[%s] Calibrating PROMPT baseline (%s)...\n", format(Sys.time(), "%H:%M:%S"), cm_beta_label(prm)))
 t0 <- proc.time()[["elapsed"]]
 bc <- calibrate_baseline(copy(p_master), prm, sch$current_law_2026)
 bc$p_file <- bf

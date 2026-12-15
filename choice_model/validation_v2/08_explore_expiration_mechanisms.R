@@ -83,6 +83,7 @@ band_order <- c("lt100", "100_150", "150_200", "200_250", "250_300", "300_400", 
 
 # ---- Runs -------------------------------------------------------------------------------------
 prm <- settings_2025()
+stopifnot(is.null(prm$beta_age_knots))   # v0.2.5: money metrics below divide by the scalar beta; not valid with beta(age)
 people <- readRDS(files_2025[["person"]])
 bc <- calibrate_baseline(people, prm, schedules$enhanced)
 rm(people); invisible(gc())
