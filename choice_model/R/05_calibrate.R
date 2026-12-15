@@ -51,6 +51,7 @@ cm_shifter_step <- function(r, delta, slope, prior) {
 # v0.2.5 (prereg item 5): shifter age bands. NULL cuts keep CBO's bands and labels exactly.
 cm_age_band_labels <- function(cuts) c(sprintf("a_le%d", cuts[1]), sprintf("a_%d_%d", head(cuts, -1) + 1, cuts[-1]),
                                        sprintf("a_%dp", tail(cuts, 1) + 1))
+cm_age_levels <- function(prm) if (is.null(prm$shifter_age_cuts)) c("a_le30", "a_31_50", "a_51p") else cm_age_band_labels(prm$shifter_age_cuts)
 cm_age_band <- function(age, prm) {
   cuts <- prm$shifter_age_cuts
   if (is.null(cuts)) return(data.table::fcase(age <= 30, "a_le30", age <= 50, "a_31_50", default = "a_51p"))

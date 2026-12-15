@@ -155,7 +155,7 @@ ok(length(rc) > 0 && all(mbi_log_value_f(f11a, rc, 0, pc$log_cons_floor) >= mbi_
 f01a <- mbi_cv_f_state(Bo, Xh, Xh$V0$f01, "1", 1, Bo$P_pop, TRUE)
 hand_L <- function(st, r, x) {
   cm <- st$cmp; j <- match(r, cm$kk); cash <- st$income[r] - x; eq <- st$scale[r]; thr <- pc$log_cons_floor * eq
-  u <- function(O, C) st$beta * mean(log(pmax(cash - O - C, thr) / eq))
+  u <- function(O, C) cm_bsub(st$beta, r) * mean(log(pmax(cash - O - C, thr) / eq))   # v0.2.5: per-HIU scale
   V <- st$shift[r, ]
   for (a in fm_alts) {
     if (cm$A0[r, a]) V[a] <- V[a] + u(st$costs[[a]][r, ], st$C[r, a])

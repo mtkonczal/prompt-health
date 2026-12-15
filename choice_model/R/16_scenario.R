@@ -54,8 +54,8 @@ p2_band_order <- c("f_lt100", "f_100_138", "f_138_250", "f_250_400", "f_gt400")
 
 # Donor cell for each (income band, age band) combination and type t in MKT, OFF (donor_cell rule). n_full / n_band: unweighted
 # counts of never-Medicaid-eligible observed type-t choosers by cell key; delta_names: the calibrated cell keys of type t.
-p2_donor_map <- function(delta_names, n_full, n_band, min_n) {
-  ages <- c("a_le30", "a_31_50", "a_51p"); out <- character(0)
+p2_donor_map <- function(delta_names, n_full, n_band, min_n, ages = c("a_le30", "a_31_50", "a_51p")) {
+  out <- character(0)   # ages: the shifter age bands in use (v0.2.5: cm_age_levels(prm); CBO's three by default)
   for (b in p2_band_order) for (a in ages) {
     bi <- match(b, p2_band_order); d <- abs(seq_along(p2_band_order) - bi)
     ord <- p2_band_order[order(d, -seq_along(p2_band_order))]        # nearest first; ties to the higher band
@@ -85,8 +85,8 @@ p5_donor_mcd <- function(S, F, prm) {
   # Step 6 G5: under regularize_shifters (L) the rule-eligible MCD shifter is MCD_elig (no "MCD" type exists), and the support counted here is
   # rule-eligible children, so the donor keys come from MCD_elig. Without the split this is the old call exactly.
   mt <- function(cal) if (!is.null(cal$delta[["MCD_elig"]])) "MCD_elig" else "MCD"
-  list(F = p2_donor_map(names(F$cal$delta[[mt(F$cal)]]), nf$full, nf$band, prm$min_cell_n),
-       S = p2_donor_map(names(S$cal$delta[[mt(S$cal)]]), ns$full, ns$band, prm$min_cell_n))
+  list(F = p2_donor_map(names(F$cal$delta[[mt(F$cal)]]), nf$full, nf$band, prm$min_cell_n, cm_age_levels(prm)),
+       S = p2_donor_map(names(S$cal$delta[[mt(S$cal)]]), ns$full, ns$band, prm$min_cell_n, cm_age_levels(prm)))
 }
 
 # MediKids Phase A: empirically anchored income-decay MCD shifter for newly eligible members (new_mcd_rule = "anchored_decay").
@@ -116,10 +116,10 @@ p2_donor_cells <- function(S, F, prm) {
   never_h <- hu$n_pub[mem$h] == 0
   list(F = stats::setNames(lapply(c("MKT", "OFF"), function(t) {
          n <- cnt(mem$obs_type == t & never_h, hu$fpl_band[mem$h], hu$age_band[mem$h])
-         p2_donor_map(names(F$cal$delta[[t]]), n$full, n$band, prm$min_cell_n) }), c("MKT", "OFF")),
+         p2_donor_map(names(F$cal$delta[[t]]), n$full, n$band, prm$min_cell_n, cm_age_levels(prm)) }), c("MKT", "OFF")),
        S = stats::setNames(lapply(c("MKT", "OFF"), function(g) {
          n <- cnt(d$obs == g & !d$elig_mcd, d$fpl_band, d$age_band)
-         p2_donor_map(names(S$cal$delta[[g]]), n$full, n$band, prm$min_cell_n) }), c("MKT", "OFF")))
+         p2_donor_map(names(S$cal$delta[[g]]), n$full, n$band, prm$min_cell_n, cm_age_levels(prm)) }), c("MKT", "OFF")))
 }
 
 # ---- 1. Base calibration ---------------------------------------------------------------------------

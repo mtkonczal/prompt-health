@@ -184,6 +184,10 @@ ok(identical(sc_hh$ptc$full$scen_B, proj_ptc_full(S0, F0, prm, V0d, enh, fac_hh,
 rm(ss0, ssI, ssT); invisible(gc())
 for (md in c("perm", "temp")) {
   kap <- if (md == "perm") prm$offer_kappa else prm$offer_kappa_temp
+  # v0.2.5 (audit E; docs/v025_decisions.md W20): this identity check runs the v0.1 scalar-kappa offer path. Under v0.2
+  # defaults offer_kappa is NA (L uses synthetic firms and offer_kappa_size), so the block failed on main (v0.2.4) too.
+  # Skip it visibly rather than invent a kappa; the synthetic-firm offer path is covered by the scorecard and fixture.
+  if (!is.finite(kap)) { cat(sprintf("SKIP test 5 (%s offers): scalar offer_kappa is undefined in v0.2 defaults\n", md)); next }
   t5 <- system.time(sc <- score_policy(bc, list(label = md, sched_scen = enh, offers = list(mode = md)), include = "eval"))
   e <- eo_scenario(S0, F0, prm, cl, enh, b$R, kap, V0 = V0d, h = hd, base = b)
   dv <- eo_drop_vectors(e$holders, S0, F0); fac <- if (!is.null(e$factors)) e$factors else tier_factor(e$phi)
@@ -195,6 +199,7 @@ for (md in c("perm", "temp")) {
   if (md == "perm") sc_perm <- sc
   rm(sc, e, dv); invisible(gc())
 }
+if (!exists("sc_perm")) sc_perm <- score_policy(bc, list(label = "perm_hh", sched_scen = enh), include = "eval")   # W20: API checks below on the household-loop score when the scalar-kappa offer block is skipped
 rm(sc_hh, e_hh, V0d, hd); invisible(gc())
 
 # ---- Test 12: API -------------------------------------------------------------------------------------------------------------------------------
