@@ -20,6 +20,7 @@
 #              why the pair is used: federal outlays per enrollee = A-1 outlays / A-2 enrollment, nothing mixed from another source.
 #   LEDGER_FMAP  CBO 62539 p. 12 text (same file, "Enrollment and Federal Spending, by Eligibility Category"): federal share fixed at 90
 #              percent for adults made eligible by the ACA; "about 60 percent" on average for other Medicaid; CHIP "roughly 70 percent".
+#              (Superseded when prm$ledger_state_fmap = TRUE, as in calibration L: ledger_state_fmap() reads choice_model/data/state_fmap_2026.csv.)
 #              STATE-SPECIFIC regular FMAPs are NOT in references/ or data/raw/ (no source), so none are used: A-1 outlays are already
 #              federal dollars, so the per-enrollee federal figure needs no FMAP. The FMAPs here only back out total (federal + state)
 #              spending as a memo. A state-targeted scenario (Switch A) is therefore costed at the NATIONAL average federal outlay per

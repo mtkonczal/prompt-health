@@ -24,7 +24,8 @@ Core household health insurance choice, risk-pool repricing, employer offer resp
 | `20_kids_switch.R`, `21_kids_family_alt.R`, `21_nondep_par.R`, `22_nondep_par_scenario.R`, `23_age_coverage.R` | MediKids (S. 5037) kids switches, family alternatives, Stage 2 Route S (ages 19-25), and age-band coverage accounting |
 | `26_medicare_buyin.R` | Medicare Buy-In at 55+ (default OFF, `mbi_*`): Medicare OOP engine (`oop_medicare`), `ma_integrated` / `ffs_medigap` / `ffs_bare` designs, two-pool `(phi_aca, P_mbi)` equilibrium, employer offer passes, and ledger |
 | `28_public_option.R` | Public option as a chosen plan (default OFF, `po_config(...)`): within-tier composite of private and public plans, ratio pricing, outer premium root with inner silver-load loop, insurer response `rho`, and ledger lines |
-| `29_pl119_reversal.R`, `30_pl119_switches.R` | P.L. 119-21 work requirements (sec. 71119) and six-month redeterminations (sec. 71107) |
+| `27_pl119_ptc_bar.R`, `29_pl119_switches.R` | P.L. 119-21 lawful-noncitizen credit bar from 2027 (sec. 71301) and work requirements (sec. 71119) with six-month redeterminations (sec. 71107) |
+| `30_d88_hold.R` | D88 hold-at-base sensitivity for children's Medicaid/CHIP (enhanced-credit extension) |
 
 ## Running Models & Tests
 

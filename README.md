@@ -50,6 +50,7 @@ Validation uses held-out real-world backcasts and a 2027 forecast. CBO, Urban an
 
 | Path | Role |
 |---|---|
+| [`docs/read_me_first.md`](docs/read_me_first.md), [`docs/methods.md`](docs/methods.md), [`docs/calibration_and_evidence.md`](docs/calibration_and_evidence.md) | Start here: orientation and glossary; how the model works, mechanism by mechanism; which published estimates set its behavior and what is still an assumption |
 | [`AGENTS.md`](AGENTS.md) | Concise working rules, compute limits, and known code traps (`CLAUDE.md` symlinks here) |
 | [`prompt_v02_report.html`](prompt_v02_report.html) | 7-tab standalone interactive report (overview, slide graphics, plain-English guide, validation scorecard, AI-ready miss/code map) |
 | [`healthcare_model_slides.qmd`](healthcare_model_slides.qmd) | Quarto RevealJS deck source (`healthcare_model_slides.html` + `healthcare_model_slides.pdf`, assets in `slides_assets/`) |
@@ -83,7 +84,7 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 quarto render healthcare_model_slides
 
 ## Starting Point for AI-Assisted Iteration (v0.3)
 
-If you are pointing an AI coding assistant at this repo to iterate on v0.2, have it read [`AGENTS.md`](AGENTS.md), [`results/scorecard_v025/RESULTS.md`](results/scorecard_v025/RESULTS.md), [`docs/v025_decisions.md`](docs/v025_decisions.md), and Tab 7 of [`prompt_v02_report.html`](prompt_v02_report.html) first. The highest-leverage next investigations are:
+If you are pointing an AI coding assistant at this repo to iterate on v0.2, have it read [`docs/read_me_first.md`](docs/read_me_first.md), [`docs/methods.md`](docs/methods.md), [`docs/calibration_and_evidence.md`](docs/calibration_and_evidence.md), [`AGENTS.md`](AGENTS.md), [`results/scorecard_v025/RESULTS.md`](results/scorecard_v025/RESULTS.md), [`docs/v025_decisions.md`](docs/v025_decisions.md), and Tab 7 of [`prompt_v02_report.html`](prompt_v02_report.html) first. The highest-leverage next investigations are:
 
 1. **Income heterogeneity in the logit scale** (`04_utility.R`): identify it from Tebaldi's online appendix Tables S2/S3 (premium coefficient linear in income by age bin and year; `references/external/tebaldi_2025_restud/`).
 2. **Decompose enhanced-credit ESI drops** (`11_employer_offers.R`): rerun `eptc_perm` with fixed offers to separate firm offer drops from voluntary worker switching.

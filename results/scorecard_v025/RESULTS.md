@@ -98,7 +98,7 @@ All seven Tebaldi age bins, CommCare within its SE, and the three AFG offer elas
 - **Enhanced-credit insured gains are now too small:** +2.07M against CBO +3.4M, and +2.89M against +4.0M. This is the flip side of the point above.
 - **High-income response is too weak.** The >400% FPL expiration row is −23.9% against −35 to −55. Log utility's 1/c term makes price sensitivity fall steeply with income. Tebaldi's online appendix (Tables S2/S3) reports an income slope in the premium coefficient that is small and whose sign varies across age bins and years. This is the v0.3 target.
 - **The Medicare buy-in still draws more from ESI (−1.41M) than from the Marketplace (−0.74M)**, while Urban draws mostly from the Marketplace. Its cost is also too high. PTC rises +$8.61B before the ESI tax-exclusion offset, which is not yet computed with offers on, against Urban's +$95M net federal change.
-- **Within-Marketplace substitution is too weak (held out: Tebaldi Table 3 row 4).** A 1% increase in the Silver premium paid lowers Silver enrollment by 0.6% to 1.6% in PROMPT, against Tebaldi's 1.5% to 2.5%. That is about half at every age; the young/old ratio is 2.01 against his 1.47. Nest μ = 0.5 is the likely driver. This row cannot be used to fit μ without spending the test.
+- **Within-Marketplace substitution is too weak (held out: Tebaldi Table 3 row 4).** A 1% increase in the Silver premium paid lowers Silver enrollment by 0.6% to 1.6% in PROMPT, against Tebaldi's 1.5% to 2.5%. That is 41% to 75% of Tebaldi's response by age bin, about half on average; the young/old ratio is 2.01 against his 1.47. Nest μ = 0.5 is the likely driver. This row cannot be used to fit μ without spending the test.
 - **The public option insured effect (+0.03M) is now below the Urban/RAND range.**
 - **Silver loading** overshoots by about 3x (+37.8% vs. +8 to +14%).
 - **Arkansas work requirements:** 76% against about 25%.
@@ -141,8 +141,8 @@ What the forms share: β is flat to about age 40, falls through the 40s and 50s,
 The v0.1/CBO audit (`docs/research/age_beta_consensus/audit_v01_holdovers.md`, confirmed by Gemini) found no CBO-fitted behavioral value left in L.
 
 **CBO-derived level inputs.** These set levels, not behavioral responses.
-- The base-year coverage mix: children at CBO levels; adults at CBO rates for uninsured, nongroup, other and ESI; about 4.7M dual-covered children (`base_file/R/09_medicaid_adjust.R`). The dual-coverage shifter calibrates to that imputation.
-- Population reweighting to CBO's Social Security area totals.
+- The base-year coverage mix: children at CBO levels; adults at CBO rates for uninsured, nongroup, other and ESI (`base_file/R/09_medicaid_adjust.R`). The imputation targets CBO's implied 4.7M additional dual-covered children; the base file holds about 6.3M dual Medicaid+ESI children aged 0 to 18 (about 1.5M reported, about 4.5M imputed). The dual-coverage shifter calibrates to that imputation.
+- Person weights adjusted to CBO's civilian non-institutional population (stage 1 only). Social Security area population ratios enter only as growth factors in projection years.
 - The Marketplace level and the Medicaid target (74.4M).
 - Medicaid per-enrollee cost and FMAP shares (CBO 62539).
 - Medicare buy-in administrative loads (CBO WP 2020-08). Provider prices come from EDGE ratios.
