@@ -27,3 +27,8 @@ git diff --stat main..HEAD
 - (e) Anything that must be fixed before v0.2.5 is called done, as opposed to deferred to v0.3.
 
 Reply in under about 700 words. Mark each item OK, FIX (blocking) or NOTE (non-blocking). End with a one-line verdict: ready / ready after fixes (list them) / not ready.
+
+## Outcome
+
+- **Gemini 4 Neon, final review:** "ready after fixes." The fixes were applied at `d91486b` (W19).
+- **Gemini confirmation:** every blocking item is closed. Only W2, the owner's ruling on Tier 2 post-revision tags, remains. Verdict: "ready for v0.2.5 sign-off once the owner rules on W2."

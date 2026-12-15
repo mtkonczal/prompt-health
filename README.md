@@ -36,7 +36,7 @@ Validation uses held-out real-world backcasts and a 2027 forecast. CBO, Urban an
 
 *\*Buy-in net federal cost is `NA` with employer offers on (gross PTC `+$8.61B`): `mbi_ledger()` does not yet split offer drops from voluntary exits.*
 
-- **Real-world test.** The 2025-26 enhanced-credit expiration now passes: individual market `-20.3%` against KFF's `-18%` (band `-22` to `-10`). It was `-26.2%` in v0.2.4. This backcast was seen before the revision; the revision came from a Tier 1 literature miss, and the expected direction was preregistered.
+- **Real-world test (post-revision).** The 2025-26 enhanced-credit expiration now passes, labeled post-revision: individual market `-20.3%` against KFF's `-18%` (band `-22` to `-10`). It was `-26.2%` in v0.2.4. This backcast was seen before the revision; the revision came from a Tier 1 literature miss, and the expected direction was preregistered.
 - **Where v0.2.5 misses (v0.3 targets).**
   1. The employer side still over-responds: ESI `-6.29M` vs. CBO `-3.5M`. With a smaller β the Marketplace no longer offsets it, so enhanced-credit insured gains now fall short (`+2.07M` vs. `+3.4M`).
   2. High-income response is too weak (>400% FPL expiration `-23.9%` vs. `-35` to `-55`). Log utility's income gradient is steeper than Tebaldi's estimates, and this is the v0.3 income-heterogeneity target.

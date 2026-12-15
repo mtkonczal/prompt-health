@@ -33,9 +33,9 @@ These backcasts were seen under v0.2.0 to v0.2.4, so the v0.2.5 values are rerun
 
 | Test | v0.2.4 | v0.2.5 | Reference / band | Preregistered direction |
 |---|---:|---:|---|---|
-| 2025→26 individual market (KFF June to June) | −26.2% (fail) | **−20.3% (pass)** | −18%; band −22 to −10 | contraction shrinks ✓ |
-| 2025→26 Marketplace >400% FPL | −30.0% (fail) | −23.9% (fail) | −34.7%; band −35 to −55 | moves further outside ✓ |
-| 2018 silver loading, Marketplace 250–400% FPL growth | +49.8% (fail) | +37.8% (fail) | band +8 to +14 | not stated |
+| 2025→26 individual market (KFF June to June) | −26.2% (fail) | **−20.3% (pass, post-revision)** | −18%; band −22 to −10 | contraction shrinks ✓ |
+| 2025→26 Marketplace >400% FPL | −30.0% (fail) | −23.9% (fail, post-revision) | −34.7%; band −35 to −55 | moves further outside ✓ |
+| 2018 silver loading, Marketplace 250–400% FPL growth | +49.8% (fail) | +37.8% (fail, post-revision) | band +8 to +14 | not stated |
 
 ## Policy scores (`policy_scores.csv`)
 
@@ -87,7 +87,7 @@ All seven Tebaldi age bins, CommCare within its SE, and the three AFG offer elas
 
 ## Hits
 
-- **2025→26 expiration, individual market:** −20.3% against KFF's −18%, inside the −22 to −10 band. This is a rerun after a revision, not a blind test: the backcast was seen under v0.2.0 to v0.2.4. The revision was triggered by a Tier 1 miss, and its direction was preregistered.
+- **2025→26 expiration, individual market (pass, post-revision):** −20.3% against KFF's −18%, inside the −22 to −10 band. This is a rerun after a revision, not a blind test: the backcast was seen under v0.2.0 to v0.2.4. The revision was triggered by a Tier 1 miss, and its direction was preregistered.
 - **Medicare buy-in take-up:** 2.45M, inside the preregistered 1.5M to 5.0M band. The v0.2.4 grade (2.94M) stays the graded record; this is a rerun.
 - **Worker ESI take-up (offers fixed), held out:** −0.065, inside the −0.10 to −0.03 band.
 - **Child Medicaid/CHIP crowd-out, held out:** 0.55, at the upper edge of the 0.25 to 0.55 band.
