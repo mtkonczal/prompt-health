@@ -1,6 +1,6 @@
 # v0.2.5 cross-model scorecard: results
 
-Status as of 2026-12-14, branch `v0.2.5-age-beta`. The headline model is the locked literature calibration **L** (`choice_model/config/v02_literature.R`, SHA-256 `23ddb0d5…`). Planning and decision records: `docs/prereg_v025_age_beta.md` (preregistration), `docs/v025_decisions.md` (decisions W1 to W17) and `docs/research/age_beta_consensus/` (referee record). v0.2.4 results stay in `results/scorecard_v02/` as the graded record.
+Status as of 2026-12-14, branch `v0.2.5-age-beta`. The headline model is the locked literature calibration **L** (`choice_model/config/v02_literature.R`, SHA-256 `23ddb0d5…`). Planning and decision records: `docs/prereg_v025_age_beta.md` (preregistration), `docs/v025_decisions.md` (decisions W1 to W19) and `docs/research/age_beta_consensus/` (referee record). v0.2.4 results stay in `results/scorecard_v02/` as the graded record.
 
 ## What changed in v0.2.5
 
@@ -81,23 +81,45 @@ Units: coverage changes in millions of people. Bench. is the percent change in t
 
 The D81 forecasts frozen on Dec 11 remain the graded record. Whether 2027 open-enrollment snapshots were public when this forecast was made was not checked.
 
+## By construction (Tier 1 inputs, not tests)
+
+All seven Tebaldi age bins, CommCare within its SE, and the three AFG offer elasticities.
+
 ## Hits
 
-- **Tier 1, by construction:** all seven Tebaldi age bins, CommCare within its SE, and the three AFG offer elasticities. These are literature inputs, not tests.
-- **2025→26 expiration, individual market:** −20.3% against KFF's −18%, inside the −22 to −10 band. This is a rerun after revision with its direction preregistered.
-- **Medicare buy-in take-up:** 2.45M, inside the preregistered 1.5M to 5.0M band.
+- **2025→26 expiration, individual market:** −20.3% against KFF's −18%, inside the −22 to −10 band. This is a rerun after a revision, not a blind test: the backcast was seen under v0.2.0 to v0.2.4. The revision was triggered by a Tier 1 miss, and its direction was preregistered.
+- **Medicare buy-in take-up:** 2.45M, inside the preregistered 1.5M to 5.0M band. The v0.2.4 grade (2.94M) stays the graded record; this is a rerun.
+- **Worker ESI take-up (offers fixed), held out:** −0.065, inside the −0.10 to −0.03 band.
+- **Child Medicaid/CHIP crowd-out, held out:** 0.55, at the upper edge of the 0.25 to 0.55 band.
 
 ## Misses
 
 - **The employer side still over-responds.** ESI falls −6.29M on permanent enhanced credits against CBO −3.5M. The ratio is now about 1.8x, down from 2.1x.
 - **Enhanced-credit insured gains are now too small:** +2.07M against CBO +3.4M, and +2.89M against +4.0M. This is the flip side of the point above.
-- **High-income response is too weak.** The >400% FPL expiration row is −23.9% against −35 to −55. Log utility's 1/c term makes price sensitivity fall steeply with income. Tebaldi's online appendix (Tables S2/S3) reports a premium coefficient that varies little with income. This is the v0.3 target.
-- **The Medicare buy-in still draws more from ESI (−1.41M) than from the Marketplace (−0.74M)**, while Urban draws mostly from the Marketplace.
+- **High-income response is too weak.** The >400% FPL expiration row is −23.9% against −35 to −55. Log utility's 1/c term makes price sensitivity fall steeply with income. Tebaldi's online appendix (Tables S2/S3) reports an income slope in the premium coefficient that is small and whose sign varies across age bins and years. This is the v0.3 target.
+- **The Medicare buy-in still draws more from ESI (−1.41M) than from the Marketplace (−0.74M)**, while Urban draws mostly from the Marketplace. Its cost is also too high. PTC rises +$8.61B before the ESI tax-exclusion offset, which is not yet computed with offers on, against Urban's +$95M net federal change.
+- **Within-Marketplace substitution is too weak (held out: Tebaldi Table 3 row 4).** A 1% increase in the Silver premium paid lowers Silver enrollment by 0.6% to 1.6% in PROMPT, against Tebaldi's 1.5% to 2.5%. That is about half at every age; the young/old ratio is 2.01 against his 1.47. Nest μ = 0.5 is the likely driver. This row cannot be used to fit μ without spending the test.
 - **The public option insured effect (+0.03M) is now below the Urban/RAND range.**
 - **Silver loading** overshoots by about 3x (+37.8% vs. +8 to +14%).
 - **Arkansas work requirements:** 76% against about 25%.
 - **Benchmark premiums still fall too little** on enhanced credits (−3.6% and −3.9% vs. −5.7% to −9.0%).
 - **Claims level:** R0 is 1.022 against CMS's 0.842 (0.870 on PROMPT's basis).
+
+## Preregistered held-out checks (`results/validation_v2/v025_fit/heldout/`)
+
+| Age bin | 26–31 | 32–37 | 38–43 | 44–49 | 50–55 | 56–61 | 62–64 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Tebaldi row 4: % change in Silver enrollment, +1% Silver premium | −2.36 | −2.48 | −2.11 | −2.27 | −1.89 | −1.73 | −1.49 |
+| PROMPT v0.2.5 | −1.38 | −1.53 | −1.58 | −1.12 | −1.06 | −0.79 | −0.61 |
+
+Worker ESI take-up is −0.065 (band −0.10 to −0.03). Child crowd-out is 0.55 (band 0.25 to 0.55).
+
+**Not run; deferred to v0.3.** The preregistration names three more held-out comparisons:
+- Saltzman (2019) by age. It needs his published JHE table and fixed-subsidy design verified first.
+- The CMS OEP 2025→26 change by age band.
+- The D34 ACS 400%+ age share.
+
+They are logged as unrun (W19) rather than dropped.
 
 ## Sensitivities (preregistered; reported, never selected)
 
@@ -108,7 +130,7 @@ See `results/validation_v2/v025_fit/sensitivities/`.
 | **Primary: seven-knot linear** | 35.49, 35.09, 36.31, 28.96, 31.69, 25.69, 25.87 | 0.095 | 0.004 pp | 2.02 |
 | Step (Tebaldi's literal bins) | 35.45, 35.27, 35.26, 30.07, 30.50, 26.45, 25.81 | 0.092 | 0.003 pp | 2.02 |
 | Monotone-constrained knots | 36.30, 36.26, 36.24, 31.59, 31.59, 25.78, 25.76 | 3.51 | 0.23 pp (44–49, z −1.69) | 2.06 |
-| Quadratic ln β(age), 3 parameters | 35.75, 34.86, 33.51, 31.76, 29.68, 27.35, 25.48 | 5.65 | 0.26 pp (44–49, z −1.44) | 2.01 |
+| Quadratic ln β(age), 3 parameters | 35.75, 34.86, 33.51, 31.76, 29.68, 27.35, 25.48 | 5.65 | 0.26 pp (38–43, z +1.19) | 2.01 |
 | Oldest-adult family rule (primary knots, no refit) | primary | 0.65 | | 2.03 |
 | CommCare at the FY2011 CPI-U basis (W10) | primary | | | CommCare −28.3 vs. −27.8 |
 
