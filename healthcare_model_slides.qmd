@@ -132,7 +132,7 @@ cat('<div class="svg-wrap">
 ### Where PROMPT misses
 - **Employer side still over-responds:** permanent ePTC ESI `-6.29M` vs. CBO `-3.5M` (was `-7.34M`). With a smaller β the Marketplace no longer offsets it, so **insured gains now fall short**: `+2.07M` vs. CBO `+3.4M`; `+2.89M` vs. `+4.0M` temporary.
 - **High-income response too weak:** >400% FPL expiration `-23.9%` vs. `-35` to `-55`. Log utility's income gradient is steeper than Tebaldi's estimates (v0.3 target).
-- **Within-Marketplace substitution too weak (held out):** Silver enrollment responds about half as much as Tebaldi's Table 3 row 4 at every age; points at the nest parameter μ.
+- **Within-Marketplace substitution too weak (held out):** Silver enrollment responds 41-75% as much as Tebaldi's Table 3 row 4 (about half on average); points at the nest parameter μ.
 - **Buy-In composition and cost:** ESI `-1.41M` vs. MKT `-0.74M`; PTC `+$8.6B` vs. Urban `+$95M` net. **Public option** insured `+0.03M`, below Urban/RAND `+0.16M` to `+1.2M`.
 - **Also:** silver-loading entry `+37.8%` vs. `+8-14%`; Arkansas work rules `76%` vs. Sommers `~25%`; ePTC benchmark silver `-3.6%` vs. CBO `-7.6%`.
 :::
@@ -346,7 +346,7 @@ Tebaldi's Table 3 row 4 was preregistered as a held-out test and never fit: % ch
 | Tebaldi | `-2.36` | `-2.48` | `-2.11` | `-2.27` | `-1.89` | `-1.73` | `-1.49` |
 | PROMPT v0.2.5 | `-1.38` | `-1.53` | `-1.58` | `-1.12` | `-1.06` | `-0.79` | `-0.61` |
 
-- PROMPT's Silver demand is about half as price-sensitive as Tebaldi's at every age. Enrollment *in* the Marketplace now matches his age bins; substitution *between* metal tiers is too weak.
+- PROMPT's Silver demand is 41-75% as price-sensitive as Tebaldi's across age bins, about half on average. Enrollment *in* the Marketplace now matches his age bins; substitution *between* metal tiers is too weak.
 - The likely driver is the nest parameter μ = 0.5, a HISIM2 assumption never sourced. This row cannot also be used to fit μ without spending the test; v0.3 needs another source.
 :::
 

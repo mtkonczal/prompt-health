@@ -1,16 +1,19 @@
 # =============================================================================
 # 05_calibrate.R
-# Calibrate shifters (alternative-specific constants, in dollars) so predicted
-# base-year enrollment matches observed enrollment in each cell (spec s. 8).
+# Calibrate shifters (alternative-specific constants) so predicted base-year
+# enrollment matches observed enrollment in each cell (spec s. 8). Units: dollars
+# under the 2019 form; choice-index units under the 2021 log form (calibration L).
 #
 # Shifters: one per coverage group (MCD, ESI, MKT, OFF) per cell, applied to
 # every alternative in the group, plus national tier offsets (bronze and gold
 # relative to silver) shared by the marketplace and outside plans. Uninsured is
 # the normalization (shifter 0). With one shifter per cell the base-year fit is
-# exact by construction: the base year is not a test of the model; policy
-# responses are.
+# exact by construction; under regularize_shifters (L), cells with little data
+# are shrunk toward a prior and fit approximately. The base year is not a test of
+# the model; policy responses are.
 #
-# Cells: CBO's age bands x income bands. A group's cell pools to the income
+# Cells: age bands x income bands (CBO's age bands by default; Tebaldi's edges
+# under prm$shifter_age_cuts, v0.2.5). A group's cell pools to the income
 # band, then to the whole group, when it has fewer than min_cell_n observed
 # choosers (unweighted), to avoid shifters driven by a handful of records.
 #

@@ -1,5 +1,7 @@
 # HISIM2 base file, version 1
 
+> **Reading note (v0.2.5).** This README documents the base-file pipeline as first built (v1 to v4). The locked calibration uses `asec2026_persons_v6_areas.rds` (`build_v6.R`); later steps such as reweighting, synthetic firms, rating areas and plan prices were added after this README was written. For the current data used by the model, see `docs/methods.md` (section 2, Population and data).
+
 A person-level file in the shape HISIM2 needs, built from the Census Bureau's 2026 CPS ASEC public-use files, with base-year coverage compared to CBO's projections.
 
 ## Run
