@@ -16,10 +16,12 @@ options(datatable.auto.index = FALSE)   # subsets like tab[scope == "x"] would o
 for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 ok <- function(cond, msg) { if (!isTRUE(cond)) stop("FAIL: ", msg, call. = FALSE); cat("ok  ", msg, "\n") }
 errs <- function(expr, pat) tryCatch({ force(expr); FALSE }, error = function(err) grepl(pat, conditionMessage(err), fixed = TRUE))
-bf <- cm_base_file(normalizePath("."))
+# v0.2.5 (W20): run on the locked L config. Bare cm_params() defaults leave the v0.1 scalar offer_kappa NA, so the offer
+# response failed there (also on main, v0.2.4); L uses synthetic firms and offer_kappa_size.
+prm <- cm_params_from_config("choice_model/config/v02_literature.R")
+bf <- cm_base_file(normalizePath("."), prm$base_file)
 if (!file.exists(bf)) stop("Base person file not found: ", bf, call. = FALSE)
-prm <- cm_params()
-ok(isTRUE(prm$fam_pub_dominance), "default preset has the D87 gate on")
+ok(isTRUE(prm$fam_pub_dominance), "L has the D87 gate on")
 sch <- applicable_pct_schedules(); cl <- sch$current_law_2026; enh <- sch$enhanced
 p <- readRDS(bf)
 bc <- calibrate_baseline(p, prm, cl); rm(p); invisible(gc())

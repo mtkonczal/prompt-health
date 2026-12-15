@@ -184,22 +184,22 @@ ok(identical(sc_hh$ptc$full$scen_B, proj_ptc_full(S0, F0, prm, V0d, enh, fac_hh,
 rm(ss0, ssI, ssT); invisible(gc())
 for (md in c("perm", "temp")) {
   kap <- if (md == "perm") prm$offer_kappa else prm$offer_kappa_temp
+  # v0.2.5 (audit E; docs/v025_decisions.md W20): this identity check runs the v0.1 scalar-kappa offer path. Under v0.2
+  # defaults offer_kappa is NA (L uses synthetic firms and offer_kappa_size), so the block failed on main (v0.2.4) too.
+  # Skip it visibly rather than invent a kappa; the synthetic-firm offer path is covered by the scorecard and fixture.
+  if (!is.finite(kap)) { cat(sprintf("SKIP test 5 (%s offers): scalar offer_kappa is undefined in v0.2 defaults\n", md)); next }
   t5 <- system.time(sc <- score_policy(bc, list(label = md, sched_scen = enh, offers = list(mode = md)), include = "eval"))
   e <- eo_scenario(S0, F0, prm, cl, enh, b$R, kap, V0 = V0d, h = hd, base = b)
   dv <- eo_drop_vectors(e$holders, S0, F0); fac <- if (!is.null(e$factors)) e$factors else tier_factor(e$phi)
   ok(identical(sc$eval$sP, e$sP) && identical(sc$eval$fP, e$fP) && identical(sc$eval$factors, e$factors) && identical(sc$offers$offers_lost_m, e$passes[.N, offers_lost_m]),
      sprintf("test 5: score_policy, %s offers equals the existing eo_scenario path exactly (offers lost %.3fM, benchmark %+.2f%%) [%.0fs]", md, sc$offers$offers_lost_m, sc$premiums$bench_pct, t5[["elapsed"]]))
   ok(identical(sc$ptc$full$scen_B, proj_ptc_full(S0, F0, prm, V0d, enh, fac, dv)$B), sprintf("test 5: %s offers: complete PTC outlay equals proj_ptc_full() exactly (change %.3fB)", md, sc$ptc$full$change_B))
-  # D66 (a6a3986): 03_singles_data.R off_dominance bench_share fix (+0.478B complete / +0.353B own-mkt) and 08_family_utility.R PTC cap (-0.008B own-mkt)
-  # shifted the Phase 1 snapshot from 49.768B / 36.962B to 50.246B / 37.307B.
-  # D72 (2026-12-06): the default preset is d72 (per-member family tier constants + the D72 refit): 48.551B / 35.506B
-  # (s14 keeps 50.246B / 37.307B; Step 2c S row and results/d72_refit_2026-12/confirmation_scorecard.csv dPTC_B 48.551).
-  # D87 (2026-12-12): the d72 default turns on fam_obs_tie2 and fam_pub_dominance (family Medicaid/CHIP fix): 48.551B / 35.506B -> 49.028B / 35.711B.
-  if (md == "perm") ok(abs(sc$ptc$full$change_B - 49.028) < 0.01 && abs(sc$ptc$own_mkt_only$change_B - 35.711) < 0.01,
-                       sprintf("test 5: permanent offers base-year credit change %.3fB complete vs %.3fB own-marketplace-only (D87 d72: 49.03 vs 35.71; D72 d72 before D87: 48.55 vs 35.51; D66/a6a3986 s14: 50.25 vs 37.31; Phase 1: 49.77 vs 36.96)", sc$ptc$full$change_B, sc$ptc$own_mkt_only$change_B))
+  # v0.2.5 (audit E): the d72/D87 base-year PTC dollar pins (49.028B / 35.711B) were removed; they pinned v0.1 preset outputs.
+  # The identity checks above (score_policy equals the existing solver paths exactly) are the test.
   if (md == "perm") sc_perm <- sc
   rm(sc, e, dv); invisible(gc())
 }
+if (!exists("sc_perm")) sc_perm <- score_policy(bc, list(label = "perm_hh", sched_scen = enh), include = "eval")   # W20: API checks below on the household-loop score when the scalar-kappa offer block is skipped
 rm(sc_hh, e_hh, V0d, hd); invisible(gc())
 
 # ---- Test 12: API -------------------------------------------------------------------------------------------------------------------------------

@@ -4,8 +4,8 @@ Core household health insurance choice, risk-pool repricing, employer offer resp
 
 ## Locked Configuration
 
-- **`choice_model/config/v02_literature.R`** (Calibration **L**, `preset = "v02"`): 2021 expected log utility, $\beta = 58.500831016448$ (CommCare band edge), $\theta = 0$ (preregistered fallback), AFG firm-size employer offer slopes, BDS firm-death temporary-offer multipliers, real CMS PY2026 plans, silver-only CSR loading, and D87 family-Medicaid fixes.
-- Legacy v0.1 presets (`d72`, `s14`, `p2`, `p4`, `p4s14`) and retired Calibration A (`v02_anchored_2026.R`) were removed in v0.2.2 (archived at tag `v0.2.0`).
+- **`choice_model/config/v02_literature.R`** (Calibration **L**, `preset = "v02"`, v0.2.5): 2021 expected log utility with an age-specific logit scale β(age) (continuous piecewise-linear, knots at Tebaldi's bin midpoints, fit to his seven Table 3 bins in 2026 dollars; families use the mean over adults), θ = 0, AFG firm-size offer slopes, BDS firm-death temporary-offer multiplier, shifter age cells at Tebaldi's edges. See `docs/prereg_v025_age_beta.md` and `docs/v025_decisions.md`.
+- Legacy v0.1 presets (`d72`, `s14`, `p2`, `p4`, `p4s14`) and retired Calibration A (`v02_anchored_2026.R`) were removed in v0.2.2 (archived at tag `v0.2.0`). v0.2.5 removed the CBO-fitted transition λ, the Calibration A β search, and the broken `run_singles/families/combined.R` runners; superseded fit scripts are in `validation_v2/archive/`.
 
 ## Module Map (`choice_model/R/`)
 

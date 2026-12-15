@@ -24,7 +24,7 @@ sch <- applicable_pct_schedules()
 bf  <- cm_base_file(root, prm$base_file)
 p_master <- readRDS(bf)
 
-cat(sprintf("[%s] Calibrating PROMPT baseline (beta=%.4f)...\n", format(Sys.time(), "%H:%M:%S"), prm$beta_single_2021))
+cat(sprintf("[%s] Calibrating PROMPT baseline (%s)...\n", format(Sys.time(), "%H:%M:%S"), cm_beta_label(prm)))
 t0 <- proc.time()[["elapsed"]]
 bc <- calibrate_baseline(copy(p_master), prm, sch$current_law_2026)
 bc$p_file <- bf
@@ -189,8 +189,9 @@ rows[[5]] <- data.table(
 )
 
 out <- rbindlist(rows)
-fwrite(out, "results/scorecard_v02/historical_tests.csv")
-cat("\nSaved results/scorecard_v02/historical_tests.csv\n")
+out_csv <- if (length(commandArgs(TRUE))) commandArgs(TRUE)[1] else "results/scorecard_v02/historical_tests.csv"   # v0.2.5: optional output path
+fwrite(out, out_csv)
+cat("\nSaved", out_csv, "\n")
 print(out[, .(test_id, d_insured_m = round(d_insured_m, 3), d_mcd_m = round(d_mcd_m, 3),
               d_esi_m = round(d_esi_m, 3), d_mkt_m = round(d_mkt_m, 3),
               pct_target_lost, s_un_pct)])

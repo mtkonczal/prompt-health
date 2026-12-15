@@ -75,6 +75,9 @@ eo_family_variant <- function(fam, prm, drop1, drop2) {
   if (drop1) f$hiu[, offer1 := FALSE]
   if (drop2) f$hiu[, offer2 := FALSE]
   fm_ptc_eligibility(f$hiu, m, prm)
+  # v0.2.5: restamp the HIU scale from the members under the current prm before mem is dropped, so a variant can never
+  # carry a scale built under other knots (fm_beta_hiu() reads hiu$beta_hiu when mem is absent).
+  if (!is.null(prm$beta_age_knots)) f$hiu[, `:=`(beta_hiu = fm_beta_hiu(fam, prm), beta_sig = cm_beta_sig(prm))]
   f$mem <- NULL
   f
 }
@@ -187,13 +190,13 @@ eo_f_eval <- function(F, fam, prm, sched, phi, dropped, need_P = TRUE, need_L = 
 
 eo_log_s_state <- function(S, d, prm, prem, shift, A) {
   list(C = prem$C, costs = cm_log_costs(d, prm, prem, S$mom), weights = S$mom$P,
-       income = d$income, scale = rep(1, nrow(d)), beta = prm$beta_single_2021, shift = shift,
+       income = d$income, scale = rep(1, nrow(d)), beta = cm_beta_single(d, prm), shift = shift,
        A = A, nest = cm_nest_of(d)[cm_alts_of(d)], mu = cm_mu_of(d, prm))
 }
 
 eo_log_f_state <- function(F, fam, prm, prem, A) {
   list(C = prem$C, costs = fm_log_costs(fam, prem, F$mom), weights = 1 / ncol(F$mom$UN$O),
-       income = fam$hiu$income, scale = fm_log_scale(fam$hiu), beta = prm$beta_family_2021,
+       income = fam$hiu$income, scale = fm_log_scale(fam$hiu), beta = fm_beta_hiu(fam, prm),
        shift = F$cal$shift, A = A, alpha = F$alpha, mu = prm$mu_family)
 }
 
@@ -220,17 +223,18 @@ eo_log_value <- function(st, rows, charge, floor, derivative = TRUE) {
     net <- cash[i] - st$costs[[a]][r, , drop = FALSE]
     c0 <- net - st$C[r, a]
     c1 <- pmax(c0, threshold[i])
-    V[i, a] <- V[i, a] + st$beta * rowSums(weight * log(c1 / eq[i]))
+    bi <- cm_bsub(st$beta, r)
+    V[i, a] <- V[i, a] + bi * rowSums(weight * log(c1 / eq[i]))
     j <- match(a, colnames(V))
-    if (derivative) D[i, j] <- st$beta * rowSums(weight * (c0 > threshold[i]) / c1)
+    if (derivative) D[i, j] <- bi * rowSums(weight * (c0 > threshold[i]) / c1)
     if (any(Aq[i])) {
       c0q <- net - q$C[r, a]
       c1q <- pmax(c0q, threshold[i])
-      Vq <- st$shift[r, a] + st$beta * rowSums(weight * log(c1q / eq[i]))
+      Vq <- st$shift[r, a] + bi * rowSums(weight * log(c1q / eq[i]))
       mix <- po_compose(V[i, a], Vq, A[i, a], Aq[i], q$lambda, 1, q$s0[r], q$delta[r, a])
       V[i, a] <- mix$V
       A[i, a] <- mix$A
-      if (derivative) D[i, j] <- (1 - mix$pi) * D[i, j] + mix$pi * st$beta * rowSums(weight * (c0q > threshold[i]) / c1q)
+      if (derivative) D[i, j] <- (1 - mix$pi) * D[i, j] + mix$pi * bi * rowSums(weight * (c0q > threshold[i]) / c1q)
     }
   }
   if (is.null(st$alpha)) {

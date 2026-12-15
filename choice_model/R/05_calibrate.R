@@ -48,6 +48,44 @@ cm_shifter_step <- function(r, delta, slope, prior) {
 # A pooled low-income taste cannot identify tastes at incomes with little
 # statutory Medicaid experience. Use the memo's effective-sample threshold
 # within the high-income support and a neutral prior outside that support.
+# v0.2.5 (prereg item 5): shifter age bands. NULL cuts keep CBO's bands and labels exactly.
+cm_age_band_labels <- function(cuts) c(sprintf("a_le%d", cuts[1]), sprintf("a_%d_%d", head(cuts, -1) + 1, cuts[-1]),
+                                       sprintf("a_%dp", tail(cuts, 1) + 1))
+cm_age_levels <- function(prm) if (is.null(prm$shifter_age_cuts)) c("a_le30", "a_31_50", "a_51p") else cm_age_band_labels(prm$shifter_age_cuts)
+cm_age_band <- function(age, prm) {
+  cuts <- prm$shifter_age_cuts
+  if (is.null(cuts)) return(data.table::fcase(age <= 30, "a_le30", age <= 50, "a_31_50", default = "a_51p"))
+  stopifnot(!is.unsorted(cuts))
+  cm_age_band_labels(cuts)[findInterval(age, cuts, left.open = TRUE) + 1L]
+}
+# Cell keys: the FPL x age cell if it has min_cell_n observed choosers, else the FPL band, else "all" (unchanged rule).
+# With shifter_pool_adjacent (and custom age cuts), a thin cell first takes the key of the more populated adjacent age
+# band in the same FPL band when that band itself clears min_cell_n.
+cm_pool_cells <- function(fpl, age, n_full, n_fpl, prm) {
+  full <- paste(fpl, age, sep = "|")
+  key <- unname(ifelse(unname(n_full[full]) >= prm$min_cell_n, full,
+                       ifelse(unname(n_fpl[fpl]) >= prm$min_cell_n, fpl, "all")))
+  if (isTRUE(prm$shifter_pool_adjacent) && !is.null(prm$shifter_age_cuts)) {
+    lv <- cm_age_band_labels(prm$shifter_age_cuts)
+    thin <- which(!(unname(n_full[full]) >= prm$min_cell_n) %in% TRUE)
+    if (length(thin)) {
+      k <- match(age[thin], lv)
+      nb <- function(j) {
+        inside <- !is.na(j) & j >= 1 & j <= length(lv)
+        lab <- ifelse(inside, paste(fpl[thin], lv[pmin(pmax(j, 1), length(lv))], sep = "|"), NA_character_)
+        n <- unname(n_full[lab]); n[is.na(n) | !inside] <- -1
+        list(lab = lab, n = n)
+      }
+      lo <- nb(k - 1L); hi <- nb(k + 1L)
+      up <- hi$n > lo$n
+      lab <- ifelse(up, hi$lab, lo$lab); n <- ifelse(up, hi$n, lo$n)
+      use <- n >= prm$min_cell_n
+      key[thin[use]] <- lab[use]
+    }
+  }
+  key
+}
+
 cm_high_mcd_cells <- function(keys, high, age, observed_weight) {
   if (!any(high)) return(keys)
   coarse <- rep("high_income", sum(high))
@@ -94,8 +132,7 @@ cm_cell_map <- function(d, A, prm) {
     full <- paste(d$fpl_band, d$age_band, sep = "|")
     n_full <- c(tapply(cm_cal_obs(d, g) & avail_g, full, sum))      # c() drops tapply's array class
     n_fpl <- c(tapply(cm_cal_obs(d, g) & avail_g, d$fpl_band, sum))
-    key <- unname(ifelse(unname(n_full[full]) >= prm$min_cell_n, full,
-                         ifelse(unname(n_fpl[d$fpl_band]) >= prm$min_cell_n, d$fpl_band, "all")))
+    key <- cm_pool_cells(d$fpl_band, d$age_band, n_full, n_fpl, prm)
     if (g == "MCD_elig") {
       key <- cm_high_mcd_cells(key, d$fpl >= 400, d$age_band,
                                d$wgt * (cm_cal_obs(d, g) & avail_g))

@@ -23,6 +23,7 @@ TESTS=(
   test_proj_align_delta
   test_p5_fmap100
   test_oep_trim_realloc
+  test_age_beta
 )
 
 t0=$(date +%s)

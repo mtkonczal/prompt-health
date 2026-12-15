@@ -129,8 +129,7 @@ fm_member_cells <- function(fam, prm) {
     obs <- switch(t, MCD_elig = mem$obs_type == "MCD" & eligible,
                   MCD_rep = mem$obs_type == "MCD" & !eligible, mem$obs_type == t)
     n_full <- c(tapply(obs, full[mem$h], sum)); n_fpl <- c(tapply(obs, hu$fpl_band[mem$h], sum))
-    key <- unname(ifelse(unname(n_full[full]) >= prm$min_cell_n, full,
-                         ifelse(unname(n_fpl[hu$fpl_band]) >= prm$min_cell_n, hu$fpl_band, "all")))
+    key <- cm_pool_cells(hu$fpl_band, hu$age_band, n_full, n_fpl, prm)
     if (t == "MCD_elig") {
       n <- c(rowsum(mem$wgt * obs, mem$h, reorder = TRUE))
       key <- cm_high_mcd_cells(key, hu$fpl >= 400, hu$age_band, n)

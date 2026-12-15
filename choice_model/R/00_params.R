@@ -37,6 +37,14 @@ cm_params <- function(preset = c("v02"), ...) {
     # Logit scale on 2021 log utility (locked v0.2.1 literature fit: CommCare + Tebaldi).
     beta_single_2021 = 58.500831016448,
     beta_family_2021 = 58.500831016448,
+    # v0.2.5 age-specific scale (docs/prereg_v025_age_beta.md; cm_beta_age() in R/04_utility.R). NULL knots = scalar
+    # beta_single_2021 / beta_family_2021 (every earlier config). Values are absolute scales at the knots (ages);
+    # beta_age_form "linear" (continuous, flat outside the knots) or "step" (constant within Tebaldi's seven bins);
+    # beta_family_rule "adult_mean" (members 19+) or "oldest_adult".
+    beta_age_knots = NULL,
+    beta_age_values = NULL,
+    beta_age_form = "linear",
+    beta_family_rule = "adult_mean",
     # Cost per dollar of unpaid medical debt above the uninsured OOP cap (v0.2.1 preregistered fallback = 0).
     un_debt_theta_2021 = 0,
 
@@ -59,6 +67,8 @@ cm_params <- function(preset = c("v02"), ...) {
     # Income at which all unpaid spending counts as debt (c(fpl) = 1).
     un_debt_full_fpl = 400,
     # ---- Session 10: CBO 2021 wealth-based uninsured cost (switch, default OFF) ----
+    # (Comments below that name HISIM_* environment variables use the v0.1 switch names; v0.2 configs set the
+    # fields directly and no code reads those variables except the legacy cm_base_file_from_env().)
     # HISIM_UN_WEALTH=1 (R/12_uninsured_wealth.R; wealth imputed from the SCF
     # 2022 by base_file/run_wealth_impute.R):
     #   paid = min(kappa_w(fpl) * s, cap),  cap = c0 + c1 * income + c2 * liquid assets
@@ -184,6 +194,11 @@ cm_params <- function(preset = c("v02"), ...) {
     # A shifter cell needs at least this many unweighted observed choosers;
     # otherwise it pools to the income band, then to the whole group.
     min_cell_n = 25L,
+    # v0.2.5 shifter age bands (cm_age_band(), R/05_calibrate.R): NULL = CBO's <=30, 31-50, 51+; a vector of upper ages
+    # cuts bands there (Tebaldi edges: c(25, 31, 37, 43, 49, 55, 61)). shifter_pool_adjacent: a thin FPL x age cell joins
+    # the more populated adjacent age band in its FPL band (if that band clears min_cell_n) before the FPL-band rule.
+    shifter_age_cuts = NULL,
+    shifter_pool_adjacent = FALSE,
     # ---- Employer offer response (R/11_employer_offers.R) ----
     # Unused scalar placeholders (when synthetic_firms_file is set, eo_kappa()
     # reads offer_kappa_size and offer_temp_mult).
@@ -306,9 +321,12 @@ cm_params <- function(preset = c("v02"), ...) {
     # the realized and the steady-state insured effect closed each year (coverage
     # inertia, also the decay speed after expiry); trans_lambda_prem: same for the
     # benchmark premium effect (premiums set a year ahead, persistence after expiry).
+    # v0.2.5 (docs/v025_decisions.md, audit A1): the former 0.70 values were fitted to CBO's S.3385 path (session 15,
+    # analysis/t4_transition.R, not in the repository), so they are a CBO fit and are removed. NA: transition = TRUE
+    # stops until a literature- or data-sourced value is registered.
     transition = FALSE,
-    trans_lambda_cov = 0.70,
-    trans_lambda_prem = 0.70,
+    trans_lambda_cov = NA_real_,
+    trans_lambda_prem = NA_real_,
     calib_tol = 1e-7,
     calib_maxit = 5000L,
 
@@ -475,6 +493,14 @@ cm_params <- function(preset = c("v02"), ...) {
   if (length(unknown)) stop("cm_params(): unknown parameter name(s): ", paste(unknown, collapse = ", "),
                             ". Known names: ", paste(names(prm), collapse = ", "), ".", call. = FALSE)
   for (n in names(ov)) prm[n] <- list(ov[[n]])
+  # v0.2.5 guards (docs/v025_decisions.md W14): age knots act only on the 2021 log index, and with knots set the scalar
+  # 2021 scales are inert, so an explicit scalar override would be silently ignored.
+  if (!is.null(prm$beta_age_knots)) {
+    if (!identical(prm$utility_form, "2021")) stop("cm_params(): beta_age_knots require utility_form = \"2021\".", call. = FALSE)
+    bad <- intersect(names(ov), c("beta", "beta_single_2021", "beta_family_2021"))
+    if (length(bad)) stop("cm_params(): ", paste(bad, collapse = ", "), " would be ignored with beta_age_knots set; ",
+                          "the age-specific scale (beta_age_values) is the logit scale.", call. = FALSE)
+  }
   if ("mbi_price_ratio" %in% names(ov) && !"mbi_source_prices" %in% names(ov)) prm$mbi_source_prices <- FALSE
   rp_parts <- if (isTRUE(prm$real_plans)) c("prices", "designs") else if (is.character(prm$real_plans)) prm$real_plans else NULL
   if (is.character(prm$real_plans) && !all(prm$real_plans %in% c("prices", "designs")))

@@ -9,7 +9,7 @@
 # Options:
 #   --policy=all | comma list of:
 #       eptc_perm, eptc_temp, pl119_wr_rd, public_option, medicare_buyin, medikids
-#   --cal=L              Calibration to run (default: L; optional sensitivity: L,A)
+#   --cal=L              Calibration to run (only L; Calibration A was retired in v0.2.2)
 #   --po-access=none     Public option employer access: none | small_group | all_firms (default: none)
 #   --dry-run            Validate configs, inputs, and policy specs without solving (~2s)
 #   --offer-temp-mult=x | a,b,c,d   Sensitivity only (v0.2.1 V10): override offer_temp_mult (scalar, or the four size
@@ -47,6 +47,7 @@ bad_pol <- setdiff(policies, ALL_POLICIES)
 if (length(bad_pol)) stop("Unknown policy: ", paste(bad_pol, collapse = ", "), call. = FALSE)
 
 cals <- strsplit(opt("cal", "L"), ",", fixed = TRUE)[[1]]
+if (!all(cals == "L")) stop("Only calibration L exists (Calibration A was retired in v0.2.2).", call. = FALSE)
 bad_cal <- setdiff(cals, c("L", "A"))
 if (length(bad_cal)) stop("Unknown calibration: ", paste(bad_cal, collapse = ", "), call. = FALSE)
 
@@ -252,7 +253,7 @@ if (dry_run) {
     prm <- load_cal(CAL_CONFIGS[[cn]])
     bf <- cm_base_file(root, prm$base_file)
     stopifnot(file.exists(bf))
-    cat(sprintf("  [OK] %s: beta_2021=%.4f, base=%s\n", cn, prm$beta_single_2021, basename(bf)))
+    cat(sprintf("  [OK] %s: %s, base=%s\n", cn, cm_beta_label(prm), basename(bf)))
   }
   for (fn_name in c("calibrate_baseline", "score_policy", "p3_pl119_compose", "p3_switch_b",
                     "p3_switch_redeterm", "po_config", "mbi_setup", "mbi_eval", "mbi_solve",

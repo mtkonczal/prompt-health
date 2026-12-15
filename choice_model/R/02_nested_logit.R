@@ -50,3 +50,6 @@ nl_probs <- function(V, avail, nest, mu, beta) {
   }
   P
 }
+
+# v0.2.5: index into a logit scale that is a scalar (every config before beta(age)) or one value per row.
+cm_bsub <- function(b, idx) if (length(b) == 1L) b else b[idx]

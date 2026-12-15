@@ -6,42 +6,18 @@ args <- commandArgs(TRUE)
 # Optional flags (Option A comparison, preregistered December 11, 2026):
 #   --param-vector option_a  rerun under the original Option A beta, theta and offer slopes; outputs go to a fixed folder
 #   --first-stage            also write first_stage.csv (implied by --param-vector option_a)
+# v0.2.5 (docs/v025_decisions.md W15): the Option A parameter vector, the --beta search hook (Calibration A fitted beta to
+# Backcast 1) and the --d89-arm beta:VALUE override were removed: they fit or overrode beta against a held-out backcast.
+if (any(args %in% c("--param-vector", "--beta")) || any(grepl("^beta:", args)))
+  stop("--param-vector, --beta and --d89-arm beta:VALUE were removed in v0.2.5 (firewall).")
 use_option_a <- FALSE
-i <- which(args == "--param-vector")
-if (length(i)) {
-  if (length(i) != 1L || i == length(args) || args[i + 1L] != "option_a")
-    stop("--param-vector takes exactly one value, option_a")
-  use_option_a <- TRUE
-  args <- args[-c(i, i + 1L)]
-}
-# --d89-arm ARM (D89 side-by-side, ungraded; preregistered in tier1_fit_decisions.md, December 12 addendum):
-#   flags_off   D87 flags FALSE at the committed config (run under old L's config, it reproduced the graded record)
-#   beta:VALUE  override both 2021 betas (used for the refit beta before the new L config was installed)
-# With no --d89-arm the run uses the committed config. After D89 that is new L (beta 58.0942); to reproduce the
-# graded Phase 3 record, run this script with old L's config from ccbdbc5 and --d89-arm flags_off. The arm is
-# recorded only in the output folder name.
+# --d89-arm flags_off (D89 side-by-side, ungraded): D87 family flags FALSE at the committed config; recorded only in the
+# output folder name.
 d89 <- list()
 i <- which(args == "--d89-arm")
 if (length(i)) {
-  if (length(i) != 1L || i == length(args) || use_option_a) stop("--d89-arm takes one value and excludes --param-vector")
-  arm <- args[i + 1L]
-  args <- args[-c(i, i + 1L)]
-  if (arm == "flags_off") {
-    d89 <- list(fam_obs_tie2 = FALSE, fam_pub_dominance = FALSE)
-  } else if (grepl("^beta:[0-9.]+$", arm)) {
-    b <- as.numeric(sub("^beta:", "", arm))
-    stopifnot(is.finite(b), b > 0)
-    d89 <- list(beta_single_2021 = b, beta_family_2021 = b)
-  } else stop("--d89-arm takes flags_off or beta:VALUE")
-}
-# --beta VALUE (Calibration A search, D85; calibration_a_decisions.md): override both 2021 betas, nothing else.
-# --backcast1-only: stop after writing backcast_1.csv (the Calibration A target; Backcasts 2 and 4 are not run).
-i <- which(args == "--beta")
-if (length(i)) {
-  if (length(i) != 1L || i == length(args) || use_option_a || length(d89)) stop("--beta takes one value and excludes --param-vector and --d89-arm")
-  b <- as.numeric(args[i + 1L])
-  stopifnot(is.finite(b), b > 0)
-  d89 <- list(beta_single_2021 = b, beta_family_2021 = b)
+  if (length(i) != 1L || i == length(args) || args[i + 1L] != "flags_off") stop("--d89-arm takes flags_off")
+  d89 <- list(fam_obs_tie2 = FALSE, fam_pub_dominance = FALSE)
   args <- args[-c(i, i + 1L)]
 }
 backcast1_only <- "--backcast1-only" %in% args

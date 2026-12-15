@@ -21,8 +21,8 @@
 #   --ledger            also report Medicaid/CHIP and employer-exclusion lines and net federal cost per policy (nominal; R/18_ledger.R)
 #   --decomp=<year>     with po scenarios and --ledger: PTC decomposition (steps a-d, both orders) of the no-offer arms in that year (po_decomp_* rows; R/28 po_decompose)
 #   --set=name=value,name=value   cm_params() overrides, validated (unknown names are an error); a vector value is
-#                       separated by semicolons (--set=proj_parts=pop;price). Example, config A of session 15d:
-#                       --set=prem_scale=0.89,spend_scale=0.7909,fam_segment=TRUE,un_debt_theta=0.0528,beta=1.085e-3
+#                       separated by semicolons (--set=proj_parts=pop;price). Example (a sensitivity, not a calibration):
+#                       --set=budget_frac=0.5,log_cons_floor=2000
 #   --preset=v02        parameter preset (default v02; overrides the preset of --config)
 #   --fast=1|0          1 (default): proj_build() reuses the 2026 moments scaled by r_t, with the uninsured piece exact
 #                       (R/13b_projection_fast.R); 0: full rebuild every year.
@@ -61,7 +61,7 @@ parse_set <- function(x) {
 # --po=name=value,...: po_config() arguments for the po scenarios (po, po_enh, po_offers, po_enh_offers; R/28_public_option.R), active from --po_start (default 2028).
 # The public rate-growth path enters through years_since = year - po_start (po_pi_rate). Not a reported score without pre-registration.
 po_args <- parse_set(opt("po")); po_start <- as.integer(opt("po_start", "2028"))
-mode <- if (length(a) >= 1) a[1] else "profile"
+mode <- if (length(a) >= 1) a[1] else "drift"   # v0.2.5: statutory drift by default; "profile"/"aligned" (CBO alignment) are opt-in diagnostics
 stopifnot(mode %in% c("drift", "aligned", "profile"))
 years <- if (length(a) >= 2) eval(parse(text = paste0("c(", a[2], ")"))) else 2030L
 scen <- if (length(a) >= 3 && a[3] != "all") strsplit(a[3], ",")[[1]] else c("baseline", "perm_hh", "perm_offers", "s3385_offers")
@@ -99,7 +99,7 @@ format_kappa <- function(mode) {
 }
 prog("mode %s, years %s, scenarios %s; utility %s, beta %s, theta %.3f, kappa %s / %s, silver_load %s, real_plans %s, prem_scale %.3f, spend_scale %.4f",
      mode, paste(years, collapse = ","), paste(scen, collapse = ","), prm$utility_form,
-     if (identical(prm$utility_form, "2021")) paste(prm$beta_single_2021, prm$beta_family_2021, sep = "/") else format(prm$beta, digits = 4),
+     if (identical(prm$utility_form, "2021")) cm_beta_label(prm) else format(prm$beta, digits = 4),
      prm$un_debt_theta, format_kappa("perm"), format_kappa("temp"), prm$silver_load, prm$real_plans, prm$prem_scale, prm$spend_scale)
 p26 <- readRDS(cm_base_file(root, prm$base_file))
 # P.L. 119-21 sec. 71301 (default OFF): impute the barred group once; proj_inputs() applies it in years >= ptc_bar_71301_from,

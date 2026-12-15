@@ -8,6 +8,9 @@
 # the static (steady-state) path of a policy into a realized path. It is a
 # reduced-form filter on model outputs, not a new behavioral model.
 #
+# v0.2.5 (docs/v025_decisions.md, audit A1): the lambdas were fitted to CBO's S.3385 path, a CBO fit that the v0.2
+# firewall forbids. They are now NA in cm_params(), and transition = TRUE stops until a sourced value is registered.
+#
 # SWITCH. cm_params()$transition (cm_params(transition = TRUE)). OFF by default:
 # transition_apply() then returns the static path untouched; no other code
 # reads these functions, so every model result is bit-identical with the
@@ -94,6 +97,8 @@ trans_fy <- function(cy) 0.75 * cy + 0.25 * c(0, cy[-length(cy)])
 # Switchable entry point. static: data.table year, D_ss, D_fix, b_ss, c_ss.
 transition_apply <- function(static, last_year, v2026, phi2026, prm = cm_params(), w_inc = 0.13) {
   if (!isTRUE(prm$transition)) return(data.table::as.data.table(static))   # layer OFF: static path unchanged
+  if (!is.finite(prm$trans_lambda_cov) || !is.finite(prm$trans_lambda_prem))
+    stop("transition_apply(): trans_lambda_* are NA in v0.2.5 (the former values were a CBO fit); register a sourced value first.", call. = FALSE)
   trans_path(static, last_year, v2026, phi2026, prm$trans_lambda_cov, prm$trans_lambda_prem, w_inc)
 }
 
