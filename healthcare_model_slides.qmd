@@ -1,5 +1,5 @@
 ---
-title: "PROMPT v0.2.4: Open Health Insurance Microsimulation"
+title: "PROMPT v0.2.5: Open Health Insurance Microsimulation"
 subtitle: "Testing an Under-65 U.S. Coverage & Federal Cost Prototype Against Reality, CBO, Urban, and RAND"
 author: "Mike Konczal | Living Methodology & Results Deck"
 date: last-modified
@@ -8,7 +8,7 @@ format:
   revealjs:
     theme: [default, slides_assets/healthcare_slides.scss]
     slide-number: true
-    footer: "PROMPT v0.2.4 (Literature-Calibrated Steady-State Prototype)"
+    footer: "PROMPT v0.2.5 (Literature-Calibrated Steady-State Prototype)"
     embed-resources: true
     transition: fade
     width: 1280
@@ -23,16 +23,15 @@ execute:
 suppressPackageStartupMessages(library(data.table))
 data.table::setDTthreads(1L)
 # Load live CSVs so every number in the deck is deterministic
-# Tier 1 moments at v0.2.1 L (theta = 0 refit); L = model value
-t1_tbl <- fread("results/validation_v2/v021_refit/tier1_elasticities.csv")[
-            , .(moment, role, lower, upper, L = value)]
-# Tier 2 backcasts rerun on the v0.2.1 build
-b1_l   <- fread("results/validation_v2/tier2_backcast_1_v021.csv")
-b2_l   <- fread("results/validation_v2/tier2_backcast_2_v021.csv")
+# Tier 1 moments at v0.2.5 L (seven Tebaldi bins + CommCare, 2026 CPI-U dollars)
+t1_tbl <- fread("results/validation_v2/v025_fit/knots/moments_table.csv")
+# Tier 2 backcasts rerun on v0.2.5 L (post-revision: seen under v0.2.0-v0.2.4)
+b1_l   <- fread("results/validation_v2/tier2_backcast_1_v025.csv")
+b2_l   <- fread("results/validation_v2/tier2_backcast_2_v025.csv")
 # 2027 bets stay on the Dec 11 frozen file (graded as made)
 f27_l  <- fread("results/validation_v2/prospective_2027_forecasts_addendum1.csv")
-scores <- fread("results/scorecard_v02/policy_scores.csv")[calibration == "L"]
-hist_t <- fread("results/scorecard_v02/historical_tests.csv")
+scores <- fread("results/scorecard_v025/policy_scores.csv")[calibration == "L"]
+hist_t <- fread("results/scorecard_v025/historical_tests.csv")
 
 get_sc <- function(pid, col) as.numeric(scores[policy_id == pid][[col]][1])
 fmt_d  <- function(x) sprintf("%s$%.1fB", if (x >= 0) "+" else "-", abs(x))
@@ -46,45 +45,41 @@ Whenever Congress debates a major health bill, the **Congressional Budget Office
 
 - **Our goal:** Build **PROMPT** (Prompt-coded Reform Outlay Microsimulation & Policy Testbed), a clean, reproducible R microsimulation of the under-65 U.S. population (283.4M people) from public data.
 - **Public inputs:** Census CPS ASEC, PolicyEngine tax and Medicaid rules, CMS PY2026 Marketplace plan designs (with silver-only CSR loading), SCF wealth data, and synthetic MEPS-IC firms.
-- **Core discipline:** Anchor behavioral parameters to published health-economics studies (CommCare, Tebaldi, Abraham-Feldman-Graven), lock them (β = 58.50 at the CommCare band edge, θ = 0 preregistered fallback), and test out-of-sample against **real history**, **2027 forecasts**, and **CBO / Urban / RAND**. Never refit to outside policy scores; no behavioral parameter is fit to a CBO score (base-file population reweighting, Marketplace level, Medicaid 74.4M target, and P.L. 119-21 administrative inputs remain CBO-derived).
+- **Core discipline:** Published estimates are inputs, matched in their own sample and in 2026 dollars (Tebaldi's seven age bins, CommCare, Abraham-Feldman-Graven). The calibration is locked, then tested against **real history** (v0.2.5 backcasts are post-revision reruns), **2027 forecasts** made before the data exist, and **CBO / Urban / RAND**. No behavioral parameter is fit to a CBO score. CBO-derived level inputs and HISIM2 structural assumptions that remain are disclosed in `results/scorecard_v025/RESULTS.md`.
 
 ## How PROMPT works in four steps {#how}
 
-1. **Households re-shop:** Singles choose via nested logit and families via 26-alternative Generalized Nested Logit (2021 log utility, SCF wealth-capped uninsured debt cost share `θ = 0`, the preregistered fallback, not a data-preferred value).
-2. **Insurers reprice:** Marketplace premiums loop endogenously to hold the base-year claims-to-premium ratio fixed (`φ = R(φ)/R₀`; modeled base ratio `1.017` vs. CMS `0.842`, or `0.870` on PROMPT's basis; a known claims-level miss), with silver-only CSR loading.
+1. **Households re-shop:** Singles choose via nested logit and families via 26-alternative Generalized Nested Logit (2021 log utility with an age-specific logit scale β(age); SCF wealth-capped uninsured debt cost share `θ = 0`, the preregistered fallback).
+2. **Insurers reprice:** Marketplace premiums loop endogenously to hold the base-year claims-to-premium ratio fixed (`φ = R(φ)/R₀`; modeled base ratio `1.022` vs. CMS `0.842`, or `0.870` on PROMPT's basis; a known claims-level miss), with silver-only CSR loading.
 3. **Employers react:** Synthetic firms (matched to 2025 MEPS-IC and 2022 SUSB employment shares) drop or add health-insurance offers based on workers' compensating-variation willingness to pay.
 4. **Federal ledger closes:** One-year steady-state federal budget impact in 2026 dollars (PTC outlays and revenue reductions, state-FMAP Medicaid/CHIP, ESI tax-exclusion revenue offsets, BHP, and Section 1332 pass-throughs; zero residual on every row where net cost is defined).
 
-## What changed in v0.2.1 {#v021}
+## What changed in v0.2.5 {#v025}
 
 ::: {style="font-size: 0.8em;"}
-**v0.2.1 removes the two parameters that traced to fits to CBO scores.** No behavioral parameter is now fit to a CBO score.
+**Two fixes to how PROMPT uses the literature, plus a cleanup of leftover CBO-era machinery.**
 
-- **Temporary-extension employer multiplier:** was `0.4`, inherited from offer slopes fit to CBO S. 3385 and 60437. Now a firm-size vector `(0.411, 0.371, 0.338, 0.309)` = `1 − exp(−(r + δ_s)T)`, with r = `0.122` (Poterba-Summers), `δ_s` = Census BDS firm death rates, `T = 3`.
-- **Uninsured unpaid-debt cost share θ:** was `0.025`, a rounded CBO-fitted value. Now `θ = 0`, the preregistered fallback, not a data-preferred value. CommCare and pooled Tebaldi cannot pin θ: sum of squared z `0.54` at θ = 0, `0.07` at θ = 0.25, `1.37` at θ = 1 (a loose fit measure, not a formal test); at θ = 1 no β reaches the CommCare band. The moments lean toward θ ≈ 0.25, which would push the base claims ratio to `1.25` (CMS `0.87`).
-- **Refit:** β = `58.50` (was `58.09`). CommCare sits at the `-27%` band edge; Tebaldi `-4.97%`. AFG offer slopes unchanged. Base claims ratio R₀ = `1.017` (was `1.047`).
-- **Headlines move little (v0.2.1–v0.2.3):** permanent ePTC `+3.21M` → `+3.16M` insured, `+$49.7B` → `+$50.0B`; temporary `+3.91M` → `+3.88M`, `+$45.3B` → `+$46.3B` (all verified bit-identical on v0.2.3 HEAD). In v0.2.3, Medicare Buy-In was rerun on the preregistered `ma_integrated` / offers-on spec (`2.94M` take-up, inside the preregistered `1.5M-5.0M` band; `+0.54M` insured, reported).
-- **Retired:** Calibration A (β `25.01`, θ `0.025`).
-- **CBO-derived inputs that remain (not fits):** base-file population reweighting, Marketplace level, Medicaid target (`74.4M`); P.L. 119-21 churn (`10%`), procedural share (`70%`) and procedural ratio (`1`) from CBO 61837, so that row is not held out.
+- **Literature shocks are now in real dollars.** v0.2.0 to v0.2.4 applied Tebaldi's 2014-17 `$120/yr` shock and CommCare's 2011 `$39/mo` shock in nominal 2026 dollars. In 2026 CPI-U they are `$165.56/yr` and `$688/yr`. Understating both by about a third roughly doubled β: in real dollars a single scalar β falls from `58.50` to `28.67`, and CommCare and Tebaldi then agree. The old fit sat at the edge of the CommCare band because of the dollar error.
+- **One β could not reproduce Tebaldi's age gradient.** Tebaldi (2025) estimates a separate price coefficient in each of seven age bins. With one β, PROMPT's young-to-old response ratio stayed at `1.4-1.65` against his `2.00`, under any setting. v0.2.5 uses a continuous β(age) through knots at his bin midpoints, fit on his sample (subsidized adults 26-64, 138-400% FPL, no dependents).
+- **v0.1/CBO holdovers removed.** The transition-layer λ was fit to CBO's S. 3385 path. The retired Calibration A search fit β to a held-out backcast. Both are gone, along with dead v0.1 scripts. An Opus audit, confirmed by a Gemini reviewer, found no other CBO-fitted behavioral value.
+- **Process.** Preregistered (`docs/prereg_v025_age_beta.md`), decisions W1-W20 (`docs/v025_decisions.md`), refereed by an Opus 5.5 and a Gemini 4 Neon reviewer, who signed off.
+- **History.** v0.2.1 had removed two other CBO-fitted values (temporary-offer multiplier now from Census BDS firm death rates; θ = 0). v0.2.2 dropped the v0.1 presets.
 :::
 
-## Temporary extension: how much the employer multiplier matters {#v021-sens}
+## Matching Tebaldi's age gradient {#tebaldi}
 
-::: {style="font-size: 0.72em;"}
-Enhanced credits through 2028 (`eptc_temp`), v0.2.1 L. Only the employer-offer multiplier m changes across rows. Vectors by firm size (<25, 25-99, 100-999, 1000+): T = 3 `(0.411, 0.371, 0.338, 0.309)`; T = 2 `(0.298, 0.266, 0.240, 0.219)`; firm-weighted `(0.460, 0.375, 0.344, 0.314)`.
+::: {style="font-size: 0.78em;"}
+% change in Marketplace enrollment when premiums rise `$120/yr` (2014-17 dollars), Tebaldi (2025) Table 3, on his sample.
 
-| Multiplier m | Insured | MKT | ESI | Offers lost | Bench. prem. | 1-yr net fed. |
-|---|---:|---:|---:|---:|---:|---:|
-| **Headline: T = 3** | **`+3.88M`** | `+7.51M` | `-3.81M` | `1.98M` | `-4.6%` | **`+$46.3B`** |
-| T = 2 | `+4.00M` | `+7.02M` | `-3.11M` | `1.46M` | `-4.7%` | `+$45.3B` |
-| Discount rate only (`0.306`) | `+3.96M` | `+7.14M` | `-3.30M` | `1.62M` | `-4.7%` | `+$45.5B` |
-| Firm-weighted death rates | `+3.85M` | `+7.65M` | `-4.01M` | `2.12M` | `-4.5%` | `+$46.6B` |
-| m = 1 (same as permanent) | `+3.16M` | `+9.86M` | `-7.34M` | `4.79M` | `-3.8%` | `+$50.0B` |
-| Offers frozen (diagnostic) | `+4.31M` | `+5.43M` | `-0.97M` | `0` | `-5.2%` | `+$41.9B` |
+| Age bin | 26-31 | 32-37 | 38-43 | 44-49 | 50-55 | 56-61 | 62-64 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Tebaldi (SE) | `-7.43` (0.20) | `-6.82` (0.22) | `-6.55` (0.22) | `-5.69` (0.14) | `-4.86` (0.11) | `-3.83` (0.10) | `-3.14` (0.08) |
+| PROMPT v0.2.5 | `-7.43` | `-6.82` | `-6.55` | `-5.69` | `-4.86` | `-3.83` | `-3.14` |
+| β(age) at bin midpoint | `35.5` | `35.1` | `36.3` | `29.0` | `31.7` | `25.7` | `25.9` |
 
-- Reasonable multipliers move the ESI loss only between `-3.1M` and `-4.0M`, against CBO's `-2.1M` for 2028 (S. 3385). Most of the gap comes from the permanent offer slope the temporary run inherits (about 2x CBO's), not from the temporariness multiplier.
-- The m = 1 row reproduces the permanent-extension score exactly, a built-in consistency check.
-- This row inherits the permanent offer slope; it is not an independent test of temporariness.
+- These are **inputs, matched by construction** (all within `0.004 pp`), not tests. Young/old ratio `2.02` vs. Tebaldi `2.00`; v0.2.4 had `1.42`.
+- CommCare is kept in the fit at its true SE: `-27.8%` vs. `-25.5%` (z `-0.31`). AFG employer offer elasticities are matched exactly.
+- **Sensitivities (reported, not selected):** Tebaldi's literal step bins fit equally well; a monotone version and a 3-parameter quadratic keep every bin within 2 SE. All show β flat to about 40, falling through the 40s and 50s, near 26 at 56-64.
 :::
 
 ## What is being tested against what? {#ladder}
@@ -95,9 +90,9 @@ cat('<div class="svg-wrap">
   <rect x="0" y="16" width="255" height="6" fill="#8b95a0"/>
   <text x="0" y="48" font-family="Jost, sans-serif" font-size="16" font-weight="600" fill="#4e5c5e">1. SET THE DIALS</text>
   <text x="0" y="78" font-family="Newsreader, serif" font-size="21" font-weight="600" fill="#16191d">Calibrate &amp; lock</text>
-  <text x="0" y="110" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Fit to academic studies:</text>
-  <text x="0" y="134" font-family="Jost, sans-serif" font-size="16" fill="#16191d">CommCare, Tebaldi, and</text>
-  <text x="0" y="158" font-family="Jost, sans-serif" font-size="16" fill="#16191d">AFG employer offer slopes.</text>
+  <text x="0" y="110" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Match published studies:</text>
+  <text x="0" y="134" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Tebaldi age bins, CommCare,</text>
+  <text x="0" y="158" font-family="Jost, sans-serif" font-size="16" fill="#16191d">AFG offer slopes (2026 $).</text>
   <text x="0" y="205" font-family="Jost, sans-serif" font-size="15" font-weight="600" fill="#4e5c5e">Role: Fitted by design</text>
   <rect x="288" y="16" width="255" height="6" fill="#0f5c66"/>
   <text x="288" y="48" font-family="Jost, sans-serif" font-size="16" font-weight="600" fill="#0f5c66">2. TEST REAL HISTORY</text>
@@ -105,7 +100,7 @@ cat('<div class="svg-wrap">
   <text x="288" y="110" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Replay 2026 expiration,</text>
   <text x="288" y="134" font-family="Jost, sans-serif" font-size="16" fill="#16191d">2018 silver loading, 2023</text>
   <text x="288" y="158" font-family="Jost, sans-serif" font-size="16" fill="#16191d">Family Glitch &amp; unwinding.</text>
-  <text x="288" y="205" font-family="Jost, sans-serif" font-size="15" font-weight="600" fill="#0f5c66">Role: Out-of-sample reality</text>
+  <text x="288" y="205" font-family="Jost, sans-serif" font-size="15" font-weight="600" fill="#0f5c66">Role: Backcast, post-revision</text>
   <rect x="576" y="16" width="255" height="6" fill="#2f7eb2"/>
   <text x="576" y="48" font-family="Jost, sans-serif" font-size="16" font-weight="600" fill="#2f7eb2">3. LOCK 2027 BETS</text>
   <text x="576" y="78" font-family="Newsreader, serif" font-size="21" font-weight="600" fill="#16191d">Prospective forecasts</text>
@@ -127,18 +122,19 @@ cat('<div class="svg-wrap">
 
 :::: {.columns}
 ::: {.column width="49%"}
-### Where PROMPT aligns (and by construction)
-- **Medicare Buy-In (55+, `ma_integrated`, offers on):** `2.94M` take-up, inside the preregistered `1.5M-5.0M` band (graded after an exploratory pass was seen). Net insured `+0.54M` and `+2.3%` benchmark are reported, not graded (Urban `+0.07M`, ages 50-64).
-- **ACA enhanced subsidies (net insured only):** `+3.16M` permanent vs. CBO `+3.4M`; `+3.88M` temporary vs. CBO `+4.0M`, **but** permanent nets out ~2x offsetting misses in MKT (`+9.86M` vs. `+6.9M`) and ESI (`-7.34M` vs. `-3.5M`).
-- **Not held out or by construction:** P.L. 119-21 (`-5.27M` vs. CBO `-6.0M`, CBO 61837 inputs); `temp > perm` (from `0.31–0.41` multiplier); AFG offer slopes (3 fit to 3); mechanical silver-load pricing (`+10.8%` vs. `+11.4%` mechanical reference).
+### Where PROMPT aligns
+- **2025-26 expiration (post-revision):** individual market `-20.3%` vs. KFF `-18%`, inside the `-22` to `-10` band (v0.2.4: `-26.2%`, fail). A rerun after revision; its direction was preregistered.
+- **Medicare Buy-In take-up:** `2.45M`, inside the preregistered `1.5M-5.0M` band (the v0.2.4 grade, `2.94M`, stays the record).
+- **Held out:** worker ESI take-up `-0.065` (band `-0.10` to `-0.03`); child crowd-out `0.55` (band `0.25-0.55`).
+- **Not held out or by construction:** Tebaldi, CommCare and AFG (inputs); P.L. 119-21 (`-5.39M` vs. CBO `-6.0M`, CBO 61837 inputs); silver-load pricing (`+11.0%` vs. `+11.4%` mechanical reference).
 :::
 ::: {.column width="49%"}
 ### Where PROMPT misses
-- **Employer offer drops (~2x too large) &amp; federal cost:** Permanent ePTC ESI falls `-7.34M` (vs. CBO `-3.5M` / Urban `-3.2M`), pushing net federal cost to `+$50.0B` (vs. CBO `$35.0B` 10-yr nominal avg; `$46.3B` vs. `$27.6B` temporary); Public Option ESI falls `-6.53M`.
-- **Medicare Buy-In composition &amp; cost:** ESI `-1.57M` vs. MKT `-0.85M` (Urban: 1.9M of 2.1M from MKT); PTC + Medicaid `+$9.8B` before the ESI offset vs. Urban `+$95M`.
-- **Tebaldi age gradient (too flat):** All five age bins miss outside paper SEs (`26–31`: `-5.82%` vs. `-7.43%`, SE `0.20`; `62–64`: `-3.83%` vs. `-3.14%`, SE `0.08`); older adults too elastic, which bears on the 55+ buy-in.
-- **Family Glitch, unwinding &amp; Arkansas:** 2023 Family Glitch insured close (`+0.33M` vs. CBO 58313 `+0.4M` 2023–32 avg) but composition misses (nongroup `+0.37M` vs. `+0.9M`, ESI `-0.09M` vs. `-0.6M`); unwinding to ESI `3.8%` vs. KFF `30.2%`; Arkansas work rules `75.9%` vs. Sommers `~25%`.
-- **2026 inertia &amp; benchmark premiums:** Overshoots 2026 drop (`-26.2%` vs. `-18.0%`) and 2018 silver-loading entry (`+49.8%` vs. `+8–14%`); ePTC benchmark silver falls `-3.8%` to `-4.6%` vs. CBO `-7.6%` to `-9.0%`.
+- **Employer side still over-responds:** permanent ePTC ESI `-6.29M` vs. CBO `-3.5M` (was `-7.34M`). With a smaller β the Marketplace no longer offsets it, so **insured gains now fall short**: `+2.07M` vs. CBO `+3.4M`; `+2.89M` vs. `+4.0M` temporary.
+- **High-income response too weak:** >400% FPL expiration `-23.9%` vs. `-35` to `-55`. Log utility's income gradient is steeper than Tebaldi's estimates (v0.3 target).
+- **Within-Marketplace substitution too weak (held out):** Silver enrollment responds about half as much as Tebaldi's Table 3 row 4 at every age; points at the nest parameter μ.
+- **Buy-In composition and cost:** ESI `-1.41M` vs. MKT `-0.74M`; PTC `+$8.6B` vs. Urban `+$95M` net. **Public option** insured `+0.03M`, below Urban/RAND `+0.16M` to `+1.2M`.
+- **Also:** silver-loading entry `+37.8%` vs. `+8-14%`; Arkansas work rules `76%` vs. Sommers `~25%`; ePTC benchmark silver `-3.6%` vs. CBO `-7.6%`.
 :::
 ::::
 
@@ -149,8 +145,8 @@ cat('<div class="svg-wrap">
 rows <- data.table(
   group = c("fit", "fit", "hist", "hist", "hist", "hist", "hist"),
   title = c(
-    "CommCare ($39/mo price hike)",
-    "ACA Marketplace ($120/yr hike)",
+    "CommCare ($39/mo, 2011 $)",
+    "Tebaldi ages 26-31 ($120/yr, 2014-17 $)",
     "2026 expiration: all individual market",
     "2026 expiration: Marketplace Feb paid",
     "2026 expiration: >400% poverty cliff",
@@ -158,35 +154,35 @@ rows <- data.table(
     "2018 silver loading: 250-400% enrollment"
   ),
   src = c(
-    "Finkelstein et al. (-27% to -24%)",
-    "Tebaldi (-5.7% +/-1 pp)",
+    "Finkelstein et al. (-25.5%, SE 7.4)",
+    "Tebaldi Table 3 (-7.43%, SE 0.20)",
     "KFF June filings (-18.0%)",
     "KFF/ASPE Feb paid (-11.9%)",
     "Families USA OEP (-34.7%)",
     "Mechanical reference (+11.4% +/-3 pp)",
     "Drake et al. (+8% to +14%)"
   ),
-  val_P = c(t1_tbl[moment=="commcare_any_beta", L], t1_tbl[moment=="tebaldi_overall", L],
+  val_P = c(t1_tbl[moment=="commcare", full_baseline], t1_tbl[moment=="tb_26_31", full_baseline],
             b1_l[metric=="individual_market", value], b1_l[metric=="marketplace", value],
             b1_l[metric=="marketplace_gt400", value], b2_l[metric=="gross_silver_premium", value],
             b2_l[metric=="marketplace_250_400", value]),
-  lo = c(-27, -6.68, -22, -14.9, -55, 8.4, 8),
-  hi = c(-24, -4.68, -10, -8.9, -35, 14.4, 14),
-  mid = c(-25.5, -5.68, -18, -11.9, -34.7, 11.4, 11),
-  verd = c("Fitted (band edge)", "Fitted (near edge)",
-           sprintf("Overshoots +%.1f pp", b1_l[metric=="individual_market", reference - value]),
+  lo = c(-33.0, -7.84, -22, -14.9, -55, 8.4, 8),
+  hi = c(-18.1, -7.03, -10, -8.9, -35, 14.4, 14),
+  mid = c(-25.5, -7.43, -18, -11.9, -34.7, 11.4, 11),
+  verd = c("Input (within 1 SE)", "Input (matched)",
+           "Pass (post-revision)",
            "Overshoots (inertia)",
            sprintf("%.1f pp shy", b1_l[metric=="marketplace_gt400", value - reference]),
            "Nails pricing",
            sprintf("Overshoots ~%.1fx", b2_l[metric=="marketplace_250_400", value] / 11)),
-  hit = c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE)
+  hit = c(TRUE, TRUE, TRUE, FALSE, FALSE, TRUE, FALSE)
 )
 w <- 1140; rh <- 52; hh <- 28; tm <- 38; bm <- 36; lm <- 345; rm <- 185
 h <- tm + 2*hh + nrow(rows)*rh + bm
 sx <- function(v) lm + (v + 60)/120 * (w - lm - rm)
 parts <- c(sprintf('<div class="svg-wrap"><svg viewBox="0 0 %d %d" width="100%%">', w, h))
 parts <- c(parts,
-  '<circle cx="14" cy="14" r="6.5" fill="#0f5c66"/><text x="27" y="19" font-family="Jost, sans-serif" font-size="14" font-weight="600" fill="#0f5c66">PROMPT (v0.2.4)</text>',
+  '<circle cx="14" cy="14" r="6.5" fill="#0f5c66"/><text x="27" y="19" font-family="Jost, sans-serif" font-size="14" font-weight="600" fill="#0f5c66">PROMPT (v0.2.5)</text>',
   '<rect x="175" y="8" width="22" height="12" fill="#e3f0f1" stroke="#8b95a0"/><line x1="186" y1="6" x2="186" y2="22" stroke="#16191d" stroke-width="2"/><text x="206" y="19" font-family="Jost, sans-serif" font-size="14" fill="#4e5c5e">Observed result &amp; target band</text>'
 )
 for (tk in seq(-60, 60, 20)) {
@@ -196,7 +192,7 @@ for (tk in seq(-60, 60, 20)) {
 }
 yc <- tm
 for (g in c("fit", "hist")) {
-  bt <- if (g=="fit") "A. SETTING THE DIALS (Academic experiments used to calibrate PROMPT)" else "B. TESTING REAL HISTORY (What actually happened in 2018 & 2026; out-of-sample)"
+  bt <- if (g=="fit") "A. SETTING THE DIALS (Published estimates matched as inputs; band = +/-1 SE for CommCare, +/-2 SE for Tebaldi)" else "B. TESTING REAL HISTORY (2018 & 2026; v0.2.5 reruns are post-revision)"
   parts <- c(parts, sprintf('<rect x="0" y="%.1f" width="%d" height="24" fill="%s"/><text x="8" y="%.1f" font-family="Jost, sans-serif" font-size="12.5" font-weight="600" fill="#16191d">%s</text>', yc, w, if(g=="fit") "#f2f6f6" else "#e3f0f1", yc+16, bt))
   yc <- yc + hh
   sub <- rows[group==g]
@@ -218,7 +214,7 @@ cat(paste(c(parts, '</svg></div>'), collapse="\n"))
 ```
 
 ::: {.footnote style="font-size: 0.65em; color: #4e5c5e; margin-top: 6px;"}
-Note: Backcasts above are from the v0.2.1 build (`tier2_backcast_*_v021.csv`). The Dec 11 Addendum 1 build (`f410b32`) gave `-26.5%`, `-31.4%`, `+52.3%`.
+Note: Backcasts are reruns on v0.2.5 L (`tier2_backcast_*_v025.csv`), labeled post-revision because they were seen under v0.2.0-v0.2.4 (v0.2.4: `-26.2%`, `-30.0%`, `+49.8%`).
 :::
 
 ## Five major health proposals vs. CBO, Urban, and RAND {#policies}
@@ -228,12 +224,12 @@ rows <- data.table(
   pid = c("eptc_perm", "eptc_temp", "pl119_wr_rd", "public_option", "medicare_buyin"),
   title = c("Extend ACA enhanced subsidies (permanent)", "Extend ACA enhanced subsidies (through 2028)",
             "2025 law: Medicaid work rules & 6-mo checks", "Public option on ACA Marketplace", "Medicare Buy-In starting at age 55"),
-  src = c("CBO 60437 (+3.4M) & Urban (+4.9M)", "CBO S. 3385 2028 peak (+4.0M)", "CBO 61837 matched-scope 2034 (-6.0M)*",
+  src = c("CBO 60437 (+3.4M) & Urban (+4.9M)", "CBO S. 3385 2028 peak (+4.0M)", "CBO 61837 matched-scope 2034 (-6.0M)&#42;",
           "Filed Urban 2020 & RAND RR-3153 (+0.16M to +1.2M)", "Reported, not graded (50-64): Urban +0.07M; RAND ~1M from uninsured"),
   cbo = c(3.4, 4.0, -6.0, NA, NA), urb = c(4.9, NA, NA, NA, NA),
   lo = c(NA, NA, NA, 0.16, NA), hi = c(NA, NA, NA, 1.2, NA),
-  verd = c("Net close (2x MKT/ESI)", "0.12M below CBO", "Not held out*", "In range (large ESI drop)", "Take-up in band"),
-  hit = c(TRUE, TRUE, TRUE, FALSE, TRUE)
+  verd = c("1.3M below CBO", "1.1M below CBO", "Not held out&#42;", "Below range", "Take-up in band"),
+  hit = c(FALSE, FALSE, TRUE, FALSE, TRUE)
 )
 rows[, val_P := vapply(pid, function(p) get_sc(p, "d_insured_m"), numeric(1))]
 w <- 1140; rh <- 78; tm <- 48; bm <- 46; lm <- 365; rm <- 185
@@ -241,7 +237,7 @@ h <- tm + nrow(rows)*rh + bm
 sx <- function(v) lm + (v + 7.5)/13.5 * (w - lm - rm)
 parts <- c(sprintf('<div class="svg-wrap"><svg viewBox="0 0 %d %d" width="100%%">', w, h))
 parts <- c(parts,
-  '<circle cx="14" cy="16" r="7" fill="#0f5c66"/><text x="28" y="21" font-family="Jost, sans-serif" font-size="14" font-weight="600" fill="#0f5c66">PROMPT (v0.2.4)</text>',
+  '<circle cx="14" cy="16" r="7" fill="#0f5c66"/><text x="28" y="21" font-family="Jost, sans-serif" font-size="14" font-weight="600" fill="#0f5c66">PROMPT (v0.2.5)</text>',
   '<rect x="175" y="10" width="13" height="13" fill="#16191d"/><text x="196" y="21" font-family="Jost, sans-serif" font-size="14" fill="#16191d">CBO official score</text>',
   '<polygon points="355,10 362,17 355,24 348,17" fill="#e0a81e" stroke="#8a6500"/><text x="372" y="21" font-family="Jost, sans-serif" font-size="14" fill="#16191d">Urban HIPSM</text>',
   '<rect x="500" y="10" width="24" height="13" fill="#e3f0f1" stroke="#8b95a0"/><text x="532" y="21" font-family="Jost, sans-serif" font-size="14" fill="#4e5c5e">Urban / RAND study range (no CBO score)</text>'
@@ -288,41 +284,41 @@ cat(paste(c(parts, '</svg></div>'), collapse="\n"))
 
 ## Under the hood on enhanced ACA subsidies {#eptc-anatomy}
 
-PROMPT comes close to CBO on total newly insured (`+3.16M` vs. `+3.4M`), but drops roughly twice as much employer coverage (`-7.34M` vs. `-3.5M`) and lowers benchmark premiums closer to Urban (`-3.8%` vs. `-5.7%`) than CBO (`-7.6%`).
+PROMPT now drops less employer coverage than in v0.2.4 (`-6.29M`, was `-7.34M`), but still about 1.8x CBO, and the smaller Marketplace response no longer offsets it, so total newly insured falls short (`+2.07M` vs. `+3.4M`).
 
-| Measure | CBO 60437 / 61734 | Urban HIPSM (2025) | PROMPT (v0.2.4) | Read |
-|---|---:|---:|---:|---|
-| **Total Insured (M)** | `+3.4` | `+4.9` | **`+3.16`** | 0.24M below CBO |
-| **ACA Marketplace (M)** | `+6.9` | `+7.3` | **`+9.86`** | Inflated by employer drops |
-| **Employer Coverage (M)** | `-3.5` | `-3.2` | **`-7.34`** | ~2x CBO & Urban (top v0.3 fix) |
-| **Medicaid, any source (M)** | `+0.5` | `+0.4` | **`+0.17`** | Matches only on ESI-priority (`+0.55M`) |
-| **Benchmark Silver Prem.** | `-7.6%` | `-5.7%` | **`-3.8%`** | Closer to Urban than CBO |
-| **1-Yr Net Federal Cost** | `+$35.0B` (10-yr avg) | n/a | **`+$50.0B`** (2026 $) | High via MKT surge + smaller prem. drop |
+| Measure | CBO 60437 / 61734 | Urban HIPSM (2025) | PROMPT v0.2.4 | PROMPT v0.2.5 | Read |
+|---|---:|---:|---:|---:|---|
+| **Total Insured (M)** | `+3.4` | `+4.9` | `+3.16` | **`+2.07`** | Now 1.3M below CBO |
+| **ACA Marketplace (M)** | `+6.9` | `+7.3` | `+9.86` | **`+7.93`** | Closer; still above |
+| **Employer Coverage (M)** | `-3.5` | `-3.2` | `-7.34` | **`-6.29`** | ~1.8x CBO (top v0.3 fix) |
+| **Medicaid, any source (M)** | `+0.5` | `+0.4` | `+0.17` | **`+0.19`** | Matches only on ESI-priority (`+0.49M`) |
+| **Benchmark Silver Prem.** | `-7.6%` | `-5.7%` | `-3.8%` | **`-3.6%`** | Falls too little |
+| **1-Yr Net Federal Cost** | `+$35.0B` (10-yr avg) | n/a | `+$50.0B` | **`+$42.6B`** (2026 $) | Closer |
 
 ## Five proposals: who gets covered and what it costs {#proposals-table}
 
 ::: {.compact-table style="font-size: 0.72em;"}
 | Policy Proposal | Δ Insured | Δ MKT | Δ ESI | Bench. | 1-Yr Net Fed. | Main Budget Driver |
 |---|---:|---:|---:|---:|---:|---|
-| **Permanent ePTC** | `+3.16M` | `+9.86M` | `-7.34M` | `-3.8%` | **`+$50.0B`** | `+$67.4B` PTC; `-$19.1B` ESI tax gain |
-| **3-Year ePTC (2028)** | `+3.88M` | `+7.51M` | `-3.81M` | `-4.6%` | **`+$46.3B`** | Smaller ESI drop -> higher insured |
-| **P.L. 119-21 WR + RD** | `-5.27M` | `+0.05M` | `+0.10M` | `-0.1%` | **`-$57.0B`** | `-$57.1B` Medicaid cuts; credit bar |
-| **Public Option (MKT)** | `+0.28M` | `+2.29M` | `-6.53M` | `-18.0%` | **`-$33.9B`** | `-$16.8B` PTC + `-$15.8B` ESI tax |
-| **Medicare Buy-In (55+)** | `+0.54M` | `-0.85M` | `-1.57M` | `+2.3%` | **`n/a*`** | `2.94M` enroll at `$10,030`; `+$9.5B` PTC |
+| **Permanent ePTC** | `+2.07M` | `+7.93M` | `-6.29M` | `-3.6%` | **`+$42.6B`** | `+$57.6B` PTC; `-$16.7B` ESI tax gain |
+| **3-Year ePTC (2028)** | `+2.89M` | `+6.04M` | `-3.18M` | `-3.9%` | **`+$39.9B`** | `+$46.5B` PTC; `-$7.7B` ESI tax gain |
+| **P.L. 119-21 WR + RD** | `-5.39M` | `+0.03M` | `+0.40M` | `-0.0%` | **`-$57.7B`** | `-$58.2B` Medicaid cuts |
+| **Public Option (MKT)** | `+0.03M` | `+2.19M` | `-5.00M` | `-14.4%` | **`-$27.0B`** | `-$12.7B` PTC + `-$13.0B` ESI tax |
+| **Medicare Buy-In (55+)** | `+0.43M` | `-0.74M` | `-1.41M` | `+2.0%` | **`n/a*`** | `2.45M` enroll at `$10,383`; `+$8.6B` PTC |
 :::
 
 ::: {.footnote style="font-size: 0.65em; color: #4e5c5e; margin-top: 6px;"}
-*Medicare Buy-In (`ma_integrated`, offers on): ESI tax-exclusion offset and net federal cost are `NA` until `mbi_ledger()` adds the offer/voluntary split. Prior `ffs_medigap` / fixed-offers sensitivity: `2.76M` enroll, `+1.02M` insured, `+$9.9B` net federal.
+*Medicare Buy-In (`ma_integrated`, offers on): ESI tax-exclusion offset and net federal cost are `NA` until `mbi_ledger()` adds the offer/voluntary split. The v0.2.4 graded run (`2.94M` take-up) stays the record.
 :::
 
 ## Federal cost estimates vs. CBO {#costs}
 
 - **Baseline gross premium:** Prior base-file check (`references/other_model_estimates.md`) put modeled 2026 average gross Marketplace premium at `$737/mo` vs. CMS PY2026 Table 5 `$741/mo` (not yet logged to a saved scorecard CSV).
-- **Enhanced credits (`+$50.0B` perm / `+$46.3B` temp vs. CBO `+$35.0B` / `+$27.6B`):** Run `+43%` high on permanent and `+68%` high on temporary for two main structural reasons, and timing makes the permanent gap *larger*, not smaller:
-  1. Over-active employer drops push `+9.9M` into subsidized Marketplace (vs. CBO `+6.9M`).
-  2. Smaller benchmark silver drop (`-3.8%` vs. `-7.6%`) leaves per-enrollee credits ~4% higher across all ~20M enrollees (`~$5B-$7B/yr`, a v0.2.0-era rough estimate).
-  3. **Timing &amp; nominal growth:** CBO's `$35.0B` is a 10-year *nominal* FY26-35 average pulled up by later-year inflation (`$43.9B` by FY35 vs. `$23.4B` in FY26 and `$30.4B-$31.9B` in FY27-28). Comparing 2026 dollars to CBO's early full years widens the permanent overshoot to `+57%-65%`. (For S. 3385, FY26 phase-in pulls the 3-year average slightly below its `$30B` FY27-28 peak, leaving PROMPT `+54%` above peak years.)
-- **P.L. 119-21 (`-$57.0B` in 2026 $ vs. CBO `-$37.5B` 10-yr nominal avg / `~-$47B` FY27-34 active-yr nominal avg):** Comparing 2026 dollars to nominal 2027-34 averages likewise understates the real-dollar gap.
+- **Enhanced credits (`+$42.6B` perm / `+$39.9B` temp vs. CBO `+$35.0B` / `+$27.6B`):** `+22%` high on permanent and `+44%` on temporary (v0.2.4: `+43%`, `+68%`). Two structural reasons remain, and timing makes the permanent gap *larger*, not smaller:
+  1. Employer drops still push extra enrollees into the subsidized Marketplace (`+7.9M` vs. CBO `+6.9M`).
+  2. A smaller benchmark silver drop (`-3.6%` vs. `-7.6%`) leaves per-enrollee credits higher.
+  3. **Timing &amp; nominal growth:** CBO's `$35.0B` is a 10-year *nominal* FY26-35 average pulled up by later-year inflation (`$43.9B` by FY35 vs. `$30.4B-$31.9B` in FY27-28). Against CBO's early full years the permanent overshoot is `+34%-40%`. Against S. 3385's `$30B` FY27-28 peak, PROMPT is `+33%`.
+- **P.L. 119-21 (`-$57.7B` in 2026 $ vs. CBO `-$37.5B` 10-yr nominal avg / `~-$47B` FY27-34 active-yr nominal avg):** Comparing 2026 dollars to nominal 2027-34 averages likewise understates the real-dollar gap.
 
 ## Five blind bets locked for 2027 {#forecasts-2027}
 
@@ -337,14 +333,29 @@ True out-of-sample predictions frozen before 2027 administrative data arrive:
 | **Nebraska Medicaid work requirements (applicable adults)** | **`-34.1%`** | CMS monthly Medicaid/CHIP releases |
 
 ::: {.footnote style="font-size: 0.65em; color: #4e5c5e; margin-top: 8px;"}
-Provenance: Frozen on Dec 11, 2026 (`f410b32`, pre-D89 build), kept locked as preregistered and graded as made. The v0.2.1 build's ungraded re-forecast (`prospective_2027_v021_ungraded.csv`) gives `14.58M`, `17.83M`, IA `-40.7%`, MT `-33.5%`, NE `-33.6%`.
+Provenance: Frozen on Dec 11, 2026 (`f410b32`, pre-D89 build), kept locked as preregistered and graded as made. The v0.2.5 ungraded re-forecast (`prospective_2027_v025_ungraded.csv`) gives `14.74M`, `17.44M`, IA `-41.3%`, MT `-34.7%`, NE `-33.2%`.
+:::
+
+## A held-out miss: substitution inside the Marketplace {#silver}
+
+::: {style="font-size: 0.8em;"}
+Tebaldi's Table 3 row 4 was preregistered as a held-out test and never fit: % change in Silver enrollment when every Silver premium rises 1%.
+
+| Age bin | 26-31 | 32-37 | 38-43 | 44-49 | 50-55 | 56-61 | 62-64 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Tebaldi | `-2.36` | `-2.48` | `-2.11` | `-2.27` | `-1.89` | `-1.73` | `-1.49` |
+| PROMPT v0.2.5 | `-1.38` | `-1.53` | `-1.58` | `-1.12` | `-1.06` | `-0.79` | `-0.61` |
+
+- PROMPT's Silver demand is about half as price-sensitive as Tebaldi's at every age. Enrollment *in* the Marketplace now matches his age bins; substitution *between* metal tiers is too weak.
+- The likely driver is the nest parameter μ = 0.5, a HISIM2 assumption never sourced. This row cannot also be used to fit μ without spending the test; v0.3 needs another source.
 :::
 
 ## Where we go next (v0.3 priorities) {#next}
 
-The v0.2.4 calibration is locked on `main` (parameters bit-identical to v0.2.1/v0.2.2). Our testing points cleanly to four targeted upgrades for v0.3:
+v0.2.5 is locked on `main` (tag `v0.2.5`). Testing points to five upgrades for v0.3, each to be preregistered with its own literature or data source:
 
-1. **Tame employer offer drop-off (`11_employer_offers.R`):** Decompose firm offer drops vs. voluntary worker switching on `eptc_perm` first, then audit firm-size offer slopes and compensating-variation scaling.
-2. **Fix voluntary Medicaid-to-ESI switching (`04_utility.R`, `08_family_utility.R`):** Understand why Medicaid unwinding and expansion send too few adults into employer coverage when offers are fixed.
-3. **Add year-one auto-renewal inertia (`15_transition.R`):** Separate steady-state elasticities from year-one switching friction so large price shocks like 2026 don't overshoot below 400% FPL.
-4. **SIPP monthly hours volatility (`17_switches.R`):** Replace CBO's uniform 1:1 procedural ratio with actual SIPP-imputed monthly hours volatility (both to address the Arkansas work-requirement miss, `75.9%` vs. Sommers `~25%`, and to align the national work-requirement denominator with Urban's SIPP model).
+1. **Income heterogeneity in the logit scale (`04_utility.R`):** Tebaldi's online appendix (Tables S2/S3) reports a price coefficient whose income slope is small and changes sign; log utility makes price sensitivity fall much faster with income. Targets the >400% FPL miss.
+2. **Decompose the employer response (`11_employer_offers.R`):** split firm offer drops from voluntary switching on `eptc_perm`. ESI over-response is now the main miss and drives the insured shortfall.
+3. **Replace HISIM2 assumptions with sourced values:** nest μ, the 30% budget constraint, the worker WTP weight, Medicaid OOP share (MEPS-HC), ESI plan design (KFF EHBS).
+4. **Year-one auto-renewal inertia (`15_transition.R`):** for short-run shocks like 2026, after removing the CBO-fitted transition λ.
+5. **SIPP monthly hours volatility (`17_switches.R`):** for the Arkansas work-requirement miss (`76%` vs. Sommers `~25%`).
