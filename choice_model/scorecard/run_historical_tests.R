@@ -189,8 +189,9 @@ rows[[5]] <- data.table(
 )
 
 out <- rbindlist(rows)
-fwrite(out, "results/scorecard_v02/historical_tests.csv")
-cat("\nSaved results/scorecard_v02/historical_tests.csv\n")
+out_csv <- if (length(commandArgs(TRUE))) commandArgs(TRUE)[1] else "results/scorecard_v02/historical_tests.csv"   # v0.2.5: optional output path
+fwrite(out, out_csv)
+cat("\nSaved", out_csv, "\n")
 print(out[, .(test_id, d_insured_m = round(d_insured_m, 3), d_mcd_m = round(d_mcd_m, 3),
               d_esi_m = round(d_esi_m, 3), d_mkt_m = round(d_mkt_m, 3),
               pct_target_lost, s_un_pct)])
