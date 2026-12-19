@@ -1,0 +1,11 @@
+Source: KFF, 2026 Employer Health Benefits Survey (Annual Survey)
+Downloaded: 2026-12-19
+URLs:
+  - https://files.kff.org/attachment/Employer-Health-Benefits-Survey-2026-Annual-Survey.pdf
+  - https://www.kff.org/health-costs/2026-employer-health-benefits-survey/
+Local files (gitignored):
+  - references/external/kff_ehbs_2026/KFF_EHBS_2026_Annual_Survey.pdf
+    SHA-256: 3ae06a08200b6110c21275ed8690abb5193eff3042020313f7245deb14e32bb8
+  - references/external/kff_ehbs_2026/kff_ehbs_2026_landing.html
+    SHA-256: 0bfb1da75c3e2076dabb7090a41a2a900e95764f82a96aa4ca17c26f317595ab
+Notes: Figure 7.9 all-worker single deductible $1,733 (conditional $1,955), coinsurance 20%, Figure 7.41 all-firm single MOOP $4,573; 2026 total premium growth +5% (1.050), single worker contribution $1,672 (+16.1% vs. 2025 $1,440), family worker contribution $7,471 (+9.1% vs. 2025 $6,850).

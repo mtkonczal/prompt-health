@@ -81,14 +81,10 @@ ALL PASS test_mbi_v02 (213 s)
 ## Owner Action Items (Morning Review)
 
 1. **Structural ruling on `offer_public_freeze = TRUE` (Rung 3c) vs. `FALSE` (Rung 3b):** **RESOLVED (2026-12-19).** Owner Mike Konczal ruled to keep `offer_public_freeze = TRUE` on structural grounds (government employers do not cancel health benefits under private-firm AFG slopes). Rung 3b stays reported alongside Core v0.3 in `results/scorecard_v03/RESULTS.md`, `prompt_v03_report.html`, and `results/scorecard_v03/policy_scores_r3b_unfrozen.csv`.
-2. **Optional local PDF archiving (sandbox has no network):** Run these two commands from the repo root if you want local copies archived in `references/external/`:
-   ```bash
-   mkdir -p references/external/saltzman_2019_jhe references/external/kff_ehbs_2026
-   curl -L "https://faculty.wharton.upenn.edu/wp-content/uploads/2017/02/ACA-Demand-Paper.pdf" -o references/external/saltzman_2019_jhe/Saltzman_2018_WP_ACA_Demand.pdf
-   curl -L "https://www.kff.org/health-costs/2026-employer-health-benefits-survey/" -o references/external/kff_ehbs_2026/kff_ehbs_2026_landing.html
-   ```
-   (Confirm Saltzman JHE 2019 published Table 12 against the Wharton WP Table 12 figures verified by Codex Astra.)
-3. **Branch merge & release tag:** Branch `v0.3` is kept unmerged, unpushed, and untagged (`v0.3.0`) pending your review.
+2. **Local PDF archiving:** **RESOLVED (2026-12-19).** Archived locally (gitignored PDFs, tracked `download_info.txt` with SHA-256):
+   - `references/external/saltzman_2019_jhe/Saltzman_2018_WP_ACA_Demand.pdf` (`SHA-256 2a87494d...`)
+   - `references/external/kff_ehbs_2026/KFF_EHBS_2026_Annual_Survey.pdf` (`SHA-256 3ae06a08...`) and `kff_ehbs_2026_landing.html` (`SHA-256 0bfb1da7...`)
+3. **Branch merge & release tag:** **RESOLVED (2026-12-19).** Merged `v0.3` into `main`, tagged `v0.3.0`, and pushed to `origin`.
 
 
 ---

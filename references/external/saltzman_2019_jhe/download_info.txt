@@ -1,0 +1,6 @@
+Source: Evan Saltzman, "Demand for Health Insurance: Evidence from the California and Washington ACA Exchanges" (Wharton Working Paper, June 2018; published in Journal of Health Economics 63, 2019, pp. 197-222)
+Downloaded: 2026-12-19
+URL: https://faculty.wharton.upenn.edu/wp-content/uploads/2017/02/ACA-Demand-Paper.pdf
+Local file (gitignored): references/external/saltzman_2019_jhe/Saltzman_2018_WP_ACA_Demand.pdf
+SHA-256: 2a87494d36065a63cf52b0b45b9271653b306f2f577090d351ef4c79de5b7b48
+Notes: Table 12 CA base/inertia/cheapest (0.308 / 0.363 / 0.328) and WA (0.356 / 0.564 / 0.405); four non-inertia mean 0.34925 -> 0.35 used for Core v0.3 mu["MKT"]/mu["OFF"].

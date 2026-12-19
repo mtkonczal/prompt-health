@@ -1,6 +1,6 @@
 # PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed)
 
-**Status: Core v0.3 ready on branch `v0.3` (December 2026; v0.2.5 remains tagged on `main`).** An open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026; 238.12M modeled under-65 civilian non-Medicare choice universe), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
+**Status: Core v0.3 on `main` (December 2026; tag `v0.3.0`; v0.2.5 remains tagged).** An open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026; 238.12M modeled under-65 civilian non-Medicare choice universe), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
 
 > **Start here: Slides & Interactive 7-Tab Report** (Core v0.3; full results in [`results/scorecard_v03/RESULTS.md`](results/scorecard_v03/RESULTS.md))
 > - **PDF slideshow:** [View on GitHub](healthcare_model_slides.pdf) | [HTML slideshow (`healthcare_model_slides.html`)](healthcare_model_slides.html) | [Source (`.qmd`)](healthcare_model_slides.qmd)
