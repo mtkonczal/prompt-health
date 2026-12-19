@@ -4,7 +4,7 @@ Core household health insurance choice, risk-pool repricing, employer offer resp
 
 ## Locked Configuration
 
-- **`choice_model/config/v02_literature.R`** (Calibration **L**, `preset = "v02"`, v0.2.5): 2021 expected log utility with an age-specific logit scale β(age) (continuous piecewise-linear, knots at Tebaldi's bin midpoints, fit to his seven Table 3 bins in 2026 dollars; families use the mean over adults), θ = 0, AFG firm-size offer slopes, BDS firm-death temporary-offer multiplier, shifter age cells at Tebaldi's edges. See `docs/prereg_v025_age_beta.md` and `docs/v025_decisions.md`.
+- **`choice_model/config/v03_literature.R`** (Core v0.3, tag `v0.3.0`, SHA-256 `8fac98ce...`; `v02_literature.R` preserved for v0.2.5 regression fixtures): 2021 expected log utility with `β(age, fpl)` (seven knots fit to Tebaldi 2025 Table 3 row 3 and CommCare, multiplied by `(clamp(fpl_proj_base, 138, 400) / 214.2)^0.8767` fit to Tebaldi Online Appendix Tables S2/S3), Saltzman (2019) `μ = 0.35` on MKT/OFF, AFG firm-size offer slopes under `holders_drop` with `offer_public_freeze = TRUE`, MEPS-HC 2023-24 `mcd_oop_share = 0.0291`, KFF EHBS 2026 ESI plan/growth, W12 cell cuts on `MKT`/`ESI` only, closed `mbi_ledger()`, PO Anderson solver, θ = 0, and BDS temporary-offer multiplier. See `docs/prereg_v03.md`, `docs/v03_decisions.md`, and `docs/v03_referee_log.md`.
 - Legacy v0.1 presets (`d72`, `s14`, `p2`, `p4`, `p4s14`) and retired Calibration A (`v02_anchored_2026.R`) were removed in v0.2.2 (archived at tag `v0.2.0`). v0.2.5 removed the CBO-fitted transition λ, the Calibration A β search, and the broken `run_singles/families/combined.R` runners; superseded fit scripts are in `validation_v2/archive/`.
 
 ## Module Map (`choice_model/R/`)
@@ -39,19 +39,19 @@ bash choice_model/ops/run_fast_tests.sh
 bash choice_model/ops/run_slow_tests.sh
 
 # Unified scorecard runner (dry run ~2s, or run selected policies)
-OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --dry-run
-OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --policy=eptc_perm
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --dry-run --config=choice_model/config/v03_literature.R
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --policy=eptc_perm --config=choice_model/config/v03_literature.R
 
-# Multi-year projection (defaults to choice_model/config/v02_literature.R)
-OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R aligned 2027:2030 perm_offers mytag
+# Multi-year projection (pass Core v0.3 config explicitly)
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R aligned 2027:2030 perm_offers mytag choice_model/config/v03_literature.R
 ```
 
 ## Directory Layout
 
-- `config/` - Locked calibration (`v02_literature.R`) and SHA-256 checksum (`v02_literature.sha256`).
-- `data/` & `data_build/` - Tracked lookup CSVs (CMS PY2026 plans/tiers, KFF EHBS 2025, MEPS 55-64 service shares) and data build scripts.
-- `ops/` - Fast and slow test runners (`run_fast_tests.sh`, `run_slow_tests.sh`).
-- `scorecard/` - Unified scorecard runner (`run_scorecard.R`), historical test runner (`run_historical_tests.R`), and 7-tab HTML report generator (`render_report.R`).
+- `config/` - Locked Core v0.3 calibration (`v03_literature.R`, `v03_literature.sha256`) and preserved v0.2.5 calibration (`v02_literature.R`, `v02_literature.sha256`).
+- `data/` & `data_build/` - Tracked lookup CSVs (CMS PY2026 plans/tiers, KFF EHBS 2025, MEPS 55-64 service shares, MEPS 2023-24 Medicaid OOP share) and data build scripts (incl. `meps_medicaid_oop_share.R`).
+- `ops/` - Fast and slow test runners (`run_fast_tests.sh`, `run_slow_tests.sh`) and `build_notebook_export.py`.
+- `scorecard/` - Unified scorecard runner (`run_scorecard.R`), historical test runner (`run_historical_tests.R`), Core v0.3 side checks (`run_v03_side_checks.R`), and 7-tab HTML report generators (`render_report_v03.R`, `render_report.R`).
 - `tests/` - Unit, accounting, module, and v0.2 regression fixture tests. *(In v0.2.3, 6 legacy tests referencing removed `s14` presets and 2 legacy linear-utility tests `test_esi_passthrough.R` and `test_homogeneity.R` were removed.)*
-- `validation_v2/` - Literature elasticity calibration (`15_v021_theta_fit.R`), real-world backcasts (`02_backcast_real_world.R`), and 2027 prospective forecasts (`predict_2027.R`).
+- `validation_v2/` - Literature elasticity calibration (`20_v03_fit.R`, `tier1_v03.R`, `v03_prelock_diag.R`, `v03_final_attrib.R`), held-out checks (`21_v03_heldout.R`), real-world backcasts (`02_backcast_real_world.R`), and 2027 prospective forecasts (`predict_2027.R`).
 - `output/` - **Gitignored runtime output directory** (CSVs, RDS, logs). Put curated headline tables in `results/`.

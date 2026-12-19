@@ -3,7 +3,7 @@
 Run from the repository root after rendering the report and slides:
     python3 choice_model/ops/build_notebook_export.py
 
-The bundle is organized around the model's fundamentals first and version history last (v0.2.5 restructure):
+The bundle is organized around the model's fundamentals first and version history last (v0.2.5 restructure, updated for Core v0.3 / v0.3.0):
   00 read me first (scope, testing rules, glossary)
   01 model fundamentals (docs/methods.md, module map, plain-English walkthrough from the report)
   02 data foundation (base file, eligibility rules, health spending, legal status, wealth, coverage targets)
@@ -27,7 +27,7 @@ RULE = "=" * 80
 OUT.mkdir(exist_ok=True)
 for old in list(OUT.glob("*.md")) + list(OUT.glob("*.txt")) + list(OUT.glob("*.pdf")):
     old.unlink()   # generated files only (the folder is gitignored and rebuilt here)
-VERSION = "v0.2.5"
+VERSION = "v0.3.0"
 
 
 def read(rel):
@@ -43,11 +43,12 @@ def embed(rels):
 
 
 def miss_map_markdown():
-    """Tab 7 miss-to-code table from the rendered report, as a Markdown table."""
-    page = read("prompt_v02_report.html")
-    start = page.index("<th>Miss / Flag</th>")
-    table = page[page.rindex("<table", 0, start):page.index("</table>", start)]
-    rows = re.findall(r"<tr>(.*?)</tr>", table, flags=re.S)
+    """Tab 7 miss-to-code table from the rendered Core v0.3 report, as a Markdown table."""
+    page = read("prompt_v03_report.html")
+    anchor = page.index("Remaining Misses, Fixed Defects")
+    table_start = page.index("<table", anchor)
+    table = page[table_start:page.index("</table>", table_start)]
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", table, flags=re.S)
     out = []
     for i, row in enumerate(rows):
         cells = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row, flags=re.S)
@@ -60,7 +61,7 @@ def miss_map_markdown():
 
 
 def extract_report_prose():
-    page = read("prompt_v02_report.html")
+    page = read("prompt_v03_report.html")
     blocks = re.findall(r'<div class="prose">(.*?)</div>', page, flags=re.S)
     out = []
     for b in blocks:
@@ -88,7 +89,7 @@ write("01_MODEL_FUNDAMENTALS.md", [
     "How the model works, mechanism by mechanism (docs/methods.md), the code module map, and the plain-English "
     "walkthrough from the evaluation report.\n",
     embed(["docs/methods.md", "choice_model/README.md"]),
-    f"\n{RULE}\nSECTION: Plain-English walkthrough (extracted from prompt_v02_report.html)\n{RULE}\n",
+    f"\n{RULE}\nSECTION: Plain-English walkthrough (extracted from prompt_v03_report.html)\n{RULE}\n",
     extract_report_prose(),
 ])
 
@@ -108,35 +109,71 @@ write("03_CALIBRATION_AND_EVIDENCE.md", [
     f"# PROMPT {VERSION}: Calibration and Evidence",
     "Which published estimates set the behavioral parameters, in what units, how they are matched, what is held out, "
     "and what remains an assumption.\n",
-    embed(["docs/calibration_and_evidence.md", "docs/prereg_v025_age_beta.md", "docs/offer_temp_mult_derivation.md"]),
-    csv_block("Tier 1 fit: seven Tebaldi bins + CommCare", "results/validation_v2/v025_fit/knots/moments_table.csv"),
-    csv_block("Tier 1 fit: parameters (beta knots, offer slopes)", "results/validation_v2/v025_fit/knots/parameters.csv"),
-    csv_block("Tier 1 fit: AFG offer elasticities", "results/validation_v2/v025_fit/knots/offers.csv"),
-    csv_block("Scalar-beta decomposition (real dollars, one beta)", "results/validation_v2/v025_fit/scalar/moments_table.csv"),
-    csv_block("Held out: Tebaldi Table 3 row 4 (Silver)", "results/validation_v2/v025_fit/heldout/tebaldi_row4_silver.csv"),
-    csv_block("Held out: worker take-up, child crowd-out", "results/validation_v2/v025_fit/heldout/checks.csv"),
-] + [csv_block(f"Sensitivity: {m} (moments)", f"results/validation_v2/v025_fit/sensitivities/{m}/moments.csv")
-     for m in ("step", "monotone", "quadratic")]
-  + [csv_block("Sensitivity: family rule and CommCare CPI basis", "results/validation_v2/v025_fit/sensitivities/rules/rules.csv")])
+    embed(["docs/calibration_and_evidence.md", "docs/prereg_v03.md", "docs/research/v03_sources.md",
+           "docs/offer_temp_mult_derivation.md"]),
+    csv_block("Tier 1 fit: seven Tebaldi age bins + CommCare + Tebaldi S2/S3 income slope",
+              "results/validation_v2/v03_fit/moments_table.csv"),
+    csv_block("Tier 1 fit: parameters (7 log-beta knots + eta, SEs and 95% CIs)",
+              "results/validation_v2/v03_fit/parameter_se.csv"),
+    csv_block("Tier 1 fit: AFG offer elasticities (holders_drop)",
+              "results/validation_v2/v03_fit/offers_table.csv"),
+    csv_block("AFG calibration modes (holders_drop vs. cross-checks)",
+              "results/validation_v2/v03_fit/afg_kappa_modes.csv"),
+    csv_block("AFG holders diagnostic and P0 miscalibration disclosure",
+              "results/validation_v2/v03_fit/afg_holders_diag.csv"),
+    csv_block("Phase 3 attribution ladder (R0 to R3c)",
+              "results/validation_v2/v03_fit/ladder.csv"),
+    csv_block("Preregistered sensitivities (11 rows)",
+              "results/validation_v2/v03_fit/sensitivities.csv"),
+    csv_block("Sensitivity: eta 95% CI bounds",
+              "results/validation_v2/v03_fit/eta_ci_sensitivity.csv"),
+    csv_block("KFF EHBS 2026 ESI plan design unfitted AV check",
+              "results/validation_v2/v03_fit/esi_plan_design_check.csv"),
+    csv_block("Held out: Tebaldi Table 3 row 4 (Silver)",
+              "results/validation_v2/v03_fit/heldout/tebaldi_row4_silver.csv"),
+    csv_block("Held out: Tebaldi row 4 rung decomposition (R0, R2, Core v0.3)",
+              "results/validation_v2/v03_fit/heldout/tebaldi_row4_decomp_r0_r2_r3.csv"),
+    csv_block("Held out: worker take-up, child crowd-out, Tebaldi row 4 ratios",
+              "results/validation_v2/v03_fit/heldout/checks.csv"),
+    csv_block("Held out: child coverage detail",
+              "results/validation_v2/v03_fit/heldout/child_coverage.csv"),
+    csv_block("Public option Anderson solver summary",
+              "results/validation_v2/v03_fit/heldout/po_anderson_summary.csv"),
+    csv_block("Public option Anderson vs. damped_500 paired verification",
+              "results/validation_v2/v03_fit/heldout/po_anderson_paired_verification.csv"),
+    csv_block("Diagnostic: 4-way split of lost offers on permanent ePTC",
+              "results/validation_v2/v03_fit/offers_lost_4way_split.csv"),
+    csv_block("Diagnostic: unmatched PEIO1COW 0/6-8 offer holders profile",
+              "results/validation_v2/v03_fit/unmatched_other_holders_profile.csv"),
+    csv_block("Diagnostic: permanent ePTC by FPL across R2, R3a, R3c",
+              "results/validation_v2/v03_fit/eptc_by_fpl_r2_r3a_r3c.csv"),
+    csv_block("Diagnostic: zero-alpha mass by FPL gap",
+              "results/validation_v2/v03_fit/zero_alpha_by_fpl_gap.csv"),
+    csv_block("Diagnostic: fpl_proj_base vs. annual fpl log-beta comparison",
+              "results/validation_v2/v03_fit/fpl_proj_vs_annual_beta_diag.csv"),
+])
 
 # ---- 04: results and misses ----
 write("04_RESULTS_AND_MISSES.md", [
     f"# PROMPT {VERSION}: Results and Misses",
-    "Current results against real-world data and against CBO, Urban and RAND, with every miss traced to code. "
-    "Backcasts rerun after the v0.2.5 revision are labeled post-revision. v0.2.4 results remain in results/scorecard_v02/ "
-    "as the graded record.\n",
-    "## 1. Results note (results/scorecard_v025/RESULTS.md)",
-    read("results/scorecard_v025/RESULTS.md").rstrip() + "\n",
-    "## 2. Structural misses and code map (prompt_v02_report.html, Tab 7)",
+    "Current Core v0.3 results against real-world data and against CBO, Urban and RAND, with every miss traced to code. "
+    "Backcasts rerun after the Core v0.3 revision are labeled post-revision. Prior records remain in "
+    "results/scorecard_v025/ (v0.2.5) and results/scorecard_v02/ (v0.2.4).\n",
+    "## 1. Results note (results/scorecard_v03/RESULTS.md)",
+    read("results/scorecard_v03/RESULTS.md").rstrip() + "\n",
+    "## 2. Structural misses, fixed defects and code map (prompt_v03_report.html, Tab 7)",
     miss_map_markdown() + "\n",
-    csv_block("3. Policy scores", "results/scorecard_v025/policy_scores.csv"),
-    csv_block("4. Federal budget ledger", "results/scorecard_v025/policy_scores_ledger.csv"),
-    csv_block("5. Outside model benchmarks", "results/scorecard_v02/benchmarks.csv"),
-    csv_block("6. Historical tests", "results/scorecard_v025/historical_tests.csv"),
-    csv_block("7. Real-world backcasts (post-revision)", "results/validation_v2/tier2_real_world_scorecard_v025.csv"),
-    csv_block("8. Frozen 2027 forecasts (Dec 11 bets, graded as made)", "results/validation_v2/prospective_2027_forecasts_addendum1.csv"),
-    csv_block("9. Ungraded v0.2.5 2027 re-forecast", "results/validation_v2/prospective_2027_v025_ungraded.csv"),
-    csv_block("10. Medicare buy-in sensitivities (v0.2.3; v0.2.4 record)", "results/scorecard_v02/mbi_sensitivities_v023.csv"),
+    csv_block("3. Policy scores (Core v0.3)", "results/scorecard_v03/policy_scores.csv"),
+    csv_block("4. Rung 3b unfrozen side-by-side policy scores", "results/scorecard_v03/policy_scores_r3b_unfrozen.csv"),
+    csv_block("5. offers = none decomposition (Core v0.3)", "results/scorecard_v03/offers_none_decomp_v03.csv"),
+    csv_block("6. Public option solver-only vs. calibration attribution", "results/scorecard_v03/po_solver_vs_cal_attrib.csv"),
+    csv_block("7. Federal budget ledger (Core v0.3)", "results/scorecard_v03/policy_scores_ledger.csv"),
+    csv_block("8. Outside model benchmarks", "results/scorecard_v02/benchmarks.csv"),
+    csv_block("9. Historical tests (Core v0.3)", "results/scorecard_v03/historical_tests.csv"),
+    csv_block("10. Real-world backcasts (Core v0.3, post-revision)", "results/validation_v2/tier2_real_world_scorecard_v03.csv"),
+    csv_block("11. Frozen 2027 forecasts (Dec 11 bets, graded as made)", "results/validation_v2/prospective_2027_forecasts_addendum1.csv"),
+    csv_block("12. Ungraded Core v0.3 2027 re-forecast", "results/validation_v2/prospective_2027_v03_ungraded.csv"),
+    csv_block("13. Medicare buy-in sensitivities (v0.2.3; v0.2.4 record)", "results/scorecard_v02/mbi_sensitivities_v023.csv"),
 ])
 
 # ---- 05: slides ----
@@ -155,6 +192,7 @@ write("06_CBO_HISIM2_REFERENCE_AND_OUTSIDE_MODELS.md", [
 
 # ---- 07: how we got here (process history) ----
 history = [
+    "docs/v03_decisions.md", "docs/v03_referee_log.md", "docs/prereg_v025_age_beta.md",
     "docs/v025_decisions.md", "docs/research/age_beta_consensus/consensus.md",
     "docs/research/age_beta_consensus/audit_v01_holdovers.md", "docs/research/age_beta_consensus/audit_proposed_split.md",
     "docs/research/age_beta_consensus/review_beta_plumbing.md", "docs/research/age_beta_consensus/final_review_brief.md",
@@ -175,20 +213,24 @@ write("07_HOW_WE_GOT_HERE_PROCESS_HISTORY.md", [
 ])
 
 # ---- 08: code ----
-code = ["AGENTS.md", "choice_model/config/v02_literature.R"] + sorted(
+code = ["AGENTS.md", "choice_model/config/v03_literature.R", "choice_model/config/v02_literature.R"] + sorted(
     str(p.relative_to(ROOT)) for p in (ROOT / "choice_model/R").glob("[0-9]*.R")
 ) + ["choice_model/scorecard/run_scorecard.R", "choice_model/scorecard/run_historical_tests.R",
-     "choice_model/run_projection.R"] + [
+     "choice_model/scorecard/run_v03_side_checks.R", "choice_model/run_projection.R",
+     "choice_model/data_build/meps_medicaid_oop_share.R"] + [
     f"choice_model/validation_v2/{f}" for f in ("tier1_household.R", "tier1_offer_crosswalk.R", "tier1_offer_experiment.R",
-                                               "tier1_diagnostic_helpers.R", "tier1_v025.R", "16_v025_step0.R", "17_v025_fit.R",
-                                               "18_v025_sensitivities.R", "19_v025_heldout.R", "02_backcast_real_world.R",
-                                               "predict_2027.R")]
+                                               "tier1_diagnostic_helpers.R", "tier1_v025.R", "tier1_v03.R",
+                                               "20_v03_fit.R", "21_v03_heldout.R", "v03_prelock_diag.R",
+                                               "v03_final_attrib.R", "02_backcast_real_world.R", "predict_2027.R")]
 write("08a_CODE_CHOICE_MODEL.txt", [
     f"# PROMPT {VERSION} CHOICE-MODEL R CODE ({len(code)} files, concatenated for AI / code inspection)",
-    "# Scope: AGENTS.md (working rules), the locked config, choice_model/R/*, the scorecard and projection runners, and "
-    "the v0.2.5 Tier 1 fit, held-out, backcast and 2027 forecast scripts. Base-file code is in 08b.",
-    "# Locked PROMPT: v02_literature.R (beta(age) knots fit to Tebaldi 2025 in 2026 dollars; theta 0; AFG offer slopes; "
-    "BDS temporary-offer multiplier). No behavioral parameter is fit to a CBO score.",
+    "# Scope: AGENTS.md (working rules), locked configs (v03_literature.R and preserved v02_literature.R), "
+    "choice_model/R/*, the scorecard, side-check and projection runners, MEPS Medicaid OOP share build script, and "
+    "the Core v0.3 Tier 1 fit, held-out, attribution, backcast and 2027 forecast scripts. Base-file code is in 08b.",
+    "# Locked Core v0.3: v03_literature.R (beta(age, fpl) with 7 knots + eta = 0.8767 clamped to [138, 400]% FPL; "
+    "Saltzman mu = 0.35 on MKT/OFF; AFG holders_drop offer slopes with offer_public_freeze = TRUE; MEPS mcd_oop_share "
+    "0.0291; KFF EHBS 2026 ESI plan/growth; W12 cell cuts on MKT/ESI; theta 0; BDS temporary-offer multiplier; PO "
+    "Anderson solver). No behavioral parameter is fit to a CBO score.",
     "",
     embed(code),
 ])
@@ -207,11 +249,14 @@ for f in src.glob("*.pdf"):
 papers = ["references/external/tebaldi_2025_restud/2025_Tebaldi_RESTUD_estimating_equilibrium_health_insurance_exchanges.pdf",
           "references/external/tebaldi_2025_restud/2025_Tebaldi_RESTUD_online_appendix_rdae020.pdf",
           "references/external/2019_Finkelstein_Hendren_Shepard_AER_subsidizing_insurance_Massachusetts.pdf",
-          "references/external/2000_Wen_Koppelman_GNL_working_paper.pdf"]
+          "references/external/2000_Wen_Koppelman_GNL_working_paper.pdf",
+          "references/external/saltzman_2019_jhe/Saltzman_2018_WP_ACA_Demand.pdf"]
 n_src = 0
 for rel in papers:
     if (ROOT / rel).exists():
         shutil.copyfile(ROOT / rel, src / Path(rel).name); n_src += 1
 (src / "README.txt").write_text("Source papers for private study (e.g. a personal NotebookLM notebook). Copyrighted; "
-                                "do not redistribute. Provenance: references/MANIFEST.md and download_info.txt files.\n")
+                                "do not redistribute. Provenance: references/MANIFEST.md and download_info.txt files. "
+                                "Note: KFF_EHBS_2026_Annual_Survey.pdf (88 MB) is archived in "
+                                "references/external/kff_ehbs_2026/ and omitted from sources/ for bundle size.\n")
 print(f"Wrote {OUT}: 00-07, 08a ({len(code)} files), 08b ({len(base)} files), sources/ ({n_src} papers)")

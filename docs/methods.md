@@ -1,8 +1,8 @@
-# PROMPT methods: how the model works (v0.2.5)
+# PROMPT methods: how the model works (Core v0.3)
 
-This document describes PROMPT as it is implemented at tag `v0.2.5` on `main`. It is written from the code. Where a statement rests on a README or decision record rather than on code that was read, the source is named. Statements that could not be confirmed in code are marked "(unverified)".
+This document describes PROMPT at Core v0.3 (tag `v0.3.0`) on `main`. It is written from the code. Where a statement rests on a README or decision record rather than on code that was read, the source is named. Statements that could not be confirmed in code are marked "(unverified)".
 
-Code references use the form `file.R: function()`. Unless noted, R files are in `choice_model/R/`. The locked calibration is `choice_model/config/v02_literature.R` (Calibration **L**), applied on top of the defaults in `00_params.R: cm_params()`.
+Code references use the form `file.R: function()`. Unless noted, R files are in `choice_model/R/`. The locked calibration is `choice_model/config/v03_literature.R` (Calibration **L**, SHA-256 `8fac98ce58eb3bdf2059d10aad2f093ba232b5040c31c892c655ed2441bf33d8`; `v02_literature.R` preserved for v0.2.5 regression fixtures), applied on top of the defaults in `00_params.R: cm_params()`.
 
 ---
 
@@ -141,7 +141,7 @@ With `real_plans = TRUE` (default) `00_params.R: cm_apply_real_plans()` loads:
 | Silver CSR 73 | 3,650 | 0.40 | 7,500 |
 | Silver CSR 87 | 600 | 0.30 | 3,300 |
 | Silver CSR 94 | 0 | 0.25 | 1,750 |
-| ESI (hand-set, `esi_plan`) | 1,900 | 0.20 | 5,000 |
+| ESI (KFF EHBS 2026, `esi_plan`) | 1,733 | 0.20 | 4,573 |
 
 Copays are not represented.
 
@@ -241,7 +241,7 @@ $$
 $$
 
 - Marketplace silver uses the person's CSR variant. Off-exchange silver uses the standard design.
-- Medicaid OOP = 0.02 x s (`mcd_oop_share`, hand-set).
+- Medicaid OOP = 0.0291 x s (`mcd_oop_share`, MEPS-HC 2023-24 pooled full-year Medicaid-only `<65`).
 - Family plans apply the deductible and maximum to members' total spending, at 2x the single values when two or more members are on the plan (`family_multiplier = 2`). This is an aggregate deductible; embedded individual limits are ignored. S members are on their own single ESI plan.
 
 ### 4.3 Uninsured cost
@@ -272,19 +272,23 @@ $$
 
 The equivalence scale is $e_h = \sqrt{n_h}$, with $n_h$ the full HIU size including held-constant members (`fm_log_scale()`). Because $\ln(x/e) = \ln x - \ln e$ is common to all alternatives, the scale cancels from choice probabilities. It matters only where the consumption floor binds. The shifter term $\text{Sh}_{hj}$ is defined in Section 6.
 
-### 4.5 The logit scale β(age)
+### 4.5 The logit scale β(age, fpl)
 
-v0.2.5 replaces the scalar β with an age-specific scale (`04_utility.R: cm_beta_age()`). β(age) is continuous and piecewise linear through seven knots at Tebaldi's (2025) bin midpoints, and flat outside the outer knots (`stats::approx(..., rule = 2)`):
+v0.2.5 replaced the scalar β with an age-specific scale (`04_utility.R: cm_beta_age()`). Core v0.3 multiplies that curve by an income factor (`04_utility.R: cm_beta_fpl_mult()`) fit jointly with the age knots to Tebaldi (2025) Table 3 row 3, CommCare, and Tebaldi Online Appendix Tables S2/S3.
+
+β(age) is continuous and piecewise linear through seven knots at Tebaldi's bin midpoints, and flat outside the outer knots (`stats::approx(..., rule = 2)`):
 
 | Knot (age) | 28.5 | 34.5 | 40.5 | 46.5 | 52.5 | 58.5 | 63 |
 |---|---|---|---|---|---|---|---|
-| β | 35.49 | 35.09 | 36.31 | 28.96 | 31.69 | 25.69 | 25.87 |
+| β | 42.85 | 43.13 | 42.51 | 37.56 | 38.04 | 31.74 | 32.23 |
 
-- **Singles** use their own age (`cm_beta_single()`).
-- **Families** (`fm_beta_hiu()`, `beta_family_rule = "adult_mean"`). β is the mean of β(age) over modeled members aged 19+. HIUs with no such member use β(26).
+`cm_beta_fpl_mult()` multiplies β(age) by `(clamp(fpl_proj_base, 138, 400) / 214.2)^η` with `η = 0.8767` (conditional SE `0.0585`). The factor is indexed to fixed baseline `fpl_proj_base` (preserving the W5 guard and stopping if missing when `eta != 0`) and clamped to Tebaldi's California expansion support `[138, 400]`% FPL.
+
+- **Singles** use their own age and `fpl_proj_base` (`cm_beta_single()`).
+- **Families** (`fm_beta_hiu()`, `beta_family_rule = "adult_mean"`). β is the mean of β(age) over modeled members aged 19+, times the HIU's income multiplier from `fpl_proj_base`. HIUs with no such member use β(26).
 - **No-offer family states.** These drop member rows, so the HIU scale is stamped at build time (`hiu$beta_hiu`, `hiu$beta_sig`), and a mismatched stamp is an error (W5, W14).
 
-The profile is not monotone, with a dip at 44-49. Monotonicity was reported, not imposed (Section 12). The scalar fields `beta_single_2021` and `beta_family_2021` (58.50) are inert when knots are set.
+The age profile stays non-monotone (a dip at 44-49). Monotonicity was reported, not imposed (Section 12). The scalar fields `beta_single_2021` and `beta_family_2021` are inert when knots are set.
 
 ---
 
@@ -292,7 +296,7 @@ The profile is not monotone, with a dip at 44-49. Monotonicity was reported, not
 
 ### 5.1 Singles: nested logit
 
-Nests are UN, MCD and ESI (singletons, μ = 1), MKT (μ = 0.5) and OFF (μ = 0.5) (`config`, `mu`). With V already in index units (`02_nested_logit.R: nl_probs()`):
+Nests are UN, MCD and ESI (singletons, μ = 1), MKT (μ = 0.35) and OFF (μ = 0.35) (`config`, `mu`). With V already in index units (`02_nested_logit.R: nl_probs()`):
 
 $$
 S_m = \sum_{k \in m,\ \text{avail}} e^{V_k/\mu_m},\qquad
@@ -303,7 +307,7 @@ The computation is in log space. Unavailable alternatives get zero probability.
 
 ### 5.2 Families: generalized nested logit
 
-Families use the Wen and Koppelman (2001) GNL as CBO codes it (`06_gnl.R: gnl_probs()`). Nests are ESI, MKT, OFF, PUB (μ = 0.5 each) and UN (μ = 1):
+Families use the Wen and Koppelman (2001) GNL as CBO codes it (`06_gnl.R: gnl_probs()`). Nests are ESI, PUB (μ = 0.5 each), MKT, OFF (μ = 0.35 each) and UN (μ = 1):
 
 $$
 S_m = \sum_n \big(\alpha_{nm} e^{V_n}\big)^{1/\mu_m},\qquad
@@ -318,7 +322,7 @@ The allocations $\alpha_{nm}$ are computed from the data (`08_family_utility.R: 
 
 Alpha is computed once in the base year and kept in scenarios (`alpha_rule = "base"`).
 
-μ = 0.5 is a HISIM2-style assumption, not fit. The held-out Tebaldi own-price test points at it (Section 14).
+Core v0.3 sets MKT and OFF μ = 0.35 from Saltzman (2019) Table 12 (non-inertia CA/WA mean `0.349`). That imports a parameter from a 15-30 insurer-by-metal nest to PROMPT's 3-tier metal nest, OFF, and families; Saltzman is retired from held-out checks. Family ESI and PUB μ = 0.5 remain HISIM2-style assumptions. The held-out Tebaldi own-price test still misses sharply (Section 14).
 
 ### 5.3 Enrollment
 
@@ -351,7 +355,7 @@ $N_{ht}(j)$ is the number of the HIU's members of type t (ESI, MCD_elig, MCD_rep
 
 A cell is income band x age band (`05_calibrate.R: cm_cell_map()`, `09_family_calibrate.R: fm_member_cells()`):
 - **Income bands**: <100, 100-138, 138-250, 250-400, >400 % FPL. Measured on projected income `fpl_proj` (CMS-mapped for Marketplace enrollees, annual otherwise; `cells_on_proj_income`).
-- **Age bands** (v0.2.5, `shifter_age_cuts`): <=25, 26-31, 32-37, 38-43, 44-49, 50-55, 56-61, 62+, at Tebaldi's bin edges. Singles use own age; families use the first head's age.
+- **Age bands** (`shifter_age_cuts`, `shifter_age_cuts_groups = c("MKT", "ESI")`; `05_calibrate.R: cm_age_band_group()`). Core v0.3 applies Tebaldi's 8 age bands (`<=25`, `26-31`, `32-37`, `38-43`, `44-49`, `50-55`, `56-61`, `62+`) to `MKT` and `ESI` only, while keeping CBO's 3 age bands (`<=30`, `31-50`, `51+`) on `OFF`, `MCD_elig`, and `MCD_rep` to fix W12 thin-cell fragmentation. Singles use own age; families use the first head's age.
 
 **Pooling** (`cm_pool_cells()`). A cell needs at least `min_cell_n = 25` unweighted observed choosers of the group. A thin cell joins the more populated adjacent age band in the same income band, if that band clears 25 (`shifter_pool_adjacent`). Failing that, it pools to the income band, then to "all". For families, cells that pass the count but have zero target after the observed-alternative mapping are merged up (`fm_pool_zero_cells()`). Rule-eligible Medicaid cells above 400% FPL get their own pooling: age-specific if Kish n_eff >= 100, else one high-income cell, else no shifter (`cm_high_mcd_cells()`).
 
@@ -435,7 +439,9 @@ $$
 
 An inner fixed point finds L and an outer `uniroot` finds $\varphi_\text{std}$. The zero subscript denotes the base evaluation.
 
-Anchoring the base year at φ = 1 means the loading never has to be specified: premiums x (claims0/premiums0) = claims at every equilibrium. RESULTS.md reports the base ratio R0 = 1.022 (claims above premiums), against a CMS loss ratio of 0.842. That is a disclosed level miss. Because the benchmark is silver, $\varphi_S$ moves every credit.
+Anchoring the base year at φ = 1 means the loading never has to be specified: premiums x (claims0/premiums0) = claims at every equilibrium. In Core v0.3, `RESULTS.md` reports the base ratio `R0 = 1.016` (claims above premiums), against a CMS loss ratio of `0.842`. That is a disclosed level miss. Because the benchmark is silver, $\varphi_S$ moves every credit.
+
+**Module solvers.** In `28_public_option.R`, Core v0.3 sets `po_solver = "anderson"` (safeguarded 2-D Type-II Anderson acceleration with damped fallback), eliminating inner CSR cap hits (`gap <= 1.32e-10`) and matching extended damped (`inner_maxit = 500`) to `<= 3.32e-9`. In `26_medicare_buyin.R`, Core v0.3 sets `mbi_av_basis = "covered"`.
 
 ---
 
@@ -443,7 +449,7 @@ Anchoring the base year at φ = 1 means the loading never has to be specified: p
 
 ### 8.1 Worker contributions and plans
 
-With `esi_contrib_mode = "size_bins"` (`18_esi_contrib.R`), each offer holder's single and family contributions are drawn from KFF EHBS 2025 contribution distributions (Figures 6.13, 6.14) by firm class. The classes are Small 10-199 and Large 200+, and the top bin is an exponential tail whose mean reproduces Figure 6.7. Draws use one uniform rank per worker for both tiers, and dollars are scaled by 1.06 to 2026. The same contribution feeds utility (after tax) and the affordability test.
+With `esi_contrib_mode = "size_bins"` (`18_esi_contrib.R`), each offer holder's single and family contributions are drawn from KFF EHBS 2025 contribution distributions (Figures 6.13, 6.14) by firm class. The classes are Small 10-199 and Large 200+, and the top bin is an exponential tail whose mean reproduces Figure 6.7. Draws use one uniform rank per worker for both tiers. In Core v0.3, total premiums scale by `esi_prem_growth_2026 = 1.050` (KFF EHBS 2026 headline 5%), and worker contributions scale separately by `esi_contrib_growth_2026 = c(single = 1.1611, family = 1.0907)` (`+16.1%` single, `+9.1%` family). The same contribution feeds utility (after tax) and the affordability test.
 
 ### 8.2 Willingness to pay: exact compensating variation
 
@@ -477,7 +483,9 @@ $$
 P_1 = \Lambda\!\big(\Lambda^{-1}(P_0) + \kappa_{\text{size}}\,\overline{\Delta W}\big),\qquad d = \max(0,\ 1 - P_1/P_0)
 $$
 
-d is the probability the holder's offer is dropped. In L, $\kappa_\text{size}$ is 7.94e-4 for firms <25 and 25-99, 6.24e-4 for 100-999, and 4.83e-4 for 1000+ (per dollar, 2026). These slopes are fit to Abraham, Feldman and Graven (2014, Table 3) offer elasticities for a 10% increase in the employer tax price: -0.81 (0-49 workers), -0.26 (50-499), -0.12 (500+). The fit maps model size bins to study strata with SUSB weights (`validation_v2/tier1_offer_crosswalk.R`, `tier1_offer_experiment.R`).
+d is the probability the holder's offer is dropped. In Core v0.3, `κ_size` is `3.19e-4` for firms `<25` and `25-99`, `6.23e-4` for `100-999`, and `3.57e-4` for `1000+` (per dollar, 2026). These slopes are fit to Abraham, Feldman and Graven (2014, Table 3) offer elasticities for a 10% increase in the employer tax price: -0.813 (0-49 workers), -0.262 (50-499), -0.123 (500+). Core v0.3 aligns the Tier 1 experiment to policy-path holder mechanics (`holders_drop`, clipped `d`, `g = 0`; `validation_v2/tier1_offer_crosswalk.R`, `tier1_offer_experiment.R`), fixing the v0.2 dilution across nonholders whose pass-through wage is zero.
+
+**Public-sector offer freeze** (`offer_public_freeze = TRUE`, owner confirmed 2026-12-19; `11_employer_offers.R: eo_drop_probs()`, `eo_scenario()`). Government employers (`firms$workers$private == FALSE` and unmatched holders with `PEIO1COW %in% 1:3`) are frozen at `d = 0, g = 0` so they do not drop or add offers under private-sector AFG slopes. Disclosed: 5.55M unmatched holders with `PEIO1COW 0/6-8` still drop at private `κ` and account for 22.2% (`0.502M`) of lost offers on permanent ePTC (~2.7M are retired/NILF). Rung 3b (`offer_public_freeze = FALSE`) is reported beside Core v0.3 on the four major offer-responsive policies.
 
 **Two-way offers** (`offer_two_way = TRUE`; `eo_gain_universe()`, `eo_gain_targets()`). Wage-and-salary workers 19-64 without an offer, who are modeled singles or family heads, can gain one with probability
 
@@ -531,7 +539,7 @@ Bands are reported on annual MAGI FPL (primary) and on the cell income measure. 
 L uses state FMAPs (`ledger_state_fmap = TRUE`; `choice_model/data/state_fmap_2026.csv`, Federal Register FY2026). The price is the national total cost per enrollee (federal outlay / national FMAP) x the state's FMAP: 90% for expansion adults and the state's CHIP enhanced FMAP for CHIP. Dual (cover D) children are also priced, at `ledger_dual_cost_share` = 0.25 of their group's federal per-enrollee cost (secondary-payer wraparound). This is the `cm_params()` default: `ledger_compute()` passes the share to `ledger_medicaid()`, which adds the dual line whenever the share is above 0, whatever `ledger_state_fmap` says. A child who moves from ECD to EPO or PUB is priced at the full per-enrollee cost, so the code treats child Medicaid changes as an upper bound.
 
 **ESI exclusion offset** (`ledger_esi_state()`, `ledger_esi_change()`). This follows the JCT constant-compensation convention.
-- Premium base: KFF 2025 total premium ($9,325 single, $26,993 family) x 1.06.
+- Premium base: KFF 2025 total premium ($9,325 single, $26,993 family) x `prm$esi_prem_growth_2026` (1.050 in Core v0.3).
 - Tax per dollar of employer premium: (mtr + 0.0765)/1.0765.
 - The change splits into offer changes, where the full premium becomes wages and deductions end, and voluntary exits, where the worker's pretax deduction ends. The employer share of voluntary exits is passed through at `esi_decline_passthrough`, which is 0 in L.
 - A revenue gain lowers net cost.
@@ -540,7 +548,7 @@ L uses state FMAPs (`ledger_state_fmap = TRUE`; `choice_model/data/state_fmap_20
 - BHP: 0.95 x administrative enrollment (DC, MN, NY, OR) x months/12 x the mean credit of a proxy CPS cohort in the state (lawful adults 19-64 at 138-200% FPL without ESI) under the scenario schedule and benchmark.
 - 1332: reinsurance pass-through awards x the state's benchmark factor.
 
-**Net federal cost** = Δ PTC gross + Δ Medicaid/CHIP - ESI revenue gain + Δ BHP/1332, plus module lines where present (MediKids 100% FMAP adjustment, public-option backstop). Fiscal-year lines use FY(t) = 0.75 CY(t) + 0.25 CY(t-1).
+**Net federal cost** = Δ PTC gross + Δ Medicaid/CHIP - ESI revenue gain + Δ BHP/1332, plus module lines where present (MediKids 100% FMAP adjustment, public-option backstop). Fiscal-year lines use FY(t) = 0.75 CY(t) + 0.25 CY(t-1). In Core v0.3, `mbi_ledger()` (`26_medicare_buyin.R`) splits offer drops from voluntary exits at solved prices, wires `ledger_bhp_1332` (`+$0.210B` with offers on), and matches `ledger_compute()` state-FMAP Medicaid pricing (`0.00e+00` cross-implementation diff across all 5 lines).
 
 ---
 
@@ -549,7 +557,7 @@ L uses state FMAPs (`ledger_state_fmap = TRUE`; `choice_model/data/state_fmap_20
 `13_projection.R` and `run_projection.R` score each year as a steady state on the same people, with the 2026 calibration held fixed. Nothing is recalibrated.
 
 **Units.** Dollars are 2026 income-equivalents: year-t dollars divided by $I_t$, CBO's nominal disposable income per capita relative to 2026 (macro forecast b251028i).
-- Health spending, premiums, plan deductibles and maximums, and worker contributions scale by $r_t = H_t / I_t$. $H_t$ is the PGM age/sex-adjusted premium per enrollee.
+- Health spending, premiums, plan deductibles and maximums, and worker contributions (including `esi_contrib_growth_2026` in `13_projection.R` and `13b_projection_fast.R`) scale by $r_t = H_t / I_t$. $H_t$ is the PGM age/sex-adjusted premium per enrollee.
 - FPL ratios scale by $k_t = I_t / P_{t-2}$ (PCE, two-year guideline lag).
 - Current-law applicable percentages and the affordability threshold scale by $a_t = r_{t-1}/r_{2025}$. The enhanced schedule is fixed.
 
@@ -573,11 +581,12 @@ The rule (`CLAUDE.md`; `docs/prereg_v021_remove_cbo_fits.md`): behavioral parame
 
 ### Tier 1: literature inputs, matched by construction
 
-These are inputs, not tests (`validation_v2/17_v025_fit.R`, `tier1_v025.R`).
+These are inputs, not tests (`validation_v2/20_v03_fit.R`, `tier1_v03.R`).
 - **Tebaldi (2025, RES 92), Table 3 row 3, seven age bins.** The estimand is the percent change in Marketplace enrollment for +$120/yr per member in 2014-17 dollars, restated as $165.56 in 2026 CPI-U. It is matched on Tebaldi's universe: Marketplace members 26-64 with a positive baseline benchmark credit, projected income 138-400% FPL, in units with no dependents.
-- **CommCare (Finkelstein, Hendren and Shepard 2019).** -25.5% (SE 7.45 pp) for $39/month per adult in FY2011 dollars ($688/yr in 2026 CPI-U), among eligible adults below 200% FPL.
+- **Tebaldi (2025), Online Appendix Tables S2/S3 income slope.** Exact age-demeaned WLS projection of Tebaldi's 28 age-by-year coefficients onto `ln(fpl_proj_base)` on PROMPT's frozen baseline Tebaldi universe (`-0.05803`, between-year SE `0.05834`).
+- **CommCare (Finkelstein, Hendren and Shepard 2019).** -25.53% (SE 7.45 pp) for $39/month per adult in FY2011 dollars ($688/yr in 2026 CPI-U), among eligible adults below 200% FPL.
 
-The seven knots and CommCare form a minimum-distance fit with 8 moments and 7 parameters. All seven bins are matched within 0.004 pp; CommCare is -27.8 (z -0.31). The AFG offer slopes are then refit conditionally and matched exactly. θ = 0, μ = 0.5 and the temporary-offer multiplier were not fit.
+The seven knots and η form a diagonal-weight minimum-distance fit with 9 moments and 8 parameters (1 df, `J = 0.0091`, almost no over-identification power). All seven Tebaldi age bins are matched within `0.0033 pp`; CommCare is `-24.93%` (`z +0.08`); `tb_inc_slope` is `-0.05814` (`z -0.002`). The AFG offer slopes are solved under `holders_drop` (`max rel error 2.2e-7`). Saltzman (2019) sets MKT/OFF `μ = 0.35`, MEPS-HC 2023-24 sets `mcd_oop_share = 0.0291`, and KFF EHBS 2026 sets `esi_plan` and ESI growth. `θ = 0` and the BDS temporary-offer multiplier were not fit.
 
 ### Tier 2: backcasts and prospective forecasts
 
@@ -586,31 +595,32 @@ The seven knots and CommCare form a minimum-distance fit with 8 moments and 7 pa
 - **2018 silver loading.** Compared with Marketplace growth at 250-400% FPL.
 - **Medicaid unwinding destinations.**
 
-These were seen under v0.2.0 to v0.2.4, so v0.2.5 results are labeled post-revision (W2). The D81 2027 forecasts (`predict_2027.R`), frozen December 11, 2026, are the graded prospective record. v0.2.5 re-forecasts are ungraded.
+These were seen under v0.2.0 to v0.2.5, so Core v0.3 results are labeled post-revision. The D81 2027 forecasts (`predict_2027.R`), frozen December 11, 2026, are the graded prospective record; Core v0.3 re-forecasts (`prospective_2027_v03_ungraded.csv`) are ungraded.
 
 ### Tier 3: comparisons, never fit
 
-CBO, Urban and RAND policy scores; historical tests (Arkansas work requirements, the 2023 family-glitch fix); held-out literature checks (Tebaldi Table 3 row 4, Cutler worker take-up, child crowd-out).
+CBO, Urban and RAND policy scores; historical tests (Arkansas work requirements, the 2023 family-glitch fix); held-out literature checks (Tebaldi Table 3 row 4, Cutler worker take-up, child crowd-out). Saltzman (2019) is retired from held-out checks because `μ = 0.35` is sourced from it.
 
 ### Still a HISIM2 assumption or hand-set in L
 
-Per RESULTS.md disclosures and confirmed in code:
-- **HISIM2 structure:** expected log consumption utility; μ = 0.5; the 30% budget constraint; the WTP weight 1/3 + percentile/3; the sqrt equivalence scale; CBO's income bands.
-- **Hand-set:** the 2% Medicaid OOP share; the $1,000 floor; shrinkage strength and min_cell_n; the ESI plan design; 6% premium growth to 2026; the family deductible multiplier 2; θ = 0 as a fallback.
+Per `results/scorecard_v03/RESULTS.md` disclosures and confirmed in code:
+- **HISIM2 structure:** expected log consumption utility (partially offset in 138-400% FPL by `η = 0.8767`); family ESI and PUB `μ = 0.5`; the 30% budget constraint (largest behavioral sensitivity in Core v0.3); the WTP weight 1/3 + percentile/3; the sqrt equivalence scale; CBO's income bands.
+- **Hand-set / fallback:** the $1,000 floor; shrinkage strength and `min_cell_n`; the family deductible multiplier 2; `θ = 0` as a fallback. (Medicaid OOP share, ESI plan design, 2026 ESI growth, and MKT/OFF `μ` were replaced by sourced values in Core v0.3.)
 - **CBO-derived levels:** Medicaid and Marketplace levels; the dual-child imputation; CBO-adjusted CPS weights; Medicaid per-enrollee cost; macro and demographic projections.
+- **Disclosures:** structural transfer of Saltzman's `μ = 0.35` to a 3-tier aggregate metal nest; 5.55M unmatched `PEIO1COW 0/6-8` offer holders (22.2% of lost offers on permanent ePTC); cell-level `P0` miscalibration (98.15M expected vs. 84.53M observed private offer workers); search asymmetry (every v0.3 defect fix moved enhanced credits toward CBO).
 
 ---
 
 ## 13. Where PROMPT departs from HISIM2
 
-| Element | HISIM2 (spec) | PROMPT v0.2.5 |
+| Element | HISIM2 (spec) | PROMPT Core v0.3 |
 |---|---|---|
 | Base data | CPS with CBO imputations; offers imputed from MEPS-HC | CPS ASEC 2026; offers observed in CPS; CBO-adjusted civilian weights |
 | Taxes, eligibility | TAXSIM and unreleased SAS rules | PolicyEngine-US on CBO tax units |
 | Utility | 2021 expected log utility; θ(w) > 0; mandate penalty term | Same form; θ = 0; no mandate term |
 | Health states | 14 (2021 deck) / 16 (2019 code) | 16; family joint distribution by 100 Monte Carlo draws |
-| β | Set "consistent with evidence"; scalar | β(age), seven knots fit to Tebaldi + CommCare in 2026 dollars |
-| Shifter cells | Age <=30, 31-50, 51+ x income; finer member types | Tebaldi age edges x income, adjacent pooling, shrinkage; MCD split rules vs reporters |
+| β | Set "consistent with evidence"; scalar | β(age, fpl): seven knots × `(clamp(fpl_proj_base, 138, 400)/214.2)^0.8767`, fit to Tebaldi + S2/S3 + CommCare in 2026 dollars |
+| Shifter cells | Age <=30, 31-50, 51+ x income; finer member types | Tebaldi age edges on MKT/ESI, CBO 3 bands on OFF/MCD; adjacent pooling, shrinkage; MCD split rules vs reporters |
 | Offers per HIU | Up to 3 | Up to 2 |
 | Nondependent children | In parent HIU and as singles, weight split | Singles; on-plan ones held constant (Route S off) |
 | Family alternatives | CBO set | CBO set plus SM (self-only ESI + family Marketplace) |
@@ -626,10 +636,9 @@ Per RESULTS.md disclosures and confirmed in code:
 
 PROMPT scores steady states. It has no enrollment inertia, no lagged premium filing, and no transition path; the transition layer is disabled. Shifters are fixed across scenarios, so taste changes that a policy might induce are excluded. One national risk pool ignores state market dynamics. Spending does not respond to plan generosity.
 
-Against outside scores and data (`results/scorecard_v025/RESULTS.md`):
-- **Employer coverage over-responds.** ESI falls -6.29M on permanent enhanced credits against CBO's -3.5M, and the insured gain falls short (+2.07M vs. +3.4M).
-- **High-income response is too weak** (>400% FPL expiration row -23.9% vs. a -35 to -55 band). This is attributed to log utility's 1/c term.
-- **Within-Marketplace substitution is about half Tebaldi's on average** (41% to 75% by age bin), pointing at μ.
-- **Other misses:** silver loading overshoots about 3x; Arkansas disenrollment is about 3x the comparator; benchmark premiums fall too little; the claims ratio R0 is 1.022 against CMS's 0.842; the Medicare buy-in draws too much from ESI.
-
-The planned v0.3 work is income heterogeneity in the logit scale, a decomposition of the ESI loss, and sourced replacements for the HISIM2 assumptions listed in Section 12.
+Against outside scores and data (`results/scorecard_v03/RESULTS.md`, v0.3.5 backlog):
+- **Within-Marketplace Silver substitution (Tebaldi Table 3 row 4, held out)** misses at `-1.46%` to `-0.49%` vs. `-2.48%` to `-1.49%`. Rung decomposition shows `μ = 0.50 -> 0.35` moved row 4 by only `-0.02` to `+0.02 pp`; `η = 0.8767` drove ~88-90% of the weakening. Needs multi-insurer or multi-plan Silver differentiation.
+- **2018 silver loading overshoots** (`+47.6%` vs. `+8%` to `+14%` band; bronze share `-13.12 pp`).
+- **>400% FPL expiration cliff still falls short** (`-28.5%` vs. `-34.7%` reference, band `-55%` to `-35%`), though +4.6 pp closer than v0.2.5 (`-23.9%`).
+- **Public option insured** (`+1.47M`, R3b `+1.30M`) sits above the Urban/RAND range (`+0.16M` to `+1.2M`); solver-only attribution shows 100% of the shift from v0.2.5 (`+0.03M`) comes from v0.3 calibration changes, not Anderson acceleration (`-1.6e-6 M`).
+- **Other misses and backlog:** year-one auto-renewal inertia (Feb Marketplace `-22.6%` vs. `-11.9%`), SIPP monthly hours volatility (Arkansas work rules `72.2%` vs. `~25%`), benchmark silver premium feedback (`-3.3% / -3.8%` vs. `-7.6% / -9.0%`), claims level (`R0 = 1.016` vs. CMS `0.842`), unwinding ESI share (`4.8%` vs. `30.2%`), MediKids dual-coverage stacking (`+20.4M`), and 5.55M unmatched `PEIO1COW 0/6-8` offer holders (22.2% of lost offers).

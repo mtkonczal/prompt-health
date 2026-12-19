@@ -8,7 +8,7 @@ PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed) is an open-
 
 It is built only from public data and published research. It is not CBO's model, and CBO has not reviewed it. Its structure started from CBO's published description of HISIM2, its health insurance simulation model. Since then its behavioral parameters have been set from the economics literature, and it is tested against real history.
 
-**Current version: v0.2.5** (tag `v0.2.5`, December 2026). The locked calibration is `choice_model/config/v02_literature.R`.
+**Current version: Core v0.3** (tag `v0.3.0`, December 2026). The locked calibration is `choice_model/config/v03_literature.R` (`v02_literature.R` is preserved for v0.2.5 regression fixtures).
 
 ## How to read this bundle
 
@@ -19,7 +19,7 @@ It is built only from public data and published research. It is not CBO's model,
 | 02 Data foundation | How the 2026 population file is built: CPS ASEC, eligibility rules, health spending, legal status, wealth, coverage targets | Where the people and numbers come from |
 | 03 Calibration and evidence | Which published estimates set the behavioral parameters, in what units, and what is still an assumption | Why the model responds as it does |
 | 04 Results and misses | Current results against reality and against CBO, Urban and RAND; the miss-to-code map | What the model gets right and wrong |
-| 05 Slides | A 15-slide summary | A quick overview |
+| 05 Slides | A 13-page slide deck summary | A quick overview |
 | 06 CBO HISIM2 reference | CBO's model as documented, with notes on where PROMPT departs | The starting point and the comparison |
 | 07 How we got here | Decision logs, audits and reviews, version by version | Process history (optional) |
 | 08 Code | The choice-model R code; a second file has the base-file R code | Checking a mechanism |
@@ -51,16 +51,16 @@ Read 00, 01, 03 and 04 first. 07 is process history; skip it unless you are audi
 | Silver loading | Insurers adding the cost of CSRs to silver premiums, which raises the benchmark and therefore the PTC. |
 | Bronze / silver / gold | Marketplace metal tiers, by actuarial value (about 60%, 70%, 80% of costs covered). |
 | Expected log utility | PROMPT's utility: the expected logarithm of consumption (income minus premium minus out-of-pocket costs) across possible health-spending states. A dollar matters more to a lower-income household. |
-| β, β(age) | The logit scale: how strongly a utility difference translates into a choice. In v0.2.5 it varies with age, set from Tebaldi (2025). |
+| β, β(age, fpl) and η | The logit scale: how strongly a utility difference translates into a choice. Core v0.3 multiplies the seven-knot age curve β(age) by `(clamp(fpl_proj_base, 138, 400) / 214.2)^η`, with `η = 0.8767` (SE `0.0585`) fit jointly to Tebaldi (2025) Table 3 row 3, CommCare, and Tebaldi Online Appendix Tables S2/S3. |
 | θ | Weight on unpaid medical debt when uninsured. Set to 0, a preregistered fallback. |
-| μ | Nest parameter: how readily people substitute among similar options, such as metal tiers. 0.5 by assumption; a v0.3 target. |
+| μ | Nest parameter: how readily people substitute among similar options, such as metal tiers. Core v0.3 sets 0.35 on MKT and OFF from Saltzman (2019) non-inertia CA/WA mean (retired from held-out checks); family ESI and PUB remain 0.5 by assumption. |
 | Nested logit / GNL | Choice models that allow closer substitution within groups of options. GNL (generalized nested logit) lets a family alternative belong partly to several nests. |
 | Shifters | Alternative-specific constants calibrated so the model reproduces observed base-year coverage by income and age cell. They set levels, not responses. |
-| κ (offer slopes) | How strongly employers' offer decisions respond to workers' valuation of coverage, by firm size; set from Abraham, Feldman and Graven (2014). |
+| κ (offer slopes) | How strongly employers' offer decisions respond to workers' valuation of coverage, by firm size; set from Abraham, Feldman and Graven (2014) under policy-path holder mechanics (`holders_drop`). Public-sector offers are frozen (`offer_public_freeze = TRUE`, owner confirmed 2026-12-19). |
 | WTP / CV | Willingness to pay / compensating variation: the dollar value a worker places on keeping employer coverage. |
 | R0, φ | Base claims-to-premium ratio and the premium factor that holds it fixed when the risk pool changes. |
 | Tier 1 / 2 / 3 | Literature inputs / real-world backcasts and forecasts / outside-model comparisons. |
 | Post-revision | A real-world test rerun after a model change, having been seen before the change. Not a blind test. |
 | Preregistration | Writing down targets, methods and expected directions before running. |
 | HISIM2 | CBO's health insurance simulation model. CBO published documentation and part of its code (the 2019 household-choice SAS release), not the full model or its parameters. |
-| L | The locked literature calibration (`v02_literature.R`). |
+| L | The locked Core v0.3 literature calibration (`v03_literature.R`; `v02_literature.R` preserved as v0.2.5). |
