@@ -19,7 +19,11 @@ for (f in sort(list.files(file.path(root, "choice_model/R"), pattern = "^[0-9].*
   source(f)
 }
 
-prm <- cm_params_from_config("choice_model/config/v02_literature.R")
+args <- commandArgs(TRUE)
+cfg_arg <- grep("^--config=", args, value = TRUE)
+cfg_path <- if (length(cfg_arg)) sub("^--config=", "", cfg_arg[1]) else "choice_model/config/v02_literature.R"
+args <- setdiff(args, cfg_arg)
+prm <- cm_params_from_config(cfg_path)
 sch <- applicable_pct_schedules()
 bf  <- cm_base_file(root, prm$base_file)
 p_master <- readRDS(bf)
@@ -164,7 +168,7 @@ rows[[4]] <- run_wr_case("nat_wr_sipp", "National Work Req (19-64, CPS annual-wo
 # ---- Test 3: 2023 IRS Family Glitch Fix under 2023 ENHANCED schedule ----
 cat(sprintf("\n[%s] Running Test 3: 2023 IRS Family Glitch Fix (under enhanced PTC schedule)...\n", format(Sys.time(), "%H:%M:%S")))
 t3 <- proc.time()[["elapsed"]]
-prm_fg <- cm_params_from_config("choice_model/config/v02_literature.R", family_glitch = "1")
+prm_fg <- cm_params_from_config(cfg_path, family_glitch = "1")
 bc_fg  <- calibrate_baseline(copy(p_master), prm_fg, sch$enhanced)
 F_fix  <- setup_families(copy(p_master), prm, sch$enhanced, bc_fg$plans)
 F_fix$cal  <- bc_fg$F$cal
@@ -189,7 +193,7 @@ rows[[5]] <- data.table(
 )
 
 out <- rbindlist(rows)
-out_csv <- if (length(commandArgs(TRUE))) commandArgs(TRUE)[1] else "results/scorecard_v02/historical_tests.csv"   # v0.2.5: optional output path
+out_csv <- if (length(args)) args[1] else "results/scorecard_v02/historical_tests.csv"
 fwrite(out, out_csv)
 cat("\nSaved", out_csv, "\n")
 print(out[, .(test_id, d_insured_m = round(d_insured_m, 3), d_mcd_m = round(d_mcd_m, 3),

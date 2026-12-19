@@ -27,15 +27,19 @@ args <- setdiff(args, "--first-stage")
 # --person-level: write per-person Backcast 1 mass for the v0.1.10 common-person diagnostic (533117c).
 person_level_out <- "--person-level" %in% args
 args <- setdiff(args, "--person-level")
+cfg_arg <- grep("^--config=", args, value = TRUE)
+config <- if (length(cfg_arg)) sub("^--config=", "", cfg_arg[1]) else "choice_model/config/v02_literature.R"
+args <- setdiff(args, cfg_arg)
+post_rev <- "--post-revision" %in% args
+args <- setdiff(args, "--post-revision")
 if (use_option_a) {
   if (length(args)) stop("Usage: Rscript 02_backcast_real_world.R --param-vector option_a [--first-stage] (output folder is fixed)")
   out <- "choice_model/output/tier2-option-a"
 } else {
-  if (length(args) != 1L) stop("Usage: Rscript 02_backcast_real_world.R OUTPUT_DIR [--first-stage]")
+  if (length(args) != 1L) stop("Usage: Rscript 02_backcast_real_world.R OUTPUT_DIR [--first-stage] [--config=PATH] [--post-revision]")
   out <- args[1]
 }
-config <- "choice_model/config/v02_literature.R"
-hash_file <- "choice_model/config/v02_literature.sha256"
+hash_file <- sub("[.]R$", ".sha256", config)
 records <- file.path("docs/research/preregistrations", c(
   "tier2_backcasts_decisions.md", "tier2_backcasts_expectations.md",
   "prospective_2027_decisions.md", "prospective_2027_expectations.md",
@@ -86,6 +90,7 @@ build_params <- function(..., use_option_a = length(option_a) > 0L) {
 params_2025 <- function(use_option_a = length(option_a) > 0L) {
   build_params(real_plans = FALSE, wealth_file = files_2025[["wealth"]],
                affordability_pct = 9.02, esi_prem_growth_2026 = 1,
+               esi_contrib_growth_2026 = NULL,
                base_align_mkt_u65 = NA_real_,
                # Addendum 1 (December 11, 2026): the 2025 file's poverty percentages use the 2024 HHS guideline; calibrate_baseline() checks it.
                pov_guideline_year = 2024L, use_option_a = use_option_a)
@@ -158,10 +163,12 @@ metric <- function(case, name, baseline = NA_real_, scenario = NA_real_,
                    upper = NA_real_, units = "percent", note = "", status = "diagnostic") {
   if (!is.na(lower) && !is.na(upper)) {
     stopifnot(is.finite(value))
-    status <- if (value >= lower && value <= upper) "pass" else "fail"
+    base_st <- if (value >= lower && value <= upper) "pass" else "fail"
+    status <- if (isTRUE(post_rev)) paste0(base_st, "_post_revision") else base_st
   }
   data.table(case, metric = name, baseline, scenario, value, reference,
-             lower, upper, units, status, note)
+             lower, upper, units, status, note,
+             information_set = if (isTRUE(post_rev)) "post_revision_v03_backcast_outcomes_previously_seen" else "pre_revision")
 }
 
 market_metric <- function(case, name, before, after, pp = FALSE, ...) {

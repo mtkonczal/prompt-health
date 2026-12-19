@@ -448,6 +448,7 @@ eo_drop_probs <- function(h, dW, kappa, firm_dw = NULL, public_freeze = FALSE, f
     h[, P1 := stats::plogis(stats::qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
     h[, d := pmax(0, 1 - P1 / P0)]
     if (isTRUE(public_freeze) && !is.null(firms)) {
+      if (!"PEIO1COW" %in% names(h)) stop("eo_drop_probs: PEIO1COW column required when offer_public_freeze = TRUE.", call. = FALSE)
       pub <- eo_public_mask(h$pid, firms, peio1cow = h[["PEIO1COW"]])
       if (any(pub)) h[pub, `:=`(P1 = P0, d = 0)]
     }
@@ -459,6 +460,7 @@ eo_drop_probs <- function(h, dW, kappa, firm_dw = NULL, public_freeze = FALSE, f
   h[, P1 := stats::plogis(stats::qlogis(P0) + kappa * dWbar)]
   h[, d := pmax(0, 1 - P1 / P0)]
   if (isTRUE(public_freeze) && !is.null(firms)) {
+    if (!"PEIO1COW" %in% names(h)) stop("eo_drop_probs: PEIO1COW column required when offer_public_freeze = TRUE.", call. = FALSE)
     pub <- eo_public_mask(h$pid, firms, peio1cow = h[["PEIO1COW"]])
     if (any(pub)) h[pub, `:=`(P1 = P0, d = 0)]
   }
@@ -572,6 +574,7 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
         nhp[, P1 := plogis(qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
         nhp[, g := pmin(1, prm$offer_gain_scale * pmax(0, (P1 - P0) / (1 - P0)))]
         if (isTRUE(prm$offer_public_freeze)) {
+          if (!"PEIO1COW" %in% names(nhp)) stop("eo_scenario: PEIO1COW column required when offer_public_freeze = TRUE.", call. = FALSE)
           pub_nh <- eo_public_mask(nhp$pid, firms, peio1cow = nhp[["PEIO1COW"]])
           if (any(pub_nh)) nhp[pub_nh, `:=`(P1 = P0, g = 0)]
         }

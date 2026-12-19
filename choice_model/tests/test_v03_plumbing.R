@@ -107,7 +107,7 @@ exp_eq_1 <- (8 * (-350) + (-100)) / 9
 ok(abs(fc_hisim[1] - exp_hisim_1) < 1e-10 && abs(fc_eq[1] - exp_eq_1) < 1e-10,
    "eo_firm_changes matches analytical hisim2 and equal-weight coworker averages")
 
-h_syn <- data.table(src = "s", row = 1:4, pid = w_syn$pid, wgt = 1, firm_size = w_syn$size, P0 = w_syn$P0)
+h_syn <- data.table(src = "s", row = 1:4, pid = w_syn$pid, wgt = 1, firm_size = w_syn$size, P0 = w_syn$P0, PEIO1COW = c(4L, 4L, 4L, 1L))
 hd_open <- eo_drop_probs(h_syn, dw_syn, prm0$offer_kappa_size, firm_dw = fc_hisim, public_freeze = FALSE, firms = firms_syn)
 hd_froz <- eo_drop_probs(h_syn, dw_syn, prm0$offer_kappa_size, firm_dw = fc_hisim, public_freeze = TRUE, firms = firms_syn)
 ok(hd_open[4, d] > 0 && hd_froz[4, d] == 0 && hd_froz[4, P1] == hd_froz[4, P0] &&

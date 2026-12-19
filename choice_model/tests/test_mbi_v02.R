@@ -232,6 +232,8 @@ ok(is.finite(lg$ptc$change_B) && is.finite(lg$mbi$net_federal_B) && is.finite(lg
    lg$esi$revenue_gain_B, lg$esi$voluntary_employer_gain_B, lg$esi$voluntary_employee_gain_B, lg$esi$offer_change_gain_B, bhp_chg, lg$net_federal_B))
 
 # Cross-implementation check vs core ledger_compute() at buy-in inactive and perturbed fac = 1.05
+# Note: runs with offers = NULL (dv = NULL); the active-offer dv0 split is verified separately by the
+# decomposition identity (b) and zero-offer dv0 check below.
 e_core_105 <- eval_both(bc$S, bc$F, pc, cl26, 1.05)
 ss_core <- list(S = bc$S, F = bc$F, V0 = bc$V0)
 lc_105 <- ledger_compute(bc, ss_core, e_core_105, tier_factor(1.05), NULL, cl26)
@@ -252,7 +254,7 @@ av_cov <- vapply(c("ffs_bare", "ffs_medigap", "ma_integrated"), function(dz) {
   mbi_av_5564(bc, cm_params_from_config("choice_model/config/v02_literature.R", mbi_on = TRUE, mbi_design = dz, mbi_ma_util = 1.0, mbi_av_basis = "covered"))
 }, numeric(1))
 av_exp <- c(ffs_bare = 0.791, ffs_medigap = 0.918, ma_integrated = 0.824)
-ok(max(abs(av_cov - av_exp)) < 0.002,
+ok(max(abs(av_cov - av_exp)) < 6e-4,
    sprintf("covered AV 55-64 matches v0.2.4 consensus: bare=%.3f (0.791), medigap=%.3f (0.918), ma=%.3f (0.824)",
            av_cov[["ffs_bare"]], av_cov[["ffs_medigap"]], av_cov[["ma_integrated"]]))
 

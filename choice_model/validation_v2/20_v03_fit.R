@@ -381,45 +381,14 @@ if (run_part %in% c("ladder", "all")) {
     kappa_1000p = c(kap3a$kappa[[3]], kap3b$kappa[[3]], kap_unm$kappa[[3]], kap_all$kappa[[3]])
   ), file.path(out_dir, "afg_kappa_modes.csv"))
 
-  # Write candidate config file (cm_read_config permits only preset and overrides)
-  cfg <- eval(parse(v025_cfg_path))
-  ov <- cfg$overrides
-  ov$mu <- c(UN = 1, MCD = 1, ESI = 1, MKT = 0.35, OFF = 0.35)
-  ov$mu_family <- c(UN = 1, PUB = 0.5, ESI = 0.5, MKT = 0.35, OFF = 0.35)
-  ov$mcd_oop_share <- 0.0291
-  ov$esi_plan <- list(D = 1733, c1 = 0.20, M = 4573)
-  ov$esi_prem_growth_2026 <- 1.050
-  ov$esi_contrib_growth_2026 <- c(single = 1672 / 1440, family = 7471 / 6850)
-  ov$shifter_age_cuts <- V025_CUTS
-  ov$shifter_age_cuts_groups <- c("MKT", "ESI")
-  ov$shifter_pool_adjacent <- TRUE
-  ov$beta_single_2021 <- NULL; ov$beta_family_2021 <- NULL
-  ov$beta_age_knots <- V025_TB$knot
-  ov$beta_age_values <- unname(exp(fit3a$x[1:7]))
-  ov$beta_age_form <- "linear"
-  ov$beta_family_rule <- "adult_mean"
-  ov$beta_fpl_eta <- unname(fit3a$x[8])
-  ov$beta_fpl_ref <- 214.2
-  ov$beta_fpl_lo <- 138
-  ov$beta_fpl_hi <- 400
-  ov$offer_kappa_size <- c(lt25 = kap3b$kappa[[1]], s25_99 = kap3b$kappa[[1]], s100_999 = kap3b$kappa[[2]], s1000p = kap3b$kappa[[3]])
-  ov$offer_public_freeze <- TRUE
-  ov$mbi_av_basis <- "covered"
-  ov$po_solver <- "anderson"
-  cfg$overrides <- ov
-  cand_path <- file.path(out_dir, "v03_literature_candidate.R")
-  dput(cfg, cand_path, control = c("keepNA", "keepInteger", "niceNames", "showAttributes", "digits17"))
-  stopifnot(is.list(cm_params_from_config(cand_path)))
-
   # Disclose fpl_proj_base vs annual fpl log-beta difference (t5w non-blocking #1)
   lnb_diff <- function(f1, f2, prm_x) abs(log(cm_beta_fpl_mult(f1, prm_x)) - log(cm_beta_fpl_mult(f2, prm_x)))
   ds_all <- lnb_diff(bc3a$S$d$fpl_proj_base, bc3a$S$d$fpl, prm3c)
   df_all <- lnb_diff(bc3a$F$fam$hiu$fpl_proj_base, bc3a$F$fam$hiu$fpl, prm3c)
   w_all_pop <- c(bc3a$S$d$wgt, bc3a$F$fam$hiu$W)
   d_all_pop <- c(ds_all, df_all)
-  d_tb_s <- ds_all[frozen_ref$s_idx]
-  d_tb_f <- df_all[frozen_ref$m_h]
-  d_tb <- c(d_tb_s, d_tb_f); w_tb <- c(frozen_ref$s_w, frozen_ref$m_w)
+  d_tb <- c(ds_all[frozen_ref$s_idx], df_all[frozen_ref$m_h])
+  w_tb <- c(frozen_ref$s_w, frozen_ref$m_w)
   fwrite(data.table(
     universe = c("tebaldi_mkt_weighted", "full_modeled_pop"),
     wmean_abs_dlnbeta = c(stats::weighted.mean(d_tb, w_tb), stats::weighted.mean(d_all_pop, w_all_pop)),
@@ -427,12 +396,13 @@ if (run_part %in% c("ladder", "all")) {
     share_nonzero = c(sum(w_tb[d_tb > 1e-12]) / sum(w_tb), sum(w_all_pop[d_all_pop > 1e-12]) / sum(w_all_pop))
   ), file.path(out_dir, "fpl_proj_vs_annual_beta_diag.csv"))
 
-  # Verify & assert hard stop rules (prereg Section 6.2)
+  # Verify & assert hard stop rules BEFORE exporting candidate config (prereg Section 6.2)
   thin3 <- v03_thin_mkt_share(bc3a$S, bc3a$F, prm3c)
   z3 <- v03_z(m3a$m, frozen_ref)
   max_tb_gap <- max(abs(m3a$m[V025_TB$moment] - V025_TB$target))
   max_afg_rel <- max(abs((kap3b$moments - offer_spec$target) / offer_spec$target))
   gates <- c(
+    solver_conv = fit3a$stop_reason %in% c("converged", "converged_tol") && identical(kap3b$convergence, 0L),
     tb_age_conv = max_tb_gap < 0.02,
     inc_slope_conv = abs(z3[["tb_inc_slope"]]) < 0.5,
     commcare_conv = abs(z3[["commcare"]]) < 2.0,
@@ -467,6 +437,36 @@ if (run_part %in% c("ladder", "all")) {
   writeLines(sr, file.path(out_dir, "status.log"))
   cat(paste(sr, collapse = "\n"), "\n")
   if (!all(gates)) stop("Hard stop rule(s) FAILED: ", paste(names(gates)[!gates], collapse = ", "), call. = FALSE)
+
+  # Write candidate config file only after every hard stop rule passes (cm_read_config permits only preset and overrides)
+  cfg <- eval(parse(v025_cfg_path))
+  ov <- cfg$overrides
+  ov$mu <- c(UN = 1, MCD = 1, ESI = 1, MKT = 0.35, OFF = 0.35)
+  ov$mu_family <- c(UN = 1, PUB = 0.5, ESI = 0.5, MKT = 0.35, OFF = 0.35)
+  ov$mcd_oop_share <- 0.0291
+  ov$esi_plan <- list(D = 1733, c1 = 0.20, M = 4573)
+  ov$esi_prem_growth_2026 <- 1.050
+  ov$esi_contrib_growth_2026 <- c(single = 1672 / 1440, family = 7471 / 6850)
+  ov$shifter_age_cuts <- V025_CUTS
+  ov$shifter_age_cuts_groups <- c("MKT", "ESI")
+  ov$shifter_pool_adjacent <- TRUE
+  ov$beta_single_2021 <- NULL; ov$beta_family_2021 <- NULL
+  ov$beta_age_knots <- V025_TB$knot
+  ov$beta_age_values <- unname(exp(fit3a$x[1:7]))
+  ov$beta_age_form <- "linear"
+  ov$beta_family_rule <- "adult_mean"
+  ov$beta_fpl_eta <- unname(fit3a$x[8])
+  ov$beta_fpl_ref <- 214.2
+  ov$beta_fpl_lo <- 138
+  ov$beta_fpl_hi <- 400
+  ov$offer_kappa_size <- c(lt25 = kap3b$kappa[[1]], s25_99 = kap3b$kappa[[1]], s100_999 = kap3b$kappa[[2]], s1000p = kap3b$kappa[[3]])
+  ov$offer_public_freeze <- TRUE
+  ov$mbi_av_basis <- "covered"
+  ov$po_solver <- "anderson"
+  cfg$overrides <- ov
+  cand_path <- file.path(out_dir, "v03_literature_candidate.R")
+  dput(cfg, cand_path, control = c("keepNA", "keepInteger", "niceNames", "showAttributes", "digits17"))
+  stopifnot(is.list(cm_params_from_config(cand_path)))
   rm(skel2, bc2, bc3a, bc3b, bc3c); invisible(gc())
 }
 

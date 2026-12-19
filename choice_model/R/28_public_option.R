@@ -461,7 +461,7 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
         if (done) break
       }
       last_gap <<- gap; last_it <<- it
-      if (!done) { flag <<- TRUE; warning(sprintf("solve_premiums_silver_po: inner CSR load loop did not converge in %d iterations at phi_std=%.5f (gap %.2e).", po$inner_maxit, phis, gap), call. = FALSE) }
+      if (!done) { flag <<- TRUE; any_cap_hit <<- TRUE; warning(sprintf("solve_premiums_silver_po: inner CSR load loop did not converge in %d iterations at phi_std=%.5f (gap %.2e).", po$inner_maxit, phis, gap), call. = FALSE) }
     }
     if (verbose) cat(sprintf("  po silver loop: phi_std %.5f, load %.4f, public load %.4f -> Rstd/Rstd0 %.5f\n", phis, L, Lq, cp$Rstd / b0$Rstd))
     cp$Rstd / b0$Rstd - phis
@@ -476,7 +476,8 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
   e <- eval_fun(S, F, prm, sched, f)
   e$phi <- f[["S"]]; e$phi_std <- r$root; e$csr_load <- L; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- r$iter
   e$po$L_po <- Lq; e$po$converged <- if (identical(solver, "anderson")) (!flag && !any_cap_hit) else !flag; e$po$inner_gap <- last_gap
-  if (identical(solver, "anderson")) { e$po$inner_iter <- last_it; e$po$any_cap_hit <- any_cap_hit }
+  e$po$any_cap_hit <- any_cap_hit
+  if (identical(solver, "anderson")) e$po$inner_iter <- last_it
   e
 }
 

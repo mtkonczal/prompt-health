@@ -7,7 +7,9 @@ args <- commandArgs(TRUE)
 if ("--calibration=A" %in% args) stop("Calibration A was retired (v0.2.2) and its config removed; v0.2.5 removed the option.")
 use_a <- FALSE
 args <- setdiff(args, "--calibration=A")
-config <- if (use_a) "choice_model/config/v02_anchored_2026.R" else "choice_model/config/v02_literature.R"
+cfg_arg <- grep("^--config=", args, value = TRUE)
+config <- if (length(cfg_arg)) sub("^--config=", "", cfg_arg[1]) else "choice_model/config/v02_literature.R"
+args <- setdiff(args, cfg_arg)
 digest <- sub("[.]R$", ".sha256", config)
 docs <- file.path("docs/research/preregistrations", c("prospective_2027_decisions.md", "prospective_2027_expectations.md",
                                                     if (use_a) c("calibration_a_decisions.md", "calibration_a_expectations.md")))

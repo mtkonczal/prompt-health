@@ -131,6 +131,13 @@ $$\beta_{\text{HIU}}(h) = \beta_{\text{age,HIU}}(h) \cdot \left(\frac{\text{clam
 
 Note: Under `(clamp(fpl_proj_base, 138, 400) / 214.2)^eta` with $\eta \approx 0.75\text{--}0.85$, $\beta$ falls ~28%-32% at `<=138% FPL` and rises ~1.6x-1.7x at `>=400% FPL`.
 
+> **Pre-Held-Out / Pre-Tier-2 Magnitude Addendum (2026-12-19, post-Phase 3 Tier 1 fit, prior to any held-out or Tier 2 run, per Claude Opus 5.5 audit):** The note above assumed the 7 age knots remained fixed at v0.2.5 levels when $\eta$ turned on. In the converged Tier 1 joint fit (`eta = 0.8767`, SE `0.0585`), the 7 age knots rose `+26%` to `+31%` at `fpl_ref = 214.2` (from `33.52..25.59` at Rung 2 to `42.85..32.23` at Rung 3a) because the enrollment-weighted harmonic mean of `(fpl / 214.2)^0.8767` in Tebaldi's sample is below 1. Net realized $\beta$ relative to Rung 2 (`v0.2.5` age scale):
+> - At `<=138% FPL`: multiplier `0.680 x 1.28 ≈ 0.87x` (`-11%` to `-14%`, NOT `-28%` to `-32%`).
+> - Crossover vs. v0.2.5: **`~162% FPL`** (households above `162% FPL`, including most ESI workers, are *more* price-sensitive than in v0.2.5).
+> - At `>=400% FPL`: multiplier `1.729 x 1.28 ≈ 2.21x` (`+118%` to `+126%`, NOT `1.6x-1.7x`).
+>
+> All pre-committed expected directions in the table below remain unchanged and are graded as committed; note that the child crowd-out lowering mechanism at `<=138% FPL` is substantially weaker than initially anticipated, while `>400% FPL` and ESI worker sensitivity above `162% FPL` are stronger.
+
 | Metric | Category / Tag | v0.2.5 | Expected Direction in Core v0.3 | Mechanism |
 |---|---|---:|---|---|
 | Tebaldi Table 3 row 4 (Silver own-prem elasticity, 7 ages) | Held-out literature | `-1.58%` to `-0.61%` (vs. `-2.48%` to `-1.49%`) | **Stronger (more negative), closer to Tebaldi** | Lower `mu["MKT"] = 0.35` raises within-Marketplace tier substitution |
