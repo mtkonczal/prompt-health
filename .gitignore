@@ -44,20 +44,7 @@ references/**/page_files/
 references/**/*_files/
 
 # --- Large per-run unit tables and runtime outputs in choice_model/output/ (regenerable; curated tables live in results/) ---
-choice_model/output/**/*.rds
-choice_model/output/**/*.csv
-choice_model/output/**/*.log
-choice_model/output/**/*.txt
-choice_model/output/**/*.progress
-choice_model/output/**/*.time
-choice_model/output/**/*.done
-choice_model/output/**/DONE
-choice_model/output/**/*.sh
-choice_model/output/**/*.md
-choice_model/output/**/*.png
-choice_model/output/logs/
-choice_model/output/phase1-gates-*/
-choice_model/output/phase2-gates-*/
+choice_model/output/
 
 # --- Base-file ephemeral check & seed-noise outputs ---
 base_file/output/chk/
