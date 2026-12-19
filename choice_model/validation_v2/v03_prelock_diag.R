@@ -97,8 +97,10 @@ stopifnot(abs(d_ins - r3c_lad$eptc_d_ins_m) < 1e-10, abs(d_esi - r3c_lad$eptc_d_
 fpl_r3c <- dcast(c_all[band != "ALL"], band ~ group, value.var = "change")
 fpl_r3c[, `:=`(rung = "R3c_v03", d_insured_m = -UN)]
 
-# Offers lost 4-way split using res3$offers$holders
-h_res <- copy(res3$offers$holders)
+# Offers lost 4-way split using res3$offers$drop_vectors mapped onto bc3$holders
+dv3 <- res3$offers$drop_vectors
+h_res <- eo_firm_rates(copy(bc3$holders), firms)
+h_res[, d := ifelse(src == "s", dv3$ds[row], ifelse(src == "f1", dv3$d1[row], dv3$d2[row]))]
 j_f <- match(h_res$pid, firms$workers$pid)
 h_res[, matched_firms := !is.na(j_f)]
 h_res[, private_firms := ifelse(matched_firms, firms$workers$private[j_f] %in% TRUE, NA)]

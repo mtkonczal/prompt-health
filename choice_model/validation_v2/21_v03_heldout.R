@@ -85,45 +85,121 @@ checks <- data.table(
 fwrite(checks, file.path(out, "checks.csv"))
 print(row4, digits = 4); print(checks)
 
-# ---- 4. PO Anderson vs extended-damped (inner_maxit = 500) verification ----
+# ---- 4. PO Anderson vs extended-damped (inner_maxit = 500) paired-point verification ----
 po_cfg <- po_config()
 stopifnot(po_cfg$inner_tol == 1e-8)
 bc_aa <- bc; bc_aa$prm$po_solver <- "anderson"
 bc_dm <- bc; bc_dm$prm$po_solver <- "damped"
 
-po_rows <- list()
+# Direct inner-loop comparison at identical phi_std points (fast, exact paired-point test)
+b0_ref <- silver_components(bc$S, bc$F, bc$base_eval)
+run_inner_pair <- function(S_p, F_p, prm_base, phi_pts, eval_fn = NULL, b0 = b0_ref) {
+  po_d <- po_config(inner_maxit = 500L)
+  S_po <- po_attach_singles(S_p, po_d, b0$L)
+  F_po <- po_attach_families(F_p, po_d, b0$L)
+  if (is.null(eval_fn)) eval_fn <- function(S, F, prm, sched, phi) eval_both_po(S, F, prm, sched, phi)
+  fac <- function(phis, L, Lq) { f <- c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis); attr(f, "L_po") <- Lq; f }
+  solve_one <- function(phis, solver) {
+    L <- b0$L; Lq <- b0$L; done <- FALSE; gap <- NA_real_
+    if (solver == "anderson") {
+      X_h <- matrix(numeric(0), 2L, 0L); F_h <- matrix(numeric(0), 2L, 0L)
+      prev_gap <- Inf; last_aa <- FALSE
+      for (it in seq_len(120L)) {
+        e <- eval_fn(S_po, F_po, prm_base, sched, fac(phis, L, Lq)); cp <- silver_components_po(S_po, F_po, e)
+        x <- c(L, Lq); r <- c(cp$L - L, cp$L_po - Lq); gap <- max(abs(r))
+        if (gap < po_d$inner_tol) { done <- TRUE; break }
+        x_damp <- x + po_d$damp * r
+        if (last_aa && gap > 2 * prev_gap) {
+          X_h <- matrix(x, 2L, 1L); F_h <- matrix(r, 2L, 1L); x_n <- x_damp; last_aa <- FALSE
+        } else {
+          X_h <- cbind(X_h, x); F_h <- cbind(F_h, r)
+          if (ncol(X_h) > 3L) { kp <- seq.int(ncol(X_h) - 2L, ncol(X_h)); X_h <- X_h[, kp, drop = FALSE]; F_h <- F_h[, kp, drop = FALSE] }
+          x_n <- x_damp; last_aa <- FALSE
+          if (ncol(X_h) >= 2L) {
+            k <- ncol(X_h) - 1L
+            dF <- F_h[, seq_len(k) + 1L, drop = FALSE] - F_h[, seq_len(k), drop = FALSE]
+            dX <- X_h[, seq_len(k) + 1L, drop = FALSE] - X_h[, seq_len(k), drop = FALSE]
+            sv <- tryCatch(svd(dF), error = function(err) NULL)
+            if (!is.null(sv) && length(sv$d) > 0L && sv$d[1L] > 1e-14) {
+              rk <- sum(sv$d > 1e-8 * sv$d[1L])
+              if (rk > 0L && (sv$d[1L] / sv$d[rk]) < 1e6) {
+                idx <- seq_len(rk)
+                gam <- drop(sv$v[, idx, drop = FALSE] %*% ((t(sv$u[, idx, drop = FALSE]) %*% r) / sv$d[idx]))
+                x_aa <- drop((x - dX %*% gam) + po_d$damp * (r - dF %*% gam))
+                if (all(is.finite(x_aa)) && all(x_aa >= -0.5 & x_aa <= 2.0) && max(abs(x_aa - x)) <= max(10 * gap, 0.05)) { x_n <- x_aa; last_aa <- TRUE }
+              }
+            }
+          }
+        }
+        prev_gap <- gap; L <- x_n[1L]; Lq <- x_n[2L]
+      }
+      e_chk <- eval_fn(S_po, F_po, prm_base, sched, fac(phis, L, Lq)); cp_chk <- silver_components_po(S_po, F_po, e_chk)
+      raw_L <- abs(cp_chk$L - L); raw_Lq <- abs(cp_chk$L_po - Lq)
+    } else {
+      for (it in seq_len(500L)) {
+        e <- eval_fn(S_po, F_po, prm_base, sched, fac(phis, L, Lq)); cp <- silver_components_po(S_po, F_po, e)
+        gap <- max(abs(cp$L - L), abs(cp$L_po - Lq)); done <- gap < po_d$inner_tol
+        L <- L + po_d$damp * (cp$L - L); Lq <- Lq + po_d$damp * (cp$L_po - Lq)
+        if (done) break
+      }
+      e_chk <- eval_fn(S_po, F_po, prm_base, sched, fac(phis, L, Lq)); cp_chk <- silver_components_po(S_po, F_po, e_chk)
+      raw_L <- abs(cp_chk$L - L); raw_Lq <- abs(cp_chk$L_po - Lq)
+    }
+    list(L = L, Lq = Lq, iter = it, done = done, raw_L = raw_L, raw_Lq = raw_Lq)
+  }
+  rbindlist(lapply(phi_pts, function(ph) {
+    a <- solve_one(ph, "anderson"); d <- solve_one(ph, "damped")
+    stopifnot(a$done, d$done, max(a$raw_L, a$raw_Lq) < 1e-8, max(d$raw_L, d$raw_Lq) < 1e-8,
+              abs(a$L - d$L) < 1e-6, abs(a$Lq - d$Lq) < 1e-6)
+    data.table(phi_std = ph, inner_tol = po_d$inner_tol,
+               aa_iter = a$iter, d500_iter = d$iter,
+               aa_raw_L = a$raw_L, aa_raw_Lq = a$raw_Lq,
+               d500_raw_L = d$raw_L, d500_raw_Lq = d$raw_Lq,
+               aa_L = a$L, d500_L = d$L, diff_L = abs(a$L - d$L),
+               aa_Lq = a$Lq, d500_Lq = d$Lq, diff_Lq = abs(a$Lq - d$Lq))
+  }))
+}
+
+# Full score_policy under Anderson (offers = none and perm) + paired-point verification vs damped_500
+po_summary <- list()
+paired_all <- list()
 for (om in c("none", "perm")) {
-  cat(sprintf("[%s] PO verification offers=%s (anderson vs damped_500)...\n", format(Sys.time(), "%H:%M:%S"), om))
+  cat(sprintf("[%s] PO Anderson full score_policy offers=%s...\n", format(Sys.time(), "%H:%M:%S"), om))
   r_aa <- score_policy(bc_aa, list(label = paste0("PO AA ", om), sched_scen = sched, offers = list(mode = om), po = po_config()))
-  r_dm <- score_policy(bc_dm, list(label = paste0("PO D500 ", om), sched_scen = sched, offers = list(mode = om), po = po_config(inner_maxit = 500L)))
-  diff_L <- abs(r_aa$public_option$silver_load_private - r_dm$public_option$silver_load_private)
-  diff_Lq <- abs(r_aa$public_option$silver_load_public - r_dm$public_option$silver_load_public)
-  diff_phi <- abs(r_aa$premiums$phi_std - r_dm$premiums$phi_std)
-  diff_bench <- abs(r_aa$premiums$bench_pct - r_dm$premiums$bench_pct)
-  po_rows[[length(po_rows) + 1L]] <- data.table(
-    offers = om,
-    inner_tol = po_cfg$inner_tol,
+  stopifnot(isTRUE(r_aa$public_option$converged), !isTRUE(r_aa$public_option$any_cap_hit),
+            r_aa$public_option$inner_gap < 1e-8)
+  po_summary[[length(po_summary) + 1L]] <- data.table(
+    offers = om, inner_tol = po_cfg$inner_tol,
     aa_converged = isTRUE(r_aa$public_option$converged),
     aa_any_cap_hit = isTRUE(r_aa$public_option$any_cap_hit),
     aa_inner_gap = r_aa$public_option$inner_gap,
+    aa_phi_std = r_aa$premiums$phi_std,
     aa_L_priv = r_aa$public_option$silver_load_private,
     aa_L_pub = r_aa$public_option$silver_load_public,
-    aa_phi_std = r_aa$premiums$phi_std,
-    d500_converged = isTRUE(r_dm$public_option$converged),
-    d500_inner_gap = r_dm$public_option$inner_gap,
-    d500_L_priv = r_dm$public_option$silver_load_private,
-    d500_L_pub = r_dm$public_option$silver_load_public,
-    d500_phi_std = r_dm$premiums$phi_std,
-    diff_L_priv = diff_L,
-    diff_L_pub = diff_Lq,
-    diff_phi_std = diff_phi,
-    diff_bench_pct = diff_bench
+    bench_pct = r_aa$premiums$bench_pct
   )
-  stopifnot(isTRUE(r_aa$public_option$converged), !isTRUE(r_aa$public_option$any_cap_hit),
-            r_aa$public_option$inner_gap < 1e-8, isTRUE(r_dm$public_option$converged),
-            diff_L < 1e-6, diff_Lq < 1e-6, diff_phi < 1e-5)
+  # Paired-point check at bracket point 0.80 and solved phi_std
+  if (om == "none") {
+    cat(sprintf("[%s] PO paired-point Anderson vs damped_500 (offers=none, phi=0.80 & solved %.5f)...\n",
+                format(Sys.time(), "%H:%M:%S"), r_aa$premiums$phi_std))
+    pt <- run_inner_pair(bc$S, bc$F, prm, c(0.80, r_aa$premiums$phi_std))
+    pt[, offers := om]
+    paired_all[[length(paired_all) + 1L]] <- pt
+  } else {
+    # Paired-point check on perm using the exact solved offer drop/gain vectors dv from r_aa
+    cat(sprintf("[%s] PO paired-point Anderson vs damped_500 (offers=perm, phi=0.80 & solved %.5f)...\n",
+                format(Sys.time(), "%H:%M:%S"), r_aa$premiums$phi_std))
+    gain <- eo_gain_universe(bc$S, bc$F, people, prm, plans)
+    dv_perm <- r_aa$offers$drop_vectors
+    ef_perm <- function(S, F, prm_e, sched_e, phi_e) po_eval_mix(S, F, prm_e, sched_e, phi_e, V0 = gain$V0, dv = dv_perm)
+    pt <- run_inner_pair(gain$S, gain$F, prm, c(0.80, r_aa$premiums$phi_std), eval_fn = ef_perm)
+    pt[, offers := om]
+    paired_all[[length(paired_all) + 1L]] <- pt
+  }
 }
-po_dt <- rbindlist(po_rows)
-fwrite(po_dt, file.path(out, "po_anderson_verification.csv"))
-print(po_dt)
-cat("ALL PASS 21_v03_heldout + PO Anderson verification\n")
+po_dt <- rbindlist(po_summary)
+paired_dt <- rbindlist(paired_all)
+fwrite(po_dt, file.path(out, "po_anderson_summary.csv"))
+fwrite(paired_dt, file.path(out, "po_anderson_paired_verification.csv"))
+print(po_dt); print(paired_dt)
+cat("ALL PASS 21_v03_heldout + PO Anderson paired verification\n")

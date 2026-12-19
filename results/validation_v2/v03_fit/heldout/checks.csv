@@ -1,0 +1,5 @@
+check,value,band
+tebaldi_row4_young_old_ratio_tebaldi,1.46862651030162,""
+tebaldi_row4_young_old_ratio_prompt,2.19836913889632,""
+worker_esi_takeup,-0.086485028714387,"[-0.10, -0.03] (Cutler 2002 et al.)"
+child_chip_crowdout,0.528338655276959,"[0.25, 0.55] (Dubay-Kenney; Gruber-Simon)"

@@ -132,7 +132,32 @@ Cf_hand <- fm_premiums(bc$F$fam, pc, cl26, factor = 1)$C[hf, "UN"] + Pp * length
 ok(length(hs_all) > 0 && !is.na(jf) && max(abs(B$MF$mom$UN$O[jf, ] - Of_hand)) < 1e-8 && abs(e1$fv$C[jf, "UN"] - Cf_hand) < 1e-8,
    sprintf("hand check, family HIU %d (%d members, column UN): summed Medicare OOP in all %d draws matches; net premium $%.0f = %d x P (no credit)",
            hf, length(mi), ncol(Sp1), Cf_hand, length(mi)))
-rm(e9, e0, e1, cv0, cv1, B, MF, d); invisible(gc())
+# Non-tautological MBI ledger checks (offers=none + cross-impl vs core ledger_compute at active=FALSE, fac=1.05)
+# Note: cross-impl runs with offers = NULL (dv = NULL); the active-offer dv0 split is verified below by the
+# decomposition identity (b) and zero-offer dv0 check.
+lg_none <- mbi_ledger(B, mbi_eval(B, 1, B$P_pop, active = TRUE), mbi_eval(B, 1, 0, active = FALSE))
+ok(abs(lg_none$esi$offer_change_gain_B) < 1e-12,
+   sprintf("ledger (offers=none): offer_change_gain_B = %.1e (exact 0)", lg_none$esi$offer_change_gain_B))
+# Cross-implementation check vs core ledger_compute() at buy-in inactive and perturbed fac = 1.05
+# Note: mbi_ledger() always uses budget_split = TRUE (OASDI wage-base cap for on/off-budget split),
+# so we compare against ledger_compute() with ledger_esi_budget_split = TRUE on the same basis.
+# Runs with offers = NULL (dv = NULL); the active-offer dv0 split is verified below by identity (b) and zero-offer dv0 check.
+e_core_105 <- eval_both(bc$S, bc$F, pc, cl26, 1.05)
+ss_core <- list(S = bc$S, F = bc$F, V0 = bc$V0)
+bc_split <- bc; bc_split$prm$ledger_esi_budget_split <- TRUE
+lc_105 <- ledger_compute(bc_split, ss_core, e_core_105, tier_factor(1.05), NULL, cl26)
+e_mbi_105 <- mbi_eval(B, tier_factor(1.05), 0, active = FALSE)
+e_mbi_100 <- mbi_eval(B, tier_factor(1), 0, active = FALSE)
+lm_105 <- mbi_ledger(B, e_mbi_105, e_mbi_100)
+d_ptc <- abs(lm_105$ptc$change_B - lc_105$ptc$change$total_B)
+d_mcd <- abs(lm_105$medicaid_change_B - lc_105$medicaid$change_B)
+d_esi <- abs(lm_105$esi$revenue_gain_B - lc_105$esi$revenue_gain_B)
+d_bhp <- abs(sum(lm_105$bhp_1332$change) - sum(lc_105$bhp_1332$change))
+d_net <- abs(lm_105$net_federal_B - lc_105$net_change_B)
+ok(max(d_ptc, d_mcd, d_esi, d_bhp, d_net) < 1e-9,
+   sprintf("cross-impl vs ledger_compute() at active=FALSE, fac=1.05: max |diff| %.2e (PTC %.1e, MCD %.1e, ESI %.1e, BHP %.1e, Net %.1e)",
+           max(d_ptc, d_mcd, d_esi, d_bhp, d_net), d_ptc, d_mcd, d_esi, d_bhp, d_net))
+rm(e9, e0, e1, cv0, cv1, B, MF, d, lg_none, e_core_105, ss_core, lc_105, e_mbi_105, e_mbi_100, lm_105); invisible(gc())
 
 # ---- 5. employer offers ----
 Bo <- mbi_setup(bc, pm, cl26, offers = "perm")
@@ -212,15 +237,7 @@ eo1 <- mbi_eval(Bo, 1, Bo$P_pop, active = TRUE, dv = od$dv); ref0 <- mbi_eval(Bo
 ok(max(abs(rowSums(eo1$sP) - 1)) < 1e-10 && max(abs(rowSums(eo1$fP) - 1)) < 1e-10 && eo1$pool[["persons"]] > 0, "priced in with offer drops: valid probabilities, positive take-up")
 c1 <- mbi_coverage(Bo, eo1); c0 <- mbi_coverage(Bo, ref0)
 ok(abs(sum(c1$total) - sum(c0$total)) < 1e-8, "priced in with offer drops: coverage conserved")
-# Non-tautological MBI ledger checks (referee item 2 & 7):
-# (a) offers=none: offer_change_gain_B == 0 identically;
-# (b) offers=perm: revenue_gain_B == voluntary_employer + voluntary_employee + offer_change_gain_B;
-# (c) cross-implementation: at buy-in inactive and perturbed fac = 1.05, mbi_ledger() matches ledger_compute() on PTC, MCD, ESI, BHP/1332;
-# (d) covered-benefit AV pinned to v0.2.4 consensus table (ffs_bare 0.791, ffs_medigap 0.918, ma_integrated 0.824).
-lg_none <- mbi_ledger(B, mbi_eval(B, 1, B$P_pop, active = TRUE), mbi_eval(B, 1, 0, active = FALSE))
-ok(abs(lg_none$esi$offer_change_gain_B) < 1e-12,
-   sprintf("ledger (offers=none): offer_change_gain_B = %.1e (exact 0)", lg_none$esi$offer_change_gain_B))
-
+# Non-tautological MBI ledger checks (offers=perm decomposition + covered AV + zero-offer dv0 check)
 lg <- mbi_ledger(Bo, eo1, ref0)
 bhp_chg <- if (!is.null(lg$bhp_1332)) sum(lg$bhp_1332$change) else 0
 esi_decomp <- lg$esi$voluntary_employer_gain_B + lg$esi$voluntary_employee_gain_B + lg$esi$offer_change_gain_B
@@ -230,24 +247,6 @@ ok(is.finite(lg$ptc$change_B) && is.finite(lg$mbi$net_federal_B) && is.finite(lg
    abs((lg$net_federal_B - lg$on_budget_net_B) - (-lg$esi$off_budget_gain_B)) < 1e-10,
    sprintf("ledger (offers=perm): ESI gain %+.2fB = vol_er(%+.2f) + vol_ee(%+.2f) + offers(%+.2f); BHP/1332 %+.2fB; net %+.2fB",
    lg$esi$revenue_gain_B, lg$esi$voluntary_employer_gain_B, lg$esi$voluntary_employee_gain_B, lg$esi$offer_change_gain_B, bhp_chg, lg$net_federal_B))
-
-# Cross-implementation check vs core ledger_compute() at buy-in inactive and perturbed fac = 1.05
-# Note: runs with offers = NULL (dv = NULL); the active-offer dv0 split is verified separately by the
-# decomposition identity (b) and zero-offer dv0 check below.
-e_core_105 <- eval_both(bc$S, bc$F, pc, cl26, 1.05)
-ss_core <- list(S = bc$S, F = bc$F, V0 = bc$V0)
-lc_105 <- ledger_compute(bc, ss_core, e_core_105, tier_factor(1.05), NULL, cl26)
-e_mbi_105 <- mbi_eval(B, tier_factor(1.05), 0, active = FALSE)
-e_mbi_100 <- mbi_eval(B, tier_factor(1), 0, active = FALSE)
-lm_105 <- mbi_ledger(B, e_mbi_105, e_mbi_100)
-d_ptc <- abs(lm_105$ptc$change_B - lc_105$ptc$change$total_B)
-d_mcd <- abs(lm_105$medicaid_change_B - lc_105$medicaid$change_B)
-d_esi <- abs(lm_105$esi$revenue_gain_B - lc_105$esi$revenue_gain_B)
-d_bhp <- abs(sum(lm_105$bhp_1332$change) - sum(lc_105$bhp_1332$change))
-d_net <- abs(lm_105$net_federal_B - lc_105$net_change_B)
-ok(max(d_ptc, d_mcd, d_esi, d_bhp, d_net) < 1e-9,
-   sprintf("cross-impl vs ledger_compute() at active=FALSE, fac=1.05: max |diff| %.2e (PTC %.1e, MCD %.1e, ESI %.1e, BHP %.1e, Net %.1e)",
-           max(d_ptc, d_mcd, d_esi, d_bhp, d_net), d_ptc, d_mcd, d_esi, d_bhp, d_net))
 
 # Covered-benefit AV check against v0.2.4 consensus table (mbi_ma_util = 1.0)
 av_cov <- vapply(c("ffs_bare", "ffs_medigap", "ma_integrated"), function(dz) {

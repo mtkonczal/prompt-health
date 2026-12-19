@@ -1030,7 +1030,11 @@ mbi_ledger <- function(B, e, ref) {
   std <- function(x) list(sP = x$sP[, cm_alts, drop = FALSE], fP = x$fP, fk = NULL)
   p1 <- mbi_ptc(B, e, liab); p0 <- mbi_ptc(B, ref, liab)
   per <- ledger_medicaid_per_enrollee()
-  m1 <- ledger_medicaid(S, F, std(e), per); m0 <- ledger_medicaid(S, F, std(ref), per)
+  age_r <- if (!is.null(pc$ledger_age_19_25_ratio)) pc$ledger_age_19_25_ratio else NA_real_
+  dual_s <- if (!is.null(pc$ledger_dual_cost_share)) pc$ledger_dual_cost_share else 0
+  fmap <- if (isTRUE(pc$ledger_state_fmap)) ledger_state_fmap() else NULL
+  m1 <- ledger_medicaid(S, F, std(e), per, age_19_25_ratio = age_r, dual_cost_share = dual_s, fmap = fmap)
+  m0 <- ledger_medicaid(S, F, std(ref), per, age_19_25_ratio = age_r, dual_cost_share = dual_s, fmap = fmap)
   tax <- function(x) ledger_esi_tax_state(S, F, std(x), pc, pc$esi_prem_growth_2026, mt, budget_split = TRUE)
   x1 <- tax(e); x0 <- tax(ref)
   # Offer/voluntary split (v0.3): when offers respond, evaluate the fixed-offer counterfactual at solved scenario

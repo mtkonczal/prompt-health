@@ -1,0 +1,8 @@
+state,metric,units,forecast,millions_base,millions_scenario,change_pct
+US,MKT,million people,14.7105673361607,,,
+US,MKT_plus_OFF,million people,17.7354652171797,,,
+US,MKT_2026_level,million people,15.4160555901935,,,
+US,MKT_plus_OFF_2026_level,million people,18.534422024681,,,
+IA,MCD_applicable_adult_change,million people,-0.0573135026524912,0.138951858749213,0.0816383560967222,-41.2470212118092
+MT,MCD_applicable_adult_change,million people,-0.0160101563011655,0.0465853937436487,0.0305752374424832,-34.3673306471694
+NE,MCD_applicable_adult_change,million people,-0.0151183058908503,0.0448720221021064,0.0297537162112561,-33.6920539405347
