@@ -40,8 +40,9 @@ g <- ledger_member_group(age = c(5, 5, 30, 30, 30, 30, 70, 70, 10), grp = c("chi
 ok(identical(as.character(g), c("child", "chip", "aca_adult", "adult_other", "disabled", "adult_other", "aged65", "aged65", "chip")), "medicaid: group rule (age < 19 CHIP flag, 65+, then PolicyEngine group)")
 
 # ---- Part 1d: ESI offset (c) ---------------------------------------------------------------------------------------------------------------
-g26 <- LEDGER_ESI_GROWTH_2026
-ok(near(ledger_esi_base(c(0, 1, 2, 4)), c(0, 9325, 26993, 26993) * g26), "esi: base = KFF 2025 total premium x 1.06 (2026 dollars), single for one covered person, family for two or more")
+prm_def <- cm_params()
+g26 <- prm_def$esi_prem_growth_2026
+ok(near(ledger_esi_base(c(0, 1, 2, 4), growth = g26), c(0, 9325, 26993, 26993) * g26), "esi: base = KFF 2025 total premium x esi_prem_growth_2026, single for one covered person, family for two or more")
 ok(near(LEDGER_KFF$single_total - LEDGER_KFF$single_worker + LEDGER_KFF$single_worker, 9325) && near(LEDGER_KFF$family_total - LEDGER_KFF$family_worker, 20143), "esi: employer-paid = total - worker contribution (family 20,143), both parts move")
 ok(near(ledger_tax_rate(c(0.20, NA, -0.30, 0.9)), c(0.2765, 0.153, 0.0765, 0.5765) / 1.0765), "esi: exact JCT algebra, tax per premium dollar = (clipped mtr + 0.0765) / 1.0765; a dependent worker (NA) gets (0.0765 + 0.0765) / 1.0765")
 ok(near(ledger_tax_rate(0.20) * 9325 * g26, 9325 * g26 / 1.0765 * 0.2765), "esi: W = P / 1.0765 and tax = (mtr + employer FICA) x W")

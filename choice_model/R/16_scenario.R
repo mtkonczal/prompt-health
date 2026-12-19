@@ -78,15 +78,18 @@ p2_donor_map <- function(delta_names, n_full, n_band, min_n, ages = c("a_le30", 
 p5_donor_mcd <- function(S, F, prm) {
   cnt <- function(sel, band, age) list(full = c(tapply(sel, paste(band, age, sep = "|"), sum)), band = c(tapply(sel, band, sum)))
   hu <- F$fam$hiu; mem <- F$fam$mem; d <- S$d
-  sel_f <- (mem$obs_type %in% "MCD") & (mem$A_AGE %in% 0:18) & (mem$medicaid_chip_elig_rules %in% TRUE)
-  nf <- cnt(sel_f, hu$fpl_band[mem$h], hu$age_band[mem$h])
-  sel_s <- (d$obs %in% "MCD") & (d$A_AGE %in% 0:18) & (d$medicaid_chip_elig_rules %in% TRUE)
-  ns <- cnt(sel_s, d$fpl_band, d$age_band)
   # Step 6 G5: under regularize_shifters (L) the rule-eligible MCD shifter is MCD_elig (no "MCD" type exists), and the support counted here is
   # rule-eligible children, so the donor keys come from MCD_elig. Without the split this is the old call exactly.
   mt <- function(cal) if (!is.null(cal$delta[["MCD_elig"]])) "MCD_elig" else "MCD"
-  list(F = p2_donor_map(names(F$cal$delta[[mt(F$cal)]]), nf$full, nf$band, prm$min_cell_n, cm_age_levels(prm)),
-       S = p2_donor_map(names(S$cal$delta[[mt(S$cal)]]), ns$full, ns$band, prm$min_cell_n, cm_age_levels(prm)))
+  mt_f <- mt(F$cal); mt_s <- mt(S$cal)
+  ab_f <- if (is.null(prm$shifter_age_cuts_groups)) hu$age_band else cm_age_band_group(hu$head_age, prm, mt_f)
+  ab_s <- if (is.null(prm$shifter_age_cuts_groups)) d$age_band else cm_age_band_group(d$A_AGE, prm, mt_s)
+  sel_f <- (mem$obs_type %in% "MCD") & (mem$A_AGE %in% 0:18) & (mem$medicaid_chip_elig_rules %in% TRUE)
+  nf <- cnt(sel_f, hu$fpl_band[mem$h], ab_f[mem$h])
+  sel_s <- (d$obs %in% "MCD") & (d$A_AGE %in% 0:18) & (d$medicaid_chip_elig_rules %in% TRUE)
+  ns <- cnt(sel_s, d$fpl_band, ab_s)
+  list(F = p2_donor_map(names(F$cal$delta[[mt_f]]), nf$full, nf$band, prm$min_cell_n, cm_age_levels_group(prm, mt_f)),
+       S = p2_donor_map(names(S$cal$delta[[mt_s]]), ns$full, ns$band, prm$min_cell_n, cm_age_levels_group(prm, mt_s)))
 }
 
 # MediKids Phase A: empirically anchored income-decay MCD shifter for newly eligible members (new_mcd_rule = "anchored_decay").
@@ -115,11 +118,13 @@ p2_donor_cells <- function(S, F, prm) {
   hu <- F$fam$hiu; mem <- F$fam$mem; d <- S$d
   never_h <- hu$n_pub[mem$h] == 0
   list(F = stats::setNames(lapply(c("MKT", "OFF"), function(t) {
-         n <- cnt(mem$obs_type == t & never_h, hu$fpl_band[mem$h], hu$age_band[mem$h])
-         p2_donor_map(names(F$cal$delta[[t]]), n$full, n$band, prm$min_cell_n, cm_age_levels(prm)) }), c("MKT", "OFF")),
+         ab_f <- if (is.null(prm$shifter_age_cuts_groups)) hu$age_band else cm_age_band_group(hu$head_age, prm, t)
+         n <- cnt(mem$obs_type == t & never_h, hu$fpl_band[mem$h], ab_f[mem$h])
+         p2_donor_map(names(F$cal$delta[[t]]), n$full, n$band, prm$min_cell_n, cm_age_levels_group(prm, t)) }), c("MKT", "OFF")),
        S = stats::setNames(lapply(c("MKT", "OFF"), function(g) {
-         n <- cnt(d$obs == g & !d$elig_mcd, d$fpl_band, d$age_band)
-         p2_donor_map(names(S$cal$delta[[g]]), n$full, n$band, prm$min_cell_n, cm_age_levels(prm)) }), c("MKT", "OFF")))
+         ab_s <- if (is.null(prm$shifter_age_cuts_groups)) d$age_band else cm_age_band_group(d$A_AGE, prm, g)
+         n <- cnt(d$obs == g & !d$elig_mcd, d$fpl_band, ab_s)
+         p2_donor_map(names(S$cal$delta[[g]]), n$full, n$band, prm$min_cell_n, cm_age_levels_group(prm, g)) }), c("MKT", "OFF")))
 }
 
 # ---- 1. Base calibration ---------------------------------------------------------------------------
@@ -304,7 +309,8 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
     cal <- S0$cal
     for (g in c("MKT", "OFF")) {
       k <- cal$cells[[g]]
-      k[disp_s] <- if (shifter_rule == "neutral") NA_character_ else unname(base_cal$donor$S[[g]][paste(S0$d$fpl_band[disp_s], S0$d$age_band[disp_s], sep = "|")])
+      ab_s <- if (is.null(prm$shifter_age_cuts_groups)) S0$d$age_band[disp_s] else cm_age_band_group(S0$d$A_AGE[disp_s], prm, g)
+      k[disp_s] <- if (shifter_rule == "neutral") NA_character_ else unname(base_cal$donor$S[[g]][paste(S0$d$fpl_band[disp_s], ab_s, sep = "|")])
       cal$cells[[g]] <- k                                                    # an NA key has no delta: cm_shift_matrix() gives 0 (neutral)
     }
     S$cal <- cal
@@ -327,7 +333,8 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
         sel <- new_s & (if (g == "MCD_elig") rl else !rl)
         if (!any(sel)) next
         k <- cal$cells[[g]]
-        k[sel] <- if (new_mcd_rule == "neutral") NA_character_ else unname(donor_mcd$S[paste(S0$d$fpl_band[sel], S0$d$age_band[sel], sep = "|")])
+        ab_s <- if (is.null(prm$shifter_age_cuts_groups)) S0$d$age_band[sel] else cm_age_band_group(S0$d$A_AGE[sel], prm, g)
+        k[sel] <- if (new_mcd_rule == "neutral") NA_character_ else unname(donor_mcd$S[paste(S0$d$fpl_band[sel], ab_s, sep = "|")])
         cal$cells[[g]] <- k                                                  # an NA key has no delta: cm_shift_matrix() gives 0 (neutral)
       }
       S$cal <- cal
@@ -337,9 +344,10 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
     if (any(new_s)) {
       cal <- S$cal
       k <- cal$cells[["MCD"]]
+      ab_m <- if (is.null(prm$shifter_age_cuts_groups)) S0$d$age_band[new_s] else cm_age_band_group(S0$d$A_AGE[new_s], prm, "MCD")
       if (new_mcd_rule == "anchored_decay") {
         fpl0 <- prm$new_mcd_decay_fpl0; rate <- prm$new_mcd_decay_rate
-        fp <- S0$d$fpl[new_s]; ab <- S0$d$age_band[new_s]; fb <- S0$d$fpl_band[new_s]
+        fp <- S0$d$fpl[new_s]; ab <- ab_m; fb <- S0$d$fpl_band[new_s]
         above <- !is.na(fp) & fp > fpl0
         if (any(above)) {
           fbin <- pmin(round(pmax(fp[above] - fpl0, 0) / 10) * 10, 1000)
@@ -351,7 +359,7 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
           k_new <- k[new_s]; k_new[above] <- skeys; k[new_s] <- k_new
         }
       } else {
-        k[new_s] <- if (new_mcd_rule == "neutral") NA_character_ else unname(donor_mcd$S[paste(S0$d$fpl_band[new_s], S0$d$age_band[new_s], sep = "|")])
+        k[new_s] <- if (new_mcd_rule == "neutral") NA_character_ else unname(donor_mcd$S[paste(S0$d$fpl_band[new_s], ab_m, sep = "|")])
       }
       cal$cells[["MCD"]] <- k                                                # an NA key has no delta: cm_shift_matrix() gives 0 (neutral)
       S$cal <- cal
@@ -441,20 +449,23 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
     }
     shift <- fm_apply_shifters(tcN, F0$cal$delta, F0$cal$cells, F0$cal$tau, seg, fm_dual_arg(F0$cal, tc$ND), tau_scale = fm_tau_scale_of(F0$cal))     # base delta / cells / tau / segment on the scenario's counts
     if (!is.null(Nd) && shifter_rule == "donor_cell") for (t in c("MKT", "OFF")) {
-      dk <- unname(base_cal$donor$F[[t]][paste(fam$hiu$fpl_band, fam$hiu$age_band, sep = "|")])
+      ab_f <- if (is.null(prm$shifter_age_cuts_groups)) fam$hiu$age_band else cm_age_band_group(fam$hiu$head_age, prm, t)
+      dk <- unname(base_cal$donor$F[[t]][paste(fam$hiu$fpl_band, ab_f, sep = "|")])
       dv <- unname(F0$cal$delta[[t]][dk]); dv[is.na(dv)] <- 0                        # no donor = neutral
       cv <- unname(F0$cal$delta[[t]][F0$cal$cells[[t]]])
       shift <- shift + Nd[[t]] * (dv - cv)
     }
     if (!is.null(Nn) && new_mcd_rule == "donor_cell") {                       # Phase 5: newly eligible members take the donor cell's MCD delta
       mt <- if (mcd_split) "MCD_elig" else "MCD"                              # G5: under the split the newly eligible (rule-eligible) members are counted in MCD_elig
-      dkm <- unname(donor_mcd$F[paste(fam$hiu$fpl_band, fam$hiu$age_band, sep = "|")])
+      ab_f <- if (is.null(prm$shifter_age_cuts_groups)) fam$hiu$age_band else cm_age_band_group(fam$hiu$head_age, prm, mt)
+      dkm <- unname(donor_mcd$F[paste(fam$hiu$fpl_band, ab_f, sep = "|")])
       dvm <- unname(F0$cal$delta[[mt]][dkm]); dvm[is.na(dvm)] <- 0         # no donor = neutral
       cvm <- unname(F0$cal$delta[[mt]][F0$cal$cells[[mt]]]); if (mcd_split) cvm[is.na(cvm)] <- 0   # an NA own cell (MCD_elig pools zero-target cells to NA) has shifter 0, as cm_cell_value
       shift <- shift + Nn * (dvm - cvm)
     }
     if (!is.null(Nn) && new_mcd_rule == "anchored_decay") {                   # MediKids Phase A: anchored f_138_250 donor with exponential income decay above fpl0
-      dvm <- p5_anchored_decay_delta(fam$hiu$fpl, fam$hiu$age_band, F0$cal$delta[["MCD"]], fam$hiu$fpl_band, prm$new_mcd_decay_fpl0, prm$new_mcd_decay_rate)
+      ab_f <- if (is.null(prm$shifter_age_cuts_groups)) fam$hiu$age_band else cm_age_band_group(fam$hiu$head_age, prm, "MCD")
+      dvm <- p5_anchored_decay_delta(fam$hiu$fpl, ab_f, F0$cal$delta[["MCD"]], fam$hiu$fpl_band, prm$new_mcd_decay_fpl0, prm$new_mcd_decay_rate)
       cvm <- unname(F0$cal$delta[["MCD"]][F0$cal$cells[["MCD"]]])
       shift <- shift + Nn * (dvm - cvm)
     }

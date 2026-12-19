@@ -120,19 +120,20 @@ fm_dual_arg <- function(cal, ND) if (is.null(cal$dual)) NULL else list(g = cal$d
 
 fm_member_cells <- function(fam, prm) {
   hu <- fam$hiu; mem <- fam$mem
-  full <- paste(hu$fpl_band, hu$age_band, sep = "|")
   out <- list()
   types <- setdiff(fm_types, "UN")
   if (isTRUE(prm$regularize_shifters)) types <- c(setdiff(types, "MCD"), "MCD_elig", "MCD_rep")
   for (t in types) {
+    ab_t <- if (is.null(prm$shifter_age_cuts_groups)) hu$age_band else cm_age_band_group(hu$head_age, prm, t)
+    full <- paste(hu$fpl_band, ab_t, sep = "|")
     eligible <- mem$medicaid_chip_elig_rules %in% TRUE
     obs <- switch(t, MCD_elig = mem$obs_type == "MCD" & eligible,
                   MCD_rep = mem$obs_type == "MCD" & !eligible, mem$obs_type == t)
     n_full <- c(tapply(obs, full[mem$h], sum)); n_fpl <- c(tapply(obs, hu$fpl_band[mem$h], sum))
-    key <- cm_pool_cells(hu$fpl_band, hu$age_band, n_full, n_fpl, prm)
+    key <- cm_pool_cells(hu$fpl_band, ab_t, n_full, n_fpl, prm, group = t)
     if (t == "MCD_elig") {
       n <- c(rowsum(mem$wgt * obs, mem$h, reorder = TRUE))
-      key <- cm_high_mcd_cells(key, hu$fpl >= 400, hu$age_band, n)
+      key <- cm_high_mcd_cells(key, hu$fpl >= 400, ab_t, n)
     }
     out[[t]] <- key
   }

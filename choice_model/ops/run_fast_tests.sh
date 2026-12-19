@@ -24,6 +24,7 @@ TESTS=(
   test_p5_fmap100
   test_oep_trim_realloc
   test_age_beta
+  test_v03_plumbing
 )
 
 t0=$(date +%s)

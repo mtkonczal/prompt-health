@@ -343,13 +343,18 @@ ledger_wages <- function(S, F) {
 
 # Expected ESI tax base ($B of premium) and tax ($B) of the modeled population at one evaluation e. Singles: P(ESI) x single premium.
 # HIUs: sum over alternatives a of P_a x base(number of members whose type under a is ESI), unit weight W / n_mod (as ptcf_f_state).
-ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2026, budget_split = FALSE, wages_s = NULL, wages_h = NULL, ee1_tier = FALSE, ee1_prem_ratio = 0.70, ee1_contrib_ratio = 0.653) {
+ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2026, budget_split = FALSE, wages_s = NULL, wages_h = NULL, ee1_tier = FALSE, ee1_prem_ratio = 0.70, ee1_contrib_ratio = 0.653, worker_growth = NULL) {
   ps <- e$sP[, "ESI"]; ws <- S$d$wgt
   base_s <- ws * ps * ledger_esi_base(1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
-  worker_s <- ws * ps * LEDGER_KFF$single_worker * growth
+  gw_s <- if (is.null(worker_growth)) growth else unname(worker_growth[["single"]])
+  gw_f <- if (is.null(worker_growth)) growth else unname(worker_growth[["family"]])
+  worker_s <- ws * ps * pmin(LEDGER_KFF$single_worker * gw_s, LEDGER_KFF$single_total * growth)
   worker_premium <- function(n) {
-    family <- if (ee1_tier) ifelse(n == 2, LEDGER_KFF$family_worker * ee1_contrib_ratio, LEDGER_KFF$family_worker) else LEDGER_KFF$family_worker
-    ifelse(n == 0, 0, ifelse(n == 1, LEDGER_KFF$single_worker, family)) * growth
+    s_w <- pmin(LEDGER_KFF$single_worker * gw_s, LEDGER_KFF$single_total * growth)
+    f_w_full <- pmin(LEDGER_KFF$family_worker * gw_f, LEDGER_KFF$family_total * growth)
+    f_w_ee1 <- pmin(LEDGER_KFF$family_worker * ee1_contrib_ratio * gw_f, LEDGER_KFF$family_total * ee1_prem_ratio * growth)
+    family <- if (ee1_tier) ifelse(n == 2, f_w_ee1, f_w_full) else f_w_full
+    ifelse(n == 0, 0, ifelse(n == 1, s_w, family))
   }
   mem <- F$fam$mem; hu <- F$fam$hiu; fw <- hu$W / hu$n_mod; nh <- nrow(hu)
   base_f <- worker_f <- n_exp <- numeric(nh)
@@ -365,7 +370,7 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     # (total and worker share alike, as the worker sees it); no wage pass-through of the employer's saving is modeled
     sv <- 1 - e$po$esi$q_esi; ps_pub <- ws * e$po$esi$s_pub; fpub <- e$po$esi$f_pub
     base_s <- base_s - sv * ps_pub * ledger_esi_base(1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
-    worker_s <- worker_s - sv * ps_pub * LEDGER_KFF$single_worker * growth
+    worker_s <- worker_s - sv * ps_pub * pmin(LEDGER_KFF$single_worker * gw_s, LEDGER_KFF$single_total * growth)
     pb <- pw <- numeric(nh)
     for (a in intersect(PO_FESI, colnames(fpub))) {   # f_pub = P x pi_E x share; S12/SPO12 share 1/2 when one holder is eligible = one self-only plan
       ty <- fm_member_type(a, fm_member_cover(mem, a)); n_a <- numeric(nh)
@@ -714,9 +719,10 @@ ledger_esi_tax_state <- function(S, F, e, prm, growth, mt, budget_split = FALSE)
   wages <- if (budget_split) ledger_wages(S, F) else list(s = NULL, h = NULL)
   prem_ratio <- if (is.null(prm$esi_ee1_prem_ratio)) 0.70 else prm$esi_ee1_prem_ratio
   contrib_ratio <- if (is.null(prm$esi_ee1_contrib_ratio)) 0.653 else prm$esi_ee1_contrib_ratio
+  wg <- if (is.null(prm$esi_contrib_growth_2026)) NULL else prm$esi_contrib_growth_2026 * (growth / prm$esi_prem_growth_2026)
   ledger_esi_state(S, F, e, mt$s, mt$h, growth = growth, budget_split = budget_split,
                    wages_s = wages$s, wages_h = wages$h, ee1_tier = isTRUE(prm$esi_ee1_tier),
-                   ee1_prem_ratio = prem_ratio, ee1_contrib_ratio = contrib_ratio)
+                   ee1_prem_ratio = prem_ratio, ee1_contrib_ratio = contrib_ratio, worker_growth = wg)
 }
 
 # Path ledger lines for one policy evaluation e against the year's baseline evaluation eb on the same S, F (calendar year yr priced at FY yr).

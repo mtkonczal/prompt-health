@@ -45,6 +45,13 @@ cm_params <- function(preset = c("v02"), ...) {
     beta_age_values = NULL,
     beta_age_form = "linear",
     beta_family_rule = "adult_mean",
+    # v0.3 income-varying logit scale (docs/prereg_v03.md): multiplies beta(age) by
+    #   (clamp(fpl_proj_base, beta_fpl_lo, beta_fpl_hi) / beta_fpl_ref)^beta_fpl_eta.
+    # Default beta_fpl_eta = 0 is inert (bit-identical to v0.2.5).
+    beta_fpl_eta = 0,
+    beta_fpl_ref = 214.2,
+    beta_fpl_lo = 138,
+    beta_fpl_hi = 400,
     # Cost per dollar of unpaid medical debt above the uninsured OOP cap (v0.2.1 preregistered fallback = 0).
     un_debt_theta_2021 = 0,
 
@@ -197,8 +204,11 @@ cm_params <- function(preset = c("v02"), ...) {
     # v0.2.5 shifter age bands (cm_age_band(), R/05_calibrate.R): NULL = CBO's <=30, 31-50, 51+; a vector of upper ages
     # cuts bands there (Tebaldi edges: c(25, 31, 37, 43, 49, 55, 61)). shifter_pool_adjacent: a thin FPL x age cell joins
     # the more populated adjacent age band in its FPL band (if that band clears min_cell_n) before the FPL-band rule.
+    # v0.3 shifter_age_cuts_groups: NULL (default, apply shifter_age_cuts to every group, bit-identical) or character
+    # vector of groups (e.g. c("MKT", "ESI")) that receive shifter_age_cuts while other groups keep CBO's 3 bands (W12).
     shifter_age_cuts = NULL,
     shifter_pool_adjacent = FALSE,
+    shifter_age_cuts_groups = NULL,
     # ---- Employer offer response (R/11_employer_offers.R) ----
     # Unused scalar placeholders (when synthetic_firms_file is set, eo_kappa()
     # reads offer_kappa_size and offer_temp_mult).
@@ -217,6 +227,11 @@ cm_params <- function(preset = c("v02"), ...) {
     offer_two_way = FALSE,
     offer_gain_scale = 1,
     offer_gain_dw = "holders",
+    # v0.3 employer-offer switches (default inert / bit-identical to v0.2.5):
+    #   offer_public_freeze: TRUE freezes government employers (firms$workers$private == FALSE) at d = 0, g = 0.
+    #   offer_wtp_weight_mode: "hisim2" ((1 + pct)/3 coworker weights in M, default) or "equal" (sensitivity).
+    offer_public_freeze = FALSE,
+    offer_wtp_weight_mode = "hisim2",
     # Silver-only CSR loading in the premium loop (R/10_premium_loop.R).
     silver_load = TRUE,
     # Real CMS PY2026 Exchange PUF state tier price ratios and national plan designs.
@@ -466,6 +481,12 @@ cm_params <- function(preset = c("v02"), ...) {
     mbi_cost_share = c(a_ded = 1736, b_ded = 283, b_coins = 0.20, d_ded = 615, d_coins = 0.25, d_cap = 2100),
     mbi_delta = 0,
     mbi_lambda = 0.1,
+    # v0.3 separate 2026 worker-contribution growth factors (single, family) for KFF EHBS 2025 -> 2026.
+    # NULL (default, inert): worker contributions scale by esi_prem_growth_2026, bit-identical to v0.2.5.
+    esi_contrib_growth_2026 = NULL,
+    # v0.3 Medicare Buy-In AV reporting basis (docs/v024_consensus.md): "mixed" (legacy default) or "covered"
+    # (1 - E[oAB + oD] / E[A + B + D], standard covered-benefit Medicare AV). Reporting/comparator selection only.
+    mbi_av_basis = "mixed",
     # mbi_cost_65p (Step 6 Wave 0; default NA): annual Medicare cost per beneficiary 65+ that mbi_pool = "merged_65p" pools with.
     #   No filed source supplies it (medicare_buyin_v02_score_decisions.md), so a merged run must name one; validation stops if unset.
     #   R/26_medicare_buyin.R (G3) charges it as the buy-in premium under "merged_65p"; units: medicare_buyin_v02_score_decisions.md addendum of 2026-12-12.
@@ -486,7 +507,9 @@ cm_params <- function(preset = c("v02"), ...) {
     #   "all_firms"); "none" = nongroup-only plan, the v0.1.10 behavior. po_inertia_y1 (G4, R/15_transition.R): share of the
     #   steady-state public-plan take-up reached in program year 1, rising linearly to 1 by year 3; 1 = no ramp.
     po_employer_access = "none",
-    po_inertia_y1 = 1
+    po_inertia_y1 = 1,
+    # v0.3 Public Option inner CSR loop solver: "damped" (default, bit-identical to v0.2.5) or "anderson" (safeguarded 2-D Anderson acceleration).
+    po_solver = "damped"
   )
   # Overrides: validated against the field names above, then applied.
   unknown <- setdiff(names(ov), names(prm))
@@ -501,6 +524,18 @@ cm_params <- function(preset = c("v02"), ...) {
     if (length(bad)) stop("cm_params(): ", paste(bad, collapse = ", "), " would be ignored with beta_age_knots set; ",
                           "the age-specific scale (beta_age_values) is the logit scale.", call. = FALSE)
   }
+  stopifnot(is.numeric(prm$beta_fpl_eta), length(prm$beta_fpl_eta) == 1L, is.finite(prm$beta_fpl_eta),
+            is.numeric(prm$beta_fpl_ref), length(prm$beta_fpl_ref) == 1L, is.finite(prm$beta_fpl_ref), prm$beta_fpl_ref > 0,
+            is.numeric(prm$beta_fpl_lo), length(prm$beta_fpl_lo) == 1L, is.finite(prm$beta_fpl_lo), prm$beta_fpl_lo > 0,
+            is.numeric(prm$beta_fpl_hi), length(prm$beta_fpl_hi) == 1L, is.finite(prm$beta_fpl_hi), prm$beta_fpl_hi >= prm$beta_fpl_lo,
+            is.null(prm$shifter_age_cuts_groups) || (is.character(prm$shifter_age_cuts_groups) && length(prm$shifter_age_cuts_groups) >= 1L),
+            is.logical(prm$offer_public_freeze), length(prm$offer_public_freeze) == 1L, !is.na(prm$offer_public_freeze),
+            is.character(prm$offer_wtp_weight_mode), length(prm$offer_wtp_weight_mode) == 1L, prm$offer_wtp_weight_mode %in% c("hisim2", "equal"),
+            is.null(prm$esi_contrib_growth_2026) || (is.numeric(prm$esi_contrib_growth_2026) && length(prm$esi_contrib_growth_2026) == 2L && identical(names(prm$esi_contrib_growth_2026), c("single", "family")) && all(is.finite(prm$esi_contrib_growth_2026)) && all(prm$esi_contrib_growth_2026 > 0)),
+            is.character(prm$mbi_av_basis), length(prm$mbi_av_basis) == 1L, prm$mbi_av_basis %in% c("mixed", "covered"),
+            is.character(prm$po_solver), length(prm$po_solver) == 1L, prm$po_solver %in% c("damped", "anderson"))
+  if (prm$beta_fpl_eta != 0 && !identical(prm$utility_form, "2021"))
+    stop("cm_params(): beta_fpl_eta requires utility_form = \"2021\".", call. = FALSE)
   if ("mbi_price_ratio" %in% names(ov) && !"mbi_source_prices" %in% names(ov)) prm$mbi_source_prices <- FALSE
   rp_parts <- if (isTRUE(prm$real_plans)) c("prices", "designs") else if (is.character(prm$real_plans)) prm$real_plans else NULL
   if (is.character(prm$real_plans) && !all(prm$real_plans %in% c("prices", "designs")))

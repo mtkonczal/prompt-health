@@ -77,8 +77,9 @@ load_cal <- function(cfg, ...) {
 }
 dir.create(rds_dir, recursive = TRUE, showWarnings = FALSE)
 
+config_opt <- opt("config", "choice_model/config/v02_literature.R")
 CAL_CONFIGS <- list(
-  L = "choice_model/config/v02_literature.R"
+  L = config_opt
 )
 
 sch <- applicable_pct_schedules()
@@ -160,6 +161,7 @@ extract_mbi_row <- function(B, sol, ref, cal_name, elapsed_s, note = "") {
   get_c <- function(k) if (k %in% names(dc)) as.numeric(dc[[k]]) else NA_real_
   d_un <- get_c("UN")
   bench_pct <- 100 * (as.numeric(sol$factors[["S"]]) / as.numeric(ref$factors[["S"]]) - 1)
+  bhp_b <- if (!is.null(led$bhp_1332)) sum(as.numeric(led$bhp_1332$change)) else 0
   data.table(
     policy_id = "medicare_buyin",
     policy_label = "Medicare Buy-In (Age 55+)",
@@ -182,11 +184,11 @@ extract_mbi_row <- function(B, sol, ref, cal_name, elapsed_s, note = "") {
     net_fed_1yr_b = as.numeric(led$net_federal_B),
     ptc_gross_b = as.numeric(led$ptc$change_B),
     fmap100_b = 0,
-    bhp_1332_b = 0,           # mbi_ledger() has no BHP/1332 line even with ledger_bhp_1332 = TRUE (flagged, not changed)
+    bhp_1332_b = bhp_b,
     po_net_b = 0,
     mbi_pool_b = as.numeric(led$mbi$net_federal_B),
     ledger_residual_b = as.numeric(led$net_federal_B) - (as.numeric(led$ptc$change_B) + as.numeric(led$medicaid_change_B) -
-                          as.numeric(led$esi$revenue_gain_B) + as.numeric(led$mbi$net_federal_B)),
+                          as.numeric(led$esi$revenue_gain_B) + as.numeric(led$mbi$net_federal_B) + bhp_b),
     offers_lost_m = if (!is.null(sol$offers) && !is.null(sol$offers$passes) && nrow(sol$offers$passes)) {
       as.numeric(tail(sol$offers$passes$offers_lost_m, 1L))
     } else NA_real_,
@@ -346,14 +348,18 @@ for (cn in cals) {
       ref <- mbi_reference(B)            # buy-in off, ACA root at the base (as in tests/test_mbi_v02.R)
       sol <- mbi_solve(B, ref = ref)
       row <- extract_mbi_row(B, sol, ref, cn, proc.time()[["elapsed"]] - t0,
-                             note = sprintf("Standalone pool, %s, offers=%s (%s)", mbi_design_opt, mbi_offers_opt,
-                                    if (mbi_offers_opt == "none") "full ledger" else "partial ledger: ESI exclusion and net NA"))
+                             note = sprintf("Standalone pool, %s, offers=%s (full ledger)", mbi_design_opt, mbi_offers_opt))
       upsert_row(row, out_csv)
       led_m <- mbi_ledger(B, sol, ref)
-      mbi_cy <- data.frame(line = c("PTC gross", "Medicaid/CHIP federal", "ESI exclusion offset (labeled; revenue gain shown negative)",
-                                    "Buy-in pool outlays less premium receipts", "Net federal cost"),
-                           change_B = c(led_m$ptc$change_B, led_m$medicaid_change_B, -led_m$esi$revenue_gain_B,
-                                        led_m$mbi$net_federal_B, led_m$net_federal_B))
+      mbi_lines <- c("PTC gross", "Medicaid/CHIP federal", "ESI exclusion offset (labeled; revenue gain shown negative)")
+      mbi_vals <- c(led_m$ptc$change_B, led_m$medicaid_change_B, -led_m$esi$revenue_gain_B)
+      if (!is.null(led_m$bhp_1332)) {
+        mbi_lines <- c(mbi_lines, "Basic Health Program PTC component", "Section 1332 pass-through proxy")
+        mbi_vals <- c(mbi_vals, unname(led_m$bhp_1332$change))
+      }
+      mbi_lines <- c(mbi_lines, "Buy-in pool outlays less premium receipts", "Net federal cost")
+      mbi_vals <- c(mbi_vals, led_m$mbi$net_federal_B, led_m$net_federal_B)
+      mbi_cy <- data.frame(line = mbi_lines, change_B = mbi_vals)
       upsert_ledger(ledger_long("medicare_buyin", cn, mbi_cy), ledger_csv)
       saveRDS(list(sol_factors = sol$factors, P_mbi = sol$P_mbi, outer = sol$outer, ledger = led_m),
               file.path(rds_dir, sprintf("medicare_buyin_%s.rds", cn)))

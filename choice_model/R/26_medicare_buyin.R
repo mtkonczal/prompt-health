@@ -102,7 +102,8 @@ oop_medicare <- function(Scat, prm, ratios = NULL) {
                 stop("oop_medicare: unknown mbi_design ", des, call. = FALSE))
   claims <- A + B + D - oAB - oD - wrap
   adm <- if (identical(des, "ma_integrated")) prm$mbi_admin[["ma"]] else prm$mbi_admin[["ffs"]]
-  out <- list(oop = oAB + oD + Scat$other, claims = claims, wrap = wrap, cost = claims * (1 + adm) + wrap * (1 + prm$mbi_wrap_load))
+  out <- list(oop = oAB + oD + Scat$other, claims = claims, wrap = wrap, cost = claims * (1 + adm) + wrap * (1 + prm$mbi_wrap_load),
+              covered_spend = A + B + D, covered_oop = oAB + oD)
   if (is.matrix(Scat$A_inp)) out <- lapply(out, function(x) { dim(x) <- dim(Scat$A_inp); x })
   out
 }
@@ -114,15 +115,22 @@ mbi_split <- function(S, shares, st = NULL) {
   }), MBI_CATS)
 }
 
-# Actuarial value of a design on a set of persons (P, S: n x 16), weights w: 1 - E[OOP] / E[commercial-priced spending].
-mbi_av <- function(P, S, w, shares, prm, ratios = NULL) {
+# Actuarial value of a design on a set of persons (P, S: n x 16), weights w.
+# basis = "mixed" (legacy v0.2): 1 - E[OOP_medicare + other] / E[commercial-priced spending].
+# basis = "covered" (v0.3): 1 - E[covered Medicare OOP] / E[covered Medicare-priced spending].
+mbi_av <- function(P, S, w, shares, prm, ratios = NULL, basis = if (!is.null(prm$mbi_av_basis)) prm$mbi_av_basis else "mixed") {
+  basis <- match.arg(basis, c("mixed", "covered"))
   mc <- oop_medicare(mbi_split(S, shares), prm, ratios)
+  if (identical(basis, "covered")) {
+    return(1 - sum(w * rowSums(P * mc$covered_oop)) / sum(w * rowSums(P * mc$covered_spend)))
+  }
   1 - sum(w * rowSums(P * mc$oop)) / sum(w * rowSums(P * S))
 }
 
 # AV of the design in prm on every eligible person aged 55-64 (singles and family members, person weights), the population of the
 # preregistered comparator rule (medicare_buyin_v02_score_decisions.md). Exact expectations over the 16 spending states.
-mbi_av_5564 <- function(base_cal, prm, root = ".") {
+mbi_av_5564 <- function(base_cal, prm, root = ".", basis = if (!is.null(prm$mbi_av_basis)) prm$mbi_av_basis else "mixed") {
+  basis <- match.arg(basis, c("mixed", "covered"))
   pc <- base_cal$prm; shares <- mbi_shares(root)
   rates <- if (isTRUE(prm$mbi_source_prices)) provider_price_ratios(root) else NULL
   d <- base_cal$S$d; i <- which(d$A_AGE >= 55 & d$A_AGE <= 64 & d$lawful_present == TRUE)
@@ -132,6 +140,11 @@ mbi_av_5564 <- function(base_cal, prm, root = ".") {
   Sm <- as.matrix(mem[j, paste0("hs_spend_", 1:16), with = FALSE]) * pc$spend_scale
   Pm <- as.matrix(mem[j, paste0("hs_prob_", 1:16), with = FALSE])
   mm <- oop_medicare(mbi_split(Sm, shares), prm, mbi_member_price_ratios(mem[j], rates))
+  if (identical(basis, "covered")) {
+    oop <- sum(d$wgt[i] * rowSums(P * mc$covered_oop)) + sum(mem$wgt[j] * rowSums(Pm * mm$covered_oop))
+    spend <- sum(d$wgt[i] * rowSums(P * mc$covered_spend)) + sum(mem$wgt[j] * rowSums(Pm * mm$covered_spend))
+    return(1 - oop / spend)
+  }
   oop <- sum(d$wgt[i] * rowSums(P * mc$oop)) + sum(mem$wgt[j] * rowSums(Pm * mm$oop))
   spend <- sum(d$wgt[i] * rowSums(P * S)) + sum(mem$wgt[j] * rowSums(Pm * Sm))
   1 - oop / spend
@@ -674,7 +687,7 @@ mbi_offer_dv <- function(B, fac, P_mbi) {
   dW <- numeric(nrow(h)); dW[O$ord] <- ws - O$wb
   hd <- NULL; nhp <- NULL
   if (is.null(firms)) hd <- eo_drop_probs(h, dW, kappa)
-  else if (is.null(gain)) hd <- eo_drop_probs(h, dW, kappa, eo_firm_changes(firms, h$pid, dW))
+  else if (is.null(gain)) hd <- eo_drop_probs(h, dW, kappa, eo_firm_changes(firms, h$pid, dW, prm = prm), public_freeze = isTRUE(prm$offer_public_freeze), firms = firms)
   if (is.null(gain)) {
     dv <- eo_drop_vectors(hd, B$S, B$F)
   } else {
@@ -683,14 +696,18 @@ mbi_offer_dv <- function(B, fac, P_mbi) {
       w1 <- mbi_wtp(B, O$X, fac, P_mbi, TRUE, targets = gain$nh)
       nhp <- data.table::copy(gain$nh)
       dWn <- ifelse(nhp$src == "s", w1$s[nhp$row], ifelse(nhp$src == "f1", w1$f1[nhp$row], w1$f2[nhp$row])) - O$wb_nh
-      firm_dw <- eo_firm_changes(firms, c(h$pid, nhp$pid), c(dW, dWn))
-      hd <- eo_drop_probs(h, dW, kappa, utils::head(firm_dw, nrow(h)))
+      firm_dw <- eo_firm_changes(firms, c(h$pid, nhp$pid), c(dW, dWn), prm = prm)
+      hd <- eo_drop_probs(h, dW, kappa, utils::head(firm_dw, nrow(h)), public_freeze = isTRUE(prm$offer_public_freeze), firms = firms)
       nhp[, P0 := h$P0[match(cell, h$cell)]]
       nhp[is.na(P0), P0 := stats::weighted.mean(h$P0, h$wgt)]
       nhp <- eo_firm_rates(nhp, firms)
       nhp[, dWbar := utils::tail(firm_dw, .N)]
       nhp[, P1 := stats::plogis(stats::qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
       nhp[, g := pmin(1, prm$offer_gain_scale * pmax(0, (P1 - P0) / (1 - P0)))]
+      if (isTRUE(prm$offer_public_freeze)) {
+        pub_nh <- eo_public_mask(nhp$pid, firms)
+        if (any(pub_nh)) nhp[pub_nh, `:=`(P1 = P0, g = 0)]
+      }
     } else if (!is.null(O$wb_nh)) {
       w1 <- mbi_wtp(B, O$X, fac, P_mbi, TRUE, targets = gain$nh)
       dWn <- ifelse(gain$nh$src == "s", w1$s[gain$nh$row], ifelse(gain$nh$src == "f1", w1$f1[gain$nh$row], w1$f2[gain$nh$row])) - O$wb_nh
@@ -1016,15 +1033,21 @@ mbi_ledger <- function(B, e, ref) {
   m1 <- ledger_medicaid(S, F, std(e), per); m0 <- ledger_medicaid(S, F, std(ref), per)
   tax <- function(x) ledger_esi_tax_state(S, F, std(x), pc, pc$esi_prem_growth_2026, mt, budget_split = TRUE)
   x1 <- tax(e); x0 <- tax(ref)
-  esi <- ledger_esi_change(x0, x1, x1, pc$esi_decline_passthrough)
+  # Offer/voluntary split (v0.3): when offers respond, evaluate the fixed-offer counterfactual at solved scenario
+  # prices (e$fac, e$P_mbi) holding employer offers at B$offers$dv0, matching ledger_compute() in 18_ledger.R.
+  e_fixed <- if (is.null(B$offers)) e else mbi_eval(B, e$fac, e$P_mbi, active = isTRUE(e$active), dv = B$offers$dv0)
+  x_fixed <- if (is.null(B$offers)) x1 else tax(e_fixed)
+  esi <- ledger_esi_change(x0, x_fixed, x1, pc$esi_decline_passthrough)
   pool <- e$pool; receipts <- e$P_mbi * pool[["persons"]] / 1e9; outlays <- pool[["cost"]] / 1e9
   mbi_net <- outlays - receipts
   esi_gain <- esi$gain[["total"]]
-  # Offer response on: the core ledger splits the ESI change into offer changes and voluntary moves (ledger_fixed_offer_eval);
-  # that split is not built here, and labeling the whole change voluntary would misprice it (under esi_decline_passthrough = 0
-  # it zeroes the exclusion revenue from offer drops). So the ESI line and the net lines are NA, not approximated.
-  esi_na <- !is.null(B$offers)
-  if (esi_na) { esi$gain[] <- NA_real_; esi$voluntary[] <- NA_real_; esi_gain <- NA_real_ }
+  bhp_1332 <- NULL; bhp_change_B <- 0
+  if (isTRUE(pc$ledger_bhp_1332)) {
+    bhp_base <- ledger_bhp_1332(S, F, std(ref), ref$fac, B$sched)
+    bhp_scen <- ledger_bhp_1332(S, F, std(e), e$fac, B$sched)
+    bhp_1332 <- list(base = bhp_base, scen = bhp_scen, change = bhp_scen - bhp_base)
+    bhp_change_B <- sum(bhp_1332$change)
+  }
   # retiree-ESI crowd-out memo: ESI persons among units whose policyholder is a flagged retiree
   fl_s <- mbi_flags(S$d, prm); fl_m <- mbi_flags(F$fam$mem, prm)
   ret_h <- unique(F$fam$mem$h[fl_m$retiree & F$fam$mem$policyholder])
@@ -1042,12 +1065,14 @@ mbi_ledger <- function(B, e, ref) {
     medicaid_change_B = m1$total_B - m0$total_B,
     esi = list(revenue_gain_B = esi_gain, on_budget_gain_B = esi$gain[["on_budget"]], off_budget_gain_B = esi$gain[["off_budget"]],
                voluntary_employer_gain_B = esi$voluntary["total", "employer"], voluntary_employee_gain_B = esi$voluntary["total", "employee"],
+               offer_change_gain_B = sum(esi$offers["total", ]),
                d_persons_m = x1$esi_persons_m - x0$esi_persons_m,
-               note = if (esi_na) "Offer response on: offer/voluntary split not built; ESI and net federal lines are NA." else NULL),
+               note = "Employee deductions use national KFF premium contributions and assume pretax treatment; fixed-offer counterfactual evaluated at solved scenario prices."),
+    bhp_1332 = bhp_1332,
     mbi = list(premium = e$P_mbi, persons_fw_m = pool[["persons"]] / 1e6, receipts_B = receipts, outlays_B = outlays, claims_B = pool[["claims"]] / 1e9, wrap_B = pool[["wrap"]] / 1e9,
                net_federal_B = mbi_net, ac = e$ac),
-    net_federal_B = (p1$total_B - p0$total_B) + (m1$total_B - m0$total_B) - esi_gain + mbi_net,
-    on_budget_net_B = (p1$total_B - p0$total_B) + (m1$total_B - m0$total_B) - esi$gain[["on_budget"]] + mbi_net,
+    net_federal_B = (p1$total_B - p0$total_B) + (m1$total_B - m0$total_B) - esi_gain + mbi_net + bhp_change_B,
+    on_budget_net_B = (p1$total_B - p0$total_B) + (m1$total_B - m0$total_B) - esi$gain[["on_budget"]] + mbi_net + bhp_change_B,
     retiree_memo = list(d_esi_persons_m = d_ret, employer_saving_B_memo = -d_ret * 1e6 * mbi_full_prem(1, pc) * (1 - prm$mbi_retiree_share) / 1e9,
                         note = "memo only: retiree ESI persons leaving ESI x full single premium x (1 - retiree share); not in net federal"),
     coverage = list(scen = cv1, ref = cv0, change_total = cv1$total - cv0$total, change_by_band = cv1$by_band - cv0$by_band))

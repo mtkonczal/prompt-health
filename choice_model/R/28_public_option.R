@@ -396,23 +396,73 @@ silver_components_po <- function(S, F, e) {
   list(Rstd = Rstd, L = L, L_po = L_po)
 }
 
-# Premium fixed point: ONE outer root on the market index phi_std; inner damped iteration on the pair (L, L_po). Flag if not converged.
+# Premium fixed point: ONE outer root on the market index phi_std; inner iteration on the pair (L, L_po).
+# prm$po_solver == "damped" (default, legacy v0.2 bit-identical): plain damped Picard up to po$inner_maxit.
+# prm$po_solver == "anderson" (v0.3): safeguarded 2-D Type-II Anderson acceleration (m = 2 differences) with damped fallback.
 solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = FALSE, b0 = NULL, eval_fun = NULL) {
   po <- S$po
   if (is.null(eval_fun)) eval_fun <- function(S, F, prm, sched, phi) eval_both_po(S, F, prm, sched, phi)
   if (is.null(b0)) b0 <- silver_components(S, F, base)
-  L <- b0$L; Lq <- po$L0; flag <- FALSE; last_gap <- 0
+  solver <- if (is.null(prm$po_solver)) "damped" else prm$po_solver
+  L <- b0$L; Lq <- po$L0; flag <- FALSE; last_gap <- 0; last_it <- 0L
   fac <- function(phis, L, Lq) { f <- c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis); attr(f, "L_po") <- Lq; f }   # the public silver load travels with the factors
   g <- function(phis) {
     done <- FALSE
-    for (it in seq_len(po$inner_maxit)) {
-      e <- eval_fun(S, F, prm, sched, fac(phis, L, Lq)); cp <- silver_components_po(S, F, e)
-      gap <- max(abs(cp$L - L), abs(cp$L_po - Lq)); done <- gap < po$inner_tol
-      L <<- L + po$damp * (cp$L - L); Lq <<- Lq + po$damp * (cp$L_po - Lq)
-      if (done) break
+    if (identical(solver, "anderson")) {
+      maxit <- max(as.integer(po$inner_maxit), 120L)
+      m_hist <- 2L
+      X_hist <- matrix(numeric(0), 2L, 0L)
+      F_hist <- matrix(numeric(0), 2L, 0L)
+      prev_gap <- Inf; last_aa <- FALSE
+      for (it in seq_len(maxit)) {
+        e <- eval_fun(S, F, prm, sched, fac(phis, L, Lq)); cp <- silver_components_po(S, F, e)
+        x <- c(L, Lq); r <- c(cp$L - L, cp$L_po - Lq)
+        gap <- max(abs(r)); last_it <<- it
+        if (gap < po$inner_tol) { done <- TRUE; break }
+        x_damp <- x + po$damp * r
+        if (last_aa && gap > 2 * prev_gap) {
+          X_hist <- matrix(x, 2L, 1L); F_hist <- matrix(r, 2L, 1L)
+          x_next <- x_damp; last_aa <- FALSE
+        } else {
+          X_hist <- cbind(X_hist, x); F_hist <- cbind(F_hist, r)
+          if (ncol(X_hist) > m_hist + 1L) {
+            keep <- seq.int(ncol(X_hist) - m_hist, ncol(X_hist))
+            X_hist <- X_hist[, keep, drop = FALSE]; F_hist <- F_hist[, keep, drop = FALSE]
+          }
+          x_next <- x_damp; last_aa <- FALSE
+          if (ncol(X_hist) >= 2L) {
+            k <- ncol(X_hist) - 1L
+            dF <- F_hist[, seq_len(k) + 1L, drop = FALSE] - F_hist[, seq_len(k), drop = FALSE]
+            dX <- X_hist[, seq_len(k) + 1L, drop = FALSE] - X_hist[, seq_len(k), drop = FALSE]
+            sv <- tryCatch(svd(dF), error = function(err) NULL)
+            if (!is.null(sv) && length(sv$d) > 0L && sv$d[1L] > 1e-14) {
+              rk <- sum(sv$d > 1e-8 * sv$d[1L])
+              if (rk > 0L && (sv$d[1L] / sv$d[rk]) < 1e6) {
+                idx <- seq_len(rk)
+                gam <- drop(sv$v[, idx, drop = FALSE] %*% ((t(sv$u[, idx, drop = FALSE]) %*% r) / sv$d[idx]))
+                x_aa <- drop((x - dX %*% gam) + po$damp * (r - dF %*% gam))
+                if (all(is.finite(x_aa)) && all(x_aa >= -0.5 & x_aa <= 2.0) && max(abs(x_aa - x)) <= max(10 * gap, 0.05)) {
+                  x_next <- x_aa; last_aa <- TRUE
+                }
+              }
+            }
+          }
+        }
+        prev_gap <- gap
+        L <<- x_next[1L]; Lq <<- x_next[2L]
+      }
+      last_gap <<- gap
+      if (!done) { flag <<- TRUE; warning(sprintf("solve_premiums_silver_po: inner CSR load loop (anderson) did not converge in %d iterations at phi_std=%.5f (gap %.2e).", maxit, phis, gap), call. = FALSE) }
+    } else {
+      for (it in seq_len(po$inner_maxit)) {
+        e <- eval_fun(S, F, prm, sched, fac(phis, L, Lq)); cp <- silver_components_po(S, F, e)
+        gap <- max(abs(cp$L - L), abs(cp$L_po - Lq)); done <- gap < po$inner_tol
+        L <<- L + po$damp * (cp$L - L); Lq <<- Lq + po$damp * (cp$L_po - Lq)
+        if (done) break
+      }
+      last_gap <<- gap; last_it <<- it
+      if (!done) { flag <<- TRUE; warning(sprintf("solve_premiums_silver_po: inner CSR load loop did not converge in %d iterations at phi_std=%.5f (gap %.2e).", po$inner_maxit, phis, gap), call. = FALSE) }
     }
-    last_gap <<- gap
-    if (!done) { flag <<- TRUE; warning(sprintf("solve_premiums_silver_po: inner CSR load loop did not converge in %d iterations at phi_std=%.5f (gap %.2e).", po$inner_maxit, phis, gap), call. = FALSE) }
     if (verbose) cat(sprintf("  po silver loop: phi_std %.5f, load %.4f, public load %.4f -> Rstd/Rstd0 %.5f\n", phis, L, Lq, cp$Rstd / b0$Rstd))
     cp$Rstd / b0$Rstd - phis
   }
@@ -426,6 +476,7 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
   e <- eval_fun(S, F, prm, sched, f)
   e$phi <- f[["S"]]; e$phi_std <- r$root; e$csr_load <- L; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- r$iter
   e$po$L_po <- Lq; e$po$converged <- !flag; e$po$inner_gap <- last_gap
+  if (identical(solver, "anderson")) e$po$inner_iter <- last_it
   e
 }
 

@@ -75,9 +75,9 @@ eo_family_variant <- function(fam, prm, drop1, drop2) {
   if (drop1) f$hiu[, offer1 := FALSE]
   if (drop2) f$hiu[, offer2 := FALSE]
   fm_ptc_eligibility(f$hiu, m, prm)
-  # v0.2.5: restamp the HIU scale from the members under the current prm before mem is dropped, so a variant can never
-  # carry a scale built under other knots (fm_beta_hiu() reads hiu$beta_hiu when mem is absent).
-  if (!is.null(prm$beta_age_knots)) f$hiu[, `:=`(beta_hiu = fm_beta_hiu(fam, prm), beta_sig = cm_beta_sig(prm))]
+  # v0.2.5 / v0.3: restamp the HIU scale from the members under the current prm before mem is dropped, so a variant can never
+  # carry a scale built under other knots or income elasticity (fm_beta_hiu() reads hiu$beta_hiu when mem is absent).
+  if (cm_beta_is_heterog(prm)) f$hiu[, `:=`(beta_hiu = fm_beta_hiu(fam, prm), beta_sig = cm_beta_sig(prm))]
   f$mem <- NULL
   f
 }
@@ -372,9 +372,27 @@ eo_holders <- function(p, S, F, prm) {
   h[]
 }
 
+# Coworker aggregation matrix under prm$offer_wtp_weight_mode ("hisim2" = stored wage-percentile weighted M, default;
+# "equal" = undo wtp_weight column scaling and row-normalize to recover equal-weighted coworker frequencies).
+eo_firm_matrix <- function(firms, prm = NULL) {
+  mode <- if (is.null(prm) || is.null(prm$offer_wtp_weight_mode)) "hisim2" else prm$offer_wtp_weight_mode
+  if (identical(mode, "hisim2")) return(firms$M)
+  if (!identical(mode, "equal")) stop("offer_wtp_weight_mode must be \"hisim2\" or \"equal\".", call. = FALSE)
+  Me <- firms$M %*% Matrix::Diagonal(x = 1 / firms$workers$wtp_weight)
+  rs <- Matrix::rowSums(Me)
+  methods::as(Matrix::Diagonal(x = 1 / rs) %*% Me, "CsparseMatrix")
+}
+
+# Public-sector worker mask (LJCW %in% 2:4 -> firms$workers$private == FALSE). Used when prm$offer_public_freeze is TRUE.
+eo_public_mask <- function(pids, firms) {
+  if (is.null(firms) || is.null(firms$workers$private)) return(rep(FALSE, length(pids)))
+  j <- match(pids, firms$workers$pid)
+  !is.na(j) & !(firms$workers$private[j] %in% TRUE)
+}
+
 # The matrix is indexed by the staged CPS worker ids. Held-constant people can
 # serve as trait donors, but only workers with a computed WTP enter this average.
-eo_firm_changes <- function(firms, pid, dw) {
+eo_firm_changes <- function(firms, pid, dw, prm = NULL) {
   if (!requireNamespace("Matrix", quietly = TRUE)) stop("Synthetic firms require the Matrix package.", call. = FALSE)
   worker <- firms$workers
   idx <- match(pid, worker$pid)
@@ -382,7 +400,8 @@ eo_firm_changes <- function(firms, pid, dw) {
   signal <- matrix(0, nrow(worker), 2L)
   signal[idx[use], 1L] <- dw[use]
   signal[idx[use], 2L] <- 1
-  mix <- as.matrix(firms$M %*% signal)
+  M <- eo_firm_matrix(firms, prm)
+  mix <- as.matrix(M %*% signal)
   n <- c(8, 24, 48, 72)[worker$size_id]
   mix <- mix * n + signal
   out <- dw
@@ -413,12 +432,16 @@ eo_firm_rates <- function(h, firms) {
 }
 
 # Drop probability per holder given the change in WTP (scenario minus base).
-eo_drop_probs <- function(h, dW, kappa, firm_dw = NULL) {
+eo_drop_probs <- function(h, dW, kappa, firm_dw = NULL, public_freeze = FALSE, firms = NULL) {
   h <- data.table::copy(h)
   if (!is.null(firm_dw)) {
     h[, `:=`(dW = dW, dWbar = firm_dw)]
     h[, P1 := stats::plogis(stats::qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
     h[, d := pmax(0, 1 - P1 / P0)]
+    if (isTRUE(public_freeze) && !is.null(firms)) {
+      pub <- eo_public_mask(h$pid, firms)
+      if (any(pub)) h[pub, `:=`(P1 = P0, d = 0)]
+    }
     return(h[])
   }
   h[, dW := dW]
@@ -426,6 +449,10 @@ eo_drop_probs <- function(h, dW, kappa, firm_dw = NULL) {
   h[cw, on = "cell", dWbar := i.dWbar]
   h[, P1 := stats::plogis(stats::qlogis(P0) + kappa * dWbar)]
   h[, d := pmax(0, 1 - P1 / P0)]
+  if (isTRUE(public_freeze) && !is.null(firms)) {
+    pub <- eo_public_mask(h$pid, firms)
+    if (any(pub)) h[pub, `:=`(P1 = P0, d = 0)]
+  }
   h[]
 }
 
@@ -517,7 +544,7 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
     ws <- c(w_s$s[h[src == "s", row]], w_s$f1[h[src == "f1", row]], w_s$f2[h[src == "f2", row]])
     dW <- numeric(nrow(h)); dW[ord] <- ws - wb
     if (is.null(firms)) hd <- eo_drop_probs(h, dW, kappa)
-    else if (is.null(gain)) hd <- eo_drop_probs(h, dW, kappa, eo_firm_changes(firms, h$pid, dW))
+    else if (is.null(gain)) hd <- eo_drop_probs(h, dW, kappa, eo_firm_changes(firms, h$pid, dW, prm = prm), public_freeze = isTRUE(prm$offer_public_freeze), firms = firms)
     if (is.null(gain)) {
       dv <- eo_drop_vectors(hd, S, F); Su <- S; Fu <- F; V0u <- V0
     } else {   # T2d: the premium loop and the evaluation run on the full-offer universe; holders drop with d, gainers are present with probability g
@@ -526,8 +553,8 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
         w1 <- eo_wtp(gain$S, gain$F, gain$V0, prm, sched_scen, phi, targets = gain$nh)
         nhp <- data.table::copy(gain$nh)
         dWn <- ifelse(nhp$src == "s", w1$s[nhp$row], ifelse(nhp$src == "f1", w1$f1[nhp$row], w1$f2[nhp$row])) - wb_nh
-        firm_dw <- eo_firm_changes(firms, c(h$pid, nhp$pid), c(dW, dWn))
-        hd <- eo_drop_probs(h, dW, kappa, head(firm_dw, nrow(h)))
+        firm_dw <- eo_firm_changes(firms, c(h$pid, nhp$pid), c(dW, dWn), prm = prm)
+        hd <- eo_drop_probs(h, dW, kappa, head(firm_dw, nrow(h)), public_freeze = isTRUE(prm$offer_public_freeze), firms = firms)
         # Outside the donor pool retain the baseline CPS cell rate, where present.
         nhp[, P0 := h$P0[match(cell, h$cell)]]
         nhp[is.na(P0), P0 := weighted.mean(h$P0, h$wgt)]
@@ -535,6 +562,10 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
         nhp[, dWbar := tail(firm_dw, .N)]
         nhp[, P1 := plogis(qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
         nhp[, g := pmin(1, prm$offer_gain_scale * pmax(0, (P1 - P0) / (1 - P0)))]
+        if (isTRUE(prm$offer_public_freeze)) {
+          pub_nh <- eo_public_mask(nhp$pid, firms)
+          if (any(pub_nh)) nhp[pub_nh, `:=`(P1 = P0, g = 0)]
+        }
       } else if (!is.null(wb_nh)) {
         w1 <- eo_wtp(gain$S, gain$F, gain$V0, prm, sched_scen, phi, targets = gain$nh)
         dWn <- ifelse(gain$nh$src == "s", w1$s[gain$nh$row], ifelse(gain$nh$src == "f1", w1$f1[gain$nh$row], w1$f2[gain$nh$row])) - wb_nh

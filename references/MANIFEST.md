@@ -35,6 +35,11 @@ Still to get by hand (PMC and some journals block automated downloads): Finkelst
 
 Filed 2026-12-14: Tebaldi (2025 RESTUD 92(1):586-620), published version from the author's site, in `external/tebaldi_2025_restud/` with `download_info.txt` (URL, bytes, SHA256). Table 3 (p. 603) gives seven age bins; PROMPT's target spec uses five. The online appendix (`2025_Tebaldi_RESTUD_online_appendix_rdae020.pdf`, supplied by the owner) has Tables S2/S3: the premium coefficient by age bin and year, linear in income (Appendix A of the paper).
 
+Verified 2026-12-18 (Core v0.3 provenance, `docs/research/v03_sources.md`):
+- **Saltzman (2019 JHE 63: 197-222):** June 2018 Wharton working paper Table 12 verified at `https://faculty.wharton.upenn.edu/wp-content/uploads/2017/02/ACA-Demand-Paper.pdf` (CA base/inertia/cheapest `0.308 / 0.363 / 0.328`, WA `0.356 / 0.564 / 0.405`; local JHE PDF still pending manual download).
+- **KFF Employer Health Benefits Survey 2026 (28th Annual Survey):** verified at `https://www.kff.org/health-costs/2026-employer-health-benefits-survey/` (single total `$9,804`, family `$28,303`, `+5%` growth; Figure 7.9 all-covered-workers single deductible `$1,733`; Figure 7.41 all-firm single MOOP `$4,573`, `https://www.kff.org/wp-content/uploads/sites/7/2026/10/Figure-7-41.png?w=1280`; full 2026 PDF not yet archived locally).
+- **MEPS-HC 2023-2024 Medicaid OOP share:** extracted locally from `data/raw/meps/h251_2026-11-24/h251.dta` and `h256_2026-11-24/h256.dta` via `choice_model/data_build/meps_medicaid_oop_share.R` -> `choice_model/data/meps_2023_2024_medicaid_oop_share.csv` (`0.0290752` pooled full-year Medicaid-only <65).
+
 ## model_docs/
 
 | File | What it is |

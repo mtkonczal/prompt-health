@@ -100,6 +100,9 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     hiu[pj, on = "h", `:=`(fpl_proj_mkt = i.fpl_proj_mkt, mkt_sub_adj = i.mkt_sub_adj)]
   }
   project_ptc_income(hiu, prm)
+  # v0.3: fixed baseline projected FPL stamped before any offer-drop wage pass-through,
+  # so beta(age, fpl) stays strictly invariant across with-offer and without-offer states.
+  hiu[, fpl_proj_base := fpl_proj]
   # Employer-offer firewall after the 2023 "family glitch" fix (26 CFR 1.36B-2(c)(3)(v)):
   #  - family members are barred if the worker's contribution for FAMILY
   #    coverage is affordable (<= 9.96% of household income);
@@ -122,8 +125,8 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   mem[, obs_type := data.table::fcase(cov_esi_adj == 1, "ESI", cov_medicaid_adj == 1, "MCD", cov_marketplace_adj == 1 & on_plan, "MKT",
                                       cov_marketplace_adj == 1 | cov_offmarket_adj == 1, "OFF", default = "UN")]
   hiu[, age_band := cm_age_band(head_age, prm)]   # CBO's bands unless prm$shifter_age_cuts (v0.2.5)
-  # v0.2.5 HIU logit scale, stored so member-less variants (eo_family_variant) use the same scale; NA without knots.
-  hiu[, `:=`(beta_hiu = if (is.null(prm$beta_age_knots)) NA_real_ else fm_beta_hiu(list(hiu = hiu, mem = mem), prm),
+  # v0.2.5/v0.3 HIU logit scale, stored so member-less variants (eo_family_variant) use the same scale; NA when scalar.
+  hiu[, `:=`(beta_hiu = if (cm_beta_is_heterog(prm)) fm_beta_hiu(list(hiu = hiu, mem = mem), prm) else NA_real_,
              beta_sig = cm_beta_sig(prm))]
   # Cell income: projected income for marketplace enrollees when cells_on_proj_income
   # (base file v4: CMS-measured income, as in CBO's targets), annual otherwise.

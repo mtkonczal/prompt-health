@@ -52,23 +52,34 @@ cm_shifter_step <- function(r, delta, slope, prior) {
 # statutory Medicaid experience. Use the memo's effective-sample threshold
 # within the high-income support and a neutral prior outside that support.
 # v0.2.5 (prereg item 5): shifter age bands. NULL cuts keep CBO's bands and labels exactly.
+# v0.3 (W12): shifter_age_cuts_groups restricts custom cuts to named groups (NULL = all groups, bit-identical).
 cm_age_band_labels <- function(cuts) c(sprintf("a_le%d", cuts[1]), sprintf("a_%d_%d", head(cuts, -1) + 1, cuts[-1]),
                                        sprintf("a_%dp", tail(cuts, 1) + 1))
-cm_age_levels <- function(prm) if (is.null(prm$shifter_age_cuts)) c("a_le30", "a_31_50", "a_51p") else cm_age_band_labels(prm$shifter_age_cuts)
-cm_age_band <- function(age, prm) {
+cm_group_uses_cuts <- function(prm, group = NULL) {
+  if (is.null(prm$shifter_age_cuts)) return(FALSE)
+  if (is.null(prm$shifter_age_cuts_groups) || is.null(group)) return(TRUE)
+  base_g <- if (group %in% c("MCD_elig", "MCD_rep")) "MCD" else group
+  (group %in% prm$shifter_age_cuts_groups) || (base_g %in% prm$shifter_age_cuts_groups)
+}
+cm_age_levels_group <- function(prm, group = NULL) {
+  if (cm_group_uses_cuts(prm, group)) cm_age_band_labels(prm$shifter_age_cuts) else c("a_le30", "a_31_50", "a_51p")
+}
+cm_age_levels <- function(prm) cm_age_levels_group(prm, NULL)
+cm_age_band_group <- function(age, prm, group = NULL) {
+  if (!cm_group_uses_cuts(prm, group)) return(data.table::fcase(age <= 30, "a_le30", age <= 50, "a_31_50", default = "a_51p"))
   cuts <- prm$shifter_age_cuts
-  if (is.null(cuts)) return(data.table::fcase(age <= 30, "a_le30", age <= 50, "a_31_50", default = "a_51p"))
   stopifnot(!is.unsorted(cuts))
   cm_age_band_labels(cuts)[findInterval(age, cuts, left.open = TRUE) + 1L]
 }
+cm_age_band <- function(age, prm) cm_age_band_group(age, prm, NULL)
 # Cell keys: the FPL x age cell if it has min_cell_n observed choosers, else the FPL band, else "all" (unchanged rule).
-# With shifter_pool_adjacent (and custom age cuts), a thin cell first takes the key of the more populated adjacent age
+# With shifter_pool_adjacent (and custom age cuts active for the group), a thin cell first takes the key of the more populated adjacent age
 # band in the same FPL band when that band itself clears min_cell_n.
-cm_pool_cells <- function(fpl, age, n_full, n_fpl, prm) {
+cm_pool_cells <- function(fpl, age, n_full, n_fpl, prm, group = NULL) {
   full <- paste(fpl, age, sep = "|")
   key <- unname(ifelse(unname(n_full[full]) >= prm$min_cell_n, full,
                        ifelse(unname(n_fpl[fpl]) >= prm$min_cell_n, fpl, "all")))
-  if (isTRUE(prm$shifter_pool_adjacent) && !is.null(prm$shifter_age_cuts)) {
+  if (isTRUE(prm$shifter_pool_adjacent) && cm_group_uses_cuts(prm, group)) {
     lv <- cm_age_band_labels(prm$shifter_age_cuts)
     thin <- which(!(unname(n_full[full]) >= prm$min_cell_n) %in% TRUE)
     if (length(thin)) {
@@ -132,12 +143,13 @@ cm_cell_map <- function(d, A, prm) {
   for (g in cm_cal_groups(d, isTRUE(prm$regularize_shifters))) {
     cols <- cm_cal_cols(d, g)
     avail_g <- rowSums(A[, cols, drop = FALSE]) > 0 & cm_cal_rows(d, g)
-    full <- paste(d$fpl_band, d$age_band, sep = "|")
+    ab_g <- if (is.null(prm$shifter_age_cuts_groups)) d$age_band else cm_age_band_group(d$A_AGE, prm, g)
+    full <- paste(d$fpl_band, ab_g, sep = "|")
     n_full <- c(tapply(cm_cal_obs(d, g) & avail_g, full, sum))      # c() drops tapply's array class
     n_fpl <- c(tapply(cm_cal_obs(d, g) & avail_g, d$fpl_band, sum))
-    key <- cm_pool_cells(d$fpl_band, d$age_band, n_full, n_fpl, prm)
+    key <- cm_pool_cells(d$fpl_band, ab_g, n_full, n_fpl, prm, group = g)
     if (g == "MCD_elig") {
-      key <- cm_high_mcd_cells(key, d$fpl >= 400, d$age_band,
+      key <- cm_high_mcd_cells(key, d$fpl >= 400, ab_g,
                                d$wgt * (cm_cal_obs(d, g) & avail_g))
     }
     # Every person keeps a cell key even where the group is unavailable in the

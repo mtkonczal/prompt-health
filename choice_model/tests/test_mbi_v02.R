@@ -213,7 +213,18 @@ ok(max(abs(rowSums(eo1$sP) - 1)) < 1e-10 && max(abs(rowSums(eo1$fP) - 1)) < 1e-1
 c1 <- mbi_coverage(Bo, eo1); c0 <- mbi_coverage(Bo, ref0)
 ok(abs(sum(c1$total) - sum(c0$total)) < 1e-8, "priced in with offer drops: coverage conserved")
 lg <- mbi_ledger(Bo, eo1, ref0)
-ok(is.finite(lg$ptc$change_B) && is.finite(lg$mbi$net_federal_B) && is.na(lg$esi$revenue_gain_B) && is.na(lg$net_federal_B) && is.na(lg$on_budget_net_B) &&
-   grepl("offer/voluntary split not built", lg$esi$note), sprintf("ledger on offer states: PTC %+.2fB, buy-in net %+.2fB; ESI and net federal NA (split not built); dESI %+.3fM",
-   lg$ptc$change_B, lg$mbi$net_federal_B, lg$coverage$change_total[["ESI"]]))
+bhp_chg <- if (!is.null(lg$bhp_1332)) sum(lg$bhp_1332$change) else 0
+net_chk <- lg$ptc$change_B + lg$medicaid_change_B - lg$esi$revenue_gain_B + lg$mbi$net_federal_B + bhp_chg
+onb_chk <- lg$ptc$change_B + lg$medicaid_change_B - lg$esi$on_budget_gain_B + lg$mbi$net_federal_B + bhp_chg
+ok(is.finite(lg$ptc$change_B) && is.finite(lg$mbi$net_federal_B) && is.finite(lg$esi$revenue_gain_B) &&
+   is.finite(lg$esi$offer_change_gain_B) && is.finite(lg$net_federal_B) && is.finite(lg$on_budget_net_B) &&
+   abs(lg$net_federal_B - net_chk) < 1e-10 && abs(lg$on_budget_net_B - onb_chk) < 1e-10 &&
+   abs((lg$net_federal_B - lg$on_budget_net_B) - (-lg$esi$off_budget_gain_B)) < 1e-10,
+   sprintf("ledger on offer states closes: PTC %+.2fB, MCD %+.2fB, ESI gain %+.2fB (offers %+.2fB), BHP/1332 %+.2fB, MBI net %+.2fB -> net %+.2fB (res %.1e)",
+   lg$ptc$change_B, lg$medicaid_change_B, lg$esi$revenue_gain_B, lg$esi$offer_change_gain_B, bhp_chg, lg$mbi$net_federal_B, lg$net_federal_B, abs(lg$net_federal_B - net_chk)))
+# Zero-offer check: with offers held fixed at dv0, offer_change_gain_B must be 0 identically.
+eo_fix <- mbi_eval(Bo, 1, Bo$P_pop, active = TRUE, dv = O$dv0)
+lg_fix <- mbi_ledger(Bo, eo_fix, ref0)
+ok(abs(lg_fix$esi$offer_change_gain_B) < 1e-12,
+   sprintf("ledger at fixed offers (dv0): offer_change_gain_B = %.1e (exact 0)", lg_fix$esi$offer_change_gain_B))
 cat(sprintf("ALL PASS test_mbi_v02 (%.0f s)\n", el()))

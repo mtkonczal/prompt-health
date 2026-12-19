@@ -114,7 +114,12 @@ cm_esi_contrib <- function(prm, noemp, u, kff = cm_esi_kff_table(prm)) {
     key <- substr(tr, 1, 1)
     out[[paste0(key, "_tot")]] <- tot * g
     sh <- if (is.null(prm$esi_ee_share_factor)) 1 else prm$esi_ee_share_factor
-    out[[paste0(key, "_ee")]] <- pmin(wrk * sh, tot) * g
+    if (is.null(prm$esi_contrib_growth_2026)) {
+      out[[paste0(key, "_ee")]] <- pmin(wrk * sh, tot) * g
+    } else {
+      g_ee <- unname(prm$esi_contrib_growth_2026[[tr]])
+      out[[paste0(key, "_ee")]] <- pmin(wrk * sh * g_ee, tot * g)
+    }
   }
   out
 }

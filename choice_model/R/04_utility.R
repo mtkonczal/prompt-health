@@ -35,6 +35,14 @@ cm_choice_beta <- function(prm) if (identical(prm$utility_form, "2021")) 1 else 
 # Tebaldi's bins (sensitivity). Returns one value per age, or the scalar itself when there are no knots (so every
 # earlier config computes exactly as before).
 CM_TEBALDI_UPPER <- c(31, 37, 43, 49, 55, 61)   # upper ages of Tebaldi's first six bins; the seventh is 62-64
+cm_beta_fpl_on <- function(prm) !is.null(prm$beta_fpl_eta) && is.finite(prm$beta_fpl_eta) && prm$beta_fpl_eta != 0
+cm_beta_is_heterog <- function(prm) !is.null(prm$beta_age_knots) || cm_beta_fpl_on(prm)
+cm_beta_fpl_mult <- function(fpl, prm) {
+  if (!cm_beta_fpl_on(prm)) return(1)
+  f <- as.numeric(fpl)
+  f[!is.finite(f)] <- prm$beta_fpl_lo
+  (pmin(pmax(f, prm$beta_fpl_lo), prm$beta_fpl_hi) / prm$beta_fpl_ref)^prm$beta_fpl_eta
+}
 cm_beta_age <- function(age, prm, scalar) {
   if (is.null(prm$beta_age_knots)) return(scalar)
   k <- prm$beta_age_knots; v <- prm$beta_age_values
@@ -45,45 +53,68 @@ cm_beta_age <- function(age, prm, scalar) {
   }
   stats::approx(k, v, xout = age, rule = 2, ties = "ordered")$y
 }
-cm_beta_single <- function(d, prm) cm_beta_age(d$A_AGE, prm, prm$beta_single_2021)
-# Signature of the age-scale settings, stamped on hiu with beta_hiu so a member-less variant can be checked against prm.
-cm_beta_sig <- function(prm) if (is.null(prm$beta_age_knots)) NA_character_ else
-  paste(c(sprintf("%.10g", prm$beta_age_knots), sprintf("%.12g", prm$beta_age_values), prm$beta_age_form, prm$beta_family_rule), collapse = "|")
+cm_beta_single <- function(d, prm) {
+  b <- cm_beta_age(d$A_AGE, prm, prm$beta_single_2021)
+  if (!cm_beta_fpl_on(prm)) return(b)
+  fpl <- if ("fpl_proj_base" %in% names(d)) d$fpl_proj_base else d$fpl_proj
+  if (is.null(fpl)) stop("cm_beta_single(): fpl_proj_base / fpl_proj required when beta_fpl_eta != 0.", call. = FALSE)
+  b * cm_beta_fpl_mult(fpl, prm)
+}
+# Signature of the heterogeneous scale settings, stamped on hiu with beta_hiu so a member-less variant can be checked against prm.
+cm_beta_sig <- function(prm) {
+  if (!cm_beta_is_heterog(prm)) return(NA_character_)
+  base_sig <- if (is.null(prm$beta_age_knots)) sprintf("scalar=%.12g", prm$beta_family_2021) else
+    paste(c(sprintf("%.10g", prm$beta_age_knots), sprintf("%.12g", prm$beta_age_values), prm$beta_age_form, prm$beta_family_rule), collapse = "|")
+  if (!cm_beta_fpl_on(prm)) return(base_sig)
+  paste(c(base_sig, sprintf("eta=%.12g", prm$beta_fpl_eta), sprintf("ref=%.10g", prm$beta_fpl_ref),
+          sprintf("lo=%.10g", prm$beta_fpl_lo), sprintf("hi=%.10g", prm$beta_fpl_hi)), collapse = "|")
+}
 # Human-readable scale for logs.
-cm_beta_label <- function(prm) if (is.null(prm$beta_age_knots)) sprintf("beta %.4f / %.4f", prm$beta_single_2021, prm$beta_family_2021) else
-  sprintf("beta(age) %s at ages %s (%s)", paste(sprintf("%.2f", prm$beta_age_values), collapse = ","),
-          paste(prm$beta_age_knots, collapse = ","), prm$beta_age_form)
+cm_beta_label <- function(prm) {
+  base_lbl <- if (is.null(prm$beta_age_knots)) sprintf("beta %.4f / %.4f", prm$beta_single_2021, prm$beta_family_2021) else
+    sprintf("beta(age) %s at ages %s (%s)", paste(sprintf("%.2f", prm$beta_age_values), collapse = ","),
+            paste(prm$beta_age_knots, collapse = ","), prm$beta_age_form)
+  if (!cm_beta_fpl_on(prm)) return(base_lbl)
+  sprintf("%s, eta=%.4f ([%.0f,%.0f]/%.1f)", base_lbl, prm$beta_fpl_eta, prm$beta_fpl_lo, prm$beta_fpl_hi, prm$beta_fpl_ref)
+}
 # HIU scale: mean of member beta(age) over modeled members 19+ (prereg item 4); beta(26) for HIUs with no member 19+.
-# beta_family_rule = "oldest_adult" is the sensitivity.
+# beta_family_rule = "oldest_adult" is the sensitivity. Multiplied by HIU income factor when beta_fpl_eta != 0 (v0.3).
 fm_beta_hiu <- function(fam, prm) {
   H <- nrow(fam$hiu)
-  if (is.null(prm$beta_age_knots)) return(prm$beta_family_2021)
+  if (!cm_beta_is_heterog(prm)) return(prm$beta_family_2021)
   mem <- fam$mem
   if (is.null(mem)) {
     # Offer and policy variants carry hiu only (eo_family_variant() drops mem): use the scale build_families() stored.
-    # NA (families built without knots) or a missing column is an error, never a silent default.
+    # NA (families built without heterogeneous scale) or a missing column is an error, never a silent default.
     b <- fam$hiu$beta_hiu; sig <- fam$hiu$beta_sig
     if (is.null(b) || length(b) != H || anyNA(b))
-      stop("fm_beta_hiu(): a family state without members needs hiu$beta_hiu from build_families() under the same knots.", call. = FALSE)
+      stop("fm_beta_hiu(): a family state without members needs hiu$beta_hiu from build_families() under the same scale settings.", call. = FALSE)
     if (is.null(sig) || !all(sig == cm_beta_sig(prm)))
-      stop("fm_beta_hiu(): hiu$beta_hiu was stamped under different age-scale settings than prm.", call. = FALSE)
+      stop("fm_beta_hiu(): hiu$beta_hiu was stamped under different scale settings than prm.", call. = FALSE)
     return(b)
   }
-  stopifnot(all(mem$h >= 1L & mem$h <= H))
-  adult <- mem$A_AGE >= 19
-  b <- cm_beta_age(mem$A_AGE, prm, NA_real_)
-  out <- rep(cm_beta_age(26, prm, NA_real_), H)
-  if (identical(prm$beta_family_rule, "oldest_adult")) {
-    a <- mem$A_AGE; a[!adult] <- -Inf
-    top <- tapply(a, mem$h, max)
-    has <- is.finite(top)
-    out[as.integer(names(top))[has]] <- cm_beta_age(top[has], prm, NA_real_)
+  if (is.null(prm$beta_age_knots)) {
+    out <- rep(prm$beta_family_2021, H)
   } else {
-    num <- tapply(b * adult, mem$h, sum); den <- tapply(adult, mem$h, sum)
-    has <- den > 0
-    out[as.integer(names(num))[has]] <- (num / den)[has]
+    stopifnot(all(mem$h >= 1L & mem$h <= H))
+    adult <- mem$A_AGE >= 19
+    b <- cm_beta_age(mem$A_AGE, prm, NA_real_)
+    out <- rep(cm_beta_age(26, prm, NA_real_), H)
+    if (identical(prm$beta_family_rule, "oldest_adult")) {
+      a <- mem$A_AGE; a[!adult] <- -Inf
+      top <- tapply(a, mem$h, max)
+      has <- is.finite(top)
+      out[as.integer(names(top))[has]] <- cm_beta_age(top[has], prm, NA_real_)
+    } else {
+      num <- tapply(b * adult, mem$h, sum); den <- tapply(adult, mem$h, sum)
+      has <- den > 0
+      out[as.integer(names(num))[has]] <- (num / den)[has]
+    }
   }
-  out
+  if (!cm_beta_fpl_on(prm)) return(out)
+  fpl <- if ("fpl_proj_base" %in% names(fam$hiu)) fam$hiu$fpl_proj_base else fam$hiu$fpl_proj
+  if (is.null(fpl)) stop("fm_beta_hiu(): fpl_proj_base / fpl_proj required when beta_fpl_eta != 0.", call. = FALSE)
+  out * cm_beta_fpl_mult(fpl, prm)
 }
 
 log_choice_utility <- function(P, costs, Y, C, floor, scale, beta, A = NULL) {

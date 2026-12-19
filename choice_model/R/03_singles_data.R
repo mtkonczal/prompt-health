@@ -139,6 +139,9 @@ build_singles <- function(p, prm, gain_pids = NULL, par_parents = NULL) {
   # Reporters of subsidized marketplace coverage with annual income outside
   # 100-400% FPL get the nearest boundary; everyone else keeps annual income.
   project_ptc_income(s, prm)
+  # v0.3: fixed baseline projected FPL stamped before any offer-drop wage pass-through,
+  # so beta(age, fpl) stays strictly invariant across with-offer and without-offer states.
+  s[, fpl_proj_base := fpl_proj]
   # Employer offer affordable (the "firewall"): no PTC for workers who can take it.
   s[, affordable_esi := elig_esi & ee_single <= prm$affordability_pct / 100 * pmax(magi_proj, 0)]
   # PTC eligibility before the income test, which lives in the schedule.
