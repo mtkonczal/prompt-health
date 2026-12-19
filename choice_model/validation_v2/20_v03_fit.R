@@ -78,7 +78,8 @@ eval_hh_fast <- function(skel, prm, frozen_ref, with_inc = FALSE) {
   V0s <- cm_base_utility(S$d, prm, S$prem0, S$mom)
   S$cal <- cm_calibrate(S$d, V0s, S$A0, prm, verbose = FALSE)
   V0f <- fm_base_utility(F$fam, prm, F$prem0, F$mom)
-  F$cal <- calibrate_member_shifters(F$fam, V0f, F$A0, F$tc, F$probs, prm, obs_idx = F$oa$idx, verbose = FALSE)
+  od <- if (isTRUE(prm$fam_ecd_shifter)) fm_obs_dual(F$fam$mem) else NULL
+  F$cal <- calibrate_member_shifters(F$fam, V0f, F$A0, F$tc, F$probs, prm, obs_idx = F$oa$idx, verbose = FALSE, obs_dual = od)
   e <- eval_both(S, F, prm, cl26, 1)
   if (with_inc) v03_moments(S, F, prm, cl26, e, frozen_ref) else v025_moments(S, F, prm, cl26, e)
 }
@@ -184,13 +185,14 @@ fit_hh_params <- function(skel, prm_template, x_init, lo, hi, frozen_ref, fit_et
 message(sprintf("[%s] === Rung 0: Locked v0.2.5 baseline & frozen reference ===", stamp()))
 plans0 <- build_plan_designs(people, prm0)
 bc0 <- calibrate_baseline(people, prm0, cl26, plans0)
-frozen_ref <- v03_build_frozen_ref(bc0$S, bc0$F, bc0$base_eval)
+frozen_ref <- v03_build_frozen_ref(bc0$S, bc0$F, bc0$base_eval, prm_ref = prm0)
 m0 <- v03_moments(bc0$S, bc0$F, prm0, cl26, bc0$base_eval, frozen_ref, takeup = TRUE)
-message(sprintf("  Frozen Tebaldi target slope: %.5f (SE %.5f); years: %s",
+message(sprintf("  Frozen Tebaldi target slope (full): %.5f (SE %.5f); pos-matched: %.5f (SE %.5f); years: %s",
                 frozen_ref$tb_inc_target, frozen_ref$tb_inc_se,
+                frozen_ref$tb_inc_target_pos, frozen_ref$tb_inc_se_pos,
                 paste(sprintf("%s=%.5f", names(frozen_ref$tb_yr_slopes), frozen_ref$tb_yr_slopes), collapse = ", ")))
-message(sprintf("  v0.2.5 model income slope: %.5f (zero_floor_share=%.5f)",
-                m0$m[["tb_inc_slope"]], m0$zero_floor_share))
+message(sprintf("  v0.2.5 model income slope: %.5f (zero_floor_share=%.4f, partial_floor_share=%.4f)",
+                m0$m[["tb_inc_slope"]], m0$zero_floor_share, frozen_ref$partial_floor_share))
 stopifnot(abs(frozen_ref$tb_inc_target - (-0.05803)) < 1e-4,
           abs(frozen_ref$tb_inc_se - 0.05834) < 1e-4)
 
@@ -199,7 +201,7 @@ saveRDS(frozen_ref, file.path(out_dir, "frozen_ref.rds"))
 # ---- Helper: record one ladder rung ----
 ladder_rows <- list()
 record_rung <- function(rung_id, desc, prm_r, bc_r, m_r, kap_fit, eptc_r, cond = NA_real_, stop_reason = "fixed") {
-  thin <- v03_thin_mkt_share(bc_r$S, bc_r$F)
+  thin <- v03_thin_mkt_share(bc_r$S, bc_r$F, prm_r)
   z9 <- v03_z(m_r$m, frozen_ref)
   dt <- data.table(
     rung = rung_id,
@@ -379,10 +381,8 @@ if (run_part %in% c("ladder", "all")) {
     kappa_1000p = c(kap3a$kappa[[3]], kap3b$kappa[[3]], kap_unm$kappa[[3]], kap_all$kappa[[3]])
   ), file.path(out_dir, "afg_kappa_modes.csv"))
 
-  # Write candidate config file
+  # Write candidate config file (cm_read_config permits only preset and overrides)
   cfg <- eval(parse(v025_cfg_path))
-  cfg$version <- "v0.3"
-  cfg$label <- "PROMPT Core v0.3 (literature calibration: age+income beta, Saltzman mu=0.35, MEPS/KFF26 constants, AFG holders_drop + public freeze)"
   ov <- cfg$overrides
   ov$mu <- c(UN = 1, MCD = 1, ESI = 1, MKT = 0.35, OFF = 0.35)
   ov$mu_family <- c(UN = 1, PUB = 0.5, ESI = 0.5, MKT = 0.35, OFF = 0.35)
@@ -427,30 +427,46 @@ if (run_part %in% c("ladder", "all")) {
     share_nonzero = c(sum(w_tb[d_tb > 1e-12]) / sum(w_tb), sum(w_all_pop[d_all_pop > 1e-12]) / sum(w_all_pop))
   ), file.path(out_dir, "fpl_proj_vs_annual_beta_diag.csv"))
 
-  # Print Stop-Rule Summary
-  thin3 <- v03_thin_mkt_share(bc3a$S, bc3a$F)
+  # Verify & assert hard stop rules (prereg Section 6.2)
+  thin3 <- v03_thin_mkt_share(bc3a$S, bc3a$F, prm3c)
   z3 <- v03_z(m3a$m, frozen_ref)
+  max_tb_gap <- max(abs(m3a$m[V025_TB$moment] - V025_TB$target))
+  max_afg_rel <- max(abs((kap3b$moments - offer_spec$target) / offer_spec$target))
+  gates <- c(
+    tb_age_conv = max_tb_gap < 0.02,
+    inc_slope_conv = abs(z3[["tb_inc_slope"]]) < 0.5,
+    commcare_conv = abs(z3[["commcare"]]) < 2.0,
+    afg_rel_conv = max_afg_rel < 1e-4,
+    not_on_bound = !isTRUE(fit3a$on_bound) && min(exp(fit3a$x[1:7])) > 5 && max(exp(fit3a$x[1:7])) < 150 &&
+                   fit3a$x[8] > -0.5 && fit3a$x[8] < 1.5 && min(kap3b$kappa) > 0,
+    jac_cond_ok = is.finite(fit3a$cond) && fit3a$cond < 1e4,
+    thin_mkt_ok = thin3[["singles"]] < 0.10 && thin3[["families"]] < 0.10
+  )
   sr <- c(
     sprintf("PROMPT Core v0.3 Tier 1 Fit Summary (%.1f min)", as.numeric(difftime(Sys.time(), t_start, units = "mins"))),
-    sprintf("Stop reason: %s | on_bound: %s", fit3a$stop_reason, fit3a$on_bound),
+    sprintf("Stop reason: %s | on_bound: %s | ALL GATES PASS: %s", fit3a$stop_reason, fit3a$on_bound, all(gates)),
+    sprintf("Gate statuses: %s", paste(sprintf("%s=%s", names(gates), ifelse(gates, "PASS", "FAIL")), collapse = ", ")),
     sprintf("beta(age): %s", paste(sprintf("%.4f", exp(fit3a$x[1:7])), collapse = ", ")),
     sprintf("eta: %.5f (ref=214.2, clamp=[138, 400])", fit3a$x[8]),
     sprintf("kappa_size (holders_drop): lt25/25_99=%.6g, 100_999=%.6g, 1000p=%.6g", kap3b$kappa[[1]], kap3b$kappa[[2]], kap3b$kappa[[3]]),
-    sprintf("Stop Rule 1 (convergence): max|tb_gap|=%.4f pp (<0.02), |inc_z|=%.4f (<0.5), |cc_z|=%.4f (<2.0), max|afg_gap|=%.2e (<1e-4)",
-            max(abs(m3a$m[V025_TB$moment] - V025_TB$target)), abs(z3[["tb_inc_slope"]]), abs(z3[["commcare"]]),
-            max(abs(kap3b$moments - offer_spec$target))),
+    sprintf("Stop Rule 1 (convergence): max|tb_gap|=%.4f pp (<0.02), |inc_z|=%.4f (<0.5), |cc_z|=%.4f (<2.0), max|afg_rel|=%.2e (<1e-4)",
+            max_tb_gap, abs(z3[["tb_inc_slope"]]), abs(z3[["commcare"]]), max_afg_rel),
     sprintf("Stop Rule 3 (bounds): beta in [%.2f, %.2f] inside (5,150); eta=%.4f inside (-0.5,1.5); min_kappa=%.2e > 0",
             min(exp(fit3a$x[1:7])), max(exp(fit3a$x[1:7])), fit3a$x[8], min(kap3b$kappa)),
     sprintf("Stop Rule 4 (Jacobian 9x8): cond=%.2f (<1e4); max|eta-knot corr|=%.4f",
             fit3a$cond, max(abs(fit3a$corr["eta", 1:7]))),
-    sprintf("Stop Rule 5 (thin MKT 138-400): singles=%.2f%%, families=%.2f%% (<10%%)",
+    sprintf("Stop Rule 5 (thin/pooled MKT 138-400): singles=%.2f%%, families=%.2f%% (<10%%)",
             100 * thin3[["singles"]], 100 * thin3[["families"]]),
-    sprintf("Zero/floored alpha mass in income-slope WLS: %.4f%%", 100 * m3a$zero_floor_share),
+    sprintf("Zero/floored alpha mass in income-slope WLS: zero=%.2f%%, partial_floor=%.2f%%; matched-pos Tebaldi target=%.5f vs full=%.5f",
+            100 * m3a$zero_floor_share, 100 * frozen_ref$partial_floor_share, frozen_ref$tb_inc_target_pos, frozen_ref$tb_inc_target),
+    sprintf("Unmatched holders (outside firms$workers): total=%.2fM, private(PEIO1COW 4-5)=%.2fM, public(PEIO1COW 1-3)=%.2fM",
+            kap3b$extra$unmatched_m, kap3b$extra$unmatched_private_m, kap3b$extra$unmatched_public_m),
     sprintf("fpl_proj_base vs annual fpl |d ln beta|: Tebaldi wmean=%.4f max=%.4f; Full pop wmean=%.4f max=%.4f",
             stats::weighted.mean(d_tb, w_tb), max(d_tb), stats::weighted.mean(d_all_pop, w_all_pop), max(d_all_pop))
   )
   writeLines(sr, file.path(out_dir, "status.log"))
   cat(paste(sr, collapse = "\n"), "\n")
+  if (!all(gates)) stop("Hard stop rule(s) FAILED: ", paste(names(gates)[!gates], collapse = ", "), call. = FALSE)
   rm(skel2, bc2, bc3a, bc3b, bc3c); invisible(gc())
 }
 

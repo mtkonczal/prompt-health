@@ -212,17 +212,51 @@ eo1 <- mbi_eval(Bo, 1, Bo$P_pop, active = TRUE, dv = od$dv); ref0 <- mbi_eval(Bo
 ok(max(abs(rowSums(eo1$sP) - 1)) < 1e-10 && max(abs(rowSums(eo1$fP) - 1)) < 1e-10 && eo1$pool[["persons"]] > 0, "priced in with offer drops: valid probabilities, positive take-up")
 c1 <- mbi_coverage(Bo, eo1); c0 <- mbi_coverage(Bo, ref0)
 ok(abs(sum(c1$total) - sum(c0$total)) < 1e-8, "priced in with offer drops: coverage conserved")
+# Non-tautological MBI ledger checks (referee item 2 & 7):
+# (a) offers=none: offer_change_gain_B == 0 identically;
+# (b) offers=perm: revenue_gain_B == voluntary_employer + voluntary_employee + offer_change_gain_B;
+# (c) cross-implementation: at buy-in inactive and perturbed fac = 1.05, mbi_ledger() matches ledger_compute() on PTC, MCD, ESI, BHP/1332;
+# (d) covered-benefit AV pinned to v0.2.4 consensus table (ffs_bare 0.791, ffs_medigap 0.918, ma_integrated 0.824).
+lg_none <- mbi_ledger(B, mbi_eval(B, 1, B$P_pop, active = TRUE), mbi_eval(B, 1, 0, active = FALSE))
+ok(abs(lg_none$esi$offer_change_gain_B) < 1e-12,
+   sprintf("ledger (offers=none): offer_change_gain_B = %.1e (exact 0)", lg_none$esi$offer_change_gain_B))
+
 lg <- mbi_ledger(Bo, eo1, ref0)
 bhp_chg <- if (!is.null(lg$bhp_1332)) sum(lg$bhp_1332$change) else 0
-net_chk <- lg$ptc$change_B + lg$medicaid_change_B - lg$esi$revenue_gain_B + lg$mbi$net_federal_B + bhp_chg
-onb_chk <- lg$ptc$change_B + lg$medicaid_change_B - lg$esi$on_budget_gain_B + lg$mbi$net_federal_B + bhp_chg
+esi_decomp <- lg$esi$voluntary_employer_gain_B + lg$esi$voluntary_employee_gain_B + lg$esi$offer_change_gain_B
 ok(is.finite(lg$ptc$change_B) && is.finite(lg$mbi$net_federal_B) && is.finite(lg$esi$revenue_gain_B) &&
    is.finite(lg$esi$offer_change_gain_B) && is.finite(lg$net_federal_B) && is.finite(lg$on_budget_net_B) &&
-   abs(lg$net_federal_B - net_chk) < 1e-10 && abs(lg$on_budget_net_B - onb_chk) < 1e-10 &&
+   abs(lg$esi$revenue_gain_B - esi_decomp) < 1e-10 &&
    abs((lg$net_federal_B - lg$on_budget_net_B) - (-lg$esi$off_budget_gain_B)) < 1e-10,
-   sprintf("ledger on offer states closes: PTC %+.2fB, MCD %+.2fB, ESI gain %+.2fB (offers %+.2fB), BHP/1332 %+.2fB, MBI net %+.2fB -> net %+.2fB (res %.1e)",
-   lg$ptc$change_B, lg$medicaid_change_B, lg$esi$revenue_gain_B, lg$esi$offer_change_gain_B, bhp_chg, lg$mbi$net_federal_B, lg$net_federal_B, abs(lg$net_federal_B - net_chk)))
-# Zero-offer check: with offers held fixed at dv0, offer_change_gain_B must be 0 identically.
+   sprintf("ledger (offers=perm): ESI gain %+.2fB = vol_er(%+.2f) + vol_ee(%+.2f) + offers(%+.2f); BHP/1332 %+.2fB; net %+.2fB",
+   lg$esi$revenue_gain_B, lg$esi$voluntary_employer_gain_B, lg$esi$voluntary_employee_gain_B, lg$esi$offer_change_gain_B, bhp_chg, lg$net_federal_B))
+
+# Cross-implementation check vs core ledger_compute() at buy-in inactive and perturbed fac = 1.05
+e_core_105 <- eval_both(bc$S, bc$F, pc, cl26, 1.05)
+ss_core <- list(S = bc$S, F = bc$F, V0 = bc$V0)
+lc_105 <- ledger_compute(bc, ss_core, e_core_105, tier_factor(1.05), NULL, cl26)
+e_mbi_105 <- mbi_eval(B, tier_factor(1.05), 0, active = FALSE)
+e_mbi_100 <- mbi_eval(B, tier_factor(1), 0, active = FALSE)
+lm_105 <- mbi_ledger(B, e_mbi_105, e_mbi_100)
+d_ptc <- abs(lm_105$ptc$change_B - lc_105$ptc$change$total_B)
+d_mcd <- abs(lm_105$medicaid_change_B - lc_105$medicaid$change_B)
+d_esi <- abs(lm_105$esi$revenue_gain_B - lc_105$esi$revenue_gain_B)
+d_bhp <- abs(sum(lm_105$bhp_1332$change) - sum(lc_105$bhp_1332$change))
+d_net <- abs(lm_105$net_federal_B - lc_105$net_change_B)
+ok(max(d_ptc, d_mcd, d_esi, d_bhp, d_net) < 1e-9,
+   sprintf("cross-impl vs ledger_compute() at active=FALSE, fac=1.05: max |diff| %.2e (PTC %.1e, MCD %.1e, ESI %.1e, BHP %.1e, Net %.1e)",
+           max(d_ptc, d_mcd, d_esi, d_bhp, d_net), d_ptc, d_mcd, d_esi, d_bhp, d_net))
+
+# Covered-benefit AV check against v0.2.4 consensus table (mbi_ma_util = 1.0)
+av_cov <- vapply(c("ffs_bare", "ffs_medigap", "ma_integrated"), function(dz) {
+  mbi_av_5564(bc, cm_params_from_config("choice_model/config/v02_literature.R", mbi_on = TRUE, mbi_design = dz, mbi_ma_util = 1.0, mbi_av_basis = "covered"))
+}, numeric(1))
+av_exp <- c(ffs_bare = 0.791, ffs_medigap = 0.918, ma_integrated = 0.824)
+ok(max(abs(av_cov - av_exp)) < 0.002,
+   sprintf("covered AV 55-64 matches v0.2.4 consensus: bare=%.3f (0.791), medigap=%.3f (0.918), ma=%.3f (0.824)",
+           av_cov[["ffs_bare"]], av_cov[["ffs_medigap"]], av_cov[["ma_integrated"]]))
+
+# Zero-offer check on active-offer object Bo: offers held fixed at dv0 gives offer_change_gain_B == 0 identically
 eo_fix <- mbi_eval(Bo, 1, Bo$P_pop, active = TRUE, dv = O$dv0)
 lg_fix <- mbi_ledger(Bo, eo_fix, ref0)
 ok(abs(lg_fix$esi$offer_change_gain_B) < 1e-12,

@@ -404,7 +404,7 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
   if (is.null(eval_fun)) eval_fun <- function(S, F, prm, sched, phi) eval_both_po(S, F, prm, sched, phi)
   if (is.null(b0)) b0 <- silver_components(S, F, base)
   solver <- if (is.null(prm$po_solver)) "damped" else prm$po_solver
-  L <- b0$L; Lq <- po$L0; flag <- FALSE; last_gap <- 0; last_it <- 0L
+  L <- b0$L; Lq <- po$L0; flag <- FALSE; any_cap_hit <- FALSE; last_gap <- 0; last_it <- 0L
   fac <- function(phis, L, Lq) { f <- c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis); attr(f, "L_po") <- Lq; f }   # the public silver load travels with the factors
   g <- function(phis) {
     done <- FALSE
@@ -452,7 +452,7 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
         L <<- x_next[1L]; Lq <<- x_next[2L]
       }
       last_gap <<- gap
-      if (!done) { flag <<- TRUE; warning(sprintf("solve_premiums_silver_po: inner CSR load loop (anderson) did not converge in %d iterations at phi_std=%.5f (gap %.2e).", maxit, phis, gap), call. = FALSE) }
+      if (!done) { flag <<- TRUE; any_cap_hit <<- TRUE; warning(sprintf("solve_premiums_silver_po: inner CSR load loop (anderson) did not converge in %d iterations at phi_std=%.5f (gap %.2e).", maxit, phis, gap), call. = FALSE) }
     } else {
       for (it in seq_len(po$inner_maxit)) {
         e <- eval_fun(S, F, prm, sched, fac(phis, L, Lq)); cp <- silver_components_po(S, F, e)
@@ -475,8 +475,8 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
   f <- fac(r$root, L, Lq)
   e <- eval_fun(S, F, prm, sched, f)
   e$phi <- f[["S"]]; e$phi_std <- r$root; e$csr_load <- L; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- r$iter
-  e$po$L_po <- Lq; e$po$converged <- !flag; e$po$inner_gap <- last_gap
-  if (identical(solver, "anderson")) e$po$inner_iter <- last_it
+  e$po$L_po <- Lq; e$po$converged <- if (identical(solver, "anderson")) (!flag && !any_cap_hit) else !flag; e$po$inner_gap <- last_gap
+  if (identical(solver, "anderson")) { e$po$inner_iter <- last_it; e$po$any_cap_hit <- any_cap_hit }
   e
 }
 

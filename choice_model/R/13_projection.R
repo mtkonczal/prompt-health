@@ -156,8 +156,11 @@ proj_inputs <- function(p26, prm26, sched26, ix, pop) {
   sh_f <- (1 - sh_g)^(as.integer(yr) - 2026L)
   prm$esi_ee_contrib_single <- prm26$esi_ee_contrib_single * ix$r * sh_f   # worker share of premiums held at 2026 unless HISIM_ESI_SHARE_G
   prm$esi_ee_contrib_family <- prm26$esi_ee_contrib_family * ix$r * sh_f
-  if (isTRUE(prm26$esi_passthrough) || !cm_esi_is_flat(prm26))
+  if (isTRUE(prm26$esi_passthrough) || !cm_esi_is_flat(prm26)) {
     prm$esi_prem_growth_2026 <- prm26$esi_prem_growth_2026 * ix$r
+    if (!is.null(prm26$esi_contrib_growth_2026))
+      prm$esi_contrib_growth_2026 <- prm26$esi_contrib_growth_2026 * ix$r
+  }
   if (sh_f != 1 && !cm_esi_is_flat(prm26)) prm$esi_ee_share_factor <- sh_f
   prm$affordability_pct <- prm26$affordability_pct * ix$a
   cl <- sched26$current_law_2026

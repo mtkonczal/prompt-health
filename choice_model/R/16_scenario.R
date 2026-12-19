@@ -756,7 +756,8 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
                                          mcd_oop_note = "mcd_oop_1925 applies to SINGLES aged 19-25 only; 19-25 members of married HIUs in the family pass keep mcd_oop_share (limitation, not modeled)",
                                          note = "PAR is dependent employer coverage with marginal premium 0: no employer cost saved when a person leaves PAR (ESI lines understate by construction)")
   if (!is.null(sp$po)) out$public_option <- list(cfg = sp$po[setdiff(names(sp$po), "avail")], run_table = po_run_table(S, F, e), off_decomp = po_off_decomp(S, be, e),
-                                                  ledger = led$public_option, silver_load_private = e$csr_load, silver_load_public = e$po$L_po)
+                                                  ledger = led$public_option, silver_load_private = e$csr_load, silver_load_public = e$po$L_po,
+                                                  converged = e$po$converged, inner_gap = e$po$inner_gap, any_cap_hit = e$po$any_cap_hit)
   if (isTRUE(sp$mk_family_alt)) out$mbk <- p5_mbk_summary(ss, e, prm)   # a new element ONLY when mBk is on
   # D88 sensitivity (Step 6, R/30_d88_hold.R, Wave 1). Contract: d88_hold_apply(out, base_cal, ss, e, prm) reads the finished
   # arm-P score and RETURNS ONLY the sensitivity, which is attached as out$d88; every other element of out stays arm P, so the

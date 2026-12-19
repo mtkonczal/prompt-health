@@ -145,7 +145,7 @@ ok(abs(av_mix - (1 - sum(P_mat * mc$oop) / sum(P_mat * S_mat))) < 1e-12 &&
    av_cov != av_mix && av_cov > 0 && av_cov < 1,
    sprintf("mbi_av covered (%.4f) vs mixed (%.4f) match exact formulas and differ as expected", av_cov, av_mix))
 
-# ---- 8. Separate 2026 worker-contribution growth (esi_contrib_growth_2026) ----
+# ---- 8. Separate 2026 worker-contribution growth (esi_contrib_growth_2026) & projection scaling ----
 prm_cg0 <- cm_params_from_config("choice_model/config/v02_literature.R", esi_contrib_mode = "size_mean", esi_prem_growth_2026 = 1.050)
 prm_cg1 <- cm_params_from_config("choice_model/config/v02_literature.R", esi_contrib_mode = "size_mean",
                                  esi_prem_growth_2026 = 1.050,
@@ -156,5 +156,29 @@ ok(abs(ct1$s_tot - 9325 * 1.050) < 1e-6 && abs(ct1$f_tot - 26993 * 1.050) < 1e-6
    abs(ct1$s_ee - 1672) < 1e-6 && abs(ct1$f_ee - 7471) < 1e-6 &&
    abs(ct0$s_ee - 1440 * 1.050) < 1e-6 && abs(ct0$f_ee - 6850 * 1.050) < 1e-6,
    "esi_contrib_growth_2026 scales single/family worker contributions to $1,672/$7,471 while keeping total growth at 1.050")
+
+# Projection year scaling check: worker contributions scale by ix$r in proj_inputs()
+p_mini <- data.table(pid = 1:2, A_AGE = c(30L, 45L), A_SEX = c(1L, 2L), wgt = c(100, 100),
+                     pe_aca_magi_fpl_pct = c(300, 400), pe_slcsp_tu = c(6000, 7000), fpl_proj_mkt = c(300, 400))
+for (k in 1:16) p_mini[, (paste0("hs_spend_", k)) := 100 * k]
+ix_syn <- data.table(year = 2027L, r = 1.065, k = 1.02, a = 1.01)
+pop_syn <- list(ratio = CJ(year = 2027L, g = 0:17, A_SEX = 1:2)[, ratio := 1])
+inp_syn <- proj_inputs(p_mini, prm_cg1, applicable_pct_schedules(), ix_syn, pop_syn)
+ct_proj <- cm_esi_contrib(inp_syn$prm, c(NA_integer_), c(0.5))
+ok(abs(ct_proj$s_ee - 1672 * 1.065) < 1e-6 && abs(ct_proj$f_ee - 7471 * 1.065) < 1e-6 &&
+   abs(ct_proj$s_tot - 9325 * 1.050 * 1.065) < 1e-6,
+   "proj_inputs() scales esi_contrib_growth_2026 by ix$r so projected worker contributions = 2026 value x r")
+
+# ---- 9. Strict fpl_proj_base guard & budget_frac = Inf NaN guard ----
+d_nofb <- copy(d_syn)[, fpl_proj_base := NULL]
+err_nofb <- tryCatch({ cm_beta_single(d_nofb, prm_e); FALSE }, error = function(e) grepl("fpl_proj_base required", conditionMessage(e)))
+ok(err_nofb, "cm_beta_single refuses missing fpl_proj_base when eta != 0 (no silent fallback)")
+
+d_zero_inc <- data.table(elig_mcd = FALSE, elig_esi = TRUE, elig_mkt = TRUE, obs = "UN", income = 0)
+prem_z <- list(C = matrix(1000, 1L, length(cm_alts), dimnames = list(NULL, cm_alts)), ptc = 0)
+prm_inf <- cm_params_from_config("choice_model/config/v02_literature.R", budget_frac = Inf)
+A_inf <- cm_availability(d_zero_inc, prm_inf, prem_z)
+ok(!anyNA(A_inf) && isTRUE(A_inf[1, "ESI"]) && isTRUE(A_inf[1, "mS"]),
+   "budget_frac = Inf bypasses budget screen cleanly even at income == 0 (no Inf*0 NaN)")
 
 cat("ALL PASS test_v03_plumbing\n")

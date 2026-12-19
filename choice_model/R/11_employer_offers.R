@@ -352,6 +352,7 @@ eo_holders <- function(p, S, F, prm) {
   ff <- rbind(f1, f2)
   ff <- cbind(ff, mem[mrow(ff$pid), .(wgt, NOEMP, A_MJIND, WSAL_VAL, GESTFIPS)])
   h <- rbind(sh[, holder := NULL], ff)
+  if ("PEIO1COW" %in% names(p)) h[, PEIO1COW := p$PEIO1COW[match(pid, p$pid)]]
   addkeys(h)
   h[, wtp_w := wgt * (1 / 3 + 1 / 3 * pct_of(WSAL_VAL))]       # CBO's weight (calc:251), percentile on a 0-1 scale
   # Base offer rate by cell, among wage-and-salary workers 19-64.
@@ -383,11 +384,19 @@ eo_firm_matrix <- function(firms, prm = NULL) {
   methods::as(Matrix::Diagonal(x = 1 / rs) %*% Me, "CsparseMatrix")
 }
 
-# Public-sector worker mask (LJCW %in% 2:4 -> firms$workers$private == FALSE). Used when prm$offer_public_freeze is TRUE.
-eo_public_mask <- function(pids, firms) {
-  if (is.null(firms) || is.null(firms$workers$private)) return(rep(FALSE, length(pids)))
-  j <- match(pids, firms$workers$pid)
-  !is.na(j) & !(firms$workers$private[j] %in% TRUE)
+# Public-sector worker mask: matched firms$workers$private == FALSE (LJCW %in% 2:4),
+# with fallback PEIO1COW %in% 1:3 (Federal/State/Local government) for unmatched workers.
+eo_public_mask <- function(pids, firms, peio1cow = NULL) {
+  out <- rep(FALSE, length(pids))
+  if (!is.null(firms) && !is.null(firms$workers$private)) {
+    j <- match(pids, firms$workers$pid)
+    m <- !is.na(j)
+    out[m] <- !(firms$workers$private[j[m]] %in% TRUE)
+    if (!is.null(peio1cow)) out[!m] <- peio1cow[!m] %in% 1:3
+    return(out)
+  }
+  if (!is.null(peio1cow)) out <- peio1cow %in% 1:3
+  out
 }
 
 # The matrix is indexed by the staged CPS worker ids. Held-constant people can
@@ -439,7 +448,7 @@ eo_drop_probs <- function(h, dW, kappa, firm_dw = NULL, public_freeze = FALSE, f
     h[, P1 := stats::plogis(stats::qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
     h[, d := pmax(0, 1 - P1 / P0)]
     if (isTRUE(public_freeze) && !is.null(firms)) {
-      pub <- eo_public_mask(h$pid, firms)
+      pub <- eo_public_mask(h$pid, firms, peio1cow = h[["PEIO1COW"]])
       if (any(pub)) h[pub, `:=`(P1 = P0, d = 0)]
     }
     return(h[])
@@ -450,7 +459,7 @@ eo_drop_probs <- function(h, dW, kappa, firm_dw = NULL, public_freeze = FALSE, f
   h[, P1 := stats::plogis(stats::qlogis(P0) + kappa * dWbar)]
   h[, d := pmax(0, 1 - P1 / P0)]
   if (isTRUE(public_freeze) && !is.null(firms)) {
-    pub <- eo_public_mask(h$pid, firms)
+    pub <- eo_public_mask(h$pid, firms, peio1cow = h[["PEIO1COW"]])
     if (any(pub)) h[pub, `:=`(P1 = P0, d = 0)]
   }
   h[]
@@ -563,7 +572,7 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
         nhp[, P1 := plogis(qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
         nhp[, g := pmin(1, prm$offer_gain_scale * pmax(0, (P1 - P0) / (1 - P0)))]
         if (isTRUE(prm$offer_public_freeze)) {
-          pub_nh <- eo_public_mask(nhp$pid, firms)
+          pub_nh <- eo_public_mask(nhp$pid, firms, peio1cow = nhp[["PEIO1COW"]])
           if (any(pub_nh)) nhp[pub_nh, `:=`(P1 = P0, g = 0)]
         }
       } else if (!is.null(wb_nh)) {
@@ -650,6 +659,7 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
   nh <- rbind(data.table::data.table(src = "s", row = gs, pid = d$pid[gs]), data.table::data.table(src = "f1", row = f1, pid = h1$pid1[f1]),
               data.table::data.table(src = "f2", row = f2, pid = h1$pid2[f2]))
   nh <- cbind(nh, p[match(nh$pid, p$pid), .(wgt, NOEMP, A_MJIND, WSAL_VAL, GESTFIPS)])
+  if ("PEIO1COW" %in% names(p)) nh[, PEIO1COW := p$PEIO1COW[match(pid, p$pid)]]
   nh[, `:=`(size = eo_size(NOEMP), ind = A_MJIND, wage = eo_wage(WSAL_VAL), sgrp = eo_sgrp(GESTFIPS))]
   wk <- p[A_AGE >= 19 & A_AGE <= 64 & WSAL_VAL > 0]; data.table::setorder(wk, WSAL_VAL); wk[, pct := (cumsum(wgt) - wgt / 2) / sum(wgt)]   # as in eo_holders()
   pct_of <- function(w) { out <- stats::approx(wk$WSAL_VAL, wk$pct, xout = w, rule = 2, ties = "mean")$y; out[w <= 0] <- 0; out }

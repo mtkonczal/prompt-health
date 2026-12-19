@@ -705,7 +705,7 @@ mbi_offer_dv <- function(B, fac, P_mbi) {
       nhp[, P1 := stats::plogis(stats::qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
       nhp[, g := pmin(1, prm$offer_gain_scale * pmax(0, (P1 - P0) / (1 - P0)))]
       if (isTRUE(prm$offer_public_freeze)) {
-        pub_nh <- eo_public_mask(nhp$pid, firms)
+        pub_nh <- eo_public_mask(nhp$pid, firms, peio1cow = nhp[["PEIO1COW"]])
         if (any(pub_nh)) nhp[pub_nh, `:=`(P1 = P0, g = 0)]
       }
     } else if (!is.null(O$wb_nh)) {

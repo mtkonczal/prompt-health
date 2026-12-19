@@ -40,7 +40,7 @@ cm_beta_is_heterog <- function(prm) !is.null(prm$beta_age_knots) || cm_beta_fpl_
 cm_beta_fpl_mult <- function(fpl, prm) {
   if (!cm_beta_fpl_on(prm)) return(1)
   f <- as.numeric(fpl)
-  f[!is.finite(f)] <- prm$beta_fpl_lo
+  if (any(!is.finite(f))) stop("cm_beta_fpl_mult(): non-finite fpl_proj_base encountered (", sum(!is.finite(f)), " rows).", call. = FALSE)
   (pmin(pmax(f, prm$beta_fpl_lo), prm$beta_fpl_hi) / prm$beta_fpl_ref)^prm$beta_fpl_eta
 }
 cm_beta_age <- function(age, prm, scalar) {
@@ -56,9 +56,8 @@ cm_beta_age <- function(age, prm, scalar) {
 cm_beta_single <- function(d, prm) {
   b <- cm_beta_age(d$A_AGE, prm, prm$beta_single_2021)
   if (!cm_beta_fpl_on(prm)) return(b)
-  fpl <- if ("fpl_proj_base" %in% names(d)) d$fpl_proj_base else d$fpl_proj
-  if (is.null(fpl)) stop("cm_beta_single(): fpl_proj_base / fpl_proj required when beta_fpl_eta != 0.", call. = FALSE)
-  b * cm_beta_fpl_mult(fpl, prm)
+  if (!"fpl_proj_base" %in% names(d)) stop("cm_beta_single(): fpl_proj_base required when beta_fpl_eta != 0 (no silent fallback to fpl_proj).", call. = FALSE)
+  b * cm_beta_fpl_mult(d$fpl_proj_base, prm)
 }
 # Signature of the heterogeneous scale settings, stamped on hiu with beta_hiu so a member-less variant can be checked against prm.
 cm_beta_sig <- function(prm) {
@@ -112,9 +111,8 @@ fm_beta_hiu <- function(fam, prm) {
     }
   }
   if (!cm_beta_fpl_on(prm)) return(out)
-  fpl <- if ("fpl_proj_base" %in% names(fam$hiu)) fam$hiu$fpl_proj_base else fam$hiu$fpl_proj
-  if (is.null(fpl)) stop("fm_beta_hiu(): fpl_proj_base / fpl_proj required when beta_fpl_eta != 0.", call. = FALSE)
-  out * cm_beta_fpl_mult(fpl, prm)
+  if (!"fpl_proj_base" %in% names(fam$hiu)) stop("fm_beta_hiu(): fpl_proj_base required when beta_fpl_eta != 0 (no silent fallback to fpl_proj).", call. = FALSE)
+  out * cm_beta_fpl_mult(fam$hiu$fpl_proj_base, prm)
 }
 
 log_choice_utility <- function(P, costs, Y, C, floor, scale, beta, A = NULL) {
@@ -270,8 +268,10 @@ cm_availability <- function(d, prm, prem) {
              oB = TRUE, oS = TRUE, oG = TRUE)
   if (cm_par_on(d)) A <- cbind(A, PAR = d$par_avail)             # Route S: PAR only in the available sub-rows and for on-plan rows
   A_el <- A                                                   # eligibility only, before the budget test (forced-over-budget count)
-  over_budget <- prem$C >= prm$budget_frac * d$income & prem$C > 0
-  A <- A & !over_budget
+  if (is.finite(prm$budget_frac)) {
+    over_budget <- prem$C >= prm$budget_frac * d$income & prem$C > 0
+    A <- A & !over_budget
+  }
   A[, "UN"] <- TRUE
   obs_cols <- lapply(cm_alts_of(d), function(a) d$obs == cm_group_of(d)[[a]] & !is.na(cm_group_of(d)[[a]]))
   obs_alt <- do.call(cbind, obs_cols); colnames(obs_alt) <- cm_alts_of(d)
