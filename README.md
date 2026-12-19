@@ -23,7 +23,7 @@ Validation uses post-revision real-world backcasts, frozen Dec 11, 2026 prospect
 - **Income heterogeneity `eta = 0.8767`.** Identified from Tebaldi Tables S2/S3 inside `[138, 400]`% FPL; improves the >400% FPL expiration backcast by +4.6 pp (`-23.9%` -> `-28.5%`, SBM `-32.7%`).
 - **Sourced constants and W12 cells.** Saltzman (2019) `mu = 0.35` on MKT/OFF (retired from held-out), MEPS-HC 2023-24 `mcd_oop_share = 0.0291`, KFF EHBS 2026 ESI plan design `(D = $1,733, c1 = 0.20, M = $4,573)` with split premium/contribution growth (`1.050` total; `+16.1%` single / `+9.1%` family worker contributions), and W12 cell cuts on `MKT`/`ESI` only.
 - **Closed Medicare Buy-In ledger & PO Anderson solver.** `mbi_ledger()` now closes with offers on (`0` residual on all 6 policies), includes BHP/1332, and fixes a state-FMAP omission (`0.00e+00` cross-impl diff vs. `ledger_compute()`). Type-II Anderson acceleration eliminates all public-option inner CSR cap hits (`gap <= 1.3e-10`).
-- **Disclosures:** Search asymmetry is disclosed (every defect fix moved ePTC toward CBO); `offer_public_freeze = TRUE` is pending owner confirmation with Rung 3b (`FALSE`) shown beside Core v0.3 everywhere.
+- **Disclosures:** Search asymmetry is disclosed (every defect fix moved ePTC toward CBO); `offer_public_freeze = TRUE` was confirmed by the owner on structural grounds (2026-12-19) with Rung 3b (`FALSE`) shown beside Core v0.3 everywhere.
 
 ### Headline scorecard (Core v0.3 vs. CBO, Urban, and RAND)
 

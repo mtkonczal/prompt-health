@@ -80,7 +80,7 @@ ALL PASS test_mbi_v02 (213 s)
 
 ## Owner Action Items (Morning Review)
 
-1. **Structural ruling on `offer_public_freeze = TRUE` (Rung 3c) vs. `FALSE` (Rung 3b):** Both are reported side by side in `results/scorecard_v03/RESULTS.md`, `prompt_v03_report.html`, and `results/scorecard_v03/policy_scores_r3b_unfrozen.csv`. Decide on structural grounds (whether public-sector employers should drop coverage under private-sector AFG slopes), not CBO distance.
+1. **Structural ruling on `offer_public_freeze = TRUE` (Rung 3c) vs. `FALSE` (Rung 3b):** **RESOLVED (2026-12-19).** Owner Mike Konczal ruled to keep `offer_public_freeze = TRUE` on structural grounds (government employers do not cancel health benefits under private-firm AFG slopes). Rung 3b stays reported alongside Core v0.3 in `results/scorecard_v03/RESULTS.md`, `prompt_v03_report.html`, and `results/scorecard_v03/policy_scores_r3b_unfrozen.csv`.
 2. **Optional local PDF archiving (sandbox has no network):** Run these two commands from the repo root if you want local copies archived in `references/external/`:
    ```bash
    mkdir -p references/external/saltzman_2019_jhe references/external/kff_ehbs_2026

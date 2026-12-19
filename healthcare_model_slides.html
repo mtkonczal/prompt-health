@@ -1028,7 +1028,7 @@ Mike Konczal | Living Methodology &amp; Results Deck
 <li><strong>Income heterogeneity <code>η = 0.8767</code> (SE <code>0.0585</code>) from Tebaldi Online Appendix S2/S3.</strong> Pure log utility makes price sensitivity fall as <code>1/c</code>, far steeper than Tebaldi’s estimates. Fitting <code>η</code> to Tebaldi’s frozen WLS income slope (<code>-0.0580</code>, SE <code>0.0583</code>) inside <code>[138, 400]%</code> FPL flattens the gradient without extrapolating past 400%.</li>
 <li><strong>Sourced replacements for hand-set constants.</strong> Saltzman (2019) <code>μ = 0.35</code> (retired from held-out), MEPS-HC 2023-24 Medicaid OOP share <code>0.0291</code>, KFF EHBS 2026 ESI plan design (<code>D = $1,733</code>, <code>c1 = 0.20</code>, <code>M = $4,573</code>) and split premium/contribution growth (<code>1.050</code> total; <code>+16.1%</code> single / <code>+9.1%</code> family worker contributions), plus W12 cell cuts (<code>MKT</code>/<code>ESI</code> only).</li>
 <li><strong>Closed Medicare Buy-In ledger &amp; PO Anderson solver.</strong> <code>mbi_ledger()</code> now splits offer drops from voluntary exits at solved prices, wires BHP/1332, and fixes a state-FMAP omission (<code>0.00e+00</code> cross-impl diff vs. <code>ledger_compute()</code>). PO Anderson eliminates all 60-iter cap hits (<code>gap &lt;= 1.3e-10</code>).</li>
-<li><strong>Search asymmetry &amp; owner ruling disclosed.</strong> Every defect fix moved ePTC toward CBO; <code>offer_public_freeze = TRUE</code> is pending owner confirmation (worth <code>+0.21M</code> insured and <code>-0.71M</code> offers lost on ePTC; R3b shown side by side).</li>
+<li><strong>Search asymmetry &amp; owner ruling disclosed.</strong> Every defect fix moved ePTC toward CBO; <code>offer_public_freeze = TRUE</code> was confirmed by the owner on structural grounds (worth <code>+0.21M</code> insured and <code>-0.71M</code> offers lost on ePTC; R3b shown side by side).</li>
 </ul>
 </div>
 </section>
@@ -1417,7 +1417,7 @@ Mike Konczal | Living Methodology &amp; Results Deck
 </section>
 <section id="next" class="slide level2">
 <h2>Where we go next (v0.3.5 backlog)</h2>
-<p>Core v0.3 is ready on branch <code>v0.3</code> (holding merge/tag for owner confirmation on <code>offer_public_freeze</code>). Five structural items sit on the v0.3.5 backlog:</p>
+<p>Core v0.3 is ready (<code>offer_public_freeze = TRUE</code> confirmed by owner). Five structural items sit on the v0.3.5 backlog:</p>
 <ol type="1">
 <li><strong>Year-one auto-renewal inertia (<code>15_transition.R</code>):</strong> from a sourced estimate (Drake et al. / Ericson), to separate short-run 2026 drops from steady state.</li>
 <li><strong>SIPP monthly hours volatility (<code>17_switches.R</code>):</strong> to replace CPS annual work-pattern proxies for the Arkansas work-requirement miss (<code>72.2%</code> vs. <code>~25%</code>).</li>

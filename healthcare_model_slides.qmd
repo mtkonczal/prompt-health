@@ -68,7 +68,7 @@ Whenever Congress debates a major health bill, the **Congressional Budget Office
 - **Income heterogeneity `η = 0.8767` (SE `0.0585`) from Tebaldi Online Appendix S2/S3.** Pure log utility makes price sensitivity fall as `1/c`, far steeper than Tebaldi's estimates. Fitting `η` to Tebaldi's frozen WLS income slope (`-0.0580`, SE `0.0583`) inside `[138, 400]%` FPL flattens the gradient without extrapolating past 400%.
 - **Sourced replacements for hand-set constants.** Saltzman (2019) `μ = 0.35` (retired from held-out), MEPS-HC 2023-24 Medicaid OOP share `0.0291`, KFF EHBS 2026 ESI plan design (`D = $1,733`, `c1 = 0.20`, `M = $4,573`) and split premium/contribution growth (`1.050` total; `+16.1%` single / `+9.1%` family worker contributions), plus W12 cell cuts (`MKT`/`ESI` only).
 - **Closed Medicare Buy-In ledger & PO Anderson solver.** `mbi_ledger()` now splits offer drops from voluntary exits at solved prices, wires BHP/1332, and fixes a state-FMAP omission (`0.00e+00` cross-impl diff vs. `ledger_compute()`). PO Anderson eliminates all 60-iter cap hits (`gap <= 1.3e-10`).
-- **Search asymmetry & owner ruling disclosed.** Every defect fix moved ePTC toward CBO; `offer_public_freeze = TRUE` is pending owner confirmation (worth `+0.21M` insured and `-0.71M` offers lost on ePTC; R3b shown side by side).
+- **Search asymmetry & owner ruling disclosed.** Every defect fix moved ePTC toward CBO; `offer_public_freeze = TRUE` was confirmed by the owner on structural grounds (worth `+0.21M` insured and `-0.71M` offers lost on ePTC; R3b shown side by side).
 :::
 
 ## Matching Tebaldi's age & income gradients {#tebaldi}
@@ -317,7 +317,7 @@ True out-of-sample predictions frozen Dec 11, 2026 (`f410b32`) stay locked and g
 
 ## Where we go next (v0.3.5 backlog) {#next}
 
-Core v0.3 is ready on branch `v0.3` (holding merge/tag for owner confirmation on `offer_public_freeze`). Five structural items sit on the v0.3.5 backlog:
+Core v0.3 is ready (`offer_public_freeze = TRUE` confirmed by owner). Five structural items sit on the v0.3.5 backlog:
 
 1. **Year-one auto-renewal inertia (`15_transition.R`):** from a sourced estimate (Drake et al. / Ericson), to separate short-run 2026 drops from steady state.
 2. **SIPP monthly hours volatility (`17_switches.R`):** to replace CPS annual work-pattern proxies for the Arkansas work-requirement miss (`72.2%` vs. `~25%`).
