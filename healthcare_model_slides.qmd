@@ -84,7 +84,7 @@ Whenever Congress debates a major health bill, the **Congressional Budget Office
 
 - **Inputs, matched by construction:** all 7 age bins within `0.0033 pp` (young/old `2.02` vs. `2.00`), CommCare `-24.93%` vs. `-25.53%` (`z +0.08`), Tebaldi S2/S3 WLS income slope `-0.0581` vs. `-0.0580` (`z -0.002`), and 3 AFG offer elasticities to `2.2e-7` relative error.
 - **Scale profile:** `η = 0.8767` (95% CI `[0.762, 0.991]`) lowers `β` by `11-14%` vs. Rung 2 at `<=138%` FPL, crosses over at `162%` FPL, and raises `β` `2.2x` at `>=400%` FPL.
-- **Sensitivities (11 preregistered, all converged):** `μ` bracket (`0.31-0.50`), `fpl_hi = 600`, `wtp_equal`, `floor` (`$500-$2,000`), and `budget_frac` (`0.20-0.50`) keep permanent ePTC within `+3.09M` to `+3.16M` insured; removing the budget screen (`Inf`) shifts ePTC to `+2.77M` / `$37.7B`.
+- **Sensitivities (11 rows: 9 converged refits + 2 `fixed_hh`):** `μ` (`0.31-0.50`), `fpl_hi = 600`, `wtp_equal`, `floor` (`$500-$2,000`), and `budget_frac` (`0.20-0.50`) keep permanent ePTC within `+3.09M` to `+3.16M`. **Headline sensitivity:** removing the 30% budget screen (`budget_frac = Inf`) shifts ePTC to `+2.77M` / `$37.7B` and moves knots 5-11%.
 :::
 
 ## Headline verdict: where Core v0.3 hits and misses {#verdict}
@@ -102,10 +102,10 @@ Whenever Congress debates a major health bill, the **Congressional Budget Office
 :::
 ::: {.column width="49%"}
 ### Where Core v0.3 misses
-- **Within-Marketplace Silver substitution (held out, Tebaldi row 4):** `-1.23%` to `-0.49%` vs. `-2.36%` to `-1.49%` (slightly *weaker* than v0.2.5 even at `μ = 0.35`: 3-tier metal nest sharpens CSR Silver dominance instead of adding cross-Silver switching).
-- **>400% FPL cliff (fail, post-revision):** `-28.5%` vs. `-34.7%` (band `-55` to `-35`); improved `+4.6 pp` from v0.2.5, clamped at 400%.
-- **2018 silver loading (fail, post-revision):** `250-400%` `+47.6%` vs. `+8-14%` (moved higher as preregistered).
-- **Public option insured:** `+1.47M`, `0.27M` above Urban/RAND (`+0.16M` to `+1.2M`).
+- **Within-Marketplace Silver substitution (held out, Tebaldi row 4):** `-1.46%` to `-0.49%` vs. `-2.48%` to `-1.49%` (weakened across all 7 bins; `μ = 0.50 -> 0.35` moved row 4 `<=0.02 pp`, `η` drove ~88-90%).
+- **>400% FPL cliff (fail, post-revision):** `-28.5%` vs. `-34.7%` (band `-55` to `-35`); `+4.6 pp` closer, short of prereg `"substantially more negative"`.
+- **2018 silver loading (fail, post-revision):** `250-400%` `+47.6%` vs. `+8-14%` (prereg `"uncertain / likely still overshoots"`; bronze `-13.1 pp`).
+- **Public option insured (above comparator range):** `+1.47M` (R3b `+1.30M`) vs. Urban/RAND `+0.16M` to `+1.2M` (100% calibration, not solver).
 - **Also:** ePTC benchmark silver `-3.3% / -3.8%` vs. `-7.6% / -9.0%`; Arkansas work rules `72.2%` vs. `~25%`; unwinding ESI `4.8%` vs. `30.2%`; `R₀ = 1.016` vs. `0.842`.
 :::
 ::::
@@ -185,7 +185,7 @@ cat(paste(c(parts, '</svg></div>'), collapse="\n"))
 ```
 
 ::: {.footnote style="font-size: 0.65em; color: #4e5c5e; margin-top: 6px;"}
-Note: Backcasts are reruns on Core v0.3 (`tier2_backcast_*_v03.csv`), labeled post-revision. Every movement vs. v0.2.5 (`-20.3%`, `-23.9%`, `+37.8%`) matched the direction preregistered in `docs/prereg_v03.md`.
+Note: Backcasts are reruns on Core v0.3 (`tier2_backcast_*_v03.csv`), labeled post-revision. Graded against verbatim prereg &sect;7 (`docs/prereg_v03.md`): individual market matches direction &amp; band; &gt;400% FPL matches direction (+4.6 pp) but falls short of &quot;substantially more negative&quot;; silver loading (&quot;uncertain / likely still overshoots&quot;) widened to +47.6%.
 :::
 
 ## Five major health proposals vs. CBO, Urban, and RAND {#policies}
@@ -270,7 +270,7 @@ Fixing the AFG employer-offer calibration defect cuts permanent ePTC ESI loss fr
 | **Employer Coverage (M)** | `-3.5` | `-3.2` | `-6.29` | `-4.85` | **`-4.04`** |
 | **Medicaid, ESI-priority (M)** | `+0.5` | `+0.4` | `+0.49` | `+0.33` | **`+0.29`** |
 | **Benchmark Silver Prem.** | `-7.6%` | `-5.7%` | `-3.6%` | `-3.0%` | **`-3.3%`** |
-| **1-Yr Net Federal Cost** | `+$35.0B` (10-yr avg) | n/a | `+$42.6B` | `+$44.1B` | **`+$43.2B`** (2026 $) |
+| **1-Yr Net Federal Cost** | `+$35.0B` (10-yr avg annual) | n/a | `+$42.6B` | `+$44.1B` | **`+$43.2B`** (2026 $) |
 
 ## Five proposals: who gets covered and what it costs {#proposals-table}
 
@@ -285,7 +285,7 @@ Fixing the AFG employer-offer calibration defect cuts permanent ePTC ESI loss fr
 :::
 
 ::: {.footnote style="font-size: 0.65em; color: #4e5c5e; margin-top: 6px;"}
-All six policies (including MediKids: `+1.18M` insured, `+$30.6B` net) close with `0.00` ledger residual and `< 1e-12` coverage conservation.
+All six policies (including MediKids: `+1.18M` insured, `+$30.6B` net) close with `0.00` ledger residual; coverage conservation is `<=2.92e-13 M` on five policies and `+1.255e-12 M` on `medicare_buyin` (minor floating-point exception).
 :::
 
 ## A held-out miss that stayed open: Silver substitution {#silver}
@@ -299,8 +299,8 @@ Tebaldi's Table 3 row 4 was preregistered as a held-out check and never fit: % c
 | PROMPT v0.2.5 (`μ = 0.50`) | `-1.38` | `-1.53` | `-1.58` | `-1.12` | `-1.06` | `-0.79` | `-0.61` |
 | PROMPT Core v0.3 (`μ = 0.35`) | `-1.23` | `-1.38` | `-1.46` | `-0.98` | `-0.91` | `-0.65` | `-0.49` |
 
-- **Why lowering `μ` did not fix row 4:** importing Saltzman's `μ = 0.35` across different nest trees (15-30 insurer-by-metal plans vs. 3 aggregate metal tiers) actually pushed CSR Silver shares closer to 100% (`base_silver` rose 3-5%), shrinking `1 - P(Silver|MKT)` faster than `1/μ` grew, while `η` lowered `β` below 162% FPL.
-- Fixing within-Silver demand requires multi-insurer Silver plans or tier-level differentiation, not a smaller aggregate `μ`.
+- **Measured rung decomposition (`tebaldi_row4_decomp_r0_r2_r3.csv`):** moving `μ = 0.50 -> 0.35` (`R0 -> R2`, `η = 0`) changed row 4 by only `-0.02` to `+0.02 pp` (near zero in a 3-tier aggregate metal nest). Adding `η = 0.8767` (`R2 -> v0.3`) drove ~88-90% of the weakening (`+0.09` to `+0.14 pp` across all seven bins).
+- Fixing within-Silver demand requires multi-insurer Silver plans or tier-level differentiation, not a smaller aggregate `μ`. (Inherited v0.2.5 note: `SM1S/SM2S` shocks full joint family cost.)
 :::
 
 ## Five blind bets locked for 2027 {#forecasts-2027}

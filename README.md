@@ -36,12 +36,13 @@ Validation uses post-revision real-world backcasts, frozen Dec 11, 2026 prospect
 | **Medicare Buy-In (Age 55+, `ma_integrated`, offers on)** | Take-up graded vs. `1.5M-5.0M` (`2.73M`); insured reported vs. Urban `+0.07M` (50-64) | **`+0.67M`** | `-1.05M` | `-0.95M` | `+1.9%` | `+$5.4B` |
 | **MediKids (Ages 0-18, ungraded)** | No outside score | **`+1.18M`** | `-0.81M` | `+1.32M` | `+0.6%` | `+$30.6B` |
 
-- **Real-world tests (post-revision):** 2025-26 individual market `-21.2%` vs. KFF `-18%` (`pass_post_revision`, band `-22%` to `-10%`); >400% FPL cliff `-28.5%` (`fail_post_revision`, +4.6 pp closer than v0.2.5's `-23.9%`); 2018 silver loading `250-400%` `+47.6%` (`fail_post_revision`, moved up as preregistered).
+- **Real-world tests (post-revision):** 2025-26 individual market `-21.2%` vs. KFF `-18%` (`pass_post_revision`, band `-22%` to `-10%`, prereg `"Slightly more negative"`); >400% FPL cliff `-28.5%` (`fail_post_revision`, +4.6 pp closer than v0.2.5's `-23.9%`, prereg `"Substantially more negative, toward -35% to -55%"` direction match / magnitude short); 2018 silver loading `250-400%` `+47.6%` (`fail_post_revision`, prereg `"Uncertain / likely still overshoots"`, bronze `-13.12 pp`).
 - **Honest remaining misses (v0.3.5 backlog):**
-  1. **Within-Marketplace Silver substitution (Tebaldi Table 3 row 4, held out):** `-1.23%` to `-0.49%` vs. `-2.36%` to `-1.49%` (slightly weaker than v0.2.5 even at `mu = 0.35`, showing that a 3-tier aggregate nest cannot substitute across Silver insurers).
-  2. **2018 silver loading (`+47.6%` vs. `+8%` to `+14%`)** and **>400% FPL expiration cliff (`-28.5%` vs. `-34.7%`)**.
-  3. **Year-one auto-renewal inertia** (Feb Marketplace `-22.6%` vs. `-11.9%`) and **SIPP monthly hours volatility** (Arkansas work rules `72.2%` vs. `~25%`).
-  4. **Benchmark silver premium feedback (`-3.3% / -3.8%` vs. `-7.6% / -9.0%`)**, claims level (`R0 = 1.016` vs. CMS `0.842`), MediKids dual-coverage stacking (`+20.4M`), and `5.55M` unmatched `PEIO1COW 0/6-8` offer holders (`22.2%` of lost offers).
+  1. **Within-Marketplace Silver substitution (Tebaldi Table 3 row 4, held out):** `-1.46%` to `-0.49%` vs. `-2.48%` to `-1.49%` (weakened across all 7 bins; rung decomposition shows `mu = 0.50 -> 0.35` moved row 4 by only `-0.02` to `+0.02 pp`, while `eta = 0.8767` drove ~88-90% of the weakening).
+  2. **Public option insured (`+1.47M`, R3b `+1.30M`) sits above Urban/RAND (`+0.16M` to `+1.2M`):** solver-only check confirms 100% of the `+0.03M -> +1.47M` move comes from v0.3 calibration changes, not Anderson acceleration (`-1.6e-6 M`).
+  3. **2018 silver loading (`+47.6%` vs. `+8%` to `+14%`)** and **>400% FPL expiration cliff (`-28.5%` vs. `-34.7%`)**.
+  4. **Year-one auto-renewal inertia** (Feb Marketplace `-22.6%` vs. `-11.9%`) and **SIPP monthly hours volatility** (Arkansas work rules `72.2%` vs. `~25%`).
+  5. **Benchmark silver premium feedback (`-3.3% / -3.8%` vs. `-7.6% / -9.0%`)**, claims level (`R0 = 1.016` vs. CMS `0.842`), MediKids dual-coverage stacking (`+20.4M`), and `5.55M` unmatched `PEIO1COW 0/6-8` offer holders (`22.2%` of lost offers, including `2.7M` retired/NILF losing `0.21M` offers at `mean d = 0.090`).
 
   Full analysis in [`results/scorecard_v03/RESULTS.md`](results/scorecard_v03/RESULTS.md).
 

@@ -165,7 +165,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   <div class="prose">
     <h2>The honest bottom line</h2>
     <p>Fixing the employer-offer calibration defect (matching the policy-path drop mechanics on offer holders rather than diluting across nonholders with zero pass-through wages) and adding Tebaldi&#39;s income slope (&eta; = 0.8767) cuts permanent enhanced-credit ESI loss from <code>-6.29M</code> to <strong><code>-4.04M</code></strong> (vs. CBO <code>-3.5M</code>; <code>-4.85M</code> with public-sector offers unfrozen) and brings temporary 2028 ESI loss to <strong><code>-2.14M</code></strong> (vs. CBO <code>-2.1M</code>). Total newly insured rises from <code>+2.07M</code> to <strong><code>+3.12M</code></strong> on permanent credits (vs. CBO <code>+3.4M</code>) and from <code>+2.89M</code> to <strong><code>+3.44M</code></strong> through 2028 (vs. CBO <code>+4.0M</code>). Medicare Buy-In now closes its full federal ledger with offers on (<strong><code>+$5.4B</code></strong>, zero residual) and flips to draw more enrollees from the Marketplace (<code>-1.05M</code>) than from ESI (<code>-0.95M</code>).</p>
-    <p>We also report two sharp misses plainly. First, <strong>within-Marketplace Silver substitution (Tebaldi Table 3 row 4, held out) did not improve</strong> when &mu; moved from 0.50 to 0.35: Silver own-premium response moved slightly weaker (<code>-1.23%</code> to <code>-0.49%</code> vs. v0.2.5&#39;s <code>-1.38%</code> to <code>-0.61%</code>, against Tebaldi&#39;s <code>-2.36%</code> to <code>-1.49%</code>). In a 3-tier aggregate metal model with no insurer-level Silver plans, tightening &mu; pushes CSR Silver shares closer to 100% rather than generating cross-Silver switching. Second, the <strong>2018 silver-loading backcast</strong> moved further above Drake et al. (<code>+47.6%</code> vs. <code>+8%</code> to <code>+14%</code>), and the <strong>&gt;400% FPL expiration cliff</strong> improved by 4.6 pp (<code>-28.5%</code> vs. v0.2.5&#39;s <code>-23.9%</code>) but remains 6.5 pp shy of the <code>-35%</code> band edge because &eta; is clamped at Tebaldi&#39;s 400% FPL support boundary.</p>
+    <p>We also report three sharp misses plainly. First, <strong>within-Marketplace Silver substitution (Tebaldi Table 3 row 4, held out) weakened at all seven ages</strong> (<code>-1.46%</code> to <code>-0.49%</code> vs. v0.2.5&#39;s <code>-1.58%</code> to <code>-0.61%</code>, against Tebaldi&#39;s <code>-2.48%</code> to <code>-1.49%</code>). Decomposing across rungs shows moving &mu; from 0.50 to 0.35 changed row 4 by only <code>-0.02</code> to <code>+0.02 pp</code>, while adding &eta; drove ~88-90% of the weakening. Second, <strong>public-option insured gains (<code>+1.47M</code>, R3b <code>+1.30M</code>) now sit above</strong> the filed Urban/RAND range (<code>+0.16M</code> to <code>+1.2M</code>); solver-only attribution confirms 100% of the move comes from v0.3 calibration changes rather than Anderson acceleration (<code>-1.6e-6 M</code>). Third, the <strong>2018 silver-loading backcast</strong> widened to <code>+47.6%</code> (vs. <code>+8%</code> to <code>+14%</code>; bronze <code>-13.1 pp</code>), and the <strong>&gt;400% FPL expiration cliff</strong> improved 4.6 pp (<code>-28.5%</code> vs. <code>-23.9%</code>) but falls short of the preregistered &quot;substantially more negative&quot; expectation and remains 6.5 pp shy of the <code>-35%</code> band edge.</p>
     <div class="callout warn">
       <strong>Two disclosures before reading the charts.</strong> (1) <em>Search asymmetry:</em> every v0.3 defect fix moved enhanced-credit scores toward CBO, and the defects were found after v0.2.5&#39;s CBO miss was known. Preregistered defect criteria and expected directions mitigate but do not eliminate search asymmetry. (2) <em>Pending owner ruling:</em> Core v0.3 sets <code>offer_public_freeze = TRUE</code> (keeping public-sector offers from dropping under private-sector AFG slopes). Rung 3b (<code>offer_public_freeze = FALSE</code>) is shown alongside Core v0.3 in Tab 7; that switch is worth <code>+0.21M</code> insured and <code>-0.71M</code> lost offers on permanent ePTC and should be judged on structural grounds, not on CBO distance.
     </div>
@@ -328,7 +328,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 <text x="723.3" y="521.0" text-anchor="middle" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f5c66">+47.6%</text>
 <text x="786" y="537.0" font-family="Jost, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#d55e00">Overshoots ~4.3x</text>
 </svg>
-    <figcaption>Every historical backcast moved in the exact direction preregistered in <code>docs/prereg_v03.md</code> before the fit. The &gt;400% FPL cliff improved from -23.9% to -28.5% (-32.7% in SBM states); silver loading 250-400% FPL moved from +37.8% to +47.6% because &eta; raises &beta; above 162% FPL.</figcaption>
+    <figcaption>Graded against verbatim preregistration &sect;7 (<code>docs/prereg_v03.md</code>): individual market (&quot;Slightly more negative&quot;) matches direction and stays in band; &gt;400% FPL (&quot;Substantially more negative&quot;) matches direction (+4.6 pp, SBM -32.7%) but falls short in magnitude; silver loading 250-400% (&quot;Uncertain / likely still overshoots&quot;) widened from +37.8% to +47.6%.</figcaption>
   </figure>
 
   <figure class="wide">
@@ -414,10 +414,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
     <div class="callout warn">
       <strong>Where Core v0.3 still misses</strong>
       <ul>
-        <li><strong>Within-Marketplace Silver substitution (held out, Tebaldi row 4):</strong> -0.49% to -1.46% vs. -2.36% to -1.49% (slightly weaker than v0.2.5 even at &mu; = 0.35; 3-tier aggregate nest cannot substitute across Silver insurers).</li>
-        <li><strong>&gt;400% FPL expiration cliff (fail, post-revision):</strong> -28.5% vs. -34.7% (band -55% to -35%); improved +4.6 pp from v0.2.5, clamped at 400% FPL.</li>
-        <li><strong>2018 silver loading (fail, post-revision):</strong> 250-400% FPL +47.6% vs. +8% to +14% (moved higher as preregistered).</li>
-        <li><strong>Public option insured gain:</strong> +1.47M sits 0.27M above Urban/RAND (+0.16M to +1.2M).</li>
+        <li><strong>Within-Marketplace Silver substitution (held out, Tebaldi row 4):</strong> -1.46% to -0.49% vs. -2.48% to -1.49% (weakened across all 7 bins; rung decomposition shows &mu; moved row 4 &le;0.02 pp while &eta; drove ~88-90% of the weakening).</li>
+        <li><strong>&gt;400% FPL expiration cliff (fail, post-revision):</strong> -28.5% vs. -34.7% (band -55% to -35%); improved +4.6 pp from v0.2.5, short of preregistered &quot;substantially more negative&quot;.</li>
+        <li><strong>2018 silver loading (fail, post-revision):</strong> 250-400% FPL +47.6% vs. +8% to +14% (prereg &quot;Uncertain / likely still overshoots&quot;; bronze -13.1 pp, wrong sign).</li>
+        <li><strong>Public option insured gain (outside comparator range):</strong> +1.47M (R3b +1.30M) sits above Urban/RAND (+0.16M to +1.2M); 100% from v0.3 calibration changes, not Anderson solver (-1.6e-6 M).</li>
         <li><strong>Benchmark premium feedback:</strong> ePTC silver drops -3.3% / -3.8% vs. CBO -7.6% / -9.0%.</li>
         <li><strong>Arkansas work rules &amp; unwinding ESI:</strong> 72.2% vs. Sommers ~25% (needs SIPP monthly hours volatility, v0.3.5); unwinding ESI 4.8% vs. KFF 30.2%.</li>
         <li><strong>Claims level &amp; MediKids stacking:</strong> R<sub>0</sub> = 1.016 vs. CMS 0.842; MediKids dual-coverage stacking remains in v0.3.5 backlog.</li>
@@ -641,8 +641,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   </div>
 
   <div class="wide">
-    <div class="fig-title">Parameter estimates and asymptotic standard errors from (J&#39;J)<sup>-1</sup></div>
-    <div class="fig-sub">Source: <code>results/validation_v2/v03_fit/parameter_se.csv</code> (knots at ages 28.5, 34.5, 40.5, 46.5, 52.5, 58.5, 63; &eta; ref 214.2% FPL, clamped [138, 400] on fixed <code>fpl_proj_base</code>)</div>
+    <div class="fig-title">Parameter estimates and conditional diagonal-weight asymptotic SEs from (J&#39;J)<sup>-1</sup></div>
+    <div class="fig-sub">Source: <code>results/validation_v2/v03_fit/parameter_se.csv</code> (conditional diagonal-weight approximations; knots at ages 28.5, 34.5, 40.5, 46.5, 52.5, 58.5, 63; &eta; ref 214.2% FPL, clamped [138, 400] on fixed <code>fpl_proj_base</code>)</div>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Parameter</th><th class="num">Estimate</th><th class="num">SE</th><th class="num">95% CI</th><th class="num">Level value</th></tr></thead>
@@ -704,9 +704,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
       <table>
         <thead><tr><th>Backcast</th><th>Status</th><th class="num">v0.2.5</th><th class="num">v0.3</th><th class="num">Reference / band</th><th>Read</th></tr></thead>
         <tbody><tr class="highlight"><td>2025-26 expiration: individual market (MKT+OFF)</td><td class="teal"><strong>pass (post-revision)</strong></td><td class="num muted">-20.3%</td><td class="num teal">-21.2%</td><td class="num">-18.0% (KFF Jun); band -22% to -10%</td><td>Inside the band (post-revision). Still lacks year-one auto-renewal inertia (v0.3.5 backlog).</td></tr>
-<tr><td>2025-26 expiration: Marketplace &gt;400% FPL</td><td class="amber"><strong>fail (post-revision)</strong></td><td class="num muted">-23.9%</td><td class="num amber">-28.5%</td><td class="num">-34.7% (FUSA OEP); band -55% to -35%</td><td>Improved +4.6 pp from v0.2.5 (-23.9% to -28.5%) under eta=0.8767 clamped at 400% FPL; still 6.5 pp shy of the -35% band edge (SBM states -32.7%).</td></tr>
+<tr><td>2025-26 expiration: Marketplace &gt;400% FPL</td><td class="amber"><strong>fail (post-revision)</strong></td><td class="num muted">-23.9%</td><td class="num amber">-28.5%</td><td class="num">-34.7% (FUSA OEP); band -55% to -35%</td><td>Prereg &sect;7: &quot;Substantially more negative, toward -35% to -55%&quot;. Direction matches (+4.6 pp, -23.9% to -28.5%; SBM -32.7%), but magnitude falls short and row still fails band.</td></tr>
 <tr><td>2018 silver loading: gross silver premium</td><td class="muted"><strong>mechanical in range</strong></td><td class="num muted">+11.0%</td><td class="num teal">+11.2%</td><td class="num">+11.4% (+/-3 pp)</td><td>Matches mechanical silver-load repricing (not a behavioral grade).</td></tr>
-<tr><td>2018 silver loading: Marketplace 250-400% FPL</td><td class="amber"><strong>fail (post-revision)</strong></td><td class="num muted">+37.8%</td><td class="num amber">+47.6%</td><td class="num">+8% to +14%</td><td>Moved higher as preregistered (+37.8% to +47.6%) because eta raises beta at 250-400% FPL; bronze share falls (-13.1 pp) instead of rising.</td></tr></tbody>
+<tr><td>2018 silver loading: Marketplace 250-400% FPL</td><td class="amber"><strong>fail (post-revision)</strong></td><td class="num muted">+37.8%</td><td class="num amber">+47.6%</td><td class="num">+8% to +14%</td><td>Prereg &sect;7: &quot;Uncertain / likely still overshoots&quot;. Widened from +37.8% to +47.6%; bronze share falls (-13.1 pp, wrong sign).</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -733,7 +733,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 
   <div class="wide">
     <div class="fig-title">Preregistered sensitivities (reported, never selected)</div>
-    <div class="fig-sub">Source: <code>results/validation_v2/v03_fit/sensitivities.csv</code>. Every refit converged cleanly; note <code>budget_frac = Inf</code> removes the low-income budget screen and shifts permanent ePTC to +2.77M / $37.7B.</div>
+    <div class="fig-sub">Source: <code>results/validation_v2/v03_fit/sensitivities.csv</code> (11 rows: 9 converged household refits + 2 <code>fixed_hh</code>). Headline sensitivity: <code>budget_frac = Inf</code> removes the 30% budget screen, shifting permanent ePTC to +2.77M / $37.7B and moving age knots 5-11%.</div>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Sensitivity</th><th class="num">&eta;</th><th class="num">Loss (9)</th><th class="num">&#916; Ins</th><th class="num">&#916; MKT</th><th class="num">&#916; ESI</th><th class="num">Net Fed</th><th class="num">Offers lost</th></tr></thead>
@@ -772,7 +772,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 <section id="tab-exp-pol" class="tab-panel" role="tabpanel" aria-labelledby="btn-exp-pol">
   <div class="prose">
     <h2>Cross-model policy scorecard (R3b unfrozen shown beside Core v0.3)</h2>
-    <p>All six policies ran under locked Core v0.3 (<code>v03_literature.R</code>) with zero refitting. Coverage conservation closes within <code>1e-12</code> and every ledger residual is identically <code>0</code> on all six rows. Where employer offers respond, Rung 3b (<code>offer_public_freeze = FALSE</code>) is printed immediately above Core v0.3 (R3c) so the owner&#39;s decision on public-sector offers stays transparent.</p>
+    <p>All six policies ran under locked Core v0.3 (<code>v03_literature.R</code>) with zero refitting. Every ledger residual is identically <code>0</code> (independent CSV max <code>5.7e-14 B</code>); coverage conservation is <code>&le;2.92e-13 M</code> on five policies and <code>+1.255e-12 M</code> on <code>medicare_buyin_L.rds</code> (explicit floating-point exception to <code>&lt;1e-12</code>; 1.25e-6 persons). Rung 3b (<code>offer_public_freeze = FALSE</code>) is printed above Core v0.3 (R3c) on the four major offer-responsive policies (<code>pl119_wr_rd</code> and <code>medikids</code> run <code>offers = &quot;perm&quot;</code> with 0.006M and 0.018M lost offers).</p>
   </div>
 
   <div class="wide">
@@ -911,8 +911,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
           </tr>
           <tr>
             <td><strong>Open: Within-Marketplace Silver substitution</strong></td>
-            <td>Tebaldi row 4: -0.49% to -1.46% vs. -2.36% to -1.49%</td>
-            <td>Tightening &mu; = 0.35 in a 3-tier aggregate metal nest sharpened CSR Silver dominance instead of raising cross-Silver switching (<code>02_nested_logit.R</code>, <code>06_gnl.R</code>).</td>
+            <td>Tebaldi row 4: -1.46% to -0.49% vs. -2.48% to -1.49%</td>
+            <td>Rung decomposition (<code>tebaldi_row4_decomp_r0_r2_r3.csv</code>): &mu; = 0.50 &rarr; 0.35 moved row 4 only -0.02 to +0.02 pp; &eta; = 0.8767 drove ~88-90% of the weakening (<code>02_nested_logit.R</code>, <code>06_gnl.R</code>).</td>
             <td>Requires insurer-level or multi-plan Silver tier structure (v0.3.5+).</td>
           </tr>
           <tr>

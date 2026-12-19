@@ -89,3 +89,20 @@ ALL PASS test_mbi_v02 (213 s)
    ```
    (Confirm Saltzman JHE 2019 published Table 12 against the Wharton WP Table 12 figures verified by Codex Astra.)
 3. **Branch merge & release tag:** Branch `v0.3` is kept unmerged, unpushed, and untagged (`v0.3.0`) pending your review.
+
+
+---
+
+## Round 4: Final Core v0.3 Audit (`13f559c`) & Final Resolutions
+
+- **Claude Opus 5.5 (`t5w`):** **`APPROVE WITH CHANGES`** (zero firewall breaches; verified config SHA, addendum timing/numbers, SEs, 4-way split, MBI FMAP fix, PO paired residuals/diffs, honest Tebaldi row 4 grading, sensitivity ranges). Requested 3 doc/attribution tightenings before merge/tag + 5 owner handoff notes.
+- **Codex Astra (`t5y`):** **`APPROVE WITH CHANGES`** (zero firewall breaches, no refits recommended; verified config SHA, MBI log + 5-way `0.00e+00`, ledger CSV max `5.7e-14 B`, AV `0.81367`, `D = 1955`, held-out checks, historical/2027, 44 Tier 2 tags, PO AA/paired checks). Flagged `medicare_buyin_L.rds` conservation `+1.255e-12 M`, `pl119_wr_rd`/`medikids` `offers = "perm"`, row-4 range `-1.46` to `-0.49`, verbatim §7 wording, conditional diagonal-weight SE label, `LJCW` bidirectional raw screen counts, and `SM1S/SM2S` joint-cost detail.
+
+| # | Source | Final-Audit Item | Resolution |
+|---|---|---|---|
+| R4.1 | Claude #1 + Codex | Quote prereg §7 verbatim (`"Slightly more negative"`, `"Substantially more negative, toward -35% to -55%"`, `"Uncertain / likely still overshoots"`); grade direction and magnitude separately; drop `"every movement matched"`; note silver-loading bronze `-13.12 pp` (`direction_misses`). | **FIXED** across `RESULTS.md`, `v03_decisions.md`, `prompt_v03_report.html`, `healthcare_model_slides.qmd`. |
+| R4.2 | Claude #2 | Public option `+1.47M` (R3b `+1.30M`) is **above** Urban/RAND (`+0.16M to +1.2M`); run `v0.2.5 L + po_solver = "anderson"` to attribute solver vs. calibration. | **MEASURED & FIXED (`v03_final_attrib.R` -> `po_solver_vs_cal_attrib.csv`):** `v0.2.5 + Anderson` gives `+0.026101M` (diff `-1.6e-6 M`, cap hits `6 -> 0`), proving 100% of the `+0.03M -> +1.47M` jump is calibration (`+1.27M` to R3b, `+0.17M` freeze). Flagged outside comparator range. |
+| R4.3 | Claude #3 + Codex | Decompose Tebaldi row 4 across rungs rather than hypothesizing; fix 7-bin range to `-1.46%` to `-0.49%` vs. `-2.48%` to `-1.49%`; note inherited v0.2.5 `SM1S/SM2S` joint-cost detail (`21_v03_heldout.R:60`). | **MEASURED & FIXED (`tebaldi_row4_decomp_r0_r2_r3.csv`):** `R0 -> R2` (`mu = 0.50 -> 0.35`, `eta = 0`) moved row 4 by `-0.02` to `+0.02 pp` (near zero); `R2 -> v0.3` (`eta = 0.8767`) drove ~88-90% (`+0.09` to `+0.14 pp`). Ranges & disclosure fixed everywhere. |
+| R4.4 | Codex #1 | `medicare_buyin_L.rds` conservation `sum(change_total) = +1.255e-12 M` exceeds prereg §6.2 `< 1e-12` (other 5 policies `<= 2.92e-13 M`). | **LOGGED AS EXPLICIT NUMERICAL EXCEPTION** in `v03_decisions.md`, `RESULTS.md`, `prompt_v03_report.html`, and slides (`1.25e-6` persons; ledger residual `0.00`). |
+| R4.5 | Codex #3 | `pl119_wr_rd` (`0.006M` lost) and `medikids` (`0.018M` lost) run `offers = "perm"`, not fixed offers. | **CORRECTED** in `RESULTS.md` and `v03_decisions.md` (R3b covers the 4 major offer-responsive policies). |
+| R4.6 | Claude + Codex | Precision wordings: conditional diagonal-weight SE label; `11` sensitivity rows = `9` converged + `2` `fixed_hh`; PO paired check scoped to 4 tested points (`0.80` & solved roots vs. `0.60/1.15` defaults); `LJCW` bidirectional raw screen (`13 / 0.038M` vs. `97 / 0.268M`); `budget_frac = Inf` headline prominence; 2.7M retired/NILF (`PEMLR 5/7`) losing `0.21M` offers at `mean d = 0.090` (v0.3.5 fix); CBO `10-yr average annual`; ladder provenance (`d34758c` + non-behavioral post-run guards verified `<= 6.49e-13`). | **FIXED** across all Phase 6 docs, HTML report, and slides. |
