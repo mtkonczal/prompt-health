@@ -701,13 +701,15 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
       rm(p0)
     }
     e <- tk("offers_and_loop", eo_scenario(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = V0, h = base_cal$holders, base = be, phi_base = base_cal$phi_base,
-                                           b0 = base_cal$b0, base_state = list(S = base_cal$S, F = base_cal$F, V0 = base_cal$V0), gain = gain))
+                                           b0 = base_cal$b0, base_state = list(S = base_cal$S, F = base_cal$F, V0 = base_cal$V0), gain = gain,
+                                           P_prev = sp$offers$P_prev, P0_override = sp$offers$P0_override))
     if (is.null(gain)) dv <- eo_drop_vectors(e$holders, S, F)
     else {
       ss$esi_fixed_offers <- list(S = S, F = F)
       dv <- e$dv; S <- gain$S; F <- gain$F; V0 <- gain$V0; ss$S <- S; ss$F <- F; ss$V0 <- V0
     }
-    offers <- list(mode = mode, kappa = kappa, offers_lost_m = e$passes[.N, offers_lost_m], passes = e$passes, drop_vectors = dv)
+    offers <- list(mode = mode, kappa = kappa, offers_lost_m = e$passes[.N, offers_lost_m], passes = e$passes, drop_vectors = dv,
+                   P_state = e$P_state, P0_state = e$P0_state, outer_gap = e$outer_gap, outer_converged = e$outer_converged)
   }
   par_iter <- NULL                                                            # Route S (pre-declared): one pass of P_scen at the solved factors; adopted only if the PAR -> MCD flow moves > 2 percent
   if (cm_par_on(ss$S$d) && identical(prm$sg_par_p, "scenario") && sp$premium_loop == "solve") {

@@ -1,0 +1,7 @@
+U.S. Census Bureau Business Dynamics Statistics (BDS) API, 2017-2022 (key omitted from URL)
+Retrieved 2026-12-19.
+
+bds_empszfii_2017_2022.json | 7393 bytes | SHA-256 54c6af46d61e8ce15ce7e2d91735be2a606f7b456678ea9ae4c988c70175f083
+https://api.census.gov/data/timeseries/bds?get=YEAR,EMPSZFII,EMP,FIRMDEATH_EMP,FIRM,FIRMDEATH_FIRMS,ESTAB,ESTABS_ENTRY,ESTABS_EXIT&for=us:1&YEAR=2017&YEAR=2018&YEAR=2019&YEAR=2020&YEAR=2021&YEAR=2022
+bds_fage_empszfii_2017_2022.json | 56033 bytes | SHA-256 2776c52ffa142a41dd709232dbe42ecf0c0a4a45a3c483ef70151593284e3a4b
+https://api.census.gov/data/timeseries/bds?get=YEAR,FAGE,EMPSZFII,EMP,FIRM,ESTAB&for=us:1&YEAR=2017&YEAR=2018&YEAR=2019&YEAR=2020&YEAR=2021&YEAR=2022

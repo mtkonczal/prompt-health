@@ -328,6 +328,7 @@ eo_wtp <- function(S, F, V0, prm, sched, phi, targets = NULL) {
 
 # ---- Holders, cells, base offer rates -----------------------------------------------------------
 eo_size <- function(noemp) data.table::fcase(noemp %in% 1:3, "lt100", noemp %in% 4:5, "100_999", noemp == 6, "1000p", default = "unknown")
+eo_raw_noemp_size <- function(noemp) data.table::fcase(noemp %in% 1:2, "lt25", noemp == 3L, "s25_99", noemp %in% 4:5, "s100_999", noemp == 6L, "s1000p", default = NA_character_)
 eo_wage <- function(w) data.table::fcase(w < 30000, "w_lt30k", w < 70000, "w_30_70k", default = "w_70kp")
 eo_sgrp <- function(fips) data.table::fifelse(fips %in% c(1L, 12L, 13L, 20L, 28L, 45L, 47L, 48L, 55L, 56L), "nonexp", "exp")
 
@@ -353,6 +354,8 @@ eo_holders <- function(p, S, F, prm) {
   ff <- cbind(ff, mem[mrow(ff$pid), .(wgt, NOEMP, A_MJIND, WSAL_VAL, GESTFIPS)])
   h <- rbind(sh[, holder := NULL], ff)
   if ("PEIO1COW" %in% names(p)) h[, PEIO1COW := p$PEIO1COW[match(pid, p$pid)]]
+  if ("PEMLR" %in% names(p)) h[, PEMLR := p$PEMLR[match(pid, p$pid)]]
+  h[, raw_noemp_size := eo_raw_noemp_size(NOEMP)]
   addkeys(h)
   h[, wtp_w := wgt * (1 / 3 + 1 / 3 * pct_of(WSAL_VAL))]       # CBO's weight (calc:251), percentile on a 0-1 scale
   # Base offer rate by cell, among wage-and-salary workers 19-64.
@@ -399,6 +402,97 @@ eo_public_mask <- function(pids, firms, peio1cow = NULL) {
   out
 }
 
+# v0.3.5 E1: Unmatched non-worker mask (PEIO1COW == 0 & PEMLR %in% 5:7, i.e. retired/disabled/other NILF).
+# Strictly restricted to unmatched rows (!pid %in% firms$workers$pid); never touches matched synthetic-firm workers.
+eo_nonworker_mask <- function(pids, firms, peio1cow, pemlr) {
+  unmatched <- if (!is.null(firms) && !is.null(firms$workers$pid)) is.na(match(pids, firms$workers$pid)) else rep(TRUE, length(pids))
+  unmatched & (peio1cow %in% 0L) & (pemlr %in% 5:7)
+}
+
+# v0.3.5 sensitivity: Unmatched self-employed mask (PEIO1COW 6 = incorporated, 7 = unincorporated).
+# Strictly restricted to unmatched rows (!pid %in% firms$workers$pid).
+eo_selfemp_mask <- function(pids, firms, peio1cow, mode = NULL) {
+  if (is.null(mode)) return(rep(FALSE, length(pids)))
+  unmatched <- if (!is.null(firms) && !is.null(firms$workers$pid)) is.na(match(pids, firms$workers$pid)) else rep(TRUE, length(pids))
+  cows <- switch(mode, all = 6:7, inc = 6L, uninc = 7L, stop("offer_selfemp_freeze must be NULL, \"all\", \"inc\", or \"uninc\".", call. = FALSE))
+  unmatched & (peio1cow %in% cows)
+}
+
+# Combined freeze mask across public, E1 nonworker, and self-employed switches.
+eo_freeze_mask <- function(dt, firms, prm) {
+  out <- rep(FALSE, nrow(dt))
+  if (isTRUE(prm$offer_public_freeze) && !is.null(firms)) {
+    if (!"PEIO1COW" %in% names(dt)) stop("eo_offer_response: PEIO1COW column required when offer_public_freeze = TRUE.", call. = FALSE)
+    out <- out | eo_public_mask(dt$pid, firms, peio1cow = dt[["PEIO1COW"]])
+  }
+  if (isTRUE(prm$offer_nonworker_freeze)) {
+    if (!all(c("PEIO1COW", "PEMLR") %in% names(dt))) stop("eo_offer_response: PEIO1COW and PEMLR columns required when offer_nonworker_freeze = TRUE.", call. = FALSE)
+    out <- out | eo_nonworker_mask(dt$pid, firms, dt[["PEIO1COW"]], dt[["PEMLR"]])
+  }
+  if (!is.null(prm$offer_selfemp_freeze)) {
+    if (!"PEIO1COW" %in% names(dt)) stop("eo_offer_response: PEIO1COW column required when offer_selfemp_freeze is set.", call. = FALSE)
+    out <- out | eo_selfemp_mask(dt$pid, firms, dt[["PEIO1COW"]], prm$offer_selfemp_freeze)
+  }
+  out
+}
+
+eo_worker_r <- function(r_prm, size) {
+  n <- length(size)
+  if (is.null(r_prm)) return(numeric(n))
+  if (length(r_prm) == 1L) return(rep(unname(as.numeric(r_prm)), n))
+  out <- unname(r_prm[size])
+  if (anyNA(out)) stop("eo_worker_r: NA persistence rate for unknown firm_size.", call. = FALSE)
+  out
+}
+
+eo_row_key <- function(dt) {
+  k <- paste(dt$src, dt$pid, sep = "|")
+  if (anyDuplicated(k)) stop("eo_row_key: duplicate (src, pid) key detected.", call. = FALSE)
+  k
+}
+
+eo_lookup_keyed <- function(vec, keys, label) {
+  if (is.null(names(vec)) || length(vec) != length(keys) || !setequal(names(vec), keys))
+    stop("eo_offer_response: ", label, " does not have identical keyed support to table rows.", call. = FALSE)
+  out <- unname(vec[keys])
+  if (anyNA(out)) stop("eo_offer_response: NA encountered in ", label, ".", call. = FALSE)
+  out
+}
+
+# v0.3.5 E2: Donor imputation for unmatched private workers (PEIO1COW %in% 4:5) with known raw_noemp_size.
+# Donors are matched private workers in the same table (holders or gainers separately) with known raw_noemp_size.
+# Hierarchy: (raw_noemp_size, sgrp, wage) -> (raw_noemp_size, sgrp) -> (raw_noemp_size), min_n = prm$offer_min_cell_n.
+# Unknown raw_noemp_size (NA) is excluded BEFORE fallback; recipients are never inserted into firms$M.
+eo_impute_unmatched_priv <- function(dt, firms, prm, impute_p0 = FALSE) {
+  mode <- if (is.null(prm$offer_unmatched_priv_impute)) "none" else prm$offer_unmatched_priv_impute
+  if (identical(mode, "none") || is.null(firms)) return(dt)
+  need <- c("pid", "PEIO1COW", "raw_noemp_size", "sgrp", "wage", "wgt", "dWbar", "P0")
+  miss <- setdiff(need, names(dt))
+  if (length(miss)) stop("eo_impute_unmatched_priv: missing required column(s): ", paste(miss, collapse = ", "), call. = FALSE)
+  j <- match(dt$pid, firms$workers$pid)
+  donors <- !is.na(j) & (firms$workers$private[j] %in% TRUE) & !is.na(dt$raw_noemp_size)
+  recips <- is.na(j) & (dt$PEIO1COW %in% 4:5) & !is.na(dt$raw_noemp_size)
+  if (!any(donors) || !any(recips)) return(dt)
+  min_n <- if (is.null(prm$offer_min_cell_n)) 30L else prm$offer_min_cell_n
+  levels <- list(c("raw_noemp_size", "sgrp", "wage"), c("raw_noemp_size", "sgrp"), c("raw_noemp_size"))
+  done <- rep(FALSE, nrow(dt))
+  for (lv in levels) {
+    rem <- which(recips & !done)
+    if (!length(rem)) break
+    dn <- dt[donors, .(n_d = .N, dw_m = sum(wgt * dWbar) / sum(wgt), p0_m = sum(wgt * P0) / sum(wgt)), by = lv]
+    dn <- dn[n_d >= min_n]
+    if (!nrow(dn)) next
+    m <- dn[dt[rem, lv, with = FALSE], on = lv]
+    hit <- which(!is.na(m$n_d))
+    if (!length(hit)) next
+    idx <- rem[hit]
+    data.table::set(dt, i = idx, j = "dWbar", value = m$dw_m[hit])
+    if (isTRUE(impute_p0)) data.table::set(dt, i = idx, j = "P0", value = m$p0_m[hit])
+    done[idx] <- TRUE
+  }
+  dt
+}
+
 # The matrix is indexed by the staged CPS worker ids. Held-constant people can
 # serve as trait donors, but only workers with a computed WTP enter this average.
 eo_firm_changes <- function(firms, pid, dw, prm = NULL) {
@@ -431,8 +525,9 @@ eo_worker_kappa <- function(kappa, size) {
 }
 
 eo_firm_rates <- function(h, firms) {
+  if (!"raw_noemp_size" %in% names(h) && "NOEMP" %in% names(h)) h[, raw_noemp_size := eo_raw_noemp_size(NOEMP)]
   j <- match(h$pid, firms$workers$pid)
-  h[, firm_size := fcase(NOEMP %in% 1:2, "lt25", NOEMP == 3L, "s25_99",
+  h[, firm_size := data.table::fcase(NOEMP %in% 1:2, "lt25", NOEMP == 3L, "s25_99",
                          NOEMP %in% 4:5, "s100_999", NOEMP == 6L, "s1000p",
                          default = "lt25")]
   i <- which(!is.na(j))
@@ -440,11 +535,135 @@ eo_firm_rates <- function(h, firms) {
   h
 }
 
+# ---- Shared offer-response helper (Opus B4: single implementation for 11_employer_offers.R & 26_medicare_buyin.R) ----
+# Computes holder drop probabilities (d) and optional gainer probabilities (g) from (dW, dWn), applying:
+#   - coworker pooling via firms$M (or legacy CPS cell means when firms is NULL),
+#   - E2 unmatched private donor imputation (when offer_unmatched_priv_impute != "none"),
+#   - optional fixed P0_override across persistence years,
+#   - E4 Markov persistence recursion P_eff = P_prev + (1 - r) * (P* - P_prev) with cumulative d, g relative to P0,
+#   - public, E1 nonworker, and self-employed freezes (P1 = P0, P_eff = P0, d = 0, g = 0).
+# Returns list(holders, gainers, P_state, P0_state) with bit-identical results to v0.3 when all v0.3.5 switches are OFF.
+eo_offer_response <- function(h, nh = NULL, dW_in, dWn_in = NULL, firms = NULL, prm, kappa, P_prev = NULL, P0_override = NULL) {
+  hd <- data.table::copy(h)
+  nhp <- if (is.null(nh)) NULL else data.table::copy(nh)
+  if (!"raw_noemp_size" %in% names(hd) && "NOEMP" %in% names(hd)) hd[, raw_noemp_size := eo_raw_noemp_size(NOEMP)]
+  if (!is.null(nhp) && !"raw_noemp_size" %in% names(nhp) && "NOEMP" %in% names(nhp)) nhp[, raw_noemp_size := eo_raw_noemp_size(NOEMP)]
+  imp_mode <- if (is.null(prm$offer_unmatched_priv_impute)) "none" else prm$offer_unmatched_priv_impute
+  r_prm <- prm$offer_persistence_r
+  use_persist <- !is.null(r_prm) || !is.null(P_prev)
+  if (is.null(firms) && use_persist) {
+    stop("eo_offer_response: offer_persistence_r / P_prev requires synthetic_firms_file (not supported in legacy no-firms mode).", call. = FALSE)
+  }
+
+  if (!is.null(firms)) {
+    if (!"firm_size" %in% names(hd)) hd <- eo_firm_rates(hd, firms)
+    if (is.null(nhp)) {
+      firm_dw <- eo_firm_changes(firms, hd$pid, dW_in, prm = prm)
+      hd[, `:=`(dW = dW_in, dWbar = firm_dw)]
+      if (!identical(imp_mode, "none")) {
+        hd <- eo_impute_unmatched_priv(hd, firms, prm, impute_p0 = identical(imp_mode, "dw_and_p0") && is.null(P0_override))
+      }
+    } else {
+      firm_dw <- eo_firm_changes(firms, c(hd$pid, nhp$pid), c(dW_in, dWn_in), prm = prm)
+      hd[, `:=`(dW = dW_in, dWbar = utils::head(firm_dw, nrow(hd)))]
+      if (!"P0" %in% names(nhp) || !"firm_size" %in% names(nhp)) {
+        nhp[, P0 := hd$P0[match(cell, hd$cell)]]
+        nhp[is.na(P0), P0 := stats::weighted.mean(hd$P0, hd$wgt)]
+        nhp <- eo_firm_rates(nhp, firms)
+      }
+      nhp[, `:=`(dW = dWn_in, dWbar = utils::tail(firm_dw, nrow(nhp)))]
+      if (!identical(imp_mode, "none")) {
+        imp_p0 <- identical(imp_mode, "dw_and_p0") && is.null(P0_override)
+        hd <- eo_impute_unmatched_priv(hd, firms, prm, impute_p0 = imp_p0)
+        nhp <- eo_impute_unmatched_priv(nhp, firms, prm, impute_p0 = imp_p0)
+      }
+    }
+  } else {
+    hd[, dW := dW_in]
+    cw <- hd[, .(dWbar = sum(wtp_w * dW) / sum(wtp_w)), by = cell]
+    hd[cw, on = "cell", dWbar := i.dWbar]
+    if (!is.null(nhp)) {
+      dWg <- NULL
+      if (!is.null(dWn_in)) {
+        hs <- hd[, .(sh = sum(wtp_w * dW), wh = sum(wtp_w)), by = cell]
+        nhx <- data.table::copy(nhp); nhx[, dWn := dWn_in]
+        ns <- nhx[, .(sn = sum(wtp_w * dWn), wn = sum(wtp_w)), by = cell]
+        m <- merge(hs, ns, by = "cell", all = TRUE)
+        for (j in c("sh", "wh", "sn", "wn")) m[is.na(get(j)), (j) := 0]
+        dWg <- if (prm$offer_gain_dw == "own_nonholders") m[, .(cell, d = ifelse(wn > 0, sn / wn, NA_real_))] else m[, .(cell, d = (sh + sn) / (wh + wn))]
+      }
+      cw_nh <- hd[, .(P0 = P0[1], dWbar = dWbar[1]), by = cell]
+      if (!is.null(dWg)) cw_nh[, dWbar := dWg$d[match(cell, dWg$cell)]]
+      nhp[, `:=`(P0 = cw_nh$P0[match(cell, cw_nh$cell)], dWbar = cw_nh$dWbar[match(cell, cw_nh$cell)])]
+    }
+  }
+
+  has_nh <- !is.null(nhp) && nrow(nhp) > 0L
+  if (!is.null(P0_override)) {
+    if (!is.list(P0_override) || is.null(P0_override$h)) stop("eo_offer_response: P0_override must supply $h.", call. = FALSE)
+    if (has_nh && is.null(P0_override$nh)) stop("eo_offer_response: P0_override must supply $nh when gainers are present.", call. = FALSE)
+  }
+  if (!is.null(P_prev)) {
+    if (!is.list(P_prev) || is.null(P_prev$h)) stop("eo_offer_response: P_prev must supply $h.", call. = FALSE)
+    if (has_nh && is.null(P_prev$nh)) stop("eo_offer_response: P_prev must supply $nh when gainers are present.", call. = FALSE)
+  }
+
+  key_h <- eo_row_key(hd)
+  if (!is.null(P0_override)) hd[, P0 := eo_lookup_keyed(P0_override$h, key_h, "P0_override$h")]
+  kh <- if (is.null(firms)) kappa else eo_worker_kappa(kappa, hd$firm_size)
+  if (use_persist) {
+    # Exact zero-shock guard under E4: avoid 1.11e-16 plogis(qlogis(P0)) round-trip drift when dWbar == 0
+    # while still allowing decay from P_prev != P0 toward P* = P0 after policy expiry.
+    hd[, P1 := ifelse(dWbar == 0, P0, stats::plogis(stats::qlogis(P0) + kh * dWbar))]
+    p_prev_h <- if (!is.null(P_prev)) eo_lookup_keyed(P_prev$h, key_h, "P_prev$h") else hd$P0
+    rh <- eo_worker_r(r_prm, hd$firm_size)
+    hd[, `:=`(P_prev = p_prev_h, P_eff = p_prev_h + (1 - rh) * (P1 - p_prev_h))]
+  } else {
+    hd[, P1 := stats::plogis(stats::qlogis(P0) + kh * dWbar)]
+    hd[, P_eff := P1]
+  }
+  hd[, d := pmax(0, 1 - P_eff / P0)]
+  fz_h <- eo_freeze_mask(hd, firms, prm)
+  if (any(fz_h)) hd[fz_h, `:=`(P1 = P0, P_eff = P0, d = 0)]
+  if (use_persist && !all(is.finite(hd$P_eff) & hd$P_eff > 0 & hd$P_eff < 1)) {
+    stop("eo_offer_response: non-finite or boundary P_eff encountered in holders.", call. = FALSE)
+  }
+
+  key_nh <- NULL
+  if (!is.null(nhp)) {
+    key_nh <- eo_row_key(nhp)
+    if (!is.null(P0_override) && has_nh) nhp[, P0 := eo_lookup_keyed(P0_override$nh, key_nh, "P0_override$nh")]
+    knh <- if (is.null(firms)) kappa else eo_worker_kappa(kappa, nhp$firm_size)
+    if (use_persist) {
+      nhp[, P1 := ifelse(dWbar == 0, P0, stats::plogis(stats::qlogis(P0) + knh * dWbar))]
+      p_prev_nh <- if (!is.null(P_prev) && has_nh) eo_lookup_keyed(P_prev$nh, key_nh, "P_prev$nh") else nhp$P0
+      rnh <- eo_worker_r(r_prm, nhp$firm_size)
+      nhp[, `:=`(P_prev = p_prev_nh, P_eff = p_prev_nh + (1 - rnh) * (P1 - p_prev_nh))]
+    } else {
+      nhp[, P1 := stats::plogis(stats::qlogis(P0) + knh * dWbar)]
+      nhp[, P_eff := P1]
+    }
+    nhp[, g := pmin(1, prm$offer_gain_scale * pmax(0, (P_eff - P0) / (1 - P0)))]
+    if (is.null(firms)) nhp[is.na(g), g := 0]
+    fz_nh <- eo_freeze_mask(nhp, firms, prm)
+    if (any(fz_nh)) nhp[fz_nh, `:=`(P1 = P0, P_eff = P0, g = 0)]
+    if (use_persist && has_nh && !all(is.finite(nhp$P_eff) & nhp$P_eff > 0 & nhp$P_eff < 1)) {
+      stop("eo_offer_response: non-finite or boundary P_eff encountered in gainers.", call. = FALSE)
+    }
+  }
+
+  P_state <- list(h = stats::setNames(hd$P_eff, key_h),
+                  nh = if (is.null(nhp)) NULL else stats::setNames(nhp$P_eff, key_nh))
+  P0_state <- list(h = stats::setNames(hd$P0, key_h),
+                   nh = if (is.null(nhp)) NULL else stats::setNames(nhp$P0, key_nh))
+  list(holders = hd[], gainers = if (is.null(nhp)) NULL else nhp[], P_state = P_state, P0_state = P0_state)
+}
+
 # Drop probability per holder given the change in WTP (scenario minus base).
-eo_drop_probs <- function(h, dW, kappa, firm_dw = NULL, public_freeze = FALSE, firms = NULL) {
+eo_drop_probs <- function(h, dW_in, kappa, firm_dw = NULL, public_freeze = FALSE, firms = NULL) {
   h <- data.table::copy(h)
   if (!is.null(firm_dw)) {
-    h[, `:=`(dW = dW, dWbar = firm_dw)]
+    h[, `:=`(dW = dW_in, dWbar = firm_dw)]
     h[, P1 := stats::plogis(stats::qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
     h[, d := pmax(0, 1 - P1 / P0)]
     if (isTRUE(public_freeze) && !is.null(firms)) {
@@ -454,7 +673,7 @@ eo_drop_probs <- function(h, dW, kappa, firm_dw = NULL, public_freeze = FALSE, f
     }
     return(h[])
   }
-  h[, dW := dW]
+  h[, dW := dW_in]
   cw <- h[, .(dWbar = sum(wtp_w * dW) / sum(wtp_w)), by = cell]
   h[cw, on = "cell", dWbar := i.dWbar]
   h[, P1 := stats::plogis(stats::qlogis(P0) + kappa * dWbar)]
@@ -521,7 +740,7 @@ eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
 # offer's value is measured against the base world and includes the eligibility change (e.g. a worker whose family loses
 # Medicaid values the employer plan more), not only the schedule change. [EMPIRICAL MEANING]
 eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL, h = NULL, passes = 2, verbose = FALSE, base = NULL,
-                        phi_base = 1, b0 = NULL, base_state = NULL, gain = NULL) {
+                        phi_base = 1, b0 = NULL, base_state = NULL, gain = NULL, P_prev = NULL, P0_override = NULL) {
   if (is.null(V0)) V0 <- eo_setup(S, F, prm)
   if (is.null(h)) stop("Pass holders from eo_holders().", call. = FALSE)
   w_base <- if (is.null(base_state)) eo_wtp(S, F, V0, prm, sched_base, phi_base) else eo_wtp(base_state$S, base_state$F, base_state$V0, prm, sched_base, phi_base)
@@ -549,45 +768,39 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
       wb_nh <- ifelse(gain$nh$src == "s", w0$s[gain$nh$row], ifelse(gain$nh$src == "f1", w0$f1[gain$nh$row], w0$f2[gain$nh$row]))
     }
   }
-  for (pass in seq_len(passes)) {
+  use_tol <- !is.null(prm$offer_outer_tol)
+  max_passes <- if (use_tol) prm$offer_outer_maxit else passes
+  last_resp <- NULL; last_dv <- NULL; outer_gap <- NA_real_; outer_conv <- !use_tol
+  for (pass in seq_len(max_passes)) {
     if (verbose) cat("Offer pass", pass, "computing scenario willingness to pay\n")
     w_s <- eo_wtp(S, F, V0, prm, sched_scen, phi)
     ws <- c(w_s$s[h[src == "s", row]], w_s$f1[h[src == "f1", row]], w_s$f2[h[src == "f2", row]])
     dW <- numeric(nrow(h)); dW[ord] <- ws - wb
-    if (is.null(firms)) hd <- eo_drop_probs(h, dW, kappa)
-    else if (is.null(gain)) hd <- eo_drop_probs(h, dW, kappa, eo_firm_changes(firms, h$pid, dW, prm = prm), public_freeze = isTRUE(prm$offer_public_freeze), firms = firms)
+    dWn <- NULL
+    if (!is.null(gain) && (!is.null(firms) || !is.null(wb_nh))) {
+      w1 <- eo_wtp(gain$S, gain$F, gain$V0, prm, sched_scen, phi, targets = gain$nh)
+      dWn <- ifelse(gain$nh$src == "s", w1$s[gain$nh$row], ifelse(gain$nh$src == "f1", w1$f1[gain$nh$row], w1$f2[gain$nh$row])) - wb_nh
+    }
+    resp <- eo_offer_response(h, if (is.null(gain)) NULL else gain$nh, dW, dWn, firms = firms, prm = prm, kappa = kappa,
+                              P_prev = P_prev, P0_override = P0_override)
+    hd <- resp$holders; nhp <- resp$gainers
+    if (!is.null(last_resp)) {
+      gap_d <- max(abs(hd$d - last_resp$holders$d))
+      gap_ph <- max(abs(hd$P_eff - last_resp$holders$P_eff))
+      gap_g <- if (is.null(nhp)) 0 else max(abs(nhp$g - last_resp$gainers$g))
+      gap_pnh <- if (is.null(nhp)) 0 else max(abs(nhp$P_eff - last_resp$gainers$P_eff))
+      outer_gap <- max(gap_d, gap_g, gap_ph, gap_pnh)
+      if (use_tol && outer_gap < prm$offer_outer_tol) {
+        # Commit the last price-solved state (last_resp, last_dv, lp, hist) so evaluation, dv, history,
+        # holders/gainers, and P_state all belong to the exact same converged state (verified to < tol at final phi).
+        outer_conv <- TRUE
+        if (verbose) cat(sprintf("Offer outer loop converged at pass %d (gap %.2e < %.2e)\n", pass, outer_gap, prm$offer_outer_tol))
+        break
+      }
+    }
     if (is.null(gain)) {
       dv <- eo_drop_vectors(hd, S, F); Su <- S; Fu <- F; V0u <- V0
-    } else {   # T2d: the premium loop and the evaluation run on the full-offer universe; holders drop with d, gainers are present with probability g
-      dWg <- NULL
-      if (!is.null(firms)) {
-        w1 <- eo_wtp(gain$S, gain$F, gain$V0, prm, sched_scen, phi, targets = gain$nh)
-        nhp <- data.table::copy(gain$nh)
-        dWn <- ifelse(nhp$src == "s", w1$s[nhp$row], ifelse(nhp$src == "f1", w1$f1[nhp$row], w1$f2[nhp$row])) - wb_nh
-        firm_dw <- eo_firm_changes(firms, c(h$pid, nhp$pid), c(dW, dWn), prm = prm)
-        hd <- eo_drop_probs(h, dW, kappa, head(firm_dw, nrow(h)), public_freeze = isTRUE(prm$offer_public_freeze), firms = firms)
-        # Outside the donor pool retain the baseline CPS cell rate, where present.
-        nhp[, P0 := h$P0[match(cell, h$cell)]]
-        nhp[is.na(P0), P0 := weighted.mean(h$P0, h$wgt)]
-        nhp <- eo_firm_rates(nhp, firms)
-        nhp[, dWbar := tail(firm_dw, .N)]
-        nhp[, P1 := plogis(qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
-        nhp[, g := pmin(1, prm$offer_gain_scale * pmax(0, (P1 - P0) / (1 - P0)))]
-        if (isTRUE(prm$offer_public_freeze)) {
-          if (!"PEIO1COW" %in% names(nhp)) stop("eo_scenario: PEIO1COW column required when offer_public_freeze = TRUE.", call. = FALSE)
-          pub_nh <- eo_public_mask(nhp$pid, firms, peio1cow = nhp[["PEIO1COW"]])
-          if (any(pub_nh)) nhp[pub_nh, `:=`(P1 = P0, g = 0)]
-        }
-      } else if (!is.null(wb_nh)) {
-        w1 <- eo_wtp(gain$S, gain$F, gain$V0, prm, sched_scen, phi, targets = gain$nh)
-        dWn <- ifelse(gain$nh$src == "s", w1$s[gain$nh$row], ifelse(gain$nh$src == "f1", w1$f1[gain$nh$row], w1$f2[gain$nh$row])) - wb_nh
-        hs <- hd[, .(sh = sum(wtp_w * dW), wh = sum(wtp_w)), by = cell]
-        nhx <- data.table::copy(gain$nh); nhx[, dWn := dWn]   # a COLUMN: inside j with by = cell a loose vector would be recycled against the group
-        ns <- nhx[, .(sn = sum(wtp_w * dWn), wn = sum(wtp_w)), by = cell]
-        m <- merge(hs, ns, by = "cell", all = TRUE); for (j in c("sh", "wh", "sn", "wn")) m[is.na(get(j)), (j) := 0]
-        dWg <- if (prm$offer_gain_dw == "own_nonholders") m[, .(cell, d = ifelse(wn > 0, sn / wn, NA_real_))] else m[, .(cell, d = (sh + sn) / (wh + wn))]
-      }
-      if (is.null(firms)) nhp <- eo_gain_probs(hd, gain$nh, kappa, prm, dWg)
+    } else {
       dv <- eo_drop_vectors(rbind(hd[, .(src, row, d)], nhp[, .(src, row, d = 1 - g)]), gain$S, gain$F); Su <- gain$S; Fu <- gain$F; V0u <- gain$V0
     }
     ef <- function(S, F, prm, sched, phi) eval_both_offers(S, F, prm, sched, phi, V0u, dv)
@@ -597,10 +810,17 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
                                            holders_m = sum(hd$wgt) / 1e6, offers_lost_m = sum(hd$wgt * hd$d) / 1e6,
                                            mean_dW = sum(hd$wtp_w * hd$dW) / sum(hd$wtp_w))
     if (!is.null(gain)) hist[[pass]][, gained_m := sum(nhp$wgt * nhp$g) / 1e6]
+    last_resp <- resp; last_dv <- dv
     phi <- if (!is.null(lp$factors)) lp$factors else lp$phi
   }
-  lp$holders <- hd; lp$passes <- data.table::rbindlist(hist); lp$V0 <- V0
-  if (!is.null(gain)) { lp$gainers <- nhp; lp$dv <- dv }
+  if (use_tol && !isTRUE(outer_conv)) {
+    stop(sprintf("eo_scenario: outer offer-price loop did not converge within %d iterations (gap %.2e >= tol %.2e).",
+                 max_passes, outer_gap, prm$offer_outer_tol), call. = FALSE)
+  }
+  lp$holders <- last_resp$holders; lp$passes <- data.table::rbindlist(hist); lp$V0 <- V0
+  lp$P_state <- last_resp$P_state; lp$P0_state <- last_resp$P0_state
+  lp$outer_gap <- outer_gap; lp$outer_converged <- outer_conv
+  if (!is.null(gain)) { lp$gainers <- last_resp$gainers; lp$dv <- last_dv }
   lp
 }
 
@@ -663,6 +883,8 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
               data.table::data.table(src = "f2", row = f2, pid = h1$pid2[f2]))
   nh <- cbind(nh, p[match(nh$pid, p$pid), .(wgt, NOEMP, A_MJIND, WSAL_VAL, GESTFIPS)])
   if ("PEIO1COW" %in% names(p)) nh[, PEIO1COW := p$PEIO1COW[match(pid, p$pid)]]
+  if ("PEMLR" %in% names(p)) nh[, PEMLR := p$PEMLR[match(pid, p$pid)]]
+  nh[, raw_noemp_size := eo_raw_noemp_size(NOEMP)]
   nh[, `:=`(size = eo_size(NOEMP), ind = A_MJIND, wage = eo_wage(WSAL_VAL), sgrp = eo_sgrp(GESTFIPS))]
   wk <- p[A_AGE >= 19 & A_AGE <= 64 & WSAL_VAL > 0]; data.table::setorder(wk, WSAL_VAL); wk[, pct := (cumsum(wgt) - wgt / 2) / sum(wgt)]   # as in eo_holders()
   pct_of <- function(w) { out <- stats::approx(wk$WSAL_VAL, wk$pct, xout = w, rule = 2, ties = "mean")$y; out[w <= 0] <- 0; out }
@@ -686,4 +908,54 @@ eo_gain_probs <- function(hd, nh, kappa, prm, dWg = NULL) {   # dWg: NULL (holde
   cw[, g := prm$offer_gain_scale * pmax(0, (stats::plogis(stats::qlogis(P0) + kappa * dWbar) - P0) / (1 - P0))][is.na(g), g := 0]
   nh <- data.table::copy(nh); nh[, g := cw$g[match(cell, cw$cell)]][is.na(g), g := 0]
   nh[]
+}
+
+# ---- v0.3.5 E4: Fixed-cohort 2026$ persistence path (t = 1..years) ----------------------------------------------
+# Runs years t = 1..years carrying P_prev (from year t-1's converged P_eff) and P0_override (fixed from t=1)
+# across years on a fixed 2026 cohort. For temporary policies (policy_years < years, e.g. policy_years = 3L),
+# uses permanent kappa (offer_temp_mult = 1, offers$mode = "perm") for t <= policy_years and reverts to sched_base
+# (and no elig_modifier / no po) for t > policy_years while keeping the offer loop active to track post-expiry decay.
+eo_persistence_path <- function(base_cal, scenario_spec, years = 10L, policy_years = Inf, outer_tol = 1e-8, verbose = FALSE) {
+  stopifnot(inherits(base_cal, "base_cal"), is.numeric(years), length(years) == 1L, years >= 1L)
+  if (is.null(scenario_spec$offers) || identical(scenario_spec$offers$mode, "none")) {
+    stop("eo_persistence_path: scenario_spec$offers$mode must not be NULL or \"none\".", call. = FALSE)
+  }
+  years <- as.integer(years)
+  bc <- base_cal
+  if (!is.null(outer_tol)) bc$prm$offer_outer_tol <- outer_tol
+  # Enforce offer_temp_mult = 1 on persistence paths (no double attenuation with discounted temp kappa)
+  if (!is.null(bc$prm$offer_temp_mult)) bc$prm$offer_temp_mult[] <- 1
+  P_prev <- NULL; P0_override <- NULL
+  yr_res <- vector("list", years)
+  rows <- vector("list", years)
+  for (t in seq_len(years)) {
+    in_force <- t <= policy_years
+    sp_t <- scenario_spec
+    if (!in_force) {
+      sp_t$sched_scen <- bc$sched_base
+      sp_t$elig_modifier <- NULL
+      sp_t$po <- NULL
+    }
+    mode_t <- if (!is.null(sp_t$offers$mode) && identical(sp_t$offers$mode, "kappa")) "kappa" else "perm"
+    sp_t$offers <- list(mode = mode_t, kappa = sp_t$offers$kappa, P_prev = P_prev, P0_override = P0_override)
+    if (verbose) cat(sprintf("eo_persistence_path year %d/%d (in_force=%s)\n", t, years, in_force))
+    res <- score_policy(bc, sp_t)
+    P_prev <- res$offers$P_state
+    if (is.null(P0_override)) P0_override <- res$offers$P0_state
+    yr_res[[t]] <- res
+    cov_tot <- res$coverage[scope == "total" & fpl_def == "fpl" & unit_set == "all" & convention == "esi_priority" & band == "ALL"]
+    get_c <- function(g) { v <- cov_tot[group == g, change]; if (length(v)) v else 0 }
+    rows[[t]] <- data.table::data.table(
+      year = t, in_force = in_force,
+      d_insured_m = -get_c("UN"), d_mkt_m = get_c("MKT"), d_esi_m = get_c("ESI"),
+      d_mcd_m = get_c("MCD"), d_off_m = get_c("OFF"),
+      offers_lost_m = res$offers$offers_lost_m,
+      bench_pct = res$premiums$bench_pct,
+      net_fed_B = res$ledger$net_change_B,
+      outer_gap = res$offers$outer_gap,
+      outer_passes = nrow(res$offers$passes),
+      cov_cons_m = sum(cov_tot$change)
+    )
+  }
+  list(years = yr_res, summary = data.table::rbindlist(rows))
 }

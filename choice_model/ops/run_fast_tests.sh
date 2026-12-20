@@ -25,6 +25,7 @@ TESTS=(
   test_oep_trim_realloc
   test_age_beta
   test_v03_plumbing
+  test_v035_plumbing
 )
 
 t0=$(date +%s)

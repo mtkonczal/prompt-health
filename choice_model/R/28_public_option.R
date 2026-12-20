@@ -612,7 +612,7 @@ po_insured_by_fpl <- function(S, F, e1, e0) {
 # e1, e0: the scenario and pairing evaluations; e1_nd, e0_nd: the same states with no offer drops (= e1, e0 in a no-offer arm).
 po_exclusion_split <- function(S, F, e1, e0, e1_nd, e0_nd, yr, prm, mt) {
   growth <- prm$esi_prem_growth_2026 * ledger_esi_index(yr)
-  tax <- function(e) ledger_esi_tax_state(S, F, e, prm, growth, mt)
+  tax <- function(e) ledger_esi_tax_state(S, F, e, prm, growth, mt, budget_split = isTRUE(prm$ledger_esi_budget_split))
   t1 <- tax(e1); t0 <- tax(e0)
   n1 <- if (identical(e1, e1_nd)) t1 else tax(e1_nd)
   n0 <- if (identical(e0, e0_nd)) t0 else tax(e0_nd)

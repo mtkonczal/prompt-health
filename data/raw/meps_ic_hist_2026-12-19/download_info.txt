@@ -1,0 +1,219 @@
+AHRQ MEPS-IC Series I (2008-2019) & Series II (2012-2019) HTML tables
+Retrieved 2026-12-19.
+
+tia2.htm | 70607 bytes | SHA-256 20a600455d9307c1fdc677f94b09e07324244342306a101af86dde329afc1b18
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2008/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2008/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 71905 bytes | SHA-256 ed5eccd0c35051ccb857ebc215e62f796c6d93bb423cec4b9bd5bf05b202c25b
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2008/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2008/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 70678 bytes | SHA-256 43038811d66380cc3b1e5c010c81438a174aeb8699aadc092031e410d777ce93
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2008/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2008/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 70652 bytes | SHA-256 23c8e29ca9a2b51ee4faf5bd55066f0f0a5ecfeb01f0599524eeb893b4e1307c
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2008/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2008/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 68225 bytes | SHA-256 26d7534787da51a63181a7ece83e9ea9bcf2498d67bb335962edbd0831e17eac
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2009/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2009/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 69674 bytes | SHA-256 913b849315b68f332272dd93009cfe809b076b4ed0f92c2abfc25db5454eb8a0
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2009/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2009/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 68293 bytes | SHA-256 77bb9b74026ebd20ca09e6133b28d19a07c532c0ace1a6d567af4f2b4109b7c3
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2009/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2009/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 68446 bytes | SHA-256 c98e81e5aba6f9c926cb2079666d99d481c4a13970ecfda0381a7691aeac773f
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2009/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2009/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 68223 bytes | SHA-256 701ab14ebd4dab7e27a88a641b22493930a44c9435ce0b89f38189afd5339cd0
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2010/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2010/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 69659 bytes | SHA-256 f9516c449db48e78ccd941601c591813f925fc7c59f12c576b798bbb68587212
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2010/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2010/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 68290 bytes | SHA-256 7849e82cbe5945389a07cfecf42a298651443c0cddb2ac1752f604f4c0883f5a
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2010/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2010/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 68445 bytes | SHA-256 5490a883490e7d3f7c9351f271e3a71989d7dcdfc911e42c419539185a609c99
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2010/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2010/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 68223 bytes | SHA-256 157ad6e87012bccbe812c8e2f7d16ffa0f136d3de4edabfd70417f2519f6d100
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2011/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2011/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 69477 bytes | SHA-256 5258df895d8c8fe62e1170d0c91319cb45bb3c248e9c388d39389dae829b0fb2
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2011/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2011/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 68471 bytes | SHA-256 766eab012490682bdc690c813b8489362e6cb4a8b566b72d338ebf0bbb543ba6
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2011/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2011/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 68445 bytes | SHA-256 b28c338e69e415ebb92fc363215878938ac4d96c185d78bfb26edd66ffb7b8dd
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2011/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2011/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 68400 bytes | SHA-256 32f7f1797d91659cf077904e26135e9452a5074d141c489a0c3e959789f7d40e
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2012/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2012/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 69476 bytes | SHA-256 1a2cf331ae73f47b5c1b64a134aa904c4f28b894a3c132bae15d54fb1914235f
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2012/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2012/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 68470 bytes | SHA-256 023a03c2f4759baf3fbc7686a8ccd8365ac3a70b7295b6e423f378943025bf1c
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2012/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2012/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 68447 bytes | SHA-256 2b7f196e976f9934c7ab30736670f329a3aa60c1aef4b58f3e1ae5672b4b49ed
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2012/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2012/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 68402 bytes | SHA-256 90b9436eb79c5bdc88378cce6a8c80389ca9a5f9bbaea9cddee5a4c126e11fae
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2013/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2013/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 69671 bytes | SHA-256 90f322250a180a040ebcda09d8c300da4a4d6f0affb70f3b57d290228a084009
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2013/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2013/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 68471 bytes | SHA-256 f960f565fb303757c8e8400edf3689f750834be4e8ff517e0ef358747258dcab
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2013/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2013/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 68446 bytes | SHA-256 b67fa84e931fddf8c980ef1fc70df8e1944216359593ac5944e8ad0b2e9e1e8c
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2013/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2013/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 69122 bytes | SHA-256 b99213269da516992487aadf5e6b447a26642ad4322fabc4fe57e5ede86089f6
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2014/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2014/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 70224 bytes | SHA-256 af1c8c6fadd15ab0ef01859f56c493a6412e81b0c9f5e6fc5acda8fe31bd58db
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2014/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2014/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 69194 bytes | SHA-256 ab9a19cc772a3f42c848c82622f9ecead3ab9dd3fdde6024e5a1e5e00d37bd29
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2014/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2014/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 69356 bytes | SHA-256 7609a7b610c60bdee484305d6d0915d87e25379423d4fbd3cad0d5da9abc409a
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2014/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2014/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 66195 bytes | SHA-256 b76d47ac907b63a6593f192b32ec031a18b0f2cafdd36ca1ebbc19bfcd84ab3c
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2015/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2015/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 67439 bytes | SHA-256 dcb7043b4e525456f96d4dc439370edfcccf8572fb7e7c36c1efb250829f8d1a
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2015/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2015/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 66261 bytes | SHA-256 4cc505dc3bc5f564cf2fc54a62c53df52c5c8dd3d361abe78621eaf98ccdf9fd
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2015/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2015/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 66442 bytes | SHA-256 3bd1ebd8735b9031ee97444997707c866d6b2216b2fc4d97c96b5e17d6fb5c56
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2015/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2015/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 66011 bytes | SHA-256 91f98b710d09114a6943f78b3b8cf65465003c214ba1581a0b29f0e1a0a364e2
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2016/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2016/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 67449 bytes | SHA-256 c62073dcec4edb7876dfe5bffb38745abb23bbb73cbf436bdd888a037524d335
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2016/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2016/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 66081 bytes | SHA-256 fe614404182f90e8e38800adf318dcba31db01af94e18f934402344acb77d964
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2016/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2016/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 66443 bytes | SHA-256 43aa5e12352bf11339781f07cf5afd1cc1fbdd117707d8baa804311f75b476e0
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2016/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2016/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 66891 bytes | SHA-256 faab2eb137855e759fb817d4b35d13697eac8c0ba4206576bd7657ce4f6ec7a8
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2017/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2017/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 68156 bytes | SHA-256 c5ac1038317cd903df44e4f2007c5d286e68d5a27a7036d744c85b98cfce6c48
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2017/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2017/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 66959 bytes | SHA-256 c72c7e610c0841a10052b94bfa57ce77c6bf7b86d3bf3cd3d7604ffaf358761e
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2017/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2017/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 67136 bytes | SHA-256 2e5c1c217c84e3a5fd31188dad2b4b4743151ab1b2527446f1bdf34932c80f38
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2017/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2017/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 85101 bytes | SHA-256 45c016b8741e1f0a56f81389a3b9e521031c0530b30a14daca108c01391206fb
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2018/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2018/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 86982 bytes | SHA-256 f6cfc302efce65b73463af8eec29dd7d2d2553b070b371de44bf4ab80ec5012b
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2018/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2018/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 85168 bytes | SHA-256 c44023ad5963a48e4fe91778af3eb3c66d16e9459a3e783cf4c58fef248c9eac
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2018/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2018/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 85535 bytes | SHA-256 3720dab2d59aab3d0711c40cc0bc2373a26206475508cd1eac4c4c9924b2f078
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2018/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2018/tib2a_se.htm | HTTP Error 404: Not Found
+tia2.htm | 85100 bytes | SHA-256 1ed46203a0de41760acf94b749b738a12af3da46ae89affa78ae1649ff409346
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2019/tia2.htm
+FAILED | tia2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2019/tia2_se.htm | HTTP Error 404: Not Found
+tib1.htm | 87013 bytes | SHA-256 e64d0f788a8e4bc462481d52663bb79f6bb659832c7b3858a324221e041e2b77
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2019/tib1.htm
+FAILED | tib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2019/tib1_se.htm | HTTP Error 404: Not Found
+tib2.htm | 85169 bytes | SHA-256 b65721a3ab3b3b94b97b5410412461b03168a5a3f1ec8fea13bce77a2fd89175
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2019/tib2.htm
+FAILED | tib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2019/tib2_se.htm | HTTP Error 404: Not Found
+tib2a.htm | 85507 bytes | SHA-256 ac520d3c8020c9dc81d5fea3f7bfb2aabaa2de52eb51cf6de295357d26b15a67
+https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2019/tib2a.htm
+FAILED | tib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2019/tib2a_se.htm | HTTP Error 404: Not Found
+tiib1.htm | 122082 bytes | SHA-256 aa4789f33bcc828a54ff64784c047d38e7ddafcb069d64b9d7c5802d7df739ca
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2012/tiib1.htm
+FAILED | tiib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2012/tiib1_se.htm | HTTP Error 404: Not Found
+tiib2.htm | 120823 bytes | SHA-256 e9c3108ec484dc50036b0d3616ef6ebf71496a8a120a7cda18188722049d8a16
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2012/tiib2.htm
+FAILED | tiib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2012/tiib2_se.htm | HTTP Error 404: Not Found
+tiib2a.htm | 120948 bytes | SHA-256 3dc715434b34c9569b635a40b4a694b7762a77eb44df9dd24d9cf9b045fb9fe1
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2012/tiib2a.htm
+FAILED | tiib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2012/tiib2a_se.htm | HTTP Error 404: Not Found
+tiib1.htm | 122082 bytes | SHA-256 c7646302c9b782caf2c4013b1ccac0a74e5b5e3975e5beecdc1d2d9dd4c87564
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2013/tiib1.htm
+FAILED | tiib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2013/tiib1_se.htm | HTTP Error 404: Not Found
+tiib2.htm | 120816 bytes | SHA-256 6ebef5cd58ddf072e684244e2e6581f79bb62a2cd5f1ee481845c597d019534a
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2013/tiib2.htm
+FAILED | tiib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2013/tiib2_se.htm | HTTP Error 404: Not Found
+tiib2a.htm | 120952 bytes | SHA-256 bd040abdde1957d274eeefefa4574217d721168d4e8d83177cd1d987c838f9ba
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2013/tiib2a.htm
+FAILED | tiib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2013/tiib2a_se.htm | HTTP Error 404: Not Found
+tiib1.htm | 123342 bytes | SHA-256 0e89f68bac0e4076b56d9b7c6d7d315ce86224261f33bff9817e192114f8c425
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2014/tiib1.htm
+FAILED | tiib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2014/tiib1_se.htm | HTTP Error 404: Not Found
+tiib2.htm | 122067 bytes | SHA-256 a178df1bdc0a882d36a23506d5f0bd310687982c8f960666458ce236570cb553
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2014/tiib2.htm
+FAILED | tiib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2014/tiib2_se.htm | HTTP Error 404: Not Found
+tiib2a.htm | 122391 bytes | SHA-256 35d7247a8000b3f3c1b1012875728e37279dfe5b9383ddd60a7d1b25cf503a31
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2014/tiib2a.htm
+FAILED | tiib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2014/tiib2a_se.htm | HTTP Error 404: Not Found
+tiib1.htm | 122097 bytes | SHA-256 39678421e2198d2774f69d3945a2e01f2996672092a20f22c2c491bb627adb93
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2015/tiib1.htm
+FAILED | tiib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2015/tiib1_se.htm | HTTP Error 404: Not Found
+tiib2.htm | 120823 bytes | SHA-256 e36a8140031e807a39f8c4c98ddac483fe28e2e55b094f51c75d86ff669314bc
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2015/tiib2.htm
+FAILED | tiib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2015/tiib2_se.htm | HTTP Error 404: Not Found
+tiib2a.htm | 121120 bytes | SHA-256 a7b2554580b33fb63c2468fa60fbe2567189226858449cb83993949ed4f5cf69
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2015/tiib2a.htm
+FAILED | tiib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2015/tiib2a_se.htm | HTTP Error 404: Not Found
+tiib1.htm | 122099 bytes | SHA-256 c34ee6df14362459243aaf3d4d14dc8b290f4d721daf4d38357b73970bfeee4e
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2016/tiib1.htm
+FAILED | tiib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2016/tiib1_se.htm | HTTP Error 404: Not Found
+tiib2.htm | 120993 bytes | SHA-256 9e9b354a938d37e4f3dd4b601c931a12027684e8999220b45e4d3b6200bce59e
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2016/tiib2.htm
+FAILED | tiib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2016/tiib2_se.htm | HTTP Error 404: Not Found
+tiib2a.htm | 121095 bytes | SHA-256 71a964d73965d511764c6d5649dfc487bef8665df66b945dc1669e55b157b71a
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2016/tiib2a.htm
+FAILED | tiib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2016/tiib2a_se.htm | HTTP Error 404: Not Found
+tiib1.htm | 123354 bytes | SHA-256 0b606a8338e76333ad54860383889945191a5aa80e8261a710a21d20224dab8d
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2017/tiib1.htm
+FAILED | tiib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2017/tiib1_se.htm | HTTP Error 404: Not Found
+tiib2.htm | 122255 bytes | SHA-256 467af62e5eca172214bf984d835a1ed5fe2bae573df01c8f917407dae04bc3af
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2017/tiib2.htm
+FAILED | tiib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2017/tiib2_se.htm | HTTP Error 404: Not Found
+tiib2a.htm | 122331 bytes | SHA-256 4c4713e0f1b3a347bd2ca4cb650240600804857e5cedf64320cc804f5aaa0ae3
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2017/tiib2a.htm
+FAILED | tiib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2017/tiib2a_se.htm | HTTP Error 404: Not Found
+tiib1.htm | 123381 bytes | SHA-256 e5dc66805ce4063cc0ec8e08b60affd615c19af3f03c734159dc6eef72d00387
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2018/tiib1.htm
+FAILED | tiib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2018/tiib1_se.htm | HTTP Error 404: Not Found
+tiib2.htm | 122070 bytes | SHA-256 26e1a3657915bcd1b149fb36874271290a3054a7bffdc05011ba5e7834595c8e
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2018/tiib2.htm
+FAILED | tiib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2018/tiib2_se.htm | HTTP Error 404: Not Found
+tiib2a.htm | 122346 bytes | SHA-256 b0fcb6a6527a456d09a22006273e77be24983c63bfe58e99e850ef0c23c729ab
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2018/tiib2a.htm
+FAILED | tiib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2018/tiib2a_se.htm | HTTP Error 404: Not Found
+tiib1.htm | 123393 bytes | SHA-256 46be049c2117adda5efc25bbf86c08a3064ec1c39fa4e3bd9545220d3c75ad5e
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2019/tiib1.htm
+FAILED | tiib1_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2019/tiib1_se.htm | HTTP Error 404: Not Found
+tiib2.htm | 122247 bytes | SHA-256 b54b7acd8f1697eaf5f7883a23c249598127f2f552be93286fc83642449d5156
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2019/tiib2.htm
+FAILED | tiib2_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2019/tiib2_se.htm | HTTP Error 404: Not Found
+tiib2a.htm | 122193 bytes | SHA-256 f05032b97ffb2d76488fc8b681d7661bbee28123345ea3c5f25f61e03b038aa5
+https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2019/tiib2a.htm
+FAILED | tiib2a_se.htm | https://meps.ahrq.gov/data_stats/summ_tables/insr/state/series_2/2019/tiib2a_se.htm | HTTP Error 404: Not Found
