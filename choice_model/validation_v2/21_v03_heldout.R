@@ -55,22 +55,30 @@ sA <- cm_availability(s, prm, base$sp)
 fA <- fm_availability(F$fam, prm, base$fp); fA[fm_force_index(F, nrow(fA))] <- TRUE
 if (isTRUE(prm$off_dominance)) fA[base$fp$ptc > 0 & h$n_on == h$n_off, c("oB", "oS", "oG")] <- FALSE
 fA <- fm_pub_dominance(fA, F, prm)
-s_charge <- base$sp$C * 0; f_charge <- base$fp$C * 0
+s_charge <- base$sp$C * 0
 s_charge[, "mS"] <- 0.01 * base$sp$C[, "mS"]
-f_charge[, silver_f] <- 0.01 * base$fp$C[, silver_f]
+# Fixed pure Silver net-premium shock on SM1S/SM2S (0.01 * (C[SMkS] - C[Sk]), leaving ESI C[Sk] untouched)
+f_charge <- v025_silver_net_charge(base$fp$C, pct = 0.01)
+# Legacy shock preserved side-by-side (0.01 * C[, silver_f] including ESI leg on SM1S/SM2S)
+f_charge_legacy <- base$fp$C * 0
+f_charge_legacy[, silver_f] <- 0.01 * base$fp$C[, silver_f]
 after <- tier1_choice_after_charge(S, F, prm, base, sA, fA, s_charge, f_charge)
-b0 <- silver_enrolled(base); b1 <- silver_enrolled(after)
+after_legacy <- tier1_choice_after_charge(S, F, prm, base, sA, fA, s_charge, f_charge_legacy)
+b0 <- silver_enrolled(base); b1 <- silver_enrolled(after); b1_legacy <- silver_enrolled(after_legacy)
 row4 <- data.table(
   bin = V025_TB$moment,
   tebaldi = c(-2.356, -2.478, -2.113, -2.272, -1.887, -1.732, -1.492),
   se = c(0.074, 0.081, 0.059, 0.060, 0.047, 0.033, 0.026),
   prompt = 100 * (b1 / b0 - 1),
+  prompt_legacy = 100 * (b1_legacy / b0 - 1),
   base_silver = b0
 )
-row4[, `:=`(gap_pp = prompt - tebaldi, z = (prompt - tebaldi) / se)]
+row4[, `:=`(gap_pp = prompt - tebaldi, z = (prompt - tebaldi) / se,
+            gap_pp_legacy = prompt_legacy - tebaldi, z_legacy = (prompt_legacy - tebaldi) / se)]
 yw <- row4$base_silver; y <- 1:2; o <- 6:7
 ratio <- c(tebaldi = weighted.mean(row4$tebaldi[y], yw[y]) / weighted.mean(row4$tebaldi[o], yw[o]),
-           prompt = weighted.mean(row4$prompt[y], yw[y]) / weighted.mean(row4$prompt[o], yw[o]))
+           prompt = weighted.mean(row4$prompt[y], yw[y]) / weighted.mean(row4$prompt[o], yw[o]),
+           prompt_legacy = weighted.mean(row4$prompt_legacy[y], yw[y]) / weighted.mean(row4$prompt_legacy[o], yw[o]))
 fwrite(row4, file.path(out, "tebaldi_row4_silver.csv"))
 
 # ---- 2 & 3. Worker ESI take-up & Child Medicaid/CHIP crowd-out ----
@@ -78,9 +86,10 @@ wt <- worker_takeup(S, F, base, prm)
 cc <- child_crowdout(bc, people, file.path(out, "child_coverage.csv"))
 checks <- data.table(
   check = c("tebaldi_row4_young_old_ratio_tebaldi", "tebaldi_row4_young_old_ratio_prompt",
+            "tebaldi_row4_young_old_ratio_prompt_legacy",
             "worker_esi_takeup", "child_chip_crowdout"),
-  value = c(ratio[["tebaldi"]], ratio[["prompt"]], wt, cc),
-  band = c("", "", "[-0.10, -0.03] (Cutler 2002 et al.)", "[0.25, 0.55] (Dubay-Kenney; Gruber-Simon)")
+  value = c(ratio[["tebaldi"]], ratio[["prompt"]], ratio[["prompt_legacy"]], wt, cc),
+  band = c("", "", "", "[-0.10, -0.03] (Cutler 2002 et al.)", "[0.25, 0.55] (Dubay-Kenney; Gruber-Simon)")
 )
 fwrite(checks, file.path(out, "checks.csv"))
 print(row4, digits = 4); print(checks)

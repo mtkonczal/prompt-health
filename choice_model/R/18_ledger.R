@@ -57,6 +57,8 @@ LEDGER_FICA_RATE <- 0.0765
 LEDGER_OASDI_RATE <- 0.062      # Social Security (off-budget) payroll tax rate, each side
 LEDGER_HI_RATE <- 0.0145        # Medicare Hospital Insurance (on-budget) payroll tax rate, each side
 LEDGER_OASDI_CAP_2026 <- 184500 # 2026 OASDI taxable maximum (SSA projection / 2025 $176,100 indexed)
+LEDGER_PE_OASDI_CAP_2025 <- 176100 # PolicyEngine run_pe.py tax-year (2025) OASDI taxable max
+LEDGER_PE_MTR_STEP <- 100       # PolicyEngine run_pe.py forward wage step ($100)
 LEDGER_MTR_CLIP <- c(0, 0.5)    # the model's own clip of pe_fed_payroll_mtr_wages (R/03_singles_data.R:115, R/07_family_data.R:41)
 # Empirical MEPS-calibrated hs_mean ratio (ages 19-25 $7,863 / ages 19-64 $14,464) in asec2026_persons_v4.rds.
 # Used when prm$ledger_age_19_25_ratio is set (default NA_real_ = OFF, bit-identical).
@@ -330,27 +332,108 @@ ledger_tax_rate_split <- function(mtr, wages = NULL) {
   list(on_budget = on_b, off_budget = off_b, total = on_b + off_b)
 }
 
+# Per-policyholder room-based OASDI cap-crossing tax calculation (v0.3.5 E3, Opus B2 + Codex #1).
+# Evaluates annual per-policyholder employer premium `er` and employee Sec. 125 deduction `ee`
+# BEFORE multiplying by probabilities or population weights.
+# Separates PolicyEngine's 2025 embedded employee OASDI (run_pe.py: $176,100 cap, +$100 forward diff)
+# from 2026 wage restoration room (cap $184,500), guaranteeing:
+#   (a) below $176,000 without crossing $184,500, total tax == ledger_tax_rate(mtr) identically at ANY
+#       mtr (including 0 <= mtr < 0.0765 and NA, removing the low-MTR floor distortion);
+#   (b) workers at $176,000-$176,100 use exact forward-diff overlap fraction (176100 - wages) / 100;
+#   (c) workers at $176,100-$184,500 do NOT get double-subtracted (embedded employee OASDI = 0), while
+#       paying 2026 OASDI (both sides, 12.4%) on their remaining under-$184,500 room and 0 above $184,500;
+#   (d) employee Sec. 125 deduction `ee` uses cap room first (exact for standalone voluntary declines),
+#       and employer pass-through `er` uses remaining room max(room - W_ee_lo, 0) so combined OASDI-taxed
+#       restored wages never exceed room = max(184500 - wages, 0).
+ledger_esi_tax_prorated <- function(er, ee, mtr, wages = NULL) {
+  n <- max(length(er), length(ee), length(mtr), if (is.null(wages)) 0L else length(wages))
+  if (n == 0L) {
+    z <- numeric(0)
+    return(list(er_on = z, er_off = z, er_tot = z, ee_on = z, ee_off = z, ee_tot = z,
+                W_er_lo = z, W_er_hi = z, W_ee_lo = z, W_ee_hi = z))
+  }
+  er <- rep_len(as.numeric(er), n)
+  ee <- rep_len(as.numeric(ee), n)
+  mtr <- rep_len(as.numeric(mtr), n)
+  wages <- if (is.null(wages)) rep(NA_real_, n) else rep_len(as.numeric(wages), n)
+
+  r_oasdi <- LEDGER_OASDI_RATE
+  r_hi    <- LEDGER_HI_RATE
+  r_full  <- LEDGER_FICA_RATE
+  cap     <- LEDGER_OASDI_CAP_2026
+
+  miss_w <- is.na(wages)
+  w0     <- ifelse(miss_w, 0, pmax(wages, 0))
+  room   <- ifelse(miss_w, Inf, pmax(cap - w0, 0))
+
+  # Embedded 2025 employee OASDI inside PolicyEngine pe_fed_payroll_mtr_wages (+$100 forward diff, $176,100 cap).
+  # Subtract ONLY ee_oasdi_embedded to recover non-OASDI MTR (federal income + employee HI/Addl Med);
+  # missing mtr (dependent worker) has 0 federal income tax and employee HI only (r_hi).
+  ee_oasdi_embedded <- r_oasdi * ifelse(miss_w, 1, pmin(pmax((LEDGER_PE_OASDI_CAP_2025 - w0) / LEDGER_PE_MTR_STEP, 0), 1))
+  mtr_c <- pmin(pmax(mtr, LEDGER_MTR_CLIP[1]), LEDGER_MTR_CLIP[2])
+  mtr_non_oasdi <- ifelse(is.na(mtr), r_hi, mtr_c - ee_oasdi_embedded)
+
+  # On-budget wage tax rate (federal income + ee HI + er HI) applies across all restored wage dollars.
+  # Off-budget wage tax rate (2 * 6.2% OASDI) applies only to restored wage dollars within 2026 room.
+  on_w     <- mtr_non_oasdi + r_hi
+  off_w_lo <- 2 * r_oasdi
+
+  W_ee_lo <- pmin(ee, room)
+  W_ee_hi <- pmax(ee - W_ee_lo, 0)
+  ee_on   <- (W_ee_lo + W_ee_hi) * on_w
+  ee_off  <- W_ee_lo * off_w_lo
+
+  room_er      <- pmax(room - W_ee_lo, 0)
+  er_oasdi_max <- room_er * (1 + r_full)
+  W_er_lo      <- ifelse(er <= er_oasdi_max, er / (1 + r_full), room_er)
+  W_er_hi      <- ifelse(er <= er_oasdi_max, 0, (er - er_oasdi_max) / (1 + r_hi))
+  er_on        <- (W_er_lo + W_er_hi) * on_w
+  er_off       <- W_er_lo * off_w_lo
+
+  list(er_on = er_on, er_off = er_off, er_tot = er_on + er_off,
+       ee_on = ee_on, ee_off = ee_off, ee_tot = ee_on + ee_off,
+       W_er_lo = W_er_lo, W_er_hi = W_er_hi, W_ee_lo = W_ee_lo, W_ee_hi = W_ee_hi)
+}
+
+ledger_holder_pids <- function(F) {
+  m <- F$fam$mem; hu <- F$fam$hiu; nh <- nrow(hu)
+  first <- m[!duplicated(m$h), c("h", "pid"), drop = FALSE]
+  p_first <- first$pid[match(seq_len(nh), first$h)]
+  pid1 <- if ("pid1" %in% names(hu)) ifelse(is.na(hu$pid1), p_first, hu$pid1) else p_first
+  if ("pid2" %in% names(hu)) {
+    pid2 <- ifelse(is.na(hu$pid2), pid1, hu$pid2)
+  } else if ("is_o2" %in% names(m) && any(m$is_o2 %in% TRUE)) {
+    o2 <- m[m$is_o2 %in% TRUE, , drop = FALSE]
+    o2 <- o2[!duplicated(o2$h), c("h", "pid"), drop = FALSE]
+    p2 <- o2$pid[match(seq_len(nh), o2$h)]
+    pid2 <- ifelse(is.na(p2), pid1, p2)
+  } else {
+    pid2 <- pid1
+  }
+  list(pid1 = pid1, pid2 = pid2)
+}
+
 # Policyholder wages per unit (matching ledger_mtr policyholder lookup), for OASDI wage-base cap when budget_split is TRUE.
 ledger_wages <- function(S, F) {
   has_s <- "pe_wages" %in% names(S$d); has_f <- "pe_wages" %in% names(F$fam$mem)
   ws <- if (has_s) S$d$pe_wages else rep(NA_real_, nrow(S$d))
-  if (!has_f) return(list(s = ws, h = rep(NA_real_, nrow(F$fam$hiu))))
-  m <- F$fam$mem; hu <- F$fam$hiu
-  first <- m[!duplicated(m$h), c("h", "pid", "pe_wages")]
-  pid_h <- ifelse(is.na(hu$pid1), first$pid[match(seq_len(nrow(hu)), first$h)], hu$pid1)
-  list(s = ws, h = m$pe_wages[match(pid_h, m$pid)])
+  if (!has_f) return(list(s = ws, h = rep(NA_real_, nrow(F$fam$hiu)), h2 = rep(NA_real_, nrow(F$fam$hiu))))
+  m <- F$fam$mem; pids <- ledger_holder_pids(F)
+  list(s = ws, h = m$pe_wages[match(pids$pid1, m$pid)], h2 = m$pe_wages[match(pids$pid2, m$pid)])
 }
 
 # Expected ESI tax base ($B of premium) and tax ($B) of the modeled population at one evaluation e. Singles: P(ESI) x single premium.
 # HIUs: sum over alternatives a of P_a x base(number of members whose type under a is ESI), unit weight W / n_mod (as ptcf_f_state).
-ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2026, budget_split = FALSE, wages_s = NULL, wages_h = NULL, ee1_tier = FALSE, ee1_prem_ratio = 0.70, ee1_contrib_ratio = 0.653, worker_growth = NULL) {
+ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2026, budget_split = FALSE, wages_s = NULL, wages_h = NULL, ee1_tier = FALSE, ee1_prem_ratio = 0.70, ee1_contrib_ratio = 0.653, worker_growth = NULL, prorate = FALSE, holder2_mtr = FALSE, mtr_h2 = mtr_h, wages_h2 = wages_h) {
   ps <- e$sP[, "ESI"]; ws <- S$d$wgt
-  base_s <- ws * ps * ledger_esi_base(1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
+  tot1 <- ledger_esi_base(1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
+  base_s <- ws * ps * tot1
   gw_s <- if (is.null(worker_growth)) growth else unname(worker_growth[["single"]])
   gw_f <- if (is.null(worker_growth)) growth else unname(worker_growth[["family"]])
-  worker_s <- ws * ps * pmin(LEDGER_KFF$single_worker * gw_s, LEDGER_KFF$single_total * growth)
+  ee1 <- pmin(LEDGER_KFF$single_worker * gw_s, LEDGER_KFF$single_total * growth)
+  worker_s <- ws * ps * ee1
   worker_premium <- function(n) {
-    s_w <- pmin(LEDGER_KFF$single_worker * gw_s, LEDGER_KFF$single_total * growth)
+    s_w <- ee1
     f_w_full <- pmin(LEDGER_KFF$family_worker * gw_f, LEDGER_KFF$family_total * growth)
     f_w_ee1 <- pmin(LEDGER_KFF$family_worker * ee1_contrib_ratio * gw_f, LEDGER_KFF$family_total * ee1_prem_ratio * growth)
     family <- if (ee1_tier) ifelse(n == 2, f_w_ee1, f_w_full) else f_w_full
@@ -358,27 +441,192 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
   }
   mem <- F$fam$mem; hu <- F$fam$hiu; fw <- hu$W / hu$n_mod; nh <- nrow(hu)
   base_f <- worker_f <- n_exp <- numeric(nh)
+  base_f1 <- worker_f1 <- base_f2 <- worker_f2 <- numeric(nh)
+  has_po_esi <- !is.null(e[["po"]][["esi"]])
+  q_esi <- if (has_po_esi) e$po$esi$q_esi else 1
+  fpub <- if (has_po_esi) e$po$esi$f_pub else NULL
+  # Guard PO employer-access S12/SPO12 split when holder2_mtr = TRUE (f_pub halves joint mass without identifying which holder qualified)
+  if (isTRUE(holder2_mtr) && has_po_esi) {
+    s12_po <- intersect(c("S12", "SPO12"), colnames(fpub))
+    if (length(s12_po) && any(fpub[, s12_po, drop = FALSE] > 0)) {
+      stop("ledger_esi_state: ledger_holder2_mtr = TRUE is not supported with PO employer-access S12/SPO12 split (f_pub does not identify which holder is eligible).", call. = FALSE)
+    }
+  }
+  # Holder-2 MTR/wage attribution is strictly gated behind holder2_mtr = TRUE (E3a vs E3b separation, Opus C1)
+  mh2 <- if (isTRUE(holder2_mtr)) mtr_h2 else mtr_h
+  wh2 <- if (isTRUE(holder2_mtr)) wages_h2 else wages_h
+  er_on <- er_off <- ee_on <- ee_off <- 0
+  if (isTRUE(prorate)) {
+    er1 <- pmax(tot1 - ee1, 0)
+    tx_s <- ledger_esi_tax_prorated(er1, ee1, mtr_s, wages_s)
+    if (has_po_esi) {
+      s_pub <- e$po$esi$s_pub
+      wt_priv <- ws * (ps - s_pub); wt_pub <- ws * s_pub
+      tx_sp <- ledger_esi_tax_prorated(q_esi * er1, q_esi * ee1, mtr_s, wages_s)
+      er_on  <- er_on  + sum(wt_priv * tx_s$er_on  + wt_pub * tx_sp$er_on)
+      er_off <- er_off + sum(wt_priv * tx_s$er_off + wt_pub * tx_sp$er_off)
+      ee_on  <- ee_on  + sum(wt_priv * tx_s$ee_on  + wt_pub * tx_sp$ee_on)
+      ee_off <- ee_off + sum(wt_priv * tx_s$ee_off + wt_pub * tx_sp$ee_off)
+    } else {
+      wt_s <- ws * ps
+      er_on  <- er_on  + sum(wt_s * tx_s$er_on)
+      er_off <- er_off + sum(wt_s * tx_s$er_off)
+      ee_on  <- ee_on  + sum(wt_s * tx_s$ee_on)
+      ee_off <- ee_off + sum(wt_s * tx_s$ee_off)
+    }
+    tx_h1_s <- ledger_esi_tax_prorated(er1, ee1, mtr_h, wages_h)
+    tx_h2_s <- ledger_esi_tax_prorated(er1, ee1, mh2, wh2)
+    tx_h1_sp <- if (has_po_esi) ledger_esi_tax_prorated(q_esi * er1, q_esi * ee1, mtr_h, wages_h) else NULL
+    tx_h2_sp <- if (has_po_esi) ledger_esi_tax_prorated(q_esi * er1, q_esi * ee1, mh2, wh2) else NULL
+  }
   for (a in fm_alts) {
     ty <- fm_member_type(a, fm_member_cover(mem, a)); n_a <- numeric(nh)
     agg <- rowsum(as.numeric(ty == "ESI"), mem$h); n_a[as.integer(rownames(agg))] <- agg[, 1]
-    base_f <- base_f + e$fP[, a] * (if (substr(a, 1, 1) == "S") n_a * ledger_esi_base(1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio) else ledger_esi_base(n_a, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)); n_exp <- n_exp + e$fP[, a] * n_a
-    worker_f <- worker_f + e$fP[, a] * (if (substr(a, 1, 1) == "S") n_a * worker_premium(1) else worker_premium(n_a))
+    is_self <- substr(a, 1, 1) == "S"
+    b_a <- e$fP[, a] * (if (is_self) n_a * tot1 else ledger_esi_base(n_a, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
+    w_a <- e$fP[, a] * (if (is_self) n_a * worker_premium(1) else worker_premium(n_a))
+    base_f <- base_f + b_a; n_exp <- n_exp + e$fP[, a] * n_a; worker_f <- worker_f + w_a
+    if (isTRUE(holder2_mtr) && !isTRUE(prorate) && any(n_a > 0)) {
+      if (a %in% c("S12", "SPO12")) {
+        n1 <- numeric(nh); n2 <- numeric(nh)
+        is1 <- (ty == "ESI") & (mem$is_o1 %in% TRUE)
+        is2 <- (ty == "ESI") & (mem$is_o2 %in% TRUE) & !is1
+        agg1 <- rowsum(as.numeric(is1), mem$h); n1[as.integer(rownames(agg1))] <- agg1[, 1]
+        agg2 <- rowsum(as.numeric(is2), mem$h); n2[as.integer(rownames(agg2))] <- agg2[, 1]
+        base_f1 <- base_f1 + e$fP[, a] * n1 * tot1; worker_f1 <- worker_f1 + e$fP[, a] * n1 * worker_premium(1)
+        base_f2 <- base_f2 + e$fP[, a] * n2 * tot1; worker_f2 <- worker_f2 + e$fP[, a] * n2 * worker_premium(1)
+      } else if (a %in% c("S2", "SPO2", "SM2B", "SM2S", "SM2G", "EF2", "EPO2", "ECD2")) {
+        base_f2 <- base_f2 + b_a; worker_f2 <- worker_f2 + w_a
+      } else {
+        base_f1 <- base_f1 + b_a; worker_f1 <- worker_f1 + w_a
+      }
+    }
+    if (isTRUE(prorate) && any(n_a > 0)) {
+      p_pub <- if (has_po_esi && a %in% PO_FESI && a %in% colnames(fpub)) fpub[, a] else numeric(nh)
+      p_priv <- e$fP[, a] - p_pub
+      if (a %in% c("S12", "SPO12")) {
+        n1 <- numeric(nh); n2 <- numeric(nh)
+        is1 <- (ty == "ESI") & (mem$is_o1 %in% TRUE)
+        is2 <- (ty == "ESI") & (mem$is_o2 %in% TRUE) & !is1
+        agg1 <- rowsum(as.numeric(is1), mem$h); n1[as.integer(rownames(agg1))] <- agg1[, 1]
+        agg2 <- rowsum(as.numeric(is2), mem$h); n2[as.integer(rownames(agg2))] <- agg2[, 1]
+        w1_pr <- fw * p_priv * n1; w2_pr <- fw * p_priv * n2
+        er_on  <- er_on  + sum(w1_pr * tx_h1_s$er_on  + w2_pr * tx_h2_s$er_on)
+        er_off <- er_off + sum(w1_pr * tx_h1_s$er_off + w2_pr * tx_h2_s$er_off)
+        ee_on  <- ee_on  + sum(w1_pr * tx_h1_s$ee_on  + w2_pr * tx_h2_s$ee_on)
+        ee_off <- ee_off + sum(w1_pr * tx_h1_s$ee_off + w2_pr * tx_h2_s$ee_off)
+        if (any(p_pub != 0)) {
+          w1_pu <- fw * p_pub * n1; w2_pu <- fw * p_pub * n2
+          er_on  <- er_on  + sum(w1_pu * tx_h1_sp$er_on  + w2_pu * tx_h2_sp$er_on)
+          er_off <- er_off + sum(w1_pu * tx_h1_sp$er_off + w2_pu * tx_h2_sp$er_off)
+          ee_on  <- ee_on  + sum(w1_pu * tx_h1_sp$ee_on  + w2_pu * tx_h2_sp$ee_on)
+          ee_off <- ee_off + sum(w1_pu * tx_h1_sp$ee_off + w2_pu * tx_h2_sp$ee_off)
+        }
+      } else if (is_self) {
+        is_h2 <- a %in% c("S2", "SPO2", "SM2B", "SM2S", "SM2G")
+        tx_pr <- if (is_h2) tx_h2_s else tx_h1_s
+        w_pr <- fw * p_priv * n_a
+        er_on  <- er_on  + sum(w_pr * tx_pr$er_on)
+        er_off <- er_off + sum(w_pr * tx_pr$er_off)
+        ee_on  <- ee_on  + sum(w_pr * tx_pr$ee_on)
+        ee_off <- ee_off + sum(w_pr * tx_pr$ee_off)
+        if (any(p_pub != 0)) {
+          tx_pu <- if (is_h2) tx_h2_sp else tx_h1_sp
+          w_pu <- fw * p_pub * n_a
+          er_on  <- er_on  + sum(w_pu * tx_pu$er_on)
+          er_off <- er_off + sum(w_pu * tx_pu$er_off)
+          ee_on  <- ee_on  + sum(w_pu * tx_pu$ee_on)
+          ee_off <- ee_off + sum(w_pu * tx_pu$ee_off)
+        }
+      } else {
+        is_h2 <- a %in% c("EF2", "EPO2", "ECD2")
+        mh <- if (is_h2) mh2 else mtr_h
+        wh <- if (is_h2) wh2 else wages_h
+        tot_a <- ledger_esi_base(n_a, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
+        ee_a <- worker_premium(n_a); er_a <- pmax(tot_a - ee_a, 0)
+        tx_pr <- ledger_esi_tax_prorated(er_a, ee_a, mh, wh)
+        w_pr <- fw * p_priv
+        er_on  <- er_on  + sum(w_pr * tx_pr$er_on)
+        er_off <- er_off + sum(w_pr * tx_pr$er_off)
+        ee_on  <- ee_on  + sum(w_pr * tx_pr$ee_on)
+        ee_off <- ee_off + sum(w_pr * tx_pr$ee_off)
+        if (any(p_pub != 0)) {
+          tx_pu <- ledger_esi_tax_prorated(q_esi * er_a, q_esi * ee_a, mh, wh)
+          w_pu <- fw * p_pub
+          er_on  <- er_on  + sum(w_pu * tx_pu$er_on)
+          er_off <- er_off + sum(w_pu * tx_pu$er_off)
+          ee_on  <- ee_on  + sum(w_pu * tx_pu$ee_on)
+          ee_off <- ee_off + sum(w_pu * tx_pu$ee_off)
+        }
+      }
+    }
   }
   base_h <- fw * base_f
   worker_h <- fw * worker_f
-  if (!is.null(e[["po"]][["esi"]])) {   # public option employer arm (Step 6 G4): public employer coverage at its own premium, q_esi x the private premium
+  if (has_po_esi) {   # public option employer arm (Step 6 G4): public employer coverage at its own premium, q_esi x the private premium
     # (total and worker share alike, as the worker sees it); no wage pass-through of the employer's saving is modeled
-    sv <- 1 - e$po$esi$q_esi; ps_pub <- ws * e$po$esi$s_pub; fpub <- e$po$esi$f_pub
-    base_s <- base_s - sv * ps_pub * ledger_esi_base(1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
-    worker_s <- worker_s - sv * ps_pub * pmin(LEDGER_KFF$single_worker * gw_s, LEDGER_KFF$single_total * growth)
-    pb <- pw <- numeric(nh)
+    sv <- 1 - q_esi; ps_pub <- ws * e$po$esi$s_pub
+    base_s <- base_s - sv * ps_pub * tot1
+    worker_s <- worker_s - sv * ps_pub * ee1
+    pb <- pw <- pb1 <- pw1 <- pb2 <- pw2 <- numeric(nh)
     for (a in intersect(PO_FESI, colnames(fpub))) {   # f_pub = P x pi_E x share; S12/SPO12 share 1/2 when one holder is eligible = one self-only plan
       ty <- fm_member_type(a, fm_member_cover(mem, a)); n_a <- numeric(nh)
       agg <- rowsum(as.numeric(ty == "ESI"), mem$h); n_a[as.integer(rownames(agg))] <- agg[, 1]
-      pb <- pb + fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * ledger_esi_base(1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio) else ledger_esi_base(n_a, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
-      pw <- pw + fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * worker_premium(1) else worker_premium(n_a))
+      pba <- fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * tot1 else ledger_esi_base(n_a, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
+      pwa <- fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * worker_premium(1) else worker_premium(n_a))
+      pb <- pb + pba; pw <- pw + pwa
+      if (isTRUE(holder2_mtr) && !isTRUE(prorate)) {
+        if (a %in% c("S2", "SPO2", "SM2B", "SM2S", "SM2G", "EF2", "EPO2", "ECD2")) { pb2 <- pb2 + pba; pw2 <- pw2 + pwa }
+        else { pb1 <- pb1 + pba; pw1 <- pw1 + pwa }
+      }
     }
     base_h <- base_h - sv * fw * pb; worker_h <- worker_h - sv * fw * pw
+    if (isTRUE(holder2_mtr) && !isTRUE(prorate)) {
+      base_f1 <- base_f1 - sv * pb1; worker_f1 <- worker_f1 - sv * pw1
+      base_f2 <- base_f2 - sv * pb2; worker_f2 <- worker_f2 - sv * pw2
+    }
+  }
+  if (isTRUE(prorate)) {
+    tp_on  <- c(employer = er_on / 1e9,  employee = ee_on / 1e9)
+    tp_off <- c(employer = er_off / 1e9, employee = ee_off / 1e9)
+    tp_tot <- tp_on + tp_off
+    if (!isTRUE(budget_split)) {
+      return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = sum(tp_tot),
+                  tax_parts_B = rbind(total = tp_tot),
+                  esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
+    }
+    return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = sum(tp_tot),
+                tax_on_budget_B = sum(tp_on), tax_off_budget_B = sum(tp_off),
+                tax_parts_B = rbind(total = tp_tot, on_budget = tp_on, off_budget = tp_off),
+                esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
+  }
+  # E3a non-prorated holder-2 MTR attribution (ledger_holder2_mtr = TRUE, prorate = FALSE)
+  if (isTRUE(holder2_mtr)) {
+    base_h1 <- fw * base_f1; worker_h1 <- fw * worker_f1
+    base_h2 <- fw * base_f2; worker_h2 <- fw * worker_f2
+    tax_parts2 <- function(rate_s, rate_h1, rate_h2, fica_s, fica_h1, fica_h2) {
+      c(employer = (sum((base_s - worker_s) * rate_s) + sum((base_h1 - worker_h1) * rate_h1) + sum((base_h2 - worker_h2) * rate_h2)) / 1e9,
+        employee = (sum(worker_s * rate_s * (1 + fica_s)) + sum(worker_h1 * rate_h1 * (1 + fica_h1)) + sum(worker_h2 * rate_h2 * (1 + fica_h2))) / 1e9)
+    }
+    if (!isTRUE(budget_split)) {
+      rs <- ledger_tax_rate(mtr_s); rh1 <- ledger_tax_rate(mtr_h); rh2 <- ledger_tax_rate(mh2)
+      return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9,
+                  tax_B = (sum(base_s * rs) + sum(base_h1 * rh1) + sum(base_h2 * rh2)) / 1e9,
+                  tax_parts_B = rbind(total = tax_parts2(rs, rh1, rh2, LEDGER_FICA_RATE, LEDGER_FICA_RATE, LEDGER_FICA_RATE)),
+                  esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
+    }
+    rs <- ledger_tax_rate_split(mtr_s, wages_s); rh1 <- ledger_tax_rate_split(mtr_h, wages_h); rh2 <- ledger_tax_rate_split(mh2, wh2)
+    on_B <- (sum(base_s * rs$on_budget) + sum(base_h1 * rh1$on_budget) + sum(base_h2 * rh2$on_budget)) / 1e9
+    off_B <- (sum(base_s * rs$off_budget) + sum(base_h1 * rh1$off_budget) + sum(base_h2 * rh2$off_budget)) / 1e9
+    fs <- ifelse(rs$off_budget > 0, LEDGER_FICA_RATE, LEDGER_HI_RATE)
+    fh1 <- ifelse(rh1$off_budget > 0, LEDGER_FICA_RATE, LEDGER_HI_RATE)
+    fh2 <- ifelse(rh2$off_budget > 0, LEDGER_FICA_RATE, LEDGER_HI_RATE)
+    return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = on_B + off_B,
+                tax_on_budget_B = on_B, tax_off_budget_B = off_B,
+                tax_parts_B = rbind(total = tax_parts2(rs$total, rh1$total, rh2$total, fs, fh1, fh2),
+                                    on_budget = tax_parts2(rs$on_budget, rh1$on_budget, rh2$on_budget, fs, fh1, fh2),
+                                    off_budget = tax_parts2(rs$off_budget, rh1$off_budget, rh2$off_budget, fs, fh1, fh2)),
+                esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
   }
   # Ending a salary deduction restores gross taxable wages dollar for dollar.
   # Only the employer premium uses the constant-compensation FICA adjustment.
@@ -424,10 +672,10 @@ ledger_fixed_offer_eval <- function(S, F, prm, sched, fac, e, dv) {
 # of the member rows; NA stays NA (ledger_tax_rate handles it). Returns the raw pe_fed_payroll_mtr_wages.
 ledger_mtr <- function(S, F) {
   if (!"pe_fed_payroll_mtr_wages" %in% names(S$d) || !"pe_fed_payroll_mtr_wages" %in% names(F$fam$mem)) stop("ledger_mtr: pe_fed_payroll_mtr_wages missing.", call. = FALSE)
-  m <- F$fam$mem; hu <- F$fam$hiu
-  first <- m[!duplicated(m$h), c("h", "pid", "pe_fed_payroll_mtr_wages")]
-  pid_h <- ifelse(is.na(hu$pid1), first$pid[match(seq_len(nrow(hu)), first$h)], hu$pid1)
-  list(s = S$d$pe_fed_payroll_mtr_wages, h = m$pe_fed_payroll_mtr_wages[match(pid_h, m$pid)])
+  m <- F$fam$mem; pids <- ledger_holder_pids(F)
+  list(s = S$d$pe_fed_payroll_mtr_wages,
+       h = m$pe_fed_payroll_mtr_wages[match(pids$pid1, m$pid)],
+       h2 = m$pe_fed_payroll_mtr_wages[match(pids$pid2, m$pid)])
 }
 
 # ---- all lines for a scored scenario ----------------------------------------------------------------------------
@@ -715,14 +963,17 @@ ledger_esi_index <- function(fy) {
   per(fy) / per(2026)
 }
 
-ledger_esi_tax_state <- function(S, F, e, prm, growth, mt, budget_split = FALSE) {
-  wages <- if (budget_split) ledger_wages(S, F) else list(s = NULL, h = NULL)
+ledger_esi_tax_state <- function(S, F, e, prm, growth, mt, budget_split = FALSE, prorate = isTRUE(prm$ledger_oasdi_cap_prorate), holder2_mtr = isTRUE(prm$ledger_holder2_mtr)) {
+  wages <- if (isTRUE(budget_split) || isTRUE(prorate)) ledger_wages(S, F) else list(s = NULL, h = NULL, h2 = NULL)
   prem_ratio <- if (is.null(prm$esi_ee1_prem_ratio)) 0.70 else prm$esi_ee1_prem_ratio
   contrib_ratio <- if (is.null(prm$esi_ee1_contrib_ratio)) 0.653 else prm$esi_ee1_contrib_ratio
   wg <- if (is.null(prm$esi_contrib_growth_2026)) NULL else prm$esi_contrib_growth_2026 * (growth / prm$esi_prem_growth_2026)
+  mtr_h2 <- if (!is.null(mt$h2)) mt$h2 else mt$h
+  wages_h2 <- if (!is.null(wages$h2)) wages$h2 else wages$h
   ledger_esi_state(S, F, e, mt$s, mt$h, growth = growth, budget_split = budget_split,
                    wages_s = wages$s, wages_h = wages$h, ee1_tier = isTRUE(prm$esi_ee1_tier),
-                   ee1_prem_ratio = prem_ratio, ee1_contrib_ratio = contrib_ratio, worker_growth = wg)
+                   ee1_prem_ratio = prem_ratio, ee1_contrib_ratio = contrib_ratio, worker_growth = wg,
+                   prorate = prorate, holder2_mtr = holder2_mtr, mtr_h2 = mtr_h2, wages_h2 = wages_h2)
 }
 
 # Path ledger lines for one policy evaluation e against the year's baseline evaluation eb on the same S, F (calendar year yr priced at FY yr).
@@ -735,12 +986,18 @@ ledger_path_lines <- function(S, F, eb, e, yr, prm, mt = ledger_mtr(S, F), e_nd 
   med <- ledger_medicaid(S, F, e, per, age_19_25_ratio = age_r, dual_cost_share = dual_s, fmap = fmap)$total_B -
          ledger_medicaid(S, F, eb, per, age_19_25_ratio = age_r, dual_cost_share = dual_s, fmap = fmap)$total_B
   g <- (if (!is.null(prm$esi_prem_growth_2026)) prm$esi_prem_growth_2026 else LEDGER_ESI_GROWTH_2026) * ledger_esi_index(yr)
-  tb <- ledger_esi_tax_state(S, F, eb, prm, g, mt)
-  ts <- ledger_esi_tax_state(S, F, e, prm, g, mt)
-  tn <- if (identical(e_nd, e)) ts else ledger_esi_tax_state(S, F, e_nd, prm, g, mt)
+  bsplit <- isTRUE(prm$ledger_esi_budget_split)
+  tb <- ledger_esi_tax_state(S, F, eb, prm, g, mt, budget_split = bsplit)
+  ts <- ledger_esi_tax_state(S, F, e, prm, g, mt, budget_split = bsplit)
+  tn <- if (identical(e_nd, e)) ts else ledger_esi_tax_state(S, F, e_nd, prm, g, mt, budget_split = bsplit)
   gain <- ledger_esi_change(tb, tn, ts, prm$esi_decline_passthrough)
-  list(medicaid_change_B = med, esi_revenue_gain_B = gain$gain[["total"]], esi_index = ledger_esi_index(yr),
-       esi_voluntary_employer_gain_B = gain$voluntary["total", "employer"],
-       esi_voluntary_employee_gain_B = gain$voluntary["total", "employee"],
-       esi_offer_change_gain_B = sum(gain$offers["total", ]))
+  out <- list(medicaid_change_B = med, esi_revenue_gain_B = gain$gain[["total"]], esi_index = ledger_esi_index(yr),
+              esi_voluntary_employer_gain_B = gain$voluntary["total", "employer"],
+              esi_voluntary_employee_gain_B = gain$voluntary["total", "employee"],
+              esi_offer_change_gain_B = sum(gain$offers["total", ]))
+  if (bsplit) {
+    out$esi_on_budget_gain_B <- gain$gain[["on_budget"]]
+    out$esi_off_budget_gain_B <- gain$gain[["off_budget"]]
+  }
+  out
 }

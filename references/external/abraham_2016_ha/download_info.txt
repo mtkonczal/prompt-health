@@ -1,0 +1,7 @@
+Primary reference archive (abraham_2016_ha)
+Retrieved 2026-12-19.
+
+CoveredCA_2016-11-17_packet.pdf | 36275261 bytes | SHA-256 2b86e029dd5de9b75c575086f38a89292d16d8d897fc13493aaddb313450b114
+https://board.coveredca.com/meetings/2016/11-17/Reports%20and%20Research%20Packet%20-%20Final.pdf
+pubmed_27831556.xml | 31535 bytes | SHA-256 583845c71b5dfbf7cfa7bb66d4163bc5d357639be4b7c0b5e015b8fcf459e9d3
+https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=27831556&retmode=xml

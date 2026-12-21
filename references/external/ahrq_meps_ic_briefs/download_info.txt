@@ -1,0 +1,11 @@
+Primary reference archive (ahrq_meps_ic_briefs)
+Retrieved 2026-12-19.
+
+stat492.shtml | 77754 bytes | SHA-256 1c557cfd6d74a44cdc4261aa571f2a8f988d3d4930b236d45d92239d1a35bad6
+https://meps.ahrq.gov/data_files/publications/st492/stat492.shtml
+stat492.pdf | 395352 bytes | SHA-256 4a63b272ad0b21b1a20b56fa906440f8cba728dbd57c441e9c170e9cfae05d66
+https://meps.ahrq.gov/data_files/publications/st492/stat492.pdf
+stat503.shtml | 86194 bytes | SHA-256 ab0301dd72067d7ce6a898dfa548b837210cc76eb819a2ad0097d896a7b86bc3
+https://meps.ahrq.gov/data_files/publications/st503/stat503.shtml
+stat503.pdf | 282752 bytes | SHA-256 78b09ace39ff101790f2cbe7c987cb55e57013858c53b3d8240cc8c75fcd17f2
+https://meps.ahrq.gov/data_files/publications/st503/stat503.pdf

@@ -67,3 +67,19 @@ v025_moments <- function(S, F, prm, sched, base, takeup = FALSE, tb_shock = V025
 
 v025_z <- function(m) (m - V025_TARGETS[names(m)]) / V025_SE[names(m)]
 v025_loss <- function(m) sum(v025_z(m)^2)
+
+# Pure Silver net-premium shock matrix for family alternatives (v0.3.5 fix for 21_v03_heldout.R:60).
+# For mS, C[, "mS"] is pure net Silver premium. For SM1S / SM2S, C[, "SMkS"] = C[, "Sk"] + net_k[, "S"]
+# (08_family_utility.R:161,179-180), so shocking pct * pmax(C[, "SMkS"] - C[, "Sk"], 0) shocks ONLY
+# the Silver marketplace leg and leaves the self-only ESI leg C[, "Sk"] untouched (zero shock when net Silver == 0).
+v025_silver_net_charge <- function(C_f, pct = 0.01) {
+  out <- C_f * 0
+  if ("mS" %in% colnames(C_f)) out[, "mS"] <- pct * pmax(C_f[, "mS"], 0)
+  for (k in 1:2) {
+    sm <- paste0("SM", k, "S"); sk <- paste0("S", k)
+    if (sm %in% colnames(C_f) && sk %in% colnames(C_f)) {
+      out[, sm] <- pct * pmax(C_f[, sm] - C_f[, sk], 0)
+    }
+  }
+  out
+}

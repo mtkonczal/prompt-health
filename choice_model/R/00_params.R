@@ -232,6 +232,19 @@ cm_params <- function(preset = c("v02"), ...) {
     #   offer_wtp_weight_mode: "hisim2" ((1 + pct)/3 coworker weights in M, default) or "equal" (sensitivity).
     offer_public_freeze = FALSE,
     offer_wtp_weight_mode = "hisim2",
+    # v0.3.5 employer-offer hygiene & persistence switches (default inert / bit-identical to v0.3.0):
+    #   offer_nonworker_freeze: TRUE freezes unmatched PEIO1COW == 0 & PEMLR %in% 5:7 at P_eff = P0, d = g = 0 (E1).
+    #   offer_selfemp_freeze: NULL (off), "all" (unmatched COW 6/7), "inc" (COW 6), or "uninc" (COW 7) (sensitivity).
+    #   offer_unmatched_priv_impute: "none" (default/FALSE), "dw_only", or "dw_and_p0" (TRUE) for unmatched COW 4/5 (E2).
+    #   offer_persistence_r: NULL (static r = 0), scalar in [0, 1), or named 4-vector (lt25, s25_99, s100_999, s1000p) in [0, 1) (E4).
+    #   offer_outer_tol: NULL (legacy passes = 2) or positive scalar tolerance on max(|d_new-d_old|, |g_new-g_old|).
+    #   offer_outer_maxit: maximum outer offer-price iterations when offer_outer_tol is set (default 100L).
+    offer_nonworker_freeze = FALSE,
+    offer_selfemp_freeze = NULL,
+    offer_unmatched_priv_impute = "none",
+    offer_persistence_r = NULL,
+    offer_outer_tol = NULL,
+    offer_outer_maxit = 100L,
     # Silver-only CSR loading in the premium loop (R/10_premium_loop.R).
     silver_load = TRUE,
     # Real CMS PY2026 Exchange PUF state tier price ratios and national plan designs.
@@ -420,6 +433,12 @@ cm_params <- function(preset = c("v02"), ...) {
     base_file = "data/processed/base_file/asec2026_persons_v6_areas.rds",
     esi_decline_passthrough = 0,
     ledger_esi_budget_split = FALSE,
+    # v0.3.5 E3: room-based OASDI cap-crossing proration (matches cm_esi_pt_wage()) and exact below-cap identity
+    # with ledger_tax_rate() at any mtr (including 0 <= mtr < 0.0765). Default FALSE preserves legacy TRUE callers.
+    # ledger_holder2_mtr: FALSE (default, holder 1 MTR/wages on all family alts) or TRUE (holder 2 MTR/wages on
+    # EF2/EPO2/ECD2/S2/SPO2/SM2* and holder 2's self-only plan in S12/SPO12), separated from cap proration (E3a vs E3b).
+    ledger_oasdi_cap_prorate = FALSE,
+    ledger_holder2_mtr = FALSE,
     ledger_chip_reading = "a",
     new_mcd_decay_fpl0 = 200,
     new_mcd_decay_rate = 0.50,
@@ -487,6 +506,9 @@ cm_params <- function(preset = c("v02"), ...) {
     # v0.3 Medicare Buy-In AV reporting basis (docs/v024_consensus.md): "mixed" (legacy default) or "covered"
     # (1 - E[oAB + oD] / E[A + B + D], standard covered-benefit Medicare AV). Reporting/comparator selection only.
     mbi_av_basis = "mixed",
+    # v0.3.5 hygiene: TRUE uses exact complement fPM = fP - fPB in mbi_f_state() and Neumaier compensated
+    # summation in mbi_coverage() (eliminating >1e-12 M drift without any residual plug). Default FALSE keeps E0 bit-identical.
+    mbi_stable_sum = FALSE,
     # mbi_cost_65p (Step 6 Wave 0; default NA): annual Medicare cost per beneficiary 65+ that mbi_pool = "merged_65p" pools with.
     #   No filed source supplies it (medicare_buyin_v02_score_decisions.md), so a merged run must name one; validation stops if unset.
     #   R/26_medicare_buyin.R (G3) charges it as the buy-in premium under "merged_65p"; units: medicare_buyin_v02_score_decisions.md addendum of 2026-12-12.
@@ -531,9 +553,35 @@ cm_params <- function(preset = c("v02"), ...) {
             is.null(prm$shifter_age_cuts_groups) || (is.character(prm$shifter_age_cuts_groups) && length(prm$shifter_age_cuts_groups) >= 1L),
             is.logical(prm$offer_public_freeze), length(prm$offer_public_freeze) == 1L, !is.na(prm$offer_public_freeze),
             is.character(prm$offer_wtp_weight_mode), length(prm$offer_wtp_weight_mode) == 1L, prm$offer_wtp_weight_mode %in% c("hisim2", "equal"),
+            is.logical(prm$offer_nonworker_freeze), length(prm$offer_nonworker_freeze) == 1L, !is.na(prm$offer_nonworker_freeze),
+            is.null(prm$offer_selfemp_freeze) || (is.character(prm$offer_selfemp_freeze) && length(prm$offer_selfemp_freeze) == 1L && prm$offer_selfemp_freeze %in% c("all", "inc", "uninc")),
+            is.logical(prm$ledger_oasdi_cap_prorate), length(prm$ledger_oasdi_cap_prorate) == 1L, !is.na(prm$ledger_oasdi_cap_prorate),
+            is.logical(prm$ledger_holder2_mtr), length(prm$ledger_holder2_mtr) == 1L, !is.na(prm$ledger_holder2_mtr),
+            is.logical(prm$mbi_stable_sum), length(prm$mbi_stable_sum) == 1L, !is.na(prm$mbi_stable_sum),
+            is.null(prm$offer_outer_tol) || (is.numeric(prm$offer_outer_tol) && length(prm$offer_outer_tol) == 1L && is.finite(prm$offer_outer_tol) && prm$offer_outer_tol > 0),
+            is.numeric(prm$offer_outer_maxit), length(prm$offer_outer_maxit) == 1L, is.finite(prm$offer_outer_maxit), prm$offer_outer_maxit >= 1, prm$offer_outer_maxit == round(prm$offer_outer_maxit),
             is.null(prm$esi_contrib_growth_2026) || (is.numeric(prm$esi_contrib_growth_2026) && length(prm$esi_contrib_growth_2026) == 2L && identical(names(prm$esi_contrib_growth_2026), c("single", "family")) && all(is.finite(prm$esi_contrib_growth_2026)) && all(prm$esi_contrib_growth_2026 > 0)),
             is.character(prm$mbi_av_basis), length(prm$mbi_av_basis) == 1L, prm$mbi_av_basis %in% c("mixed", "covered"),
             is.character(prm$po_solver), length(prm$po_solver) == 1L, prm$po_solver %in% c("damped", "anderson"))
+  # Normalize and validate v0.3.5 offer_unmatched_priv_impute (accepts logical FALSE/TRUE or "none"/"dw_only"/"dw_and_p0")
+  if (is.logical(prm$offer_unmatched_priv_impute) && length(prm$offer_unmatched_priv_impute) == 1L && !is.na(prm$offer_unmatched_priv_impute)) {
+    prm$offer_unmatched_priv_impute <- if (isTRUE(prm$offer_unmatched_priv_impute)) "dw_and_p0" else "none"
+  }
+  if (!(is.character(prm$offer_unmatched_priv_impute) && length(prm$offer_unmatched_priv_impute) == 1L &&
+        prm$offer_unmatched_priv_impute %in% c("none", "dw_only", "dw_and_p0"))) {
+    stop("cm_params(): offer_unmatched_priv_impute must be \"none\", \"dw_only\", \"dw_and_p0\", FALSE, or TRUE.", call. = FALSE)
+  }
+  prm$offer_outer_maxit <- as.integer(prm$offer_outer_maxit)
+  # Validate offer_persistence_r: NULL, scalar in [0, 1), or named 4-vector (lt25, s25_99, s100_999, s1000p) in [0, 1)
+  if (!is.null(prm$offer_persistence_r)) {
+    rr <- prm$offer_persistence_r
+    ok_scalar <- is.numeric(rr) && length(rr) == 1L && is.finite(rr) && rr >= 0 && rr < 1
+    ok_vec <- is.numeric(rr) && length(rr) == 4L && identical(names(rr), c("lt25", "s25_99", "s100_999", "s1000p")) &&
+      all(is.finite(rr)) && all(rr >= 0 & rr < 1)
+    if (!ok_scalar && !ok_vec) {
+      stop("cm_params(): offer_persistence_r must be NULL, a scalar in [0, 1), or a named 4-vector (lt25, s25_99, s100_999, s1000p) in [0, 1).", call. = FALSE)
+    }
+  }
   if (prm$beta_fpl_eta != 0 && !identical(prm$utility_form, "2021"))
     stop("cm_params(): beta_fpl_eta requires utility_form = \"2021\".", call. = FALSE)
   if ("mbi_price_ratio" %in% names(ov) && !"mbi_source_prices" %in% names(ov)) prm$mbi_source_prices <- FALSE

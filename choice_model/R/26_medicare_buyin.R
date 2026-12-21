@@ -487,8 +487,13 @@ mbi_f_state <- function(B, fam, dropped, fac, P_mbi, active) {
     fA <- fm_pub_dominance(fA, F, pc)   # D87: the MBI composite rebuilds UN and S1/S2/S12 from A_struct (no gate), so re-apply it
   }
   fP <- F$probs(fV, fA)
-  fPM <- fP * (1 - Pi)
   fPB <- if (is.null(fv_out)) NULL else fP[MF$kk, MBI_VAR_COLS, drop = FALSE] * Pi[MF$kk, MBI_VAR_COLS, drop = FALSE]
+  if (isTRUE(prm$mbi_stable_sum)) {
+    fPM <- fP
+    if (!is.null(fPB)) fPM[MF$kk, MBI_VAR_COLS] <- fP[MF$kk, MBI_VAR_COLS, drop = FALSE] - fPB
+  } else {
+    fPM <- fP * (1 - Pi)
+  }
   list(fp = fp, fA = fA, fP = fP, fPM = fPM, Pi = Pi, fPB = fPB, fv = fv_out, Cl = fm_claims(fam, F$ca, fp), hu = fam$hiu)
 }
 
@@ -679,48 +684,27 @@ mbi_wtp <- function(B, X, fac, P_mbi, active = TRUE, targets = NULL) {
 }
 
 # One offer pass at (fac, P_mbi): scenario WTP minus base WTP, drop and gain probabilities and the drop vectors on B's evaluation state.
-# Same steps and order as one pass of eo_scenario() (R/11), with the buy-in-aware WTP.
-mbi_offer_dv <- function(B, fac, P_mbi) {
+# Calls the shared eo_offer_response() helper (R/11_employer_offers.R; Opus B4) so 11_employer_offers.R and 26_medicare_buyin.R execute
+# identical holder/gainer, freeze, imputation, and persistence logic.
+mbi_offer_dv <- function(B, fac, P_mbi, active = TRUE, P_prev = NULL, P0_override = NULL) {
   O <- B$offers; h <- O$h; prm <- B$base_cal$prm; kappa <- O$kappa; firms <- O$firms; gain <- O$gain
-  w_s <- mbi_wtp(B, O$Xh, fac, P_mbi, TRUE)
+  w_s <- mbi_wtp(B, O$Xh, fac, P_mbi, active)
   ws <- c(w_s$s[h[src == "s", row]], w_s$f1[h[src == "f1", row]], w_s$f2[h[src == "f2", row]])
   dW <- numeric(nrow(h)); dW[O$ord] <- ws - O$wb
-  hd <- NULL; nhp <- NULL
-  if (is.null(firms)) hd <- eo_drop_probs(h, dW, kappa)
-  else if (is.null(gain)) hd <- eo_drop_probs(h, dW, kappa, eo_firm_changes(firms, h$pid, dW, prm = prm), public_freeze = isTRUE(prm$offer_public_freeze), firms = firms)
+  dWn <- NULL
+  if (!is.null(gain) && (!is.null(firms) || !is.null(O$wb_nh))) {
+    w1 <- mbi_wtp(B, O$X, fac, P_mbi, active, targets = gain$nh)
+    dWn <- ifelse(gain$nh$src == "s", w1$s[gain$nh$row], ifelse(gain$nh$src == "f1", w1$f1[gain$nh$row], w1$f2[gain$nh$row])) - O$wb_nh
+  }
+  resp <- eo_offer_response(h, if (is.null(gain)) NULL else gain$nh, dW, dWn, firms = firms, prm = prm, kappa = kappa,
+                            P_prev = P_prev, P0_override = P0_override)
+  hd <- resp$holders; nhp <- resp$gainers
   if (is.null(gain)) {
     dv <- eo_drop_vectors(hd, B$S, B$F)
   } else {
-    dWg <- NULL
-    if (!is.null(firms)) {
-      w1 <- mbi_wtp(B, O$X, fac, P_mbi, TRUE, targets = gain$nh)
-      nhp <- data.table::copy(gain$nh)
-      dWn <- ifelse(nhp$src == "s", w1$s[nhp$row], ifelse(nhp$src == "f1", w1$f1[nhp$row], w1$f2[nhp$row])) - O$wb_nh
-      firm_dw <- eo_firm_changes(firms, c(h$pid, nhp$pid), c(dW, dWn), prm = prm)
-      hd <- eo_drop_probs(h, dW, kappa, utils::head(firm_dw, nrow(h)), public_freeze = isTRUE(prm$offer_public_freeze), firms = firms)
-      nhp[, P0 := h$P0[match(cell, h$cell)]]
-      nhp[is.na(P0), P0 := stats::weighted.mean(h$P0, h$wgt)]
-      nhp <- eo_firm_rates(nhp, firms)
-      nhp[, dWbar := utils::tail(firm_dw, .N)]
-      nhp[, P1 := stats::plogis(stats::qlogis(P0) + eo_worker_kappa(kappa, firm_size) * dWbar)]
-      nhp[, g := pmin(1, prm$offer_gain_scale * pmax(0, (P1 - P0) / (1 - P0)))]
-      if (isTRUE(prm$offer_public_freeze)) {
-        pub_nh <- eo_public_mask(nhp$pid, firms, peio1cow = nhp[["PEIO1COW"]])
-        if (any(pub_nh)) nhp[pub_nh, `:=`(P1 = P0, g = 0)]
-      }
-    } else if (!is.null(O$wb_nh)) {
-      w1 <- mbi_wtp(B, O$X, fac, P_mbi, TRUE, targets = gain$nh)
-      dWn <- ifelse(gain$nh$src == "s", w1$s[gain$nh$row], ifelse(gain$nh$src == "f1", w1$f1[gain$nh$row], w1$f2[gain$nh$row])) - O$wb_nh
-      hs <- hd[, .(sh = sum(wtp_w * dW), wh = sum(wtp_w)), by = cell]
-      nhx <- data.table::copy(gain$nh); nhx[, dWn := dWn]
-      ns <- nhx[, .(sn = sum(wtp_w * dWn), wn = sum(wtp_w)), by = cell]
-      m <- merge(hs, ns, by = "cell", all = TRUE); for (j in c("sh", "wh", "sn", "wn")) m[is.na(get(j)), (j) := 0]
-      dWg <- if (prm$offer_gain_dw == "own_nonholders") m[, .(cell, d = ifelse(wn > 0, sn / wn, NA_real_))] else m[, .(cell, d = (sh + sn) / (wh + wn))]
-    }
-    if (is.null(firms)) nhp <- eo_gain_probs(hd, gain$nh, kappa, prm, dWg)
     dv <- eo_drop_vectors(rbind(hd[, .(src, row, d)], nhp[, .(src, row, d = 1 - g)]), B$S, B$F)
   }
-  list(dv = dv, holders = hd, gainers = nhp,
+  list(dv = dv, holders = hd, gainers = nhp, P_state = resp$P_state, P0_state = resp$P0_state,
        summary = data.table::data.table(holders_m = sum(hd$wgt) / 1e6, offers_lost_m = sum(hd$wgt * hd$d) / 1e6,
                                         gained_m = if (is.null(nhp)) 0 else sum(nhp$wgt * nhp$g) / 1e6,
                                         mean_dW = sum(hd$wtp_w * hd$dW) / sum(hd$wtp_w)))
@@ -932,26 +916,109 @@ mbi_solve_pool <- function(B, dv, st0, P0 = B$P_pop, verbose = FALSE) {
   e
 }
 
-# Offer response: two passes as eo_scenario() (passes = 2): WTP and drops at (fac, P), pools solved with those drops, WTP recomputed at
-# the solved factors and premium, pools solved again.
-mbi_solve <- function(B, ref = NULL, verbose = FALSE) {
-  prm <- B$prm
+# Offer response: legacy two passes when offer_outer_tol is NULL, or joint convergence on max(|d_new-d_old|, |g_new-g_old|) < tol
+# up to offer_outer_maxit when set. Supports active = FALSE (post-expiry persistence decay) and P_prev / P0_override.
+mbi_solve <- function(B, ref = NULL, verbose = FALSE, active = TRUE, P_prev = NULL, P0_override = NULL) {
+  prm <- B$prm; pc <- B$base_cal$prm
   if (!isTRUE(prm$mbi_on)) { r <- if (is.null(ref)) mbi_reference(B) else ref; r$pool_mode <- "off"; return(r) }
   st0 <- if (is.null(ref)) 1 else ref$phi_std
-  if (is.null(B$offers)) return(mbi_solve_pool(B, NULL, st0, verbose = verbose))
-  fac <- 1; Pf <- mbi_fixed_premium(B); P <- if (is.na(Pf)) B$P_pop else Pf; hist <- list()
-  for (pass in seq_len(B$offers$passes)) {
+  if (is.null(B$offers)) {
+    if (!isTRUE(active)) { r <- mbi_solve_aca(B, 0, active = FALSE, start = st0, verbose = verbose); r$pool_mode <- "off"; return(r) }
+    return(mbi_solve_pool(B, NULL, st0, verbose = verbose))
+  }
+  fac <- 1; Pf <- mbi_fixed_premium(B); P <- if (!isTRUE(active)) 0 else if (is.na(Pf)) B$P_pop else Pf; hist <- list()
+  use_tol <- !is.null(pc$offer_outer_tol)
+  max_passes <- if (use_tol) pc$offer_outer_maxit else B$offers$passes
+  last_od <- NULL; outer_gap <- NA_real_; outer_conv <- !use_tol
+  for (pass in seq_len(max_passes)) {
     if (verbose) cat("Buy-in offer pass", pass, ": willingness to pay\n")
-    od <- mbi_offer_dv(B, fac, P)
-    e <- mbi_solve_pool(B, od$dv, st0, P, verbose)
+    od <- mbi_offer_dv(B, fac, P, active = active, P_prev = P_prev, P0_override = P0_override)
+    if (!is.null(last_od)) {
+      gap_d <- max(abs(od$holders$d - last_od$holders$d))
+      gap_ph <- max(abs(od$holders$P_eff - last_od$holders$P_eff))
+      gap_g <- if (is.null(od$gainers)) 0 else max(abs(od$gainers$g - last_od$gainers$g))
+      gap_pnh <- if (is.null(od$gainers)) 0 else max(abs(od$gainers$P_eff - last_od$gainers$P_eff))
+      outer_gap <- max(gap_d, gap_g, gap_ph, gap_pnh)
+      if (use_tol && outer_gap < pc$offer_outer_tol) {
+        # Commit the last price-solved state (last_od, e, hist) so evaluation, dv, history,
+        # holders/gainers, and P_state all correspond to the exact same converged state.
+        outer_conv <- TRUE
+        if (verbose) cat(sprintf("Buy-in offer outer loop converged at pass %d (gap %.2e < %.2e)\n", pass, outer_gap, pc$offer_outer_tol))
+        break
+      }
+    }
+    if (isTRUE(active)) {
+      e <- mbi_solve_pool(B, od$dv, st0, P, verbose)
+    } else {
+      e <- mbi_solve_aca(B, 0, active = FALSE, start = st0, verbose = verbose, dv = od$dv)
+      e$outer <- list(P = 0, converged = TRUE, unraveled = FALSE, discontinuous = FALSE, path = data.frame(iter = 0, P = 0, AC = NA_real_, h = NA_real_))
+      e$pool_mode <- "off"
+    }
     hist[[pass]] <- cbind(data.table::data.table(pass = pass, phi_for_wtp = tier_factor(fac)[["S"]], P_for_wtp = P, phi = e$factors[["S"]], P_mbi = e$P_mbi), od$summary)
+    last_od <- od
     fac <- e$factors; P <- e$P_mbi; st0 <- e$phi_std
   }
-  e$offers <- list(mode = B$offers$mode, kappa = B$offers$kappa, passes = data.table::rbindlist(hist), holders = od$holders, gainers = od$gainers, dv = od$dv)
+  if (use_tol && !isTRUE(outer_conv)) {
+    stop(sprintf("mbi_solve: outer offer-price loop did not converge within %d iterations (gap %.2e >= tol %.2e).",
+                 max_passes, outer_gap, pc$offer_outer_tol), call. = FALSE)
+  }
+  e$offers <- list(mode = B$offers$mode, kappa = B$offers$kappa, passes = data.table::rbindlist(hist), holders = last_od$holders, gainers = last_od$gainers, dv = last_od$dv,
+                   P_state = last_od$P_state, P0_state = last_od$P0_state, outer_gap = outer_gap, outer_converged = outer_conv)
   e
 }
 
+# Fixed-cohort 2026$ persistence path for Medicare Buy-In (years t = 1..years; mirrors eo_persistence_path()).
+mbi_persistence_path <- function(base_cal, prm, sched, years = 10L, policy_years = Inf, outer_tol = 1e-8, root = ".", verbose = FALSE) {
+  stopifnot(inherits(base_cal, "base_cal"), is.numeric(years), length(years) == 1L, years >= 1L)
+  years <- as.integer(years)
+  bc <- base_cal; p_run <- prm
+  if (!is.null(outer_tol)) { bc$prm$offer_outer_tol <- outer_tol; p_run$offer_outer_tol <- outer_tol }
+  if (!is.null(bc$prm$offer_temp_mult)) { bc$prm$offer_temp_mult[] <- 1; p_run$offer_temp_mult[] <- 1 }
+  B <- mbi_setup(bc, p_run, sched, root = root, offers = "perm")
+  ref <- mbi_reference(B, verbose = FALSE)
+  P_prev <- NULL; P0_override <- NULL
+  yr_res <- vector("list", years); rows <- vector("list", years)
+  for (t in seq_len(years)) {
+    in_force <- t <= policy_years
+    if (verbose) cat(sprintf("mbi_persistence_path year %d/%d (in_force=%s)\n", t, years, in_force))
+    e <- mbi_solve(B, ref = ref, verbose = verbose, active = in_force, P_prev = P_prev, P0_override = P0_override)
+    led <- mbi_ledger(B, e, ref)
+    P_prev <- e$offers$P_state
+    if (is.null(P0_override)) P0_override <- e$offers$P0_state
+    yr_res[[t]] <- list(eval = e, ledger = led)
+    ch <- led$coverage$change_total
+    rows[[t]] <- data.table::data.table(
+      year = t, in_force = in_force,
+      d_insured_m = -ch[["UN"]], d_mkt_m = ch[["MKT"]], d_esi_m = ch[["ESI"]],
+      d_mcd_m = ch[["MCD"]], d_off_m = ch[["OFF"]], d_mbi_m = ch[["MBI"]],
+      offers_lost_m = e$offers$passes[.N, offers_lost_m],
+      bench_pct = 100 * (unname(e$factors[["S"]]) / unname(ref$factors[["S"]]) - 1),
+      P_mbi = e$P_mbi, net_fed_B = led$net_federal_B,
+      outer_gap = e$offers$outer_gap, outer_passes = nrow(e$offers$passes),
+      cov_cons_m = sum(ch)
+    )
+  }
+  list(B = B, ref = ref, years = yr_res, summary = data.table::rbindlist(rows))
+}
+
 # ---- 7. Coverage and ledger -------------------------------------------------------------------------------------------------------
+# Neumaier compensated column summation over blocks (eliminates O(N * eps) drift in rowsum() without any residual plug).
+mbi_stable_colsums <- function(M, block = 256L) {
+  n <- nrow(M); k <- ncol(M)
+  if (n == 0L) return(stats::setNames(numeric(k), colnames(M)))
+  s <- numeric(k); c_err <- numeric(k)
+  starts <- seq.int(1L, n, by = block)
+  for (st in starts) {
+    en <- min(st + block - 1L, n)
+    x <- colSums(M[st:en, , drop = FALSE])
+    t <- s + x
+    hi <- abs(s) >= abs(x)
+    c_err <- c_err + ifelse(hi, (s - t) + x, (x - t) + s)
+    s <- t
+  }
+  stats::setNames(s + c_err, colnames(M))
+}
+
 # Member-level probability of each type (UN, MCD, ESI, MKT, OFF, MBI) for families; singles by row. Returns persons (millions) by type for
 # all modeled persons and by age band (under mbi_min_age, mbi_min_age-64).
 mbi_coverage <- function(B, e) {
@@ -973,9 +1040,25 @@ mbi_coverage <- function(B, e) {
     }
     # non-variant columns of the kk HIUs: their whole mass is in fPM already (Pi = 0 there)
   }
-  agg <- function(w, M, g) { out <- rowsum(w * M, g); out / 1e6 }
-  rs <- agg(d$wgt, sm, band(d$A_AGE)); rf <- agg(mem$wgt, pm, band(mem$A_AGE))
-  tot <- rbind(rs, rf); tot <- rowsum(tot, rownames(tot))
+  if (isTRUE(prm$mbi_stable_sum)) {
+    agg <- function(w, M, g) {
+      bnames <- sort(unique(g))
+      out <- matrix(0, length(bnames), ncol(M), dimnames = list(bnames, colnames(M)))
+      for (b in bnames) {
+        idx <- which(g == b)
+        out[b, ] <- mbi_stable_colsums(w[idx] * M[idx, , drop = FALSE]) / 1e6
+      }
+      out
+    }
+    rs <- agg(d$wgt, sm, band(d$A_AGE)); rf <- agg(mem$wgt, pm, band(mem$A_AGE))
+    bnames <- sort(unique(c(rownames(rs), rownames(rf))))
+    tot <- matrix(0, length(bnames), ncol(sm), dimnames = list(bnames, colnames(sm)))
+    for (b in bnames) tot[b, ] <- (if (b %in% rownames(rs)) rs[b, ] else 0) + (if (b %in% rownames(rf)) rf[b, ] else 0)
+  } else {
+    agg <- function(w, M, g) { out <- rowsum(w * M, g); out / 1e6 }
+    rs <- agg(d$wgt, sm, band(d$A_AGE)); rf <- agg(mem$wgt, pm, band(mem$A_AGE))
+    tot <- rbind(rs, rf); tot <- rowsum(tot, rownames(tot))
+  }
   list(by_band = tot, total = colSums(tot), singles = colSums(rs), families = colSums(rf))
 }
 

@@ -1,0 +1,5 @@
+endpoint,model_v03_offers_none,acs_ref,acs_se,margin,note,diff_vs_acs
+A1_ge400_post_revision,0.361362940771783,0.353076523207588,0.00194065404281262,0.05,"Enhanced stock 50-64 share >=400% FPL (MKT+OFF), labeled post-revision",0.00828641756419524
+A2_ge400_post_revision,0.590992352758676,0.412742413047947,0.078849910722052,0.1,"Enhanced minus current-law 50-64 share >=400% FPL, labeled post-revision",0.178249939710729
+A1_strict_gt400,0.360891194849134,,,0.05,Strict >400% FPL stock share,
+A2_strict_gt400,0.591000572859127,,,0.1,Strict >400% FPL delta share,
