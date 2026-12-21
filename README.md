@@ -1,13 +1,17 @@
 # PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed)
 
-**Status: Core v0.3 on `main` (December 2026; tag `v0.3.0`; v0.2.5 remains tagged).** An open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026; 238.12M modeled under-65 civilian non-Medicare choice universe), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
+**Status: Core v0.3.5 on branch `v0.3.5` (December 2026; Core v0.3.0 and v0.2.5 remain tagged).** An open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026; 238.12M modeled under-65 civilian non-Medicare choice universe), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
 
-> **Start here: Slides & Interactive 7-Tab Report** (Core v0.3; full results in [`results/scorecard_v03/RESULTS.md`](results/scorecard_v03/RESULTS.md))
-> - **PDF slideshow:** [View on GitHub](healthcare_model_slides.pdf) | [HTML slideshow (`healthcare_model_slides.html`)](healthcare_model_slides.html) | [Source (`.qmd`)](healthcare_model_slides.qmd)
-> - **7-Tab Core v0.3 Evaluation Report:** [Local file (`prompt_v03_report.html`)](prompt_v03_report.html) | [Markdown summary (`RESULTS.md`)](results/scorecard_v03/RESULTS.md)
+> **Start here: Interactive 7-Tab Core v0.3.5 Report & Slides** (full results in [`results/scorecard_v035/RESULTS.md`](results/scorecard_v035/RESULTS.md))
+> - **7-Tab Core v0.3.5 Evaluation Report:** [Local file (`prompt_v035_report.html`)](prompt_v035_report.html) | [Markdown summary (`RESULTS.md`)](results/scorecard_v035/RESULTS.md)
+> - **Prior Core v0.3 Report & Slides (preserved):** [`prompt_v03_report.html`](prompt_v03_report.html) | [`results/scorecard_v03/RESULTS.md`](results/scorecard_v03/RESULTS.md) | [PDF slideshow](healthcare_model_slides.pdf)
 > - **Prior v0.2.5 Report (preserved):** [`prompt_v02_report.html`](prompt_v02_report.html) | [`results/scorecard_v025/RESULTS.md`](results/scorecard_v025/RESULTS.md)
 
 PROMPT is not CBO's internal code, does not use confidential IRS or claims data, and is not an official CBO product. It combines public data (CPS ASEC, PolicyEngine tax and Medicaid rules, CMS PY2026 Marketplace plan designs, SCF wealth, MEPS-HC Medicaid OOP shares, KFF EHBS 2026 employer plans, synthetic MEPS-IC firms) with an R household choice engine (nested logit for singles, 26-alternative Generalized Nested Logit for families, 2021 log utility), endogenous risk-pool repricing with silver-only CSR loading, employer offer responses, and a closed one-year federal budget ledger.
+
+## What Core v0.3.5 adds on top of Core v0.3
+
+Core v0.3.5 keeps Core v0.3 household Tier 1 parameters and AFG private-sector `kappa` locked untouched, adding two locked configs ([`choice_model/config/v035_literature.R`](choice_model/config/v035_literature.R), SHA-256 `1b40c790...`, `r = 0` converged `1e-8`; and [`choice_model/config/v035_persistence.R`](choice_model/config/v035_persistence.R), SHA-256 `4bebe589...`, 10-year Abraham employee-weighted `r_w = 0.9340`) covering E1 nonworker offer freeze (`3.05M` retired/disabled/NILF holders), E2 matched private donor imputation (`COW 4/5`), E3 room-based 2026 OASDI cap proration and federal on/off-budget split, E4 joint outer convergence (`1e-8`) + in-loop MEPS-IC Markov-persistence offer recursion, and `mbi_stable_sum = TRUE` (`-4.84e-14 M` MBI conservation). Full scorecard, 10-year trajectories, sensitivity matrix, external DiD/W19 checks, and dated stop-rule exceptions live in [`results/scorecard_v035/RESULTS.md`](results/scorecard_v035/RESULTS.md), [`docs/v035_decisions.md`](docs/v035_decisions.md), [`docs/v035_referee_log.md`](docs/v035_referee_log.md), and [`prompt_v035_report.html`](prompt_v035_report.html).
 
 ## How PROMPT Core v0.3 is calibrated and tested
 

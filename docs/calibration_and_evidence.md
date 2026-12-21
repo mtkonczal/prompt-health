@@ -1,6 +1,6 @@
-# Calibration and evidence (PROMPT Core v0.3)
+# Calibration and evidence (PROMPT Core v0.3 / Core v0.3.5)
 
-This document covers how PROMPT's behavioral parameters are set, the published evidence behind each, the units each estimate is stated in, and what is still an assumption. The model mechanics are in `docs/methods.md`. Results are in `results/scorecard_v03/RESULTS.md`. Planning and audit records live in `docs/prereg_v03.md`, `docs/research/v03_sources.md`, `docs/v03_decisions.md`, and `docs/v03_referee_log.md`.
+This document covers how PROMPT's behavioral parameters are set, the published evidence behind each, the units each estimate is stated in, and what is still an assumption. Core v0.3.5 keeps every Core v0.3 household Tier 1 parameter and private-sector AFG `kappa` locked untouched, while adding sourced Abraham, Royalty & Drake (2016) employer offer persistence (`r_w = 0.933988`, `choice_model/config/v035_persistence.R`), E1 nonworker offer freeze, E2 unmatched private donor imputation, E3 room-based 2026 OASDI cap proration, and `mbi_stable_sum = TRUE` (`choice_model/config/v035_literature.R`). Core v0.3.5 results and audit records live in `results/scorecard_v035/RESULTS.md`, `docs/prereg_v035.md`, `docs/v035_decisions.md`, `docs/v035_referee_log.md`, and `prompt_v035_report.html`. Prior Core v0.3 records remain in `results/scorecard_v03/RESULTS.md`, `docs/prereg_v03.md`, `docs/v03_decisions.md`, and `docs/v03_referee_log.md`.
 
 ## The principle
 
@@ -44,7 +44,7 @@ Two v0.2.5 corrections came from applying this principle strictly:
 | Worker ESI take-up elasticity, offers fixed | Cutler (2002) and related studies | -0.10 to -0.03 | -0.0865 | Pass (was -0.065 in v0.2.5) |
 | Child Medicaid/CHIP crowd-out | Gruber and Simon (2008); Dubay and Kenney (2009) | 0.25 to 0.55 | 0.528 | Pass (was 0.55 in v0.2.5) |
 
-Saltzman (2019) is retired from held-out checks because `mu = 0.35` is sourced from it. Not yet run: the CMS 2025→2026 change by age band, and the ACS age share above 400% FPL.
+Saltzman (2019) is retired from held-out checks because `mu = 0.35` is sourced from it. In Core v0.3.5, the fixed `21_v03_heldout.R:60` pure Silver shock shifts Tebaldi Table 3 row 4 slightly to `-1.36% to -0.49%` (`results/validation_v2/v035/heldout/tebaldi_row4_silver.csv`), and both deferred W19 checks ran: CMS 2025->2026 OEP by age shows a uniform `-16.8` to `-22.4 pp` overshoot across all six age bands (confirming first-year auto-renewal inertia), and D34 ACS `50-64` share `>=400%` passes stock (`36.1%` vs. `35.3%`) while missing delta (`59.1%` vs. `41.3%`).
 
 ## Sensitivities (reported, never selected)
 

@@ -1,0 +1,8 @@
+policy_id,arm,metric,max_abs_diff_1e4_vs_1e8,max_dist_from_primary,pct_of_dist,pass_1pct
+public_option,abraham_r_est,d_insured_m,3.99190461664034e-06,0.0573584066813098,0.00695958072688428,TRUE
+public_option,abraham_r_est,d_mkt_m,5.39293737134017e-06,0.0873712826423976,0.00617243699330014,TRUE
+public_option,abraham_r_est,d_esi_m,1.59905288796836e-05,0.250916705339762,0.00637284347330763,TRUE
+public_option,abraham_r_est,d_mcd_m,6.29051704947869e-07,0.0111304163935131,0.00565164574898102,TRUE
+public_option,abraham_r_est,d_off_m,5.97849506789316e-06,0.095056599622966,0.00628940556637452,TRUE
+public_option,abraham_r_est,offers_lost_m,1.20176084003054e-05,0.17905362906177,0.00671173684849448,TRUE
+public_option,abraham_r_est,net_fed_b,3.11330837980961e-05,0.457446639614648,0.00680583943611926,TRUE

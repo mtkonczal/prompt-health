@@ -190,7 +190,7 @@ rm(cvK, cvO, sc, pf, own, led, su, ssx, eKx, eM, eO); invisible(gc()); tt("consu
 
 # 8. two-way: universe built by score_policy, captured at eo_scenario() (mock; no premium solve)
 cap <- NULL; real_eo_scenario <- eo_scenario
-eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL, h = NULL, passes = 2, verbose = FALSE, base = NULL, phi_base = 1, b0 = NULL, base_state = NULL, gain = NULL) {
+eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL, h = NULL, passes = 2, verbose = FALSE, base = NULL, phi_base = 1, b0 = NULL, base_state = NULL, gain = NULL, P_prev = NULL, P0_override = NULL, ...) {
   cap <<- list(S = S, F = F, gain = gain); stop("captured", call. = FALSE)
 }
 msg <- tryCatch({ score_policy(bc, list(sched_scen = cl, elig_modifier = mod, mk_family_alt = TRUE, offers = list(mode = "perm"))); "" }, error = function(e) conditionMessage(e))
