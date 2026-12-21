@@ -160,7 +160,7 @@ code {
   <h1>Employer Offer Persistence, Tax-Exclusion Proration, and Policy Scorecard</h1>
   <p class="deck">Adding sourced MEPS-IC employer offer persistence, nonworker and unmatched-firm hygiene fixes, and room-based OASDI cap proration while holding Core v0.3 household parameters locked.</p>
   <div class="meta-line">
-    Branch <code>v0.3.5</code> &middot; Locked configs: <code>v035_literature.R</code> (SHA-256 <code>1b40c790...</code>, r = 0) &amp; <code>v035_persistence.R</code> (SHA-256 <code>4bebe589...</code>, r_w = 0.9340) &middot; Independent review: Claude Opus 5.5 &amp; Codex Astra &middot; 2026-12-21
+    Tag <code>v0.3.5</code> (merged to <code>main</code>) &middot; Locked configs: <code>v035_literature.R</code> (SHA-256 <code>1b40c790...</code>, r = 0) &amp; <code>v035_persistence.R</code> (SHA-256 <code>4bebe589...</code>, r_w = 0.9340) &middot; Independent review: Claude Opus 5.5 &amp; Codex Astra &middot; Owner signed off 2026-12-21
   </div>
 </header>
 
@@ -171,7 +171,7 @@ code {
   <button data-tab="sens">4. Sensitivities</button>
   <button data-tab="empirical">5. Empirical &amp; DiD</button>
   <button data-tab="tier2">6. Tier 2 &amp; Audits</button>
-  <button data-tab="gov">7. Governance &amp; v0.4</button>
+  <button data-tab="gov">7. Governance &amp; v0.3.10</button>
 </nav>
 
 <!-- ================= TAB 1 ================= -->
@@ -232,7 +232,7 @@ code {
 <tr class="wash-row"><td></td><td>r_w 10-yr avg (Yr 1)</td><td class="num">-</td><td class="num"><strong>+0.79M (+0.82M)</strong></td><td class="num">-1.15M</td><td class="num"><strong>-0.43M (-0.30M)</strong></td><td class="num">+1.8%</td><td class="num"><strong>+$6.2B (+$6.4B)</strong></td></tr>
 <tr class="muted-row"><td><strong>MediKids (Ages 0-18) [Diagnostic Appendix]</strong><div class="subcell">Ungraded (ECD dual-stacking)</div></td><td>r = 0 limit</td><td class="num">+1.18M</td><td class="num">+1.18M</td><td class="num">-0.81M</td><td class="num">+1.32M</td><td class="num">+0.6%</td><td class="num">+$30.6B</td></tr></tbody>
     </table>
-    <div class="fig-note">*P.L. 119-21 uses CBO 61837 churn/procedural inputs and is not held out. Comparator mapping locked prior to runs: CBO 10-year averages compare to fixed-2026-economy 10-year <code>r_w</code> averages; CBO 2028 temporary ePTC (+4.0M, -2.1M ESI) maps to Year 3 (+3.53M, -1.32M ESI); Urban/RAND static scores compare to the <code>r = 0</code> long-run limit only (no Year-1 path value is graded). MediKids is moved to Diagnostic Appendix pending v0.4 ECD dual-stacking audit (+20.40M dual-covered children).</div>
+    <div class="fig-note">*P.L. 119-21 uses CBO 61837 churn/procedural inputs and is not held out. Comparator mapping locked prior to runs: CBO 10-year averages compare to fixed-2026-economy 10-year <code>r_w</code> averages; CBO 2028 temporary ePTC (+4.0M, -2.1M ESI) maps to Year 3 (+3.53M, -1.32M ESI); Urban/RAND static scores compare to the <code>r = 0</code> long-run limit only (no Year-1 path value is graded). MediKids is moved to Diagnostic Appendix pending v0.3.10 ECD dual-stacking audit (+20.40M dual-covered children).</div>
   </div>
 
   <div class="callout warn">
@@ -374,7 +374,7 @@ code {
 <tr><td><strong>Public Option (Marketplace)</strong></td><td class="num">6.60% / 6.94% (+0.34 pp)</td><td class="num">28.93% / 30.20% (+1.27 pp)</td><td class="num">49.49% / 51.30% (+1.81 pp)</td><td class="num"><strong>29.98% / 31.22% (+1.24 pp)</strong></td></tr>
 <tr><td><strong>Medicare Buy-In (Age 55+)</strong></td><td class="num">6.60% / 6.90% (+0.29 pp)</td><td class="num">28.93% / 30.03% (+1.11 pp)</td><td class="num">49.49% / 51.03% (+1.54 pp)</td><td class="num"><strong>29.98% / 31.05% (+1.07 pp)</strong></td></tr></tbody>
     </table>
-    <div class="fig-note">Source: <code>closed_form_vs_inloop_v035.csv</code>. Permanent and temporary ePTC stay within +0.29 pp and +0.12 pp of the fixed-price closed form. Endogenous buy-in and public-option premiums shift offer targets slightly more (+1.07 pp on Medicare Buy-In, +1.24 pp on Public Option 10-yr avg), validating the v0.4 closed-form + 1 pp validation-gate design.</div>
+    <div class="fig-note">Source: <code>closed_form_vs_inloop_v035.csv</code>. Permanent and temporary ePTC stay within +0.29 pp and +0.12 pp of the fixed-price closed form. Endogenous buy-in and public-option premiums shift offer targets slightly more (+1.07 pp on Medicare Buy-In, +1.24 pp on Public Option 10-yr avg), validating the v0.3.10 closed-form + 1 pp validation-gate design (repriced fiscal accuracy remains an open v0.3.10 gate).</div>
   </div>
 </section>
 
@@ -809,16 +809,16 @@ code {
         <tr><td>ePTC 1e-4 vs. 1e-8 audit</td><td><code>abraham_r_est</code> (perm &amp; temp)</td><td class="num">perm 0.036%; temp Yr 10 1.0114%</td><td><code>eptc_temp</code> failed 1% gate; 5 arms kept at 1e-8</td></tr>
         <tr><td>ePTC 1e-5 vs. 1e-8 audit</td><td><code>abraham_r_est</code> (temp, 23 metrics)</td><td class="num">0.0109% (all 4 Yr-10 &le; 0.0063%)</td><td>PASS 23/23; last 5 arms run at 1e-4 / 1e-5</td></tr>
         <tr><td>Public Option 1e-4 vs. 1e-8 audit</td><td><code>abraham_r_est</code> (7 metrics, pooled max/max)</td><td class="num">0.0070% ($31k / $457M)</td><td>PASS 7/7 pooled max/max ratios (does not bound each individual year); <code>bds_replacement</code> at 1e-4; other PO arms trimmed</td></tr>
-        <tr><td>Rule 2 stop-rule deviation (2-cycle)</td><td><code>vistnes_strict_boundB</code> Yr 2 (perm &amp; temp)</td><td class="num">gap 0.018; Yr-2 diff 28.8 ins. / $2.49M</td><td>Diagnostic only, excluded from converged ranges; <code>allow_2cycle</code> enabled post-failure, half A carried into Yr 3 (CSV: 1 holder + 10 gainers; pid 3198702 in diagnostic log)</td></tr>
-        <tr><td>Rule 5 coverage conservation</td><td>All 6 static + 4 primary + 12 sens. arms</td><td class="num">MBI -4.8e-14M; 5 rows 1.08&ndash;1.52e-12M</td><td>Prereg &lt; 1e-12M criterion missed on 5 rows (primary Yr 3 perm/temp 1.52e-12, strict A perm 1.08e-12, strict B 1.18/1.23e-12; not loosened; uncompensated <code>p2_coverage()</code> sum, Neumaier fix in v0.4). Ledger 0.00.</td></tr>
+        <tr><td>Rule 2 stop-rule deviation (2-cycle)</td><td><code>vistnes_strict_boundB</code> Yr 2 (perm &amp; temp)</td><td class="num">gap 0.018; Yr-2 diff 28.8 ins. / $2.49M</td><td>Owner signed off 2026-12-21: diagnostic only, excluded from converged ranges; <code>allow_2cycle</code> enabled post-failure, half A carried into Yr 3 (CSV: 1 holder + 10 gainers; pid 3198702 in diagnostic log)</td></tr>
+        <tr><td>Rule 5 coverage conservation</td><td>All 6 static + 4 primary + 12 sens. arms</td><td class="num">MBI -4.8e-14M; 5 rows 1.08&ndash;1.52e-12M</td><td>Owner signed off 2026-12-21: prereg &lt; 1e-12M criterion missed on 5 rows (primary Yr 3 perm/temp 1.52e-12, strict A perm 1.08e-12, strict B 1.18/1.23e-12; not loosened; uncompensated <code>p2_coverage()</code> sum, Neumaier fix in v0.3.10). Ledger 0.00.</td></tr>
       </tbody>
     </table>
     <div class="fig-note">Sources: <code>tol_audit_v035_eptc.csv</code>, <code>tol_audit_v035_eptc_1e5.csv</code>, <code>tol_audit_v035_po.csv</code>, <code>vistnes_boundB_2cycle_diag.csv</code>, <code>docs/v035_referee_log.md</code>.</div>
   </div>
 
   <div class="callout">
-    <strong>Unanimous v0.4 Runtime &amp; Modeling Roadmap (Owner + Opus + Codex):</strong>
-    Running 12 ten-year in-loop sensitivity arms (~400+ full equilibrium solves) was a one-time benchmark. In v0.4, routine scoring keeps sourced employer persistence (<code>r_w = 0.934</code>) while cutting runtime <strong>5x&ndash;15x</strong> via: (1) <strong>closed-form offer ramping + inner household/premium repricing</strong> off one long-run <code>P*</code> solve (never single-solve output scaling), gated by one full in-loop validation check per version on the four headline policies (switching to in-loop if 10-yr offer share misses &gt; 1 pp or 10-yr cost misses &gt; 1%); (2) <strong>Public Option inner-loop warm-starting</strong> of <code>(L, L_po)</code>, static-utility caching, and damped/Anderson outer offer acceleration (which also removes single-record budget-cliff 2-cycles); and (3) deferred v0.4 behavioral work on MediKids ECD dual-stacking, SIPP monthly hours volatility, household auto-renewal friction, and multi-plan Silver differentiation.
+    <strong>Unanimous v0.3.10 Runtime &amp; Modeling Roadmap (Owner + Opus + Codex; v0.4 Reserved as Final Lock):</strong>
+    Running 12 ten-year in-loop sensitivity arms (~400+ full equilibrium solves) was a one-time benchmark. In v0.3.10, routine scoring keeps sourced employer persistence (<code>r_w = 0.934</code>) while cutting runtime <strong>5x&ndash;15x</strong> via: (1) <strong>closed-form offer ramping + inner household/premium repricing</strong> off one long-run <code>P*</code> solve (never single-solve output scaling), gated by one full in-loop validation check per version on the four headline policies (switching to in-loop if 10-yr offer share misses &gt; 1 pp or 10-yr repriced fiscal cost misses &gt; 1%); (2) <strong>Public Option inner-loop warm-starting</strong> of <code>(L, L_po)</code>, static-utility caching, damped/Anderson outer offer acceleration (which also removes single-record budget-cliff 2-cycles), and Neumaier summation in <code>p2_coverage()</code>; and (3) deferred v0.3.10 behavioral work (leading to v0.4 final lock) on MediKids ECD dual-stacking, SIPP monthly hours volatility, household auto-renewal friction, testing/smoothing the 30% budget cliff, and multi-plan Silver differentiation. Full restart brief in <code>docs/v0310_handoff.md</code>.
   </div>
 </section>
 

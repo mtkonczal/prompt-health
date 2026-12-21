@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19 (amended post-draft per independent referee audits by Claude Opus 5.5 `t66` and Codex Astra `t67`, before any code edit or policy run)  
 **Branch:** `v0.3.5` (branched from `main` at `1de6e1d`, Core v0.3.0 tag `v0.3.0`)  
-**Owner ruling (2026-12-19):** Approved Option A (employer persistence path + employer-offer hygiene + ledger OASDI reconciliation + W19/historical checks + read-only diagnostic audits), deferring Medicaid/MediKids model changes and household-utility rebuilds to v0.4.  
+**Owner ruling (2026-12-19):** Approved Option A (employer persistence path + employer-offer hygiene + ledger OASDI reconciliation + W19/historical checks + read-only diagnostic audits), deferring Medicaid/MediKids model changes and household-utility rebuilds to v0.3.10 (with v0.4 reserved as final lock).  
 **Team:** Conductor (`t64`), Coder (`t65`), Independent Referees Claude Opus 5.5 (`t66`) and Codex Astra (`t67`).
 
 ---
@@ -89,7 +89,7 @@ Every new mechanism is gated behind an **inert-by-default** switch in `cm_params
    - **Markov stationarity check:** `a0 / (a0 + d0)` vs. MEPS-IC cross-sectional `P0` (preregistered failures: `73.2%` vs `84.9%` worker-weighted; `24.0%` vs `49.8%` pooled est; `15.8%` vs `38.5%` `<50`; `94.1%` vs `94.8%` `50+`).
    - **Firm-age offer-rate gradient check (descriptive):** Tabulate MEPS-IC 2025 `I.A.2` and `I.B.2` firm-age gradients (`<5, 5-9, 10-19, 20+` years) alongside BDS age `0-1` shares (`choice_model/data/bds_firm_deaths_2017_2022.csv`), noting why selection/cohort effects prevent pure Markov rejection without entrant offers.
    - **Historical MEPS-IC 2012-2016 Medicaid-expansion DiD:** Freeze Jan 2014 expansion states vs. through-2016 nonexpansion states (excluding 2010-13 early expanders CA/CT/DC/MN/NJ/WA and 2015-16 mid-period expanders AK/IN/LA/MT/NH/PA; `2013` `II.B.1` employment weights; state & year FE; state-clustered SEs; separate `2014` vs. `2015-16` mandate-onset contrasts across `all, lt50, s50p, s100_999, s1000p`). Pair with `p3_switch_a()` reverse-shock stress test as a directional falsification check (not a historical replay).
-4. **Read-only diagnostic audits (deferred to v0.4 for any behavioral change):**
+4. **Read-only diagnostic audits (deferred to v0.3.10 for any behavioral change):**
    - **Arkansas work-rule denominator audit (`run_historical_tests.R:49-82, 106-145`):** Reconcile `72.2%` vs. national `28.7%`, procedural draw/restoration order, and Sommers et al.'s denominator before any SIPP work.
    - **MediKids ECD dual-stacking audit:** Tabulate fitted dual shifter `g`, v6 child duals (`1.485M` reported + `4.819M` imputed), forced choices, EF/EPO/ECD flows by child count, separating `+21.23M` any-source Medicaid from `~+20.4M` incremental duals. Keep MediKids in scorecard as an explicitly flagged **diagnostic appendix**.
    - **30% `budget_frac` tabulation:** Count positive-cost exclusions and observed-alternative overrides by FPL and age.
@@ -119,9 +119,9 @@ Every new mechanism is gated behind an **inert-by-default** switch in `cm_params
 
 ---
 
-## 6. Post-Execution Stop-Rule Exceptions Addendum (Dated 2026-12-21)
+## 6. Post-Execution Stop-Rule Exceptions Addendum (Dated 2026-12-21, Owner Signed Off)
 
-Recorded following independent Round 5 final audits by Claude Opus 5.5 (`t66`, `docs/research/v035/final_audit_opus.md`) and Codex Astra (`t67`, `docs/research/v035/final_audit_codex.md`); neither exception is covered by the 2026-12-20 speed addendum.
+Recorded following independent Round 5 final audits by Claude Opus 5.5 (`t66`, `docs/research/v035/final_audit_opus.md`) and Codex Astra (`t67`, `docs/research/v035/final_audit_codex.md`), and **signed off by owner Mike Konczal on 2026-12-21 per group consensus**; neither exception is covered by the 2026-12-20 speed addendum.
 
 1. **Rule 5 numerical conservation exception (not loosened):** Stop Rule 5 requires coverage conservation `< 1e-12 M` on every year of every path without loosening. All 6 static `r = 0` scorecard rows pass (`<= 7.44e-13 M`; MBI `-4.84e-14 M`). Five dynamic rows miss `< 1e-12 M` by at most `1.6x` (`~1.5e-6` persons on `260M` modeled people, caused by uncompensated `data.table` summation in `p2_coverage()`; drivers warned at `1e-12` and enforced `1e-11`):
    - `primary_rw` `eptc_perm` Year 3: `+1.522e-12 M`
@@ -129,5 +129,5 @@ Recorded following independent Round 5 final audits by Claude Opus 5.5 (`t66`, `
    - `vistnes_strict_boundA` `eptc_perm`: `1.075e-12 M`
    - `vistnes_strict_boundB` `eptc_perm`: `1.178e-12 M`
    - `vistnes_strict_boundB` `eptc_temp`: `1.234e-12 M`
-   The `< 1e-12 M` criterion is preserved (not loosened) and scheduled for remediation in v0.4 by applying MBI's Neumaier compensated sum to `p2_coverage()`.
+   The `< 1e-12 M` criterion is preserved (not loosened) and scheduled for remediation in v0.3.10 by applying MBI's Neumaier compensated sum to `p2_coverage()`.
 2. **Rule 2 stop-rule deviation (`vistnes_strict_boundB` Year 2 2-cycle, diagnostic only):** Stop Rule 2 requires outer convergence `< tol` (cap 100, stop on failure). On `vistnes_strict_boundB` Year 2 (`eptc_perm` and `eptc_temp`), the outer loop stalled at `outer_gap = 0.0180167` (`d_phi = 1.56e-5`). After observing the failure, `allow_2cycle` was enabled for this single sensitivity arm only (`choice_model/validation_v2/v035_phase3_eptc_last3.R:121,246`), carrying half A's `P_state` into Year 3. `vistnes_boundB_2cycle_diag.csv` logs `1` holder and `10` gainers moving `> 1e-4` with Year-2 amplitude `28.8` insured, `132.1` ESI, and `$2.485M` net federal cost (`~0.2%` of this arm's `$1.33B` 10-year gap from `primary_rw`); the standalone diagnostic run log (`task-1078.log`) identified `pid = 3198702` (`f1` row `9241`) toggling across the discrete `budget_frac = 0.30` cliff (not carried as an ID column in the aggregate CSV). Both `vistnes_strict_boundB` paths are labeled **diagnostic only** and **excluded from converged sensitivity ranges**.
