@@ -770,7 +770,8 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
   }
   use_tol <- !is.null(prm$offer_outer_tol)
   max_passes <- if (use_tol) prm$offer_outer_maxit else passes
-  last_resp <- NULL; last_dv <- NULL; outer_gap <- NA_real_; outer_conv <- !use_tol
+  last_resp <- NULL; prev2_resp <- NULL; last_dv <- NULL; prev_dv <- NULL; prev_lp <- NULL; outer_gap <- NA_real_; outer_conv <- !use_tol
+  diagnostic_only <- FALSE; cycle_diag <- NULL; po_warm <- NULL; cycle_hits <- 0L
   for (pass in seq_len(max_passes)) {
     if (verbose) cat("Offer pass", pass, "computing scenario willingness to pay\n")
     w_s <- eo_wtp(S, F, V0, prm, sched_scen, phi)
@@ -797,6 +798,52 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
         if (verbose) cat(sprintf("Offer outer loop converged at pass %d (gap %.2e < %.2e)\n", pass, outer_gap, prm$offer_outer_tol))
         break
       }
+      # v0.3.10 N5 / B2: relative 2-cycle detection (gap2 < 1e-3 * outer_gap on 2 consecutive passes while outer_gap >= tol).
+      if (use_tol && pass >= 4L && !is.null(prev2_resp) && outer_gap >= prm$offer_outer_tol) {
+        g2_d <- max(abs(hd$d - prev2_resp$holders$d))
+        g2_ph <- max(abs(hd$P_eff - prev2_resp$holders$P_eff))
+        g2_g <- if (is.null(nhp)) 0 else max(abs(nhp$g - prev2_resp$gainers$g))
+        g2_pnh <- if (is.null(nhp)) 0 else max(abs(nhp$P_eff - prev2_resp$gainers$P_eff))
+        gap2 <- max(g2_d, g2_g, g2_ph, g2_pnh)
+        if (gap2 < 1e-3 * outer_gap) cycle_hits <- cycle_hits + 1L else cycle_hits <- 0L
+        if (cycle_hits >= 2L) {
+          h_diff <- abs(hd$d - last_resp$holders$d)
+          ih <- which(h_diff > 1e-4)
+          mov_h <- if (length(ih)) data.table::data.table(
+            pid = hd$pid[ih], src = hd$src[ih], row = hd$row[ih], wgt = hd$wgt[ih],
+            d_A = last_resp$holders$d[ih], d_B = hd$d[ih], diff_d = h_diff[ih]
+          ) else data.table::data.table(pid = integer(), src = character(), row = integer(), wgt = numeric(), d_A = numeric(), d_B = numeric(), diff_d = numeric())
+          mov_g <- if (!is.null(nhp)) {
+            g_diff <- abs(nhp$g - last_resp$gainers$g); ig <- which(g_diff > 1e-4)
+            if (length(ig)) data.table::data.table(
+              pid = nhp$pid[ig], src = nhp$src[ig], row = nhp$row[ig], wgt = nhp$wgt[ig],
+              g_A = last_resp$gainers$g[ig], g_B = nhp$g[ig], diff_g = g_diff[ig]
+            ) else data.table::data.table(pid = integer(), src = character(), row = integer(), wgt = numeric(), g_A = numeric(), g_B = numeric(), diff_g = numeric())
+          } else NULL
+          amp <- list(d_insured_m = NA_real_, d_esi_m = NA_real_, d_phi = NA_real_)
+          if (!is.null(prev_lp) && !is.null(lp)) {
+            unA <- lp$s_enr[group == "UN", predicted] + lp$f_enr[group == "UN", predicted]
+            unB <- prev_lp$s_enr[group == "UN", predicted] + prev_lp$f_enr[group == "UN", predicted]
+            esA <- lp$s_enr[group == "ESI", predicted] + lp$f_enr[group == "ESI", predicted]
+            esB <- prev_lp$s_enr[group == "ESI", predicted] + prev_lp$f_enr[group == "ESI", predicted]
+            amp <- list(d_insured_m = abs(unA - unB), d_esi_m = abs(esA - esB), d_phi = abs(lp$phi - prev_lp$phi))
+          }
+          cycle_diag <- list(detected = TRUE, pass = pass, outer_gap = outer_gap, gap2 = gap2,
+                             n_holders_moving = nrow(mov_h), n_gainers_moving = if (is.null(mov_g)) 0L else nrow(mov_g),
+                             holders_moving = mov_h, gainers_moving = mov_g, amplitude = amp,
+                             prev_lp = prev_lp, prev_dv = prev_dv,
+                             state_committed = "last_price_solved")
+          if (!isTRUE(prm$offer_cycle_diag)) {
+            stop(sprintf("eo_scenario: outer offer-price loop entered a 2-cycle at pass %d (gap %.2e >= tol %.2e, gap2 %.2e; %d holders, %d gainers moving >1e-4).",
+                         pass, outer_gap, prm$offer_outer_tol, gap2, cycle_diag$n_holders_moving, cycle_diag$n_gainers_moving), call. = FALSE)
+          }
+          outer_conv <- FALSE
+          diagnostic_only <- TRUE
+          warning(sprintf("eo_scenario: diagnostic 2-cycle quarantined at pass %d (gap %.2e, gap2 %.2e; %d holders, %d gainers moving >1e-4).",
+                          pass, outer_gap, gap2, cycle_diag$n_holders_moving, cycle_diag$n_gainers_moving), call. = FALSE)
+          break
+        }
+      }
     }
     if (is.null(gain)) {
       dv <- eo_drop_vectors(hd, S, F); Su <- S; Fu <- F; V0u <- V0
@@ -805,21 +852,26 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
     }
     ef <- function(S, F, prm, sched, phi) eval_both_offers(S, F, prm, sched, phi, V0u, dv)
     if (verbose) cat("Offer pass", pass, "solving the premium equilibrium\n")
-    lp <- solve_premiums(Su, Fu, prm, sched_scen, R0, verbose = verbose, eval_fun = ef, base = base, b0 = b0)
+    prev_lp <- if (pass > 1L) lp else NULL
+    lp <- solve_premiums(Su, Fu, prm, sched_scen, R0, verbose = verbose, eval_fun = ef, base = base, b0 = b0, po_warm = po_warm)
+    if (isTRUE(prm$po_warm_start) && !is.null(lp$po)) {
+      po_warm <- list(phi_std = lp$phi_std, L = lp$csr_load, L_po = lp$po$L_po)
+    }
     hist[[pass]] <- data.table::data.table(pass = pass, phi_for_wtp = tier_factor(phi)[["S"]], phi = lp$phi,
                                            holders_m = sum(hd$wgt) / 1e6, offers_lost_m = sum(hd$wgt * hd$d) / 1e6,
                                            mean_dW = sum(hd$wtp_w * hd$dW) / sum(hd$wtp_w))
     if (!is.null(gain)) hist[[pass]][, gained_m := sum(nhp$wgt * nhp$g) / 1e6]
-    last_resp <- resp; last_dv <- dv
+    prev2_resp <- last_resp; last_resp <- resp; prev_dv <- last_dv; last_dv <- dv
     phi <- if (!is.null(lp$factors)) lp$factors else lp$phi
   }
-  if (use_tol && !isTRUE(outer_conv)) {
+  if (use_tol && !isTRUE(outer_conv) && !isTRUE(diagnostic_only)) {
     stop(sprintf("eo_scenario: outer offer-price loop did not converge within %d iterations (gap %.2e >= tol %.2e).",
                  max_passes, outer_gap, prm$offer_outer_tol), call. = FALSE)
   }
   lp$holders <- last_resp$holders; lp$passes <- data.table::rbindlist(hist); lp$V0 <- V0
   lp$P_state <- last_resp$P_state; lp$P0_state <- last_resp$P0_state
   lp$outer_gap <- outer_gap; lp$outer_converged <- outer_conv
+  lp$diagnostic_only <- diagnostic_only; lp$cycle_diag <- cycle_diag
   if (!is.null(gain)) { lp$gainers <- last_resp$gainers; lp$dv <- last_dv }
   lp
 }
@@ -910,12 +962,35 @@ eo_gain_probs <- function(hd, nh, kappa, prm, dWg = NULL) {   # dWg: NULL (holde
   nh[]
 }
 
-# ---- v0.3.5 E4: Fixed-cohort 2026$ persistence path (t = 1..years) ----------------------------------------------
+# Independent ledger component extraction & residual check for score_policy() results (no balancing plug; v0.3.10 B1).
+eo_ledger_components <- function(res) {
+  led <- res$ledger
+  cy <- if (!is.null(led) && !is.null(led$cy)) led$cy else NULL
+  sum_cy <- function(pat) {
+    if (is.null(cy)) return(0)
+    idx <- grep(pat, cy$line, ignore.case = TRUE)
+    if (length(idx)) sum(as.numeric(cy$change_B[idx])) else 0
+  }
+  ptc_b <- if (!is.null(led$ptc$change$total_B)) as.numeric(led$ptc$change$total_B) else as.numeric(res$ptc$full$change_B)
+  mcd_b <- if (!is.null(led$medicaid$change_B)) as.numeric(led$medicaid$change_B) else 0
+  esi_b <- if (!is.null(led$esi$revenue_gain_B)) -as.numeric(led$esi$revenue_gain_B) else 0
+  bhp_b <- if (!is.null(led$bhp_1332)) sum(as.numeric(led$bhp_1332$change)) else sum_cy("^Basic Health Program PTC component|^Section 1332 pass-through proxy")
+  po_b <- if (!is.null(led$public_option)) sum(as.numeric(c(led$public_option$backstop_B, led$public_option$startup_B)), na.rm = TRUE) else sum_cy("^Public plan backstop|^Public plan start-up outlay")
+  fmap_b <- if (!is.null(led$fmap100$adj_total_B)) as.numeric(led$fmap100$adj_total_B) else 0
+  net_b <- as.numeric(led$net_change_B)
+  resid_b <- net_b - (ptc_b + mcd_b + esi_b + bhp_b + po_b + fmap_b)
+  list(ptc_B = ptc_b, mcd_fed_B = mcd_b, esi_excl_B = esi_b, bhp_1332_B = bhp_b,
+       po_net_B = po_b, fmap100_B = fmap_b, net_fed_B = net_b, ledger_resid_B = resid_b)
+}
+
+# ---- v0.3.5 E4 / v0.3.10 N6: Fixed-cohort 2026$ persistence paths -----------------------------------------------
 # Runs years t = 1..years carrying P_prev (from year t-1's converged P_eff) and P0_override (fixed from t=1)
 # across years on a fixed 2026 cohort. For temporary policies (policy_years < years, e.g. policy_years = 3L),
 # uses permanent kappa (offer_temp_mult = 1, offers$mode = "perm") for t <= policy_years and reverts to sched_base
 # (and no elig_modifier / no po) for t > policy_years while keeping the offer loop active to track post-expiry decay.
-eo_persistence_path <- function(base_cal, scenario_spec, years = 10L, policy_years = Inf, outer_tol = 1e-8, verbose = FALSE) {
+# reuse_inforce (v0.3.10 N6): optional prior eo_persistence_path() result from the identical permanent policy;
+# verifies identical base_cal fingerprint, prm, sched_scen, kappa, r, converged & non-diagnostic in-force years.
+eo_persistence_path <- function(base_cal, scenario_spec, years = 10L, policy_years = Inf, outer_tol = 1e-8, verbose = FALSE, reuse_inforce = NULL) {
   stopifnot(inherits(base_cal, "base_cal"), is.numeric(years), length(years) == 1L, years >= 1L)
   if (is.null(scenario_spec$offers) || identical(scenario_spec$offers$mode, "none")) {
     stop("eo_persistence_path: scenario_spec$offers$mode must not be NULL or \"none\".", call. = FALSE)
@@ -925,37 +1000,230 @@ eo_persistence_path <- function(base_cal, scenario_spec, years = 10L, policy_yea
   if (!is.null(outer_tol)) bc$prm$offer_outer_tol <- outer_tol
   # Enforce offer_temp_mult = 1 on persistence paths (no double attenuation with discounted temp kappa)
   if (!is.null(bc$prm$offer_temp_mult)) bc$prm$offer_temp_mult[] <- 1
+  mode_in <- if (!is.null(scenario_spec$offers$mode) && identical(scenario_spec$offers$mode, "kappa")) "kappa" else "perm"
+  base_sig <- list(n_s = if (!is.null(bc$S$d)) nrow(bc$S$d) else NA_integer_,
+                   n_f = if (!is.null(bc$F$fam$hiu)) nrow(bc$F$fam$hiu) else NA_integer_,
+                   phi_base = bc$phi_base, b0_L = if (!is.null(bc$b0)) bc$b0$L else NA_real_,
+                   b0_Rstd = if (!is.null(bc$b0)) bc$b0$Rstd else NA_real_)
+  meta_sig <- list(base = base_sig, prm = bc$prm, sched_scen = scenario_spec$sched_scen, offers_mode = mode_in,
+                   offers_kappa = scenario_spec$offers$kappa, po = scenario_spec$po,
+                   has_elig_mod = !is.null(scenario_spec$elig_modifier))
+  n_reuse <- 0L
+  if (!is.null(reuse_inforce)) {
+    if (!is.list(reuse_inforce) || is.null(reuse_inforce$meta) || is.null(reuse_inforce$years) || is.null(reuse_inforce$summary)) {
+      stop("eo_persistence_path: reuse_inforce must be a valid eo_persistence_path() result with $meta.", call. = FALSE)
+    }
+    if (!is.null(scenario_spec$elig_modifier)) {
+      stop("eo_persistence_path: reuse_inforce is only permitted when elig_modifier is NULL (to guarantee identical scenario eligibility).", call. = FALSE)
+    }
+    if (!identical(reuse_inforce$meta, meta_sig)) {
+      stop("eo_persistence_path: reuse_inforce metadata (base_cal, prm, sched_scen, kappa, r, po) does not match.", call. = FALSE)
+    }
+    max_in <- if (is.finite(policy_years)) as.integer(floor(policy_years)) else years
+    n_reuse <- min(max_in, length(reuse_inforce$years), years)
+    if (n_reuse > 0L) {
+      sm_r <- reuse_inforce$summary[seq_len(n_reuse)]
+      if (!all(sm_r$in_force %in% TRUE) || !all(sm_r$outer_converged %in% TRUE) || any(sm_r$diagnostic_only %in% TRUE)) {
+        stop("eo_persistence_path: reuse_inforce source years must all be in_force, converged, and non-diagnostic.", call. = FALSE)
+      }
+      if (is.null(reuse_inforce$years[[n_reuse]]$offers$P_state) || is.null(reuse_inforce$years[[1L]]$offers$P0_state)) {
+        stop("eo_persistence_path: reuse_inforce source years lack keyed P_state / P0_state.", call. = FALSE)
+      }
+    }
+  }
   P_prev <- NULL; P0_override <- NULL
   yr_res <- vector("list", years)
   rows <- vector("list", years)
+  any_diag <- FALSE
+  use_stable <- isTRUE(bc$prm$cov_stable_sum)
+  sum_fn <- if (use_stable) neumaier_sum else sum
   for (t in seq_len(years)) {
     in_force <- t <= policy_years
+    if (t <= n_reuse) {
+      res <- reuse_inforce$years[[t]]
+      P_prev <- res$offers$P_state
+      if (is.null(P0_override)) P0_override <- res$offers$P0_state
+      yr_res[[t]] <- res
+      rows[[t]] <- data.table::copy(reuse_inforce$summary[t])
+      if (isTRUE(rows[[t]]$diagnostic_only)) any_diag <- TRUE
+      next
+    }
     sp_t <- scenario_spec
     if (!in_force) {
       sp_t$sched_scen <- bc$sched_base
       sp_t$elig_modifier <- NULL
       sp_t$po <- NULL
     }
-    mode_t <- if (!is.null(sp_t$offers$mode) && identical(sp_t$offers$mode, "kappa")) "kappa" else "perm"
-    sp_t$offers <- list(mode = mode_t, kappa = sp_t$offers$kappa, P_prev = P_prev, P0_override = P0_override)
+    sp_t$offers <- list(mode = mode_in, kappa = sp_t$offers$kappa, P_prev = P_prev, P0_override = P0_override)
     if (verbose) cat(sprintf("eo_persistence_path year %d/%d (in_force=%s)\n", t, years, in_force))
     res <- score_policy(bc, sp_t)
     P_prev <- res$offers$P_state
     if (is.null(P0_override)) P0_override <- res$offers$P0_state
+    if (isTRUE(res$offers$diagnostic_only)) any_diag <- TRUE
     yr_res[[t]] <- res
     cov_tot <- res$coverage[scope == "total" & fpl_def == "fpl" & unit_set == "all" & convention == "esi_priority" & band == "ALL"]
-    get_c <- function(g) { v <- cov_tot[group == g, change]; if (length(v)) v else 0 }
+    cov_any <- res$coverage[scope == "total" & fpl_def == "fpl" & unit_set == "all" & convention == "any_source" & band == "ALL"]
+    get_c <- function(g, tab = cov_tot) { v <- tab[group == g, change]; if (length(v)) v else 0 }
+    cons_any <- sum_fn(c(get_c("UN", cov_any), get_c("MCD", cov_any), get_c("ESI", cov_any), get_c("MKT", cov_any), get_c("OFF", cov_any), -get_c("DUAL_ESI_MCD", cov_any)))
+    gained_m <- if ("gained_m" %in% names(res$offers$passes)) res$offers$passes[.N, gained_m] else 0
+    lc <- eo_ledger_components(res)
     rows[[t]] <- data.table::data.table(
       year = t, in_force = in_force,
       d_insured_m = -get_c("UN"), d_mkt_m = get_c("MKT"), d_esi_m = get_c("ESI"),
       d_mcd_m = get_c("MCD"), d_off_m = get_c("OFF"),
       offers_lost_m = res$offers$offers_lost_m,
+      offers_gained_m = gained_m,
       bench_pct = res$premiums$bench_pct,
-      net_fed_B = res$ledger$net_change_B,
+      ptc_B = lc$ptc_B, mcd_fed_B = lc$mcd_fed_B, esi_excl_B = lc$esi_excl_B,
+      bhp_1332_B = lc$bhp_1332_B, po_net_B = lc$po_net_B, fmap100_B = lc$fmap100_B,
+      net_fed_B = lc$net_fed_B,
       outer_gap = res$offers$outer_gap,
       outer_passes = nrow(res$offers$passes),
-      cov_cons_m = sum(cov_tot$change)
+      outer_converged = isTRUE(res$offers$outer_converged) && !any_diag,
+      diagnostic_only = any_diag,
+      prem_resid = if (!is.null(res$premiums$prem_resid)) as.numeric(res$premiums$prem_resid) else NA_real_,
+      prem_discontinuous = isTRUE(res$premiums$prem_discontinuous),
+      prem_jump_width = if (!is.null(res$premiums$prem_jump_width)) as.numeric(res$premiums$prem_jump_width) else NA_real_,
+      cov_cons_m = sum_fn(cov_tot$change),
+      cov_cons_any_m = cons_any,
+      ledger_resid_B = lc$ledger_resid_B
     )
   }
-  list(years = yr_res, summary = data.table::rbindlist(rows))
+  list(years = yr_res, summary = data.table::rbindlist(rows, fill = TRUE), meta = meta_sig)
+}
+
+# Exact 3-node Lagrange quadratic weights at evaluation points s_eval given distinct nodes s_nodes (length 3).
+lagrange_quad_weights <- function(s_nodes, s_eval) {
+  stopifnot(is.numeric(s_nodes), length(s_nodes) == 3L, all(is.finite(s_nodes)), length(unique(s_nodes)) == 3L)
+  stopifnot(is.numeric(s_eval), all(is.finite(s_eval)))
+  s1 <- s_nodes[1L]; s2 <- s_nodes[2L]; s3 <- s_nodes[3L]
+  w1 <- ((s_eval - s2) * (s_eval - s3)) / ((s1 - s2) * (s1 - s3))
+  w2 <- ((s_eval - s1) * (s_eval - s3)) / ((s2 - s1) * (s2 - s3))
+  w3 <- ((s_eval - s1) * (s_eval - s2)) / ((s3 - s1) * (s3 - s2))
+  cbind(w1 = w1, w2 = w2, w3 = w3)
+}
+
+# v0.3.10 N6: Option B "single-target persistence" for eo_scenario() / score_policy() (permanent policies).
+# Solves finite-year nodes (default c(1L, 5L, 10L)) directly with offer_persistence_r = r^t, P_prev = NULL,
+# offer_temp_mult = 1, permanent kappa. For scalar r in (0, 1), fits one quadratic in s_t = 1 - r^t across
+# the three nodes using identical Lagrange weights for EVERY coverage and ledger component (preserving conservation
+# and ledger identities identically without any balancing plug). Saves each node to save_dir immediately (B4).
+eo_persistence_option_b <- function(base_cal, scenario_spec, years = 10L, nodes = c(1L, 5L, 10L), outer_tol = 1e-8, verbose = FALSE, r0_ref = NULL, save_dir = NULL, tag = "eo") {
+  stopifnot(inherits(base_cal, "base_cal"), is.numeric(years), length(years) == 1L, years >= 1L)
+  years <- as.integer(years); nodes <- sort(unique(as.integer(nodes)))
+  r_base <- base_cal$prm$offer_persistence_r
+  if (is.null(r_base)) stop("eo_persistence_option_b: base_cal$prm$offer_persistence_r must be set.", call. = FALSE)
+  is_scalar_r <- length(r_base) == 1L && r_base > 0 && r_base < 1
+  if (is_scalar_r && length(nodes) != 3L) stop("eo_persistence_option_b: quadratic interpolation requires exactly 3 nodes.", call. = FALSE)
+  if (!is.null(save_dir)) dir.create(save_dir, recursive = TRUE, showWarnings = FALSE)
+  mode_in <- if (!is.null(scenario_spec$offers$mode) && identical(scenario_spec$offers$mode, "kappa")) "kappa" else "perm"
+  use_stable <- isTRUE(base_cal$prm$cov_stable_sum)
+  sum_fn <- if (use_stable) neumaier_sum else sum
+  node_res <- vector("list", length(nodes)); names(node_res) <- paste0("y", nodes)
+  node_rows <- vector("list", length(nodes))
+  for (i in seq_along(nodes)) {
+    t <- nodes[i]
+    bc_t <- base_cal
+    if (!is.null(outer_tol)) bc_t$prm$offer_outer_tol <- outer_tol
+    if (!is.null(bc_t$prm$offer_temp_mult)) bc_t$prm$offer_temp_mult[] <- 1
+    bc_t$prm$offer_persistence_r <- r_base^t
+    sp_t <- scenario_spec
+    sp_t$offers <- list(mode = mode_in, kappa = sp_t$offers$kappa, P_prev = NULL, P0_override = NULL)
+    if (verbose) cat(sprintf("eo_persistence_option_b node year %d (r^t = %s)\n", t, paste(format(r_base^t, digits = 6), collapse = ",")))
+    t0 <- proc.time()[["elapsed"]]
+    res <- score_policy(bc_t, sp_t)
+    el <- proc.time()[["elapsed"]] - t0
+    node_res[[i]] <- res
+    cov_tot <- res$coverage[scope == "total" & fpl_def == "fpl" & unit_set == "all" & convention == "esi_priority" & band == "ALL"]
+    cov_any <- res$coverage[scope == "total" & fpl_def == "fpl" & unit_set == "all" & convention == "any_source" & band == "ALL"]
+    get_c <- function(g, tab = cov_tot) { v <- tab[group == g, change]; if (length(v)) v else 0 }
+    cons_any <- sum_fn(c(get_c("UN", cov_any), get_c("MCD", cov_any), get_c("ESI", cov_any), get_c("MKT", cov_any), get_c("OFF", cov_any), -get_c("DUAL_ESI_MCD", cov_any)))
+    gained_m <- if ("gained_m" %in% names(res$offers$passes)) res$offers$passes[.N, gained_m] else 0
+    lc <- eo_ledger_components(res)
+    po_ok <- if (!is.null(res$public_option)) isTRUE(res$public_option$converged) && !isTRUE(res$public_option$any_cap_hit) else !isTRUE(res$premiums$any_cap_hit)
+    row_i <- data.table::data.table(
+      year = t, s = if (is_scalar_r) 1 - r_base^t else NA_real_, node_type = "solved",
+      d_insured_m = -get_c("UN"), d_mkt_m = get_c("MKT"), d_esi_m = get_c("ESI"),
+      d_mcd_m = get_c("MCD"), d_off_m = get_c("OFF"),
+      offers_lost_m = res$offers$offers_lost_m, offers_gained_m = gained_m,
+      bench_pct = res$premiums$bench_pct,
+      ptc_B = lc$ptc_B, mcd_fed_B = lc$mcd_fed_B, esi_excl_B = lc$esi_excl_B,
+      bhp_1332_B = lc$bhp_1332_B, po_net_B = lc$po_net_B, fmap100_B = lc$fmap100_B,
+      net_fed_B = lc$net_fed_B,
+      outer_gap = res$offers$outer_gap, outer_passes = nrow(res$offers$passes),
+      outer_converged = isTRUE(res$offers$outer_converged),
+      inner_health_ok = po_ok,
+      prem_resid = if (!is.null(res$premiums$prem_resid)) as.numeric(res$premiums$prem_resid) else NA_real_,
+      prem_discontinuous = isTRUE(res$premiums$prem_discontinuous),
+      prem_jump_width = if (!is.null(res$premiums$prem_jump_width)) as.numeric(res$premiums$prem_jump_width) else NA_real_,
+      cov_cons_m = sum_fn(cov_tot$change), cov_cons_any_m = cons_any,
+      ledger_resid_B = lc$ledger_resid_B,
+      elapsed_s = el
+    )
+    node_rows[[i]] <- row_i
+    if (!is.null(save_dir)) {
+      saveRDS(list(node = t, res = res, row = row_i), file.path(save_dir, sprintf("%s_optb_y%d.rds", tag, t)))
+      data.table::fwrite(data.table::rbindlist(node_rows[seq_len(i)]), file.path(save_dir, sprintf("%s_optb_nodes_partial.csv", tag)))
+    }
+  }
+  nd <- data.table::rbindlist(node_rows)
+  interp_cols <- c("d_insured_m", "d_mkt_m", "d_esi_m", "d_mcd_m", "d_off_m",
+                   "offers_lost_m", "offers_gained_m", "bench_pct",
+                   "ptc_B", "mcd_fed_B", "esi_excl_B", "bhp_1332_B", "po_net_B", "fmap100_B", "net_fed_B")
+  solved_checks <- list(
+    all_finite = all(vapply(interp_cols, function(cl) all(is.finite(nd[[cl]])), logical(1))),
+    outer_converged = all(nd$outer_converged %in% TRUE),
+    inner_health_ok = all(nd$inner_health_ok %in% TRUE),
+    no_prem_jump = !any(nd$prem_discontinuous %in% TRUE),
+    cov_cons_1e12 = all(is.finite(nd$cov_cons_m) & abs(nd$cov_cons_m) < 1e-12),
+    cov_cons_any_1e12 = all(is.finite(nd$cov_cons_any_m) & abs(nd$cov_cons_any_m) < 1e-12),
+    ledger_resid_1e9 = all(is.finite(nd$ledger_resid_B) & abs(nd$ledger_resid_B) < 1e-9)
+  )
+  if (!is_scalar_r) {
+    return(list(nodes = node_res, node_table = nd, summary = nd, interpolated = FALSE, oos_r0 = NULL,
+                checks_pass = all(unlist(solved_checks)), check_details = solved_checks))
+  }
+  s_nodes <- 1 - r_base^nodes
+  yrs <- seq_len(years); s_all <- 1 - r_base^yrs
+  W <- lagrange_quad_weights(s_nodes, s_all)
+  M <- as.matrix(nd[, interp_cols, with = FALSE])
+  out_mat <- W %*% M
+  sm <- data.table::data.table(year = yrs, s = s_all,
+                               node_type = ifelse(yrs %in% nodes, "solved", "interpolated_single_target"))
+  for (j in seq_along(interp_cols)) sm[, (interp_cols[j]) := out_mat[, j]]
+  # Exact conservation & ledger identity check on interpolated rows using identical Lagrange weights (no plug)
+  sm[, `:=`(outer_gap = NA_real_, outer_passes = NA_integer_, outer_converged = NA, inner_health_ok = NA,
+            prem_resid = NA_real_, prem_discontinuous = NA, prem_jump_width = NA_real_,
+            cov_cons_m = -d_insured_m + d_mkt_m + d_esi_m + d_mcd_m + d_off_m,
+            cov_cons_any_m = NA_real_,
+            ledger_resid_B = net_fed_B - (ptc_B + mcd_fed_B + esi_excl_B + bhp_1332_B + po_net_B + fmap100_B),
+            elapsed_s = NA_real_)]
+  for (i in seq_along(nodes)) {
+    k <- which(sm$year == nodes[i])
+    sm[k, `:=`(outer_gap = nd$outer_gap[i], outer_passes = nd$outer_passes[i],
+               outer_converged = nd$outer_converged[i], inner_health_ok = nd$inner_health_ok[i],
+               prem_resid = nd$prem_resid[i], prem_discontinuous = nd$prem_discontinuous[i],
+               prem_jump_width = nd$prem_jump_width[i],
+               cov_cons_m = nd$cov_cons_m[i], cov_cons_any_m = nd$cov_cons_any_m[i],
+               ledger_resid_B = nd$ledger_resid_B[i], elapsed_s = nd$elapsed_s[i])]
+  }
+  interp_checks <- list(
+    interp_cov_cons_1e11 = all(is.finite(sm$cov_cons_m) & abs(sm$cov_cons_m) < 1e-11),
+    interp_ledger_resid_1e9 = all(is.finite(sm$ledger_resid_B) & abs(sm$ledger_resid_B) < 1e-9)
+  )
+  all_checks <- c(solved_checks, interp_checks)
+  oos_r0 <- NULL
+  if (!is.null(r0_ref)) {
+    w1 <- lagrange_quad_weights(s_nodes, 1)
+    pred_s1 <- drop(w1 %*% M)
+    names(pred_s1) <- interp_cols
+    oos_r0 <- data.table::data.table(
+      metric = c("offers_lost_m", "d_insured_m", "d_esi_m", "bench_pct", "net_fed_B"),
+      quad_at_s1 = unname(pred_s1[c("offers_lost_m", "d_insured_m", "d_esi_m", "bench_pct", "net_fed_B")]),
+      actual_r0 = c(r0_ref$offers_lost_m, r0_ref$d_insured_m, r0_ref$d_esi_m, r0_ref$bench_pct, r0_ref$net_fed_B)
+    )
+    oos_r0[, diff := quad_at_s1 - actual_r0]
+  }
+  list(nodes = node_res, node_table = nd, summary = sm[], interpolated = TRUE, s_nodes = s_nodes, oos_r0 = oos_r0,
+       checks_pass = all(unlist(all_checks)), check_details = all_checks)
 }

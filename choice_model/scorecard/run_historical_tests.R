@@ -21,8 +21,19 @@ for (f in sort(list.files(file.path(root, "choice_model/R"), pattern = "^[0-9].*
 
 args <- commandArgs(TRUE)
 cfg_arg <- grep("^--config=", args, value = TRUE)
-cfg_path <- if (length(cfg_arg)) sub("^--config=", "", cfg_arg[1]) else "choice_model/config/v02_literature.R"
+if (!length(cfg_arg) || !nzchar(sub("^--config=", "", cfg_arg[1]))) {
+  stop("run_historical_tests.R requires --config=<path> (e.g. --config=choice_model/config/v0310_literature.R).", call. = FALSE)
+}
+cfg_path <- sub("^--config=", "", cfg_arg[1])
 args <- setdiff(args, cfg_arg)
+out_arg <- grep("^--out=", args, value = TRUE)
+args <- setdiff(args, out_arg)
+out_csv <- if (length(out_arg)) sub("^--out=", "", out_arg[1]) else if (length(args)) args[1] else NULL
+if (is.null(out_csv) || !nzchar(out_csv)) {
+  stop("run_historical_tests.R requires --out=<csv> (or positional output CSV path; prevents overwriting locked v0.2 outputs).", call. = FALSE)
+}
+dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
+cat(sprintf("[%s] Config: %s | Out: %s\n", format(Sys.time(), "%H:%M:%S"), cfg_path, out_csv))
 prm <- cm_params_from_config(cfg_path)
 sch <- applicable_pct_schedules()
 bf  <- cm_base_file(root, prm$base_file)
@@ -193,7 +204,6 @@ rows[[5]] <- data.table(
 )
 
 out <- rbindlist(rows)
-out_csv <- if (length(args)) args[1] else "results/scorecard_v02/historical_tests.csv"
 fwrite(out, out_csv)
 cat("\nSaved", out_csv, "\n")
 print(out[, .(test_id, d_insured_m = round(d_insured_m, 3), d_mcd_m = round(d_mcd_m, 3),

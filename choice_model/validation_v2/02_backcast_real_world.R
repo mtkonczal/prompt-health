@@ -28,8 +28,12 @@ args <- setdiff(args, "--first-stage")
 person_level_out <- "--person-level" %in% args
 args <- setdiff(args, "--person-level")
 cfg_arg <- grep("^--config=", args, value = TRUE)
-config <- if (length(cfg_arg)) sub("^--config=", "", cfg_arg[1]) else "choice_model/config/v02_literature.R"
+if (!length(cfg_arg) || !nzchar(sub("^--config=", "", cfg_arg[1]))) {
+  stop("02_backcast_real_world.R requires --config=<path> (Usage: Rscript 02_backcast_real_world.R OUTPUT_DIR --config=PATH [--first-stage] [--post-revision]).", call. = FALSE)
+}
+config <- sub("^--config=", "", cfg_arg[1])
 args <- setdiff(args, cfg_arg)
+cat(sprintf("Config: %s\n", config))
 post_rev <- "--post-revision" %in% args
 args <- setdiff(args, "--post-revision")
 if (use_option_a) {

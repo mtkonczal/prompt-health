@@ -1,0 +1,7 @@
+quantity,value
+model_R0_total_claims_over_prem1,1.015539
+model_Rstd0_standard_claims_over_prem1,0.904322
+model_base_silver_csr_load_L0,0.251594
+model_csr_share_of_total_claims,0.1095
+cms_urr_reference_mlr_loss_ratio,0.842000
+cancellation_note,"Common multiplicative claims scaling cancels identically in R/R0 = Rstd/Rstd0 at fixed choices (10_premium_loop.R:158,266); R0=1.016 includes CSR-enhanced claims divided by factor-1 unadjusted premiums while CMS URR 0.842 is paid claims over earned risk-adjusted premium net of taxes/fees."

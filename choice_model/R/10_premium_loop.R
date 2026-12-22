@@ -148,10 +148,11 @@ eval_both <- function(S, F, prm, sched, phi) {
 # solve_premiums_silver().
 # b0 (projection years, session 12): the base year's silver_components(),
 # passed instead of base when the anchor is an earlier year's base evaluation.
-solve_premiums <- function(S, F, prm, sched, R0, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = TRUE, eval_fun = eval_both, base = NULL, b0 = NULL, ...) {
+solve_premiums <- function(S, F, prm, sched, R0, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = TRUE, eval_fun = eval_both, base = NULL, b0 = NULL, po_warm = NULL, ...) {
+  tol_use <- if (!is.null(prm$prem_root_tol)) prm$prem_root_tol else tol
   if (isTRUE(prm$silver_load)) {
     if (is.null(base) && is.null(b0)) stop("Silver-only CSR loading needs the base evaluation: pass base = eval_both(...).", call. = FALSE)
-    return(solve_premiums_silver(S, F, prm, sched, base, tol = tol, lower = lower, upper = upper, verbose = verbose, eval_fun = eval_fun, b0 = b0))
+    return(solve_premiums_silver(S, F, prm, sched, base, tol = tol_use, lower = lower, upper = upper, verbose = verbose, eval_fun = eval_fun, b0 = b0, po_warm = po_warm))
   }
   g <- function(phi) {
     e <- eval_fun(S, F, prm, sched, phi)
@@ -162,9 +163,9 @@ solve_premiums <- function(S, F, prm, sched, R0, tol = 1e-5, lower = 0.6, upper 
   while (glo < 0 && lower > 0.2) { lower <- lower - 0.2; glo <- g(lower) }
   while (ghi > 0 && upper < 2) { upper <- upper + 0.2; ghi <- g(upper) }
   if (sign(glo) == sign(ghi)) stop("Premium loop: no root bracketed.", call. = FALSE)
-  r <- stats::uniroot(g, c(lower, upper), f.lower = glo, f.upper = ghi, tol = tol)
+  r <- stats::uniroot(g, c(lower, upper), f.lower = glo, f.upper = ghi, tol = tol_use)
   e <- eval_fun(S, F, prm, sched, r$root)
-  e$phi <- r$root; e$iterations <- r$iter; e
+  e$phi <- r$root; e$iterations <- r$iter; e$prem_resid <- e$R / R0 - r$root; e
 }
 
 # ---- Silver-only CSR loading (owner decision D11; built session 9, 2026-11-26) ----------------
@@ -243,21 +244,29 @@ silver_components <- function(S, F, e) {
   list(Rstd = std / e$prem1, L = (e$claims - std) / silver_prem)
 }
 
-solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = TRUE, eval_fun = eval_both, b0 = NULL) {
+solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = TRUE, eval_fun = eval_both, b0 = NULL, po_warm = NULL) {
+  tol_use <- if (!is.null(prm$prem_root_tol)) prm$prem_root_tol else tol
   if (!is.null(S$po) && po_active(S$po))   # public option: separate private / public silver loads (R/28)
-    return(solve_premiums_silver_po(S, F, prm, sched, base, tol = tol, lower = lower, upper = upper, verbose = verbose, b0 = b0,
-                                    eval_fun = if (identical(eval_fun, eval_both)) NULL else eval_fun))
+    return(solve_premiums_silver_po(S, F, prm, sched, base, tol = tol_use, lower = lower, upper = upper, verbose = verbose, b0 = b0,
+                                    eval_fun = if (identical(eval_fun, eval_both)) NULL else eval_fun, po_warm = po_warm))
   if (is.null(b0)) b0 <- silver_components(S, F, base)
-  L <- b0$L; last <- NULL
+  inner_tol <- if (!is.null(prm$prem_inner_tol)) prm$prem_inner_tol else 1e-8
+  inner_maxit <- if (!is.null(prm$prem_inner_tol)) 80L else 30L
+  strict_inner <- !is.null(prm$prem_inner_tol)
+  L <- b0$L; last <- NULL; any_cap_hit <- FALSE
   fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)
   g <- function(phis) {
     done <- FALSE
-    for (it in 1:30) {                     # inner fixed point for the silver load at this index rate
+    for (it in seq_len(inner_maxit)) {     # inner fixed point for the silver load at this index rate
       e <- eval_fun(S, F, prm, sched, fac(phis, L)); cp <- silver_components(S, F, e)
-      gap <- abs(cp$L - L); done <- gap < 1e-8; L <<- cp$L
+      gap <- abs(cp$L - L); done <- gap < inner_tol; L <<- cp$L
       if (done) break
     }
-    if (!done) warning(sprintf("solve_premiums_silver: inner CSR load loop did not converge in 30 iterations at phi_std=%.5f (gap %.2e).", phis, gap), call. = FALSE)
+    if (!done) {
+      any_cap_hit <<- TRUE
+      msg <- sprintf("solve_premiums_silver: inner CSR load loop did not converge in %d iterations at phi_std=%.5f (gap %.2e).", inner_maxit, phis, gap)
+      if (strict_inner) stop(msg, call. = FALSE) else warning(msg, call. = FALSE)
+    }
     if (verbose) cat(sprintf("  silver loop: phi_std %.5f, load %.4f (base %.4f) -> Rstd/Rstd0 %.5f\n", phis, L, b0$L, cp$Rstd / b0$Rstd))
     cp$Rstd / b0$Rstd - phis
   }
@@ -265,10 +274,50 @@ solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.
   while (glo < 0 && lower > 0.2) { lower <- lower - 0.2; glo <- g(lower) }
   while (ghi > 0 && upper < 2) { upper <- upper + 0.2; ghi <- g(upper) }
   if (sign(glo) == sign(ghi)) stop("Silver loop: no root bracketed.", call. = FALSE)
-  r <- stats::uniroot(g, c(lower, upper), f.lower = glo, f.upper = ghi, tol = tol)
-  g(r$root)                                # settle L at the root
-  f <- fac(r$root, L)
+  r <- stats::uniroot(g, c(lower, upper), f.lower = glo, f.upper = ghi, tol = tol_use)
+  phi_pick <- r$root
+  g(phi_pick)                              # settle L at the root
+  f <- fac(phi_pick, L)
   e <- eval_fun(S, F, prm, sched, f)
-  e$phi <- f[["S"]]; e$phi_std <- r$root; e$csr_load <- L; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- r$iter
+  cp_final <- silver_components(S, F, e)
+  res_root <- cp_final$Rstd / b0$Rstd - phi_pick
+  inner_gap_final <- abs(cp_final$L - L)
+  prem_disc <- FALSE; prem_jump_width <- NA_real_
+  if (strict_inner) {
+    if (!is.finite(inner_gap_final) || inner_gap_final >= inner_tol) {
+      stop(sprintf("solve_premiums_silver: post-root inner_gap check failed (inner_gap=%.2e >= %.2e).", inner_gap_final, inner_tol), call. = FALSE)
+    }
+    if (!is.finite(res_root)) {
+      stop("solve_premiums_silver: post-root residual is non-finite.", call. = FALSE)
+    }
+    if (abs(res_root) > 1e-6) {
+      eps <- max(4 * r$estim.prec, 1e-8)
+      g_m <- g(r$root - eps); g_p <- g(r$root + eps)
+      if (is.finite(r$estim.prec) && r$estim.prec <= max(10 * tol_use, 1e-9) &&
+          is.finite(g_m) && is.finite(g_p) && (g_m * g_p <= 0) && abs(res_root) < 1e-2 && abs(g_p - g_m) < 1e-2) {
+        prem_disc <- TRUE; prem_jump_width <- abs(g_p - g_m)
+        cand_phi <- c(r$root - eps, r$root, r$root + eps)
+        cand_g <- c(g_m, res_root, g_p)
+        phi_pick <- cand_phi[which.min(abs(cand_g))]
+        g(phi_pick)
+        f <- fac(phi_pick, L)
+        e <- eval_fun(S, F, prm, sched, f)
+        cp_final <- silver_components(S, F, e)
+        res_root <- cp_final$Rstd / b0$Rstd - phi_pick
+        inner_gap_final <- abs(cp_final$L - L)
+        if (!is.finite(inner_gap_final) || inner_gap_final >= inner_tol || !is.finite(res_root) || abs(res_root) >= 1e-2) {
+          stop(sprintf("solve_premiums_silver: post-jump check failed (prem_resid=%.2e, inner_gap=%.2e >= %.2e).", res_root, inner_gap_final, inner_tol), call. = FALSE)
+        }
+        warning(sprintf("solve_premiums_silver: bracketed discrete jump at phi_std=%.8f (prem_resid=%.2e, jump=%.2e, estim.prec=%.2e).",
+                        phi_pick, res_root, prem_jump_width, r$estim.prec), call. = FALSE)
+      } else {
+        stop(sprintf("solve_premiums_silver: post-root residual check failed (prem_resid=%.2e, inner_gap=%.2e, estim.prec=%.2e).",
+                     res_root, inner_gap_final, r$estim.prec), call. = FALSE)
+      }
+    }
+  }
+  e$phi <- f[["S"]]; e$phi_std <- phi_pick; e$csr_load <- L; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- r$iter
+  e$prem_resid <- res_root; e$inner_gap <- inner_gap_final; e$any_cap_hit <- any_cap_hit
+  e$prem_discontinuous <- prem_disc; e$prem_jump_width <- prem_jump_width
   e
 }

@@ -500,6 +500,47 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
 }
 
 # ---- 3. Reporting helpers ------------------------------------------------------------------------------------
+# Neumaier compensated summation (v0.3.10 N1): eliminates O(N * eps) drift on arm64 without any residual plug.
+neumaier_sum <- function(x, block = 64L) {
+  n <- length(x)
+  if (n == 0L) return(0)
+  if (n <= 512L) {
+    s <- 0; c_err <- 0
+    for (i in seq_len(n)) {
+      xi <- x[i]; t <- s + xi
+      if (abs(s) >= abs(xi)) c_err <- c_err + ((s - t) + xi) else c_err <- c_err + ((xi - t) + s)
+      s <- t
+    }
+    return(s + c_err)
+  }
+  s <- 0; c_err <- 0
+  starts <- seq.int(1L, n, by = block)
+  for (st in starts) {
+    en <- min(st + block - 1L, n)
+    xi <- sum(x[st:en])
+    t <- s + xi
+    if (abs(s) >= abs(xi)) c_err <- c_err + ((s - t) + xi) else c_err <- c_err + ((xi - t) + s)
+    s <- t
+  }
+  s + c_err
+}
+
+neumaier_colsums <- function(M, block = 64L) {
+  n <- nrow(M); k <- ncol(M)
+  if (n == 0L) return(stats::setNames(numeric(k), colnames(M)))
+  s <- numeric(k); c_err <- numeric(k)
+  starts <- seq.int(1L, n, by = block)
+  for (st in starts) {
+    en <- min(st + block - 1L, n)
+    x <- colSums(M[st:en, , drop = FALSE])
+    t <- s + x
+    hi <- abs(s) >= abs(x)
+    c_err <- c_err + ifelse(hi, (s - t) + x, (x - t) + s)
+    s <- t
+  }
+  stats::setNames(s + c_err, colnames(M))
+}
+
 # Family group persons (millions) per HIU for an evaluation's probabilities fP, in BOTH counting conventions (reporting only):
 #   esi_priority: the model's convention (a cover-D child counts as ESI only; tc$W), columns UN, MCD, ESI, MKT, OFF;
 #   any_source:   CBO's convention (a person with several sources counts in each): the D children also count in MCD, and the memo
@@ -521,7 +562,7 @@ p2_family_groups <- function(F, fP, fk = NULL) {
 # what the shifter cells use). unit_set: "all", "changed_only" (units whose eligibility columns changed) and "unchanged_spillover"
 # (units whose eligibility did not change; their coverage moves through premiums and offers). convention: "esi_priority" (the model's
 # old count) and "any_source" (headline; people with two sources count in both, with the DUAL_ESI_MCD memo group; singles have no duals).
-p2_coverage <- function(S, F, e, chg_s = NULL, chg_h = NULL) {
+p2_coverage <- function(S, F, e, chg_s = NULL, chg_h = NULL, stable_sum = FALSE) {
   gs <- cbind(UN = e$sP[, "UN"], MCD = e$sP[, "MCD"], ESI = e$sP[, "ESI"], MKT = rowSums(e$sP[, c("mB", "mS", "mG")]), OFF = rowSums(e$sP[, c("oB", "oS", "oG")]))
   if ("PAR" %in% colnames(e$sP)) gs <- cbind(gs, PAR = e$sP[, "PAR"])      # Route S: PAR on its own line beside ESI (never inside ESI)
   gs <- gs * (S$d$wgt / 1e6)
@@ -531,18 +572,43 @@ p2_coverage <- function(S, F, e, chg_s = NULL, chg_h = NULL) {
   if (is.null(chg_s)) chg_s <- rep(FALSE, nrow(gs)); if (is.null(chg_h)) chg_h <- rep(FALSE, nrow(hu))
   if (length(chg_s) != nrow(gs) || length(chg_h) != nrow(hu)) stop("p2_coverage: the unit-set masks do not match the rows of the evaluation (split vs unsplit singles?).", call. = FALSE)
   sets <- list(all = list(s = rep(TRUE, nrow(gs)), f = rep(TRUE, nrow(hu))), changed_only = list(s = chg_s, f = chg_h), unchanged_spillover = list(s = !chg_s, f = !chg_h))
-  one <- function(scope, G, fc, fa, mask, set) data.table::rbindlist(lapply(c("fpl", "fpl_cell"), function(def) {
-    b <- p2_band(if (def == "fpl_cell") fc else fa)[mask]; G <- G[mask, , drop = FALSE]
-    long <- data.table::data.table(band = rep(b, ncol(G)), group = rep(colnames(G), each = nrow(G)), millions = as.vector(G))
-    r <- long[, .(millions = sum(millions)), by = .(band, group)]
-    r <- rbind(r, long[, .(band = "ALL", millions = sum(millions)), by = group], use.names = TRUE)
-    r[, `:=`(scope = scope, fpl_def = def, unit_set = set)]
-    r }))
+  one <- if (isTRUE(stable_sum)) {
+    function(scope, G, fc, fa, mask, set) data.table::rbindlist(lapply(c("fpl", "fpl_cell"), function(def) {
+      b <- p2_band(if (def == "fpl_cell") fc else fa)[mask]; Gm <- G[mask, , drop = FALSE]
+      gnames <- colnames(Gm)
+      bnames <- unique(b)
+      if (!length(bnames)) {
+        r <- data.table::data.table(band = rep("ALL", length(gnames)), group = gnames, millions = 0)
+      } else {
+        rows_b <- lapply(bnames, function(bn) {
+          idx <- which(b == bn)
+          cs <- neumaier_colsums(Gm[idx, , drop = FALSE])
+          data.table::data.table(band = bn, group = gnames, millions = unname(cs))
+        })
+        rb <- data.table::rbindlist(rows_b, use.names = TRUE)
+        all_vals <- vapply(gnames, function(gn) neumaier_sum(rb[group == gn, millions]), numeric(1))
+        r <- rbind(rb, data.table::data.table(band = "ALL", group = gnames, millions = unname(all_vals)), use.names = TRUE)
+      }
+      r[, `:=`(scope = scope, fpl_def = def, unit_set = set)]
+      r }))
+  } else {
+    function(scope, G, fc, fa, mask, set) data.table::rbindlist(lapply(c("fpl", "fpl_cell"), function(def) {
+      b <- p2_band(if (def == "fpl_cell") fc else fa)[mask]; G <- G[mask, , drop = FALSE]
+      long <- data.table::data.table(band = rep(b, ncol(G)), group = rep(colnames(G), each = nrow(G)), millions = as.vector(G))
+      r <- long[, .(millions = sum(millions)), by = .(band, group)]
+      r <- rbind(r, long[, .(band = "ALL", millions = sum(millions)), by = group], use.names = TRUE)
+      r[, `:=`(scope = scope, fpl_def = def, unit_set = set)]
+      r }))
+  }
   conv <- function(cv) {
     G_f <- fg[[cv]]; G_s <- if (cv == "any_source") cbind(gs, DUAL_ESI_MCD = 0) else gs
     out <- data.table::rbindlist(lapply(names(sets), function(nm) {
       s <- one("singles", G_s, S$d$fpl_cell, S$d$fpl, sets[[nm]]$s, nm); f <- one("families", G_f, hu$fpl_cell, hu$fpl, sets[[nm]]$f, nm)
-      tot <- rbind(s, f)[, .(millions = sum(millions)), by = .(band, group, fpl_def, unit_set)][, scope := "total"]
+      tot <- if (isTRUE(stable_sum)) {
+        rbind(s, f)[, .(millions = neumaier_sum(millions)), by = .(band, group, fpl_def, unit_set)][, scope := "total"]
+      } else {
+        rbind(s, f)[, .(millions = sum(millions)), by = .(band, group, fpl_def, unit_set)][, scope := "total"]
+      }
       rbind(s, f, tot, use.names = TRUE) }))
     # Fill empty band x group cells with 0 so base and scenario tables line up.
     grid <- data.table::CJ(scope = c("singles", "families", "total"), fpl_def = c("fpl", "fpl_cell"), band = c("0-50", "50-100", "100-138", "138-200", "200+", "NA", "ALL"),
@@ -709,7 +775,8 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
       dv <- e$dv; S <- gain$S; F <- gain$F; V0 <- gain$V0; ss$S <- S; ss$F <- F; ss$V0 <- V0
     }
     offers <- list(mode = mode, kappa = kappa, offers_lost_m = e$passes[.N, offers_lost_m], passes = e$passes, drop_vectors = dv,
-                   P_state = e$P_state, P0_state = e$P0_state, outer_gap = e$outer_gap, outer_converged = e$outer_converged)
+                   P_state = e$P_state, P0_state = e$P0_state, outer_gap = e$outer_gap, outer_converged = e$outer_converged,
+                   diagnostic_only = isTRUE(e$diagnostic_only), cycle_diag = e$cycle_diag)
   }
   par_iter <- NULL                                                            # Route S (pre-declared): one pass of P_scen at the solved factors; adopted only if the PAR -> MCD flow moves > 2 percent
   if (cm_par_on(ss$S$d) && identical(prm$sg_par_p, "scenario") && sp$premium_loop == "solve") {
@@ -720,8 +787,9 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
   fb <- base_cal$factors_base
   ptc_full_scen <- tk("ptc_full", proj_ptc_full(S, F, prm, V0, sched_scen, fac, dv))
   ptc_own_scen <- p2_ptc_own_mkt(S, F, e, fac)
-  cov_scen <- tk("coverage", p2_coverage(S, F, e, ss$chg_s, ss$chg_h))
-  cov_base <- p2_coverage(base_cal$S, base_cal$F, be, if (cm_par_on(S$d)) ss$par$chg_s0 else ss$chg_s, ss$chg_h)            # same unit sets, base evaluation (Route S: the UNSPLIT mask)
+  use_stable <- isTRUE(prm$cov_stable_sum)
+  cov_scen <- tk("coverage", p2_coverage(S, F, e, ss$chg_s, ss$chg_h, stable_sum = use_stable))
+  cov_base <- p2_coverage(base_cal$S, base_cal$F, be, if (cm_par_on(S$d)) ss$par$chg_s0 else ss$chg_s, ss$chg_h, stable_sum = use_stable)            # same unit sets, base evaluation (Route S: the UNSPLIT mask)
   cov <- merge(cov_base[, .(scope, fpl_def, unit_set, convention, band, group, base = millions)], cov_scen[, .(scope, fpl_def, unit_set, convention, band, group, scen = millions)],
                by = c("scope", "fpl_def", "unit_set", "convention", "band", "group"), all = TRUE)
   cov[is.na(base), base := 0][is.na(scen), scen := 0][, change := scen - base]
@@ -740,7 +808,10 @@ score_policy <- function(base_cal, scenario_spec, include = character(0)) {
                           "convention: any_source (headline; a person with ESI and Medicaid counts in both, memo group DUAL_ESI_MCD; ESI+MCD+MKT+OFF+UN-DUAL = persons) and esi_priority (the model's old count)."),
     held_constant = base_cal$held_constant,
     premiums = list(factors_base = fb, factors_scen = fac, bench_pct = 100 * (unname(fac[["S"]]) / unname(fb[["S"]]) - 1),
-                    csr_load = e$csr_load, phi_std = e$phi_std, iterations = e$iterations),
+                    csr_load = e$csr_load, phi_std = e$phi_std, iterations = e$iterations,
+                    prem_resid = e$prem_resid, any_cap_hit = isTRUE(e$any_cap_hit),
+                    prem_discontinuous = isTRUE(e$prem_discontinuous),
+                    prem_jump_width = if (!is.null(e$prem_jump_width)) e$prem_jump_width else NA_real_),
     offers = offers,
     ledger = led,
     ptc = list(full = list(base_B = base_cal$base_ptc_full$B, scen_B = ptc_full_scen$B, change_B = ptc_full_scen$B - base_cal$base_ptc_full$B,

@@ -148,8 +148,8 @@ run_inner_pair <- function(S_p, F_p, prm_base, phi_pts, eval_fn = NULL, b0 = b0_
       for (it in seq_len(500L)) {
         e <- eval_fn(S_po, F_po, prm_base, sched, fac(phis, L, Lq)); cp <- silver_components_po(S_po, F_po, e)
         gap <- max(abs(cp$L - L), abs(cp$L_po - Lq)); done <- gap < po_d$inner_tol
-        L <- L + po_d$damp * (cp$L - L); Lq <- Lq + po_d$damp * (cp$L_po - Lq)
         if (done) break
+        L <- L + po_d$damp * (cp$L - L); Lq <- Lq + po_d$damp * (cp$L_po - Lq)
       }
       e_chk <- eval_fn(S_po, F_po, prm_base, sched, fac(phis, L, Lq)); cp_chk <- silver_components_po(S_po, F_po, e_chk)
       raw_L <- abs(cp_chk$L - L); raw_Lq <- abs(cp_chk$L_po - Lq)

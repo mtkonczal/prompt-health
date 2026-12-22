@@ -531,7 +531,20 @@ cm_params <- function(preset = c("v02"), ...) {
     po_employer_access = "none",
     po_inertia_y1 = 1,
     # v0.3 Public Option inner CSR loop solver: "damped" (default, bit-identical to v0.2.5) or "anderson" (safeguarded 2-D Anderson acceleration).
-    po_solver = "damped"
+    po_solver = "damped",
+    # ---- v0.3.10 numerical & solver switches (all inert by default; v0.2/v0.3/v0.3.5 bit-identical when OFF) ----
+    # cov_stable_sum: TRUE uses Neumaier compensated summation in p2_coverage() (band, ALL, and total sums) and conservation checks.
+    cov_stable_sum = FALSE,
+    # prem_root_tol: NULL (legacy uniroot tol: 1e-5 in 10/28, 1e-7 in 26) or positive numeric (1e-10 in v0.3.10).
+    prem_root_tol = NULL,
+    # prem_inner_tol: NULL (legacy inner CSR load tol) or positive numeric (1e-11 in v0.3.10; raises inner caps & errors on cap hit).
+    prem_inner_tol = NULL,
+    # po_fast_cache: TRUE enables per-solve price-invariant caching in 28_public_option.R (never attached to base_cal).
+    po_fast_cache = FALSE,
+    # po_warm_start: TRUE warm-starts (L, L_po) and narrows phi_std bracket across outer passes in 28_public_option.R.
+    po_warm_start = FALSE,
+    # offer_cycle_diag: FALSE (default; stop on outer non-convergence/2-cycle) or TRUE (diagnostic sensitivities only: capture 2-cycle & quarantine).
+    offer_cycle_diag = FALSE
   )
   # Overrides: validated against the field names above, then applied.
   unknown <- setdiff(names(ov), names(prm))
@@ -562,7 +575,13 @@ cm_params <- function(preset = c("v02"), ...) {
             is.numeric(prm$offer_outer_maxit), length(prm$offer_outer_maxit) == 1L, is.finite(prm$offer_outer_maxit), prm$offer_outer_maxit >= 1, prm$offer_outer_maxit == round(prm$offer_outer_maxit),
             is.null(prm$esi_contrib_growth_2026) || (is.numeric(prm$esi_contrib_growth_2026) && length(prm$esi_contrib_growth_2026) == 2L && identical(names(prm$esi_contrib_growth_2026), c("single", "family")) && all(is.finite(prm$esi_contrib_growth_2026)) && all(prm$esi_contrib_growth_2026 > 0)),
             is.character(prm$mbi_av_basis), length(prm$mbi_av_basis) == 1L, prm$mbi_av_basis %in% c("mixed", "covered"),
-            is.character(prm$po_solver), length(prm$po_solver) == 1L, prm$po_solver %in% c("damped", "anderson"))
+            is.character(prm$po_solver), length(prm$po_solver) == 1L, prm$po_solver %in% c("damped", "anderson"),
+            is.logical(prm$cov_stable_sum), length(prm$cov_stable_sum) == 1L, !is.na(prm$cov_stable_sum),
+            is.null(prm$prem_root_tol) || (is.numeric(prm$prem_root_tol) && length(prm$prem_root_tol) == 1L && is.finite(prm$prem_root_tol) && prm$prem_root_tol > 0),
+            is.null(prm$prem_inner_tol) || (is.numeric(prm$prem_inner_tol) && length(prm$prem_inner_tol) == 1L && is.finite(prm$prem_inner_tol) && prm$prem_inner_tol > 0),
+            is.logical(prm$po_fast_cache), length(prm$po_fast_cache) == 1L, !is.na(prm$po_fast_cache),
+            is.logical(prm$po_warm_start), length(prm$po_warm_start) == 1L, !is.na(prm$po_warm_start),
+            is.logical(prm$offer_cycle_diag), length(prm$offer_cycle_diag) == 1L, !is.na(prm$offer_cycle_diag))
   # Normalize and validate v0.3.5 offer_unmatched_priv_impute (accepts logical FALSE/TRUE or "none"/"dw_only"/"dw_and_p0")
   if (is.logical(prm$offer_unmatched_priv_impute) && length(prm$offer_unmatched_priv_impute) == 1L && !is.na(prm$offer_unmatched_priv_impute)) {
     prm$offer_unmatched_priv_impute <- if (isTRUE(prm$offer_unmatched_priv_impute)) "dw_and_p0" else "none"

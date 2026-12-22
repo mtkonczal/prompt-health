@@ -38,12 +38,12 @@ bash choice_model/ops/run_fast_tests.sh
 # Slow end-to-end policy, ledger, and v0.2 fixture checks (on demand)
 bash choice_model/ops/run_slow_tests.sh
 
-# Unified scorecard runner (dry run ~2s, or run selected policies)
-OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --dry-run --config=choice_model/config/v03_literature.R
-OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --policy=eptc_perm --config=choice_model/config/v03_literature.R
+# Unified scorecard runner (dry run ~2s, or run selected policies; --config, --out, and --rds-dir are required for non-dry runs)
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --dry-run --config=choice_model/config/v0310_literature.R
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --policy=eptc_perm --config=choice_model/config/v0310_literature.R --out=results/scorecard_v0310/policy_scores.csv --rds-dir=choice_model/output/scorecard_v0310
 
-# Multi-year projection (pass Core v0.3 config explicitly)
-OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R aligned 2027:2030 perm_offers mytag choice_model/config/v03_literature.R
+# Multi-year projection (--config=<path> is required)
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R aligned 2027:2030 perm_offers mytag --config=choice_model/config/v0310_literature.R
 ```
 
 ## Directory Layout
