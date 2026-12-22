@@ -28,7 +28,7 @@
 #                       (R/13b_projection_fast.R); 0: full rebuild every year.
 #                       The path that ran is written per year as measures fast_singles / fast_families (1 = fast) in the CSV
 #                       and in the progress file, with any fallback reason.
-#   --config=<path>     a config file (default: choice_model/config/v02_literature.R) as the base layer; --set values go on top.
+#   --config=<path>     REQUIRED: path to a locked config file (e.g. choice_model/config/v0310_literature.R); --set values go on top.
 #   --trace-offers      log timing and convergence for the employer-offer passes.
 # PTC FIGURE (CHANGE IN MEANING, NewPath Phase 1): the headline credit outlay is now proj_ptc_full()
 # (R/14_ptc_full.R), written as ptc_full_outlay_*_b and d_ptc_full_*_b. It includes the worker-ESI plus
@@ -62,6 +62,8 @@ parse_set <- function(x) {
 # The public rate-growth path enters through years_since = year - po_start (po_pi_rate). Not a reported score without pre-registration.
 po_args <- parse_set(opt("po")); po_start <- as.integer(opt("po_start", "2028"))
 mode <- if (length(a) >= 1) a[1] else "drift"   # v0.2.5: statutory drift by default; "profile"/"aligned" (CBO alignment) are opt-in diagnostics
+if (length(a) > 4L) stop("run_projection.R: unexpected extra positional argument(s): ", paste(a[5:length(a)], collapse = " "),
+                         ". Pass config files via --config=<path>.", call. = FALSE)
 stopifnot(mode %in% c("drift", "aligned", "profile"))
 years <- if (length(a) >= 2) eval(parse(text = paste0("c(", a[2], ")"))) else 2030L
 scen <- if (length(a) >= 3 && a[3] != "all") strsplit(a[3], ",")[[1]] else c("baseline", "perm_hh", "perm_offers", "s3385_offers")
@@ -77,7 +79,11 @@ timed <- function(label, expr) { t0 <- tick(); v <- force(expr); timing[[label]]
 # ---- Base year: calibrate once ---------------------------------------------------------------
 set_ov <- parse_set(opt("set"))
 if (!is.null(opt("parts"))) set_ov$proj_parts <- strsplit(opt("parts"), ",")[[1]]
-cfg <- if (!is.null(opt("config"))) cm_read_config(opt("config")) else cm_read_config("choice_model/config/v02_literature.R")
+cfg_path <- opt("config")
+if (is.null(cfg_path) || !nzchar(cfg_path)) {
+  stop("run_projection.R requires --config=<path> (e.g. --config=choice_model/config/v0310_literature.R). --preset alone does not satisfy --config.", call. = FALSE)
+}
+cfg <- cm_read_config(cfg_path)
 cfg_ov <- cfg$overrides; for (n in names(set_ov)) cfg_ov[n] <- list(set_ov[[n]])
 prm <- do.call(cm_params, c(list(preset = opt("preset", cfg$preset)), cfg_ov)); sch <- applicable_pct_schedules()
 # Vintage-test options (2026-12-08; all default OFF, so the default run is unchanged):

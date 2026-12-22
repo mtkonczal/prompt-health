@@ -413,7 +413,8 @@ mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fa
   sh <- shift_kk + MF$dshift
   Vv <- if (log_form) V + sh else V - C + shift_kk + MF$dshift
   # availability: structural (no budget test) x has a variant x budget test on the variant premium
-  Av <- A_struct[, MBI_VAR_COLS, drop = FALSE] & MF$has & !(C >= prm_core$budget_frac * hu$income & C > 0)
+  over_v <- if (is.finite(prm_core$budget_frac)) (C >= prm_core$budget_frac * hu$income & C > 0) else FALSE
+  Av <- A_struct[, MBI_VAR_COLS, drop = FALSE] & MF$has & !over_v
   out <- list(C = C, V = Vv, A = Av, Cl = Cl, Cl_std = Cl_std, G1 = G1, cred = cred, cred_mbi = cred_mbi)
   if (keep_O) { out$O <- Ol; out$sh <- sh }
   out
@@ -438,7 +439,8 @@ mbi_s_state <- function(B, d, no_offer, fac, P_mbi, active) {
   V_mbi <- if (identical(pc$utility_form, "2021")) {
     cm_beta_single(d, pc) * log_eu(S$mom$P, B$MS$O, d$income, C_mbi, pc$log_cons_floor) + Sh[, "mS"] + prm$mbi_delta   # cm_log_utility()
   } else -(B$MS$e + pc$rho / 2 * B$MS$v) - C_mbi + Sh[, "mS"] + prm$mbi_delta
-  A_mbi <- active & B$MS$elig & !(C_mbi >= pc$budget_frac * d$income & C_mbi > 0)
+  over_s <- if (is.finite(pc$budget_frac)) (C_mbi >= pc$budget_frac * d$income & C_mbi > 0) else FALSE
+  A_mbi <- active & B$MS$elig & !over_s
   nst <- c(cm_nest_of(d)[cm_alts_of(d)], MBI = "MKT")
   sP <- nl_probs(cbind(Vs, MBI = V_mbi), cbind(As, MBI = A_mbi), nst, cm_mu_of(d, pc), cm_choice_beta(pc))
   list(sP = sP, sp = sp, ptc_mbi_s = x$ptc_mbi_s, Cl = cm_claims(S$sg, S$mom, sp), d = d)
@@ -581,7 +583,8 @@ mbi_cv_s_state <- function(B, X, d, no_offer, fac, P_mbi, active) {
   Sh <- cm_shift_matrix(d, X$S$cal$cells, X$S$cal$delta, X$S$cal$tau)
   st <- eo_log_s_state(X$S, d, pc, x$sp, Sh, A)
   if (!active) return(st)
-  A_mbi <- X$MS$elig & !(x$C_mbi >= pc$budget_frac * d$income & x$C_mbi > 0)
+  over_s <- if (is.finite(pc$budget_frac)) (x$C_mbi >= pc$budget_frac * d$income & x$C_mbi > 0) else FALSE
+  A_mbi <- X$MS$elig & !over_s
   st$C <- cbind(st$C, MBI = x$C_mbi); st$costs$MBI <- X$MS$O; st$A <- cbind(st$A, MBI = A_mbi)
   st$shift <- cbind(st$shift, MBI = Sh[, "mS"] + B$prm$mbi_delta); st$nest <- c(st$nest, MBI = "MKT")
   st
@@ -715,11 +718,22 @@ mbi_offer_dv <- function(B, fac, P_mbi, active = TRUE, P_prev = NULL, P0_overrid
 mbi_solve_aca <- function(B, P_mbi, active = TRUE, start = NULL, L_start = NULL, tol = 1e-7, verbose = FALSE, dv = NULL) {
   b0 <- B$base_cal$b0
   if (is.null(b0)) stop("mbi_solve_aca: base_cal$b0 is NULL (silver_load must be on, as in s14).", call. = FALSE)
+  pc <- B$base_cal$prm
+  tol_use <- if (!is.null(pc$prem_root_tol)) pc$prem_root_tol else tol
+  inner_tol <- if (!is.null(pc$prem_inner_tol)) pc$prem_inner_tol else 1e-9
+  inner_maxit <- if (!is.null(pc$prem_inner_tol)) 80L else 40L
+  strict_inner <- !is.null(pc$prem_inner_tol)
   L <- if (is.null(L_start)) b0$L else L_start
+  any_cap_hit <- FALSE
   fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)
   g <- function(phis) {
-    for (it in 1:40) { e <- mbi_eval(B, fac(phis, L), P_mbi, active, dv); gap <- abs(e$L - L); L <<- e$L; if (gap < 1e-9) break }
-    if (gap >= 1e-9) warning(sprintf("mbi_solve_aca: CSR load loop gap %.2e at phi_std %.5f", gap, phis), call. = FALSE)
+    done <- FALSE
+    for (it in seq_len(inner_maxit)) { e <- mbi_eval(B, fac(phis, L), P_mbi, active, dv); gap <- abs(e$L - L); L <<- e$L; if (gap < inner_tol) { done <- TRUE; break } }
+    if (!done) {
+      any_cap_hit <<- TRUE
+      msg <- sprintf("mbi_solve_aca: CSR load loop gap %.2e >= %.2e after %d iters at phi_std %.5f", gap, inner_tol, inner_maxit, phis)
+      if (strict_inner) stop(msg, call. = FALSE) else warning(msg, call. = FALSE)
+    }
     if (verbose) cat(sprintf("    aca: phi_std %.6f L %.5f -> Rstd/Rstd0 %.6f\n", phis, L, e$Rstd / b0$Rstd))
     e$Rstd / b0$Rstd - phis
   }
@@ -729,11 +743,49 @@ mbi_solve_aca <- function(B, P_mbi, active = TRUE, start = NULL, L_start = NULL,
   while (glo < 0 && lo > 0.2) { lo <- lo - 0.1; glo <- g(lo) }
   while (ghi > 0 && hi < 2.5) { hi <- hi + 0.1; ghi <- g(hi) }
   if (sign(glo) == sign(ghi)) stop("mbi_solve_aca: no root bracketed.", call. = FALSE)
-  r <- stats::uniroot(g, c(lo, hi), f.lower = glo, f.upper = ghi, tol = tol)
-  g(r$root)
-  f <- fac(r$root, L)
+  r <- stats::uniroot(g, c(lo, hi), f.lower = glo, f.upper = ghi, tol = tol_use)
+  phi_pick <- r$root
+  g(phi_pick)
+  f <- fac(phi_pick, L)
   e <- mbi_eval(B, f, P_mbi, active, dv)
-  e$phi_std <- r$root; e$csr_load <- L; e$factors <- f; e$aca_iter <- r$iter
+  res_root <- e$Rstd / b0$Rstd - phi_pick
+  inner_gap_final <- abs(e$L - L)
+  aca_disc <- FALSE; prem_jump_width <- NA_real_
+  if (strict_inner) {
+    if (!is.finite(inner_gap_final) || inner_gap_final >= inner_tol) {
+      stop(sprintf("mbi_solve_aca: post-root inner_gap check failed (inner_gap=%.2e >= %.2e).", inner_gap_final, inner_tol), call. = FALSE)
+    }
+    if (!is.finite(res_root)) {
+      stop("mbi_solve_aca: post-root residual is non-finite.", call. = FALSE)
+    }
+    if (abs(res_root) > 1e-6) {
+      eps <- max(4 * r$estim.prec, 1e-8)
+      g_m <- g(r$root - eps); g_p <- g(r$root + eps)
+      if (is.finite(r$estim.prec) && r$estim.prec <= max(10 * tol_use, 1e-9) &&
+          is.finite(g_m) && is.finite(g_p) && (g_m * g_p <= 0) && abs(res_root) < 1e-2 && abs(g_p - g_m) < 1e-2) {
+        aca_disc <- TRUE; prem_jump_width <- abs(g_p - g_m)
+        cand_phi <- c(r$root - eps, r$root, r$root + eps)
+        cand_g <- c(g_m, res_root, g_p)
+        phi_pick <- cand_phi[which.min(abs(cand_g))]
+        g(phi_pick)
+        f <- fac(phi_pick, L)
+        e <- mbi_eval(B, f, P_mbi, active, dv)
+        res_root <- e$Rstd / b0$Rstd - phi_pick
+        inner_gap_final <- abs(e$L - L)
+        if (!is.finite(inner_gap_final) || inner_gap_final >= inner_tol || !is.finite(res_root) || abs(res_root) >= 1e-2) {
+          stop(sprintf("mbi_solve_aca: post-jump check failed (prem_resid=%.2e, inner_gap=%.2e >= %.2e).", res_root, inner_gap_final, inner_tol), call. = FALSE)
+        }
+        warning(sprintf("mbi_solve_aca: bracketed discrete jump at phi_std=%.8f (prem_resid=%.2e, jump=%.2e, estim.prec=%.2e).",
+                        phi_pick, res_root, prem_jump_width, r$estim.prec), call. = FALSE)
+      } else {
+        stop(sprintf("mbi_solve_aca: post-root residual check failed (prem_resid=%.2e, inner_gap=%.2e, estim.prec=%.2e).",
+                     res_root, inner_gap_final, r$estim.prec), call. = FALSE)
+      }
+    }
+  }
+  e$phi_std <- phi_pick; e$csr_load <- L; e$factors <- f; e$aca_iter <- r$iter
+  e$prem_resid <- res_root; e$inner_gap <- inner_gap_final; e$any_cap_hit <- any_cap_hit
+  e$aca_discontinuous <- aca_disc; e$prem_jump_width <- prem_jump_width
   e
 }
 
@@ -929,7 +981,8 @@ mbi_solve <- function(B, ref = NULL, verbose = FALSE, active = TRUE, P_prev = NU
   fac <- 1; Pf <- mbi_fixed_premium(B); P <- if (!isTRUE(active)) 0 else if (is.na(Pf)) B$P_pop else Pf; hist <- list()
   use_tol <- !is.null(pc$offer_outer_tol)
   max_passes <- if (use_tol) pc$offer_outer_maxit else B$offers$passes
-  last_od <- NULL; outer_gap <- NA_real_; outer_conv <- !use_tol
+  last_od <- NULL; prev2_od <- NULL; prev_e <- NULL; outer_gap <- NA_real_; outer_conv <- !use_tol
+  diagnostic_only <- FALSE; cycle_diag <- NULL; cycle_hits <- 0L
   for (pass in seq_len(max_passes)) {
     if (verbose) cat("Buy-in offer pass", pass, ": willingness to pay\n")
     od <- mbi_offer_dv(B, fac, P, active = active, P_prev = P_prev, P0_override = P0_override)
@@ -946,8 +999,43 @@ mbi_solve <- function(B, ref = NULL, verbose = FALSE, active = TRUE, P_prev = NU
         if (verbose) cat(sprintf("Buy-in offer outer loop converged at pass %d (gap %.2e < %.2e)\n", pass, outer_gap, pc$offer_outer_tol))
         break
       }
+      # v0.3.10 N5 / B2: relative 2-cycle detection (gap2 < 1e-3 * outer_gap on 2 consecutive passes while outer_gap >= tol).
+      if (use_tol && pass >= 4L && !is.null(prev2_od) && outer_gap >= pc$offer_outer_tol) {
+        g2_d <- max(abs(od$holders$d - prev2_od$holders$d))
+        g2_ph <- max(abs(od$holders$P_eff - prev2_od$holders$P_eff))
+        g2_g <- if (is.null(od$gainers)) 0 else max(abs(od$gainers$g - prev2_od$gainers$g))
+        g2_pnh <- if (is.null(od$gainers)) 0 else max(abs(od$gainers$P_eff - prev2_od$gainers$P_eff))
+        gap2 <- max(g2_d, g2_g, g2_ph, g2_pnh)
+        if (gap2 < 1e-3 * outer_gap) cycle_hits <- cycle_hits + 1L else cycle_hits <- 0L
+        if (cycle_hits >= 2L) {
+          h_diff <- abs(od$holders$d - last_od$holders$d); ih <- which(h_diff > 1e-4)
+          mov_h <- if (length(ih)) data.table::data.table(
+            pid = od$holders$pid[ih], src = od$holders$src[ih], row = od$holders$row[ih], wgt = od$holders$wgt[ih],
+            d_A = last_od$holders$d[ih], d_B = od$holders$d[ih], diff_d = h_diff[ih]
+          ) else data.table::data.table(pid = integer(), src = character(), row = integer(), wgt = numeric(), d_A = numeric(), d_B = numeric(), diff_d = numeric())
+          amp <- list(d_insured_m = NA_real_, d_esi_m = NA_real_, d_net_fed_B = NA_real_)
+          if (!is.null(prev_e) && !is.null(ref)) {
+            lA <- mbi_ledger(B, e, ref); lB <- mbi_ledger(B, prev_e, ref)
+            amp <- list(d_insured_m = abs((-lA$coverage$change_total[["UN"]]) - (-lB$coverage$change_total[["UN"]])),
+                        d_esi_m = abs(lA$coverage$change_total[["ESI"]] - lB$coverage$change_total[["ESI"]]),
+                        d_net_fed_B = abs(lA$net_federal_B - lB$net_federal_B))
+          }
+          cycle_diag <- list(detected = TRUE, pass = pass, outer_gap = outer_gap, gap2 = gap2,
+                             n_holders_moving = nrow(mov_h), holders_moving = mov_h, amplitude = amp,
+                             state_committed = "last_price_solved")
+          if (!isTRUE(pc$offer_cycle_diag)) {
+            stop(sprintf("mbi_solve: outer offer-price loop entered a 2-cycle at pass %d (gap %.2e >= tol %.2e, gap2 %.2e).",
+                         pass, outer_gap, pc$offer_outer_tol, gap2), call. = FALSE)
+          }
+          outer_conv <- FALSE; diagnostic_only <- TRUE
+          warning(sprintf("mbi_solve: diagnostic 2-cycle quarantined at pass %d (gap %.2e, gap2 %.2e).", pass, outer_gap, gap2), call. = FALSE)
+          break
+        }
+      }
     }
+    prev_e <- if (pass > 1L) e else NULL
     if (isTRUE(active)) {
+      # Start each standalone buy-in pool solve from P (within a single node's outer loop; across nodes, mbi_persistence_option_b starts from P_pop per Opus E3).
       e <- mbi_solve_pool(B, od$dv, st0, P, verbose)
     } else {
       e <- mbi_solve_aca(B, 0, active = FALSE, start = st0, verbose = verbose, dv = od$dv)
@@ -955,15 +1043,16 @@ mbi_solve <- function(B, ref = NULL, verbose = FALSE, active = TRUE, P_prev = NU
       e$pool_mode <- "off"
     }
     hist[[pass]] <- cbind(data.table::data.table(pass = pass, phi_for_wtp = tier_factor(fac)[["S"]], P_for_wtp = P, phi = e$factors[["S"]], P_mbi = e$P_mbi), od$summary)
-    last_od <- od
+    prev2_od <- last_od; last_od <- od
     fac <- e$factors; P <- e$P_mbi; st0 <- e$phi_std
   }
-  if (use_tol && !isTRUE(outer_conv)) {
+  if (use_tol && !isTRUE(outer_conv) && !isTRUE(diagnostic_only)) {
     stop(sprintf("mbi_solve: outer offer-price loop did not converge within %d iterations (gap %.2e >= tol %.2e).",
                  max_passes, outer_gap, pc$offer_outer_tol), call. = FALSE)
   }
   e$offers <- list(mode = B$offers$mode, kappa = B$offers$kappa, passes = data.table::rbindlist(hist), holders = last_od$holders, gainers = last_od$gainers, dv = last_od$dv,
-                   P_state = last_od$P_state, P0_state = last_od$P0_state, outer_gap = outer_gap, outer_converged = outer_conv)
+                   P_state = last_od$P_state, P0_state = last_od$P0_state, outer_gap = outer_gap, outer_converged = outer_conv,
+                   diagnostic_only = diagnostic_only, cycle_diag = cycle_diag)
   e
 }
 
@@ -978,6 +1067,8 @@ mbi_persistence_path <- function(base_cal, prm, sched, years = 10L, policy_years
   ref <- mbi_reference(B, verbose = FALSE)
   P_prev <- NULL; P0_override <- NULL
   yr_res <- vector("list", years); rows <- vector("list", years)
+  any_diag <- FALSE
+  sum_fn <- if (isTRUE(p_run$mbi_stable_sum)) neumaier_sum else sum
   for (t in seq_len(years)) {
     in_force <- t <= policy_years
     if (verbose) cat(sprintf("mbi_persistence_path year %d/%d (in_force=%s)\n", t, years, in_force))
@@ -985,20 +1076,162 @@ mbi_persistence_path <- function(base_cal, prm, sched, years = 10L, policy_years
     led <- mbi_ledger(B, e, ref)
     P_prev <- e$offers$P_state
     if (is.null(P0_override)) P0_override <- e$offers$P0_state
+    if (isTRUE(e$offers$diagnostic_only)) any_diag <- TRUE
     yr_res[[t]] <- list(eval = e, ledger = led)
     ch <- led$coverage$change_total
+    bhp_b <- if (!is.null(led$bhp_1332)) sum(led$bhp_1332$change) else 0
+    led_resid <- led$net_federal_B - (led$ptc$change_B + led$medicaid_change_B - led$esi$revenue_gain_B + led$mbi$net_federal_B + bhp_b)
     rows[[t]] <- data.table::data.table(
       year = t, in_force = in_force,
       d_insured_m = -ch[["UN"]], d_mkt_m = ch[["MKT"]], d_esi_m = ch[["ESI"]],
       d_mcd_m = ch[["MCD"]], d_off_m = ch[["OFF"]], d_mbi_m = ch[["MBI"]],
       offers_lost_m = e$offers$passes[.N, offers_lost_m],
+      offers_gained_m = e$offers$passes[.N, gained_m],
       bench_pct = 100 * (unname(e$factors[["S"]]) / unname(ref$factors[["S"]]) - 1),
-      P_mbi = e$P_mbi, net_fed_B = led$net_federal_B,
+      P_mbi = e$P_mbi, ac_minus_P = e$ac - e$P_mbi,
+      discontinuous = isTRUE(e$outer$discontinuous),
+      aca_discontinuous = isTRUE(e$aca_discontinuous),
+      prem_resid = if (!is.null(e$prem_resid)) as.numeric(e$prem_resid) else NA_real_,
+      prem_jump_width = if (!is.null(e$prem_jump_width)) as.numeric(e$prem_jump_width) else NA_real_,
+      pool_converged = isTRUE(e$outer$converged) && !isTRUE(e$outer$unraveled),
+      ptc_B = led$ptc$change_B, mcd_fed_B = led$medicaid_change_B,
+      esi_excl_B = -led$esi$revenue_gain_B, mbi_net_B = led$mbi$net_federal_B,
+      bhp_1332_B = bhp_b, net_fed_B = led$net_federal_B,
       outer_gap = e$offers$outer_gap, outer_passes = nrow(e$offers$passes),
-      cov_cons_m = sum(ch)
+      outer_converged = isTRUE(e$offers$outer_converged) && !any_diag,
+      diagnostic_only = any_diag,
+      cov_cons_m = sum_fn(unname(ch)),
+      ledger_resid_B = led_resid
     )
   }
   list(B = B, ref = ref, years = yr_res, summary = data.table::rbindlist(rows))
+}
+
+# v0.3.10 N6: Option B "single-target persistence" for Medicare Buy-In.
+# Solves finite-year nodes (default c(1L, 5L, 10L)) directly with offer_persistence_r = r^t synchronized on
+# BOTH base_cal$prm and prm, P_prev = NULL, offer_temp_mult = 1, starting every node from P_pop (per Opus E3).
+# B4: saves each node immediately to save_dir (if given) and returns pass/fail flags without discarding solves.
+mbi_persistence_option_b <- function(base_cal, prm, sched, years = 10L, nodes = c(1L, 5L, 10L), outer_tol = 1e-8, root = ".", verbose = FALSE, r0_ref = NULL, save_dir = NULL) {
+  stopifnot(inherits(base_cal, "base_cal"), is.numeric(years), length(years) == 1L, years >= 1L)
+  years <- as.integer(years); nodes <- sort(unique(as.integer(nodes)))
+  r_base <- base_cal$prm$offer_persistence_r
+  if (is.null(r_base)) r_base <- prm$offer_persistence_r
+  if (is.null(r_base)) stop("mbi_persistence_option_b: offer_persistence_r must be set.", call. = FALSE)
+  is_scalar_r <- length(r_base) == 1L && r_base > 0 && r_base < 1
+  if (is_scalar_r && length(nodes) != 3L) stop("mbi_persistence_option_b: quadratic interpolation requires exactly 3 nodes.", call. = FALSE)
+  if (!is.null(save_dir)) dir.create(save_dir, recursive = TRUE, showWarnings = FALSE)
+  sum_fn <- if (isTRUE(prm$mbi_stable_sum)) neumaier_sum else sum
+  node_res <- vector("list", length(nodes)); names(node_res) <- paste0("y", nodes)
+  node_rows <- vector("list", length(nodes))
+  # Build B and ref once with node 1's synchronized prm (B$offers holds firms/h/wb; offer_persistence_r is updated on BOTH objects per node).
+  bc0 <- base_cal; p0 <- prm
+  if (!is.null(outer_tol)) { bc0$prm$offer_outer_tol <- outer_tol; p0$offer_outer_tol <- outer_tol }
+  if (!is.null(bc0$prm$offer_temp_mult)) { bc0$prm$offer_temp_mult[] <- 1; p0$offer_temp_mult[] <- 1 }
+  bc0$prm$offer_persistence_r <- r_base^nodes[1L]; p0$offer_persistence_r <- r_base^nodes[1L]
+  B <- mbi_setup(bc0, p0, sched, root = root, offers = "perm")
+  ref <- mbi_reference(B, verbose = FALSE)
+  for (i in seq_along(nodes)) {
+    t <- nodes[i]
+    B$base_cal$prm$offer_persistence_r <- r_base^t
+    B$prm$offer_persistence_r <- r_base^t
+    if (verbose) cat(sprintf("mbi_persistence_option_b node year %d (r^t = %s)\n", t, paste(format(r_base^t, digits = 6), collapse = ",")))
+    t0 <- proc.time()[["elapsed"]]
+    e <- mbi_solve(B, ref = ref, verbose = verbose, active = TRUE, P_prev = NULL, P0_override = NULL)
+    led <- mbi_ledger(B, e, ref)
+    el <- proc.time()[["elapsed"]] - t0
+    node_res[[i]] <- list(eval = e, ledger = led)
+    ch <- led$coverage$change_total
+    bhp_b <- if (!is.null(led$bhp_1332)) sum(led$bhp_1332$change) else 0
+    led_resid <- led$net_federal_B - (led$ptc$change_B + led$medicaid_change_B - led$esi$revenue_gain_B + led$mbi$net_federal_B + bhp_b)
+    row_i <- data.table::data.table(
+      year = t, s = if (is_scalar_r) 1 - r_base^t else NA_real_, node_type = "solved",
+      d_insured_m = -ch[["UN"]], d_mkt_m = ch[["MKT"]], d_esi_m = ch[["ESI"]],
+      d_mcd_m = ch[["MCD"]], d_off_m = ch[["OFF"]], d_mbi_m = ch[["MBI"]],
+      offers_lost_m = e$offers$passes[.N, offers_lost_m],
+      offers_gained_m = e$offers$passes[.N, gained_m],
+      bench_pct = 100 * (unname(e$factors[["S"]]) / unname(ref$factors[["S"]]) - 1),
+      P_mbi = e$P_mbi, ac_minus_P = e$ac - e$P_mbi,
+      discontinuous = isTRUE(e$outer$discontinuous),
+      aca_discontinuous = isTRUE(e$aca_discontinuous),
+      prem_resid = if (!is.null(e$prem_resid)) as.numeric(e$prem_resid) else NA_real_,
+      prem_jump_width = if (!is.null(e$prem_jump_width)) as.numeric(e$prem_jump_width) else NA_real_,
+      pool_converged = isTRUE(e$outer$converged) && !isTRUE(e$outer$unraveled),
+      ptc_B = led$ptc$change_B, mcd_fed_B = led$medicaid_change_B,
+      esi_excl_B = -led$esi$revenue_gain_B, mbi_net_B = led$mbi$net_federal_B,
+      bhp_1332_B = bhp_b, net_fed_B = led$net_federal_B,
+      outer_gap = e$offers$outer_gap, outer_passes = nrow(e$offers$passes),
+      outer_converged = isTRUE(e$offers$outer_converged),
+      any_cap_hit = isTRUE(e$any_cap_hit),
+      cov_cons_m = sum_fn(unname(ch)),
+      ledger_resid_B = led_resid,
+      elapsed_s = el
+    )
+    node_rows[[i]] <- row_i
+    if (!is.null(save_dir)) {
+      saveRDS(list(node = t, eval = e, ledger = led, row = row_i), file.path(save_dir, sprintf("mbi_optb_y%d.rds", t)))
+      data.table::fwrite(data.table::rbindlist(node_rows[seq_len(i)]), file.path(save_dir, "mbi_optb_nodes_partial.csv"))
+    }
+  }
+  nd <- data.table::rbindlist(node_rows)
+  interp_cols <- c("d_insured_m", "d_mkt_m", "d_esi_m", "d_mcd_m", "d_off_m", "d_mbi_m",
+                   "offers_lost_m", "offers_gained_m", "bench_pct", "P_mbi",
+                   "ptc_B", "mcd_fed_B", "esi_excl_B", "mbi_net_B", "bhp_1332_B", "net_fed_B")
+  solved_checks <- list(
+    all_finite = all(vapply(interp_cols, function(cl) all(is.finite(nd[[cl]])), logical(1))),
+    outer_converged = all(nd$outer_converged %in% TRUE),
+    pool_converged = all(nd$pool_converged %in% TRUE),
+    no_cap_hit = !any(nd$any_cap_hit %in% TRUE),
+    no_aca_jump = !any(nd$aca_discontinuous %in% TRUE),
+    cov_cons_1e12 = all(is.finite(nd$cov_cons_m) & abs(nd$cov_cons_m) < 1e-12),
+    ledger_resid_1e9 = all(is.finite(nd$ledger_resid_B) & abs(nd$ledger_resid_B) < 1e-9)
+  )
+  if (!is_scalar_r) {
+    return(list(B = B, ref = ref, nodes = node_res, node_table = nd, summary = nd, interpolated = FALSE, oos_r0 = NULL,
+                checks_pass = all(unlist(solved_checks)), check_details = solved_checks))
+  }
+  s_nodes <- 1 - r_base^nodes
+  yrs <- seq_len(years); s_all <- 1 - r_base^yrs
+  W <- lagrange_quad_weights(s_nodes, s_all)
+  M <- as.matrix(nd[, interp_cols, with = FALSE])
+  out_mat <- W %*% M
+  sm <- data.table::data.table(year = yrs, s = s_all,
+                               node_type = ifelse(yrs %in% nodes, "solved", "interpolated_single_target"))
+  for (j in seq_along(interp_cols)) sm[, (interp_cols[j]) := out_mat[, j]]
+  sm[, `:=`(ac_minus_P = NA_real_, discontinuous = NA, aca_discontinuous = NA, prem_resid = NA_real_, prem_jump_width = NA_real_,
+            pool_converged = NA,
+            outer_gap = NA_real_, outer_passes = NA_integer_, outer_converged = NA, any_cap_hit = NA,
+            cov_cons_m = -d_insured_m + d_mkt_m + d_esi_m + d_mcd_m + d_off_m + d_mbi_m,
+            ledger_resid_B = net_fed_B - (ptc_B + mcd_fed_B + esi_excl_B + mbi_net_B + bhp_1332_B),
+            elapsed_s = NA_real_)]
+  for (i in seq_along(nodes)) {
+    k <- which(sm$year == nodes[i])
+    sm[k, `:=`(ac_minus_P = nd$ac_minus_P[i], discontinuous = nd$discontinuous[i],
+               aca_discontinuous = nd$aca_discontinuous[i], prem_resid = nd$prem_resid[i],
+               prem_jump_width = nd$prem_jump_width[i],
+               pool_converged = nd$pool_converged[i],
+               outer_gap = nd$outer_gap[i], outer_passes = nd$outer_passes[i],
+               outer_converged = nd$outer_converged[i], any_cap_hit = nd$any_cap_hit[i],
+               cov_cons_m = nd$cov_cons_m[i], ledger_resid_B = nd$ledger_resid_B[i],
+               elapsed_s = nd$elapsed_s[i])]
+  }
+  interp_checks <- list(
+    interp_cov_cons_1e11 = all(is.finite(sm$cov_cons_m) & abs(sm$cov_cons_m) < 1e-11),
+    interp_ledger_resid_1e9 = all(is.finite(sm$ledger_resid_B) & abs(sm$ledger_resid_B) < 1e-9)
+  )
+  all_checks <- c(solved_checks, interp_checks)
+  oos_r0 <- NULL
+  if (!is.null(r0_ref)) {
+    w1 <- lagrange_quad_weights(s_nodes, 1)
+    pred_s1 <- drop(w1 %*% M); names(pred_s1) <- interp_cols
+    oos_r0 <- data.table::data.table(
+      metric = c("offers_lost_m", "d_insured_m", "d_esi_m", "d_mbi_m", "bench_pct", "net_fed_B"),
+      quad_at_s1 = unname(pred_s1[c("offers_lost_m", "d_insured_m", "d_esi_m", "d_mbi_m", "bench_pct", "net_fed_B")]),
+      actual_r0 = c(r0_ref$offers_lost_m, r0_ref$d_insured_m, r0_ref$d_esi_m, r0_ref$d_mbi_m, r0_ref$bench_pct, r0_ref$net_fed_B)
+    )
+    oos_r0[, diff := quad_at_s1 - actual_r0]
+  }
+  list(B = B, ref = ref, nodes = node_res, node_table = nd, summary = sm[], interpolated = TRUE, s_nodes = s_nodes, oos_r0 = oos_r0,
+       checks_pass = all(unlist(all_checks)), check_details = all_checks)
 }
 
 # ---- 7. Coverage and ledger -------------------------------------------------------------------------------------------------------

@@ -170,6 +170,9 @@ po_compose <- function(Vp, Vq, Ap, Aq, lambda, beta, s0, delta) {
 # ---- 3. Singles evaluation -------------------------------------------------------------------------------------------------
 PO_NG <- c("mB", "mS", "mG", "oB", "oS", "oG")
 PO_TIER <- c(mB = "B", mS = "S", mG = "G", oB = "B", oS = "S", oG = "G")
+# Solve-local price-invariant cache (v0.3.10 N4; active ONLY inside solve_premiums_silver_po() via on.exit(), never attached to base_cal).
+.po_active_cache <- new.env(parent = emptyenv())
+.po_active_cache$env <- NULL
 
 # Public premium factors from the private factors fv = c(B, S, G) (final, with the silver load), the public silver load L_po and L0.
 po_public_factors <- function(fv, po, L_po) {
@@ -200,19 +203,27 @@ po_ctx <- function(S, F, phi, L_po = NULL) {     # S or F may be NULL (the offer
 }
 
 # One singles state (offer kept or dropped: d is S$d or V0$d0). Same role as eo_s_eval() (11_employer_offers.R:135) with the composite.
-po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, need_L = FALSE, cv = FALSE) {
+po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, need_L = FALSE, cv = FALSE, active = NULL) {
   po <- ctx$po; n <- nrow(d)
+  cache <- if (!cv && isTRUE(prm$po_fast_cache)) .po_active_cache$env else NULL
+  esi <- po_esi_on(prm)
+  ckey <- if (!is.null(cache)) paste0("s_", if (no_offer) "drop" else "kept", "_", n, "_", if (esi) "e1" else "e0") else NULL
+  centry <- if (!is.null(cache)) cache[[ckey]] else NULL
   sp <- cm_premiums(d, prm, sched, factor = ctx$fv, bench_vec = ctx$bench)
   sA <- cm_availability(d, prm, sp)
   if (no_offer) sA[, "ESI"] <- FALSE
   if (any(po$rows$exit)) sA[po$rows$exit, c("mS", "oS")] <- FALSE        # exit bound: no private silver in these markets
-  Sh <- cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau)
-  rat <- tier_ratio(d$GESTFIPS, prm, d)
+  Sh <- if (!is.null(centry)) centry$Sh else cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau)
+  rat <- if (!is.null(centry)) centry$rat else tier_ratio(d$GESTFIPS, prm, d)
   gross_po <- tier_gross(d$bench_own, ctx$fpo, rat)
   net_po <- pmax(gross_po - sp$ptc, 0)
   Cq <- sp$C; Cq[, c("mB", "mS", "mG")] <- net_po; Cq[, c("oB", "oS", "oG")] <- gross_po
   spq <- sp; spq$C <- Cq
-  over <- Cq >= prm$budget_frac * d$income & Cq > 0
+  over <- if (is.finite(prm$budget_frac)) {
+    Cq >= prm$budget_frac * d$income & Cq > 0
+  } else {
+    matrix(FALSE, nrow(Cq), ncol(Cq), dimnames = dimnames(Cq))
+  }
   tier_ok <- PO_TIER %in% po$tiers
   Aq <- matrix(FALSE, n, length(PO_NG), dimnames = list(NULL, PO_NG))
   credit <- sp$ptc > 0
@@ -220,7 +231,6 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
     a <- PO_NG[j]; on <- substr(a, 1, 1) == "m"
     Aq[, a] <- po$rows$avail & tier_ok[j] & !over[, a] & (if (on) d$elig_mkt else !credit)   # off-exchange public plan only where no credit is paid (same unsubsidized price)
   }
-  esi <- po_esi_on(prm)                            # employer arm (G4): the ESI column gets a public variant at eligible firms
   if (esi) {
     AqE <- po$rows$avail & sA[, "ESI"] & po_esi_firm_ok(d$NOEMP, prm)
     spq$C[, "ESI"] <- po$q_esi * sp$C[, "ESI"]
@@ -233,8 +243,31 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
                                   delta = matrix(po$delta, n, length(PO_NG) + 1L, dimnames = list(NULL, c(PO_NG, "ESI"))))
     return(state)
   }
-  sV <- cm_base_utility(d, prm, sp, S$mom)
-  sVq <- cm_base_utility(d, prm, spq, S$mom)
+  if (!is.null(cache) && identical(prm$utility_form, "2021")) {
+    static_cols <- setdiff(cm_alts_of(d), c(PO_NG, if (esi) "ESI" else character(0)))
+    if (is.null(centry)) {
+      A_stat <- matrix(FALSE, n, ncol(sA), dimnames = dimnames(sA))
+      A_stat[, static_cols] <- TRUE
+      V_stat <- cm_base_utility(d, prm, sp, S$mom, A_stat)
+      centry <- list(Sh = Sh, rat = rat, V_stat = V_stat, static_cols = static_cols)
+      cache[[ckey]] <- centry
+    }
+    A_dyn <- sA; A_dyn[, static_cols] <- FALSE
+    if (!is.null(active)) A_dyn[!active, ] <- FALSE
+    sV <- cm_base_utility(d, prm, sp, S$mom, A_dyn)
+    sV[, static_cols] <- centry$V_stat[, static_cols]
+    Aq_dyn <- matrix(FALSE, n, ncol(sA), dimnames = dimnames(sA))
+    Aq_dyn[, PO_NG] <- Aq
+    if (esi) Aq_dyn[, "ESI"] <- AqE
+    if (!is.null(active)) Aq_dyn[!active, ] <- FALSE
+    sVq <- cm_base_utility(d, prm, spq, S$mom, Aq_dyn)
+  } else {
+    if (!is.null(cache) && is.null(centry)) {
+      cache[[ckey]] <- list(Sh = Sh, rat = rat)
+    }
+    sV <- cm_base_utility(d, prm, sp, S$mom)
+    sVq <- cm_base_utility(d, prm, spq, S$mom)
+  }
   comp <- lapply(PO_NG, function(a) po_compose(sV[, a] + Sh[, a], sVq[, a] + Sh[, a], sA[, a], Aq[, a], po$lambda, cm_choice_beta(prm), po$rows$s0, po$delta))
   names(comp) <- PO_NG
   V <- sV + Sh; A <- sA
@@ -253,15 +286,37 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
 }
 
 # One family state (fam is F$fam or an offer-drop variant; dropped = offers dropped). Same role as eo_f_eval() (11_employer_offers.R:147).
-po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = TRUE, need_L = FALSE, cv = FALSE) {
+po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = TRUE, need_L = FALSE, cv = FALSE, active = NULL) {
   po <- ctx$po; hu <- fam$hiu; H <- nrow(hu); on <- !is.null(F$po)
+  cache <- if (!cv && isTRUE(prm$po_fast_cache)) .po_active_cache$env else NULL
+  esi <- po_esi_on(prm)
+  ckey <- if (!is.null(cache)) paste0("f_", paste(sort(dropped), collapse = ""), "_", H, "_", if (esi) "e1" else "e0") else NULL
+  centry <- if (!is.null(cache)) cache[[ckey]] else NULL
   fp <- fm_premiums(fam, prm, sched, factor = ctx$fv, bench_fac = ctx$bfac)
   A <- fm_availability(fam, prm, fp); A[fm_force_index(F, nrow(A))] <- TRUE
   for (k in dropped) A[, eo_alts_offer[[k]]] <- FALSE
   if (on && any(F$po$rows$exit)) A[F$po$rows$exit, c("mS", "oS", "SM1S", "SM2S")] <- FALSE   # exit bound (after the observed-alternative forcing: the plan is gone)
   if (isTRUE(prm$off_dominance)) A[fp$ptc > 0 & hu$n_on == hu$n_off, c("oB", "oS", "oG")] <- FALSE
   A <- fm_pub_dominance(A, F, prm)                 # D87 Change 2, after forcing
-  if (!cv) V <- fm_base_utility(fam, prm, fp, F$mom) + F$cal$shift
+  if (!cv) {
+    if (!is.null(cache) && identical(prm$utility_form, "2021")) {
+      static_cols <- setdiff(fm_alts, c(PO_FNG, if (esi) PO_FESI else character(0)))
+      if (is.null(centry)) {
+        A_stat <- matrix(FALSE, H, length(fm_alts), dimnames = list(NULL, fm_alts))
+        A_stat[, static_cols] <- TRUE
+        V_stat <- fm_base_utility(fam, prm, fp, F$mom, A_stat)
+        centry <- list(V_stat = V_stat, static_cols = static_cols)
+        cache[[ckey]] <- centry
+      }
+      A_dyn <- A; A_dyn[, static_cols] <- FALSE
+      if (!is.null(active)) A_dyn[!active, ] <- FALSE
+      Vb <- fm_base_utility(fam, prm, fp, F$mom, A_dyn)
+      Vb[, static_cols] <- centry$V_stat[, static_cols]
+      V <- Vb + F$cal$shift
+    } else {
+      V <- fm_base_utility(fam, prm, fp, F$mom) + F$cal$shift
+    }
+  }
   fpq <- NULL; Pi <- NULL; Aq <- NULL
   if (on) {
     fpq <- fm_premiums(fam, prm, sched, factor = ctx$fpo, bench_fac = ctx$bfac)       # public premiums; the credit is the same (shared benchmark)
@@ -272,7 +327,7 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
     Aq[, setdiff(colnames(Aq), PO_FNG)] <- FALSE
     for (k in dropped) Aq[, eo_alts_offer[[k]]] <- FALSE
     ng_members <- F$tc$N$MKT + F$tc$N$OFF
-    esi <- po_esi_on(prm); fpu <- fpq; dmat <- po$delta * ng_members
+    fpu <- fpq; dmat <- po$delta * ng_members
     if (esi) {                                     # employer arm (G4): public variants of the employer columns at eligible firms
       ek <- po_esi_fam_ok(F, fam, prm); ce <- po_esi_fam_cols(fp$C, A, ek, po$q_esi)
       for (k in dropped) ce$A[, intersect(eo_alts_offer[[k]], PO_FESI)] <- FALSE
@@ -284,7 +339,13 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
                            delta = dmat)
       return(state)
     }
-    Vq <- fm_base_utility(fam, prm, fpu, F$mom) + F$cal$shift
+    if (!is.null(cache) && identical(prm$utility_form, "2021")) {
+      Aq_dyn <- Aq
+      if (!is.null(active)) Aq_dyn[!active, ] <- FALSE
+      Vq <- fm_base_utility(fam, prm, fpu, F$mom, Aq_dyn) + F$cal$shift
+    } else {
+      Vq <- fm_base_utility(fam, prm, fpu, F$mom) + F$cal$shift
+    }
     comp <- lapply(PO_FNG, function(a) po_compose(V[, a], Vq[, a], A[, a], Aq[, a], po$lambda, cm_choice_beta(prm), F$po$rows$s0, po$delta * ng_members[, a]))
     names(comp) <- PO_FNG
     for (a in PO_FNG) { V[, a] <- comp[[a]]$V; A[, a] <- comp[[a]]$A }
@@ -309,11 +370,12 @@ po_eval_mix <- function(S, F, prm, sched, phi, L_po = NULL, V0 = NULL, dv = NULL
   po <- S$po; ctx <- po_ctx(S, F, phi, L_po); d <- S$d; hu <- F$fam$hiu; H <- nrow(hu); n <- nrow(d)
   ds <- if (is.null(dv)) 0 * d$wgt else dv$ds; d1 <- if (is.null(dv)) numeric(H) else dv$d1; d2 <- if (is.null(dv)) numeric(H) else dv$d2
   sw <- d$wgt; fw <- hu$W / hu$n_mod
-  s1 <- po_s_eval(S, d, prm, sched, ctx, FALSE)
+  no_esi_arm <- !po_esi_on(prm)
+  s1 <- po_s_eval(S, d, prm, sched, ctx, FALSE, active = if (no_esi_arm) (1 - ds) > 0 else NULL)
   sP <- s1$P; wpri <- s1$P[, PO_NG] * (1 - s1$Pi); wpub <- s1$P[, PO_NG] * s1$Pi
   sCp <- wpri * s1$Cl; sCq <- wpub * s1$Cl
   if (any(ds > 0)) {
-    s0 <- po_s_eval(S, V0$d0, prm, sched, ctx, TRUE)
+    s0 <- po_s_eval(S, V0$d0, prm, sched, ctx, TRUE, active = if (no_esi_arm) ds > 0 else NULL)
     sP <- (1 - ds) * s1$P + ds * s0$P
     wpri <- (1 - ds) * wpri + ds * (s0$P[, PO_NG] * (1 - s0$Pi)); wpub <- (1 - ds) * wpub + ds * (s0$P[, PO_NG] * s0$Pi)
     sCp <- (1 - ds) * sCp + ds * (s0$P[, PO_NG] * (1 - s0$Pi) * s0$Cl); sCq <- (1 - ds) * sCq + ds * (s0$P[, PO_NG] * s0$Pi * s0$Cl)
@@ -324,7 +386,7 @@ po_eval_mix <- function(S, F, prm, sched, phi, L_po = NULL, V0 = NULL, dv = NULL
   fP <- 0; fwpri <- 0; fwpub <- 0; fCp <- 0; fCq <- 0; fp1 <- NULL; fpq1 <- NULL; fE <- 0; fPiE1 <- NULL
   for (st in states) {
     if (!any(st$w > 0)) next
-    e <- po_f_eval(F, st$f, prm, sched, ctx, st$k)
+    e <- po_f_eval(F, st$f, prm, sched, ctx, st$k, active = if (no_esi_arm) st$w > 0 else NULL)
     if (is.null(fp1)) { fp1 <- e$fp; fpq1 <- e$fpq; fPiE1 <- e$PiE }
     Pp <- if (is.null(e$Pi)) e$P else e$P * (1 - e$Pi); Pq <- if (is.null(e$Pi)) 0 * e$P else e$P * e$Pi
     fP <- fP + st$w * e$P; fwpri <- fwpri + st$w * Pp; fwpub <- fwpub + st$w * Pq
@@ -375,11 +437,11 @@ po_esi_firms <- function(e, holders, prm) {
 eval_both_po <- function(S, F, prm, sched, phi, L_po = NULL) po_eval_mix(S, F, prm, sched, phi, L_po)
 
 # Silver components with separate loads (generalizes silver_components(), 10_premium_loop.R:211-225).
-silver_components_po <- function(S, F, e) {
+silver_components_po <- function(S, F, e, cache = NULL) {
   po <- S$po; d <- S$d; n <- nrow(d); H <- nrow(F$fam$hiu); m <- po$m
   sw <- d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod
-  s_std <- cm_claims(S$sg, S$mom, list(csr = rep("S", n)))
-  f_std <- fm_claims(F$fam, F$ca, list(csr = rep("S", H), csr_sm = list(rep("S", H), rep("S", H))))
+  s_std <- if (!is.null(cache) && !is.null(cache$s_std) && nrow(cache$s_std) == n) cache$s_std else cm_claims(S$sg, S$mom, list(csr = rep("S", n)))
+  f_std <- if (!is.null(cache) && !is.null(cache$f_std) && nrow(cache$f_std) == H) cache$f_std else fm_claims(F$fam, F$ca, list(csr = rep("S", H), csr_sm = list(rep("S", H), rep("S", H))))
   w <- e$po$wpri; wq <- e$po$wpub; fw_p <- e$po$fwpri; fw_q <- e$po$fwpub
   sil_s <- c("mS", "oS"); sil_f <- c("mS", "oS", "SM1S", "SM2S")
   std_priv <- m * (sum(sw * w * s_std) + sum(fw * fw_p * f_std))
@@ -399,26 +461,47 @@ silver_components_po <- function(S, F, e) {
 # Premium fixed point: ONE outer root on the market index phi_std; inner iteration on the pair (L, L_po).
 # prm$po_solver == "damped" (default, legacy v0.2 bit-identical): plain damped Picard up to po$inner_maxit.
 # prm$po_solver == "anderson" (v0.3): safeguarded 2-D Type-II Anderson acceleration (m = 2 differences) with damped fallback.
-solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = FALSE, b0 = NULL, eval_fun = NULL) {
+solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = FALSE, b0 = NULL, eval_fun = NULL, po_warm = NULL) {
   po <- S$po
   if (is.null(eval_fun)) eval_fun <- function(S, F, prm, sched, phi) eval_both_po(S, F, prm, sched, phi)
   if (is.null(b0)) b0 <- silver_components(S, F, base)
+  tol_use <- if (!is.null(prm$prem_root_tol)) prm$prem_root_tol else tol
+  inner_tol <- if (!is.null(prm$prem_inner_tol)) prm$prem_inner_tol else po$inner_tol
+  strict_inner <- !is.null(prm$prem_inner_tol)
   solver <- if (is.null(prm$po_solver)) "damped" else prm$po_solver
-  L <- b0$L; Lq <- po$L0; flag <- FALSE; any_cap_hit <- FALSE; last_gap <- 0; last_it <- 0L
-  fac <- function(phis, L, Lq) { f <- c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis); attr(f, "L_po") <- Lq; f }   # the public silver load travels with the factors
+  cache <- NULL
+  if (isTRUE(prm$po_fast_cache)) {
+    cache <- new.env(parent = emptyenv())
+    n_s <- nrow(S$d); H_f <- nrow(F$fam$hiu)
+    cache$s_std <- cm_claims(S$sg, S$mom, list(csr = rep("S", n_s)))
+    cache$f_std <- fm_claims(F$fam, F$ca, list(csr = rep("S", H_f), csr_sm = list(rep("S", H_f), rep("S", H_f))))
+    prev_cache <- .po_active_cache$env
+    .po_active_cache$env <- cache
+    on.exit(.po_active_cache$env <- prev_cache, add = TRUE)
+  }
+  use_warm <- isTRUE(prm$po_warm_start) && !is.null(po_warm) &&
+    is.numeric(po_warm$L) && is.finite(po_warm$L) && is.numeric(po_warm$L_po) && is.finite(po_warm$L_po)
+  L <- if (use_warm) po_warm$L else b0$L
+  Lq <- if (use_warm) po_warm$L_po else po$L0
+  if (use_warm && is.numeric(po_warm$phi_std) && is.finite(po_warm$phi_std)) {
+    lower <- max(0.2, po_warm$phi_std - 0.03)
+    upper <- min(2.0, po_warm$phi_std + 0.03)
+  }
+  flag <- FALSE; any_cap_hit <- FALSE; last_gap <- 0; last_it <- 0L
+  fac <- function(phis, L, Lq) { f <- c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis); attr(f, "L_po") <- Lq; f }   # the public silver load travels with the factors; b0$L anchor never moves
   g <- function(phis) {
     done <- FALSE
     if (identical(solver, "anderson")) {
-      maxit <- max(as.integer(po$inner_maxit), 120L)
+      maxit <- if (strict_inner) max(as.integer(po$inner_maxit), 200L) else max(as.integer(po$inner_maxit), 120L)
       m_hist <- 2L
       X_hist <- matrix(numeric(0), 2L, 0L)
       F_hist <- matrix(numeric(0), 2L, 0L)
       prev_gap <- Inf; last_aa <- FALSE
       for (it in seq_len(maxit)) {
-        e <- eval_fun(S, F, prm, sched, fac(phis, L, Lq)); cp <- silver_components_po(S, F, e)
+        e <- eval_fun(S, F, prm, sched, fac(phis, L, Lq)); cp <- silver_components_po(S, F, e, cache = cache)
         x <- c(L, Lq); r <- c(cp$L - L, cp$L_po - Lq)
         gap <- max(abs(r)); last_it <<- it
-        if (gap < po$inner_tol) { done <- TRUE; break }
+        if (gap < inner_tol) { done <- TRUE; break }
         x_damp <- x + po$damp * r
         if (last_aa && gap > 2 * prev_gap) {
           X_hist <- matrix(x, 2L, 1L); F_hist <- matrix(r, 2L, 1L)
@@ -452,30 +535,85 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
         L <<- x_next[1L]; Lq <<- x_next[2L]
       }
       last_gap <<- gap
-      if (!done) { flag <<- TRUE; any_cap_hit <<- TRUE; warning(sprintf("solve_premiums_silver_po: inner CSR load loop (anderson) did not converge in %d iterations at phi_std=%.5f (gap %.2e).", maxit, phis, gap), call. = FALSE) }
+      if (!done) {
+        flag <<- TRUE; any_cap_hit <<- TRUE
+        msg <- sprintf("solve_premiums_silver_po: inner CSR load loop (anderson) did not converge in %d iterations at phi_std=%.5f (gap %.2e).", maxit, phis, gap)
+        if (strict_inner) stop(msg, call. = FALSE) else warning(msg, call. = FALSE)
+      }
     } else {
       for (it in seq_len(po$inner_maxit)) {
-        e <- eval_fun(S, F, prm, sched, fac(phis, L, Lq)); cp <- silver_components_po(S, F, e)
-        gap <- max(abs(cp$L - L), abs(cp$L_po - Lq)); done <- gap < po$inner_tol
+        e <- eval_fun(S, F, prm, sched, fac(phis, L, Lq)); cp <- silver_components_po(S, F, e, cache = cache)
+        gap <- max(abs(cp$L - L), abs(cp$L_po - Lq)); done <- gap < inner_tol
         L <<- L + po$damp * (cp$L - L); Lq <<- Lq + po$damp * (cp$L_po - Lq)
         if (done) break
       }
       last_gap <<- gap; last_it <<- it
-      if (!done) { flag <<- TRUE; any_cap_hit <<- TRUE; warning(sprintf("solve_premiums_silver_po: inner CSR load loop did not converge in %d iterations at phi_std=%.5f (gap %.2e).", po$inner_maxit, phis, gap), call. = FALSE) }
+      if (!done) {
+        flag <<- TRUE; any_cap_hit <<- TRUE
+        msg <- sprintf("solve_premiums_silver_po: inner CSR load loop did not converge in %d iterations at phi_std=%.5f (gap %.2e).", po$inner_maxit, phis, gap)
+        if (strict_inner) stop(msg, call. = FALSE) else warning(msg, call. = FALSE)
+      }
     }
     if (verbose) cat(sprintf("  po silver loop: phi_std %.5f, load %.4f, public load %.4f -> Rstd/Rstd0 %.5f\n", phis, L, Lq, cp$Rstd / b0$Rstd))
     cp$Rstd / b0$Rstd - phis
   }
   glo <- g(lower); ghi <- g(upper)
-  while (glo < 0 && lower > 0.2) { lower <- lower - 0.2; glo <- g(lower) }
-  while (ghi > 0 && upper < 2) { upper <- upper + 0.2; ghi <- g(upper) }
+  if (use_warm) {
+    step_exp <- 0.1
+    while (glo < 0 && lower > 0.2) { lower <- max(0.2, lower - step_exp); glo <- g(lower); step_exp <- 0.2 }
+    step_exp <- 0.1
+    while (ghi > 0 && upper < 2) { upper <- min(2.0, upper + step_exp); ghi <- g(upper); step_exp <- 0.2 }
+  } else {
+    while (glo < 0 && lower > 0.2) { lower <- lower - 0.2; glo <- g(lower) }
+    while (ghi > 0 && upper < 2) { upper <- upper + 0.2; ghi <- g(upper) }
+  }
   if (sign(glo) == sign(ghi)) stop("Public option silver loop: no root bracketed.", call. = FALSE)
-  r <- stats::uniroot(g, c(lower, upper), f.lower = glo, f.upper = ghi, tol = tol)
-  flag <- FALSE; g(r$root)
-  f <- fac(r$root, L, Lq)
+  r <- stats::uniroot(g, c(lower, upper), f.lower = glo, f.upper = ghi, tol = tol_use)
+  phi_pick <- r$root
+  flag <- FALSE; g(phi_pick)
+  f <- fac(phi_pick, L, Lq)
   e <- eval_fun(S, F, prm, sched, f)
-  e$phi <- f[["S"]]; e$phi_std <- r$root; e$csr_load <- L; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- r$iter
-  e$po$L_po <- Lq; e$po$converged <- if (identical(solver, "anderson")) (!flag && !any_cap_hit) else !flag; e$po$inner_gap <- last_gap
+  cp_final <- silver_components_po(S, F, e, cache = cache)
+  res_root <- cp_final$Rstd / b0$Rstd - phi_pick
+  inner_gap_final <- max(abs(cp_final$L - L), abs(cp_final$L_po - Lq))
+  prem_disc <- FALSE; prem_jump_width <- NA_real_
+  if (strict_inner) {
+    if (!is.finite(inner_gap_final) || inner_gap_final >= inner_tol) {
+      stop(sprintf("solve_premiums_silver_po: post-root inner_gap check failed (inner_gap=%.2e >= %.2e).", inner_gap_final, inner_tol), call. = FALSE)
+    }
+    if (!is.finite(res_root)) {
+      stop("solve_premiums_silver_po: post-root residual is non-finite.", call. = FALSE)
+    }
+    if (abs(res_root) > 1e-6) {
+      eps <- max(4 * r$estim.prec, 1e-8)
+      g_m <- g(r$root - eps); g_p <- g(r$root + eps)
+      if (is.finite(r$estim.prec) && r$estim.prec <= max(10 * tol_use, 1e-9) &&
+          is.finite(g_m) && is.finite(g_p) && (g_m * g_p <= 0) && abs(res_root) < 1e-2 && abs(g_p - g_m) < 1e-2) {
+        prem_disc <- TRUE; prem_jump_width <- abs(g_p - g_m)
+        cand_phi <- c(r$root - eps, r$root, r$root + eps)
+        cand_g <- c(g_m, res_root, g_p)
+        phi_pick <- cand_phi[which.min(abs(cand_g))]
+        flag <- FALSE; g(phi_pick)
+        f <- fac(phi_pick, L, Lq)
+        e <- eval_fun(S, F, prm, sched, f)
+        cp_final <- silver_components_po(S, F, e, cache = cache)
+        res_root <- cp_final$Rstd / b0$Rstd - phi_pick
+        inner_gap_final <- max(abs(cp_final$L - L), abs(cp_final$L_po - Lq))
+        if (!is.finite(inner_gap_final) || inner_gap_final >= inner_tol || !is.finite(res_root) || abs(res_root) >= 1e-2) {
+          stop(sprintf("solve_premiums_silver_po: post-jump check failed (prem_resid=%.2e, inner_gap=%.2e >= %.2e).", res_root, inner_gap_final, inner_tol), call. = FALSE)
+        }
+        warning(sprintf("solve_premiums_silver_po: bracketed discrete jump at phi_std=%.8f (prem_resid=%.2e, jump=%.2e, estim.prec=%.2e).",
+                        phi_pick, res_root, prem_jump_width, r$estim.prec), call. = FALSE)
+      } else {
+        stop(sprintf("solve_premiums_silver_po: post-root residual check failed (prem_resid=%.2e, inner_gap=%.2e, estim.prec=%.2e).",
+                     res_root, inner_gap_final, r$estim.prec), call. = FALSE)
+      }
+    }
+  }
+  e$phi <- f[["S"]]; e$phi_std <- phi_pick; e$csr_load <- L; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- r$iter
+  e$prem_resid <- res_root; e$any_cap_hit <- any_cap_hit
+  e$prem_discontinuous <- prem_disc; e$prem_jump_width <- prem_jump_width
+  e$po$L_po <- Lq; e$po$converged <- if (identical(solver, "anderson")) (!flag && !any_cap_hit) else !flag; e$po$inner_gap <- inner_gap_final
   e$po$any_cap_hit <- any_cap_hit
   if (identical(solver, "anderson")) e$po$inner_iter <- last_it
   e

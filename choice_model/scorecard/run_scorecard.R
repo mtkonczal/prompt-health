@@ -59,10 +59,22 @@ mbi_offers_opt <- opt("mbi-offers", "perm")
 if (!mbi_offers_opt %in% c("perm", "none", "temp")) stop("Invalid --mbi-offers", call. = FALSE)
 
 dry_run <- has_flag("dry-run")
-out_csv <- opt("out", "results/scorecard_v02/policy_scores.csv")
-dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
+config_opt <- opt("config", NULL)
+if (is.null(config_opt) || !nzchar(config_opt)) {
+  stop("run_scorecard.R requires --config=<path> (e.g. --config=choice_model/config/v0310_literature.R).", call. = FALSE)
+}
+out_csv <- opt("out", NULL)
+rds_dir <- opt("rds-dir", NULL)
+if (!dry_run && (is.null(out_csv) || !nzchar(out_csv) || is.null(rds_dir) || !nzchar(rds_dir))) {
+  stop("run_scorecard.R requires explicit --out=<csv> and --rds-dir=<dir> for non-dry runs (prevents overwriting locked v0.2 outputs).", call. = FALSE)
+}
+if (is.null(out_csv) || !nzchar(out_csv)) out_csv <- "<dry-run>"
+if (is.null(rds_dir) || !nzchar(rds_dir)) rds_dir <- "<dry-run>"
+if (!dry_run) {
+  dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
+  dir.create(rds_dir, recursive = TRUE, showWarnings = FALSE)
+}
 ledger_csv <- sub("[.]csv$", "_ledger.csv", out_csv)
-rds_dir <- opt("rds-dir", "choice_model/output/scorecard_v02")
 otm_arg <- opt("offer-temp-mult", NULL)
 otm <- if (is.null(otm_arg)) NULL else {
   v <- as.numeric(strsplit(otm_arg, ",", fixed = TRUE)[[1]])
@@ -75,9 +87,7 @@ if (!temp_offers_mode %in% c("temp", "none")) stop("--temp-offers must be none (
 load_cal <- function(cfg, ...) {
   if (is.null(otm)) cm_params_from_config(cfg, ...) else cm_params_from_config(cfg, ..., offer_temp_mult = otm)
 }
-dir.create(rds_dir, recursive = TRUE, showWarnings = FALSE)
-
-config_opt <- opt("config", "choice_model/config/v02_literature.R")
+cat(sprintf("[%s] Config: %s\n", format(Sys.time(), "%H:%M:%S"), config_opt))
 CAL_CONFIGS <- list(
   L = config_opt
 )
