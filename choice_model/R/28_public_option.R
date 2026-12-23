@@ -765,8 +765,9 @@ po_insured_by_fpl <- function(S, F, e1, e0) {
 # evaluated with the offer drops removed, at their own premium factors) and the OFFER-DROP part (the remainder). Signed as a cost change (negative = saving).
 # e1, e0: the scenario and pairing evaluations; e1_nd, e0_nd: the same states with no offer drops (= e1, e0 in a no-offer arm).
 # income_index: as in ledger_path_lines().
-po_exclusion_split <- function(S, F, e1, e0, e1_nd, e0_nd, yr, prm, mt, income_index = 1) {
-  growth <- prm$esi_prem_growth_2026 * ledger_esi_index(yr) / income_index
+po_exclusion_split <- function(S, F, e1, e0, e1_nd, e0_nd, yr, prm, mt, income_index = 1, esi_index = NULL) {   # esi_index: see ledger_path_lines()
+  if (is.null(esi_index)) esi_index <- ledger_esi_index(yr)
+  growth <- prm$esi_prem_growth_2026 * esi_index / income_index
   tax <- function(e) ledger_esi_tax_state(S, F, e, prm, growth, mt, budget_split = isTRUE(prm$ledger_esi_budget_split))
   t1 <- tax(e1); t0 <- tax(e0)
   n1 <- if (identical(e1, e1_nd)) t1 else tax(e1_nd)

@@ -19,6 +19,7 @@
 #   --parts=pop,price,income   drift decomposition (cm_params proj_parts, R/13_projection.R)
 #   --fixprem           also report the insured effect at the BASELINE premium factors (input to the transition layer)
 #   --ledger            also report Medicaid/CHIP and employer-exclusion lines and net federal cost per policy (nominal; R/18_ledger.R)
+#   --esi_path=jct|model  employer premium growth in the ledger: JCT exclusion value per enrollee (default) or the model's own premium path H_t
 #   --decomp=<year>     with po scenarios and --ledger: PTC decomposition (steps a-d, both orders) of the no-offer arms in that year (po_decomp_* rows; R/28 po_decompose)
 #   --set=name=value,name=value   cm_params() overrides, validated (unknown names are an error); a vector value is
 #                       separated by semicolons (--set=proj_parts=pop;price). Example (a sensitivity, not a calibration):
@@ -49,7 +50,7 @@ opts <- a_all[startsWith(a_all, "--")]; a <- a_all[!startsWith(a_all, "--")]
 opt <- function(key, default = NULL) { h <- opts[startsWith(opts, paste0("--", key, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else default }
 unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "preset", "config", "fast",
                                                               "sched", "vintage", "hgrowth", "align_source", "ledger", "po", "po_start", "decomp",
-                                                              "trace-offers"))
+                                                              "trace-offers", "esi_path"))
 if (length(unknown_opts)) stop("Unknown option(s): ", paste(unknown_opts, collapse = ", "), call. = FALSE)
 # --set=a=1,b=x;y -> list(a = 1, b = c("x", "y")); values typed by utils::type.convert (numbers, TRUE/FALSE, else text).
 parse_set <- function(x) {
@@ -210,6 +211,7 @@ for (yr in years) {
   # --ledger (default OFF; grid addendum 2026-12-08): Medicaid/CHIP and employer-exclusion lines and net federal cost per policy, nominal $B,
   # priced at CBO 62539 Tables A-1/A-2 for the year (R/18_ledger.R, ledger_path_lines). Extra rows only.
   led_on <- "--ledger" %in% opts
+  esi_path <- opt("esi_path", "jct"); stopifnot(esi_path %in% c("jct", "model"))
   state_program_base <- if (led_on && isTRUE(prm$ledger_bhp_1332)) ledger_bhp_1332(S, F, bl, bl$factors, cl, yr) else NULL
   V0f <- eo_setup(S, F, prm_t)
   ptcf_b <- proj_ptc_full(S, F, prm_t, V0f, cl, bl$factors)$B
@@ -244,7 +246,7 @@ for (yr in years) {
                            d_medicaid_any_source = (tot[["MCD"]] + dual) - (tot_b[["MCD"]] + dual_b)))
     if (led_on) {
       if (is.null(e_nd)) e_nd <- ledger_fixed_offer_eval(S, F, prm_t, sch_p, fac, e, dv)
-      lp <- ledger_path_lines(S, F, bl, e, yr, prm, e_nd = e_nd, income_index = ixy$I)   # marginal rates of the holders in this S, F
+      lp <- ledger_path_lines(S, F, bl, e, yr, prm, e_nd = e_nd, income_index = ixy$I, esi_index = if (esi_path == "model") ixy$H)   # marginal rates of the holders in this S, F
       net <- (pf - ptcf_b) * ixy$I + lp$medicaid_change_B - lp$esi_revenue_gain_B
       if (!is.null(state_program_base)) {
         dif <- proj_state_program_nominal(ledger_bhp_1332(S, F, e, fac, sch_p, yr) - state_program_base, ixy)
@@ -350,7 +352,7 @@ for (yr in years) {
       if (is.null(pair_e[[pk]])) prog("    %s: pairing %s not in the scenario list; reporting rows skipped", pn, pk) else {
         pe <- pair_e[[pk]]
         rp <- po_report(Sr, Fr, e, pe$e, e_nd, pe$e_nd)
-        xs <- po_exclusion_split(Sr, Fr, e, pe$e, e_nd, pe$e_nd, yr, prm, ledger_mtr(Sr, Fr), income_index = ixy$I)
+        xs <- po_exclusion_split(Sr, Fr, e, pe$e, e_nd, pe$e_nd, yr, prm, ledger_mtr(Sr, Fr), income_index = ixy$I, esi_index = if (esi_path == "model") ixy$H)
         if (identical(opt("decomp"), as.character(yr)) && !grepl("offers", pn)) {   # PTC decomposition against the pairing (no-offer arm only; R/28 po_decompose)
           dc <- po_decompose(Sp, Fp, pe$e, e, sch_p, prm_t)
           out <- rbind(out, data.table(year = yr, mode = mode, scenario = pn, measure = c(paste0("po_decomp_fwd_", names(dc$forward)), paste0("po_decomp_rev_", names(dc$reverse)), "po_decomp_ptc_start", "po_decomp_ptc_end"),

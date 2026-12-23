@@ -56,6 +56,8 @@ tx <- lapply(list(ev(1), ev(0.75), ev(0.5)), function(e) ledger_esi_tax_state(S,
 hand <- I * ledger_esi_change(tx[[1]], tx[[2]], tx[[3]], pl$esi_decline_passthrough)$gain[["total"]]
 ok(near(got$esi_revenue_gain_B, hand), "ledger_path_lines(income_index = I) = I x the revenue gain at 2026 wages and cap")
 ok(got$esi_revenue_gain_B > line()$esi_revenue_gain_B, "holding wages and the cap at 2026 dollars understated the revenue gain near the cap")
+ok(near(line(income_index = I, esi_index = ledger_esi_index(2030))$esi_revenue_gain_B, got$esi_revenue_gain_B), "esi_index = JCT's index is the default")
+ok(line(income_index = I, esi_index = 1.1)$esi_revenue_gain_B < line(income_index = I, esi_index = 1.2)$esi_revenue_gain_B && near(line(esi_index = 1.1)$esi_index, 1.1), "a slower employer premium path gives a smaller revenue gain, and is reported")
 ok(near(got$esi_on_budget_gain_B + got$esi_off_budget_gain_B, got$esi_revenue_gain_B), "on- plus off-budget parts add to the total")
 ok(near(got$medicaid_change_B, line()$medicaid_change_B), "the Medicaid line is already nominal and does not move with income_index")
 ok(near(po_exclusion_split(S, F, ev(0.5), ev(0.75), ev(0.5), ev(0.75), 2030, pl, ledger_mtr(S, F), income_index = I)[["total"]],
@@ -87,7 +89,7 @@ for (fn in c("ledger_path_lines", "po_exclusion_split")) {
   x <- find(fn)
   ok(length(x) > 0 && all(vapply(x, function(k) identical(k$income_index, quote(ixy$I)), NA)), paste0("run_projection.R: every ", fn, "() call passes income_index"))
 }
-ok(all(vapply(find("ledger_path_lines"), function(k) length(k) == 9L && is.null(k$mt), NA)), "run_projection.R: marginal rates come from the evaluated population")
+ok(all(vapply(find("ledger_path_lines"), function(k) length(k) == 10L && is.null(k$mt) && !is.null(k$esi_index), NA)), "run_projection.R: marginal rates come from the evaluated population; the employer premium path is passed")
 ok(length(find("proj_po_net_outlay")) == 1L && length(find("proj_state_program_nominal")) == 1L, "run_projection.R: public option and BHP / 1332 lines use the helpers, once each")
 
 # ---- 6. Misspelled scenarios and years outside the projection stop the run ----
