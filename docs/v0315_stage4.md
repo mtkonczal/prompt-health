@@ -41,7 +41,15 @@ What is known about the cost gap:
 - **The premium response explains part.** In 2030 the benchmark falls 5.4% in the model, about 2 points less than CBO's average. On roughly $145B of credits that is about $3B more.
 - **The gap grows.** The model's cost rises about 7% a year from 2028 to 2035 and CBO's about 5%. The model's employer losses also grow, from 2.5M to 4.3M.
 
-The rest is unexplained. The next step is to split the model's cost between larger credits for people already enrolled and credits for new enrollees.
+The rest is unexplained, but it sits mostly with new enrollees. In 2026 terms, the $48.7B in added credits splits this way:
+
+| | $B |
+|---|---:|
+| People already enrolled, after the drop in premiums | 5.7 |
+| New Marketplace enrollees, employer offers held fixed | 33.7 |
+| Changes in employer offers | 9.3 |
+
+About a third of the new-enrollee cost ($10.5B) is at 150-200% of poverty, and $7.7B is above 400%. CBO does not publish this split, so it shows where to look, not which part is wrong. Table: `results/v0315_stage4/credit_cost_split_2026.csv`.
 
 ## Not in these numbers
 
