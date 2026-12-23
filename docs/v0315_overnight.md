@@ -15,15 +15,17 @@ For the 8 am pause. Updated after each step, so it is current even if work stops
 | Stage 1: projection fixes | Committed | `docs/v0315_stage1.md` |
 | Stage 2: faster solver | Committed | `docs/v0315_stage2.md` |
 | Stage 3: two bug fixes, 30% rule, refit, six policies, backcasts | Done twice. The second pass follows a review that found one fix was wrong. The candidate needs your approval | `docs/v0315_stage3.md` |
-| Stage 4: ten-year baseline and permanent credits | Done. Coverage matches CBO; cost is 42% higher ($462B against $326B, 2027-2035) | `docs/v0315_stage4.md` |
-| Stage 4: the same with gradual employer response | Done. $442B, 35% above CBO | `docs/v0315_stage4.md` |
-| Stage 5: ten-year public option | Exploratory only, no decision rules written. Saves $267B over 2028-2036, but moves 3.1M to 5.4M people out of employer coverage; RAND has 0.4M or fewer | `results/v0315_stage4/public_option_exploratory_2028_2036.csv` |
+| Stage 4: ten-year baseline and permanent credits | Done. Insurance coverage matches CBO; cost is 42% higher ($462B against $326B, 2027-2035) | `docs/v0315_stage4.md` |
+| Stage 4: the same with gradual employer response | Done. $442B, 35% above CBO, but employer coverage falls 1.5M a year against CBO's 3.5M | `docs/v0315_stage4.md` |
+| Stage 5: ten-year public option | Exploratory only, no decision rules written. Saves $267B over 2028-2036, but moves 3.1M to 5.4M people out of employer coverage; RAND has 0.1M to 0.6M | `results/v0315_stage4/public_option_exploratory_2028_2036.csv` |
 | Second-agent review of the stage 3 and 4 code | Done. Found the wrong fix and several errors in the write-ups, now corrected | |
 | Tests | Fast suite passes. All 12 slow tests passed on the corrected code, before a last small cleanup that left the data and the credits score identical | |
 
+A third review, after the 8 am pause, recommended approval with conditions. Its corrections are in the stage 3 and stage 4 write-ups.
+
 ## Decisions for you
 
-1. **Replace the 30%-of-income rule with "a plan must cost less than all of income."** The take-up data reject 30%, on a thin sample. Permanent credits cost $41.3B under either rule. To reverse, use `results/v0315_stage3/config_with_cutoff.R`.
+1. **Replace the 30%-of-income rule with "a plan must cost less than all of income."** The take-up data reject 30%, on a thin sample. They would reject 100% too; that limit is a safeguard against a flaw in the model. Permanent credits cost $41.3B under either rule. To reverse, use `results/v0315_stage3/config_with_cutoff.R`.
 2. **Two bug fixes on:** a repeated family choice, and tax liability counted once. Each has its own switch.
 3. **Singles who share a tax return:** unchanged. Charging them the full contribution moves permanent credits from $41.24B to $42.35B.
 4. **The refit.** No parameter moves by more than 1.4%.
