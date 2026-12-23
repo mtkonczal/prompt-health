@@ -49,7 +49,7 @@ The rest is unexplained. The split below is of the model's own added cost, not o
 | New Marketplace enrollees, employer offers held fixed | 33.5 |
 | Changes in employer offers | 9.4 |
 
-About a third of the new-enrollee cost ($10.4B) is at 150-200% of poverty, and $7.7B is above 400%. CBO does not publish this split, so it cannot say which part is wrong. Table: `results/v0315_stage4/credit_cost_split_2026.csv`.
+About a third of the new-enrollee cost ($10.3B) is at 150-200% of poverty, and $7.7B is above 400%. CBO does not publish this split, so it cannot say which part is wrong. Table: `results/v0315_stage4/credit_cost_split_2026.csv`.
 
 ## Gradual employer response
 
