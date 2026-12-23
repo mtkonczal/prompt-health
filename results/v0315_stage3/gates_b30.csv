@@ -1,0 +1,10 @@
+arm,gate,pass
+b30,solver,TRUE
+b30,age_targets,TRUE
+b30,income_slope,TRUE
+b30,commcare,TRUE
+b30,offers,TRUE
+b30,bounds,TRUE
+b30,jacobian,TRUE
+b30,thin_cells,TRUE
+b30,fast_equals_full,TRUE

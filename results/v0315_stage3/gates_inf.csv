@@ -1,0 +1,10 @@
+arm,gate,pass
+inf,solver,TRUE
+inf,age_targets,TRUE
+inf,income_slope,TRUE
+inf,commcare,TRUE
+inf,offers,TRUE
+inf,bounds,TRUE
+inf,jacobian,TRUE
+inf,thin_cells,TRUE
+inf,fast_equals_full,TRUE
