@@ -259,6 +259,12 @@ cm_log_utility <- function(d, prm, prem, mom, A = NULL) {
                      prm$log_cons_floor, 1, cm_beta_single(d, prm), A)
 }
 
+# The unit's budget cutoff as a share of income: prm$budget_frac, or a fixed draw between it and prm$budget_frac_hi.
+cm_budget_cut <- function(prm, id) {
+  if (is.null(prm$budget_frac_hi)) return(prm$budget_frac)
+  prm$budget_frac + (prm$budget_frac_hi - prm$budget_frac) * ((as.numeric(id) * 0.6180339887498949) %% 1)
+}
+
 # Availability: eligibility, then the budget constraint. The uninsured
 # alternative is always available, and so is the observed base-year choice
 # (so the base data are consistent with the model; the count forced is reported).
@@ -269,7 +275,7 @@ cm_availability <- function(d, prm, prem) {
   if (cm_par_on(d)) A <- cbind(A, PAR = d$par_avail)             # Route S: PAR only in the available sub-rows and for on-plan rows
   A_el <- A                                                   # eligibility only, before the budget test (forced-over-budget count)
   if (is.finite(prm$budget_frac)) {
-    over_budget <- prem$C >= prm$budget_frac * d$income & prem$C > 0
+    over_budget <- prem$C >= cm_budget_cut(prm, d$pid) * d$income & prem$C > 0
     A <- A & !over_budget
   }
   A[, "UN"] <- TRUE

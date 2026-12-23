@@ -89,6 +89,8 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   mem[, `:=`(is_o1 = pid == hiu$pid1[h] & !is.na(hiu$pid1[h]), is_o2 = pid == hiu$pid2[h] & !is.na(hiu$pid2[h]))]
   hiu[, `:=`(pub_not_o1 = mem[, any(pub & !is_o1), by = h]$V1, pub_not_o2 = mem[, any(pub & !is_o2), by = h]$V1,
              pub_not_o12 = mem[, any(pub & !is_o1 & !is_o2), by = h]$V1, has_pubkid = mem[, any(pub & A_AGE < 19), by = h]$V1)]
+  # EPOk is a choice of its own only if it covers two or more non-public members including its policyholder (prm$fam_split_dedupe).
+  hiu[, `:=`(epo_ok1 = n_off >= 2 & !mem[, any(pub & is_o1), by = h]$V1, epo_ok2 = n_off >= 2 & !mem[, any(pub & is_o2), by = h]$V1)]
 
   # ---- Credit eligibility and projected income (as for singles) -----------------------
   hiu[, `:=`(lawful_present = any_lawful, NOW_MRKS = data.table::fifelse(any_reporter, 1L, 2L))]
@@ -164,14 +166,15 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
 # on_plan, is_o1/is_o2, rate_w on mem.
 fm_ptc_eligibility <- function(hiu, mem, prm) {
   cut <- prm$affordability_pct / 100 * pmax(hiu$magi_proj, 0)
+  o1 <- if (isFALSE(prm$fam_imputed_offer_real)) hiu$offer1 & !(hiu$offer_imputed %in% TRUE) else hiu$offer1   # an imputed offer bars no one
   if (cm_esi_is_flat(prm)) {
-    hiu[, `:=`(affordable_family = (offer1 | offer2) & prm$esi_ee_contrib_family <= cut,
-               self_aff1 = offer1 & prm$esi_ee_contrib_single <= cut,
+    hiu[, `:=`(affordable_family = (o1 | offer2) & prm$esi_ee_contrib_family <= cut,
+               self_aff1 = o1 & prm$esi_ee_contrib_single <= cut,
                self_aff2 = offer2 & prm$esi_ee_contrib_single <= cut)]
   } else {
     # T2b: each offer is tested on ITS holder's own firm-size contribution (offer 1 and offer 2 can be at different firms).
-    hiu[, `:=`(affordable_family = (offer1 & esi_ee_f1 <= cut) | (offer2 & esi_ee_f2 <= cut),
-               self_aff1 = offer1 & esi_ee_s1 <= cut,
+    hiu[, `:=`(affordable_family = (o1 & esi_ee_f1 <= cut) | (offer2 & esi_ee_f2 <= cut),
+               self_aff1 = o1 & esi_ee_s1 <= cut,
                self_aff2 = offer2 & esi_ee_s2 <= cut)]
   }
   # Session 15 (t3), switch HISIM_FAMILY_GLITCH (default "0" = off, the 2023 fix

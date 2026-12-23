@@ -1,6 +1,6 @@
 # v0.3.15 Stage 3: rules for the candidate refit
 
-Written December 23, 2026, 1:15 am, before any refit was run. The owner was away; every choice here is provisional.
+Written December 23, 2026, 1:08 am, before any refit was run. The owner was away; every choice here is provisional.
 
 **What was already known.** With parameters held fixed, removing the 30% rule moves permanent credits from -3.35% to -4.80% on the benchmark premium and from $41.24B to $36.22B in net cost. An older v0.3 refit without the rule gave -4.76% and $37.7B. So the direction of the result is not a surprise, and it happens to move the benchmark toward CBO. That is not a reason to adopt it. The test below does not use any policy score.
 
@@ -34,3 +34,10 @@ A gradual cutoff is reported as a sensitivity only. There is no source for its s
 - One fit. If a stop rule fails, the candidate is reported as failed and no config is written.
 
 Backcasts and policy scores are run after the fit and reported whatever they show.
+
+## Changes after review, still before any refit
+
+A code review found two of the fixes too crude, so both were tightened:
+
+- With `fam_imputed_offer_real = FALSE`, the head could still take the child's job coverage for themselves alone. Those alternatives are now removed.
+- `ledger_liab_once` split liability across everyone in the tax unit, including people who can't get a credit. It now splits only among credit-eligible units.

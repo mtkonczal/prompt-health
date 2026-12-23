@@ -265,7 +265,10 @@ fm_availability <- function(fam, prm, prem) {
              oB = hu$n_off > 0, oS = hu$n_off > 0, oG = hu$n_off > 0,
              SM1B = hu$offer1 & multi & hu$n_on_x1 > 0, SM1S = hu$offer1 & multi & hu$n_on_x1 > 0, SM1G = hu$offer1 & multi & hu$n_on_x1 > 0,
              SM2B = hu$offer2 & multi & hu$n_on_x2 > 0, SM2S = hu$offer2 & multi & hu$n_on_x2 > 0, SM2G = hu$offer2 & multi & hu$n_on_x2 > 0)
-  if (is.finite(prm$budget_frac)) A <- A & !(prem$C >= prm$budget_frac * hu$income & prem$C > 0)
+  if (isTRUE(prm$fam_split_dedupe)) { A[, "EPO1"] <- A[, "EPO1"] & hu$epo_ok1; A[, "EPO2"] <- A[, "EPO2"] & hu$epo_ok2 }
+  # An imputed offer is a child's own job coverage: the head cannot take it alone.
+  if (isFALSE(prm$fam_imputed_offer_real)) A[hu$offer_imputed %in% TRUE, c("S1", "S12", "SPO1", "SPO12", "SM1B", "SM1S", "SM1G")] <- FALSE
+  if (is.finite(prm$budget_frac)) A <- A & !(prem$C >= cm_budget_cut(prm, hu$hiu_id) * hu$income & prem$C > 0)
   A[, "UN"] <- TRUE
   # Session 14 (O4): off-exchange dominance. A family whose plan members can all
   # buy on the exchange (n_on == n_off) and that has a positive credit buys the

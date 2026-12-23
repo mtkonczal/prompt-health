@@ -350,7 +350,8 @@ eo_holders <- function(p, S, F, prm) {
   sh <- S$d[, .(src = "s", row = .I, pid, wgt, NOEMP, A_MJIND, WSAL_VAL, GESTFIPS, holder = elig_esi)][holder == TRUE]
   hu <- F$fam$hiu; mem <- F$fam$mem
   mrow <- function(pids) match(pids, mem$pid)
-  f1 <- hu[offer1 == TRUE, .(src = "f1", row = which(hu$offer1), pid = pid1)]
+  real1 <- hu$offer1 & !(isFALSE(prm$fam_imputed_offer_real) & hu$offer_imputed %in% TRUE)
+  f1 <- data.table::data.table(src = "f1", row = which(real1), pid = hu$pid1[real1])
   f2 <- hu[offer2 == TRUE, .(src = "f2", row = which(hu$offer2), pid = pid2)]
   ff <- rbind(f1, f2)
   ff <- cbind(ff, mem[mrow(ff$pid), .(wgt, NOEMP, A_MJIND, WSAL_VAL, GESTFIPS)])

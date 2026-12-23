@@ -552,7 +552,26 @@ cm_params <- function(preset = c("v02"), ...) {
     # prem_joint_tol: largest residual the joint solver accepts (price factors and loads; the buy-in premium as a share of its start).
     prem_joint_tol = 1e-7,
     # offer_cv_tol: NULL (legacy: 1e-8 dollars) or the dollar accuracy of each worker's value of an employer offer.
-    offer_cv_tol = NULL
+    offer_cv_tol = NULL,
+    # ---- v0.3.15 stage 3: choice-set and credit-rule corrections (defaults = v0.3.10 behavior) ----
+    # fam_split_dedupe: TRUE offers EPOk (employer plan for members not eligible for Medicaid) only when it covers two or more people and
+    #   its policyholder is one of them. Otherwise EPOk repeats SPOk (one worker insured, everyone else on Medicaid), or insures
+    #   dependents on the plan of a worker who is on Medicaid.
+    fam_split_dedupe = FALSE,
+    # fam_imputed_offer_real: FALSE stops an offer imputed to the first head (a child's own job coverage, no head has an offer) from
+    #   barring the family from the credit, from being dropped by the head's firm, and from covering the head alone or a public plan at work.
+    #   The alternatives that cover the child stay, so the observed choice is still reachable; no firm can drop them.
+    fam_imputed_offer_real = TRUE,
+    # single_contrib_full: TRUE charges a modeled single in a multi-person tax unit the unit's full required contribution against their
+    #   own benchmark (right when no one else in the unit buys); FALSE charges their age-curve share of it (right when everyone buys).
+    single_contrib_full = FALSE,
+    # ledger_liab_once: TRUE splits a tax unit's income tax liability across its credit-eligible modeled units by number of members, so it
+    #   is counted once. It moves dollars between the revenue and outlay parts of the credit; the total and net cost do not change.
+    #   Where an eligible unit does not buy, its part goes unused, so this slightly understates the revenue part.
+    ledger_liab_once = FALSE,
+    # budget_frac_hi (sensitivity only): NULL = everyone's cutoff is budget_frac. A number spreads cutoffs evenly between budget_frac and
+    #   budget_frac_hi across units, fixed by unit id, so availability falls gradually with price instead of all at once.
+    budget_frac_hi = NULL
   )
   # Overrides: validated against the field names above, then applied.
   unknown <- setdiff(names(ov), names(prm))
@@ -590,6 +609,8 @@ cm_params <- function(preset = c("v02"), ...) {
             is.logical(prm$po_fast_cache), length(prm$po_fast_cache) == 1L, !is.na(prm$po_fast_cache),
             is.logical(prm$po_warm_start), length(prm$po_warm_start) == 1L, !is.na(prm$po_warm_start),
             is.logical(prm$offer_cycle_diag), length(prm$offer_cycle_diag) == 1L, !is.na(prm$offer_cycle_diag),
+            all(vapply(prm[c("fam_split_dedupe", "fam_imputed_offer_real", "single_contrib_full", "ledger_liab_once")],
+                       function(x) is.logical(x) && length(x) == 1L && !is.na(x), NA)),
             is.character(prm$prem_solver), length(prm$prem_solver) == 1L, prm$prem_solver %in% c("nested", "joint"),
             is.numeric(prm$prem_joint_tol), length(prm$prem_joint_tol) == 1L, is.finite(prm$prem_joint_tol), prm$prem_joint_tol > 0,
             is.null(prm$offer_cv_tol) || (is.numeric(prm$offer_cv_tol) && length(prm$offer_cv_tol) == 1L && is.finite(prm$offer_cv_tol) && prm$offer_cv_tol > 0))

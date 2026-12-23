@@ -413,7 +413,7 @@ mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fa
   sh <- shift_kk + MF$dshift
   Vv <- if (log_form) V + sh else V - C + shift_kk + MF$dshift
   # availability: structural (no budget test) x has a variant x budget test on the variant premium
-  over_v <- if (is.finite(prm_core$budget_frac)) (C >= prm_core$budget_frac * hu$income & C > 0) else FALSE
+  over_v <- if (is.finite(prm_core$budget_frac)) (C >= cm_budget_cut(prm_core, hu$hiu_id) * hu$income & C > 0) else FALSE
   Av <- A_struct[, MBI_VAR_COLS, drop = FALSE] & MF$has & !over_v
   out <- list(C = C, V = Vv, A = Av, Cl = Cl, Cl_std = Cl_std, G1 = G1, cred = cred, cred_mbi = cred_mbi)
   if (keep_O) { out$O <- Ol; out$sh <- sh }
@@ -439,7 +439,7 @@ mbi_s_state <- function(B, d, no_offer, fac, P_mbi, active) {
   V_mbi <- if (identical(pc$utility_form, "2021")) {
     cm_beta_single(d, pc) * log_eu(S$mom$P, B$MS$O, d$income, C_mbi, pc$log_cons_floor) + Sh[, "mS"] + prm$mbi_delta   # cm_log_utility()
   } else -(B$MS$e + pc$rho / 2 * B$MS$v) - C_mbi + Sh[, "mS"] + prm$mbi_delta
-  over_s <- if (is.finite(pc$budget_frac)) (C_mbi >= pc$budget_frac * d$income & C_mbi > 0) else FALSE
+  over_s <- if (is.finite(pc$budget_frac)) (C_mbi >= cm_budget_cut(pc, d$pid) * d$income & C_mbi > 0) else FALSE
   A_mbi <- active & B$MS$elig & !over_s
   nst <- c(cm_nest_of(d)[cm_alts_of(d)], MBI = "MKT")
   sP <- nl_probs(cbind(Vs, MBI = V_mbi), cbind(As, MBI = A_mbi), nst, cm_mu_of(d, pc), cm_choice_beta(pc))
@@ -583,7 +583,7 @@ mbi_cv_s_state <- function(B, X, d, no_offer, fac, P_mbi, active) {
   Sh <- cm_shift_matrix(d, X$S$cal$cells, X$S$cal$delta, X$S$cal$tau)
   st <- eo_log_s_state(X$S, d, pc, x$sp, Sh, A)
   if (!active) return(st)
-  over_s <- if (is.finite(pc$budget_frac)) (x$C_mbi >= pc$budget_frac * d$income & x$C_mbi > 0) else FALSE
+  over_s <- if (is.finite(pc$budget_frac)) (x$C_mbi >= cm_budget_cut(pc, d$pid) * d$income & x$C_mbi > 0) else FALSE
   A_mbi <- X$MS$elig & !over_s
   st$C <- cbind(st$C, MBI = x$C_mbi); st$costs$MBI <- X$MS$O; st$A <- cbind(st$A, MBI = A_mbi)
   st$shift <- cbind(st$shift, MBI = Sh[, "mS"] + B$prm$mbi_delta); st$nest <- c(st$nest, MBI = "MKT")
@@ -1397,7 +1397,7 @@ mbi_ptc <- function(B, e, liab) {
 
 mbi_ledger <- function(B, e, ref) {
   S <- B$S; F <- B$F; pc <- B$base_cal$prm; prm <- B$prm
-  liab <- ledger_liability(S, F); mt <- ledger_mtr(S, F)
+  liab <- ledger_liability(S, F, isTRUE(pc$ledger_liab_once)); mt <- ledger_mtr(S, F)
   std <- function(x) list(sP = x$sP[, cm_alts, drop = FALSE], fP = x$fP, fk = NULL)
   p1 <- mbi_ptc(B, e, liab); p0 <- mbi_ptc(B, ref, liab)
   per <- ledger_medicaid_per_enrollee()

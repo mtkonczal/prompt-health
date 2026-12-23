@@ -142,6 +142,7 @@ build_singles <- function(p, prm, gain_pids = NULL, par_parents = NULL) {
   # v0.3: fixed baseline projected FPL stamped before any offer-drop wage pass-through,
   # so beta(age, fpl) stays strictly invariant across with-offer and without-offer states.
   s[, fpl_proj_base := fpl_proj]
+  if (isTRUE(prm$single_contrib_full)) s[, bench_share := 1]
   # Employer offer affordable (the "firewall"): no PTC for workers who can take it.
   s[, affordable_esi := elig_esi & ee_single <= prm$affordability_pct / 100 * pmax(magi_proj, 0)]
   # PTC eligibility before the income test, which lives in the schedule.

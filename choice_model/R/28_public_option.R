@@ -98,7 +98,8 @@ po_esi_firm_ok <- function(noemp, prm) switch(po_esi_access(prm), all_firms = re
 # Family offer-k eligibility (fam may be an offer-drop variant without mem; members come from F).
 po_esi_fam_ok <- function(F, fam, prm) {
   mem <- F$fam$mem; hu <- fam$hiu; av <- F$po$rows$avail
-  list(e1 = av & hu$offer1 & po_esi_firm_ok(mem$NOEMP[match(hu$pid1, mem$pid)], prm),
+  real1 <- !(isFALSE(prm$fam_imputed_offer_real) & hu$offer_imputed %in% TRUE)
+  list(e1 = av & hu$offer1 & real1 & po_esi_firm_ok(mem$NOEMP[match(hu$pid1, mem$pid)], prm),
        e2 = av & hu$offer2 & po_esi_firm_ok(mem$NOEMP[match(hu$pid2, mem$pid)], prm))
 }
 # Public-variant costs and availability of the family employer columns. C: private cost matrix; A: private availability.
@@ -220,7 +221,7 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
   Cq <- sp$C; Cq[, c("mB", "mS", "mG")] <- net_po; Cq[, c("oB", "oS", "oG")] <- gross_po
   spq <- sp; spq$C <- Cq
   over <- if (is.finite(prm$budget_frac)) {
-    Cq >= prm$budget_frac * d$income & Cq > 0
+    Cq >= cm_budget_cut(prm, d$pid) * d$income & Cq > 0
   } else {
     matrix(FALSE, nrow(Cq), ncol(Cq), dimnames = dimnames(Cq))
   }

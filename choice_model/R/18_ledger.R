@@ -151,11 +151,19 @@ ledger_ptc_split <- function(S, F, prm, V0, sched, fac, dv = NULL, liab_s, liab_
 # Income tax liability per unit, from the person rows of the unit (columns of the person file): singles by their own tax unit; HIUs by the
 # SUM over the distinct tax units (tu_id) of their members (a HIU can hold more than one filing unit; the model's credit is at HIU level).
 # Missing liability = 0 (counted). Does not modify its inputs.
-ledger_liability <- function(S, F) {
+ledger_liability <- function(S, F, once = FALSE) {
   need <- c("pe_fed_income_tax_before_refundable", "tu_id")
   if (!all(need %in% names(S$d)) || !all(need %in% names(F$fam$mem))) stop("ledger_liability: person-file columns missing: ", paste(need, collapse = ", "), call. = FALSE)
   ls <- S$d$pe_fed_income_tax_before_refundable
   m <- F$fam$mem
+  if (isTRUE(once)) {      # members of credit-eligible units split their tax unit's liability equally; with no eligible unit, all members do
+    if (anyDuplicated(S$d$pid)) stop("ledger_liability: ledger_liab_once needs one row per single (sg_par repeats rows).", call. = FALSE)
+    el <- c(S$d$ptc_base_elig %in% TRUE, (rowsum(as.numeric(m$ptc_elig_m %in% TRUE), m$h) > 0)[m$h]); tu <- c(S$d$tu_id, m$tu_id)
+    n_el <- stats::ave(as.numeric(el), tu, FUN = sum); sh <- ifelse(n_el > 0, el / pmax(n_el, 1), 1 / stats::ave(rep(1, length(tu)), tu, FUN = sum))
+    z <- function(x) ifelse(is.na(x), 0, x)
+    return(list(s = pmax(z(ls) * sh[seq_along(ls)], 0), h = pmax(as.vector(rowsum(z(m$pe_fed_income_tax_before_refundable) * sh[-seq_along(ls)], m$h)), 0),
+                n_na_s = sum(is.na(ls)), n_na_member = sum(is.na(m$pe_fed_income_tax_before_refundable))))
+  }
   u <- !duplicated(data.frame(h = m$h, tu = m$tu_id))
   lh <- numeric(nrow(F$fam$hiu)); agg <- rowsum(m$pe_fed_income_tax_before_refundable[u], m$h[u], na.rm = TRUE)
   lh[as.integer(rownames(agg))] <- agg[, 1]
@@ -805,7 +813,7 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
   # (a)
   ptc <- NULL
   if (!is.null(V0) && !is.null(base_cal$V0)) {
-    ls <- ledger_liability(S, F); lb <- ledger_liability(Sb, Fb)
+    once <- isTRUE(prm$ledger_liab_once); ls <- ledger_liability(S, F, once); lb <- ledger_liability(Sb, Fb, once)
     scen <- ledger_ptc_split(S, F, prm, V0, sched_scen, fac, dv, ls$s, ls$h)
     base <- ledger_ptc_split(Sb, Fb, prm, base_cal$V0, base_cal$sched_base, base_cal$factors_base, NULL, lb$s, lb$h)
     chk <- c(scen = if (is.null(ptc_full_scen)) NA_real_ else scen$total_B - ptc_full_scen$B, base = base$total_B - base_cal$base_ptc_full$B)
