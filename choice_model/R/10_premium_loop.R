@@ -244,6 +244,37 @@ silver_components <- function(S, F, e) {
   list(Rstd = std / e$prem1, L = (e$claims - std) / silver_prem)
 }
 
+# ---- Joint solver (prm$prem_solver == "joint", v0.3.15) -----------------------------------------
+# Finds x with r(x) = x - G(x) = 0 for all prices at once by Broyden's method, instead of a bracketing root around an inner fixed
+# point. r_of(x) returns list(r = residuals, ...) and the whole list is kept, so the state returned is the one evaluated at x.
+# Budget cliffs make G jump by about 1e-5 to 1e-4 as single households cross a threshold. So the Jacobian is updated only on steps
+# larger than small_step (on smaller ones a jump would be read as a slope), and after four evaluations in a row without improvement (or
+# maxit) the best point is accepted, and marked stalled, when its residual is at most stall_tol. Otherwise returns NULL and callers fall back to the nested solver.
+joint_solve <- function(r_of, x, B = NULL, tol = 1e-7, maxit = 30L, step_max = 0.25, small_step = 3e-4, stall_tol = 1e-5) {
+  k <- length(x); if (is.null(B)) B <- diag(k)
+  size <- function(z) if (is.null(z) || !all(is.finite(z$r))) Inf else max(abs(z$r))
+  cur <- r_of(x); n <- 1L; idle <- 0L; shrink <- 1
+  if (!is.finite(size(cur))) return(NULL)
+  best <- list(x = x, state = cur)
+  while (size(best$state) > tol && n < maxit && idle < 4L) {
+    dx <- -shrink * as.vector(B %*% cur$r); dx <- dx / max(1, abs(dx) / step_max)
+    nw <- r_of(x + dx); n <- n + 1L
+    if (!is.finite(size(nw))) return(NULL)
+    if (max(abs(dx)) > small_step) {
+      Bdr <- as.vector(B %*% (nw$r - cur$r)); den <- sum(dx * Bdr)
+      B <- if (is.finite(den) && abs(den) > 1e-3 * sum(dx^2)) B + (dx - Bdr) %*% (t(dx) %*% B) / den else diag(k)
+    }
+    if (size(nw) < size(best$state)) { best <- list(x = x + dx, state = nw); idle <- 0L; shrink <- 1 } else idle <- idle + 1L
+    # A large overshoot is not followed: the next step starts from the best point, with the updated Jacobian and half the step.
+    if (size(nw) <= 2 * size(cur)) { x <- x + dx; cur <- nw } else { x <- best$x; cur <- best$state; shrink <- shrink / 2 }
+  }
+  resid <- size(best$state)
+  if (resid > max(tol, stall_tol)) return(NULL)
+  if (resid > tol) message(sprintf("joint_solve: stopped beside a jump, residual %.1e (tolerance %.0e).", resid, tol))
+  list(x = best$x, B = B, state = best$state, evals = n, resid = resid, stalled = resid > tol)
+}
+prem_joint_on <- function(prm) identical(prm$prem_solver, "joint")
+
 solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = TRUE, eval_fun = eval_both, b0 = NULL, po_warm = NULL) {
   tol_use <- if (!is.null(prm$prem_root_tol)) prm$prem_root_tol else tol
   if (!is.null(S$po) && po_active(S$po))   # public option: separate private / public silver loads (R/28)
@@ -255,6 +286,20 @@ solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.
   strict_inner <- !is.null(prm$prem_inner_tol)
   L <- b0$L; last <- NULL; any_cap_hit <- FALSE
   fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)
+  if (prem_joint_on(prm)) {
+    j <- joint_solve(function(x) {
+      e <- eval_fun(S, F, prm, sched, fac(x[1], x[2])); cp <- silver_components(S, F, e)
+      list(e = e, r = x - c(cp$Rstd / b0$Rstd, cp$L))
+    }, x = if (is.null(po_warm$x)) c(1, b0$L) else po_warm$x, B = po_warm$B, tol = prm$prem_joint_tol)
+    if (!is.null(j)) {
+      e <- j$state$e; f <- fac(j$x[1], j$x[2])
+      e$phi <- f[["S"]]; e$phi_std <- j$x[1]; e$csr_load <- j$x[2]; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- j$evals
+      e$prem_resid <- -j$state$r[1]; e$inner_gap <- abs(j$state$r[2]); e$any_cap_hit <- FALSE
+      e$prem_discontinuous <- j$stalled; e$prem_jump_width <- if (j$stalled) j$resid else NA_real_; e$joint <- j[c("x", "B", "evals", "resid")]
+      return(e)
+    }
+    message("solve_premiums_silver: joint solver stalled; using the nested solver.")
+  }
   g <- function(phis) {
     done <- FALSE
     for (it in seq_len(inner_maxit)) {     # inner fixed point for the silver load at this index rate

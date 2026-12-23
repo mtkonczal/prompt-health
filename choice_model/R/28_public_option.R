@@ -489,6 +489,21 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
   }
   flag <- FALSE; any_cap_hit <- FALSE; last_gap <- 0; last_it <- 0L
   fac <- function(phis, L, Lq) { f <- c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis); attr(f, "L_po") <- Lq; f }   # the public silver load travels with the factors; b0$L anchor never moves
+  if (prem_joint_on(prm)) {
+    j <- joint_solve(function(x) {
+      e <- eval_fun(S, F, prm, sched, fac(x[1], x[2], x[3])); cp <- silver_components_po(S, F, e, cache = cache)
+      list(e = e, r = x - c(cp$Rstd / b0$Rstd, cp$L, cp$L_po))
+    }, x = if (is.null(po_warm$x)) c(1, b0$L, po$L0) else po_warm$x, B = po_warm$B, tol = prm$prem_joint_tol)
+    if (!is.null(j)) {
+      e <- j$state$e; f <- fac(j$x[1], j$x[2], j$x[3])
+      e$phi <- f[["S"]]; e$phi_std <- j$x[1]; e$csr_load <- j$x[2]; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- j$evals
+      e$prem_resid <- -j$state$r[1]; e$any_cap_hit <- FALSE; e$prem_discontinuous <- j$stalled; e$prem_jump_width <- if (j$stalled) j$resid else NA_real_
+      e$po$L_po <- j$x[3]; e$po$converged <- TRUE; e$po$inner_gap <- max(abs(j$state$r[2:3])); e$po$any_cap_hit <- FALSE
+      e$po$inner_iter <- j$evals; e$joint <- j[c("x", "B", "evals", "resid")]
+      return(e)
+    }
+    message("solve_premiums_silver_po: joint solver stalled; using the nested solver.")
+  }
   g <- function(phis) {
     done <- FALSE
     if (identical(solver, "anderson")) {

@@ -607,15 +607,19 @@ mbi_on_state <- function(B, X) { B$S <- X$S; B$F <- X$F; B$V0 <- X$V0; B$MS <- X
 
 # GNL log-sum of a family CV state with the buy-in composite at disposable income income - charge (rows: HIU indices). The plain part
 # is eo_log_value()'s arithmetic; a column with an available variant takes the composite (choice index, cm_choice_beta() = 1).
-mbi_log_value_f <- function(st, rows, charge, floor) {
+# derivative = TRUE: list(L, marginal), marginal = minus the derivative in the charge (the value hook of eo_log_value(), R/11).
+mbi_log_value_f <- function(st, rows, charge, floor, derivative = FALSE) {
   cm <- st$cmp
   A0 <- (if (is.null(cm)) st$A else cm$A0)[rows, , drop = FALSE]
   V <- st$shift[rows, , drop = FALSE]
   cash <- st$income[rows] - charge; eq <- st$scale[rows]; thr <- floor * eq
   lv <- function(cost, C, i) cm_bsub(st$beta, rows[i]) * rowSums(st$weights * log(pmax(cash[i] - cost - C, thr[i]) / eq[i]))
+  dv <- function(cost, C, i) { c0 <- cash[i] - cost - C; cm_bsub(st$beta, rows[i]) * rowSums(st$weights * (c0 > thr[i]) / pmax(c0, thr[i])) }
+  D <- if (derivative) matrix(0, nrow(V), ncol(V), dimnames = dimnames(V)) else NULL
   for (a in names(st$costs)) {
     i <- which(A0[, a]); if (!length(i)) next
     V[i, a] <- V[i, a] + lv(st$costs[[a]][rows[i], , drop = FALSE], st$C[rows[i], a], i)
+    if (derivative) D[i, a] <- dv(st$costs[[a]][rows[i], , drop = FALSE], st$C[rows[i], a], i)
   }
   if (!is.null(cm)) {
     loc <- match(rows, cm$kk); inn <- which(!is.na(loc))
@@ -623,6 +627,12 @@ mbi_log_value_f <- function(st, rows, charge, floor) {
       i <- inn[cm$avB[loc[inn], a]]; if (!length(i)) next
       VB <- cm$sh[loc[i], a] + lv(cm$O[[a]][loc[i], , drop = FALSE], cm$C[loc[i], a], i)
       m0 <- A0[i, a]; both <- which(m0); onlyB <- which(!m0)
+      DB <- if (derivative) dv(cm$O[[a]][loc[i], , drop = FALSE], cm$C[loc[i], a], i) else NULL
+      if (derivative && length(both)) {
+        pB <- stats::plogis((VB[both] - V[i[both], a]) / cm$lam)
+        D[i[both], a] <- (1 - pB) * D[i[both], a] + pB * DB[both]
+      }
+      if (derivative && length(onlyB)) D[i[onlyB], a] <- DB[onlyB]
       if (length(both)) {
         WM <- V[i[both], a]; WB <- VB[both]; m <- pmax(WM, WB)
         V[i[both], a] <- m + cm$lam * log(exp((WM - m) / cm$lam) + exp((WB - m) / cm$lam))
@@ -630,7 +640,9 @@ mbi_log_value_f <- function(st, rows, charge, floor) {
       if (length(onlyB)) V[i[onlyB], a] <- VB[onlyB]
     }
   }
-  gnl_logsum(V, st$A[rows, , drop = FALSE], st$alpha, st$mu, 1)
+  A <- st$A[rows, , drop = FALSE]; L <- gnl_logsum(V, A, st$alpha, st$mu, 1)
+  if (!derivative) return(L)
+  list(L = L, marginal = rowSums(gnl_probs(V, A, st$alpha, st$mu, 1) * D))
 }
 
 # CV of an offer for family rows with the composite: the charge x with L_with(x) = L_without(0), by bracketing as eo_log_cv() and
@@ -674,13 +686,17 @@ mbi_wtp <- function(B, X, fac, P_mbi, active = TRUE, targets = NULL) {
   f01 <- mbi_cv_f_state(B, X, X$V0$f01, "1", fac, P_mbi, active); f10 <- mbi_cv_f_state(B, X, X$V0$f10, "2", fac, P_mbi, active)
   rows_of <- function(offer, source) if (is.null(targets)) which(offer) else targets$row[targets$src == source]
   s_rows <- rows_of(X$S$d$elig_esi, "s")
-  ws <- numeric(nrow(X$S$d)); ws[s_rows] <- eo_log_cv(s1, s0, s_rows, floor)
+  ws <- numeric(nrow(X$S$d)); ws[s_rows] <- eo_log_cv(s1, s0, s_rows, floor, tol = pc$offer_cv_tol)
   solve_f <- function(with, without, offer, source) {
     ans <- numeric(length(offer)); i <- rows_of(offer, source)
     cmp_rows <- unique(c(with$cmp$rows, without$cmp$rows))
     ic <- i[i %in% cmp_rows]; ip <- i[!i %in% cmp_rows]
-    ans[ip] <- eo_log_cv(with, without, ip, floor)          # no buy-in variant available in either state: the R/11 solver, unchanged
-    ans[ic] <- mbi_log_cv_f(with, without, ic, floor)
+    ans[ip] <- eo_log_cv(with, without, ip, floor, tol = pc$offer_cv_tol)   # no buy-in variant available in either state: the R/11 solver, unchanged
+    if (is.null(pc$offer_cv_tol)) ans[ic] <- mbi_log_cv_f(with, without, ic, floor) else {   # same root by R/11's safeguarded Newton
+      hook <- function(st) { st$value <- function(st, rows, charge, floor, derivative) {
+        v <- mbi_log_value_f(st, rows, charge, floor, derivative); if (derivative) v else list(L = v) }; st }
+      ans[ic] <- eo_log_cv(hook(with), hook(without), ic, floor, tol = pc$offer_cv_tol)
+    }
     ans
   }
   list(s = ws, f1 = solve_f(f11, f01, X$F$fam$hiu$offer1, "f1"), f2 = solve_f(f11, f10, X$F$fam$hiu$offer2, "f2"))
@@ -726,6 +742,12 @@ mbi_solve_aca <- function(B, P_mbi, active = TRUE, start = NULL, L_start = NULL,
   L <- if (is.null(L_start)) b0$L else L_start
   any_cap_hit <- FALSE
   fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)
+  if (prem_joint_on(pc)) {
+    j <- joint_solve(function(x) { e <- mbi_eval(B, fac(x[1], x[2]), P_mbi, active, dv); list(e = e, r = x - c(e$Rstd / b0$Rstd, e$L)) },
+                     x = c(if (is.null(start)) 1 else start, L), tol = pc$prem_joint_tol)
+    if (!is.null(j)) return(mbi_joint_finish(j, fac(j$x[1], j$x[2])))
+    message("mbi_solve_aca: joint solver stalled; using the nested solver.")
+  }
   g <- function(phis) {
     done <- FALSE
     for (it in seq_len(inner_maxit)) { e <- mbi_eval(B, fac(phis, L), P_mbi, active, dv); gap <- abs(e$L - L); L <<- e$L; if (gap < inner_tol) { done <- TRUE; break } }
@@ -786,6 +808,34 @@ mbi_solve_aca <- function(B, P_mbi, active = TRUE, start = NULL, L_start = NULL,
   e$phi_std <- phi_pick; e$csr_load <- L; e$factors <- f; e$aca_iter <- r$iter
   e$prem_resid <- res_root; e$inner_gap <- inner_gap_final; e$any_cap_hit <- any_cap_hit
   e$aca_discontinuous <- aca_disc; e$prem_jump_width <- prem_jump_width
+  e
+}
+
+# Result fields of a joint solution, as mbi_solve_aca() reports them.
+mbi_joint_finish <- function(j, f) {
+  e <- j$state$e; e$phi_std <- j$x[1]; e$csr_load <- j$x[2]; e$factors <- f; e$aca_iter <- j$evals
+  e$prem_resid <- -j$state$r[1]; e$inner_gap <- abs(j$state$r[2]); e$any_cap_hit <- FALSE
+  e$aca_discontinuous <- j$stalled; e$prem_jump_width <- if (j$stalled) j$resid else NA_real_; e$joint <- j[c("x", "B", "evals", "resid")]
+  e
+}
+
+# Standalone pool, joint solver: phi_std, the silver load and the buy-in premium (as a multiple of P0) together. NULL if it stalls or
+# the pool empties (fewer than min_enr persons) or the premium ends more than max_move times above or below its start P0: with adverse
+# selection there can be a second, high-premium root, and only the bracketing search in mbi_solve_pool() decides whether a pool unravels.
+mbi_solve_pool_joint <- function(B, dv, st0, P0, warm = NULL, min_enr = 1000, max_move = 1.5) {
+  b0 <- B$base_cal$b0; pc <- B$base_cal$prm
+  fac <- function(x) c(B = x[1], S = x[1] * (1 + x[2]) / (1 + b0$L), G = x[1])
+  j <- joint_solve(function(x) {
+    if (x[3] <= 0) return(NULL)
+    e <- mbi_eval(B, fac(x), x[3] * B$P_pop, TRUE, dv)
+    if (!(e$pool[["persons"]] >= min_enr)) return(NULL)
+    list(e = e, r = x - c(e$Rstd / b0$Rstd, e$L, e$ac / B$P_pop))
+  }, x = if (is.null(warm$x)) c(st0, b0$L, P0 / B$P_pop) else warm$x, B = warm$B, tol = pc$prem_joint_tol)
+  if (is.null(j)) return(NULL)
+  e <- mbi_joint_finish(j, fac(j$x)); P <- j$x[3] * B$P_pop
+  if (P > max_move * P0 || P < P0 / max_move) return(NULL)
+  e$outer <- list(P = P, converged = TRUE, unraveled = FALSE, discontinuous = FALSE, path = data.frame(iter = j$evals, P = P, AC = e$ac, h = e$ac - P))
+  e$pool_mode <- "standalone_55_64"
   e
 }
 
@@ -949,12 +999,17 @@ mbi_fixed_premium <- function(B) {
 mbi_reference <- function(B, verbose = FALSE) mbi_solve_aca(B, 0, active = FALSE, verbose = verbose, dv = B$offers$dv0)
 
 # Pools at fixed offer states dv (NULL: no offer response). P0: starting premium of the standalone pool.
-mbi_solve_pool <- function(B, dv, st0, P0 = B$P_pop, verbose = FALSE) {
+mbi_solve_pool <- function(B, dv, st0, P0 = B$P_pop, verbose = FALSE, joint = NULL) {
   Pf <- mbi_fixed_premium(B)
   if (!is.na(Pf)) {
     e <- mbi_solve_aca(B, Pf, TRUE, start = st0, verbose = verbose, dv = dv)
     e$outer <- list(P = Pf, converged = TRUE, unraveled = FALSE, discontinuous = FALSE, path = data.frame(iter = 0, P = Pf, AC = e$ac, h = NA_real_))
     e$pool_mode <- B$prm$mbi_pool; return(e)
+  }
+  if (prem_joint_on(B$base_cal$prm)) {
+    e <- mbi_solve_pool_joint(B, dv, st0, P0, warm = joint)
+    if (!is.null(e)) return(e)
+    message("mbi_solve_pool: joint solver stalled; using the bracketing search on the buy-in premium.")
   }
   warm <- st0; Lw <- NULL
   h_fun <- function(P) {
@@ -982,7 +1037,7 @@ mbi_solve <- function(B, ref = NULL, verbose = FALSE, active = TRUE, P_prev = NU
   use_tol <- !is.null(pc$offer_outer_tol)
   max_passes <- if (use_tol) pc$offer_outer_maxit else B$offers$passes
   last_od <- NULL; prev2_od <- NULL; prev_e <- NULL; outer_gap <- NA_real_; outer_conv <- !use_tol
-  diagnostic_only <- FALSE; cycle_diag <- NULL; cycle_hits <- 0L
+  diagnostic_only <- FALSE; cycle_diag <- NULL; cycle_hits <- 0L; e <- NULL
   for (pass in seq_len(max_passes)) {
     if (verbose) cat("Buy-in offer pass", pass, ": willingness to pay\n")
     od <- mbi_offer_dv(B, fac, P, active = active, P_prev = P_prev, P0_override = P0_override)
@@ -1036,7 +1091,7 @@ mbi_solve <- function(B, ref = NULL, verbose = FALSE, active = TRUE, P_prev = NU
     prev_e <- if (pass > 1L) e else NULL
     if (isTRUE(active)) {
       # Start each standalone buy-in pool solve from P (within a single node's outer loop; across nodes, mbi_persistence_option_b starts from P_pop per Opus E3).
-      e <- mbi_solve_pool(B, od$dv, st0, P, verbose)
+      e <- mbi_solve_pool(B, od$dv, st0, P, verbose, joint = if (length(e$joint$x) == 3L) e$joint)
     } else {
       e <- mbi_solve_aca(B, 0, active = FALSE, start = st0, verbose = verbose, dv = od$dv)
       e$outer <- list(P = 0, converged = TRUE, unraveled = FALSE, discontinuous = FALSE, path = data.frame(iter = 0, P = 0, AC = NA_real_, h = NA_real_))

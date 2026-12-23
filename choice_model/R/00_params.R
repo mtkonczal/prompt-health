@@ -544,7 +544,15 @@ cm_params <- function(preset = c("v02"), ...) {
     # po_warm_start: TRUE warm-starts (L, L_po) and narrows phi_std bracket across outer passes in 28_public_option.R.
     po_warm_start = FALSE,
     # offer_cycle_diag: FALSE (default; stop on outer non-convergence/2-cycle) or TRUE (diagnostic sensitivities only: capture 2-cycle & quarantine).
-    offer_cycle_diag = FALSE
+    offer_cycle_diag = FALSE,
+    # ---- v0.3.15 joint solver (inert by default; every locked config is bit-identical when these are left alone) ----
+    # prem_solver: "nested" (bracketing root on phi_std around an inner silver-load loop) or "joint" (Broyden on every price at once:
+    #   phi_std and the silver load, plus the public silver load or the buy-in premium). "joint" falls back to "nested" if it stalls.
+    prem_solver = "nested",
+    # prem_joint_tol: largest residual the joint solver accepts (price factors and loads; the buy-in premium as a share of its start).
+    prem_joint_tol = 1e-7,
+    # offer_cv_tol: NULL (legacy: 1e-8 dollars) or the dollar accuracy of each worker's value of an employer offer.
+    offer_cv_tol = NULL
   )
   # Overrides: validated against the field names above, then applied.
   unknown <- setdiff(names(ov), names(prm))
@@ -581,7 +589,10 @@ cm_params <- function(preset = c("v02"), ...) {
             is.null(prm$prem_inner_tol) || (is.numeric(prm$prem_inner_tol) && length(prm$prem_inner_tol) == 1L && is.finite(prm$prem_inner_tol) && prm$prem_inner_tol > 0),
             is.logical(prm$po_fast_cache), length(prm$po_fast_cache) == 1L, !is.na(prm$po_fast_cache),
             is.logical(prm$po_warm_start), length(prm$po_warm_start) == 1L, !is.na(prm$po_warm_start),
-            is.logical(prm$offer_cycle_diag), length(prm$offer_cycle_diag) == 1L, !is.na(prm$offer_cycle_diag))
+            is.logical(prm$offer_cycle_diag), length(prm$offer_cycle_diag) == 1L, !is.na(prm$offer_cycle_diag),
+            is.character(prm$prem_solver), length(prm$prem_solver) == 1L, prm$prem_solver %in% c("nested", "joint"),
+            is.numeric(prm$prem_joint_tol), length(prm$prem_joint_tol) == 1L, is.finite(prm$prem_joint_tol), prm$prem_joint_tol > 0,
+            is.null(prm$offer_cv_tol) || (is.numeric(prm$offer_cv_tol) && length(prm$offer_cv_tol) == 1L && is.finite(prm$offer_cv_tol) && prm$offer_cv_tol > 0))
   # Normalize and validate v0.3.5 offer_unmatched_priv_impute (accepts logical FALSE/TRUE or "none"/"dw_only"/"dw_and_p0")
   if (is.logical(prm$offer_unmatched_priv_impute) && length(prm$offer_unmatched_priv_impute) == 1L && !is.na(prm$offer_unmatched_priv_impute)) {
     prm$offer_unmatched_priv_impute <- if (isTRUE(prm$offer_unmatched_priv_impute)) "dw_and_p0" else "none"

@@ -247,7 +247,9 @@ eo_log_value <- function(st, rows, charge, floor, derivative = TRUE) {
   list(L = L, marginal = if (derivative) rowSums(Q * D) else NULL)
 }
 
-eo_log_cv <- function(with, without, rows, floor) {
+# tol: NULL (legacy: 1e-8 dollars, or a 1e-7 bracket) or the dollar accuracy wanted (prm$offer_cv_tol).
+eo_log_cv <- function(with, without, rows, floor, tol = NULL) {
+  tol_gap <- if (is.null(tol)) 1e-8 else tol; tol_width <- if (is.null(tol)) 1e-7 else tol
   if (!length(rows)) return(numeric())
   target <- eo_log_value(without, rows, 0, floor, derivative = FALSE)$L
   init <- eo_log_value(with, rows, 0, floor)
@@ -282,8 +284,8 @@ eo_log_cv <- function(with, without, rows, floor) {
   for (it in seq_len(100L)) {
     v <- eo_log_value(with, rows[active], x[active], floor)
     gap <- v$L - target[active]
-    done <- abs(gap) <= pmax(1e-13, 1e-8 * v$marginal) |
-      upper[active] - lower[active] < 1e-7
+    done <- abs(gap) <= pmax(1e-13, tol_gap * v$marginal) |
+      upper[active] - lower[active] < tol_width
     result[active[done]] <- x[active[done]]
     active <- active[!done]; gap <- gap[!done]; marginal <- v$marginal[!done]
     if (!length(active)) return(result)
@@ -318,7 +320,7 @@ eo_wtp <- function(S, F, V0, prm, sched, phi, targets = NULL) {
   solve_cv <- function(with, without, offer, source) {
     ans <- numeric(length(offer))
     i <- if (is.null(targets)) which(offer) else targets$row[targets$src == source]
-    ans[i] <- eo_log_cv(with, without, i, prm$log_cons_floor)
+    ans[i] <- eo_log_cv(with, without, i, prm$log_cons_floor, tol = prm$offer_cv_tol)
     ans
   }
   list(s = solve_cv(s1, s0, S$d$elig_esi, "s"),
@@ -857,6 +859,7 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
     if (isTRUE(prm$po_warm_start) && !is.null(lp$po)) {
       po_warm <- list(phi_std = lp$phi_std, L = lp$csr_load, L_po = lp$po$L_po)
     }
+    if (!is.null(lp$joint)) po_warm <- lp$joint   # joint solver: start the next pass from this solution and its Jacobian
     hist[[pass]] <- data.table::data.table(pass = pass, phi_for_wtp = tier_factor(phi)[["S"]], phi = lp$phi,
                                            holders_m = sum(hd$wgt) / 1e6, offers_lost_m = sum(hd$wgt * hd$d) / 1e6,
                                            mean_dW = sum(hd$wtp_w * hd$dW) / sum(hd$wtp_w))
