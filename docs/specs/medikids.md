@@ -20,7 +20,7 @@ The MediKids Act ([S. 5037](https://www.govinfo.gov/content/pkg/BILLS-119s5037is
 
 The bill contradicts itself on when eligibility starts: two years after enactment in one place, on enactment in another. This spec uses two years.
 
-In our data, about 38M people aged 0 to 18 and 20M aged 19 to 25 are not eligible for Medicaid today. Uninsured: 3.8M and 4.5M. **The current score leaves out the ages with more uninsured people.**
+In our data, about 38M people aged 0 to 18 and 20M aged 19 to 25 are not eligible for Medicaid today. Of those, 2.1M and 3.5M are uninsured. Another 2.6M under 26 are uninsured but already eligible. **The current score leaves out the ages with more uninsured people.**
 
 ## First version
 
