@@ -20,9 +20,20 @@ run <- function(version, sched, po, md) {
   r[, credit_benchmark_pct := 100 * (weighted.mean(b1, w) / weighted.mean(S$d$bench_own, w) - 1)]
   cat(sprintf("%s, offers %s: %.0fs\n", version, md, proc.time()[["elapsed"]] - t0)); r
 }
-cl <- sch$current_law_2026; en <- sch$enhanced; med <- po_config(rates = "rates_100_100"); hi <- po_config(rates = "rates_125_110")
-# The last row is a check, not a score: a public plan priced like private ones should change coverage by less than 0.05M.
-rows <- list(run("Medicare rates", cl, med, "none"), run("Medicare rates", cl, med, "perm"), run("125/110 rates", cl, hi, "perm"),
-             run("enhanced credits alone", en, NULL, "perm"), run("Medicare rates + enhanced credits", en, med, "perm"),
-             run("check: same price as private", cl, po_config(rates = "rates_100_100", price_equal = TRUE), "none"))
-breadth_save(rbindlist(rows), "choice_act")
+cl <- sch$current_law_2026; en <- sch$enhanced; med <- po_config(rates = "rates_100_100", rho = 0); hi <- po_config(rates = "rates_125_110", rho = 0)   # rho = 0: private insurers do not respond (spec, first version, step 3)
+med_r <- po_config(rates = "rates_100_100", rho = 0.25); hi_r <- po_config(rates = "rates_125_110", rho = 0.25)   # alternative: they cut provider payments by a quarter of the gap
+# Each row is saved as it finishes; a run that fails to solve is reported and skipped. --part=1, 2 or 3 splits the work.
+# Public plan plus enhanced credits does not solve with employers responding (December 23, 2026), so that pair holds offers fixed.
+# "check" is not a score: a public plan priced like private ones should change coverage by less than 0.05M.
+todo <- list(list("Medicare rates", cl, med, "none", 1), list("Medicare rates", cl, med, "perm", 1), list("check: same price as private", cl, po_config(rates = "rates_100_100", rho = 0, price_equal = TRUE), "none", 1),
+             list("Medicare rates + enhanced credits", en, med, "none", 1),
+             list("125/110 rates", cl, hi, "perm", 2),
+             # part 3 ran first (December 23, 2026), as the main case by mistake; kept as the alternative
+             list("Medicare rates, private insurers respond", cl, med_r, "none", 3), list("Medicare rates, private insurers respond", cl, med_r, "perm", 3), list("125/110 rates, private insurers respond", cl, hi_r, "perm", 3),
+             list("enhanced credits alone", en, NULL, "none", 3), list("enhanced credits alone", en, NULL, "perm", 3))
+part <- as.integer(sub("--part=", "", grep("^--part=", commandArgs(TRUE), value = TRUE)))
+rows <- list()
+for (x in todo) if (!length(part) || x[[5]] == part) {
+  r <- tryCatch(run(x[[1]], x[[2]], x[[3]], x[[4]]), error = function(e) { cat("FAILED ", x[[1]], ", offers ", x[[4]], ": ", conditionMessage(e), "\n", sep = ""); NULL })
+  if (!is.null(r)) { rows[[length(rows) + 1]] <- r; breadth_save(rbindlist(rows), paste0("choice_act", if (length(part)) paste0("_part", part))) }
+}

@@ -1,6 +1,6 @@
 # Breadth first: draft runs of several policies
 
-December 23, 2026. The owner asked to run several different policies once before going deep on any of them, and to keep track of everything set aside. Nothing here has been run.
+December 23, 2026. The owner asked to run several different policies once before going deep on any of them, and to keep track of everything set aside. The first four have now been run: see the [results](breadth_results.md).
 
 ## Order
 
@@ -33,13 +33,20 @@ Nothing leaves this list without a result or an owner decision. Items that show 
 | Item | Affects | Status |
 |---|---|---|
 | Permanent credits cost about 40% more than CBO; about $7,900 per new enrollee against $5,370 | Credits, CHOICE, buy-in, mandate | Open. First step: same years and premium levels |
-| Large employer losses in the old public option and buy-in | CHOICE, buy-in, Medicare for America | Open. Rule 4 is the first test |
-| Premiums respond less than CBO's (3.4% against 7.6%) | All | Open. The mandate gives a second look |
+| Employer losses far above RAND's | CHOICE, buy-in, Medicare for America | Open. Still there in the new runs, and mostly from the employer response. CHOICE is also too high with offers fixed |
+| The public plan is sold off the exchange, which the bill doesn't allow (4.1M of the gain) | CHOICE | Open. Fix before any further CHOICE run |
+| Public plan plus enhanced credits doesn't solve | CHOICE, Medicare for America | Open |
+| Premiums respond less than CBO's (3.4% against 7.6%) | All | Open. The mandate barely moves premiums (0.1%), though the buy-in moves them 6.6%. First step: compare the health costs of people the mandate adds with those already enrolled |
 | Silver loading backcast fails | CHOICE, credits | Open |
 | Enrollment above 400% of poverty backcast fails | Credits | Open |
 | After losing Medicaid, too many people end up uninsured and too few on employer plans | Work requirements, Medicare for America | Open |
 | Some offers may follow the wrong person's employer (about 1.8M people, unconfirmed) | All with employer response | Open, unmeasured |
-| Buy-in: some families' credits set to zero (swarm 1A.3) | Buy-in | Fix before its run |
+| Buy-in: some families' credits set to zero (swarm 1A.3) | Buy-in | Done December 23, 2026 |
+| Buy-in: cost-sharing help for low incomes is missing | Buy-in | Open |
+| Buy-in: premium effect flips with supplemental coverage | Buy-in | Open. Owner decision on what the policy is |
+| Mandate: dependents' affordability test uses one person's bronze plan | Mandate | Open, small |
+| MediKids: credit savings for young singles slightly high; no Marketplace premium effect; separate CHIP share and people already eligible not shown | MediKids | Open |
+| The convergence flag doesn't show when a premium hits the solver's limit | All | Open |
 | Work requirements draw some people the model can't move (swarm 1A.8) | Work requirements | Open |
 | $1,000 consumption floor | All | Open |
 | Cell pooling (swarm 1A.5) | All | Not examined |
@@ -48,5 +55,5 @@ Nothing leaves this list without a result or an owner decision. Items that show 
 | No test of how `build_families` calls the EPO rule | All | Open |
 | Full or gradual employer response in the ten-year path | All ten-year scores | Owner decision |
 | Memory per run (up to 6 GB each) | Running policies side by side | Open |
-| MediKids research on children leaving private coverage | MediKids | Not collected |
+| MediKids research on children leaving private coverage | MediKids | [Started](research/medikids_signup_sources.md). Nothing found for ages 19 to 25 |
 | Ten-year versions of the new policies | Report | After the comparison |
