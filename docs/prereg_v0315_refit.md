@@ -1,0 +1,36 @@
+# v0.3.15 Stage 3: rules for the candidate refit
+
+Written December 23, 2026, 1:15 am, before any refit was run. The owner was away; every choice here is provisional.
+
+**What was already known.** With parameters held fixed, removing the 30% rule moves permanent credits from -3.35% to -4.80% on the benchmark premium and from $41.24B to $36.22B in net cost. An older v0.3 refit without the rule gave -4.76% and $37.7B. So the direction of the result is not a surprise, and it happens to move the benchmark toward CBO. That is not a reason to adopt it. The test below does not use any policy score.
+
+## Included in the candidate
+
+1. `fam_split_dedupe = TRUE`: drop the family alternative that repeats another one.
+2. `fam_imputed_offer_real = FALSE`: a child's own job coverage no longer bars the family from credits.
+3. `ledger_liab_once = TRUE`: count each tax unit's liability once.
+
+`single_contrib_full` stays `FALSE`. Which share is right depends on whether others in the tax unit also buy, so neither setting is a pure fix. It is reported as a range.
+
+## The 30% rule
+
+The rule makes any plan unavailable if its net premium is 30% of income or more. If it describes behavior, few people should be observed buying nongroup coverage above the cutoff.
+
+**Sample:** units in the 2026 CPS base file that could buy nongroup coverage, have no employer offer and are not eligible for Medicaid. **Outcome:** share observed with nongroup coverage. **Running variable:** net price of the cheapest nongroup plan as a share of income.
+
+**Decision:** compare take-up at 30-40% of income with take-up at 20-30%.
+
+- At least half as high: the cutoff is rejected. The candidate uses no cutoff (`budget_frac = Inf`), and affordability works only through the log-income term already in utility.
+- Less than half: the candidate keeps 30%.
+
+A gradual cutoff is reported as a sensitivity only. There is no source for its shape.
+
+## Refit
+
+- Same nine household targets as v0.3 (seven Tebaldi age semi-elasticities, the CommCare take-up slope, the Tebaldi income slope) and the same three Abraham-Feldman-Graven offer elasticities.
+- Same parameters (seven betas, eta, three kappas), solver, bounds and stop rules as `20_v03_fit.R`.
+- `mu`, plan designs, offer persistence and every other input stay locked.
+- First check: at the locked parameters, the code must reproduce the locked moments and kappas.
+- One fit. If a stop rule fails, the candidate is reported as failed and no config is written.
+
+Backcasts and policy scores are run after the fit and reported whatever they show.
