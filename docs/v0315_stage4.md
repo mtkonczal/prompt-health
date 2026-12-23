@@ -1,0 +1,90 @@
+# v0.3.15 Stage 4: ten-year baseline and permanent credits
+
+December 23, 2026. Branch `v0315-stage4-baseline`. Uses the provisional Stage 3 candidate, so every number here depends on that being approved.
+
+## Main result
+
+Credit spending under current law comes to $851B over fiscal years 2027-2035, against CBO's $853B. The match hides two offsetting misses: the model has 9% fewer Marketplace enrollees and spends 9% more on each.
+
+Permanent enhanced credits match CBO on coverage and miss on cost. The model has net federal cost of $464B over 2027-2035; CBO has $326B. The model is 42% higher.
+
+## Baseline, under 65 (millions)
+
+| | 2027 model | 2027 CBO | 2036 model | 2036 CBO |
+|---|---:|---:|---:|---:|
+| Employer | 164.5 | 162.9 | 164.2 | 165.9 |
+| Medicaid and CHIP | 69.9 | 72.1 | 61.8 | 62.1 |
+| Marketplace | 11.7 | 12.8 | 13.5 | 14.7 |
+| Other nongroup and Basic Health | 3.3 | 4.7 | 2.0 | 5.5 |
+| Uninsured | 28.8 | 32.6 | 36.2 | 35.4 |
+
+Marketplace and Medicaid follow CBO's changes from 2026 by construction. Their 2026 starting levels are the model's own, so a gap in 2026 carries forward. Employer coverage, other nongroup and the uninsured are not tied to CBO. The model's uninsured count rises 10.7M from 2026 to 2036, against 6.8M for CBO. Another 1.2M people, mostly with only Medicare or military coverage, are outside these groups.
+
+## Permanent credits
+
+| | 2027 | 2030 | 2035 |
+|---|---:|---:|---:|
+| Insured, model (M) | 3.4 | 3.5 | 3.8 |
+| Insured, CBO (M) | 3.5 | 3.6 | 3.8 |
+| Marketplace, model (M) | 6.0 | 6.6 | 8.0 |
+| Employer, model (M) | -2.6 | -3.1 | -4.3 |
+| Benchmark premium, model (%) | -5.4 | -5.4 | -4.5 |
+| Net cost, model, fiscal year ($B) | 40.5 | 47.0 | 65.9 |
+| Net cost, CBO, fiscal year ($B) | 31.9 | 32.8 | 43.9 |
+
+CBO's average benchmark change is -7.6%. Its numbers are from September 2025 (publication 61734).
+
+What is known about the cost gap:
+
+- **Credits per enrollee are too high.** They run 9% above CBO's in the baseline. If the same excess carries over to the added credits, that is about $5B of a $14B gap in 2030.
+- **CBO's timing is probably not the cause either.** Its January 2026 score of a temporary extension, made after 2026 premiums were set, has a net cost of $29.5B in fiscal 2028. The model has $41.1B for the permanent version.
+- **The premium response explains part.** In 2030 the benchmark falls 5.4% in the model, about 2 points less than CBO's average. On roughly $145B of credits that is about $3B more.
+- **The gap grows.** The model's cost rises about 7% a year from 2028 to 2035 and CBO's about 5%. The model's employer losses also grow, from 2.5M to 4.3M.
+
+The rest is unexplained. The next step is to split the model's cost between larger credits for people already enrolled and credits for new enrollees.
+
+## Not in these numbers
+
+- **Gradual employer response.** The projection gives employers their full long-run response from the first year. A separate ten-year path with gradual response, in 2026 terms, has 1.0M leaving employer coverage in year 1 and 2.2M in year 10, with net cost rising from $38.4B to $39.8B a year. The two have not been combined.
+- **Enrollment inertia.** People adjust fully each year.
+
+## Employer premium growth
+
+The model and the budget ledger grew employer premiums at different rates. The ledger used the growth in JCT's tax exclusion per enrollee; the model used its own premium path. `--esi_path=model` puts the ledger on the model's path. The default is unchanged. It raises the ten-year net cost of permanent credits from $535B to $542B (calendar 2027-2036). The tables above use the model's path.
+
+## Two failed runs in 2033
+
+Both came from budget cliffs. When one household crosses an affordability threshold, premiums jump by a tiny amount, and there may be no exact solution.
+
+1. The joint premium solver gave up, and the nested solver looped until its limit. The joint solver's accepted error is now a setting, `prem_joint_stall_tol`. Default 0.00001; these runs use 0.0001.
+2. The employer-offer loop then flipped between two states 0.0002 apart. For 2033-2036, `offer_outer_tol` is 0.0005 instead of 0.00001.
+
+2032 was solved both ways. The largest difference was $0.0002B and about 100 people.
+
+## Commands
+
+```bash
+Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers v0315cand --ledger --config=choice_model/config/v0315_candidate.R
+```
+
+```bash
+Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers v0315cand_modelpath --ledger --esi_path=model --config=choice_model/config/v0315_candidate.R --set=prem_joint_stall_tol=1e-4
+```
+
+Both stop in 2033, after saving 2026-2032. These two cover the rest:
+
+```bash
+Rscript choice_model/run_projection.R aligned 2032:2036 baseline,perm_offers v0315cand_mp_late --ledger --esi_path=model --config=choice_model/config/v0315_candidate.R --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
+```
+
+```bash
+Rscript choice_model/run_projection.R aligned 2033:2036 baseline,perm_offers v0315cand_jct_late --ledger --config=choice_model/config/v0315_candidate.R --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
+```
+
+Then the tables:
+
+```bash
+Rscript choice_model/validation_v2/24_v0315_ten_year.R
+```
+
+Tables: `results/v0315_stage4/baseline_2026_2036.csv` and `permanent_credits_2026_2036.csv`.

@@ -16,8 +16,9 @@ For the 8 am pause. Updated after each step, so it is current even if work stops
 | Stage 2: faster solver | Committed | `docs/v0315_stage2.md` |
 | Stage 3: bug fixes, 30% rule, refit, six policies, backcasts | Committed; candidate needs your approval | `docs/v0315_stage3.md` |
 | Stage 4: employer premium path option | Committed, off by default | `54580a0` |
-| Stage 4: ten-year baseline and permanent credits | Running | |
-| Stage 4: ten-year credits with gradual employer response | Running | |
+| Stage 4: ten-year baseline and permanent credits | Committed. Coverage matches CBO; cost is 42% higher ($464B against $326B, 2027-2035) | `docs/v0315_stage4.md` |
+| Stage 4: credits with gradual employer response | Done, in 2026 terms; not yet combined with the ten-year baseline | `docs/v0315_stage4.md` |
+| Stage 5: ten-year public option | Running, exploratory only: no decision rules written yet | |
 
 ## Decisions for you
 
@@ -29,4 +30,4 @@ For the 8 am pause. Updated after each step, so it is current even if work stops
 ## What went wrong overnight
 
 - **My first choice on the 30% rule was wrong.** I dropped the limit entirely, committed that version and scored it. It let people with almost no income buy full-price plans. I replaced it after seeing its scores, which breaks the one-fit rule I had written down. `docs/prereg_v0315_refit.md` records it.
-- **The ten-year run stopped in 2033.** Near a budget cliff the premium has no exact solution, and the fallback solver looped until it hit its limit. The accepted error is now a setting. The rerun uses 0.01% of the premium instead of 0.001%, and is checked against the years that had already solved.
+- **The ten-year run stopped in 2033.** Near a budget cliff the premium has no exact solution, and the fallback solver looped until it hit its limit. The accepted error is now a setting. The rerun uses 0.01% of the premium instead of 0.001%, and is checked against the years that had already solved. It then failed again in the employer-offer loop for the same reason, and needed a looser tolerance there too. 2032, solved both ways, differs by $0.0002B.
