@@ -11,6 +11,16 @@ Approved by the owner on December 23, 2026. It replaces v0.3.10 as the reference
 
 The write-ups and result files were made with `v0315_candidate.R` and `v0315_candidate_persistence.R`. The locked files hold the same values, and `test_v0315_switches.R` checks that.
 
+### Rerunning the ten-year results
+
+The locked settings alone don't reproduce the ten-year table: 2033 fails to solve at the default tolerances. The published runs loosened two of them and put the budget ledger on the model's own employer premium path. Leaving out `--esi_path=model` gives different budget numbers without any error.
+
+```bash
+Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers <tag> --config=choice_model/config/v0315_literature.R --ledger --esi_path=model --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
+```
+
+For the gradual path, use `v0315_persistence.R`, add `--persist`, and start in 2026.
+
 ## What changed from v0.3.10
 
 1. **Ten-year hand-offs between years are fixed.** [Stage 1](v0315_stage1.md)
@@ -47,8 +57,10 @@ The close baseline match hides two offsetting misses: 9% fewer enrollees and 9% 
 3. **Benchmark premiums respond less than CBO's**, 3.4% in one year and 4% to 5% over ten, against 7.6%.
 4. **After people lose Medicaid, too many end up uninsured** (69%, against 43% in KFF's survey) and too few move to employer coverage (5%, against 30%).
 5. **Some employer offers may follow the wrong person's employer.** A reviewer puts it at about 1.8M people. That count is unconfirmed and the effect is unmeasured. v0.3.10 has the same problem.
-6. **The $1,000 consumption floor** still affects 1.61M single buyers in the baseline.
-7. **Untested or unexamined:** how `build_families` calls the EPO rule; cell pooling (swarm item 1A.5). `test_po_report.R` fails on old and new code.
+6. **The $1,000 consumption floor** still affects 1.61M single buyers in the baseline. The new affordability limit doesn't fix this: it rules out only plans that cost all of income, so a plan that leaves a household under $1,000 is still allowed, and there its price stops mattering.
+7. **The gradual employer path may be too slow.** Its speed comes from ordinary year-to-year changes in firms' offers, not from how firms respond to a lasting policy change.
+8. **MediKids can't yet run on these settings with parents' plans split out.** `ledger_liab_once` stops with an error when `sg_par` is on.
+9. **Untested or unexamined:** how `build_families` calls the EPO rule; cell pooling (swarm item 1A.5). `test_po_report.R` fails on old and new code.
 
 ## Changes made after seeing results
 

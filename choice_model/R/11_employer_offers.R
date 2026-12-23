@@ -862,10 +862,9 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
     if (verbose) cat("Offer pass", pass, "solving the premium equilibrium\n")
     prev_lp <- if (pass > 1L) lp else NULL
     lp <- solve_premiums(Su, Fu, prm, sched_scen, R0, verbose = verbose, eval_fun = ef, base = base, b0 = b0, po_warm = po_warm)
-    if (isTRUE(prm$po_warm_start) && !is.null(lp$po)) {
-      po_warm <- list(phi_std = lp$phi_std, L = lp$csr_load, L_po = lp$po$L_po)
-    }
-    if (!is.null(lp$joint)) po_warm <- lp$joint   # joint solver: start the next pass from this solution and its Jacobian
+    # Start the next pass from this solution: prices for the nested solver, and prices plus Jacobian for the joint solver. Keep both, since either may run next.
+    warm <- c(if (isTRUE(prm$po_warm_start) && !is.null(lp$po)) list(phi_std = lp$phi_std, L = lp$csr_load, L_po = lp$po$L_po), lp$joint)
+    if (length(warm)) po_warm <- warm
     hist[[pass]] <- data.table::data.table(pass = pass, phi_for_wtp = tier_factor(phi)[["S"]], phi = lp$phi,
                                            holders_m = sum(hd$wgt) / 1e6, offers_lost_m = sum(hd$wgt * hd$d) / 1e6,
                                            mean_dW = sum(hd$wtp_w * hd$dW) / sum(hd$wtp_w))

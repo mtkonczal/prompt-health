@@ -621,6 +621,7 @@ cm_params <- function(preset = c("v02"), ...) {
             is.character(prm$prem_solver), length(prm$prem_solver) == 1L, prm$prem_solver %in% c("nested", "joint"),
             is.numeric(prm$prem_joint_tol), length(prm$prem_joint_tol) == 1L, is.finite(prm$prem_joint_tol), prm$prem_joint_tol > 0,
             is.numeric(prm$prem_joint_stall_tol), length(prm$prem_joint_stall_tol) == 1L, is.finite(prm$prem_joint_stall_tol), prm$prem_joint_stall_tol > 0, prm$prem_joint_stall_tol <= 1e-3,
+            is.null(prm$budget_frac_hi) || (is.numeric(prm$budget_frac_hi) && length(prm$budget_frac_hi) == 1L && is.finite(prm$budget_frac_hi) && is.finite(prm$budget_frac) && prm$budget_frac_hi >= prm$budget_frac),
             is.null(prm$offer_cv_tol) || (is.numeric(prm$offer_cv_tol) && length(prm$offer_cv_tol) == 1L && is.finite(prm$offer_cv_tol) && prm$offer_cv_tol > 0))
   # Normalize and validate v0.3.5 offer_unmatched_priv_impute (accepts logical FALSE/TRUE or "none"/"dw_only"/"dw_and_p0")
   if (is.logical(prm$offer_unmatched_priv_impute) && length(prm$offer_unmatched_priv_impute) == 1L && !is.na(prm$offer_unmatched_priv_impute)) {

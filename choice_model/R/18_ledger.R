@@ -158,10 +158,12 @@ ledger_liability <- function(S, F, once = FALSE) {
   m <- F$fam$mem
   if (isTRUE(once)) {      # members of credit-eligible units split their tax unit's liability equally; with no eligible unit, all members do
     if (anyDuplicated(S$d$pid)) stop("ledger_liability: ledger_liab_once needs one row per single (sg_par repeats rows).", call. = FALSE)
-    el <- c(S$d$ptc_base_elig %in% TRUE, (rowsum(as.numeric(m$ptc_elig_m %in% TRUE), m$h) > 0)[m$h]); tu <- c(S$d$tu_id, m$tu_id)
+    el <- c(S$d$ptc_base_elig %in% TRUE, stats::ave(as.numeric(m$ptc_elig_m %in% TRUE), m$h, FUN = max) > 0); tu <- c(S$d$tu_id, m$tu_id)
     n_el <- stats::ave(as.numeric(el), tu, FUN = sum); sh <- ifelse(n_el > 0, el / pmax(n_el, 1), 1 / stats::ave(rep(1, length(tu)), tu, FUN = sum))
     z <- function(x) ifelse(is.na(x), 0, x)
-    return(list(s = pmax(z(ls) * sh[seq_along(ls)], 0), h = pmax(as.vector(rowsum(z(m$pe_fed_income_tax_before_refundable) * sh[-seq_along(ls)], m$h)), 0),
+    n_s <- length(ls); lh <- numeric(nrow(F$fam$hiu)); agg <- rowsum(z(m$pe_fed_income_tax_before_refundable) * sh[n_s + seq_len(nrow(m))], m$h)
+    lh[as.integer(rownames(agg))] <- agg[, 1]
+    return(list(s = pmax(z(ls) * sh[seq_len(n_s)], 0), h = pmax(lh, 0),
                 n_na_s = sum(is.na(ls)), n_na_member = sum(is.na(m$pe_fed_income_tax_before_refundable))))
   }
   u <- !duplicated(data.frame(h = m$h, tu = m$tu_id))

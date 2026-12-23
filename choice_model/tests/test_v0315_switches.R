@@ -46,6 +46,12 @@ a <- ledger_liability(S, FF); b <- ledger_liability(S, FF, TRUE)
 ok(identical(a$s, c(9000, 9000, 600)) && identical(a$h, c(9000, 4000, 600)), "the default gives every unit its tax unit's full liability")
 ok(isTRUE(all.equal(b$s, c(3000, 0, 300))) && isTRUE(all.equal(b$h, c(6000, 4000, 300))), "counted once: credit-eligible units split it, and each tax unit adds up to its liability")
 
+FF0 <- FF; FF0$fam$hiu <- data.table(h = 1:4)              # HIU 4 has no member rows; no singles at all
+e0 <- ledger_liability(list(d = S$d[0]), FF0, TRUE)
+ok(length(e0$s) == 0L && isTRUE(all.equal(e0$h, c(9000, 4000, 600, 0))), "counted once: works with no singles and with a unit that has no member rows")
+bf <- function(...) inherits(try(cm_params(...), silent = TRUE), "try-error")
+ok(bf(budget_frac_hi = NA_real_) && bf(budget_frac = 0.3, budget_frac_hi = 0.2) && bf(budget_frac = Inf, budget_frac_hi = 0.5) && bf(budget_frac_hi = "a"), "invalid gradual cutoffs are refused")
+
 # The v0.3.15 lock: files unchanged, and the same values as the candidate every published result was run on.
 for (k in c("literature", "persistence")) {
   lock <- sprintf("choice_model/config/v0315_%s.R", k); cand <- if (k == "literature") "choice_model/config/v0315_candidate.R" else "choice_model/config/v0315_candidate_persistence.R"

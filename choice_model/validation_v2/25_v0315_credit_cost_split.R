@@ -3,7 +3,7 @@
 #   Rscript choice_model/validation_v2/25_v0315_credit_cost_split.R 0.975274990901478,0.966448758517886,0.975274990901478 48.4459315545731
 suppressPackageStartupMessages(library(data.table)); setDTthreads(1L); options(width=200)
 for (f in sort(list.files("choice_model/R","^[0-9].*[.]R$",full.names=TRUE))) source(f)
-sch <- applicable_pct_schedules(); prm <- cm_params_from_config("choice_model/config/v0315_candidate.R"); bf <- cm_base_file(normalizePath("."), prm$base_file)
+sch <- applicable_pct_schedules(); prm <- cm_params_from_config("choice_model/config/v0315_literature.R"); bf <- cm_base_file(normalizePath("."), prm$base_file)
 cfac <- as.numeric(strsplit(commandArgs(TRUE)[1], ",")[[1]]); fac <- c(B=cfac[1],S=cfac[2],G=cfac[3]); total <- as.numeric(commandArgs(TRUE)[2]); print(fac)
 bc <- calibrate_baseline(readRDS(bf), prm, sch$current_law_2026); S <- bc$S; F <- bc$F; prm <- bc$prm; one <- c(B=1,S=1,G=1)
 es <- function(s, f) eo_s_eval(S, S$d, prm, s, f, FALSE, need_L=FALSE); ef <- function(s, f) eo_f_eval(F, F$fam, prm, s, f, character(0), need_L=FALSE)

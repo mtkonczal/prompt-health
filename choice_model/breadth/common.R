@@ -21,6 +21,7 @@ breadth_row <- function(res, policy, version, offers, extra_federal_b = 0) {
   data.table(policy, version, offers, insured = -g("UN"), employer = g("ESI"), medicaid = g("MCD"), marketplace = g("MKT"), other_nongroup = g("OFF"), new_plan = 0,
              benchmark_pct = as.numeric(res$premiums$bench_pct), credits_b = line("^PTC gross"), medicaid_b = as.numeric(res$ledger$medicaid$change_B),
              net_federal_b = line("^Net federal cost") + extra_federal_b, sum_check = sum(cv$change), offers_lost_m = if (is.null(res$offers$offers_lost_m)) 0 else res$offers$offers_lost_m,
+             price_jump = isTRUE(res$premiums$prem_discontinuous),   # solved beside a small price jump, within tolerance
              converged = (is.null(res$offers$outer_converged) || isTRUE(res$offers$outer_converged)) && (is.null(res$eval$po$converged) || isTRUE(res$eval$po$converged)))
 }
 breadth_save <- function(rows, name) { fwrite(rows, sprintf("results/breadth/%s.csv", name)); print(rows[, lapply(.SD, function(x) if (is.numeric(x)) round(x, 3) else x)]) }

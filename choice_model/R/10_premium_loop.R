@@ -273,6 +273,8 @@ joint_solve <- function(r_of, x, B = NULL, tol = 1e-7, maxit = 30L, step_max = 0
   if (resid > tol) message(sprintf("joint_solve: stopped beside a jump, residual %.1e (tolerance %.0e).", resid, tol))
   list(x = best$x, B = B, state = best$state, evals = n, resid = resid, stalled = resid > tol)
 }
+# Prices a trial step may not cross: index rate and silver-load factors near or below zero. Outside, r_of() returns NULL and the caller uses the nested solver.
+joint_domain_ok <- function(phi_std, loads) isTRUE(phi_std > 0.1 && all(1 + loads > 0.1))
 prem_joint_on <- function(prm) identical(prm$prem_solver, "joint")
 
 solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = TRUE, eval_fun = eval_both, b0 = NULL, po_warm = NULL) {
@@ -288,6 +290,7 @@ solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.
   fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)
   if (prem_joint_on(prm)) {
     j <- joint_solve(function(x) {
+      if (!joint_domain_ok(x[1], x[2])) return(NULL)
       e <- eval_fun(S, F, prm, sched, fac(x[1], x[2])); cp <- silver_components(S, F, e)
       list(e = e, r = x - c(cp$Rstd / b0$Rstd, cp$L))
     }, x = if (is.null(po_warm$x)) c(1, b0$L) else po_warm$x, B = po_warm$B, tol = prm$prem_joint_tol, stall_tol = prm$prem_joint_stall_tol)

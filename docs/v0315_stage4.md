@@ -107,22 +107,24 @@ On the earlier candidate, 2032 was solved both ways. The largest difference was 
 
 ## Commands
 
+The published runs used the candidate files. The locked files below hold the same values.
+
 Full employer response:
 
 ```bash
-Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers v0315c2_full --config=choice_model/config/v0315_candidate.R --ledger --esi_path=model --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
+Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers v0315c2_full --config=choice_model/config/v0315_literature.R --ledger --esi_path=model --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
 ```
 
 Gradual employer response. Always start in 2026: a run that starts later treats its first year as the policy's first year.
 
 ```bash
-Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers v0315c2_gradual --config=choice_model/config/v0315_candidate_persistence.R --ledger --persist --esi_path=model --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
+Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers v0315c2_gradual --config=choice_model/config/v0315_persistence.R --ledger --persist --esi_path=model --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
 ```
 
 Exploratory public option:
 
 ```bash
-Rscript choice_model/run_projection.R aligned 2028:2036 baseline,po_offers v0315c2_po --config=choice_model/config/v0315_candidate.R --ledger --esi_path=model --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
+Rscript choice_model/run_projection.R aligned 2028:2036 baseline,po_offers v0315c2_po --config=choice_model/config/v0315_literature.R --ledger --esi_path=model --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
 ```
 
 Then the tables:

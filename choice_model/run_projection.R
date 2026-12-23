@@ -97,6 +97,7 @@ persist_on <- "--persist" %in% opts
 if (persist_on && (is.null(prm$offer_persistence_r) || !identical(as.integer(diff(years)), rep(1L, length(years) - 1L)) ||
                    !identical(intersect(scen, c("s3385_offers", "grid_low", "grid_mid", "po_offers", "po_enh_offers")), character(0))))
   stop("--persist needs a config with offer_persistence_r, consecutive years and no offer scenario but perm_offers.", call. = FALSE)
+if (persist_on && years[1] != 2026L) message("WARNING: --persist treats ", years[1], " as the policy's first year, so employers have only begun to respond. To score a policy that starts in 2026, run from 2026.")
 if (!persist_on && !is.null(prm$offer_persistence_r) && any(grepl("offers|grid", scen)))
   stop("This config has offer_persistence_r: add --persist, or every year would be scored as the policy's first year.", call. = FALSE)
 # Vintage-test options (2026-12-08; all default OFF, so the default run is unchanged):

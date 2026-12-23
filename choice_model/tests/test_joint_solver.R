@@ -53,16 +53,27 @@ silver_b <- mock(solve_premiums_silver, silver_components = sc_b)
 a5 <- suppressWarnings(suppressMessages(silver_b(list(po = NULL), list(), pj, NULL, base = NULL, lower = 0.6, upper = 1.15, verbose = FALSE, eval_fun = ev, b0 = list(L = 0.2, Rstd = 1))))
 ok(is.null(a5$joint) && a5$prem_discontinuous, "silver loading: a larger jump falls back to the nested solver")
 po_s <- mock(solve_premiums_silver_po, silver_components_po = sc)
-posl <- function(p) po_s(list(po = list(L0 = 0.2, damp = 0.7, inner_maxit = 60L, inner_tol = 1e-8)), list(), p, NULL, b0 = list(L = 0.2, Rstd = 1), eval_fun = ev)
+posl <- function(p, w = NULL) po_s(list(po = list(L0 = 0.2, damp = 0.7, inner_maxit = 60L, inner_tol = 1e-8)), list(), p, NULL, b0 = list(L = 0.2, Rstd = 1), eval_fun = ev, po_warm = w)
 b1 <- posl(pn); b2 <- posl(pj)
 ok(max(abs(c(b1$phi_std - b2$phi_std, b1$csr_load - b2$csr_load, b1$po$L_po - b2$po$L_po))) < 1e-6 && b2$po$converged, "public option: joint and nested solvers agree on all three prices")
+pw <- pj; pw$po_warm_start <- TRUE
+b3 <- posl(pw, list(phi_std = b1$phi_std, L = b1$csr_load, L_po = b1$po$L_po))
+ok(b3$iterations <= 2L && b2$iterations > 2L, "public option: the joint solver starts from a nested solution when that is all it has")
+ok(joint_domain_ok(1, c(0.2, 0.2)) && !joint_domain_ok(0.05, 0.2) && !joint_domain_ok(1, c(0.2, -0.95)) && !joint_domain_ok(NaN, 0), "prices near or below zero are outside the joint solver's range")
+bad <- suppressWarnings(suppressMessages(slv(pj, list(x = c(-0.2, 0.2)))))
+ok(is.null(bad$joint) && abs(bad$phi_std - a1$phi_std) < 1e-6, "silver loading: a negative starting price falls back to the nested solver")
 # buy-in pool: average cost rises with the premium (adverse selection)
-pool <- function(ac, p) { f <- mock(mbi_solve_pool, mbi_eval = function(B, fac, P, active, dv) { x <- sc(NULL, NULL, list(f = fac, lq = 0))
+pool <- function(ac, p, warm = NULL) { f <- mock(mbi_solve_pool, mbi_eval = function(B, fac, P, active, dv) { x <- sc(NULL, NULL, list(f = fac, lq = 0))
     list(Rstd = x$Rstd, L = x$L, ac = ac(P), pool = c(persons = 1e6), P_mbi = P) })
   for (n in c("mbi_solve_aca", "mbi_solve_pool_joint")) { g <- get(n); environment(g) <- environment(f); assign(n, g, envir = environment(f)) }
-  suppressWarnings(suppressMessages(f(list(base_cal = list(prm = p, b0 = list(L = 0.2, Rstd = 1)), prm = list(mbi_pool = "standalone"), P_pop = 10000), NULL, 1))) }
+  suppressWarnings(suppressMessages(f(list(base_cal = list(prm = p, b0 = list(L = 0.2, Rstd = 1)), prm = list(mbi_pool = "standalone"), P_pop = 10000), NULL, 1, joint = warm))) }
 c1 <- pool(function(P) 6000 + 0.5 * P, pn); c2 <- pool(function(P) 6000 + 0.5 * P, pj)
 ok(abs(c1$outer$P - c2$outer$P) <= 1 && abs(c2$ac - c2$P_mbi) < 0.01 && !is.null(c2$joint) && length(c2$joint$x) == 3L, "buy-in pool: joint and nested premiums agree within the nested $0.50 tolerance")
+pt <- pj; pt$prem_joint_stall_tol <- 1e-4                 # up to $1 on the $10,000 premium scale
+gap <- function(d) pool(function(P) 6000 + 0.5 * P + ifelse(P < 12000, d, -d), pt, c2$joint)
+g3 <- gap(0.3); g8 <- gap(0.8)
+ok(length(g3$joint$x) == 3L && g3$outer$discontinuous && !g3$aca_discontinuous && !c2$outer$discontinuous, "buy-in pool: a $0.30 jump at the solution is accepted and flagged")
+ok(length(g8$joint$x) == 2L && g8$outer$discontinuous, "buy-in pool: a $0.80 miss is refused and goes to the bracketing search")
 far <- function(P) ifelse(P < 60000, P + 2000, 62000)     # no premium below $62,000 covers costs
 d1 <- pool(far, pn); d2 <- pool(far, pj)
 ok(isTRUE(d1$outer$unraveled) && isTRUE(d2$outer$unraveled) && !d2$outer$converged, "buy-in pool: an unraveling pool is reported as unraveled by both solvers")

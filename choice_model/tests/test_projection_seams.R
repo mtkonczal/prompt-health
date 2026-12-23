@@ -89,7 +89,7 @@ for (fn in c("ledger_path_lines", "po_exclusion_split")) {
   x <- find(fn)
   ok(length(x) > 0 && all(vapply(x, function(k) identical(k$income_index, quote(ixy$I)), NA)), paste0("run_projection.R: every ", fn, "() call passes income_index"))
 }
-ok(all(vapply(find("ledger_path_lines"), function(k) length(k) == 10L && is.null(k$mt) && !is.null(k$esi_index), NA)), "run_projection.R: marginal rates come from the evaluated population; the employer premium path is passed")
+ok(all(vapply(find("ledger_path_lines"), function(k) { k <- match.call(ledger_path_lines, k); is.null(k$mt) && !is.null(k$esi_index) }, NA)), "run_projection.R: marginal rates come from the evaluated population; the employer premium path is passed")
 ok(length(find("proj_po_net_outlay")) == 1L && length(find("proj_state_program_nominal")) == 1L, "run_projection.R: public option and BHP / 1332 lines use the helpers, once each")
 
 # ---- 6. Misspelled scenarios and years outside the projection stop the run ----

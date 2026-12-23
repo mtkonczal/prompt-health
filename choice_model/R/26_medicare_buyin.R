@@ -773,7 +773,7 @@ mbi_solve_aca <- function(B, P_mbi, active = TRUE, start = NULL, L_start = NULL,
   any_cap_hit <- FALSE
   fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)
   if (prem_joint_on(pc)) {
-    j <- joint_solve(function(x) { e <- mbi_eval(B, fac(x[1], x[2]), P_mbi, active, dv); list(e = e, r = x - c(e$Rstd / b0$Rstd, e$L)) },
+    j <- joint_solve(function(x) { if (!joint_domain_ok(x[1], x[2])) return(NULL); e <- mbi_eval(B, fac(x[1], x[2]), P_mbi, active, dv); list(e = e, r = x - c(e$Rstd / b0$Rstd, e$L)) },
                      x = c(if (is.null(start)) 1 else start, L), tol = pc$prem_joint_tol, stall_tol = pc$prem_joint_stall_tol)
     if (!is.null(j)) return(mbi_joint_finish(j, fac(j$x[1], j$x[2])))
     message("mbi_solve_aca: joint solver stalled; using the nested solver.")
@@ -852,19 +852,21 @@ mbi_joint_finish <- function(j, f) {
 # Standalone pool, joint solver: phi_std, the silver load and the buy-in premium (as a multiple of P0) together. NULL if it stalls or
 # the pool empties (fewer than min_enr persons) or the premium ends more than max_move times above or below its start P0: with adverse
 # selection there can be a second, high-premium root, and only the bracketing search in mbi_solve_pool() decides whether a pool unravels.
-mbi_solve_pool_joint <- function(B, dv, st0, P0, warm = NULL, min_enr = 1000, max_move = 1.5) {
+# A solve stopped at a jump is refused when the buy-in premium misses average cost by tol_h dollars or more (the nested solver's tolerance).
+mbi_solve_pool_joint <- function(B, dv, st0, P0, warm = NULL, min_enr = 1000, max_move = 1.5, tol_h = 0.5) {
   b0 <- B$base_cal$b0; pc <- B$base_cal$prm
   fac <- function(x) c(B = x[1], S = x[1] * (1 + x[2]) / (1 + b0$L), G = x[1])
   j <- joint_solve(function(x) {
-    if (x[3] <= 0) return(NULL)
+    if (x[3] <= 0 || !joint_domain_ok(x[1], x[2])) return(NULL)
     e <- mbi_eval(B, fac(x), x[3] * B$P_pop, TRUE, dv)
     if (!(e$pool[["persons"]] >= min_enr)) return(NULL)
     list(e = e, r = x - c(e$Rstd / b0$Rstd, e$L, e$ac / B$P_pop))
   }, x = if (is.null(warm$x)) c(st0, b0$L, P0 / B$P_pop) else warm$x, B = warm$B, tol = pc$prem_joint_tol, stall_tol = pc$prem_joint_stall_tol)
   if (is.null(j)) return(NULL)
   e <- mbi_joint_finish(j, fac(j$x)); P <- j$x[3] * B$P_pop
-  if (P > max_move * P0 || P < P0 / max_move) return(NULL)
-  e$outer <- list(P = P, converged = TRUE, unraveled = FALSE, discontinuous = FALSE, path = data.frame(iter = j$evals, P = P, AC = e$ac, h = e$ac - P))
+  if (P > max_move * P0 || P < P0 / max_move || abs(e$ac - P) >= tol_h) return(NULL)
+  e$aca_discontinuous <- max(abs(j$state$r[1:2])) > pc$prem_joint_tol   # Marketplace prices only; the buy-in premium has its own flag
+  e$outer <- list(P = P, converged = TRUE, unraveled = FALSE, discontinuous = abs(j$state$r[3]) > pc$prem_joint_tol, path = data.frame(iter = j$evals, P = P, AC = e$ac, h = e$ac - P))
   e$pool_mode <- "standalone_55_64"
   e
 }
