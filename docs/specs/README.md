@@ -1,12 +1,13 @@
-# Policy specs: public option, Medicare buy-in, MediKids
+# Policy specs: two public options, Medicare buy-in, MediKids
 
 Drafts, December 23, 2026. Nothing here is approved, built or scored. Each spec says what the policy is, how the first version would be modeled, what it is compared with, and what the owner needs to decide.
 
-- [Public option](public_option.md)
+- [Medicare for America](medicare_for_america.md), the larger public option. Chosen by the owner, December 23, 2026
+- [Affordable CHOICE Act](public_option.md), the moderate public option
 - [Medicare buy-in](medicare_buyin.md)
 - [MediKids](medikids.md)
 
-## Rules for all three
+## Rules for all of them
 
 1. **No scores until the spec is approved.** Later changes are dated and say whether results had been seen.
 2. **One engine.** A policy can change who is eligible, what plans cost and cover, what credits pay, or what employers offer. It does not get its own premium solver, employer response or budget math.
@@ -18,6 +19,7 @@ Drafts, December 23, 2026. Nothing here is approved, built or scored. Each spec 
 
 - MediKids covers everyone under 26. The current score stops at 18.
 - The Medicare buy-in bills start at 50. The current score starts at 55. The bills also bar people who qualify for Medicaid, and the current score lets them in.
-- There are at least three federal public option bills in this Congress, and two of them also expand the premium credits. The credits have to be scored separately or they will swamp the public option.
+- This Congress has at least three bills that add a public plan to the Marketplaces, and two of them also expand the premium credits. The credits have to be scored separately or they will swamp the public option.
+- Medicare for America goes much further. It replaces Medicaid, CHIP and the individual market, and nothing in PROMPT scores it today.
 
-All three current scores also come from settings chosen before this review, so differences from the new versions are expected.
+The current public option, buy-in and MediKids scores also come from settings chosen before this review, so differences from the new versions are expected.

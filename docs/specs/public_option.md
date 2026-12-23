@@ -1,10 +1,12 @@
-# Public option: draft spec
+# Moderate public option (Affordable CHOICE Act): draft spec
 
 **Question.** What happens to federal cost, coverage and premiums if the government sells a plan on the Marketplaces that pays providers about what Medicare pays?
 
 ## The policy
 
-Start from the Affordable CHOICE Act ([S. 3599](https://www.congress.gov/119/bills/s3599/BILLS-119s3599is.htm), January 2026). It is the plainest of the three bills and leaves the credits alone.
+This is the smaller of our two public options. The larger is [Medicare for America](medicare_for_america.md).
+
+It follows the Affordable CHOICE Act ([S. 3599](https://www.congress.gov/119/bills/s3599/BILLS-119s3599is.htm), January 2026), which adds a public plan to the Marketplaces and changes little else. Medicare-X is the better-known moderate bill, but it also expands the premium credits, so its score would mostly show the credits. Running S. 3599 with and without enhanced credits covers most of that ground.
 
 | | Proposed | In the bills |
 |---|---|---|
@@ -46,7 +48,9 @@ The current version moves 3.6M people out of employer coverage, against 0.6M at 
 
 ## Decisions for you
 
-1. **Base bill.** Recommend S. 3599.
-2. **Payment rates.** Recommend Medicare rates as the main case, with 125% for hospitals and 110% for doctors beside it.
-3. **Small employers.** Recommend leaving them out of the first version.
-4. **Enhanced credits.** Recommend scoring the public option alone, then with them.
+The base bill is settled: the owner left the choice of a moderate bill to us (December 23, 2026), and we chose S. 3599.
+
+1. **Payment rates.** Recommend Medicare rates as the main case, with 125% for hospitals and 110% for doctors beside it.
+2. **Enhanced credits.** Recommend scoring the public option alone, then with them.
+
+Small employers stay out, since S. 3599 sells only on the exchange.
