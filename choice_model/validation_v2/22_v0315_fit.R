@@ -49,6 +49,11 @@ fit <- fit_hh_params(skel, prm, x0, lo = c(rep(log(5), 7), -0.5), hi = c(rep(log
 bc <- calibrate_baseline(people, fit$prm, cl26, skel$plans)
 mf <- v03_moments(bc$S, bc$F, fit$prm, cl26, bc$base_eval, frozen_ref, takeup = TRUE)
 kf <- tier1_fit_kappa(people, bc$S, bc$F, fit$prm, cl26, firms, crosswalk, offer_spec, k0, mode = "holders_drop")
+# L-BFGS-B can end with a line-search code when it starts almost at the answer. One restart from there; the gate below still needs code 0.
+if (kf$convergence != 0L) {
+  k1 <- kf$kappa; kf <- tier1_fit_kappa(people, bc$S, bc$F, fit$prm, cl26, firms, crosswalk, offer_spec, k1, mode = "holders_drop")
+  cat(sprintf("kappa restart: code %d, largest relative change %.1e\n", kf$convergence, max(abs(kf$kappa / k1 - 1))))
+}
 tab <- rbind(tab, moments_dt(mf$m, "refit")); fwrite(tab, file.path(out, paste0("moments_", arm, ".csv")))
 offers <- data.table(arm = arm, moment = offer_spec$moment, target = offer_spec$target, se = offer_spec$se, model = unname(kf$moments[offer_spec$moment]))
 fwrite(offers, file.path(out, paste0("offers_", arm, ".csv")))
