@@ -1,18 +1,11 @@
 # choice_model/diagnosis/employer_loss.R: why do so many people leave employer coverage? (docs/employer_diagnosis.md). Diagnosis, NOT scores.
-# No model file or locked setting changes. The on-exchange-only variant swaps one availability rule in memory, for this session only.
+# No locked setting changes. The published runs switched off-exchange sales off in memory; that is now po_config(off_exchange = FALSE).
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/employer_loss.R --part=1   (offers fixed)
 #   ... --part=2   (employers responding)
 #   ... --part=3   (credits tied to the public plan's price, RAND's rule; not S. 3599's. Also repeats enhanced credits after the solver fixes.)
 source("choice_model/breadth/common.R")
 part <- as.integer(sub("--part=", "", grep("^--part=", commandArgs(TRUE), value = TRUE))); stopifnot(part %in% 1:3)
 OUT <- "results/diagnosis"
-
-# Public plan off the exchange: replace the rule that allows it. Each pattern must be found exactly once, or stop.
-swap <- function(f, old, new) { x <- deparse(f, width.cutoff = 500L); x1 <- paste(x, collapse = "\n"); n <- lengths(regmatches(x1, gregexpr(old, x1, fixed = TRUE)))
-  stopifnot(n == 1L); eval(parse(text = sub(old, new, x1, fixed = TRUE)), envir = globalenv()) }
-s_eval0 <- po_s_eval; f_eval0 <- po_f_eval
-s_on <- swap(po_s_eval, "else !credit)", "else FALSE)"); f_on <- swap(po_f_eval, "!credit", "FALSE")
-set_rule <- function(on_only) { po_s_eval <<- if (on_only) s_on else s_eval0; po_f_eval <<- if (on_only) f_on else f_eval0 }
 
 bc <- breadth_base(); cl <- sch$current_law_2026; en <- sch$enhanced
 plan <- function(q, statute = "current_law") po_config(rates = "rates_100_100", rho = 0, q_override = q, statute = statute)
@@ -41,7 +34,8 @@ lost_offers <- function(res) {
         value_change_responding = if (any(!frozen)) weighted.mean(dv[!frozen], wgt[!frozen]) else 0), by = .(firm_size, wage)]
 }
 run <- function(name, sched, po, mode, on_only = FALSE) {
-  set_rule(on_only); t0 <- proc.time()[["elapsed"]]
+  if (!is.null(po)) po$off_exchange <- !on_only
+  t0 <- proc.time()[["elapsed"]]
   spec <- list(label = name, sched_scen = sched, offers = list(mode = mode)); if (!is.null(po)) spec$po <- po
   res <- tryCatch(score_policy(bc, spec, include = c("state", "eval")), error = function(err) { cat("FAILED", name, conditionMessage(err), "\n"); NULL })
   if (is.null(res)) return(invisible())

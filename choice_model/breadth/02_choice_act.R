@@ -1,9 +1,10 @@
 # choice_model/breadth/02_choice_act.R: Affordable CHOICE Act, S. 3599 (docs/specs/public_option.md). DRAFT.
 # Public plan on the exchange at Medicare rates (main) or 125% hospital / 110% physician; with and without enhanced credits. No employer access.
 # The public plan's share within a metal tier still comes from the existing choice setting (lambda = 0.25, no source), not a fixed share.
-# Known gaps: people buying off the exchange or not lawfully present can also take the plan, though the bill sells it only on the exchange.
+# Sold only on the exchange, as in the bill (off_exchange = FALSE). The first draft also sold it off the exchange: results/breadth/choice_act_first_draft.csv.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/breadth/02_choice_act.R
 source("choice_model/breadth/common.R")
+po_config_all <- po_config
 bc <- breadth_base(); stopifnot(!po_esi_on(bc$prm))
 public_m <- function(e, S, F) if (is.null(e$po)) 0 else (sum(S$d$wgt * e$po$wpub) + sum(F$fam$hiu$W / F$fam$hiu$n_mod * e$po$fwpub * public_n(F, colnames(e$po$fwpub)))) / 1e6
 # Members on the plan in each family alternative (nongroup members only).
@@ -20,15 +21,16 @@ run <- function(version, sched, po, md) {
   r[, credit_benchmark_pct := 100 * (weighted.mean(b1, w) / weighted.mean(S$d$bench_own, w) - 1)]
   cat(sprintf("%s, offers %s: %.0fs\n", version, md, proc.time()[["elapsed"]] - t0)); r
 }
+po_config <- function(...) po_config_all(..., off_exchange = FALSE)
 cl <- sch$current_law_2026; en <- sch$enhanced; med <- po_config(rates = "rates_100_100", rho = 0); hi <- po_config(rates = "rates_125_110", rho = 0)   # rho = 0: private insurers do not respond (spec, first version, step 3)
 med_r <- po_config(rates = "rates_100_100", rho = 0.25); hi_r <- po_config(rates = "rates_125_110", rho = 0.25)   # alternative: they cut provider payments by a quarter of the gap
 # Each row is saved as it finishes; a run that fails to solve is reported and skipped. --part=1, 2 or 3 splits the work.
-# Public plan plus enhanced credits does not solve with employers responding (December 23, 2026), so that pair holds offers fixed.
+# In the first draft, public plan plus enhanced credits did not solve.
 # "check" is not a score: a public plan priced like private ones should change coverage by less than 0.05M.
 todo <- list(list("Medicare rates", cl, med, "none", 1), list("Medicare rates", cl, med, "perm", 1), list("check: same price as private", cl, po_config(rates = "rates_100_100", rho = 0, price_equal = TRUE), "none", 1),
-             list("Medicare rates + enhanced credits", en, med, "none", 1),
-             list("125/110 rates", cl, hi, "perm", 2),
-             # part 3 ran first (December 23, 2026), as the main case by mistake; kept as the alternative
+             list("Medicare rates + enhanced credits", en, med, "none", 1), list("Medicare rates + enhanced credits", en, med, "perm", 1),
+             list("125/110 rates", cl, hi, "none", 2), list("125/110 rates", cl, hi, "perm", 2),
+             # alternative: private insurers cut provider payments
              list("Medicare rates, private insurers respond", cl, med_r, "none", 3), list("Medicare rates, private insurers respond", cl, med_r, "perm", 3), list("125/110 rates, private insurers respond", cl, hi_r, "perm", 3),
              list("enhanced credits alone", en, NULL, "none", 3), list("enhanced credits alone", en, NULL, "perm", 3))
 part <- as.integer(sub("--part=", "", grep("^--part=", commandArgs(TRUE), value = TRUE)))

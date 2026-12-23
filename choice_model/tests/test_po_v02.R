@@ -71,6 +71,11 @@ a <- att(po_config())
 mix <- function(prm, x = a) po_eval_mix(x$S, x$F, prm, cl, fac, NULL, V0, dv)
 eN <- mix(prmN); eS <- mix(prmS); eA <- mix(prmA)
 ok(is.null(eN$po$esi) && !is.null(eS$po$esi) && identical(eS$po$esi$access, "small_group"), "access none carries no employer arm; small_group does")
+# off_exchange = FALSE (S. 3599): nobody holds the public plan off the exchange, some hold it on the exchange. The default sells both.
+offx <- c("oB", "oS", "oG"); onx <- c("mB", "mS", "mG"); eX <- mix(prmN, att(po_config(off_exchange = FALSE)))
+ok(max(eX$po$wpub[, offx], eX$po$fwpub[, offx]) == 0 && sum(eX$po$wpub[, onx]) > 0 && sum(eX$po$fwpub[, onx]) > 0, "exchange-only public plan: held on the exchange, never off it (singles and families)")
+ok(max(eN$po$wpub[, offx]) > 0 && max(eN$po$fwpub[, offx]) > 0 && max(abs(rowSums(eX$sP) - 1), abs(rowSums(eX$fP) - 1)) < 1e-9, "the default still sells it off the exchange; exchange-only probabilities sum to one")
+ok(inherits(try(po_config(off_exchange = NA), silent = TRUE), "try-error"), "off_exchange must be TRUE or FALSE")
 # 1. neutrality: the employer variant at the private price (q_esi = 1, delta = 0) leaves every probability unchanged (the composite is
 #    log-sum neutral at equal price) and the public share is s0. (An available but very expensive variant is NOT the base: the
 #    normalization lowers the private side by (lambda/beta) ln(1 - s0); the base is reached by unavailability, test 2.)

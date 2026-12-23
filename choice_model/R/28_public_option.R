@@ -59,12 +59,14 @@ po_pi_rate <- function(rates, blended_private = 1.5, years_since = 0, market = "
   sum(w * pub / prv)
 }
 
+# off_exchange: FALSE sells the public plan only on the exchange (S. 3599). TRUE (default, the earlier design) also sells it off the exchange,
+# where the model treats the same plan as a second product.
 po_config <- function(rates = "rates_125_110", blended_private = 1.5, util = 1.05, l_priv = 0.17, l_po = 0.08, lambda = 0.25, delta = 0,
                       rho = 0.25, wedge = 0, startup_B = 0, statute = c("current_law", "po_benchmark"), avail = NULL, s0 = NULL,
-                      q_override = NULL, pi_rate = NULL, years_since = 0, tiers = c("B", "S", "G"), damp = 0.7, inner_maxit = 60L, inner_tol = 1e-8, price_equal = FALSE, exit_bound = FALSE, data_dir = "choice_model/data",
+                      q_override = NULL, pi_rate = NULL, years_since = 0, tiers = c("B", "S", "G"), damp = 0.7, inner_maxit = 60L, inner_tol = 1e-8, price_equal = FALSE, exit_bound = FALSE, off_exchange = TRUE, data_dir = "choice_model/data",
                       esi_market = "small_group_esi", q_esi_override = NULL, ...) {
   stopifnot(...length() == 0L, util > 0, l_priv >= 0, l_priv < 1, l_po >= 0, l_po < 1, lambda > 0, lambda <= 0.5, rho >= 0, rho <= 1,
-            damp > 0, damp <= 1, all(tiers %in% c("B", "S", "G")))
+            is.logical(off_exchange), length(off_exchange) == 1L, !is.na(off_exchange), damp > 0, damp <= 1, all(tiers %in% c("B", "S", "G")))
   statute <- match.arg(statute)
   if (exit_bound && !"S" %in% tiers) stop("po: exit_bound needs the silver tier.", call. = FALSE)
   pi_r <- if (is.null(pi_rate)) po_pi_rate(rates, blended_private, years_since) else pi_rate
@@ -77,7 +79,7 @@ po_config <- function(rates = "rates_125_110", blended_private = 1.5, util = 1.0
   r_e <- pi_e * util * (1 - l_priv) / (1 - l_po) * (1 + wedge)
   eb <- provider_price_ratios(); eb <- eb[eb$market == esi_market, c("market", "inpatient_hospital", "outpatient_hospital", "professional", "rx_assumption")]
   list(rates = rates, blended_private = blended_private, pi_rate = pi_r, util = util, l_priv = l_priv, l_po = l_po, lambda = lambda, delta = delta,
-       years_since = years_since, rho = rho, wedge = wedge, startup_B = startup_B, statute = statute, avail = avail, s0 = s0, q_override = q_override, tiers = tiers, exit_bound = exit_bound, damp = damp, inner_maxit = inner_maxit, inner_tol = inner_tol, price_equal = price_equal,
+       years_since = years_since, rho = rho, wedge = wedge, startup_B = startup_B, statute = statute, avail = avail, s0 = s0, q_override = q_override, tiers = tiers, exit_bound = exit_bound, off_exchange = off_exchange, damp = damp, inner_maxit = inner_maxit, inner_tol = inner_tol, price_equal = price_equal,
        r = r, m = m, q = if (is.null(q_override)) r / m else q_override, data_dir = data_dir,
        esi_market = esi_market, esi_blend = as.list(eb), pi_rate_esi = pi_e, q_esi = if (is.null(q_esi_override)) r_e else q_esi_override)
 }
@@ -230,7 +232,7 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
   credit <- sp$ptc > 0
   for (j in seq_along(PO_NG)) {
     a <- PO_NG[j]; on <- substr(a, 1, 1) == "m"
-    Aq[, a] <- po$rows$avail & tier_ok[j] & !over[, a] & (if (on) d$elig_mkt else !credit)   # off-exchange public plan only where no credit is paid (same unsubsidized price)
+    Aq[, a] <- po$rows$avail & tier_ok[j] & !over[, a] & (if (on) d$elig_mkt else po$off_exchange & !credit)   # off-exchange public plan (if sold there) only where no credit is paid (same unsubsidized price)
   }
   if (esi) {
     AqE <- po$rows$avail & sA[, "ESI"] & po_esi_firm_ok(d$NOEMP, prm)
@@ -324,7 +326,7 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
     Aq <- fm_availability(fam, prm, fpq)
     tier_ok <- PO_FTIER %in% po$tiers; credit <- fp$ptc > 0
     for (j in seq_along(PO_FNG)) { a <- PO_FNG[j]; off <- substr(a, 1, 1) == "o"
-      Aq[, a] <- Aq[, a] & F$po$rows$avail & tier_ok[j] & (if (off) !credit else TRUE) }
+      Aq[, a] <- Aq[, a] & F$po$rows$avail & tier_ok[j] & (if (off) po$off_exchange & !credit else TRUE) }
     Aq[, setdiff(colnames(Aq), PO_FNG)] <- FALSE
     for (k in dropped) Aq[, eo_alts_offer[[k]]] <- FALSE
     ng_members <- F$tc$N$MKT + F$tc$N$OFF

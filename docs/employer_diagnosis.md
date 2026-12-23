@@ -45,13 +45,15 @@ The same goes for workers who turn down an offer they still have. That response 
 
 ## What this means for the core model
 
-- **Fixing CHOICE changes nothing else.** The off-exchange rule is only in the public plan code.
+- **Fixing CHOICE changes nothing else.** The off-exchange rule is only in the public plan code. Now fixed, and the [rerun](breadth_results.md) matches the table above.
 - **Changing the employer response would move the credits score.** It supplies 2.7M of that policy's 3.5M loss. It would need a new version and owner approval.
 - **There is no evidence yet that it needs changing.** Matching CBO on credits doesn't prove it right, and missing RAND on CHOICE doesn't prove it wrong.
 
 ## A test that doesn't use CBO or RAND
 
 Credits rose in 2021. Did firms drop coverage where the model says they should have? Compare the change in offer rates by state and firm size (MEPS-IC, through 2024) with the change the model predicts from earlier data. Report the result and don't refit to it.
+
+**Outcome: stopped.** The data exist through 2025, but the test would almost never detect the model's gradual response. See the [power check](offer_test_plan.md). The steps we set:
 
 1. Check that the data exist at that detail. Our state file stops in 2019.
 2. Work out whether the test could detect the effect before looking at any outcome. If it can't, stop.
