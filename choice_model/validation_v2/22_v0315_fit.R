@@ -21,7 +21,8 @@ eval(parse(text = src))
 people_ref <- people
 
 cfg_in <- "choice_model/config/v0315_fast.R"
-sw <- list(fam_split_dedupe = TRUE, fam_imputed_offer_real = FALSE, ledger_liab_once = TRUE)
+# fam_imputed_offer_real stays TRUE: most imputed offers belong to a spouse the model holds constant (docs/prereg_v0315_refit.md, second amendment).
+sw <- list(fam_split_dedupe = TRUE, ledger_liab_once = TRUE)
 if (arm == "check") sw <- list()
 if (arm == "inf") sw$budget_frac <- Inf
 if (arm == "b100") sw$budget_frac <- 1

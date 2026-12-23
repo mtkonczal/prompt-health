@@ -53,3 +53,16 @@ A code review found two of the fixes too crude, so both were tightened:
 **The refit.** Same targets, parameters and stop rules. This version replaces the no-cutoff candidate whatever its scores show. Both, and the version that keeps 30%, are reported.
 
 **Restart of the offer optimizer.** The first run of this refit failed the solver rule: the optimizer for the three kappas ended with a line-search code. Three starting points gave the same answer to seven digits. The script now restarts once from the optimizer's own answer. The rule is unchanged, and the rerun passed it with the same kappas.
+
+## Second amendment, 5:20 am, after the second candidate was scored
+
+**This change was also made after seeing scores.** It fixes a factual error.
+
+**The error.** `fam_imputed_offer_real = FALSE` was meant for families whose only employer coverage is a child's own job. A code review found, and a count confirmed, that few are. Of 772 families with an imputed offer (3.5M people), 4% have a child or other dependent with their own job coverage. In 75%, the coverage comes from a family member the model holds constant who has it through their own job, usually a spouse. That is a real offer, and it should bar credits when it is affordable.
+
+**The change.**
+
+- `fam_imputed_offer_real` goes back to `TRUE`, as in v0.3.10.
+- `fam_split_dedupe` keeps the "everyone not on Medicaid joins the employer plan" choice for these families unless it repeats another choice. The first version checked the wrong person and dropped it.
+
+**The refit.** Same targets, parameters and stop rules, for the 100% limit and for the version that keeps 30%. Both replace the earlier versions whatever their scores show. The earlier versions are in commits `7d47ce0` to `3f04141`. The no-cutoff version was already rejected and is not refit.

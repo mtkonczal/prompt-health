@@ -11,20 +11,20 @@ list(preset = "v02", overrides = list(base_file = "data/processed/base_file/asec
     mu = c(UN = 1, MCD = 1, ESI = 1, MKT = 0.34999999999999998, 
     OFF = 0.34999999999999998), mu_family = c(UN = 1, PUB = 0.5, 
     ESI = 0.5, MKT = 0.34999999999999998, OFF = 0.34999999999999998
-    ), offer_kappa_size = c(lt25 = 0.00031553957969741013, s25_99 = 0.00031553957969741013, 
-    s100_999 = 0.0006230145088983143, s1000p = 0.00035611593107418168
+    ), offer_kappa_size = c(lt25 = 0.00031848358919830217, s25_99 = 0.00031848358919830217, 
+    s100_999 = 0.00062277138564466425, s1000p = 0.00035694246727822112
     ), offer_temp_mult = c(lt25 = 0.41099999999999998, s25_99 = 0.371, 
     s100_999 = 0.33800000000000002, s1000p = 0.309), shifter_age_cuts = c(25, 
     31, 37, 43, 49, 55, 61), shifter_pool_adjacent = TRUE, beta_age_knots = c(28.5, 
-    34.5, 40.5, 46.5, 52.5, 58.5, 63), beta_age_values = c(42.708413764334416, 
-    43.144096702998255, 42.55885366784603, 37.616126466465687, 
-    38.043165138753189, 31.832076048091931, 30.40098145325009
+    34.5, 40.5, 46.5, 52.5, 58.5, 63), beta_age_values = c(42.912106322786322, 
+    43.283219804642975, 42.782090021726241, 37.980438434095078, 
+    38.445838775752982, 31.886632455818795, 32.455038483619525
     ), beta_age_form = "linear", beta_family_rule = "adult_mean", 
     mcd_oop_share = 0.029100000000000001, esi_plan = list(D = 1733, 
         c1 = 0.20000000000000001, M = 4573), esi_prem_growth_2026 = 1.05, 
     esi_contrib_growth_2026 = c(single = 1.1611111111111112, 
     family = 1.0906569343065693), shifter_age_cuts_groups = c("MKT", 
-    "ESI"), beta_fpl_eta = 0.8758450009685933, beta_fpl_ref = 214.19999999999999, 
+    "ESI"), beta_fpl_eta = 0.8766787282158518, beta_fpl_ref = 214.19999999999999, 
     beta_fpl_lo = 138, beta_fpl_hi = 400, offer_public_freeze = TRUE, 
     mbi_av_basis = "covered", po_solver = "anderson", offer_nonworker_freeze = TRUE, 
     offer_unmatched_priv_impute = "dw_and_p0", ledger_esi_budget_split = TRUE, 
@@ -33,4 +33,4 @@ list(preset = "v02", overrides = list(base_file = "data/processed/base_file/asec
     cov_stable_sum = TRUE, prem_root_tol = 1e-10, prem_inner_tol = 9.9999999999999994e-12, 
     po_fast_cache = TRUE, po_warm_start = TRUE, offer_cycle_diag = FALSE, 
     prem_solver = "joint", offer_cv_tol = 0.01, fam_split_dedupe = TRUE, 
-    fam_imputed_offer_real = FALSE, ledger_liab_once = TRUE))
+    ledger_liab_once = TRUE))

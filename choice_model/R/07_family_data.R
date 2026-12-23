@@ -91,6 +91,8 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
              pub_not_o12 = mem[, any(pub & !is_o1 & !is_o2), by = h]$V1, has_pubkid = mem[, any(pub & A_AGE < 19), by = h]$V1)]
   # EPOk is a choice of its own only if it covers two or more non-public members including its policyholder (prm$fam_split_dedupe).
   hiu[, `:=`(epo_ok1 = n_off >= 2 & !mem[, any(pub & is_o1), by = h]$V1, epo_ok2 = n_off >= 2 & !mem[, any(pub & is_o2), by = h]$V1)]
+  # Behind an imputed offer the policyholder is usually a held-constant member (a spouse's job), so EPO1 repeats S1 only if the head is the one member it covers.
+  hiu[offer_imputed == TRUE, epo_ok1 := n_off >= 2 | mem[, any(pub & is_o1), by = h]$V1[h]]
 
   # ---- Credit eligibility and projected income (as for singles) -----------------------
   hiu[, `:=`(lawful_present = any_lawful, NOW_MRKS = data.table::fifelse(any_reporter, 1L, 2L))]
