@@ -27,6 +27,7 @@ TESTS=(
   test_v03_plumbing
   test_v035_plumbing
   test_v0310_plumbing
+  test_projection_seams
 )
 
 t0=$(date +%s)

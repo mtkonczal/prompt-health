@@ -145,6 +145,7 @@ proj_inputs <- function(p26, prm26, sched26, ix, pop) {
   if (!is.na(prm26$pl119_71302_repeal_from) && yr >= prm26$pl119_71302_repeal_from) p <- p3_pl119_71302(prm26)(p)
   prm <- prm26
   prm$year <- as.integer(yr)
+  prm$pov_scale <- 1 / ix$k   # set here, not in proj_build(): eo_setup(), eo_gain_universe() and the wage pass-through read it from this prm too
   prm$tier_ded <- prm26$tier_ded * ix$r
   prm$tier_moop <- prm26$tier_moop * ix$r
   prm$esi_plan$D <- prm26$esi_plan$D * ix$r
@@ -180,7 +181,7 @@ proj_inputs <- function(p26, prm26, sched26, ix, pop) {
 # on failure a warning names it and that part is rebuilt in full. fast = FALSE is
 # the original full rebuild. hom: optional precomputed proj_hom_prepare() result.
 proj_build <- function(inp, S26, F26, fast = TRUE, hom = NULL) {
-  inp$prm$pov_scale <- 1 / inp$ix$k   # local copy; replaces options(hisim.pov_scale), read through prm by build_singles()
+  stopifnot(isTRUE(all.equal(inp$prm$pov_scale, 1 / inp$ix$k)))   # proj_inputs() sets it; read through prm by build_singles()
   prm <- inp$prm; r <- inp$ix$r
   fast_s <- fast_f <- FALSE
   why <- character(0)   # every reason a fast part was turned off; returned as $fast_note so a run log can show it
@@ -246,6 +247,14 @@ proj_po_offer_inputs <- function(Sp, Fp, p, prm, plans) {
   }
   list(kappa = eo_kappa(prm, "perm"), gain = gain)
 }
+
+# ---- Nominal federal lines outside ledger_path_lines() --------------------------------------------------
+# x: change in ledger_bhp_1332() (named bhp, section1332). The BHP proxy is already priced at year-t benchmarks in 2026 income dollars,
+# so it takes I_t. The 1332 lines are 2026 award dollars, which follow premiums, so they take H_t = I_t * r_t.
+proj_state_program_nominal <- function(x, ix) c(bhp = x[["bhp"]] * ix$I, section1332 = x[["section1332"]] * ix$H)
+
+# Public option outlays in net federal cost: the backstop every year, the start-up outlay once, in the first year.
+proj_po_net_outlay <- function(pl, yr, po_start, I) (pl$backstop_B + if (yr == po_start) pl$startup_B else 0) * I
 
 # ---- Alignment constants (year-specific, by coverage group) ----------------------------------------
 # c: named vector (MCD, MKT, ESI, OFF), annual dollars in 2026 income units,

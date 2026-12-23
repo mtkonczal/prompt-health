@@ -978,19 +978,22 @@ ledger_esi_tax_state <- function(S, F, e, prm, growth, mt, budget_split = FALSE,
 
 # Path ledger lines for one policy evaluation e against the year's baseline evaluation eb on the same S, F (calendar year yr priced at FY yr).
 # Returns nominal $B. Positive ESI gains are increases in revenue. e_nd holds employer offers fixed at scenario prices.
-ledger_path_lines <- function(S, F, eb, e, yr, prm, mt = ledger_mtr(S, F), e_nd = e) {
+# income_index: I_t, nominal income relative to 2026. Wages and the OASDI cap on file are 2026-income dollars, so the year's nominal premium is
+# deflated by I_t, taxed against them, and the revenue is returned to nominal dollars: wages and the cap both grow at I_t (an assumption;
+# SSA indexes the cap to average wages). The default 1 leaves them at 2026 levels.
+ledger_path_lines <- function(S, F, eb, e, yr, prm, mt = ledger_mtr(S, F), e_nd = e, income_index = 1) {
   per <- ledger_medicaid_per_enrollee_year(yr)
   age_r <- if (!is.null(prm$ledger_age_19_25_ratio)) prm$ledger_age_19_25_ratio else NA_real_
   dual_s <- if (!is.null(prm$ledger_dual_cost_share)) prm$ledger_dual_cost_share else 0
   fmap <- if (isTRUE(prm$ledger_state_fmap)) ledger_state_fmap(yr) else NULL
   med <- ledger_medicaid(S, F, e, per, age_19_25_ratio = age_r, dual_cost_share = dual_s, fmap = fmap)$total_B -
          ledger_medicaid(S, F, eb, per, age_19_25_ratio = age_r, dual_cost_share = dual_s, fmap = fmap)$total_B
-  g <- (if (!is.null(prm$esi_prem_growth_2026)) prm$esi_prem_growth_2026 else LEDGER_ESI_GROWTH_2026) * ledger_esi_index(yr)
+  g <- (if (!is.null(prm$esi_prem_growth_2026)) prm$esi_prem_growth_2026 else LEDGER_ESI_GROWTH_2026) * ledger_esi_index(yr) / income_index
   bsplit <- isTRUE(prm$ledger_esi_budget_split)
   tb <- ledger_esi_tax_state(S, F, eb, prm, g, mt, budget_split = bsplit)
   ts <- ledger_esi_tax_state(S, F, e, prm, g, mt, budget_split = bsplit)
   tn <- if (identical(e_nd, e)) ts else ledger_esi_tax_state(S, F, e_nd, prm, g, mt, budget_split = bsplit)
-  gain <- ledger_esi_change(tb, tn, ts, prm$esi_decline_passthrough)
+  gain <- lapply(ledger_esi_change(tb, tn, ts, prm$esi_decline_passthrough), function(x) x * income_index)
   out <- list(medicaid_change_B = med, esi_revenue_gain_B = gain$gain[["total"]], esi_index = ledger_esi_index(yr),
               esi_voluntary_employer_gain_B = gain$voluntary["total", "employer"],
               esi_voluntary_employee_gain_B = gain$voluntary["total", "employee"],

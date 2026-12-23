@@ -868,7 +868,8 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
     stop(sprintf("eo_scenario: outer offer-price loop did not converge within %d iterations (gap %.2e >= tol %.2e).",
                  max_passes, outer_gap, prm$offer_outer_tol), call. = FALSE)
   }
-  lp$holders <- last_resp$holders; lp$passes <- data.table::rbindlist(hist); lp$V0 <- V0
+  lp$holders <- last_resp$holders; lp$passes <- data.table::rbindlist(hist)
+  lp$V0 <- V0u   # the offer states the solution used (the gain universe's under two-way offers), aligned with lp$dv
   lp$P_state <- last_resp$P_state; lp$P0_state <- last_resp$P0_state
   lp$outer_gap <- outer_gap; lp$outer_converged <- outer_conv
   lp$diagnostic_only <- diagnostic_only; lp$cycle_diag <- cycle_diag
@@ -899,6 +900,8 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
   # the universe must carry the state's eligibility (a scenario state is rebuilt from the same modified person file)
   stopifnot(identical(d$elig_mcd, S$d$elig_mcd), identical(d$elig_mkt, S$d$elig_mkt), identical(d$ptc_barred, S$d$ptc_barred))
   d[, obs := S$d$obs]
+  # Keep the state's benchmark: a rebuild re-estimates state medians, which move with a projection year's weights (as proj_build(), build_scenario_state()).
+  for (nm in c("bench_own", "bench_share")) data.table::set(d, j = nm, value = data.table::copy(S$d[[nm]]))
   for (nm in c("no_force_mcd", "no_force_mkt")) if (nm %in% names(S$d)) data.table::set(d, j = nm, value = S$d[[nm]])
   Sf <- S; Sf$sg <- sg; Sf$d <- d; Sf$prem0 <- NULL; Sf$A0 <- NULL
   fam <- build_families(p, prm, Sp = F$fam$Sp, gain_pids = gp)
@@ -906,6 +909,7 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
   stopifnot(identical(fam$hiu$h, seq_len(nrow(fam$hiu))))
   stopifnot(identical(fam$mem$pub, F$fam$mem$pub))
   fam$mem[, obs_type := F$fam$mem$obs_type]; fam$hiu[, obs := F$fam$hiu$obs]
+  data.table::set(fam$hiu, j = "base21", value = data.table::copy(F$fam$hiu$base21))
   h0 <- F$fam$hiu; h1 <- fam$hiu
   if (!identical(h1$pid1[h0$offer1], h0$pid1[h0$offer1]) || !identical(h1$pid2[h0$offer2], h0$pid2[h0$offer2])) stop("eo_gain_universe: existing holders changed slots.", call. = FALSE)
   chg <- which(h1$offer1 != h0$offer1 | h1$offer2 != h0$offer2)

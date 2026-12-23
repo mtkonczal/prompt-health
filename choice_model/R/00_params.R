@@ -360,7 +360,7 @@ cm_params <- function(preset = c("v02"), ...) {
 
     # ---- NewPath Phase 1: fields that used to be options() / environment side channels ----
     # pov_scale: poverty guidelines relative to the 2026 guidelines, 1 = 2026 (a projection year sets 1 / k_t,
-    # k_t = real income growth, in R/13_projection.R proj_build()). Read by poverty_line() through
+    # k_t = real income growth, in R/13_projection.R proj_inputs()). Read by poverty_line() through
     # build_singles(); replaces options(hisim.pov_scale).
     pov_scale = 1,
     # pov_guideline_year: HHS poverty guideline vintage that converts a poverty percentage to dollars (poverty_line()). The base file's

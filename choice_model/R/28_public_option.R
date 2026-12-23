@@ -748,8 +748,9 @@ po_insured_by_fpl <- function(S, F, e1, e0) {
 # The employer exclusion line change against a paired no-option state, split into the DECLINE part (workers whose employer still offers: both states
 # evaluated with the offer drops removed, at their own premium factors) and the OFFER-DROP part (the remainder). Signed as a cost change (negative = saving).
 # e1, e0: the scenario and pairing evaluations; e1_nd, e0_nd: the same states with no offer drops (= e1, e0 in a no-offer arm).
-po_exclusion_split <- function(S, F, e1, e0, e1_nd, e0_nd, yr, prm, mt) {
-  growth <- prm$esi_prem_growth_2026 * ledger_esi_index(yr)
+# income_index: as in ledger_path_lines().
+po_exclusion_split <- function(S, F, e1, e0, e1_nd, e0_nd, yr, prm, mt, income_index = 1) {
+  growth <- prm$esi_prem_growth_2026 * ledger_esi_index(yr) / income_index
   tax <- function(e) ledger_esi_tax_state(S, F, e, prm, growth, mt, budget_split = isTRUE(prm$ledger_esi_budget_split))
   t1 <- tax(e1); t0 <- tax(e0)
   n1 <- if (identical(e1, e1_nd)) t1 else tax(e1_nd)
@@ -758,7 +759,7 @@ po_exclusion_split <- function(S, F, e1, e0, e1_nd, e0_nd, yr, prm, mt) {
   gain <- ledger_esi_change(n0, n1, t1, prm$esi_decline_passthrough)
   declines <- gain$voluntary["total", ]
   drops <- sum(n0$tax_parts_B["total", ] - t0$tax_parts_B["total", ] - gain$offers["total", ])
-  c(total = drops - sum(declines), decline = -sum(declines), drops = drops, decline_employer = -declines[["employer"]])
+  income_index * c(total = drops - sum(declines), decline = -sum(declines), drops = drops, decline_employer = -declines[["employer"]])
 }
 
 # Every reporting measure of one po scenario against its pairing, for run_projection.R (persons in millions).

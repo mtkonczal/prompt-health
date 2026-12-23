@@ -67,6 +67,10 @@ if (length(a) > 4L) stop("run_projection.R: unexpected extra positional argument
 stopifnot(mode %in% c("drift", "aligned", "profile"))
 years <- if (length(a) >= 2) eval(parse(text = paste0("c(", a[2], ")"))) else 2030L
 scen <- if (length(a) >= 3 && a[3] != "all") strsplit(a[3], ",")[[1]] else c("baseline", "perm_hh", "perm_offers", "s3385_offers")
+known_scen <- c("baseline", "perm_hh", "perm_offers", "s3385_offers", "grid_low", "grid_mid", "po", "po_enh", "po_offers", "po_enh_offers")
+if (length(setdiff(scen, known_scen))) stop("Unknown scenario(s): ", paste(setdiff(scen, known_scen), collapse = ", "),
+                                            ". Known: ", paste(known_scen, collapse = ", "), call. = FALSE)
+if (length(setdiff(years, proj_years))) stop("Unknown year(s): ", paste(setdiff(years, proj_years), collapse = ", "), ". Projection years are 2026-2036.", call. = FALSE)
 tag <- if (length(a) >= 4) a[4] else format(Sys.time(), "%Y%m%d_%H%M%S")
 out_dir <- file.path(root, "choice_model/output")
 fn <- file.path(out_dir, sprintf("projection_%s_%s.csv", mode, tag))
@@ -206,7 +210,6 @@ for (yr in years) {
   # --ledger (default OFF; grid addendum 2026-12-08): Medicaid/CHIP and employer-exclusion lines and net federal cost per policy, nominal $B,
   # priced at CBO 62539 Tables A-1/A-2 for the year (R/18_ledger.R, ledger_path_lines). Extra rows only.
   led_on <- "--ledger" %in% opts
-  mt_y <- if (led_on) ledger_mtr(S, F) else NULL
   state_program_base <- if (led_on && isTRUE(prm$ledger_bhp_1332)) ledger_bhp_1332(S, F, bl, bl$factors, cl, yr) else NULL
   V0f <- eo_setup(S, F, prm_t)
   ptcf_b <- proj_ptc_full(S, F, prm_t, V0f, cl, bl$factors)$B
@@ -241,13 +244,14 @@ for (yr in years) {
                            d_medicaid_any_source = (tot[["MCD"]] + dual) - (tot_b[["MCD"]] + dual_b)))
     if (led_on) {
       if (is.null(e_nd)) e_nd <- ledger_fixed_offer_eval(S, F, prm_t, sch_p, fac, e, dv)
-      lp <- ledger_path_lines(S, F, bl, e, yr, prm, mt_y, e_nd = e_nd)
+      lp <- ledger_path_lines(S, F, bl, e, yr, prm, e_nd = e_nd, income_index = ixy$I)   # marginal rates of the holders in this S, F
       net <- (pf - ptcf_b) * ixy$I + lp$medicaid_change_B - lp$esi_revenue_gain_B
       if (!is.null(state_program_base)) {
-        dif <- ixy$I * (ledger_bhp_1332(S, F, e, fac, sch_p, yr) - state_program_base)
+        dif <- proj_state_program_nominal(ledger_bhp_1332(S, F, e, fac, sch_p, yr) - state_program_base, ixy)
         net <- net + sum(dif)
         extra <- c(extra, list(led_bhp_change_nominal_b = dif[["bhp"]], led_section1332_change_nominal_b = dif[["section1332"]]))
       }
+      if (!is.null(e$po)) net <- net + proj_po_net_outlay(po_ledger(S, F, e), yr, po_start, ixy$I)
       extra <- c(extra, list(led_medicaid_change_nominal_b = lp$medicaid_change_B, led_esi_revenue_gain_nominal_b = lp$esi_revenue_gain_B,
                              led_esi_voluntary_employer_gain_nominal_b = lp$esi_voluntary_employer_gain_B,
                              led_esi_voluntary_employee_gain_nominal_b = lp$esi_voluntary_employee_gain_B,
@@ -346,7 +350,7 @@ for (yr in years) {
       if (is.null(pair_e[[pk]])) prog("    %s: pairing %s not in the scenario list; reporting rows skipped", pn, pk) else {
         pe <- pair_e[[pk]]
         rp <- po_report(Sr, Fr, e, pe$e, e_nd, pe$e_nd)
-        xs <- po_exclusion_split(Sr, Fr, e, pe$e, e_nd, pe$e_nd, yr, prm, mt_y)
+        xs <- po_exclusion_split(Sr, Fr, e, pe$e, e_nd, pe$e_nd, yr, prm, ledger_mtr(Sr, Fr), income_index = ixy$I)
         if (identical(opt("decomp"), as.character(yr)) && !grepl("offers", pn)) {   # PTC decomposition against the pairing (no-offer arm only; R/28 po_decompose)
           dc <- po_decompose(Sp, Fp, pe$e, e, sch_p, prm_t)
           out <- rbind(out, data.table(year = yr, mode = mode, scenario = pn, measure = c(paste0("po_decomp_fwd_", names(dc$forward)), paste0("po_decomp_rev_", names(dc$reverse)), "po_decomp_ptc_start", "po_decomp_ptc_end"),
