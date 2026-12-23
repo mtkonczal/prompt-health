@@ -2,12 +2,13 @@
 # choice_model/validation_v2/22_v0315_fit.R
 # v0.3.15 candidate refit to the v0.3 literature targets (docs/prereg_v0315_refit.md).
 # Reuses the solver, moments and stop rules of 20_v03_fit.R; only the model settings differ.
-# Usage: OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/validation_v2/22_v0315_fit.R check|b30|inf OUT_DIR
+# Usage: OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/validation_v2/22_v0315_fit.R check|b30|inf|b100 OUT_DIR
 #   check  moments and kappas at the locked parameters; no fit
-#   b30    clear fixes, 30% rule kept      inf    clear fixes, 30% rule removed
+#   b30    clear fixes, 30% rule kept      inf    clear fixes, no cutoff
+#   b100   clear fixes, a plan cannot cost all of income (the candidate; see the amendment)
 # =============================================================================
 suppressPackageStartupMessages(library(data.table)); setDTthreads(1L)
-a <- commandArgs(TRUE); stopifnot(length(a) == 2L, a[1] %in% c("check", "b30", "inf"))
+a <- commandArgs(TRUE); stopifnot(length(a) == 2L, a[1] %in% c("check", "b30", "inf", "b100"))
 arm <- a[1]; out <- a[2]; dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 # Run the set-up and helpers of 20_v03_fit.R (everything above its first ladder rung). Its writes go to `scratch`.
@@ -23,6 +24,7 @@ cfg_in <- "choice_model/config/v0315_fast.R"
 sw <- list(fam_split_dedupe = TRUE, fam_imputed_offer_real = FALSE, ledger_liab_once = TRUE)
 if (arm == "check") sw <- list()
 if (arm == "inf") sw$budget_frac <- Inf
+if (arm == "b100") sw$budget_frac <- 1
 prm <- do.call(cm_params_from_config, c(list(cfg_in), sw))
 k0 <- setNames(unname(prm$offer_kappa_size[c("lt25", "s100_999", "s1000p")]), kappa_names)
 x0 <- c(log(prm$beta_age_values), prm$beta_fpl_eta)

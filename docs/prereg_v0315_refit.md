@@ -41,3 +41,13 @@ A code review found two of the fixes too crude, so both were tightened:
 
 - With `fam_imputed_offer_real = FALSE`, the head could still take the child's job coverage for themselves alone. Those alternatives are now removed.
 - `ledger_liab_once` split liability across everyone in the tax unit, including people who can't get a credit. It now splits only among credit-eligible units.
+
+## Amendment, 1:50 am, after the first candidate was scored
+
+**This change was made after seeing policy scores and backcasts for the no-cutoff candidate.** It breaks the "one fit" rule above, so it is recorded here.
+
+**The problem.** Utility puts a $1,000 floor under consumption. Once a premium uses up a unit's income, a higher premium costs nothing more. The 30% rule had been hiding this. With no cutoff, a test that takes Medicaid from 12.47M single adults has 2.41M of them buying nongroup coverage, 2.33M of them at premiums above their entire income. That cut the coverage loss from work requirements from 5.27M to 4.47M.
+
+**The change.** A plan is unavailable when its net premium is 100% of income or more (`budget_frac = 1`). This is a budget limit, not a behavioral cutoff. The observed base-year choice stays available, as before. The take-up test above still rejects 30%.
+
+**The refit.** Same targets, parameters and stop rules. This version replaces the no-cutoff candidate whatever its scores show. Both, and the version that keeps 30%, are reported.

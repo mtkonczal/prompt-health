@@ -1,0 +1,45 @@
+case,metric,baseline,scenario,value,reference,lower,upper,units,status,note,information_set
+1_expiration,individual_market,18.3100573037518,14.7611742667383,-19.3821514490092,-18,-22,-10,percent,pass_post_revision,KFF June 2025 to June 2026; MKT + OFF,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,marketplace,16.9885396943665,13.4279726643239,-20.9586409079249,-11.9266055045872,,,percent,diagnostic,KFF matched February effectuation; MKT,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,marketplace_gt400,2.4456987582534,1.82222633151741,-25.4926092034833,-34.7,-55,-35,percent,fail_post_revision,Families USA OEP change; preregistered effectuation band,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,individual_market_gt400,2.58569568145579,1.98645194700493,-23.1753387975444,,,,percent,diagnostic,Tracks off-exchange substitution,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,bronze,30.5270939594528,37.981708823743,7.4546148642902,,,,percentage points,diagnostic,Confounded diagnostic,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,silver,55.9583437286331,50.5299021657585,-5.42844156287459,,,,percentage points,diagnostic,Confounded diagnostic,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,gold,13.5145623119135,11.4883890104977,-2.02617330141573,,,,percentage points,diagnostic,Confounded diagnostic,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,csr,46.9929765563054,40.5102363511702,-6.48274020513527,,,,percentage points,diagnostic,Confounded diagnostic,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,marketplace_HC.gov,10.7867760993193,8.72458341705393,-19.1177851776813,,,,percent,diagnostic,2025 OEP platform grouping,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,marketplace_gt400_HC.gov,1.3064412506051,1.01648378351876,-22.1944512967605,,,,percent,diagnostic,2025 OEP platform grouping,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,individual_market_HC.gov,11.5913613845524,9.53697112470419,-17.7234596670074,,,,percent,diagnostic,2025 OEP platform grouping,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,marketplace_SBM,6.20176359504725,4.70338924726993,-24.1604557286563,,,,percent,diagnostic,2025 OEP platform grouping,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,marketplace_gt400_SBM,1.13925750764828,0.805742547998656,-29.2747651352402,,,,percent,diagnostic,2025 OEP platform grouping,post_revision_v03_backcast_outcomes_previously_seen
+1_expiration,individual_market_SBM,6.71869591919945,5.22420314203402,-22.2437924731009,,,,percent,diagnostic,2025 OEP platform grouping,post_revision_v03_backcast_outcomes_previously_seen
+2_silver_loading,gross_silver_premium,1,1.09850551736056,9.85055173605631,11.4,,,percent,mechanical_in_range,Memo mechanical reference ±3 pp; not a behavioral grade,post_revision_v03_backcast_outcomes_previously_seen
+2_silver_loading,bronze,41.1622732141058,31.2430426451634,-9.91923056894235,,,,percentage points,direction_misses,Expected positive,post_revision_v03_backcast_outcomes_previously_seen
+2_silver_loading,silver,41.0451508886252,30.0751101216007,-10.9700407670246,,,,percentage points,direction_matches,Expected negative,post_revision_v03_backcast_outcomes_previously_seen
+2_silver_loading,gold,17.7925758972682,38.6818472332354,20.8892713359671,,,,percentage points,direction_matches,Expected positive,post_revision_v03_backcast_outcomes_previously_seen
+2_silver_loading,reverse_gross_silver_premium,1.09850551736056,0.897301629413987,-18.3161472352019,,,,percent,diagnostic,Direct-CSR-financing reverse diagnostic,post_revision_v03_backcast_outcomes_previously_seen
+2_silver_loading,reverse_marketplace,17.4138312609847,15.0031557840231,-13.8434526028896,,,,percent,diagnostic,Direct-CSR-financing reverse diagnostic; relative to loaded arm,post_revision_v03_backcast_outcomes_previously_seen
+2_silver_loading,marketplace_250_300,1.53447178599713,2.07348095024858,35.1266910978874,,,,percent,diagnostic,"",post_revision_v03_backcast_outcomes_previously_seen
+2_silver_loading,marketplace_300_400,1.62704148245296,2.26752627183918,39.3649944573397,,,,percent,diagnostic,"",post_revision_v03_backcast_outcomes_previously_seen
+2_silver_loading,marketplace_250_400,3.16151326845009,4.34100722208777,37.3078919329007,,8,14,percent,fail_post_revision,Transported band from Drake et al. NBER w35955 abstract,post_revision_v03_backcast_outcomes_previously_seen
+3_ARPA,enrollment,,,,,,,"",DEFERRED_BY_D80,Pre-ARPA model-ready vintage is deferred,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,UN_all,,9.82224052116032,60.4526553365049,43.3962264150943,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,ESI_all,,9.82224052116032,5.45330752117322,30.188679245283,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,MKT_all,,9.82224052116032,29.1632486248195,15.0943396226415,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,OFF_all,,9.82224052116032,4.93078851750201,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,UN_100_lt138,,2.79837486398398,26.147147854151,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,ESI_100_lt138,,2.79837486398398,8.69235816012683,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,MKT_100_lt138,,2.79837486398398,63.6173521613606,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,OFF_100_lt138,,2.79837486398398,1.54314182436163,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,UN_138_lt200,,0.403516775152475,14.9138410496364,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,ESI_138_lt200,,0.403516775152475,10.6686761614621,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,MKT_138_lt200,,0.403516775152475,74.1032159160415,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,OFF_138_lt200,,0.403516775152475,0.314266872861138,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,UN_200plus,,0.483083630319409,35.8181043401111,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,ESI_200plus,,0.483083630319409,1.65849716370552,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,MKT_200plus,,0.483083630319409,54.8086321523038,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,OFF_200plus,,0.483083630319409,7.71476634387962,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,UN_lt100,,6.13726525170445,81.0279259933657,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,ESI_lt100,,6.13726525170445,3.93221376370071,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,MKT_lt100,,6.13726525170445,8.48003097919037,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
+4_unwinding,OFF_lt100,,6.13726525170445,6.5598292637428,,,,percent,diagnostic,scenario column is conditional denominator in millions,post_revision_v03_backcast_outcomes_previously_seen
