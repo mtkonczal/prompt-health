@@ -494,7 +494,7 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
     j <- joint_solve(function(x) {
       e <- eval_fun(S, F, prm, sched, fac(x[1], x[2], x[3])); cp <- silver_components_po(S, F, e, cache = cache)
       list(e = e, r = x - c(cp$Rstd / b0$Rstd, cp$L, cp$L_po))
-    }, x = if (is.null(po_warm$x)) c(1, b0$L, po$L0) else po_warm$x, B = po_warm$B, tol = prm$prem_joint_tol)
+    }, x = if (is.null(po_warm$x)) c(1, b0$L, po$L0) else po_warm$x, B = po_warm$B, tol = prm$prem_joint_tol, stall_tol = prm$prem_joint_stall_tol)
     if (!is.null(j)) {
       e <- j$state$e; f <- fac(j$x[1], j$x[2], j$x[3])
       e$phi <- f[["S"]]; e$phi_std <- j$x[1]; e$csr_load <- j$x[2]; e$csr_load_base <- b0$L; e$factors <- f; e$iterations <- j$evals

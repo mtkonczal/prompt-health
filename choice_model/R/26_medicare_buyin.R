@@ -744,7 +744,7 @@ mbi_solve_aca <- function(B, P_mbi, active = TRUE, start = NULL, L_start = NULL,
   fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)
   if (prem_joint_on(pc)) {
     j <- joint_solve(function(x) { e <- mbi_eval(B, fac(x[1], x[2]), P_mbi, active, dv); list(e = e, r = x - c(e$Rstd / b0$Rstd, e$L)) },
-                     x = c(if (is.null(start)) 1 else start, L), tol = pc$prem_joint_tol)
+                     x = c(if (is.null(start)) 1 else start, L), tol = pc$prem_joint_tol, stall_tol = pc$prem_joint_stall_tol)
     if (!is.null(j)) return(mbi_joint_finish(j, fac(j$x[1], j$x[2])))
     message("mbi_solve_aca: joint solver stalled; using the nested solver.")
   }
@@ -830,7 +830,7 @@ mbi_solve_pool_joint <- function(B, dv, st0, P0, warm = NULL, min_enr = 1000, ma
     e <- mbi_eval(B, fac(x), x[3] * B$P_pop, TRUE, dv)
     if (!(e$pool[["persons"]] >= min_enr)) return(NULL)
     list(e = e, r = x - c(e$Rstd / b0$Rstd, e$L, e$ac / B$P_pop))
-  }, x = if (is.null(warm$x)) c(st0, b0$L, P0 / B$P_pop) else warm$x, B = warm$B, tol = pc$prem_joint_tol)
+  }, x = if (is.null(warm$x)) c(st0, b0$L, P0 / B$P_pop) else warm$x, B = warm$B, tol = pc$prem_joint_tol, stall_tol = pc$prem_joint_stall_tol)
   if (is.null(j)) return(NULL)
   e <- mbi_joint_finish(j, fac(j$x)); P <- j$x[3] * B$P_pop
   if (P > max_move * P0 || P < P0 / max_move) return(NULL)

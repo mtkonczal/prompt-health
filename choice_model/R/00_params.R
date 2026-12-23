@@ -551,6 +551,8 @@ cm_params <- function(preset = c("v02"), ...) {
     prem_solver = "nested",
     # prem_joint_tol: largest residual the joint solver accepts (price factors and loads; the buy-in premium as a share of its start).
     prem_joint_tol = 1e-7,
+    # prem_joint_stall_tol: largest residual accepted beside a budget-cliff jump, where no exact root exists (result marked prem_discontinuous).
+    prem_joint_stall_tol = 1e-5,
     # offer_cv_tol: NULL (legacy: 1e-8 dollars) or the dollar accuracy of each worker's value of an employer offer.
     offer_cv_tol = NULL,
     # ---- v0.3.15 stage 3: choice-set and credit-rule corrections (defaults = v0.3.10 behavior) ----
@@ -613,6 +615,7 @@ cm_params <- function(preset = c("v02"), ...) {
                        function(x) is.logical(x) && length(x) == 1L && !is.na(x), NA)),
             is.character(prm$prem_solver), length(prm$prem_solver) == 1L, prm$prem_solver %in% c("nested", "joint"),
             is.numeric(prm$prem_joint_tol), length(prm$prem_joint_tol) == 1L, is.finite(prm$prem_joint_tol), prm$prem_joint_tol > 0,
+            is.numeric(prm$prem_joint_stall_tol), length(prm$prem_joint_stall_tol) == 1L, is.finite(prm$prem_joint_stall_tol), prm$prem_joint_stall_tol > 0, prm$prem_joint_stall_tol <= 1e-3,
             is.null(prm$offer_cv_tol) || (is.numeric(prm$offer_cv_tol) && length(prm$offer_cv_tol) == 1L && is.finite(prm$offer_cv_tol) && prm$offer_cv_tol > 0))
   # Normalize and validate v0.3.5 offer_unmatched_priv_impute (accepts logical FALSE/TRUE or "none"/"dw_only"/"dw_and_p0")
   if (is.logical(prm$offer_unmatched_priv_impute) && length(prm$offer_unmatched_priv_impute) == 1L && !is.na(prm$offer_unmatched_priv_impute)) {
