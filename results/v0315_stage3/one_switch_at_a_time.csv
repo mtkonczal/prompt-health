@@ -1,0 +1,6 @@
+switch,insured_m,marketplace_m,employer_m,medicaid_m,bench_pct,ptc_gross_b,net_fed_b,note
+v0.3.10,3.1368,6.6344,-3.536,0.2669,-3.346,48.4018,41.2395,
+fam_split_dedupe,3.1302,6.6299,-3.5402,0.2693,-3.3451,48.3923,41.2237,final code
+ledger_liab_once,3.1368,6.6344,-3.536,0.2669,-3.346,48.4018,41.2395,before the eligibility tightening
+fam_imputed_offer_real = FALSE,3.1618,6.6624,-3.5399,0.2684,-3.4321,48.5065,41.4099,withdrawn; first version
+single_contrib_full,3.1922,6.6614,-3.5539,0.2685,-3.2395,49.3468,42.3459,not adopted

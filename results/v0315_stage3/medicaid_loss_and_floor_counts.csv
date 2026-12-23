@@ -1,0 +1,9 @@
+test,measure,people_m
+singles lose Medicaid,lose Medicaid,12.47
+singles lose Medicaid,buy nongroup,0.43
+singles lose Medicaid,buy nongroup at 30% of income or more,0.00
+singles lose Medicaid,buy nongroup at 100% of income or more,0.00
+singles lose Medicaid,buy nongroup at the consumption floor,0.00
+baseline singles,buy nongroup,7.27
+baseline singles,buy nongroup at 100% of income or more,0.66
+baseline singles,buy nongroup at the consumption floor,1.61

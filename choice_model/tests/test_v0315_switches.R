@@ -13,7 +13,7 @@ ok(!p0$fam_split_dedupe && p0$fam_imputed_offer_real && !p0$single_contrib_full 
 ok(inherits(try(cm_params(fam_split_dedupe = NA), silent = TRUE), "try-error"), "a missing switch value is refused")
 
 # Four families, one offer each. 1: worker + non-Medicaid spouse + Medicaid child. 2: worker + Medicaid child (EPO repeats SPO).
-# 3: worker on Medicaid + two others who are not. 4: no head offer; the offer is a child's own job.
+# 3: worker on Medicaid + two others who are not. 4: no head offer; the offer is imputed.
 hu <- data.table(hiu_id = c(11, 12, 13, 14), n_mod = 3L, n_pub = c(1, 1, 1, 0), offer1 = TRUE, offer2 = FALSE, split_ok = c(TRUE, TRUE, TRUE, FALSE), has_pubkid = c(TRUE, TRUE, FALSE, FALSE),
   pub_not_o1 = c(TRUE, TRUE, FALSE, FALSE), pub_not_o2 = FALSE, pub_not_o12 = c(TRUE, TRUE, FALSE, FALSE), n_on = 2L, n_off = 2L, n_on_x1 = 1L, n_on_x2 = 1L,
   epo_ok1 = c(TRUE, FALSE, FALSE, FALSE), epo_ok2 = FALSE, offer_imputed = c(FALSE, FALSE, FALSE, TRUE), income = 50000)
@@ -23,7 +23,9 @@ A1 <- fm_availability(fam, cm_params(fam_split_dedupe = TRUE), prem)
 ok(identical(unname(A0[, "EPO1"]), c(TRUE, TRUE, TRUE, FALSE)) && identical(unname(A1[, "EPO1"]), c(TRUE, FALSE, FALSE, FALSE)), "dedupe keeps EPO only where it covers the holder and someone else")
 ok(identical(A0[, setdiff(colnames(A0), "EPO1")], A1[, setdiff(colnames(A1), "EPO1")]) && A1[2, "SPO1"], "dedupe changes nothing else; the repeated choice survives as SPO")
 A2 <- fm_availability(fam, cm_params(fam_imputed_offer_real = FALSE), prem); own <- c("S1", "SPO1", "SM1B", "SM1S", "SM1G")
-ok(!any(A2[4, own]) && A2[4, "EF1"] && identical(A2[1:3, ], A0[1:3, ]), "a child's own job cannot cover the head alone; the family alternative stays")
+ok(!any(A2[4, own]) && A2[4, "EF1"] && identical(A2[1:3, ], A0[1:3, ]), "switched off, an imputed offer cannot cover the head alone; the family alternative stays")
+ok(identical(fm_epo_ok(c(1, 2, 1, 2), c(FALSE, FALSE, TRUE, TRUE)), c(FALSE, TRUE, FALSE, FALSE)), "EPO behind a real offer needs two covered members, one of them the policyholder")
+ok(identical(fm_epo_ok(c(1, 2, 1, 2), c(FALSE, FALSE, TRUE, TRUE), rep(TRUE, 4)), c(FALSE, TRUE, TRUE, TRUE)), "EPO behind an imputed offer is dropped only when it covers the head alone")
 
 # Public option at work: an imputed offer opens no door.
 F <- list(fam = list(mem = data.table(pid = 1:4, NOEMP = 1L)), po = list(rows = list(avail = rep(TRUE, 4))))

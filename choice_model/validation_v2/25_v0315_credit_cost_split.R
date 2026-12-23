@@ -1,6 +1,6 @@
 # 25_v0315_credit_cost_split.R: splits the added credits under permanent enhanced credits (2026 terms) between current and new enrollees.
 # Arguments: solved premium factors B,S,G and total added credits ($B) from the candidate's scorecard run. About one minute.
-#   Rscript choice_model/validation_v2/25_v0315_credit_cost_split.R 0.974836234560370,0.966021110553461,0.974836234560370 48.67493
+#   Rscript choice_model/validation_v2/25_v0315_credit_cost_split.R 0.975274990901478,0.966448758517886,0.975274990901478 48.4459315545731
 suppressPackageStartupMessages(library(data.table)); setDTthreads(1L); options(width=200)
 for (f in sort(list.files("choice_model/R","^[0-9].*[.]R$",full.names=TRUE))) source(f)
 sch <- applicable_pct_schedules(); prm <- cm_params_from_config("choice_model/config/v0315_candidate.R"); bf <- cm_base_file(normalizePath("."), prm$base_file)

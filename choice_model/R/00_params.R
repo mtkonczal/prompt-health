@@ -560,9 +560,10 @@ cm_params <- function(preset = c("v02"), ...) {
     #   its policyholder is one of them. Otherwise EPOk repeats SPOk (one worker insured, everyone else on Medicaid), or insures
     #   dependents on the plan of a worker who is on Medicaid.
     fam_split_dedupe = FALSE,
-    # fam_imputed_offer_real: FALSE stops an offer imputed to the first head (a child's own job coverage, no head has an offer) from
+    # fam_imputed_offer_real: keep TRUE. FALSE assumes an offer imputed to the first head (no head has an offer) is a child's own job, but
+    #   only about 4% of these families have one; 75% are covered by a held-constant member's job, usually a spouse's. FALSE stops it from
     #   barring the family from the credit, from being dropped by the head's firm, and from covering the head alone or a public plan at work.
-    #   The alternatives that cover the child stay, so the observed choice is still reachable; no firm can drop them.
+    #   The alternatives that cover the whole family stay, so the observed choice is still reachable; no firm can drop them.
     fam_imputed_offer_real = TRUE,
     # single_contrib_full: TRUE charges a modeled single in a multi-person tax unit the unit's full required contribution against their
     #   own benchmark (right when no one else in the unit buys); FALSE charges their age-curve share of it (right when everyone buys).

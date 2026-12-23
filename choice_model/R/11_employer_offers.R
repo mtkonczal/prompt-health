@@ -888,7 +888,7 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
 # offer or family heads with no offer (held-constant persons stay as they are).
 eo_gain_targets <- function(p, S, F) {
   ok <- p$A_AGE >= 19 & p$A_AGE <= 64 & p$WSAL_VAL > 0 & !(p$NOW_OWNGRP %in% 1 | p$ESICOULD %in% 1)
-  mem <- F$fam$mem; imp <- F$fam$hiu$offer_imputed[mem$h] %in% TRUE   # HIUs whose first offer is IMPUTED (child's own job coverage) get no gainers: the imputed slot is not a real offer
+  mem <- F$fam$mem; imp <- F$fam$hiu$offer_imputed[mem$h] %in% TRUE   # HIUs whose first offer is IMPUTED (no head has one; usually a held-constant spouse's job) get no gainers: the imputed slot is not a head's offer
   unique(intersect(p$pid[ok], c(S$d$pid[!(S$d$elig_esi %in% TRUE)], mem$pid[mem$is_head & !(mem$offer %in% TRUE) & !imp])))
 }
 

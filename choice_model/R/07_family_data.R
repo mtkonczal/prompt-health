@@ -25,6 +25,11 @@ fm_member_held_constant <- function(m) {
 # scenario states (R/16_scenario.R) skip the redraw; it is checked against the rows here. NULL = draw as always.
 # gain_pids (Phase 4 T2d): pids of family heads that are given an offer in the 'full-offer universe'; they take the first free slot after the existing
 # holders (existing holders keep their slots). NULL = as always.
+# Is EPOk a choice of its own? n_off: members not eligible for Medicaid; holder_pub: the policyholder is eligible for Medicaid.
+# Behind an imputed offer the policyholder is usually a held-constant member (a spouse's job), so EPO repeats the head-only choice
+# only if the head is the one member it covers.
+fm_epo_ok <- function(n_off, holder_pub, imputed = FALSE) (n_off >= 2 & !holder_pub) | (imputed & (n_off >= 2 | holder_pub))
+
 build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   p <- data.table::copy(p)
   u_of <- if (!cm_esi_is_flat(prm)) cm_esi_u_of(p$pid, prm$esi_contrib_seed)   # T2b: ranks from the FULL person table
@@ -77,7 +82,7 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   hiu[, `:=`(offer1 = FALSE, offer2 = FALSE, mtr1 = 0, mtr2 = 0, pid1 = NA_real_, pid2 = NA_real_)]
   hiu[offers[k == 1], on = "h", `:=`(offer1 = TRUE, mtr1 = i.mtr, pid1 = i.pid)]
   hiu[offers[k == 2], on = "h", `:=`(offer2 = TRUE, mtr2 = i.mtr, pid2 = i.pid)]
-  # Observed employer coverage with no head offer (e.g. a child's own job):
+  # Observed employer coverage with no head offer (usually a held-constant member's job, such as a spouse's; rarely a child's own job):
   # give the HIU an imputed first offer at the first head's tax rate so the
   # observed choice is in the choice set. Counted and reported.
   hiu[, offer_imputed := has_esi & !offer1]
@@ -90,9 +95,7 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   hiu[, `:=`(pub_not_o1 = mem[, any(pub & !is_o1), by = h]$V1, pub_not_o2 = mem[, any(pub & !is_o2), by = h]$V1,
              pub_not_o12 = mem[, any(pub & !is_o1 & !is_o2), by = h]$V1, has_pubkid = mem[, any(pub & A_AGE < 19), by = h]$V1)]
   # EPOk is a choice of its own only if it covers two or more non-public members including its policyholder (prm$fam_split_dedupe).
-  hiu[, `:=`(epo_ok1 = n_off >= 2 & !mem[, any(pub & is_o1), by = h]$V1, epo_ok2 = n_off >= 2 & !mem[, any(pub & is_o2), by = h]$V1)]
-  # Behind an imputed offer the policyholder is usually a held-constant member (a spouse's job), so EPO1 repeats S1 only if the head is the one member it covers.
-  hiu[offer_imputed == TRUE, epo_ok1 := n_off >= 2 | mem[, any(pub & is_o1), by = h]$V1[h]]
+  hiu[, `:=`(epo_ok1 = fm_epo_ok(n_off, mem[, any(pub & is_o1), by = h]$V1, offer_imputed), epo_ok2 = fm_epo_ok(n_off, mem[, any(pub & is_o2), by = h]$V1))]
 
   # ---- Credit eligibility and projected income (as for singles) -----------------------
   hiu[, `:=`(lawful_present = any_lawful, NOW_MRKS = data.table::fifelse(any_reporter, 1L, 2L))]
