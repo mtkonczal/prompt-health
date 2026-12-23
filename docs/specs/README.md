@@ -1,4 +1,4 @@
-# Policy specs: two public options, Medicare buy-in, MediKids
+# Policy specs
 
 Drafts, December 23, 2026. Nothing here is approved, built or scored. Each spec says what the policy is, how the first version would be modeled, what it is compared with, and what the owner needs to decide.
 
@@ -6,6 +6,9 @@ Drafts, December 23, 2026. Nothing here is approved, built or scored. Each spec 
 - [Affordable CHOICE Act](public_option.md), the moderate public option
 - [Medicare buy-in](medicare_buyin.md)
 - [MediKids](medikids.md)
+- [Individual mandate](individual_mandate.md), as a test of the model
+
+The order for draft runs, and the list of open problems, are in the [breadth plan](../breadth_plan.md).
 
 ## Rules for all of them
 
