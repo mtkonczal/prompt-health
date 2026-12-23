@@ -189,13 +189,13 @@ eo_f_eval <- function(F, fam, prm, sched, phi, dropped, need_P = TRUE, need_L = 
 }
 
 eo_log_s_state <- function(S, d, prm, prem, shift, A) {
-  list(C = prem$C, costs = cm_log_costs(d, prm, prem, S$mom), weights = S$mom$P,
-       income = d$income, scale = rep(1, nrow(d)), beta = cm_beta_single(d, prm), shift = shift,
+  list(C = cm_utility_cost(prem), costs = cm_log_costs(d, prm, prem, S$mom), weights = S$mom$P,
+       income = d$income, scale = rep(1, nrow(d)), beta = cm_beta_single(d, prm), shift = mand_dep_utility(shift, d, prm, prem),
        A = A, nest = cm_nest_of(d)[cm_alts_of(d)], mu = cm_mu_of(d, prm))
 }
 
 eo_log_f_state <- function(F, fam, prm, prem, A) {
-  list(C = prem$C, costs = fm_log_costs(fam, prem, F$mom), weights = 1 / ncol(F$mom$UN$O),
+  list(C = cm_utility_cost(prem), costs = fm_log_costs(fam, prem, F$mom), weights = 1 / ncol(F$mom$UN$O),
        income = fam$hiu$income, scale = fm_log_scale(fam$hiu), beta = fm_beta_hiu(fam, prm),
        shift = F$cal$shift, A = A, alpha = F$alpha, mu = prm$mu_family)
 }
@@ -705,10 +705,12 @@ eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
   sw <- S$d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod
   s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = TRUE, need_L = FALSE, active = dv$ds < 1)
   sP <- s1$P; sclaims <- s1$P[, ng] * s1$Cl
+  mand <- !is.null(s1$sp$pen); if (mand) { pen_s <- mand_expected(s1$P, s1$sp$pen); pen_f <- 0 }   # R/31_mandate.R
   if (any(dv$ds > 0)) {
     s0 <- eo_s_eval(S, V0$d0, prm, sched, phi, TRUE, need_P = TRUE, need_L = FALSE, active = dv$ds > 0)
     sP <- (1 - dv$ds) * s1$P + dv$ds * s0$P
     sclaims <- (1 - dv$ds) * s1$P[, ng] * s1$Cl + dv$ds * s0$P[, ng] * s0$Cl
+    if (mand) pen_s <- (1 - dv$ds) * pen_s + dv$ds * mand_expected(s0$P, s0$sp$pen)
   }
   states <- list(list(f = F$fam, k = character(0), w = (1 - dv$d1) * (1 - dv$d2)),
                  list(f = V0$f01, k = "1", w = dv$d1 * (1 - dv$d2)),
@@ -720,11 +722,14 @@ eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
     e <- eo_f_eval(F, st$f, prm, sched, phi, st$k, need_P = TRUE, need_L = FALSE, active = st$w > 0)
     if (is.null(fp)) fp <- e$fp
     fP <- fP + st$w * e$P; fclaims <- fclaims + st$w * e$P * e$Cl
+    if (mand) pen_f <- pen_f + st$w * mand_expected(e$P, e$fp$pen)
   }
   claims <- sum(sw * sclaims) + sum(fw * fclaims)
   prem1 <- sum(sw * sP[, ng] * s1$sp$gross1) + sum(fw * fP * fp$gross1)
-  list(sP = sP, fP = fP, sp = s1$sp, fp = fp, R = claims / prem1, claims = claims, prem1 = prem1,
-       s_enr = cm_enrollment(S$d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc))
+  out <- list(sP = sP, fP = fP, sp = s1$sp, fp = fp, R = claims / prem1, claims = claims, prem1 = prem1,
+              s_enr = cm_enrollment(S$d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc))
+  if (mand) out$pen_exp <- list(s = pen_s, f = pen_f)
+  out
 }
 
 # ---- Scenario with offer response ------------------------------------------------------------------

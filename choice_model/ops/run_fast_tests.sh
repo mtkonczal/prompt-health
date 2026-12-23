@@ -30,6 +30,7 @@ TESTS=(
   test_projection_seams
   test_joint_solver
   test_v0315_switches
+  test_mandate
 )
 
 t0=$(date +%s)

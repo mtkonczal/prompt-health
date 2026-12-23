@@ -157,7 +157,12 @@ cm_premiums <- function(d, prm, sched, factor = 1, bench_vec = NULL) {   # bench
   if (cm_par_on(d)) C <- cbind(C, PAR = 0)                      # Route S: marginal premium 0 (family premium flat)
   # Gross (pre-credit) nongroup premium by alternative, at factor 1, for the pool.
   G1 <- cbind(mB = g1[, "B"], mS = g1[, "S"], mG = g1[, "G"], oB = g1[, "B"], oS = g1[, "S"], oG = g1[, "G"])
-  list(C = C, ptc = ptc, elig_ptc = elig_ptc, csr = csr, gross = gross, gross1 = G1)
+  out <- list(C = C, ptc = ptc, elig_ptc = elig_ptc, csr = csr, gross = gross, gross1 = G1)
+  if (mand_on(sched)) {
+    out$pen <- mand_pen_singles(d, prm, sched, g1[, "B"], ptc_amount(elig_ptc, d$fpl_proj, d$magi_proj, d$bench_own, d$bench_share, sched))
+    out$pen_dep <- d$mand_dep & out$pen > 0
+  }
+  out
 }
 
 # Policy-independent OOP moments, n x J matrices of E[OOP] and Var[OOP].
@@ -255,8 +260,9 @@ cm_log_costs <- function(d, prm, prem, mom) {
 }
 
 cm_log_utility <- function(d, prm, prem, mom, A = NULL) {
-  log_choice_utility(mom$P, cm_log_costs(d, prm, prem, mom), d$income, prem$C,
-                     prm$log_cons_floor, 1, cm_beta_single(d, prm), A)
+  V <- log_choice_utility(mom$P, cm_log_costs(d, prm, prem, mom), d$income, cm_utility_cost(prem),
+                          prm$log_cons_floor, 1, cm_beta_single(d, prm), A)
+  mand_dep_utility(V, d, prm, prem)
 }
 
 # The unit's budget cutoff as a share of income: prm$budget_frac, or a fixed draw between it and prm$budget_frac_hi.

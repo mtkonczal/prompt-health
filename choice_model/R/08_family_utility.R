@@ -190,7 +190,9 @@ fm_premiums <- function(fam, prm, sched, factor = 1, bench_fac = NULL) {   # ben
   G1e <- matrix(0, nrow(hu), length(fm_alts), dimnames = list(NULL, fm_alts))
   G1e[, c("mB", "mS", "mG")] <- g1_elig
   G1e[, c("SM1B", "SM1S", "SM1G")] <- ge_sm1; G1e[, c("SM2B", "SM2S", "SM2G")] <- ge_sm2
-  list(C = C[, fm_alts], ptc = ptc, elig_ptc = elig, csr = csr, csr_sm = list(csr1, csr2), gross1 = G1, gross1_elig = G1e)
+  out <- list(C = C[, fm_alts], ptc = ptc, elig_ptc = elig, csr = csr, csr_sm = list(csr1, csr2), gross1 = G1, gross1_elig = G1e)
+  if (mand_on(sched)) out$pen <- mand_pen_families(hu, prm, sched, pmax(g1_on[, "B"] - pmin(ptc_amount(elig, hu$fpl_proj, hu$magi_proj, b21 * hu$rate_elig, 1, sched), g1_elig[, "B"]), 0))
+  out
 }
 
 fm_base_utility <- function(fam, prm, prem, mom, A = NULL) {
@@ -248,7 +250,7 @@ fm_log_scale <- function(hu) sqrt(if (is.null(hu$hiu_size)) hu$n_mod else hu$hiu
 
 fm_log_utility <- function(fam, prm, prem, mom, A = NULL) {
   R <- ncol(mom$UN$O)
-  log_choice_utility(1 / R, fm_log_costs(fam, prem, mom), fam$hiu$income, prem$C,
+  log_choice_utility(1 / R, fm_log_costs(fam, prem, mom), fam$hiu$income, cm_utility_cost(prem),
                      prm$log_cons_floor, fm_log_scale(fam$hiu), fm_beta_hiu(fam, prm), A)
 }
 

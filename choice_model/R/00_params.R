@@ -484,6 +484,7 @@ cm_params <- function(preset = c("v02"), ...) {
     # [EMPIRICAL MEANING when mbi_on = TRUE]
     mbi_on = FALSE,
     mbi_min_age = 55L,
+    mbi_bar_medicaid = FALSE,   # TRUE: people eligible for Medicaid cannot buy in (S. 5700)
     mbi_design = "ffs_medigap",
     mbi_pool = "standalone_55_64",
     mbi_ptc_elig = TRUE,
@@ -549,6 +550,9 @@ cm_params <- function(preset = c("v02"), ...) {
     # prem_solver: "nested" (bracketing root on phi_std around an inner silver-load loop) or "joint" (Broyden on every price at once:
     #   phi_std and the silver load, plus the public silver load or the buy-in premium). "joint" falls back to "nested" if it stalls.
     prem_solver = "nested",
+    # mandate: NULL, or mandate_rules() to add the individual mandate penalty inputs (R/31_mandate.R). It has no effect until a policy
+    # schedule also sets $mandate.
+    mandate = NULL,
     # prem_joint_tol: largest residual the joint solver accepts (price factors and loads; the buy-in premium as a share of its start).
     prem_joint_tol = 1e-7,
     # prem_joint_stall_tol: largest residual accepted beside a budget-cliff jump, where no exact root exists (result marked prem_discontinuous).
@@ -701,6 +705,7 @@ cm_params <- function(preset = c("v02"), ...) {
             is.numeric(prm$ecd_penalty), length(prm$ecd_penalty) == 1, is.finite(prm$ecd_penalty), prm$ecd_penalty >= 0,
             is.logical(prm$mbi_on), length(prm$mbi_on) == 1, !is.na(prm$mbi_on),
             is.numeric(prm$mbi_min_age), length(prm$mbi_min_age) == 1, prm$mbi_min_age >= 19, prm$mbi_min_age <= 65,
+            is.logical(prm$mbi_bar_medicaid), length(prm$mbi_bar_medicaid) == 1, !is.na(prm$mbi_bar_medicaid),
             is.character(prm$mbi_design), length(prm$mbi_design) == 1, prm$mbi_design %in% c("ffs_medigap", "ffs_bare", "ma_integrated"),
             is.character(prm$mbi_pool), length(prm$mbi_pool) == 1, prm$mbi_pool %in% c("standalone_55_64", "pooled_65p", "merged_65p"),
             is.logical(prm$mbi_ptc_elig), length(prm$mbi_ptc_elig) == 1, !is.na(prm$mbi_ptc_elig),

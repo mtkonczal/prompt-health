@@ -161,6 +161,8 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv())
   }
 
+  if (!is.null(prm$mandate)) mand_attach_families(hiu, mem, prm$mandate)   # individual mandate (R/31_mandate.R); NULL = off
+
   list(mem = mem, hiu = hiu, Sp = Sp, held_constant = hc)
 }
 

@@ -196,6 +196,7 @@ mbi_reprice_fam <- function(fp, fam, prm_core, prm) {
 mbi_singles_setup <- function(S, prm, shares, rates = NULL) {
   d <- S$d
   elig <- d$A_AGE >= prm$mbi_min_age & d$A_AGE <= 64 & d$lawful_present == TRUE
+  if (isTRUE(prm$mbi_bar_medicaid)) elig <- elig & !d$elig_mcd   # S. 5700: people eligible for Medicaid cannot join
   mc <- oop_medicare(mbi_split(S$sg$S, shares), prm, mbi_member_price_ratios(d, rates))
   mo <- oop_moments(S$sg$P, mc$oop)
   list(elig = elig, e = mo$e, v = mo$v, cost = rowSums(S$sg$P * mc$cost), claims = rowSums(S$sg$P * mc$claims), wrap = rowSums(S$sg$P * mc$wrap),
@@ -238,6 +239,7 @@ mbi_mom <- function(O, keep_O = FALSE) {
 mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
   mem <- F$fam$mem; hu <- F$fam$hiu
   elig_m <- mem$A_AGE >= prm$mbi_min_age & mem$A_AGE <= 64 & mem$lawful
+  if (isTRUE(prm$mbi_bar_medicaid)) elig_m <- elig_m & !mem$pub
   kk <- sort(unique(mem$h[elig_m]))
   if (!length(kk)) return(NULL)
   keep_O <- identical(prm_core$utility_form, "2021")
@@ -320,6 +322,29 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
   list(kk = kk, sub = sub, eB = eB, nB = nB, nBe = nBe, wB = wB, rF = rF, rFe = rFe, rUe = rUe, cost = cB, claims = clB, wrap = wrB,
        dshift = dsh, has = has, Wt = Wt, mom = mom, ca = ca, isB = isB_l, cov_var = cov_var, Omc = Omc,
        elig_w = sum(ms$wgt[eB]), elig_cost = sum(ms$wgt[eB] * cost_m[eB]))
+}
+
+# Credit-eligible buy-in members in each dropped-offer state. Losing an offer can make members eligible for the credit, so the kept-offer
+# counts (nBe, rFe, rUe) are wrong there (swarm 1A.3). V0: the offer-drop variants of the state MF was built on. Returns MF with $el_drop,
+# keyed "1", "2", "12" by the offers dropped.
+mbi_attach_drop_elig <- function(MF, V0, prm_core) {
+  if (is.null(MF)) return(NULL)
+  ms <- MF$sub$mem; h <- ms$h
+  agg <- function(x) c(rowsum(as.numeric(x), h, reorder = TRUE))
+  MF$el_drop <- lapply(list(`1` = V0$f01, `2` = V0$f10, `12` = V0$f00), function(f) {
+    hs <- data.table::copy(f$hiu[MF$kk]); n0 <- hs$n_ptc_elig; hs[, h := seq_len(.N)]
+    m <- ms[, c("h", "on_plan", "is_o1", "is_o2", "rate_w", "ptc_barred"), with = FALSE]
+    fm_ptc_eligibility(hs, m, prm_core)
+    if (!isTRUE(all.equal(as.numeric(hs$n_ptc_elig), as.numeric(n0)))) stop("mbi_attach_drop_elig: member eligibility does not match the offer-drop variant.", call. = FALSE)
+    el <- m$ptc_elig_m
+    out <- list(nBe = MF$nBe, rFe = MF$rFe, rUe = MF$rUe)
+    for (a in MBI_VAR_COLS) {
+      isB <- MF$isB[[a]]; cv <- fm_member_cover(ms, a)
+      out$nBe[, a] <- agg(isB & el); out$rFe[, a] <- agg(ms$rate_w * (isB & cv == "F" & el)); out$rUe[, a] <- agg(ms$rate_w * (isB & cv == "U" & el))
+    }
+    out
+  })
+  MF
 }
 
 # ---- 4c. Variant premiums, utilities and pool pieces at one evaluation ------------------------------------------------
@@ -462,6 +487,11 @@ mbi_f_variant_at <- function(B, fam, dropped, fp, fac, P_mbi, keep_O = FALSE) {
   hs <- if (!length(dropped)) MF$sub$hiu else { x <- fam$hiu[kk]; x[, h := seq_len(.N)]; x }
   A_struct <- fm_availability(list(mem = MF$sub$mem, hiu = hs, Sp = MF$sub$Sp), pc, list(C = 0 * fp$C[kk, , drop = FALSE], ptc = fp$ptc[kk]))
   for (k in dropped) A_struct[, eo_alts_offer[[k]]] <- FALSE
+  if (length(dropped)) {
+    el <- MF$el_drop[[paste(dropped, collapse = "")]]
+    if (is.null(el)) stop("mbi_f_variant_at: no credit eligibility for the dropped-offer state.", call. = FALSE)
+    MF[names(el)] <- el
+  }
   mbi_fam_variant(MF, fp, A_struct, F$cal$shift[kk, MBI_VAR_COLS, drop = FALSE], pc, B$prm, B$sched, fac, P_mbi, hu = hs, keep_O = keep_O)
 }
 mbi_f_state <- function(B, fam, dropped, fac, P_mbi, active) {
@@ -957,12 +987,13 @@ mbi_setup <- function(base_cal, prm, sched, root = ".", offers = c("none", "perm
   # ---- employer-offer response ----
   if (!identical(pc$utility_form, "2021")) stop("mbi_setup: the offer response is built for the 2021 log form only.", call. = FALSE)
   if (is.null(base_cal$V0) || is.null(base_cal$holders)) stop("mbi_setup: the offer response needs base_cal$V0 and base_cal$holders.", call. = FALSE)
+  MF <- mbi_attach_drop_elig(MF, base_cal$V0, pc)
   Xh <- list(S = base_cal$S, F = base_cal$F, V0 = base_cal$V0, MS = MS, MF = MF)       # holders' WTP: the fixed-offer state
   X <- Xh; gain <- NULL
   if (isTRUE(pc$offer_two_way)) {
     gain <- eo_gain_universe(base_cal$S, base_cal$F, p2_person_file(base_cal), pc, base_cal$plans)
     X <- list(S = gain$S, F = gain$F, V0 = gain$V0, MS = mbi_singles_setup(gain$S, prm, shares, rates),
-              MF = mbi_fam_setup(gain$F, pc, prm, shares, base_cal$plans, rates))
+              MF = mbi_attach_drop_elig(mbi_fam_setup(gain$F, pc, prm, shares, base_cal$plans, rates), gain$V0, pc))
   }
   h <- base_cal$holders
   firms <- if (!is.null(pc$synthetic_firms_file)) readRDS(pc$synthetic_firms_file)
