@@ -6,7 +6,7 @@ December 23, 2026. Branch `v0315-stage4-baseline`. Uses the provisional Stage 3 
 
 Credit spending under current law comes to $851B over fiscal years 2027-2035, against CBO's $853B. The match hides two offsetting misses: the model has 9% fewer Marketplace enrollees and spends 9% more on each.
 
-Permanent enhanced credits match CBO on coverage and miss on cost. The model has net federal cost of $464B over 2027-2035; CBO has $326B. The model is 42% higher.
+Permanent enhanced credits match CBO on coverage and miss on cost. The model has net federal cost of $464B over 2027-2035; CBO has $326B. The model is 42% higher, or 36% higher with gradual employer response.
 
 ## Baseline, under 65 (millions)
 
@@ -51,9 +51,23 @@ The rest is unexplained, but it sits mostly with new enrollees. In 2026 terms, t
 
 About a third of the new-enrollee cost ($10.5B) is at 150-200% of poverty, and $7.7B is above 400%. CBO does not publish this split, so it shows where to look, not which part is wrong. Table: `results/v0315_stage4/credit_cost_split_2026.csv`.
 
+## Gradual employer response
+
+The table above gives employers their full long-run response from the first year. With `--persist`, each worker's offer moves only part of the way each year, as in v0.3.10's separate persistence path.
+
+| | 2027 | 2030 | 2035 |
+|---|---:|---:|---:|
+| Insured (M) | 3.8 | 3.9 | 4.2 |
+| Employer (M) | -0.9 | -1.3 | -2.1 |
+| Benchmark premium (%) | -5.7 | -5.8 | -5.0 |
+| Net cost, fiscal year ($B) | 38.4 | 45.1 | 62.9 |
+
+Net cost over 2027-2035 falls to $444B, still 36% above CBO. The insured gain rises above CBO's, 4.2M against 3.8M in 2035. This is the version a ten-year report should use, so the report would currently miss on cost and run somewhat high on coverage.
+
+In 2026, before anything grows, this run matches the separate persistence path to four digits.
+
 ## Not in these numbers
 
-- **Gradual employer response.** The projection gives employers their full long-run response from the first year. A separate ten-year path with gradual response, in 2026 terms, has 1.0M leaving employer coverage in year 1 and 2.2M in year 10, with net cost rising from $38.4B to $39.8B a year. The two have not been combined.
 - **Enrollment inertia.** People adjust fully each year.
 
 ## Employer premium growth
@@ -87,6 +101,12 @@ Rscript choice_model/run_projection.R aligned 2032:2036 baseline,perm_offers v03
 
 ```bash
 Rscript choice_model/run_projection.R aligned 2033:2036 baseline,perm_offers v0315cand_jct_late --ledger --config=choice_model/config/v0315_candidate.R --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
+```
+
+Gradual employer response, all years:
+
+```bash
+Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers v0315cand_gradual --ledger --persist --esi_path=model --config=choice_model/config/v0315_candidate_persistence.R --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4
 ```
 
 Then the tables:

@@ -20,6 +20,8 @@
 #   --fixprem           also report the insured effect at the BASELINE premium factors (input to the transition layer)
 #   --ledger            also report Medicaid/CHIP and employer-exclusion lines and net federal cost per policy (nominal; R/18_ledger.R)
 #   --esi_path=jct|model  employer premium growth in the ledger: JCT exclusion value per enrollee (default) or the model's own premium path H_t
+#   --persist           gradual employer response: each worker's offer moves from last year's position toward the new long-run one, at the
+#                       config's offer_persistence_r. Years must be consecutive; the first is the policy's first year. perm_offers only.
 #   --decomp=<year>     with po scenarios and --ledger: PTC decomposition (steps a-d, both orders) of the no-offer arms in that year (po_decomp_* rows; R/28 po_decompose)
 #   --set=name=value,name=value   cm_params() overrides, validated (unknown names are an error); a vector value is
 #                       separated by semicolons (--set=proj_parts=pop;price). Example (a sensitivity, not a calibration):
@@ -50,7 +52,7 @@ opts <- a_all[startsWith(a_all, "--")]; a <- a_all[!startsWith(a_all, "--")]
 opt <- function(key, default = NULL) { h <- opts[startsWith(opts, paste0("--", key, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else default }
 unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "preset", "config", "fast",
                                                               "sched", "vintage", "hgrowth", "align_source", "ledger", "po", "po_start", "decomp",
-                                                              "trace-offers", "esi_path"))
+                                                              "trace-offers", "esi_path", "persist"))
 if (length(unknown_opts)) stop("Unknown option(s): ", paste(unknown_opts, collapse = ", "), call. = FALSE)
 # --set=a=1,b=x;y -> list(a = 1, b = c("x", "y")); values typed by utils::type.convert (numbers, TRUE/FALSE, else text).
 parse_set <- function(x) {
@@ -91,6 +93,12 @@ if (is.null(cfg_path) || !nzchar(cfg_path)) {
 cfg <- cm_read_config(cfg_path)
 cfg_ov <- cfg$overrides; for (n in names(set_ov)) cfg_ov[n] <- list(set_ov[[n]])
 prm <- do.call(cm_params, c(list(preset = opt("preset", cfg$preset)), cfg_ov)); sch <- applicable_pct_schedules()
+persist_on <- "--persist" %in% opts
+if (persist_on && (is.null(prm$offer_persistence_r) || !identical(as.integer(diff(years)), rep(1L, length(years) - 1L)) ||
+                   !identical(intersect(scen, c("s3385_offers", "grid_low", "grid_mid", "po_offers", "po_enh_offers")), character(0))))
+  stop("--persist needs a config with offer_persistence_r, consecutive years and no offer scenario but perm_offers.", call. = FALSE)
+if (!persist_on && !is.null(prm$offer_persistence_r) && any(grepl("offers|grid", scen)))
+  stop("This config has offer_persistence_r: add --persist, or every year would be scored as the policy's first year.", call. = FALSE)
 # Vintage-test options (2026-12-08; all default OFF, so the default run is unchanged):
 #   --sched=cbo2024       current-law schedule = CBO June 2024 path (60437 Table 1): the 2026 schedule from cbo2024_current_law()
 #                         in calibration, and a_t = cbo2024_index(t) / cbo2024_index(2026) in place of the statutory indexing.
@@ -159,6 +167,7 @@ rows <- function(yr, scenario, tot, extra) {
              measure = c(paste0("level_", groups), names(extra)), value = c(unname(tot[groups]), unname(unlist(extra))))
 }
 
+offer_state <- list()   # --persist: last year's offer state by scenario
 for (yr in years) {
   t_year <- tick()
   prog("== %d", yr)
@@ -286,10 +295,10 @@ for (yr in years) {
   if (need_eo) {
     eoh <- timed("offer_setup", list(V0 = eo_setup(S, F, prm_t), h = eo_holders(inp$p, S, F, prm_t)))
     gain <- if (isTRUE(prm_t$offer_two_way)) timed("gain_universe", eo_gain_universe(S, F, inp$p, prm_t, ob$plans))
-    run_eo <- function(response, sch_p) {
+    run_eo <- function(response, sch_p, st = NULL) {   # st: last year's offer state (--persist)
       e <- eo_scenario(S, F, prm_t, cl, sch_p, R0, eo_kappa(prm_t, response),
                        V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0, gain = gain,
-                       verbose = "--trace-offers" %in% opts)
+                       verbose = "--trace-offers" %in% opts, P_prev = st$P_prev, P0_override = st$P0)
       fac <- if (is.null(e$factors)) e$phi else e$factors
       dv <- if (is.null(gain)) eo_drop_vectors(e$holders, S, F) else e$dv
       e_nd <- if (led_on || po_on) {
@@ -304,8 +313,9 @@ for (yr in years) {
       if (temporary && yr > 2028) next
       response <- if (temporary) "temp" else "perm"
       sch_p <- if (startsWith(label, "grid_")) grid_schedules()[[sub("^grid_", "", label)]] else enh
-      run <- timed(label, run_eo(response, sch_p))
+      run <- timed(label, run_eo(response, sch_p, offer_state[[label]]))
       e <- run$e
+      if (persist_on) offer_state[[label]] <- list(P_prev = e$P_state, P0 = if (is.null(offer_state[[label]])) e$P0_state else offer_state[[label]]$P0)
       extra <- list(offers_lost_m = e$passes[.N, offers_lost_m],
                     kappa = if (temporary) prm_t$offer_kappa_temp else prm_t$offer_kappa)
       if (!is.null(gain)) extra$offers_gained_m <- e$passes[.N, gained_m]

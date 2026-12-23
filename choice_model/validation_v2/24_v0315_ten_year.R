@@ -43,6 +43,18 @@ pol <- merge(pol, c61, by = "year", all.x = TRUE)
 dir.create("results/v0315_stage4", showWarnings = FALSE)
 fwrite(base, "results/v0315_stage4/baseline_2026_2036.csv"); fwrite(pol, "results/v0315_stage4/permanent_credits_2026_2036.csv"); print(base, digits = 4); print(pol, digits = 4)
 s <- function(v, y) sum(v[pol$year %in% y])
+
+# ---- Permanent credits with gradual employer response (--persist) ----
+g <- wide(rd("v0315cand_gradual"), "perm_offers"); stopifnot(setequal(g$year, 2026:2036), max(abs(g[, d_employer + d_medicaid + d_marketplace + d_outside - d_insured])) < 1e-6)
+grad <- merge(g[, .(year, insured_m = d_insured, marketplace_m = d_marketplace, employer_m = d_employer, offers_lost_m, bench_pct, ptc_b = d_ptc_full_nominal_b,
+                    esi_revenue_b = led_esi_revenue_gain_nominal_b, net_cy_b = net_federal_nominal_b, net_fy_b = fy(net_federal_nominal_b))], c61, by = "year", all.x = TRUE)
+fwrite(grad, "results/v0315_stage4/permanent_credits_gradual_2026_2036.csv"); print(grad, digits = 4)
+cat(sprintf("Gradual employer response, FY2027-35 net cost: %.0f (ratio to CBO %.2f)\n", s(grad$net_fy_b, 2027:2035), s(grad$net_fy_b, 2027:2035) / s(pol$cbo_net_fy_b, 2027:2035)))
 cat(sprintf("FY2027-35 net cost: model %.0f, CBO %.0f (ratio %.2f). CY2027-36: model path %.0f, JCT path %.0f\n", s(pol$net_fy_b, 2027:2035), s(pol$cbo_net_fy_b, 2027:2035),
             s(pol$net_fy_b, 2027:2035) / s(pol$cbo_net_fy_b, 2027:2035), s(pol$net_cy_b, 2027:2036), s(pol$net_cy_jct_path_b, 2027:2036)))
 cat(sprintf("FY2027-35 baseline credits: model %.0f, CBO %.0f\n", s(base$ptc_fy_b, 2027:2035), s(base$cbo_ptc_fy_b, 2027:2035)))
+
+# ---- Public option, 2028 start, full employer response: exploratory (no decision rules were written before it ran) ----
+po <- wide(rd("v0315cand_po"), "po_offers"); stopifnot(setequal(po$year, 2028:2036), all(po$po_converged == 1), max(abs(po[, d_employer + d_medicaid + d_marketplace + d_outside - d_insured])) < 1e-6)
+fwrite(po[, .(year, insured_m = d_insured, marketplace_m = d_marketplace, employer_m = d_employer, medicaid_m = d_medicaid, other_nongroup_m = d_outside, bench_pct, public_plan_m = po_public_persons_m,
+              ptc_b = d_ptc_full_nominal_b, esi_revenue_b = led_esi_revenue_gain_nominal_b, backstop_b = po_backstop_nominal_b, net_cy_b = net_federal_nominal_b)], "results/v0315_stage4/public_option_exploratory_2028_2036.csv")

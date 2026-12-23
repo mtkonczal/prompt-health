@@ -17,8 +17,9 @@ For the 8 am pause. Updated after each step, so it is current even if work stops
 | Stage 3: bug fixes, 30% rule, refit, six policies, backcasts | Committed; candidate needs your approval | `docs/v0315_stage3.md` |
 | Stage 4: employer premium path option | Committed, off by default | `54580a0` |
 | Stage 4: ten-year baseline and permanent credits | Committed. Coverage matches CBO; cost is 42% higher ($464B against $326B, 2027-2035) | `docs/v0315_stage4.md` |
-| Stage 4: credits with gradual employer response | Done, in 2026 terms; not yet combined with the ten-year baseline | `docs/v0315_stage4.md` |
-| Stage 5: ten-year public option | Running, exploratory only: no decision rules written yet | |
+| Stage 4: the same with gradual employer response | Done. $444B, still 36% above CBO | `docs/v0315_stage4.md` |
+| Stage 5: ten-year public option | Exploratory only, no decision rules written. Saves $264B over 2028-2036, but moves 3.0M to 5.3M people out of employer coverage; RAND has 0.4M or fewer | `results/v0315_stage4/public_option_exploratory_2028_2036.csv` |
+| Second-agent review of the stage 3 and 4 code | Running | |
 
 ## Decisions for you
 

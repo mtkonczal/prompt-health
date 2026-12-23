@@ -100,5 +100,11 @@ out_y <- suppressWarnings(system2("Rscript", c("choice_model/run_projection.R", 
 ok(!is.null(attr(out_y, "status")) && any(grepl("Unknown year", out_y)), "run_projection.R refuses a year outside 2026-2036")
 ok(!is.null(attr(out, "status")) && any(grepl("Unknown scenario", out)), "run_projection.R refuses an unknown scenario name")
 
+# --persist carries each worker's offer state across years, so it needs a persistence config, and that config needs it.
+refuse <- function(...) { o <- suppressWarnings(system2("Rscript", c("choice_model/run_projection.R", "drift", ...), stdout = TRUE, stderr = TRUE)); if (is.null(attr(o, "status"))) "" else paste(o, collapse = " ") }
+ok(grepl("needs a config with offer_persistence_r", refuse("2027", "perm_offers", "t", "--persist", "--config=choice_model/config/v0310_literature.R")), "--persist refuses a config without offer_persistence_r")
+ok(grepl("needs a config with offer_persistence_r, consecutive years", refuse("2027,2029", "perm_offers", "t", "--persist", "--config=choice_model/config/v0310_persistence.R")), "--persist refuses years with a gap")
+ok(grepl("add --persist", refuse("2027", "perm_offers", "t", "--config=choice_model/config/v0310_persistence.R")), "a persistence config without --persist is refused")
+
 if (fails) stop(fails, " check(s) failed", call. = FALSE)
 cat("test_projection_seams: all passed\n")
