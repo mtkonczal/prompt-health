@@ -269,7 +269,7 @@ joint_solve <- function(r_of, x, B = NULL, tol = 1e-7, maxit = 30L, step_max = 0
     if (size(nw) <= 2 * size(cur)) { x <- x + dx; cur <- nw } else { x <- best$x; cur <- best$state; shrink <- shrink / 2 }
   }
   resid <- size(best$state)
-  if (resid > max(tol, stall_tol)) return(NULL)
+  if (resid > max(tol, stall_tol)) { message(sprintf("joint_solve: no solution within the limit, best residual %.1e (limit %.0e).", resid, max(tol, stall_tol))); return(NULL) }
   if (resid > tol) message(sprintf("joint_solve: stopped beside a jump, residual %.1e (tolerance %.0e).", resid, tol))
   list(x = best$x, B = B, state = best$state, evals = n, resid = resid, stalled = resid > tol)
 }

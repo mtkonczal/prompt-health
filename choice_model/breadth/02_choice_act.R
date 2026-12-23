@@ -12,6 +12,9 @@ public_n <- function(F, alts) { mem <- F$fam$mem; sapply(alts, function(a) { cv 
 run <- function(version, sched, po, md) {
   spec <- list(label = version, sched_scen = sched, offers = list(mode = md)); if (!is.null(po)) spec$po <- po
   t0 <- proc.time()[["elapsed"]]
+  # Public plan plus enhanced credits has no exact price solution: households crossing the 30% budget cutoff move prices by about 1e-5, above the
+  # default limit (1e-5). These rows use the ten-year runs' limits (docs/v0315_release.md). The solutions found are within 2e-5.
+  if (!is.null(po) && identical(sched, en)) { bc$prm$prem_joint_stall_tol <- 1e-4; bc$prm$offer_outer_tol <- 5e-4 }
   res <- score_policy(bc, spec, include = c("state", "eval"))
   r <- breadth_row(res, "Affordable CHOICE Act", version, if (md == "none") "fixed" else "respond")
   r[, new_plan := public_m(res$eval, res$state$S, res$state$F)]   # people on the public plan, already counted in marketplace or other_nongroup
@@ -24,11 +27,10 @@ run <- function(version, sched, po, md) {
 po_config <- function(...) po_config_all(..., off_exchange = FALSE)
 cl <- sch$current_law_2026; en <- sch$enhanced; med <- po_config(rates = "rates_100_100", rho = 0); hi <- po_config(rates = "rates_125_110", rho = 0)   # rho = 0: private insurers do not respond (spec, first version, step 3)
 med_r <- po_config(rates = "rates_100_100", rho = 0.25); hi_r <- po_config(rates = "rates_125_110", rho = 0.25)   # alternative: they cut provider payments by a quarter of the gap
-# Each row is saved as it finishes; a run that fails to solve is reported and skipped. --part=1, 2 or 3 splits the work.
-# In the first draft, public plan plus enhanced credits did not solve.
+# Each row is saved as it finishes; a run that fails to solve is reported and skipped. --part=1, 2, 3 or 4 splits the work.
 # "check" is not a score: a public plan priced like private ones should change coverage by less than 0.05M.
 todo <- list(list("Medicare rates", cl, med, "none", 1), list("Medicare rates", cl, med, "perm", 1), list("check: same price as private", cl, po_config(rates = "rates_100_100", rho = 0, price_equal = TRUE), "none", 1),
-             list("Medicare rates + enhanced credits", en, med, "none", 1), list("Medicare rates + enhanced credits", en, med, "perm", 1),
+             list("Medicare rates + enhanced credits", en, med, "none", 4), list("Medicare rates + enhanced credits", en, med, "perm", 4),
              list("125/110 rates", cl, hi, "none", 2), list("125/110 rates", cl, hi, "perm", 2),
              # alternative: private insurers cut provider payments
              list("Medicare rates, private insurers respond", cl, med_r, "none", 3), list("Medicare rates, private insurers respond", cl, med_r, "perm", 3), list("125/110 rates, private insurers respond", cl, hi_r, "perm", 3),

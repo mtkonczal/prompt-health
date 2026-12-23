@@ -16,6 +16,21 @@ December 23, 2026. **Drafts, not for citing, and not a ranking.** One year, full
 
 **CHOICE rerun December 23, 2026.** The first draft also sold the public plan off the exchange, which the bill bars. That gave +3.4M insured, -6.4M employer and -$16.3B. [First-draft numbers](../results/breadth/choice_act_first_draft.csv) are kept for the record.
 
+## CHOICE Act with permanent enhanced credits
+
+Added December 23, 2026, at Medicare rates. This combination did not solve before.
+
+| | Insured (M) | Employer (M) | Marketplace (M) | Net federal cost ($B) |
+|---|---:|---:|---:|---:|
+| Offers fixed: credits alone | +3.6 | -0.8 | +4.7 | +37.8 |
+| Offers fixed: credits plus public plan | +5.8 | -1.9 | +8.3 | +34.5 |
+| Employers responding: credits alone | +3.1 | -3.5 | +6.6 | +41.3 |
+| Employers responding: credits plus public plan | +5.2 | -8.4 | +13.6 | +41.1 |
+
+Alone, the public plan saves $11.3B with employers responding. On top of enhanced credits it saves $0.2B, because 5.1M people lose offers and many of them move to larger credits. With offers fixed it still saves $3.3B. So the savings here depend on the untested employer response.
+
+**Why it failed.** When a household crosses the 30%-of-income budget cutoff, prices move by about 0.001%. With this combination those moves leave no exact solution. The solver came within 0.0014%, over its 0.001% limit, and passed the problem to an older solver that needs far more precision. These rows now use the looser limits already used for ten-year runs and are flagged `price_jump`. Two or three starting points agree within 0.002M people and $0.05B. A run that solved before gives the same score under the new limits.
+
 ## Where employer losses come from
 
 The [diagnosis](employer_diagnosis.md) explains these. Whether firms respond to a better outside option this strongly is [untested](offer_test_plan.md), so read each total as one end of a range, with offers fixed as the other.
@@ -40,7 +55,7 @@ The employer response is the larger part each time. On credits the total matches
 ## What to make of each
 
 - **Mandate: the most believable.** Just above 138% of poverty in states that didn't expand Medicaid, coverage rises 1.9 points with the full penalty and 1.1 with half. Lurie, Sacks and Heim found about 1 point in 2015 and 2.5 in 2016. The measures differ, so this is a loose check.
-- **CHOICE Act: closer, still not usable.** The off-exchange error is fixed. The employer loss still rests on an untested assumption, and the public plan with enhanced credits still does not solve.
+- **CHOICE Act: closer, still not usable.** The off-exchange error is fixed. The employer loss still rests on an untested assumption (8.4M when combined with enhanced credits).
 - **Buy-in: not settled.** Marketplace premiums rise 6.6% with traditional Medicare alone and fall 0.6% with supplemental coverage. The bill's cost-sharing help for low incomes is missing.
 - **MediKids: the sign-up assumption decides it.** No study covers free coverage at these ages and incomes.
 

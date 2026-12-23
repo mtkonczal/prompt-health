@@ -17,6 +17,7 @@ DEFAULT_TESTS=(
   test_eo_registry
   test_mbi_v02
   test_po_v02
+  test_po_enhanced
   test_medikids_v02
   test_step6_wave2
   test_age_beta_flat
