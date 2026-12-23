@@ -25,6 +25,8 @@ A third review, after the 8 am pause, recommended approval with conditions. Its 
 
 ## Decisions for you
 
+All four were approved on December 23, 2026.
+
 1. **Replace the 30%-of-income rule with "a plan must cost less than all of income."** The take-up data reject 30%, on a thin sample. They would reject 100% too; that limit is a safeguard against a flaw in the model. Permanent credits cost $41.3B under either rule. To reverse, use `results/v0315_stage3/config_with_cutoff.R`.
 2. **Two bug fixes on:** a repeated family choice, and tax liability counted once. Each has its own switch.
 3. **Singles who share a tax return:** unchanged. Charging them the full contribution moves permanent credits from $41.24B to $42.35B.

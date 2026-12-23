@@ -4,6 +4,7 @@ Core household health insurance choice, risk-pool repricing, employer offer resp
 
 ## Locked Configuration
 
+- **`choice_model/config/v0315_literature.R`** and **`v0315_persistence.R`** (Core v0.3.15, current). See [`docs/v0315_release.md`](../docs/v0315_release.md).
 - **`choice_model/config/v03_literature.R`** (Core v0.3, tag `v0.3.0`, SHA-256 `8fac98ce...`; `v02_literature.R` preserved for v0.2.5 regression fixtures): 2021 expected log utility with `β(age, fpl)` (seven knots fit to Tebaldi 2025 Table 3 row 3 and CommCare, multiplied by `(clamp(fpl_proj_base, 138, 400) / 214.2)^0.8767` fit to Tebaldi Online Appendix Tables S2/S3), Saltzman (2019) `μ = 0.35` on MKT/OFF, AFG firm-size offer slopes under `holders_drop` with `offer_public_freeze = TRUE`, MEPS-HC 2023-24 `mcd_oop_share = 0.0291`, KFF EHBS 2026 ESI plan/growth, W12 cell cuts on `MKT`/`ESI` only, closed `mbi_ledger()`, PO Anderson solver, θ = 0, and BDS temporary-offer multiplier. See `docs/prereg_v03.md`, `docs/v03_decisions.md`, and `docs/v03_referee_log.md`.
 - Legacy v0.1 presets (`d72`, `s14`, `p2`, `p4`, `p4s14`) and retired Calibration A (`v02_anchored_2026.R`) were removed in v0.2.2 (archived at tag `v0.2.0`). v0.2.5 removed the CBO-fitted transition λ, the Calibration A β search, and the broken `run_singles/families/combined.R` runners; superseded fit scripts are in `validation_v2/archive/`.
 

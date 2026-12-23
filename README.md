@@ -1,8 +1,21 @@
 # PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed)
 
-**Status: Core v0.3.5 on `main` (December 2026; tag `v0.3.5`; Core v0.3.0 and v0.2.5 remain tagged; next cycle `v0.3.10` briefed in [`docs/v0310_handoff.md`](docs/v0310_handoff.md), `v0.4` reserved as final lock).** An open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026; 238.12M modeled under-65 civilian non-Medicare choice universe), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
+**Status: Core v0.3.15 on `main` (December 23, 2026; tag `v0.3.15`).** Earlier versions are tagged; `v0.4` is reserved for the launch lock. An open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026; 238.12M modeled under-65 civilian non-Medicare choice universe), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
 
-> **Start here: Interactive 7-Tab Core v0.3.5 Report & Slides** (full results in [`results/scorecard_v035/RESULTS.md`](results/scorecard_v035/RESULTS.md))
+> **Start here: [v0.3.15 release note](docs/v0315_release.md)**, with the current results, the known problems and which scores can be cited. The interactive reports below cover earlier versions.
+
+## Core v0.3.15 at a glance
+
+| | PROMPT v0.3.15 | CBO |
+|---|---:|---:|
+| Permanent enhanced credits: insured, one year / yearly average | +3.15M | +3.4M |
+| Permanent enhanced credits: net cost, FY2027-35 | $462B | $326B |
+| Credits under current law, FY2027-35 | $850B | $853B |
+| Work requirements and redeterminations: insured, one year | -5.30M | -6.0M (derived sum) |
+
+Permanent credits cost about 40% more here than at CBO, and two of three graded backcasts still fail. The public option, Medicare buy-in and MediKids scores should not be cited: their designs are being [rewritten to follow actual bills](docs/specs/README.md). The locked settings are `choice_model/config/v0315_literature.R` and `choice_model/config/v0315_persistence.R`.
+
+> **Earlier: Interactive 7-Tab Core v0.3.5 Report & Slides** (full results in [`results/scorecard_v035/RESULTS.md`](results/scorecard_v035/RESULTS.md))
 > - **7-Tab Core v0.3.5 Evaluation Report:** [Local file (`prompt_v035_report.html`)](prompt_v035_report.html) | [Markdown summary (`RESULTS.md`)](results/scorecard_v035/RESULTS.md)
 > - **Prior Core v0.3 Report & Slides (preserved):** [`prompt_v03_report.html`](prompt_v03_report.html) | [`results/scorecard_v03/RESULTS.md`](results/scorecard_v03/RESULTS.md) | [PDF slideshow](healthcare_model_slides.pdf)
 > - **Prior v0.2.5 Report (preserved):** [`prompt_v02_report.html`](prompt_v02_report.html) | [`results/scorecard_v025/RESULTS.md`](results/scorecard_v025/RESULTS.md)
@@ -71,6 +84,9 @@ Always run from the repository root with thread-pinned R (`OMP_NUM_THREADS=1 VEC
 ```bash
 # 1. Fast unit & accounting test suite (~6 sec)
 bash choice_model/ops/run_fast_tests.sh
+
+# Current version: check the v0.3.15 scorecard setup without running it
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --dry-run --config=choice_model/config/v0315_literature.R
 
 # 2. Dry-run the Core v0.3 scorecard runner (~2 sec)
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --dry-run --config=choice_model/config/v03_literature.R

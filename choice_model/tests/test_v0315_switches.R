@@ -46,4 +46,11 @@ a <- ledger_liability(S, FF); b <- ledger_liability(S, FF, TRUE)
 ok(identical(a$s, c(9000, 9000, 600)) && identical(a$h, c(9000, 4000, 600)), "the default gives every unit its tax unit's full liability")
 ok(isTRUE(all.equal(b$s, c(3000, 0, 300))) && isTRUE(all.equal(b$h, c(6000, 4000, 300))), "counted once: credit-eligible units split it, and each tax unit adds up to its liability")
 
+# The v0.3.15 lock: files unchanged, and the same values as the candidate every published result was run on.
+for (k in c("literature", "persistence")) {
+  lock <- sprintf("choice_model/config/v0315_%s.R", k); cand <- if (k == "literature") "choice_model/config/v0315_candidate.R" else "choice_model/config/v0315_candidate_persistence.R"
+  ok(system2("shasum", c("-a", "256", "-c", sub("[.]R$", ".sha256", lock)), stdout = FALSE) == 0L, paste(lock, "matches its recorded SHA-256"))
+  ok(identical(eval(parse(file = lock)), eval(parse(file = cand))) && identical(cm_params_from_config(lock), cm_params_from_config(cand)), paste(lock, "holds the candidate's values"))
+}
+
 cat("test_v0315_switches:", if (fails) paste(fails, "failed\n") else "all passed\n"); quit(status = as.integer(fails > 0))

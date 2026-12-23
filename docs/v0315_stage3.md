@@ -1,6 +1,6 @@
 # v0.3.15 Stage 3: bug fixes, the 30% rule and a candidate refit
 
-December 23, 2026. Branch `v0315-stage3-core`. The candidate (`choice_model/config/v0315_candidate.R`) is provisional until the owner approves it. v0.3.10 stays the reference.
+December 23, 2026. Branch `v0315-stage3-core`. The owner approved the candidate (`choice_model/config/v0315_candidate.R`) later that day. It is now locked as `v0315_literature.R`; see the [release note](v0315_release.md).
 
 ## Main result
 

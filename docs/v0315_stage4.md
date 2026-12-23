@@ -1,6 +1,6 @@
 # v0.3.15 Stage 4: ten-year baseline and permanent credits
 
-December 23, 2026. Branch `v0315-stage4-baseline`. Uses the provisional Stage 3 candidate, so every number here depends on that being approved. Rerun after the Stage 3 correction to the imputed-offer fix; little moved.
+December 23, 2026. Branch `v0315-stage4-baseline`. Uses the Stage 3 candidate, since approved and locked as v0.3.15. Rerun after the Stage 3 correction to the imputed-offer fix; little moved.
 
 ## Main result
 
