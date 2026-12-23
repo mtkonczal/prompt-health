@@ -2,6 +2,8 @@
 
 December 23, 2026. **Drafts, not for citing, and not a ranking.** One year, full response, 2026 dollars, v0.3.15 settings. A second agent reviewed the code before any run. We wrote down [what we expected](breadth_expectations.md) first. The numbers are in [results/breadth](../results/breadth/all.csv).
 
+**These employer losses are long-run figures.** They leave out the slow employer response that earlier public option runs included. See the [handoff](public_options_handoff.md) before using them.
+
 ## Side by side, employers responding
 
 | | Insured (M) | Employer (M) | Marketplace (M) | Private benchmark premium | Net federal cost ($B) |

@@ -6,9 +6,6 @@
 source("choice_model/breadth/common.R")
 po_config_all <- po_config
 bc <- breadth_base(); stopifnot(!po_esi_on(bc$prm))
-public_m <- function(e, S, F) if (is.null(e$po)) 0 else (sum(S$d$wgt * e$po$wpub) + sum(F$fam$hiu$W / F$fam$hiu$n_mod * e$po$fwpub * public_n(F, colnames(e$po$fwpub)))) / 1e6
-# Members on the plan in each family alternative (nongroup members only).
-public_n <- function(F, alts) { mem <- F$fam$mem; sapply(alts, function(a) { cv <- fm_member_cover(mem, a); ty <- fm_member_type(a, cv); c(rowsum(as.numeric(ty %in% c("MKT", "OFF")) * mem$wgt, mem$h, reorder = TRUE)) / (F$fam$hiu$W / F$fam$hiu$n_mod) }) }
 run <- function(version, sched, po, md) {
   spec <- list(label = version, sched_scen = sched, offers = list(mode = md)); if (!is.null(po)) spec$po <- po
   t0 <- proc.time()[["elapsed"]]
