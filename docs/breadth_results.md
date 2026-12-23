@@ -42,4 +42,4 @@ The employer response is the larger part each time. On credits the total matches
 
 ## Changed after seeing a result
 
-The first CHOICE runs assumed private insurers cut provider payments in response. The spec leaves that out of the main case. The equal-price check exposed the mistake: a public plan priced like private ones moved coverage by 0.17M. With the response off it moves 0.05M, right at the limit. The first runs are kept as an alternative, and there the public plan saves more ($25.8B) and covers fewer people (+2.7M).
+The first CHOICE runs assumed private insurers cut provider payments in response. The spec leaves that out of the main case. The equal-price check exposed the mistake: a public plan priced like private ones moved coverage by 0.17M. With the response off it moves 0.055M, still just over the spec's 0.05M limit. The first runs are kept as an alternative, and there the public plan saves more ($25.8B) and covers fewer people (+2.7M).
