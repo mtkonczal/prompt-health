@@ -33,8 +33,10 @@ Nothing leaves this list without a result or an owner decision. Items that show 
 | Item | Affects | Status |
 |---|---|---|
 | Permanent credits cost about 40% more than CBO; about $7,900 per new enrollee against $5,370 | Credits, CHOICE, buy-in, mandate | Open. First step: same years and premium levels |
-| Employer losses far above RAND's | CHOICE, buy-in, Medicare for America | Open. Still there in the new runs, and mostly from the employer response. CHOICE is also too high with offers fixed |
-| The public plan is sold off the exchange, which the bill doesn't allow (4.1M of the gain) | CHOICE | Open. Fix before any further CHOICE run |
+| Employer losses far above RAND's | CHOICE, buy-in, Medicare for America | [Diagnosed December 23, 2026](employer_diagnosis.md). No arithmetic error found in the employer response. Whether it should apply when the alternative improves is untested. Next: test it on the 2021 credits |
+| With credits tied to the public plan, insured falls about 1M; RAND finds a gain | CHOICE, Medicare for America | Open |
+| Workers turning down an offer they still have: no evidence for how they respond to individual plan prices | All | Open |
+| The public plan is sold off the exchange, which the bill doesn't allow (4.1M of the gain) | CHOICE | Confirmed: 1.6M of the 2.9M employer loss with offers fixed, 2.9M of 6.4M in all. Fix before any further CHOICE run |
 | Public plan plus enhanced credits doesn't solve | CHOICE, Medicare for America | Open |
 | Premiums respond less than CBO's (3.4% against 7.6%) | All | Open. The mandate barely moves premiums (0.1%), though the buy-in moves them 6.6%. First step: compare the health costs of people the mandate adds with those already enrolled |
 | Silver loading backcast fails | CHOICE, credits | Open |
@@ -54,6 +56,9 @@ Nothing leaves this list without a result or an owner decision. Items that show 
 | `test_po_report.R` fails | CHOICE | Open |
 | No test of how `build_families` calls the EPO rule | All | Open |
 | Full or gradual employer response in the ten-year path | All ten-year scores | Owner decision |
+| The gradual path's speed measures ordinary changes in firms' offers, not response to a lasting policy | Ten-year scores | Open |
+| Ten-year runs need looser tolerances because 2033 won't solve | Ten-year scores | Documented. Next version: fix the cause and put `esi_path` in the settings |
+| MediKids with parents' plans split out can't run with `ledger_liab_once` | MediKids | Open |
 | Memory per run (up to 6 GB each) | Running policies side by side | Open |
 | MediKids research on children leaving private coverage | MediKids | [Started](research/medikids_signup_sources.md). Nothing found for ages 19 to 25 |
 | Ten-year versions of the new policies | Report | After the comparison |

@@ -16,10 +16,12 @@ December 23, 2026. **Drafts, not for citing, and not a ranking.** One year, full
 
 ## Where employer losses come from
 
+**Since diagnosed:** 2.9M of CHOICE's 6.4M comes from selling the public plan off the exchange, which the bill bars. See the [diagnosis](employer_diagnosis.md).
+
 | | Offers held fixed (M) | Added when employers respond (M) | Total (M) | Outside estimates (M) |
 |---|---:|---:|---:|---|
 | CHOICE Act, Medicare rates | -2.9 | -3.5 | -6.4 | RAND: -0.1 to -0.4 |
-| Medicare buy-in, 50 to 64 | -0.5 | -1.2 | -1.7 | RAND: -0.2 for 55 to 64 |
+| Medicare buy-in, 50 to 64 | -0.5 | -1.2 | -1.7 | RAND: -0.4 for 50 to 64 |
 | Permanent enhanced credits | -0.8 | -2.7 | -3.5 | CBO: -3.5 |
 
 The employer response is the larger part each time. On credits the total matches CBO. On the CHOICE Act, even the part with offers fixed is several times RAND's total.
