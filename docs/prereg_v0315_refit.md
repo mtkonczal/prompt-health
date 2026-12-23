@@ -51,3 +51,5 @@ A code review found two of the fixes too crude, so both were tightened:
 **The change.** A plan is unavailable when its net premium is 100% of income or more (`budget_frac = 1`). This is a budget limit, not a behavioral cutoff. The observed base-year choice stays available, as before. The take-up test above still rejects 30%.
 
 **The refit.** Same targets, parameters and stop rules. This version replaces the no-cutoff candidate whatever its scores show. Both, and the version that keeps 30%, are reported.
+
+**Restart of the offer optimizer.** The first run of this refit failed the solver rule: the optimizer for the three kappas ended with a line-search code. Three starting points gave the same answer to seven digits. The script now restarts once from the optimizer's own answer. The rule is unchanged, and the rerun passed it with the same kappas.
