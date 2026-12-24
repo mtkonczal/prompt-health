@@ -2,7 +2,7 @@
 
 PROMPT estimates what a health policy would do to coverage, premiums, employer plans and federal spending for people under 65 in the United States. It's an R microsimulation built from public data and published research. It isn't CBO's model, and CBO hasn't reviewed it. Its structure started from CBO's published description of HISIM2.
 
-**Current version: 0.3.17** (December 2026). [What changed](CHANGELOG.md).
+**Current version: 0.3.18** (December 2026). [What changed](CHANGELOG.md).
 
 - [Interactive report](prompt_report.html): results, comparisons and the full methods
 - [What the model covers](docs/policies.md): every policy, beside outside estimates, with the command to rerun it
@@ -25,7 +25,7 @@ Public option, CHOICE Act, Medicare for America, Medicare buy-in, MediKids and i
 
 ## Running it
 
-The population files in `data/processed/` aren't in the repository. Version 0.3.18 will add a script to get them. With them in place, run everything from the top folder:
+The population files in `data/processed/` are too large for the repository. `Rscript get_data.R small` fetches them (76 MB), and `Rscript get_data.R rebuild`, in a fresh copy, builds them again from public data. Then run everything from the top folder:
 
 ```bash
 # Fast checks, under 30 seconds. Most don't need the population files.

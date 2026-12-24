@@ -1,5 +1,6 @@
 age_group,category,cps,cbo,cbo_label,cbo_derived,gap,cps_over_cbo,coverage
 under_65,employment_based,165.07510938999772,162.215,Employment-based coverage,TRUE,2.8601093899977172,1.0176315962765325,reported
+under_65,employment_based_incl_mil,171.87920609999588,NA,NA,NA,NA,NA,reported
 under_65,marketplace,13.710019029999955,NA,NA,NA,NA,NA,reported
 under_65,marketplace_subsidized,9.146926280000004,NA,NA,NA,NA,NA,reported
 under_65,medicaid_chip,51.51195632999993,74.371,Medicaid and CHIP,TRUE,-22.859043670000062,0.692634983125142,reported
@@ -12,6 +13,7 @@ under_65,other_military_only,7.65811784,NA,NA,NA,NA,NA,reported
 under_65,population_total,273.34734800999485,282.987,Total population,TRUE,-9.639651990005177,0.9659360607024168,reported
 under_65,uninsured,28.457901829999916,28.628,Uninsured,TRUE,-0.17009817000008454,0.9940583285594493,reported
 age_0_18,employment_based,41.909966630000135,38.384,Employment-based coverage,FALSE,3.525966630000134,1.0918603227907497,reported
+age_0_18,employment_based_incl_mil,44.1469260900001,NA,NA,NA,NA,NA,reported
 age_0_18,marketplace,2.4743551000000004,NA,NA,NA,NA,NA,reported
 age_0_18,marketplace_subsidized,1.5322447599999993,NA,NA,NA,NA,NA,reported
 age_0_18,medicaid_chip,24.708776929999846,37.324,Medicaid and CHIP,FALSE,-12.615223070000152,0.6620077411317075,reported
@@ -24,6 +26,7 @@ age_0_18,other_military_only,2.4363925599999976,NA,NA,NA,NA,NA,reported
 age_0_18,population_total,76.49370307000025,76.778,Total population,FALSE,-0.28429692999975487,0.9962971563468734,reported
 age_0_18,uninsured,5.0047849700000056,4.792,Uninsured,FALSE,0.21278497000000574,1.0444042090984986,reported
 age_19_64,employment_based,123.16514276000015,123.831,Employment-based coverage,FALSE,-0.6658572399998519,0.9946228550201496,reported
+age_19_64,employment_based_incl_mil,127.73228001000022,NA,NA,NA,NA,NA,reported
 age_19_64,marketplace,11.235663929999966,NA,NA,NA,NA,NA,reported
 age_19_64,marketplace_subsidized,7.614681520000025,NA,NA,NA,NA,NA,reported
 age_19_64,medicaid_chip,26.80317939999988,37.047,Medicaid and CHIP,FALSE,-10.243820600000117,0.7234912246605631,reported
@@ -36,6 +39,7 @@ age_19_64,other_military_only,5.221725280000003,NA,NA,NA,NA,NA,reported
 age_19_64,population_total,196.85364493999467,206.209,Total population,FALSE,-9.355355060005337,0.9546316840680797,reported
 age_19_64,uninsured,23.453116859999934,23.836,Uninsured,FALSE,-0.3828831400000645,0.9839367704312777,reported
 under_65,employment_based,161.55542358999736,162.215,Employment-based coverage,TRUE,-0.6595764100026429,0.9959339369971788,adjusted
+under_65,employment_based_incl_mil,168.3701558999967,NA,NA,NA,NA,NA,adjusted
 under_65,marketplace,11.976711489999953,NA,NA,NA,NA,NA,adjusted
 under_65,marketplace_subsidized,9.146926280000004,NA,NA,NA,NA,NA,adjusted
 under_65,medicaid_chip,72.82895557000003,74.371,Medicaid and CHIP,TRUE,-1.5420444299999616,0.9792655143806058,adjusted
@@ -48,6 +52,7 @@ under_65,other_military_only,7.65811784,NA,NA,NA,NA,NA,adjusted
 under_65,population_total,273.34734800999485,282.987,Total population,TRUE,-9.639651990005177,0.9659360607024168,adjusted
 under_65,uninsured,26.026661759999882,28.628,Uninsured,TRUE,-2.6013382400001177,0.9091330781053473,adjusted
 age_0_18,employment_based,38.39028083000001,38.384,Employment-based coverage,FALSE,0.006280830000008564,1.0001636314610256,adjusted
+age_0_18,employment_based_incl_mil,40.63787589000007,NA,NA,NA,NA,NA,adjusted
 age_0_18,marketplace,1.3945431400000006,NA,NA,NA,NA,NA,adjusted
 age_0_18,marketplace_subsidized,1.5322447599999993,NA,NA,NA,NA,NA,adjusted
 age_0_18,medicaid_chip,37.31139782999966,37.324,Medicaid and CHIP,FALSE,-0.012602170000334922,0.9996623574643572,adjusted
@@ -60,6 +65,7 @@ age_0_18,other_military_only,2.4363925599999976,NA,NA,NA,NA,NA,adjusted
 age_0_18,population_total,76.49370307000025,76.778,Total population,FALSE,-0.28429692999975487,0.9962971563468734,adjusted
 age_0_18,uninsured,3.55880416,4.792,Uninsured,FALSE,-1.2331958399999996,0.7426552921535894,adjusted
 age_19_64,employment_based,123.16514276000015,123.831,Employment-based coverage,FALSE,-0.6658572399998519,0.9946228550201496,adjusted
+age_19_64,employment_based_incl_mil,127.73228001000022,NA,NA,NA,NA,NA,adjusted
 age_19_64,marketplace,10.582168349999971,NA,NA,NA,NA,NA,adjusted
 age_19_64,marketplace_subsidized,7.614681520000025,NA,NA,NA,NA,NA,adjusted
 age_19_64,medicaid_chip,35.51755773999979,37.047,Medicaid and CHIP,FALSE,-1.5294422600002093,0.9587161643317891,adjusted

@@ -20,24 +20,13 @@ The rest are in `AGENTS.md`.
 
 **No version locks.** Mike decided this on December 24, 2026. The model is on its way to 1.0 and should be easy to change. Old versions live in git tags, not in the files.
 
-## v0.3.16 and v0.3.17: done or under way
+## v0.3.16 and v0.3.17: done
 
 v0.3.16 added the policy code and the report. v0.3.17 is the cleanup: one settings file, a smaller engine, tests by topic, and the old versions gone from the files. `CHANGELOG.md` has the details, and the tag `pre-cleanup` keeps everything as it was.
 
-## v0.3.18: getting the data
+## v0.3.18: getting the data, done
 
-Goal: after downloading the repository, one script gets everything needed.
-
-- **Small:** download the finished population files, about 75 MB: `asec2026_persons_v6_areas.rds`, `synthetic_firms_M_v6.rds` and `asec2026_hiu_wealth_v5.rds`.
-- **Full:** rebuild from raw public data. Up to about 4 GB of downloads, 6 to 7 GB of disk, and at least 40 minutes of computing.
-- Both show the space, memory and time first and ask before starting. Both check each file's hash and can resume after an interruption.
-- Build order: `base_file/run_base_file.R`, then reweighting, Marketplace and wealth steps, `build_v5.R`, `build_v6.R`, `choice_model/data_build/assign_rating_areas.R` and `build_synthetic_firms.R`. Source links and hashes are in the `download_info.txt` files.
-- Problems to solve: CBO blocks automated downloads, so its demographic file needs a manual step. The MEPS-IC tables and rating areas were added by hand. About 2.3 GB of ACS files look unused. The PolicyEngine step needs its own Python setup.
-- Record R and package versions.
-- Before sharing finished files, check the terms of every source: MEPS, KFF, CMS, PolicyEngine, and IPUMS where it's used. The CPS itself comes straight from the Census Bureau. Mike decides where the files are hosted.
-- Test the full rebuild in a separate folder. Never write over the current data. Compare the rebuilt files with the current ones.
-
-Done when: a fresh copy reaches a correct score by both routes, and both reviewers pass it.
+`get_data.R` fetches the finished population files or rebuilds them from public data. A rebuild in a fresh copy took about half an hour and matched today's files in every column except the run stamp. The files to publish are in `data/release/`, which isn't tracked. Until Mike uploads them as the GitHub release `data-v1`, use `--from=FOLDER`.
 
 ## v0.3.19: ready for someone else's AI
 

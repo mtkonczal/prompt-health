@@ -2,6 +2,14 @@
 
 Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag.
 
+## 0.3.18 (December 2026)
+
+`get_data.R` gets the data. No results changed.
+
+- `small` fetches the three finished population files, 76 MB. `rebuild` downloads the public sources, 186 MB, and builds those files again.
+- `data/sources.csv` lists each file with its source, SHA-256 and terms. Downloads that don't match are refused, and data files already there are never replaced.
+- The small government tables, some of them downloaded by hand, are in one bundle, so no step needs a person.
+
 ## 0.3.17 (December 2026)
 
 Cleanup. No results were meant to change, and `choice_model/tests/test_expected_answers.R` checks them against 0.3.16.

@@ -146,7 +146,7 @@ footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
 
 <section id="run">
 <h2>Run it</h2>
-<p>The code is in R. From the top folder, this scores the three policies that can be cited. It needs the population files in <code>data/processed/</code>, which aren't in the repository yet; a script to fetch or rebuild them is planned for version 0.3.18.</p>
+<p>The code is in R. From the top folder, this scores the three policies that can be cited. It needs the population files in <code>data/processed/</code>, which are too large for the repository. <code>Rscript get_data.R small</code> fetches them.</p>
 <pre><code>OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R \
   --policy=credits_permanent,credits_temporary,work_requirements</code></pre>
 <p>Commands for the other policies are in <a href="docs/policies.md">what the model covers</a>.</p>

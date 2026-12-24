@@ -1,8 +1,9 @@
 # --- Large raw and processed data (2.6 GB). Re-download / rebuild with the scripts. ---
 data/**
 !data/**/
-# keep provenance notes for every download
+# keep provenance notes for every download, and the list of files get_data.R fetches
 !data/**/download_info.txt
+!data/sources.csv
 
 # --- Python virtualenv for PolicyEngine (900 MB). Rebuild from requirements.txt. ---
 base_file/policyengine/.venv/

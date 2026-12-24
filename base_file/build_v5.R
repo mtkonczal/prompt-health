@@ -22,7 +22,7 @@ for (f in sort(list.files(file.path(root, "base_file/R"), pattern = "\\.R$", ful
 
 data_dir <- file.path(root, "data/processed/base_file")
 out_dir <- file.path(root, "base_file/output/v5")
-res_dir <- file.path(root, "results/step2_v5_p4_2026-12")
+res_dir <- file.path(root, "base_file/output/v5")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 dir.create(res_dir, showWarnings = FALSE, recursive = TRUE)
 
@@ -148,7 +148,7 @@ data.table::fwrite(seed_dt, file.path(out_dir, "v5_seed_dual_counts.csv"))
 data.table::fwrite(res_v5$adj_m$rates, file.path(out_dir, "v5_medicaid_rates.csv"))
 data.table::fwrite(res_v5$adj_m$summary, file.path(out_dir, "v5_medicaid_summary.csv"))
 
-# Curated summary CSV in results/step2_v5_p4_2026-12/
+# Summary table in base_file/output/v5/
 summary_rows <- rbind(
   cov_all[, .(section = "under65_coverage_m", item = category, version, value, ref = cbo)],
   data.table::melt(mkt_all, id.vars = "version", variable.name = "item", value.name = "value")[, .(section = "mkt_fpl_shares", item = as.character(item), version, value, ref = NA_real_)],
