@@ -94,6 +94,15 @@ These are cost rules, not predictions. We leave out the model's own employer res
 
 Write down expectations before stage 3. Each stage is reviewed before the next.
 
+## Stage 1 result (accounting only, not a score)
+
+Case 1, no employer drops, workers held in place, full enrollment. [Script](../../choice_model/breadth/08_m4a_stage1.R), [people](../../results/breadth/m4a_stage1_people.csv), [dollars](../../results/breadth/m4a_stage1_dollars.csv).
+
+- **People add up.** All 275.5M people under 65 are counted once. 105.5M move to the public plan: 56.1M from Medicaid, 25.4M uninsured, 17.9M from individual coverage and 6.1M from Medicare. 163.3M stay on employer plans and 6.7M on military or Indian Health Service coverage.
+- **Dollars add up.** Programs that end for people who move: $92.6B in Marketplace credits, $14.4B in Basic Health Program and state waiver payments, $350.8B in federal Medicaid and CHIP and $183.2B in state.
+- **Needs a rule:** 9.2M people have Medicaid along with an employer, military or tribal plan they keep. Their $79.9B federal and $30.1B state is shown apart, not as savings. Both reviewers' proposed default: Medicaid ends, they keep the other plan, and they may choose the public plan. The dollars use the average cost per enrollee, about $12,000 a person, which probably overstates what Medicaid pays when it is second. That needs a source before any savings are counted.
+- **Not priced yet:** the public plan, Medicare spending for people under 65, employer plans of 21.9M people the model holds constant, and the 8% payments.
+
 ## Decisions, approved by Mike on December 23, 2026
 
 1. **Version.** H.R. 10924.

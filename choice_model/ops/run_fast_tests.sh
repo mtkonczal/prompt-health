@@ -31,6 +31,7 @@ TESTS=(
   test_joint_solver
   test_v0315_switches
   test_mandate
+  test_m4a_assign
 )
 
 t0=$(date +%s)
