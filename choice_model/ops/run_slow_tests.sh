@@ -1,6 +1,6 @@
 #!/bin/bash
 # run_slow_tests.sh: rules checked on the real population file, two tests at a time. Needs data/ and about 10 GB of free memory.
-#   bash choice_model/ops/run_slow_tests.sh [test_name ...]
+#   bash choice_model/ops/run_slow_tests.sh [test_name ...]      JOBS=1 runs one at a time, in about 5 GB
 # The calibrated 2026 baseline is built once and shared. To check the model's answers as well, run choice_model/tests/test_expected_answers.R.
 [ -f choice_model/settings.R ] || { echo "Run this from the top folder of the repository."; exit 2; }
 export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
@@ -20,4 +20,4 @@ run_one() {
   if Rscript "choice_model/tests/test_$1.R" > "$WORK/$1.log" 2>&1; then echo "PASS  $1 ($((SECONDS - s))s)"; else printf 'FAIL  %s\n%s\n' "$1" "$(tail -n 15 "$WORK/$1.log")"; exit 1; fi
 }
 export -f run_one
-if printf '%s\n' "${TESTS[@]}" | xargs -P 2 -I{} bash -c 'run_one "$1"' _ {}; then echo "All ${#TESTS[@]} slow tests passed (${SECONDS}s)."; else echo "Some slow tests FAILED (${SECONDS}s)."; exit 1; fi
+if printf '%s\n' "${TESTS[@]}" | xargs -P "${JOBS:-2}" -I{} bash -c 'run_one "$1"' _ {}; then echo "All ${#TESTS[@]} slow tests passed (${SECONDS}s)."; else echo "Some slow tests FAILED (${SECONDS}s)."; exit 1; fi
