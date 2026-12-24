@@ -140,7 +140,6 @@ list(
 
   # ---- 9. Projection years -------------------------------------------------------------------
   proj_parts = c("pop", "price", "income"),   # what changes from year to year
-  # Phasing in or out a policy's effects. Off: no published value for these speeds has been found.
   year = 2026L, pov_scale = 1, pov_guideline_year = 2025L, prem_scale = 1, spend_scale = 1,   # projection and backcast years change these
 
   # ---- 10. Data files ------------------------------------------------------------------------

@@ -312,7 +312,7 @@ ledger_medicaid <- function(S, F, e, per = ledger_medicaid_per_enrollee(), age_1
 # MTR file has NO employer FICA, so 0.0765 is added here; (ii) dependent workers have MTR NA, which is replaced by 0.0765 (employee FICA only,
 # no federal income tax) and counted. Total compensation is held constant exactly (W = P / 1.0765, see ledger_tax_rate). Simplifications flagged:
 # no Social Security wage cap on the employer side; the marginal rate is applied to the whole move. KFF 2025 premiums are inflated by
-# growth = LEDGER_ESI_GROWTH_2026 (1.06, matching cm_params()$esi_prem_growth_2026) so the ESI offset is in 2026 dollars like PTC and Medicaid. Self-only alternatives (S1, S2, S12, SPO1, SPO2,
+# growth (scores pass esi_prem_growth_2026 from settings.R; the default is LEDGER_ESI_GROWTH_2026) so the ESI offset is in 2026 dollars like PTC and Medicaid. Self-only alternatives (S1, S2, S12, SPO1, SPO2,
 # SPO12 and the SM* alternatives, fm_member_cover 08_family_utility.R:45-53) put each taker on his or her OWN self-only plan, so S12 and SPO12 are two
 # self-only plans (2 x $9,325 x 1.06), not one family plan; E* alternatives (EF, EPO, ECD) are one plan covering all ESI members (single if one, family if more).
 ledger_esi_base <- function(n_esi, kff = LEDGER_KFF, growth = LEDGER_ESI_GROWTH_2026, ee1_tier = FALSE, ee1_prem_ratio = 0.70) {

@@ -233,7 +233,7 @@ $$
 - $\underline{c}$ = $1,000 (`log_cons_floor`, hand-set).
 - $\delta$: group shifter by cell; $\tau$: tier offset (Section 6).
 
-Shifters are in choice-index units, because $\beta$ multiplies the log term inside utility. `cm_choice_beta()` returns 1 in the 2021 form.
+Shifters are in choice-index units, because $\beta$ multiplies the log term inside utility.
 
 Income does not cancel. A dollar of premium costs about $\beta / (Y - C - O)$ utils, so price sensitivity falls with income.
 
