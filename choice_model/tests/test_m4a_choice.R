@@ -1,0 +1,22 @@
+# Medicare for America, stage 3: hand-checked premiums owed and employer contributions. Run from the repo root.
+suppressPackageStartupMessages(library(data.table)); setDTthreads(1)
+for (f in sort(list.files("choice_model/R", "^[0-9].*[.]R$", full.names = TRUE))) source(f)
+eq <- function(a, b, m) if (!isTRUE(all.equal(as.numeric(a), as.numeric(b), tolerance = 1e-9))) stop("FAILED: ", m, call. = FALSE)
+cfg <- m4a_config()
+# 400% of poverty, $80,000: 4% of income is 3200. Full premium 10000. The contribution binds only when it leaves less than the income amount.
+eq(m4a_owed(10000, 400, 80000, c(0, 5000, 8000, 12000), cfg), c(3200, 3200, 2000, 0), "lesser of the income amount and the rest of the full premium")
+eq(m4a_owed(10000, 150, 20000, 0, cfg), 0, "nothing below 200% of poverty")
+eq(m4a_owed(10000, c(400, 800), c(80000, 90000), 0, m4a_config(scale = "dollar")), c(5000, 7200), "dollar scale")
+# Households: 1 one worker alone in the choice; 2 one worker with dependents; 3 two workers, no dependents; 4 two workers with a child.
+hu <- data.table(offer1 = TRUE, offer2 = c(FALSE, FALSE, TRUE, TRUE), n_mod = c(1, 3, 2, 3), offer_imputed = FALSE, mtr1 = .2, mtr2 = .2, esi_ee_s1 = 4000, esi_ee_s2 = 1000, esi_ee_f1 = 5000, esi_ee_f2 = 5000, esi_tot_s1 = 10000, esi_tot_s2 = 10000, esi_tot_f1 = 30000, esi_tot_f2 = 30000)
+K <- list(F = list(fam = list(hiu = hu)), S = list(d = data.table(esi_ee_s = 1000, esi_tot_s = 10000, mtr = .2, elig_esi = c(TRUE, FALSE))), prm = list(), med_ratio = .8, small1 = rep(FALSE, 4), small2 = c(FALSE, FALSE, FALSE, TRUE), small_s = FALSE)
+ch <- m4a_choice_config(reprice = FALSE, extra = 0); E <- m4a_employer(K, ch); con <- m4a_contributions(K, E, ch)
+eq(E$s1, rep(3000 * .8, 4), "worker share capped at 30%, before tax"); eq(E$cs, c(7000, 0), "no offer, no contribution")
+eq(con$w1[, "PUB"], c(7000, 21000, 7000, 21000), "family amount only with dependents"); eq(con$w2[, "PUB"], c(0, 0, 7000, 0), "second worker brings a single amount; small firms bring nothing")
+eq(con$w1[, "S1"], rep(0, 4), "a worker who stays brings nothing"); eq(con$w2[, "S1"], c(0, 0, 7000, 0), "the other worker still brings a contribution"); eq(con$w1[, c("EF1", "EF2", "S12")], rep(0, 12), "nobody opts out")
+Ks <- K; Ks$small1 <- c(FALSE, FALSE, FALSE, TRUE); Ks$small2 <- rep(FALSE, 4); c2 <- m4a_contributions(Ks, m4a_employer(Ks, ch), ch); eq(c(c2$w1[4, "PUB"], c2$w2[4, "PUB"]), c(0, 21000), "first worker at a small firm, second at a large one: the family amount follows the second")
+c3 <- m4a_contributions(K, E, m4a_choice_config(second_single = FALSE)); eq(c3$w1[, "PUB"] + c3$w2[, "PUB"], c(7000, 21000, 14000, 21000), "one family contribution")
+Ki <- K; Ki$F$fam$hiu <- data.table::copy(hu)[, offer_imputed := TRUE]; eq(m4a_contributions(Ki, E, ch)$w1, rep(0, 24), "an imputed offer brings nothing")
+Kp <- m4a_choice_config(reprice = FALSE, extra = 0, plus_one = .7); eq(m4a_employer(K, Kp)$cf1, c(21000, 21000, 14700, 21000), "employee-plus-one tier")
+E2 <- m4a_employer(K, m4a_choice_config()); eq(E2$k, 1 - .83 * .2, "price cut on the claims part"); eq(E2$kp, E2$k * 1.06, "added benefits")
+cat("test_m4a_choice: all checks passed\n")

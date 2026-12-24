@@ -128,6 +128,30 @@ The full premium is $10,800 an adult and $4,240 a child.
 
 **Not modeled:** drug price negotiation, site-neutral payment, teaching payments, the end of prior authorization, unpaid premiums, and free preventive, chronic-disease and pregnancy care for people who aren't otherwise exempt.
 
+## Stage 3 result (worker choice, not a score)
+
+Every firm that offers today keeps offering. 2026 dollars, people under 65, no long-term care. [Script](../../choice_model/breadth/10_m4a_stage3.R), [cases](../../results/breadth/m4a_stage3_cases.csv), [by income](../../results/breadth/m4a_stage3_by_income.csv), [stop rule](../../results/breadth/m4a_stage3_stop_rule.csv).
+
+**Employer enrollment falls by 39M to 73M, on net, out of 141M in the model.** The low end gives the public plan each household's calibrated Marketplace value, the high end its employer-plan value ("neutral"). These are scenarios, not bounds. If people liked the public plan more than their own by as much as they like the Marketplace less, it would be 97M. We give no point estimate, because this preference moves enrollment more than any other setting and nothing in our data pins it down.
+
+| $B a year, people not on Medicare | Stage 2, workers held | Marketplace value | Neutral |
+|---|---:|---:|---:|
+| Change in employer enrollment (M) | 0 | -39 | -73 |
+| People on the public plan (M) | 99 | 138 | 173 |
+| Plan cost | 751 | 1,066 | 1,309 |
+| Administration | 23 | 32 | 39 |
+| Premiums | 97 | 107 | 146 |
+| Employer contributions | 0 | 286 | 449 |
+| Federal money | 677 | 705 | 754 |
+
+- **Rules used.** A worker who opts out brings 70% of the employer premium, the bill's minimum. The family amount comes only if dependents come too, and a second worker brings a single amount. Firms under 100 workers bring nothing. Employer plans get the bill's provider rates and added benefits, which leaves their premiums 14% lower.
+- **Who moves.** Below 400% of poverty, the public plan costs more than the employer plan for about 1% or fewer of families with an offer. Employer enrollment there falls 53% at the Marketplace value and 83% at neutral.
+- **Weak spot.** Above 600% of poverty, the public plan costs more for more than 60% of families, yet enrollment still falls 11% to 31%. At high incomes the model's choices respond little to dollars.
+- **Federal money moves less than enrollment,** because employer contributions follow workers. Some of that money would come for people who turn down their employer's plan today, a new cost to firms. Splitting contributions in proportion to each person's net fall in employer coverage puts it at $80B to $89B, but the model gives net changes, so that is an allocation and not a finding. Stage 4 needs costs worker by worker.
+- **Other settings.** At neutral, today's employer prices give a 91M drop, and a public premium that rises in dollars gives 55M. Small firms contributing too cuts federal money by $91B. A lower premium tier for two-person households gives 69M.
+
+**Left out:** switching costs, tax effects, the 8%, firms' decisions, and the 21.9M people on employer plans whom the model holds constant. Both ends of the range go into stages 4 and 5.
+
 ## Decisions, approved by Mike on December 23, 2026
 
 1. **Version.** H.R. 10924.
