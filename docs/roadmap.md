@@ -24,7 +24,7 @@ The rest are in `AGENTS.md`.
 
 Same settings as v0.3.15, plus the policy code added since. Updated methods, README and policy page, and a new interactive report (`prompt_report.html`, built by `report/build_report.R`).
 
-The fixes from the December 24 reviews are in, and the report has been rebuilt and checked on desktop and phone widths. Before tagging: all 13 slow tests pass and both reviewers pass the final version.
+The fixes from the December 24 reviews are in, and the report has been rebuilt and checked on desktop and phone widths. The fast suite and all 13 slow tests passed on December 24, and both reviewers passed it. **Done.** Start at v0.3.17.
 
 ## v0.3.17: no more locks, then cleanup
 
