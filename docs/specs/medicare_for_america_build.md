@@ -92,7 +92,7 @@ These are cost rules, not predictions. We leave out the model's own employer res
 5. **Employer cases** 1 and 3, then 2.
 6. **Compare** with Avalere's Medicare Extra estimate, with the design differences listed. No tuning to it.
 
-Write down expectations before stage 3. Each stage is reviewed before the next.
+Write down expectations before stage 3. Stage 3 must price each worker's choice from the premium they'd owe under each family alternative; stage 2's split of a tax unit's premium among members isn't a marginal price. Each stage is reviewed before the next.
 
 ## Stage 1 result (accounting only, not a score)
 
@@ -102,6 +102,31 @@ Case 1, no employer drops, workers held in place, full enrollment. [Script](../.
 - **Dollars add up.** Programs that end for people who move: $92.6B in Marketplace credits, $14.4B in Basic Health Program and state waiver payments, $350.8B in federal Medicaid and CHIP and $183.2B in state.
 - **Needs a rule:** 9.2M people have Medicaid along with an employer, military or tribal plan they keep. Their $79.9B federal and $30.1B state is shown apart, not as savings. Both reviewers' proposed default: Medicaid ends, they keep the other plan, and they may choose the public plan. The dollars use the average cost per enrollee, about $12,000 a person, which probably overstates what Medicaid pays when it is second. That needs a source before any savings are counted.
 - **Not priced yet:** the public plan, Medicare spending for people under 65, employer plans of 21.9M people the model holds constant, and the 8% payments.
+
+## Stage 2 result (plan cost and premium, not a score)
+
+Same case and people as stage 1. 2026 dollars. [Script](../../choice_model/breadth/09_m4a_stage2.R), [cases](../../results/breadth/m4a_stage2_cases.csv), [Medicaid basis](../../results/breadth/m4a_stage2_medicaid_basis.csv).
+
+**Main case.** Private-plan spending is repriced to the bill's rates: hospitals at 110% of Medicare, and 30% more for half of professional spending. Fee-for-service-style administration is 3%. People use 5.8% more care on average because the plan pays 98% of costs. That response is an assumed exponent of 0.3. Premiums are charged once per tax unit. Out-of-pocket limits apply within each insurance unit, so a tax unit split across two can face two limits. The bill doesn't define a household.
+
+| $B a year, 99.4M people not on Medicare | Cost | Premiums | Federal |
+|---|---:|---:|---:|
+| Main | 765 | 97 | 677 |
+| No extra use of care | 724 | 95 | 637 |
+| Administration 8% | 765 | 98 | 713 |
+| No raise for visits | 722 | 94 | 636 |
+| 30% raise for all professional care | 808 | 98 | 719 |
+| Premium rises in dollars, not percent of income | 765 | 129 | 645 |
+
+The full premium is $10,800 an adult and $4,240 a child.
+
+- **Premium.** With enrollment fixed, the full premium is a direct calculation. Stage 3 needs a loop.
+- **Against what ends.** Credits, Basic Health Program and waiver payments, and federal Medicaid for these people come to $394B, plus $142B in state Medicaid money. Medicaid here leaves out fee-for-service long-term care only. New federal spending exceeds that $394B by about $283B, before any money states must pay in under the bill. **This isn't the bill's cost.** It leaves out people under 65 on Medicare, the 9.2M with second Medicaid coverage, long-term care, taxes and all employer coverage.
+- **Medicaid basis.** Pricing people leaving Medicaid from what Medicaid spends today adds $79B, for a gap of $362B. If half of managed care spending on disabled people is long-term care and comes out of both sides, the gap is $351B. Premiums and the plan's share of costs are held at the main case.
+- **Size of the assumptions.** The Medicaid basis is the largest single step from the main case we tested. Extra use, administration, the visit raise and the premium's shape each move federal cost $32B to $42B; the visit raise spans $84B end to end.
+- **Uninsured.** They are priced like insured people of the same age and health. Whether newly insured people use that much care is open, and we don't test it.
+
+**Not modeled:** drug price negotiation, site-neutral payment, teaching payments, the end of prior authorization, unpaid premiums, and free preventive, chronic-disease and pregnancy care for people who aren't otherwise exempt.
 
 ## Decisions, approved by Mike on December 23, 2026
 
