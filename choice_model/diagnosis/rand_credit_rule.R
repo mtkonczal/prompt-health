@@ -12,7 +12,7 @@ for (x in list(c("current_law", 0, 0.25), c("po_benchmark", 0, 0.25), c("po_benc
   r <- tryCatch(score_policy(bc, list(label = x[1], sched_scen = sch$current_law_2026, po = po, offers = list(mode = "none")), include = c("state", "eval")), error = function(e) { cat("FAILED", x, conditionMessage(e), "\n"); NULL })
   if (is.null(r)) next
   id <- data.table(credits = x[1], rho = po$rho, lambda = po$lambda)
-  tot[[length(tot) + 1]] <- cbind(id, breadth_row(r, "CHOICE", "rand", "fixed")[, .(insured, employer, marketplace, other_nongroup, benchmark_pct, credits_b, net_federal_b, converged, price_jump)])
+  tot[[length(tot) + 1]] <- cbind(id, study_row(r, "CHOICE", "rand", "fixed")[, .(insured, employer, marketplace, other_nongroup, benchmark_pct, credits_b, net_federal_b, converged, price_jump)])
   inc[[length(inc) + 1]] <- cbind(id, r$coverage[scope == "total" & fpl_def == "fpl" & unit_set == "all" & convention == "esi_priority", .(band, group, base, change)])
 }
 tot <- rbindlist(tot); inc <- rbindlist(inc); fwrite(tot, "results/diagnosis/rand_credit_rule.csv"); fwrite(inc, "results/diagnosis/rand_credit_rule_by_income.csv")

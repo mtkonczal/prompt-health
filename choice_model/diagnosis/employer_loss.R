@@ -39,7 +39,7 @@ run <- function(name, sched, po, mode, on_only = FALSE) {
   spec <- list(label = name, sched_scen = sched, offers = list(mode = mode)); if (!is.null(po)) spec$po <- po
   res <- tryCatch(score_policy(bc, spec, include = c("state", "eval")), error = function(err) { cat("FAILED", name, conditionMessage(err), "\n"); NULL })
   if (is.null(res)) return(invisible())
-  r <- breadth_row(res, name, if (on_only) "exchange only" else "as run", if (mode == "none") "fixed" else "respond"); r[, price_ratio := if (is.null(po)) NA_real_ else po$q]
+  r <- study_row(res, name, if (on_only) "exchange only" else "as run", if (mode == "none") "fixed" else "respond"); r[, price_ratio := if (is.null(po)) NA_real_ else po$q]
   sr <- split_rows(res); if (mode != "none") sr <- sr[, credit := NA][, lapply(.SD, sum), by = .(unit, offer, credit, fpl), .SDcols = grp]
   sp <- cbind(policy = name, rule = r$version, offers = r$offers, sr)
   if (mode != "none") lost[[length(lost) + 1L]] <<- cbind(policy = name, rule = r$version, lost_offers(res))

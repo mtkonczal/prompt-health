@@ -7,7 +7,7 @@ real_joint <- joint_solve; shift <- 0
 joint_solve <- function(r_of, x, ...) real_joint(r_of, x + shift, ...)
 po <- po_config(rates = "rates_100_100", rho = 0, off_exchange = FALSE)
 one <- function(s) { shift <<- s; res <- score_policy(bc, list(label = "t", sched_scen = sch$enhanced, po = po, offers = list(mode = "none")), include = c("state", "eval"))
-  list(row = breadth_row(res, "CHOICE", "t", "fixed"), resid = max(abs(res$eval$prem_resid), res$eval$po$inner_gap)) }
+  list(row = study_row(res, "CHOICE", "t", "fixed"), resid = max(abs(res$eval$prem_resid), res$eval$po$inner_gap)) }
 a <- one(0); b <- one(-0.05)
 ok(a$row$converged && b$row$converged && max(a$resid, b$resid) < 1e-4, sprintf("both solve (largest residual %.1e)", max(a$resid, b$resid)))
 ok(abs(a$row$sum_check) < 1e-9, "coverage changes sum to zero")

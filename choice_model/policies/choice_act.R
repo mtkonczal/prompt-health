@@ -13,7 +13,7 @@ run <- function(version, sched, po, md) {
   # default limit (1e-5). These rows use the ten-year runs' limits (docs/results_and_known_problems.md). The solutions found are within 2e-5.
   if (!is.null(po) && identical(sched, en)) { bc$prm$prem_joint_stall_tol <- 1e-4; bc$prm$offer_outer_tol <- 5e-4 }
   res <- score_policy(bc, spec, include = c("state", "eval"))
-  r <- breadth_row(res, "Affordable CHOICE Act", version, if (md == "none") "fixed" else "respond")
+  r <- study_row(res, "Affordable CHOICE Act", version, if (md == "none") "fixed" else "respond")
   r[, new_plan := public_m(res$eval, res$state$S, res$state$F)]   # people on the public plan, already counted in marketplace or other_nongroup
   # The credit benchmark falls below the private second-lowest silver when the public plan is cheap. Singles, weighted by Marketplace enrollment.
   S <- res$state$S; e <- res$eval; w <- S$d$wgt * rowSums(e$sP[, c("mB", "mS", "mG")])
@@ -36,5 +36,5 @@ part <- as.integer(sub("--part=", "", grep("^--part=", commandArgs(TRUE), value 
 rows <- list()
 for (x in todo) if (!length(part) || x[[5]] == part) {
   r <- tryCatch(run(x[[1]], x[[2]], x[[3]], x[[4]]), error = function(e) { cat("FAILED ", x[[1]], ", offers ", x[[4]], ": ", conditionMessage(e), "\n", sep = ""); NULL })
-  if (!is.null(r)) { rows[[length(rows) + 1]] <- r; breadth_save(rbindlist(rows), paste0("choice_act", if (length(part)) paste0("_part", part))) }
+  if (!is.null(r)) { rows[[length(rows) + 1]] <- r; study_save(rbindlist(rows), paste0("choice_act", if (length(part)) paste0("_part", part))) }
 }

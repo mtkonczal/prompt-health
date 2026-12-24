@@ -38,7 +38,7 @@ for (v in names(A)) for (ages in list("0-18", c("0-18", "19-25"))) {
     net_federal_b = outlay + credits, sum_check = sum(enr) + o("employer") + o("marketplace") + o("other_nongroup") - sum(join_un), offers_lost_m = 0, converged = TRUE,
     tax_gain_upper_b = -o("employer") * kid_prem * 0.30 / 1e3)   # if every departure cut the employer premium, at an assumed 30% tax rate; not in the net
 }
-breadth_save(rbindlist(rows), "medikids")
+study_save(rbindlist(rows), "medikids")
 # Automatic enrollment at birth, shown apart: by year ten about eight birth years are in. From only the uninsured staying in to nobody opting out.
 b <- k[A_AGE < 8, .(m = sum(wgt) / 1e6), by = src]
 nb <- data.table(case = c("only the uninsured stay in", "nobody opts out"), enroll_m = c(b[src == "uninsured", m], sum(b$m))); nb[, cost_b := enroll_m * cost[["0-18"]] / 1e3]

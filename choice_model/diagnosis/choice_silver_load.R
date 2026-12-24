@@ -12,7 +12,7 @@ out <- list()
 for (rho in c(0.25, 0)) for (k in c("separate", "pooled")) {
   silver_components_po <- if (k == "separate") split_loads else pooled
   r <- score_policy(bc, list(label = k, sched_scen = sch$current_law_2026, po = po_config(rates = "rates_100_100", rho = rho, off_exchange = FALSE), offers = list(mode = "none")), include = c("state", "eval"))
-  b <- breadth_row(r, "CHOICE", k, "fixed")
+  b <- study_row(r, "CHOICE", k, "fixed")
   out[[length(out) + 1]] <- b[, .(rho, load = k, insured, employer, benchmark_pct, credits_b, net_federal_b, converged, price_jump)][, `:=`(load_private = r$eval$csr_load, load_public = r$eval$po$L_po)]
 }
 out <- rbindlist(out); fwrite(out, "results/diagnosis/choice_silver_load.csv"); print(out)

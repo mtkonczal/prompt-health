@@ -19,7 +19,7 @@ if (part == "a") {
     b <- bc; if (k != "as is") b$holders <- h[!imp]
     sp <- list(label = pol, sched_scen = if (pol == "enhanced credits") sch$enhanced else sch$current_law_2026, offers = list(mode = "perm"))
     if (pol != "enhanced credits") sp$po <- po_config(rates = "rates_100_100", rho = 0.25, off_exchange = FALSE)
-    r <- breadth_row(score_policy(b, sp), pol, k, "full"); out[[length(out) + 1]] <- r
+    r <- study_row(score_policy(b, sp), pol, k, "full"); out[[length(out) + 1]] <- r
     fwrite(rbindlist(out), "results/diagnosis/imputed_offers_effect.csv"); print(r[, .(policy, version, insured, employer, net_federal_b, offers_lost_m, converged)])
   }
 } else {

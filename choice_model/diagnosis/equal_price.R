@@ -21,7 +21,7 @@ pooled <- function(S, F, e, cache = NULL) {
 }
 for (k in c("B. solved, separate silver loads", "C. solved, one pooled silver load")) {
   silver_components_po <- if (startsWith(k, "B")) split_loads else pooled
-  r <- score_policy(bc, list(label = k, sched_scen = sched, po = po, offers = list(mode = "none")), include = c("state", "eval")); b <- breadth_row(r, "check", k, "fixed")
+  r <- score_policy(bc, list(label = k, sched_scen = sched, po = po, offers = list(mode = "none")), include = c("state", "eval")); b <- study_row(r, "check", k, "fixed")
   out[[length(out) + 1]] <- data.table(case = k, insured = b$insured, benchmark_pct = b$benchmark_pct, credits_b = b$credits_b, net_federal_b = b$net_federal_b, load_private = r$eval$csr_load, load_public = r$eval$po$L_po)
 }
 out <- rbindlist(out); out[, load_baseline := bc$b0$L]; fwrite(out, "results/diagnosis/equal_price.csv"); print(out)

@@ -28,7 +28,7 @@ for (i in seq_len(nrow(todo))) {
   res <- tryCatch(score_policy(b, list(label = x$design, sched_scen = sch$current_law_2026, po = po, offers = list(mode = if (x$offers == "fixed") "none" else "perm")), include = c("state", "eval")),
                   error = function(e) { cat("FAILED ", x$file, ": ", conditionMessage(e), "\n", sep = ""); NULL })
   if (is.null(res)) next
-  r <- breadth_row(res, x$design, sprintf("rho %g, lambda %g", x$rho, x$lambda), x$offers)
+  r <- study_row(res, x$design, sprintf("rho %g, lambda %g", x$rho, x$lambda), x$offers)
   r[, new_plan := public_m(res$eval, res$state$S, res$state$F)]
   r[, `:=`(rho = x$rho, lambda = x$lambda, price_ratio = po$q, ledger_resid_b = eo_ledger_components(res)$ledger_resid_B,
            cap_hit = isTRUE(res$premiums$any_cap_hit) || isTRUE(res$public_option$any_cap_hit), seconds = proc.time()[["elapsed"]] - t0)]
