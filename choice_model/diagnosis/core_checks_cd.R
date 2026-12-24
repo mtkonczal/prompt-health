@@ -3,7 +3,7 @@
 #     Credits here are the whole change less what current enrollees gain at the old choices, as in comparisons/credit_cost_split.R.
 # (d) "Unwinding" backcast: it ends ACA expansion for adults on Medicaid. KFF surveyed people dropped in 2023-24. Splits the model's result by income and by whether a job offer is on hand.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/core_checks_cd.R
-source("choice_model/breadth/common.R"); bc <- policy_base(); S <- bc$S; F <- bc$F; hu <- F$fam$hiu; mem <- F$fam$mem; b <- bc$base_eval
+source("choice_model/policies/common.R"); bc <- policy_base(); S <- bc$S; F <- bc$F; hu <- F$fam$hiu; mem <- F$fam$mem; b <- bc$base_eval
 # ---- c ----
 r <- score_policy(bc, list(label = "credits", sched_scen = sch$enhanced, offers = list(mode = "none")), include = c("state", "eval")); e <- r$eval; mk <- c("mB", "mS", "mG")
 bin <- function(x) cut(x, c(-Inf, 150, 200, 300, 400, 500, 600, 750, Inf), right = FALSE, labels = c("<150", "150-200", "200-300", "300-400", "400-500", "500-600", "600-750", "750+"))

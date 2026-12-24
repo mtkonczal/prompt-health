@@ -1,6 +1,6 @@
 # test_public_option_with_credits.R: a public plan plus enhanced credits solves with the ten-year runs' premium limit, from two starting points, to the same answer.
 # At the default limit (1e-5) the solver finds no exact solution. The cause is open.
-source("choice_model/breadth/common.R")
+source("choice_model/policies/common.R")
 ok <- function(x, msg) { if (!isTRUE(x)) stop("FAILED: ", msg, call. = FALSE); cat("ok  ", msg, "\n", sep = "") }
 bc <- policy_base(); bc$prm$prem_joint_stall_tol <- 1e-4
 real_joint <- joint_solve; shift <- 0

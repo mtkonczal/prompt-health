@@ -1,4 +1,4 @@
-# SENSITIVITY ONLY (docs/prereg_v0315_refit.md): v0315_candidate.R with cutoffs spread evenly over 15% to 45% of income across units.
+# SENSITIVITY ONLY (docs/evidence/prereg_v0315_refit.md): v0315_candidate.R with cutoffs spread evenly over 15% to 45% of income across units.
 # Candidate parameters, no refit. There is no source for the shape.
 list(preset = "v02", overrides = list(base_file = "data/processed/base_file/asec2026_persons_v6_areas.rds", 
     wealth_file = "data/processed/base_file/asec2026_hiu_wealth_v5.rds", 

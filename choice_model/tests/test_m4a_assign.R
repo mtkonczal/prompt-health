@@ -1,4 +1,4 @@
-# test_m4a_assign.R: Medicare for America stage 1 rules on made-up people. Fast; the full-population checks are in choice_model/breadth/08_m4a_stage1.R.
+# test_m4a_assign.R: Medicare for America stage 1 rules on made-up people. Fast; the full-population checks are in choice_model/policies/m4a_stage1.R.
 suppressPackageStartupMessages(library(data.table)); source("choice_model/R/32_m4a.R"); ok <- function(x, m) { if (!isTRUE(x)) stop("FAILED: ", m, call. = FALSE); cat("ok:", m, "\n") }
 x <- data.table(pid = 1:3, w = c(10, 20, 30)); for (k in M4A_PLACES) x[, (k) := 0]
 x[1, `:=`(UN = 4, MCD = 3, MKT = 2, ESI = 1)]; x[2, `:=`(ESI = 5, PAR = 5, MIL = 5, IHS = 5)]; x[3, `:=`(MCR = 10, OFF = 10, UN = 10)]

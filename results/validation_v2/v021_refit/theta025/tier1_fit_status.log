@@ -1,8 +1,0 @@
-Code digest a95e5beea362a550d6975beec305cc9ad56283795388a2b98c0204dcafaf48b2
-Control at theta 0.025, beta 58.0942365471909: max abs difference from D89 2.84e-14.
-theta 0.25. Selected beta 82.2337528287305; 42 live evaluations; extended grid FALSE.
-Household loss 0.03719202268; sum of squared standardized residuals 0.07438404536 (criterion 1 bound 3.84).
-Local rank 4 of 4. Condition number (beta and slopes) 3.4825988.
-Household (beta, theta) scaled condition number 14.321789 (information only; preregistered limit 30).
-Offer block loss at held slopes 0.00510948549661.
-All Tier 1 gates clear: TRUE.

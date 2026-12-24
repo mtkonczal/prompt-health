@@ -128,7 +128,7 @@ lit_age_moments <- function(S, F, prm, sched, base, takeup = FALSE, tb_shock = L
 # ---- Income slope ----
 
 # Tebaldi (2025, RES 92) Online Appendix Tables S2 & S3 (verified against PDF,
-# docs/research/lit_sources.md lines 20-26):
+# docs/evidence/v03_sources.md):
 # alpha_t(z) = a0 + a1 * fpl_pct, with premium in $000/yr (2014-17$)
 # and income in % FPL (100-400, mean 214.2 from Table 2).
 LIT_TEBALDI_S23 <- list(
@@ -164,9 +164,9 @@ lit_age_bin <- function(age) {
   out
 }
 
-# The income slope is measured on one fixed set of Marketplace enrollees with fixed weights, so it responds only to the parameters. The set
-# (income_slope_sample.csv) was drawn once from an earlier calibration of this model: credit recipients at 138-400% of poverty, no dependents,
-# weighted by their predicted enrollment. The target is Tebaldi's published income slope for that same set, averaged over 2014 to 2017.
+# The income slope is measured on one fixed set of Marketplace enrollees with fixed weights and silver premiums after credits, so it responds
+# only to the parameters. The set (income_slope_sample.csv) was drawn once from an earlier calibration of this model: credit recipients at
+# 138-400% of poverty, no dependents, weighted by their predicted enrollment. The target is Tebaldi's published income slope for that same set, averaged over 2014 to 2017.
 lit_income_sample <- function(S, F, base, file = "choice_model/calibration/income_slope_sample.csv") {
   s <- S$d; m <- F$fam$mem; h <- F$fam$hiu
   x <- data.table::fread(file); one <- x[kind == "single"]; fam <- x[kind == "member"]
@@ -179,7 +179,8 @@ lit_income_sample <- function(S, F, base, file = "choice_model/calibration/incom
     unname(stats::coef(stats::lm(log(al[ok]) ~ log(fpl[ok]) + factor(bin[ok]), weights = w[ok]))[[2]])
   }, numeric(1))
   stopifnot(max(abs(slopes - LIT_EXPECTED_YR_SLOPES[names(slopes)])) < 5e-4)
-  list(sp = base$sp, fp = base$fp, s_idx = s_idx, s_fpl = s$fpl_proj[s_idx], s_bin = s_bin[s_idx], s_w = one$weight,
+  sp <- base$sp; fp <- base$fp; sp$C[s_idx, "mS"] <- one$silver_premium; fp$C[m$h[m_idx], "mS"] <- fam$silver_premium
+  list(sp = sp, fp = fp, s_idx = s_idx, s_fpl = s$fpl_proj[s_idx], s_bin = s_bin[s_idx], s_w = one$weight,
        m_idx = m_idx, m_h = m$h[m_idx], m_fpl = h$fpl_proj[m$h[m_idx]], m_bin = m_bin[m_idx], m_w = fam$weight,
        n_mkt_mS = c(rowsum(as.numeric(fm_member_cover(m, "mS") == "F"), m$h, reorder = TRUE)),
        tb_inc_target = mean(slopes), tb_inc_se = stats::sd(slopes) / sqrt(length(slopes)))

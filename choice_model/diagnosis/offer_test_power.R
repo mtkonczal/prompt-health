@@ -1,7 +1,7 @@
 # choice_model/diagnosis/offer_test_power.R: could MEPS-IC show whether the 2021 credits cut employer offers by what the model says?
 # Uses offer rates from 2012-2019 ONLY. No outcome from 2020 on is read here. Plan and stopping rule: docs/evidence/offer_test_plan.md.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/offer_test_power.R
-source("choice_model/breadth/common.R"); suppressPackageStartupMessages(library(fixest))
+source("choice_model/policies/common.R"); suppressPackageStartupMessages(library(fixest))
 OUT <- "results/diagnosis"
 sizes <- c("lt25", "s25_99", "s100_999", "s1000p")
 

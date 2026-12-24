@@ -64,7 +64,7 @@ list(
   employer_response = "full",
   gradual_employer_rate = 0.93398778459925436,
   # Share of the full response to a policy that lasts three years: 1 - exp(-(r + d) x 3), r = 0.122 (Poterba and Summers 1995), d = yearly firm
-  # deaths by size (Census BDS 2017-2022). docs/offer_temp_mult_derivation.md
+  # deaths by size (Census BDS 2017-2022). docs/evidence/offer_temp_mult_derivation.md
   offer_temp_mult = c(lt25 = 0.411, s25_99 = 0.371, s100_999 = 0.338, s1000p = 0.309),
   offer_two_way = TRUE,              # employers can add coverage as well as drop it
   offer_gain_scale = 1, offer_gain_dw = "holders",

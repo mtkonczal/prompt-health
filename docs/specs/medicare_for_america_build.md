@@ -1,6 +1,6 @@
 # Medicare for America: build plan (draft)
 
-December 23, 2026. Goes with the [spec](medicare_for_america.md). Mike approved the plan on December 23, 2026. No score until the shared checks in the [round plan](../research/breadth_consensus/agreed_plan.md) (step 5) are done.
+December 23, 2026. Goes with the [spec](medicare_for_america.md). Mike approved the plan on December 23, 2026. No score until the shared checks in the [round plan](../evidence/agreed_plan.md) (step 5) are done.
 
 **What the first score covers:** people under 65, one year, fully phased in, 2026 dollars, locked v0.3.15. Coverage and federal health cost. Not the cost of the bill.
 
@@ -96,7 +96,7 @@ Write down expectations before stage 3. Stage 3 must price each worker's choice 
 
 ## Stage 1 result (accounting only, not a score)
 
-Case 1, no employer drops, workers held in place, full enrollment. [Script](../../choice_model/breadth/08_m4a_stage1.R), [people](../../results/breadth/m4a_stage1_people.csv), [dollars](../../results/breadth/m4a_stage1_dollars.csv).
+Case 1, no employer drops, workers held in place, full enrollment. [Script](../../choice_model/policies/m4a_stage1.R), [people](../../results/policies/m4a_stage1_people.csv), [dollars](../../results/policies/m4a_stage1_dollars.csv).
 
 - **People add up.** All 275.5M people under 65 are counted once. 105.5M move to the public plan: 56.1M from Medicaid, 25.4M uninsured, 17.9M from individual coverage and 6.1M from Medicare. 163.3M stay on employer plans and 6.7M on military or Indian Health Service coverage.
 - **Dollars add up.** Programs that end for people who move: $92.6B in Marketplace credits, $14.4B in Basic Health Program and state waiver payments, $350.8B in federal Medicaid and CHIP and $183.2B in state.
@@ -105,7 +105,7 @@ Case 1, no employer drops, workers held in place, full enrollment. [Script](../.
 
 ## Stage 2 result (plan cost and premium, not a score)
 
-Same case and people as stage 1. 2026 dollars. [Script](../../choice_model/breadth/09_m4a_stage2.R), [cases](../../results/breadth/m4a_stage2_cases.csv), [Medicaid basis](../../results/breadth/m4a_stage2_medicaid_basis.csv).
+Same case and people as stage 1. 2026 dollars. [Script](../../choice_model/policies/m4a_stage2.R), [cases](../../results/policies/m4a_stage2_cases.csv), [Medicaid basis](../../results/policies/m4a_stage2_medicaid_basis.csv).
 
 **Main case.** Private-plan spending is repriced to the bill's rates: hospitals at 110% of Medicare, and 30% more for half of professional spending. Fee-for-service-style administration is 3%. People use 5.8% more care on average because the plan pays 98% of costs. That response is an assumed exponent of 0.3. Premiums are charged once per tax unit. Out-of-pocket limits apply within each insurance unit, so a tax unit split across two can face two limits. The bill doesn't define a household.
 
@@ -130,7 +130,7 @@ The full premium is $10,800 an adult and $4,240 a child.
 
 ## Stage 3 result (worker choice, not a score)
 
-Every firm that offers today keeps offering. 2026 dollars, people under 65, no long-term care. [Script](../../choice_model/breadth/10_m4a_stage3.R), [cases](../../results/breadth/m4a_stage3_cases.csv), [by income](../../results/breadth/m4a_stage3_by_income.csv), [stop rule](../../results/breadth/m4a_stage3_stop_rule.csv).
+Every firm that offers today keeps offering. 2026 dollars, people under 65, no long-term care. [Script](../../choice_model/policies/m4a_stage3.R), [cases](../../results/policies/m4a_stage3_cases.csv), [by income](../../results/policies/m4a_stage3_by_income.csv), [stop rule](../../results/policies/m4a_stage3_stop_rule.csv).
 
 **Employer enrollment falls by 39M to 73M, on net, out of 141M in the model.** The low end gives the public plan each household's calibrated Marketplace value, the high end its employer-plan value ("neutral"). These are scenarios, not bounds. If people liked the public plan more than their own by as much as they like the Marketplace less, it would be 97M. We give no point estimate, because this preference moves enrollment more than any other setting and nothing in our data pins it down.
 
@@ -154,7 +154,7 @@ Every firm that offers today keeps offering. 2026 dollars, people under 65, no l
 
 ## Stage 4 result (firms, not a score)
 
-The CPS says how big a worker's employer is, but not who else works there. An 8% payroll charge depends on everyone's pay, so stage 4 builds each firm: every wage worker anchors one and draws up to 149 coworkers of the same size class, sector and offer status. [Script](../../choice_model/breadth/11_m4a_stage4.R), [comparison](../../results/breadth/m4a_stage4_firms.csv), [pay clustering](../../results/breadth/m4a_stage4_rho.csv).
+The CPS says how big a worker's employer is, but not who else works there. An 8% payroll charge depends on everyone's pay, so stage 4 builds each firm: every wage worker anchors one and draws up to 149 coworkers of the same size class, sector and offer status. [Script](../../choice_model/policies/m4a_stage4.R), [comparison](../../results/policies/m4a_stage4_firms.csv), [pay clustering](../../results/policies/m4a_stage4_rho.csv).
 
 **Offers, eligibility and payroll match. Coverage is close but misses at the largest firms.** The first three are within 2 points of published figures in all three size groups. Offers are targeted directly; eligibility and payroll are independent checks.
 
@@ -172,7 +172,7 @@ The CPS says how big a worker's employer is, but not who else works there. An 8%
 
 ## Stage 5 result (employer decisions, not a score)
 
-Each firm compares what offering costs it with what dropping costs: 8% of payroll at large firms, nothing at small ones. These are cost rules, not predictions. They leave out hiring, retention, unions and habit. [Script](../../choice_model/ops/run_m4a_stage5.sh), [cases](../../results/breadth/m4a_stage5_cases.csv), [firms](../../results/breadth/m4a_stage5_firms.csv), [by pay](../../results/breadth/m4a_stage5_by_pay.csv), [partial enrollment](../../results/breadth/m4a_stage5_enrollment.csv), [other settings](../../results/breadth/m4a_stage5_sensitivity.csv).
+Each firm compares what offering costs it with what dropping costs: 8% of payroll at large firms, nothing at small ones. These are cost rules, not predictions. They leave out hiring, retention, unions and habit. [Script](../../choice_model/ops/run_m4a_stage5.sh), [cases](../../results/policies/m4a_stage5_cases.csv), [firms](../../results/policies/m4a_stage5_firms.csv), [by pay](../../results/policies/m4a_stage5_by_pay.csv), [partial enrollment](../../results/policies/m4a_stage5_enrollment.csv), [other settings](../../results/policies/m4a_stage5_sensitivity.csv).
 
 **What employers do moves coverage far more than it moves the federal cost.** Employer coverage falls from 163M to between 129M and 50M. The net new federal cost stays between $212B and $284B a year.
 
@@ -199,7 +199,7 @@ The table also nets out $0.5B to $1.8B of contributions above what the plan char
 
 **Other settings.** Changing one thing at a time, with no drops and with drops for any saving, gives $190B to $290B. The low end counts a firm as large if it has 100 workers or a $2M payroll. The high end is strong pay clustering. Employer coverage ends as low as 32M, with today's employer prices and no added benefits.
 
-**Against what we expected** ([design](../research/breadth_consensus/m4a_stage4_5_brief.md)). The 8% raises $346B to $348B across all ages if any saving is enough ($325B to $326B for workers under 65), inside the expected $200B to $400B. At neutral, 70.3% of covered workers at large private firms have an employer that drops, just above the expected 40% to 70%. We expected drops to lower the federal cost. They raise it, by $9B to $63B.
+**Against what we expected.** The 8% raises $346B to $348B across all ages if any saving is enough ($325B to $326B for workers under 65), inside the expected $200B to $400B. At neutral, 70.3% of covered workers at large private firms have an employer that drops, just above the expected 40% to 70%. We expected drops to lower the federal cost. They raise it, by $9B to $63B.
 
 **Scope.**
 - Plan costs rest on stage 2's private spending basis and 3% administration. In stage 2, with employer enrollment fixed, the Medicaid basis added $79B and 8% administration added $36B. We haven't rerun either with employer decisions.
@@ -211,7 +211,7 @@ The table also nets out $0.5B to $1.8B of contributions above what the plan char
 
 ## Stage 6 result (beside Avalere)
 
-[Avalere's 2019 estimate](https://www.americanprogress.org/article/medicare-extra/) for the Center for American Progress is the closest outside number we found. It scored Medicare Extra, a similar plan, for 2031. Nothing here was tuned to it. [Script](../../choice_model/breadth/13_m4a_stage6.R), [table](../../results/breadth/m4a_stage6_avalere.csv).
+[Avalere's 2019 estimate](https://www.americanprogress.org/article/medicare-extra/) for the Center for American Progress is the closest outside number we found. It scored Medicare Extra, a similar plan, for 2031. Nothing here was tuned to it. [Script](../../choice_model/policies/m4a_stage6.R), [table](../../results/policies/m4a_stage6_avalere.csv).
 
 | Share of employer coverage lost, % | Total | Workers choose the public plan | Small firms drop | Large firms drop |
 |---|---:|---:|---:|---:|

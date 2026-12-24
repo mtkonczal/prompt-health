@@ -1,0 +1,22 @@
+# Changelog
+
+Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag.
+
+## 0.3.17 (December 2026)
+
+Cleanup. No results were meant to change, and `choice_model/tests/test_expected_answers.R` checks them against 0.3.16.
+
+- All settings are in `choice_model/settings.R`. The versioned settings files and presets are gone.
+- The gradual employer response is one option, so its yearly rate and the temporary-policy multiplier can't be set separately by mistake.
+- `run_policy.R` scores any policy by name.
+- Removed code that no current setting or policy uses: the transition layer, the 2019 utility form, displaced-income rules, the fast projection path, separate insurance for young adults on parents' plans, state budget effects, and others.
+- Tests run on current settings and are named for what they check.
+- Removed the reports, slides, scorecards and logs of versions 0.2 to 0.3.10. The tag `pre-cleanup` has them.
+
+## 0.3.16 (December 2026)
+
+Same settings as 0.3.15. New policy code: individual mandate, Medicare buy-in, MediKids, CHOICE Act and Medicare for America. New methods document and report.
+
+## 0.3.15 (December 23, 2026)
+
+Settings approved. Ten-year hand-offs fixed, two bugs fixed, and a plan is now ruled out only if it costs all of a household's income, not 30%. After a refit no parameter moved by more than 1.4%. Details: `docs/evidence/v0315_stage1.md` to `v0315_stage4.md`.

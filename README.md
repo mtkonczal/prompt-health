@@ -2,11 +2,11 @@
 
 PROMPT estimates what a health policy would do to coverage, premiums, employer plans and federal spending for people under 65 in the United States. It's an R microsimulation built from public data and published research. It isn't CBO's model, and CBO hasn't reviewed it. Its structure started from CBO's published description of HISIM2.
 
-**Current version: v0.3.16** (December 2026). Its settings were locked as v0.3.15; the policies it can run are newer.
+**Current version: 0.3.17** (December 2026). [What changed](CHANGELOG.md).
 
 - [Interactive report](prompt_report.html): results, comparisons and the full methods
-- [What the model covers](docs/v0315_policies.md): every policy, beside outside estimates, with the command to rerun it
-- [Release note](docs/v0315_release.md): known problems and which scores can be cited
+- [What the model covers](docs/policies.md): every policy, beside outside estimates, with the command to rerun it
+- [Results and known problems](docs/results_and_known_problems.md): which scores can be cited, and what's wrong
 - [Methods](docs/methods.md): how it works, with equations and code locations
 - [Roadmap](docs/roadmap.md): what comes next
 
@@ -28,14 +28,12 @@ Public option, CHOICE Act, Medicare for America, Medicare buy-in, MediKids and i
 The population files in `data/processed/` aren't in the repository. Version 0.3.18 will add a script to get them. With them in place, run everything from the top folder:
 
 ```bash
-# Fast checks, about 20 seconds
+# Fast checks, under 30 seconds. Most don't need the population files.
 bash choice_model/ops/run_fast_tests.sh
 
-# Check the setup without scoring anything
-OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --dry-run --config=choice_model/config/v0315_literature.R
-
-# Score permanent enhanced credits
-OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R --policy=eptc_perm --config=choice_model/config/v0315_literature.R --out=choice_model/output/scores.csv --rds-dir=choice_model/output/scores
+# See the policies, then score one
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --list
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=credits_permanent
 
 # Rebuild the report from saved results (needs pandoc)
 Rscript report/build_report.R
@@ -47,12 +45,12 @@ Run at most two model processes at once on a 16 GB machine.
 
 | Path | What's there |
 |---|---|
-| `choice_model/` | The model: engine (`R/`), settings (`config/`), policy scripts (`breadth/`, `scorecard/`), tests |
-| `base_file/` | Builds the 2026 population from the CPS ASEC |
-| `results/` | Saved result tables. Current ones: `v0315_stage3/`, `v0315_stage4/`, `breadth/` |
-| `report/` | Script and template for the interactive report |
-| `docs/` | Methods, results, plans and decision logs |
-| `targets/`, `hisim2_spec/`, `references/`, `tax_units/`, `pgm_r/` | CBO targets, model specifications, source material and supporting code |
-| `AGENTS.md` | Working rules and known traps (`CLAUDE.md` points to it) |
+| `choice_model/` | The model: settings, engine, policies, tests. [Its README](choice_model/README.md) has the map |
+| `base_file/`, `tax_units/` | Build the 2026 population from the CPS ASEC |
+| `results/` | Saved result tables |
+| `report/` | Script and template for the report |
+| `docs/` | Methods, results, policy descriptions, and the evidence behind them |
+| `targets/`, `references/`, `pgm_r/`, `data_pipeline/`, `hisim2_spec/` | CBO targets, source material and supporting code |
+| `AGENTS.md` | Working rules and known traps, for people and AI assistants (`CLAUDE.md` points to it) |
 
-Older reports, slides and results for v0.2 to v0.3.10 are still in the repository. Version 0.3.17 will remove what's no longer used; everything as it stood is at the tag `pre-cleanup`.
+Everything removed in 0.3.17 is at the git tag `pre-cleanup`.

@@ -1,7 +1,7 @@
 # choice_model/diagnosis/mandate_pool_split.R: follow-up to core check (b), asked for by both reviewers. Splits the pool change into health risk with everyone priced
 # in the same silver plan, movement between metal tiers, and the silver cost-sharing load. Baseline prices, offers held. Net flows, so joiners and leavers are still combined.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/mandate_pool_split.R
-source("choice_model/breadth/common.R")
+source("choice_model/policies/common.R")
 bc0 <- policy_base(); bz <- weighted.mean(tier_mult(bc0$S$d$bench_own, tier_ratio(bc0$S$d$GESTFIPS, bc0$prm, bc0$S$d))[, "B"], bc0$S$d$wgt); rm(bc0); invisible(gc())
 bc <- policy_base(mandate = mandate_rules(bronze_cap = bz)); S <- bc$S; F <- bc$F; hu <- F$fam$hiu; H <- nrow(hu); n <- nrow(S$d); b <- bc$base_eval; ng <- c("mB", "mS", "mG", "oB", "oS", "oG")
 s1 <- cm_claims(S$sg, S$mom, list(csr = rep("S", n)))[, "mS"]; p1 <- b$sp$gross1[, "mS"]; w <- S$d$wgt

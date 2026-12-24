@@ -10,9 +10,9 @@ tbl <- function(head, rows, num = 2:length(head)) paste0("<div class='scroll'><t
   paste(vapply(rows, function(r) paste0("<tr>", paste0(ifelse(seq_along(r) == 1, "<th scope='row'>", ifelse(seq_along(r) %in% num, "<td class='n'>", "<td>")), r, ifelse(seq_along(r) == 1, "</th>", "</td>"), collapse = ""), "</tr>"), ""), collapse = ""), "</tbody></table></div>")
 
 # ---- Results ----
-s3 <- rd("results/v0315_stage3/policy_comparison.csv")[config == "candidate"]; g <- rd("results/breadth/generic_to_choice.csv")[lambda == "" | is.na(lambda) | lambda == 0.25]
+s3 <- rd("results/v0315_stage3/policy_comparison.csv")[config == "candidate"]; g <- rd("results/policies/generic_to_choice.csv")[lambda == "" | is.na(lambda) | lambda == 0.25]
 g[, step := offers]; g <- g[policy %in% c("generic", "choice") & grepl("lambda 0.25", version)]
-all <- rd("results/breadth/all.csv"); m5 <- rd("results/breadth/m4a_stage5_cases.csv"); s1 <- rd("results/breadth/m4a_stage1_people.csv"); av <- rd("results/breadth/m4a_stage6_avalere.csv"); sens <- rd("results/breadth/m4a_stage5_sensitivity.csv")
+all <- rd("results/policies/all.csv"); m5 <- rd("results/policies/m4a_stage5_cases.csv"); s1 <- rd("results/policies/m4a_stage1_people.csv"); av <- rd("results/policies/m4a_stage6_avalere.csv"); sens <- rd("results/policies/m4a_stage5_sensitivity.csv")
 full <- rd("results/v0315_stage4/permanent_credits_2026_2036.csv")[year %between% c(2027, 2035)]; grad <- rd("results/v0315_stage4/permanent_credits_gradual_2026_2036.csv")[year %between% c(2027, 2035)]
 bt <- rd("results/v0315_stage3/backcast_comparison.csv")
 s <- function(id) s3[policy_id == id]; y10 <- function(p) g[policy == p & step == "y10"]; one <- function(p, v) { o <- all[policy == p & version == v & offers == "respond"]; if (!nrow(o)) o <- all[policy == p & version == v]; stopifnot(nrow(o) == 1); o }

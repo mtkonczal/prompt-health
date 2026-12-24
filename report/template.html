@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PROMPT v0.3.16: results and methods</title>
+<title>PROMPT: results and methods</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
@@ -134,7 +134,7 @@ footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
 <li><b>Employers' response to a better outside option is untested.</b> The evidence behind it is about the price of offering coverage, and public data can't settle the question.</li>
 <li><b>The poorest buyers stop noticing price.</b> A $1,000 floor on spending affects 1.61 million single buyers.</li>
 </ul>
-<p>The full list is in the <a href="docs/v0315_release.md">release note</a>.</p>
+<p>The full list is in the <a href="docs/results_and_known_problems.md">results and known problems</a>.</p>
 </section>
 
 <section id="methods">
@@ -147,12 +147,9 @@ footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
 <section id="run">
 <h2>Run it</h2>
 <p>The code is in R. From the top folder, this scores the three policies that can be cited. It needs the population files in <code>data/processed/</code>, which aren't in the repository yet; a script to fetch or rebuild them is planned for version 0.3.18.</p>
-<pre><code>OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R \
-  --policy=eptc_perm,eptc_temp,pl119_wr_rd \
-  --config=choice_model/config/v0315_literature.R \
-  --out=choice_model/output/v0315_scores.csv \
-  --rds-dir=choice_model/output/v0315_scores</code></pre>
-<p>Commands for the other policies are in <a href="docs/v0315_policies.md">what the model covers</a>.</p>
+<pre><code>OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R \
+  --policy=credits_permanent,credits_temporary,work_requirements</code></pre>
+<p>Commands for the other policies are in <a href="docs/policies.md">what the model covers</a>.</p>
 </section>
 </main>
 <footer class="note">Mike Konczal. Built by <code>report/build_report.R</code> from the saved results in <code>results/</code>.</footer>

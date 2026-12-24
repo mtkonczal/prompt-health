@@ -1,5 +1,0 @@
-metric,value,tol,pass
-max_enrollment_diff_m,8.7865714704094e-11,1e-09,TRUE
-net_fed_diff_B,1.76470749124746e-09,1e-09,FALSE
-warm_inner_gap,2.67841304690819e-14,1e-11,TRUE
-cold_inner_gap,2.88657986402541e-15,1e-11,TRUE

@@ -3,7 +3,7 @@
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/employer_loss.R --part=1   (offers fixed)
 #   ... --part=2   (employers responding)
 #   ... --part=3   (credits tied to the public plan's price, RAND's rule; not S. 3599's. Also repeats enhanced credits after the solver fixes.)
-source("choice_model/breadth/common.R")
+source("choice_model/policies/common.R")
 part <- as.integer(sub("--part=", "", grep("^--part=", commandArgs(TRUE), value = TRUE))); stopifnot(part %in% 1:3)
 OUT <- "results/diagnosis"
 

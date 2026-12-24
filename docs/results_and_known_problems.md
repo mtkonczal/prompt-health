@@ -1,0 +1,56 @@
+# Results and known problems
+
+The settings behind these results were approved on December 23, 2026 and haven't changed since. They are in `choice_model/settings.R`.
+
+## Rerunning the ten-year results
+
+```bash
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers full
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers gradual --employers=gradual
+```
+
+The gradual path must start in 2026. Projections use slightly looser solver limits than one-year scores, because 2033 has no exact solution at the tighter ones. `choice_model/comparisons/ten_year_tables.R` turns the output into the saved tables.
+
+## What the last refit changed (0.3.10 to 0.3.15)
+
+1. **Ten-year hand-offs between years are fixed.** [Stage 1](evidence/v0315_stage1.md)
+2. **It runs 6 to 20 times faster**, with all prices solved together. [Stage 2](evidence/v0315_stage2.md)
+3. **Two bug fixes, a new affordability limit and a refit.** A family choice that repeated another is gone, and a shared tax liability is counted once. A plan is now ruled out only if it costs all of a household's income, not 30%. No parameter moves by more than 1.4%. [Stage 3](evidence/v0315_stage3.md)
+4. **There is a ten-year baseline and a ten-year credits score beside CBO.** [Stage 4](evidence/v0315_stage4.md)
+
+## Results that can be cited
+
+One year, 2026 dollars, full long-run response:
+
+| | Insured (M) | Net federal cost ($B) |
+|---|---:|---:|
+| Permanent enhanced credits | +3.15 | +41.3 |
+| Temporary enhanced credits | +3.45 | +39.4 |
+| Work requirements and redeterminations | -5.30 | -57.6 |
+
+Ten-year window, fiscal years 2027 to 2035:
+
+| | PROMPT | CBO |
+|---|---:|---:|
+| Credits under current law | $850B | $853B |
+| Permanent enhanced credits, net cost | $462B | $326B |
+| Same, gradual employer response | $442B | $326B |
+
+The close baseline match hides two offsetting misses: 9% fewer enrollees and 9% more spent on each.
+
+**Do not cite the public option, Medicare buy-in, MediKids, mandate or Medicare for America results.** Older public option, buy-in and MediKids scores didn't match the bills. New versions that follow the bills have been run on these settings, but they are drafts. [What the model covers](policies.md) has every policy, its result and how it was modeled.
+
+## Known problems
+
+1. **Permanent credits cost about 40% more than CBO's estimate.** Coverage is close. The best lead is the credit per new enrollee, about $7,900 against CBO's $5,370, with different years and premium levels behind the two numbers. *Updated:* measured in 2026 it is $6,440, a 20% gap. With offers fixed, most of the gap is above 400% of poverty ([core checks](evidence/core_checks.md)).
+2. **Two of three graded backcasts still fail.** Marketplace enrollment above 400% of poverty falls 28.6% when credits expire (observed 35%). Silver loading raises enrollment at 250-400% of poverty by 47.5% (observed 8% to 14%).
+3. **Benchmark premiums respond less than CBO's**, 3.4% in one year and 4% to 5% over ten, against 7.6%.
+4. **After people lose Medicaid, too many end up uninsured** (69%, against 43% in KFF's survey) and too few move to employer coverage (5%, against 30%). *Updated:* the two aren't comparable. Our test ends the Medicaid expansion; KFF surveyed people dropped in the 2023-24 reviews ([core checks](evidence/core_checks.md)).
+5. **Some employer offers may follow the wrong person's employer.** About 1.8M offers are affected, and blocking employers from dropping them moves the credits result by 0.008M insured and $0.11B. Too small to matter ([core checks](evidence/core_checks.md)).
+6. **The $1,000 consumption floor** still affects 1.61M single buyers in the baseline. The new affordability limit doesn't fix this: it rules out only plans that cost all of income, so a plan that leaves a household under $1,000 is still allowed, and there its price stops mattering.
+7. **The gradual employer path may be too slow.** Its speed comes from ordinary year-to-year changes in firms' offers, not from how firms respond to a lasting policy change.
+8. **Unexamined:** how `build_families` calls the rule for employer-only plans, and how small calibration cells are pooled.
+
+## Changes made after seeing results
+
+The refit plan called for one fit. There were three: the first dropped the affordability limit and broke the work requirements score, and the second included a bug fix that turned out to be wrong. [Stage 3](evidence/v0315_stage3.md) gives the details.

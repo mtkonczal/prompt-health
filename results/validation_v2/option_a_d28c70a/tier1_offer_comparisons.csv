@@ -1,8 +1,0 @@
-benchmark,size_group,price,model,reference_lower,reference_upper
-Urban HIPSM,lt25,gross employer cost,-3.09314711934559,-1.16,-0.45
-Urban HIPSM,s25_99,gross employer cost,-1.32968789648648,-0.4,-0.3
-Urban HIPSM,s100_999,gross employer cost,-0.287302070504084,-0.21,-0.047
-Urban HIPSM,s1000p,gross employer cost,-0.167734751286806,,
-Gruber and Lettau WP Table 4,lt100,after-tax price,-0.712889795062789,-0.617,-0.617
-Gruber and Lettau WP Table 4,s100_999,after-tax price,-0.174076283947037,-0.047,-0.047
-Gruber and Lettau WP Table 4,s1000p,after-tax price,-0.116709376090166,,

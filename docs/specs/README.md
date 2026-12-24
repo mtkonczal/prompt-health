@@ -1,14 +1,12 @@
 # Policy specs
 
-Specs drafted December 23, 2026; status updated December 24. All five policies have now been run as drafts on v0.3.15, and none can be cited. Results are in [what v0.3.15 covers](../v0315_policies.md). Mike approved the [Medicare for America build plan](medicare_for_america_build.md). Each spec says what the policy is, how the first version would be modeled, what it is compared with, and what the owner needs to decide.
+Specs drafted December 23, 2026; status updated December 24. All five policies have now been run as drafts, and none can be cited. Results are in [what the model covers](../policies.md). Mike approved the [Medicare for America build plan](medicare_for_america_build.md). Each spec says what the policy is, how the first version would be modeled, what it is compared with, and what the owner needs to decide.
 
 - [Medicare for America](medicare_for_america.md), the larger public option. Chosen by the owner, December 23, 2026
 - [Affordable CHOICE Act](public_option.md), the moderate public option
 - [Medicare buy-in](medicare_buyin.md)
 - [MediKids](medikids.md)
 - [Individual mandate](individual_mandate.md), as a test of the model
-
-The order for draft runs, and the list of open problems, are in the [breadth plan](../breadth_plan.md).
 
 ## Rules for all of them
 

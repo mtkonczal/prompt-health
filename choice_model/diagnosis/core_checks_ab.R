@@ -6,7 +6,7 @@
 #     premium at factor 1 (so age rating is already netted out) for current enrollees and the net change. Penalty full, premiums and offers held.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/core_checks_ab.R a|b
 part <- commandArgs(TRUE)[1]; stopifnot(part %in% c("a", "b"))
-source("choice_model/breadth/common.R")
+source("choice_model/policies/common.R")
 if (part == "a") {
   bc <- policy_base(); hu <- bc$F$fam$hiu; h <- bc$holders; imp <- h$src == "f1" & hu$offer_imputed[h$row] %in% TRUE
   emp <- eo_freeze_mask(eo_firm_rates(copy(h), readRDS(bc$prm$synthetic_firms_file)), readRDS(bc$prm$synthetic_firms_file), bc$prm)

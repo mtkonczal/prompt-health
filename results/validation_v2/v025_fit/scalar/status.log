@@ -1,7 +1,0 @@
-Mode scalar; stop: 1-D optimum; 7 household evaluations; 8.3 min.
-Control (v0.2.5 code, switches off) vs step 0a and locked CommCare: 4.44e-15, 4.26e-14.
-beta: 28.6675
-Loss (sum z^2, 8 moments) at full baseline 77.296977; household eval 77.296977; max |household - full| 0 pp.
-Young/old ratio 1.650 (Tebaldi 2.002). Jacobian condition number NA (stop above 1e4).
-Offer slopes refit: 0.000795227, 0.000625419, 0.000484714 (held 0.000797028, 0.000613321, 0.000475385); offer loss 0.00683 -> 3.71e-13.
-R0 1.0193. Worker ESI take-up -0.0589.

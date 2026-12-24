@@ -1,5 +1,0 @@
-gap
-pov_guideline_year absent in archive (v0.2 addition): handled by the poverty_line_2025() override and the driver size-1 check
-esi_prem_growth_2026 = 1 is accepted but has no effect under esi_contrib_mode = 'flat' (archive 18_esi_contrib.R:96 is the non-flat path only): the flat ESI contribution constants stay in 2026 dollars (disclosed shared-input caveat)
-wealth_file accepted but inert: d72 has un_wealth = FALSE
-"note: tier_ratio_state is not a cm_params() field; assigned directly after cm_params(), as archive cm_apply_real_plans() does (00_params.R:713)"

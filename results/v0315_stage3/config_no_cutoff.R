@@ -1,5 +1,5 @@
 # results/v0315_stage3/config_no_cutoff.R
-# Comparison only: the first candidate, no budget limit. Rejected, see the amendment in docs/prereg_v0315_refit.md.
+# Comparison only: the first candidate, no budget limit. Rejected, see the amendment in docs/evidence/prereg_v0315_refit.md.
 list(preset = "v02", overrides = list(base_file = "data/processed/base_file/asec2026_persons_v6_areas.rds", 
     wealth_file = "data/processed/base_file/asec2026_hiu_wealth_v5.rds", 
     spend_scale = 1, utility_form = "2021", un_wealth = TRUE, 

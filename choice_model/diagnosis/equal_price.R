@@ -4,7 +4,7 @@
 #   B. premiums solved, separate silver loads for private and public plans (the model as it is).
 #   C. premiums solved, one silver load pooled over both plans. If B's effect comes from the split loads, C is near zero.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/equal_price.R
-source("choice_model/breadth/common.R")
+source("choice_model/policies/common.R")
 bc <- policy_base(); po <- po_config(rates = "rates_100_100", rho = 0, price_equal = TRUE, off_exchange = FALSE)
 sched <- sch$current_law_2026
 S <- po_attach_singles(bc$S, po, bc$b0$L); F <- po_attach_families(bc$F, po, bc$b0$L)
