@@ -30,17 +30,7 @@ v0.3.16 added the policy code and the report. v0.3.17 is the cleanup: one settin
 
 ## v0.3.19: ready for someone else's AI
 
-Goal: an AI that has just downloaded the repository can explain the model, run it and change it. Assume no person will read the code.
-
-- An introduction in `AGENTS.md`: what the model is, what it can and can't say, and where everything lives.
-- One command per policy, such as `run_policy.R --policy=choice_act`, with plain error messages.
-- A setup check, and a quick example with a known answer.
-- Sample results with the command that made each, run time and memory.
-- A guide to adding a policy, and a list of known traps.
-- A license: MIT, chosen by Mike. Data from other sources keeps its own terms.
-- The test: give a fresh AI only the repository, and have it set up, reproduce a score, explain it, and run a variation. Fix whatever trips it up.
-
-Done when: that test passes with an AI that hasn't seen the project, and both reviewers pass it.
+`check_setup.R`, a first-time section in `AGENTS.md`, sample results with times and memory, a guide to adding a policy, and an MIT license. The test is to give an AI that hasn't seen the project a fresh copy, and have it set up, reproduce a score, explain it and run a variation.
 
 ## Waiting on Mike
 

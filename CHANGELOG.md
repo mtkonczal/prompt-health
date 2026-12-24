@@ -2,6 +2,15 @@
 
 Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag.
 
+## 0.3.19 (December 2026)
+
+Made for someone who has just downloaded it, and their AI. No results changed.
+
+- `check_setup.R` says what a computer still needs.
+- `docs/sample_results.md` has the expected numbers, run times and memory. `docs/add_a_policy.md` shows how to add a policy.
+- `AGENTS.md` starts with what to run first and what the model can't tell you.
+- MIT license for the code. Data and documents from other sources keep their own terms.
+
 ## 0.3.18 (December 2026)
 
 `get_data.R` gets the data. No results changed.

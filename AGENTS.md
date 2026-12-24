@@ -4,6 +4,21 @@ PROMPT is a health-insurance microsimulation of the US population under 65. It s
 
 Read first: `README.md` (what it is, how to run it), `docs/results_and_known_problems.md` (what can be cited), `docs/policies.md` (each policy), `docs/methods.md` (equations and code locations).
 
+## First time here
+
+```bash
+Rscript check_setup.R           # says what's missing and how to fix it
+Rscript get_data.R small --yes  # downloads the population files, 76 MB; ask the user first
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --list
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=credits_permanent    # +3.15M insured, +$41.3B
+```
+
+`docs/sample_results.md` has the expected numbers, times and memory. `docs/add_a_policy.md` shows how to add a policy.
+
+**What a score means.** It compares 2026 with and without the policy, after people, premiums and employers have adjusted. Years to 2036 come from `run_projection.R`. When you report one, say which employer response it used, whether the policy is `citable` or `draft`, and that it isn't CBO's estimate.
+
+**What it can't tell you.** Anything about people 65 and older. Results by state. Health, medical debt or hospital finances. Plan choice beyond bronze, silver and gold. Year-to-year inertia in what people pick.
+
 ## Where things are
 
 | Path | What's there |
@@ -13,6 +28,7 @@ Read first: `README.md` (what it is, how to run it), `docs/results_and_known_pro
 | `choice_model/run_policy.R`, `run_projection.R` | One-year scores, and paths to 2036 |
 | `choice_model/calibration/` | The published estimates the model is fit to, and the fit |
 | `choice_model/comparisons/`, `diagnosis/` | Checks against outside evidence, and studies of why results look the way they do |
+| `get_data.R`, `data/sources.csv` | Fetches the data, and the list of every source with its SHA-256 and terms |
 | `choice_model/tests/`, `ops/` | Tests, and the scripts that run them |
 | `docs/evidence/` | The record behind the settings and results. Don't edit it to match new results |
 

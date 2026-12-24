@@ -2,7 +2,7 @@
 
 PROMPT estimates what a health policy would do to coverage, premiums, employer plans and federal spending for people under 65 in the United States. It's an R microsimulation built from public data and published research. It isn't CBO's model, and CBO hasn't reviewed it. Its structure started from CBO's published description of HISIM2.
 
-**Current version: 0.3.18** (December 2026). [What changed](CHANGELOG.md).
+**Current version: 0.3.19** (December 2026). [What changed](CHANGELOG.md).
 
 - [Interactive report](prompt_report.html): results, comparisons and the full methods
 - [What the model covers](docs/policies.md): every policy, beside outside estimates, with the command to rerun it
@@ -25,21 +25,28 @@ Public option, CHOICE Act, Medicare for America, Medicare buy-in, MediKids and i
 
 ## Running it
 
-The population files in `data/processed/` are too large for the repository. `Rscript get_data.R small` fetches them (76 MB), and `Rscript get_data.R rebuild`, in a fresh copy, builds them again from public data. Then run everything from the top folder:
+You need R 4.2 or later, 16 GB of memory to be comfortable, and two R packages: `install.packages(c("data.table", "Matrix"))`. Run everything from the top folder:
 
 ```bash
-# Fast checks, under 30 seconds. Most don't need the population files.
-bash choice_model/ops/run_fast_tests.sh
+Rscript get_data.R small      # the population files, 76 MB; asks first (--yes skips the question)
+Rscript check_setup.R         # is this computer ready?
 
 # See the policies, then score one
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --list
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=credits_permanent
 
+# Rebuild the population files from public data, in a fresh copy (about half an hour)
+Rscript get_data.R rebuild
+
 # Rebuild the report from saved results (needs pandoc)
 Rscript report/build_report.R
 ```
 
+That score should say 3.15 million more people insured, at $41.3 billion. [Sample results](docs/sample_results.md) has the others, with run times. [Adding a policy](docs/add_a_policy.md) shows how to write your own.
+
 Run at most two model processes at once on a 16 GB machine.
+
+**Using an AI assistant?** Open this folder in it and ask. It will read `AGENTS.md` for the rules and the known traps.
 
 ## Where things are
 
@@ -54,3 +61,7 @@ Run at most two model processes at once on a 16 GB machine.
 | `AGENTS.md` | Working rules and known traps, for people and AI assistants (`CLAUDE.md` points to it) |
 
 Everything removed in 0.3.17 is at the git tag `pre-cleanup`.
+
+## License
+
+The code and PROMPT's own results are under the [MIT license](LICENSE): use them, change them and share them, and keep the copyright notice. Data and documents from other sources, in `references/`, `targets/`, `CBO/`, `data/` and `choice_model/data/`, keep their own terms. `data/sources.csv` lists the terms for the data. Rebuilding the population files runs PolicyEngine, a separate program with its own license (AGPL).
