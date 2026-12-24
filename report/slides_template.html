@@ -41,6 +41,7 @@ thead th{font-weight:600}tbody th{font-weight:500}.n{text-align:right}
 .why{margin:30px 0 0;padding:0 0 0 24px;display:grid;gap:20px;font-size:22.5px;line-height:1.4;max-width:1120px}.why b{font-weight:600}.why li::marker{color:var(--teal)}
 .sub{font-size:18px;color:var(--muted);margin-bottom:14px}
 .cmp{font-size:22px}.cmp td{font-size:30px;font-weight:500}.cmp th,.cmp td{padding-top:13px;padding-bottom:13px;vertical-align:middle}.cmp small{display:block;font-size:14px;line-height:1;font-weight:400;color:var(--muted)}.cmp .us{color:var(--teal);font-weight:600}
+.tight th,.tight td{padding-top:6px;padding-bottom:6px}
 .notes{display:none}
 .nav{display:none}
 .js.deck body{overflow:hidden;background:#fff}
@@ -55,6 +56,8 @@ button:focus-visible{outline:3px solid var(--steel)}
  h1{font-size:46px}.pitch{font-size:23px}h2{font-size:29px}.cols,.c2,.c3{grid-template-columns:1fr!important;gap:30px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:12px}
  .num{display:none}.src{margin-top:20px}.wide{overflow-x:auto}.wide svg{min-width:620px}table{font-size:16px}
 }
+/* ?graphic: one slide as an image, without controls or slide number */
+.graphic .nav,.graphic .num{display:none!important}
 @page{size:1280px 720px;margin:0}
 @media print{html,body{overflow:visible!important}.js.deck .slide,.slide{position:relative!important;visibility:visible!important;transform:none!important;width:1280px;height:720px;margin:0;break-after:page;break-inside:avoid}.slide:last-of-type{break-after:auto}.nav,.js.deck .nav,.notes,.js.deck.shownotes .slide.on .notes{display:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
@@ -63,7 +66,7 @@ button:focus-visible{outline:3px solid var(--steel)}
 {{SLIDES}}
 <div class="nav"><button id="prev">Back</button><button id="next">Next</button><button id="nb">Notes</button></div>
 <script>
-(function(){var r=document.documentElement,s=[].slice.call(document.querySelectorAll('.slide')),i=0;r.classList.add('js');
+(function(){var r=document.documentElement,s=[].slice.call(document.querySelectorAll('.slide')),i=0;r.classList.add('js');if(location.search==='?graphic')r.classList.add('graphic');
 function show(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach(function(e,k){e.classList.toggle('on',k===i)});try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
 function fit(){var d=innerWidth>820;r.classList.toggle('deck',d);var k=Math.min(innerWidth/1280,innerHeight/720);s.forEach(function(e){e.style.transform=d?'translate('+(innerWidth-1280*k)/2+'px,'+(innerHeight-720*k)/2+'px) scale('+k+')':''})}
 function notes(){r.classList.toggle('shownotes')}
