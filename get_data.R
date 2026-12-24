@@ -108,12 +108,12 @@ if (!length(set)) {
 }
 
 building <- set == "rebuild" && !"--download-only" %in% args
-if (building) {
-  # One rebuild at a time. Creating a folder either works or fails, so two can't both get the lock. One left by a build that was killed is taken over.
-  lock <- "data/build_lock"; pid <- file.path(lock, "pid")
-  if (file.exists(pid) && !isTRUE(tools::pskill(as.integer(readLines(pid, 1L)), 0L))) unlink(lock, recursive = TRUE)
-  if (!dir.create(lock, showWarnings = FALSE)) stop("Another rebuild is running in this folder. If you're sure none is, delete ", lock, " and run this again.", call. = FALSE)
-  writeLines(as.character(Sys.getpid()), pid); invisible(reg.finalizer(globalenv(), function(e) unlink("data/build_lock", recursive = TRUE), onexit = TRUE))
+if (!"--check" %in% args) {
+  # One download or build at a time. Creating a folder either works or fails, so two can't both get the lock. One left behind is never taken over
+  # automatically, because a build step can outlive the script that started it.
+  lock <- "data/get_data_lock"
+  if (!dir.create(lock, showWarnings = FALSE)) stop("get_data.R is already running in this folder, or was killed partway. If no R process from it is still running, delete ", lock, " and run this again.", call. = FALSE)
+  invisible(reg.finalizer(globalenv(), function(e) unlink("data/get_data_lock", recursive = TRUE), onexit = TRUE))
 }
 d <- status(set); todo <- d[d$state == "missing", ]
 if ("--check" %in% args) { cat(sprintf("%-8s %s\n", d$state, d$needed), sep = ""); quit(status = if (all(d$state == "have")) 0 else 1) }
