@@ -52,9 +52,16 @@ What `spec` can return:
 
 1. **Choose the employer response on purpose.** `"full"` is a long-run answer. Show a gradual one beside it, such as `--employers=year5`.
 2. **Check that it settled.** `run_policy.R` warns if the solution didn't converge or if coverage changes don't add up to zero.
-3. **Test a case where you know the answer.** The policy set to zero should change nothing. A bigger version should do more.
-4. **Compare it with published estimates**, on the same years and the same baseline. Don't change a setting to get closer to one.
-5. **Look at who moved**, as well as the total. In R, `source("choice_model/policies/common.R"); bc <- policy_base()`, then `run_policy(bc, "credits_capped")$res$coverage` has the changes by income.
-6. Say what the policy leaves out, in `docs/policies.md`.
+3. **Test a case where you know the answer.** The policy set to zero should change nothing. A bigger version should do more. For a credit policy, zero is today's schedule:
 
-To keep the answer from changing by accident, add the policy to `cases` in `choice_model/tests/test_expected_answers.R` and run it with `--cases=credits_capped --write`.
+   ```r
+   source("choice_model/policies/common.R"); bc <- policy_base(); sch <- applicable_pct_schedules()
+   policy_row(score_policy(bc, list(label = "zero", sched_scen = sch$current_law_2026, offers = list(mode = "perm")), include = c("state", "eval")))
+   ```
+
+   `mode = "perm"` is the full employer response.
+4. **Compare it with published estimates**, on the same years and the same baseline. Don't change a setting to get closer to one.
+5. **Look at who moved**, as well as the total. In R, `source("choice_model/policies/common.R"); bc <- policy_base()`, then `run_policy(bc, "credits_capped")$res$coverage` has the changes by income. Its top group is everyone above 200% of poverty, so it can't show who a cutoff at 400% or 600% affects.
+6. Say what the policy leaves out, in `docs/policies.md`, under "What's missing".
+
+To keep the answer from changing by accident, add the policy to `cases` in `choice_model/tests/test_expected_answers.R` and run it with `--cases=credits_capped --write`. Saving a new policy this way is fine. Saving over an existing one is only for a change that's meant to move results.

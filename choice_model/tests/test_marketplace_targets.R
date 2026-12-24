@@ -3,6 +3,10 @@
 source("choice_model/tests/helpers.R"); root <- normalizePath(".")
 source(file.path(root, "base_file/R/11_marketplace_adjust.R"))
 
+# The CMS enrollment tables come with the source files, not with the three population files.
+have <- function(year) length(Sys.glob(sprintf("data/raw/cms_oep_%d_*/unzipped/%d OEP State-Level Public Use File.csv", year, year))) > 0
+if (!have(2026L)) { cat("skipped: needs the CMS 2026 enrollment table, which only a rebuild uses (Rscript get_data.R rebuild --download-only)\n"); quit(status = 0) }
+
 raw <- cms_marketplace_targets(root)
 ok(identical(raw, cms_marketplace_targets(root, oep_trim_realloc = "150_250")), "no trim: oep_trim_realloc has no effect")
 pr <- cms_marketplace_targets(root, oep_100_150_target = 0.30)
@@ -26,6 +30,7 @@ ok(inherits(tryCatch(cms_marketplace_targets(root, oep_100_150_target = 0.60, oe
    "target above the raw share is refused")
 ok(inherits(tryCatch(cms_marketplace_targets(root, oep_trim_realloc = "bogus"), error = function(e) e), "error"), "unknown realloc refused")
 
+if (!have(2025L)) { cat("skipped: the 2025 checks need the CMS 2025 enrollment table, which no current build uses\n"); quit(status = 0) }
 raw25 <- cms_marketplace_targets(root, year = 2025L)
 trim25 <- cms_marketplace_targets(root, year = 2025L, improper_enr_trim = 2.3e6)
 band25 <- raw25$income$band == "100_138"

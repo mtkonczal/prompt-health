@@ -1,5 +1,6 @@
 #!/bin/bash
-# run_fast_tests.sh: rules and arithmetic on small made-up data, four tests at a time (about 10 seconds). Run after every code edit.
+# run_fast_tests.sh: rules and arithmetic, mostly on small made-up data, four tests at a time (about 10 seconds). Run after every code edit.
+# A test that needs files you don't have says what it skipped. That's normal with only the three population files.
 #   bash choice_model/ops/run_fast_tests.sh [test_name ...]
 [ -f choice_model/settings.R ] || { echo "Run this from the top folder of the repository."; exit 2; }
 export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
@@ -7,7 +8,7 @@ TESTS=(settings core price_sensitivity family_choices family_public_coverage emp
   medicare_buyin_rules mandate grid_schedules medikids_federal_share marketplace_targets m4a_assign m4a_plan m4a_choice m4a_firms)
 [ "$#" -gt 0 ] && TESTS=("${@#test_}")
 run_one() {
-  if out=$(Rscript "choice_model/tests/test_$1.R" 2>&1); then echo "PASS  $1"; else printf 'FAIL  %s\n%s\n' "$1" "$(echo "$out" | tail -n 15)"; exit 1; fi
+  if out=$(Rscript "choice_model/tests/test_$1.R" 2>&1); then echo "PASS  $1$(echo "$out" | sed -n 's/^skipped: \(.*\)/  (skipped: \1)/p' | head -n 1)"; else printf 'FAIL  %s\n%s\n' "$1" "$(echo "$out" | tail -n 15)"; exit 1; fi
 }
 export -f run_one
 SECONDS=0

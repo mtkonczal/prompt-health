@@ -2,7 +2,7 @@
 # test_expected_answers.R: does the model still give the answers in expected_answers.csv?
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_expected_answers.R [options]
 #   --cases=a,b     only these cases (default: all; names below)
-#   --write         replace the saved answers for the cases run. Do this only when a change is meant to move results; commit it with that change.
+#   --write         replace the saved answers for the cases run. Do this for a new policy, or when a change is meant to move results; commit it with that change.
 #   --out=FILE      also save this run's answers
 # Every number is computed here from the population files; nothing is read from saved results. Accounting and convergence are checked apart from
 # the saved numbers, so a run that matches but doesn't add up still fails.

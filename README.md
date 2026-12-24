@@ -14,6 +14,7 @@ PROMPT estimates what a health policy would do to coverage, premiums, employer p
 
 | | PROMPT | CBO |
 |---|---:|---:|
+| Permanent enhanced credits: insured and net cost, one year, 2026 | +3.15M, $41.3B | |
 | Permanent enhanced credits: insured, 2027 | +3.4M | +3.5M |
 | Permanent enhanced credits: net cost, FY2027-35 | $462B | $326B |
 | Credits under current law, FY2027-35 | $850B | $853B |
@@ -44,7 +45,7 @@ Rscript report/build_report.R
 
 If you were given the population files, or the download isn't available, add `--from=FOLDER`: `Rscript get_data.R small --from=FOLDER`. The folder needs `asec2026_persons_v6_areas.rds`, `asec2026_hiu_wealth_v5.rds` and `synthetic_firms_M_v6.rds`.
 
-That score should say 3.15 million more people insured, at $41.3 billion. [Sample results](docs/sample_results.md) has the others, with run times. [Adding a policy](docs/add_a_policy.md) shows how to write your own.
+That score should say 3.15 million more people insured, at $41.3 billion, the first row of the results above. [Sample results](docs/sample_results.md) has the others, with run times. [Adding a policy](docs/add_a_policy.md) shows how to write your own.
 
 Run at most two model processes at once on a 16 GB machine.
 
