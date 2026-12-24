@@ -14,7 +14,7 @@ What each command should print, to check your copy or to see a policy without ru
 | `medicare_buyin`, full (draft) | +1.16 | -1.71 | +0.05 | -1.61 | +6.6% | +$7.5B | 3 |
 | `medikids`, fixed (draft) | +3.64 | -3.25 | +7.28 | -0.32 | | +$33.1B | 3 |
 
-Each row comes from:
+For any row, put its policy and employer response in this command. The first row is:
 
 ```bash
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=credits_permanent --employers=full

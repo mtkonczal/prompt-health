@@ -38,9 +38,11 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --p
 # Rebuild the population files from public data, in a fresh copy (about half an hour)
 Rscript get_data.R rebuild
 
-# Rebuild the report from saved results (needs pandoc)
+# Rebuild the report from saved results (needs pandoc and the jsonlite package)
 Rscript report/build_report.R
 ```
+
+If you were given the population files, or the download isn't available, add `--from=FOLDER`: `Rscript get_data.R small --from=FOLDER`. The folder needs `asec2026_persons_v6_areas.rds`, `asec2026_hiu_wealth_v5.rds` and `synthetic_firms_M_v6.rds`.
 
 That score should say 3.15 million more people insured, at $41.3 billion. [Sample results](docs/sample_results.md) has the others, with run times. [Adding a policy](docs/add_a_policy.md) shows how to write your own.
 

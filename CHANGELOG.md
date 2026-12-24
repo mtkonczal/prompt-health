@@ -8,6 +8,7 @@ Made for someone who has just downloaded it, and their AI. No results changed.
 
 - `check_setup.R` says what a computer still needs.
 - `docs/sample_results.md` has the expected numbers, run times and memory. `docs/add_a_policy.md` shows how to add a policy.
+- `get_data.R` checks the files you already have as well as the ones it downloads, starts a rebuild only when `data/processed/` is empty, and keeps a copy of the tables in `base_file/output/` before rewriting them.
 - `AGENTS.md` starts with what to run first and what the model can't tell you.
 - MIT license for the code. Data and documents from other sources keep their own terms.
 

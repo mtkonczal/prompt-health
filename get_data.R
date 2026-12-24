@@ -8,12 +8,13 @@
 #   --yes                              don't ask before downloading
 #   --from=FOLDER                      take files from a folder on this computer instead of the internet
 #   --download-only                    with rebuild: fetch the source files and stop
+#   --check                            with small: check the population files against their SHA-256, download nothing
 #
-# data/sources.csv lists every file, where it comes from and its SHA-256. A download that doesn't match its SHA-256 is thrown away. Data files you
-# already have are never replaced, and aren't checked again. If a download or a build breaks off, run the same command again.
+# data/sources.csv lists every file, where it comes from and its SHA-256. A download that doesn't match its SHA-256 is thrown away. Files you already
+# have are checked too, and never replaced: if one is wrong, this stops and says which. If a download or a build breaks off, run the same command again.
 
 args <- commandArgs(TRUE)
-known <- c("small", "census", "rebuild", "--yes", "--download-only")
+known <- c("small", "census", "rebuild", "--yes", "--download-only", "--check")
 bad <- args[!(args %in% known | grepl("^--from=", args))]
 if (length(bad)) stop("Unknown argument: ", paste(bad, collapse = ", "), ". See the top of get_data.R.", call. = FALSE)
 if (!file.exists("data/sources.csv")) stop("Run this from the top folder of the repository.", call. = FALSE)
@@ -33,47 +34,62 @@ sha256 <- function(f) {
   h
 }
 
-# A source is in place when the file scoring or building reads is there. For a zip, that's the file inside it.
-in_place <- function(s) file.exists(s$needed)
+# The files a source provides, with their sizes. For a zip, every file inside it that the build reads.
+members <- function(s) {
+  z <- utils::unzip(s$file, list = TRUE); z <- z[!grepl("/$", z$Name), ]
+  if (nzchar(s$unzip_only)) z <- z[z$Name %in% strsplit(s$unzip_only, ";", fixed = TRUE)[[1]], ]
+  data.frame(name = z$Name, path = file.path(s$unzip_to, z$Name), bytes = z$Length)
+}
+# A finished rebuild records the SHA-256 of what it made, because those files carry a time stamp and never match the published ones.
+rebuilt <- "data/processed/base_file/rebuilt.csv"
+good_sha <- function(s) c(s$sha256, if (file.exists(rebuilt)) with(read.csv(rebuilt), sha256[file == s$needed]))
+# "have", "missing", or "wrong": there, but not the file PROMPT expects.
+state <- function(s) {
+  if (!file.exists(s$file)) return("missing")
+  if (!sha256(s$file) %in% good_sha(s)) return("wrong")
+  if (!nzchar(s$unzip_to)) return("have")
+  m <- members(s); if (!all(file.exists(m$path))) "missing" else if (any(file.size(m$path) != m$bytes)) "wrong" else "have"
+}
 
 move <- function(a, b) if (!isTRUE(file.rename(a, b))) stop("Couldn't write ", b, ". Check that the folder can be written to.", call. = FALSE)
 
+wrong_message <- function(s) {
+  bad <- s$file
+  if (nzchar(s$unzip_to) && sha256(s$file) == s$sha256) { m <- members(s); bad <- m$path[!file.exists(m$path) | file.size(m$path) != m$bytes] }
+  paste0("Not the file PROMPT expects: ", paste(bad, collapse = ", "), ". Move it away and run this again.")
+}
+
 fetch <- function(s) {
   dir.create(dirname(s$file), recursive = TRUE, showWarnings = FALSE)
-  if (file.exists(s$file) && sha256(s$file) != s$sha256) stop(s$file, " is already here but isn't the file PROMPT expects. Move it away and run this again.", call. = FALSE)
   if (!file.exists(s$file)) {
-    part <- paste0(s$file, ".part"); on.exit(unlink(part)); local <- if (length(from)) file.path(from, basename(s$file)) else ""
+    part <- tempfile("download_", tmpdir = dirname(s$file)); on.exit(unlink(part)); local <- if (length(from)) file.path(from, basename(s$file)) else ""
     if (length(from)) {
       if (!file.exists(local)) stop("No ", basename(s$file), " in ", from, call. = FALSE)
       if (!file.copy(local, part, overwrite = TRUE)) stop("Couldn't copy ", local, call. = FALSE)
     } else {
       ok <- tryCatch(utils::download.file(s$url, part, mode = "wb", quiet = TRUE, headers = c(`User-Agent` = "Mozilla/5.0 (R)")) == 0, error = function(e) FALSE, warning = function(w) FALSE)
-      if (!ok) stop("Couldn't download ", s$url, "\nTry again later, or save the file yourself as ", s$file, call. = FALSE)
+      if (!ok) stop("Couldn't download ", s$url, "\nTry again later. If you have the file, put it in a folder and add --from=FOLDER.", call. = FALSE)
     }
     if (sha256(part) != s$sha256) stop(basename(s$file), " doesn't match its SHA-256, so it wasn't kept. The publisher may have replaced it: ", s$url, call. = FALSE)
     move(part, s$file)
   }
   if (nzchar(s$unzip_to)) {
-    # Unzip next to the final place, then move only what isn't there yet. The file in_place() looks for goes last, so a broken-off unpack is redone.
-    tmp <- tempfile("unzip_", tmpdir = dirname(s$file)); on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
-    only <- if (nzchar(s$unzip_only)) strsplit(s$unzip_only, ";", fixed = TRUE)[[1]]
-    utils::unzip(s$file, files = only, exdir = tmp, unzip = if (nzchar(Sys.which("unzip"))) Sys.which("unzip") else "internal")
-    fs <- list.files(tmp, recursive = TRUE); last <- normalizePath(file.path(s$unzip_to, fs), mustWork = FALSE) == normalizePath(s$needed, mustWork = FALSE)
-    for (f in fs[order(last)]) {
-      to <- file.path(s$unzip_to, f)
-      if (!file.exists(to)) { dir.create(dirname(to), recursive = TRUE, showWarnings = FALSE); move(file.path(tmp, f), to) }
-    }
+    # Unzip next to the final place, check the sizes, then move only what isn't there yet.
+    tmp <- tempfile("unzip_", tmpdir = dirname(s$file)); on.exit(unlink(tmp, recursive = TRUE), add = TRUE); m <- members(s)
+    utils::unzip(s$file, files = if (nzchar(s$unzip_only)) m$name, exdir = tmp, unzip = if (nzchar(Sys.which("unzip"))) Sys.which("unzip") else "internal")
+    if (!identical(as.numeric(file.size(file.path(tmp, m$name))), as.numeric(m$bytes))) stop("Couldn't unpack all of ", s$file, ". Check that the disk isn't full, then run this again.", call. = FALSE)
+    for (k in which(!file.exists(m$path))) { dir.create(dirname(m$path[k]), recursive = TRUE, showWarnings = FALSE); move(file.path(tmp, m$name[k]), m$path[k]) }
   }
-  if (!in_place(s)) stop("Unpacked ", s$file, " but ", s$needed, " isn't there.", call. = FALSE)
+  if (state(s) != "have") stop(wrong_message(s), call. = FALSE)
   cat("  ok ", s$needed, "\n")
 }
 
 status <- function(which) {
-  d <- sources[sources$set == which, ]; d$here <- vapply(seq_len(nrow(d)), function(i) in_place(d[i, ]), TRUE); d
+  d <- sources[sources$set == which, ]; d$state <- vapply(seq_len(nrow(d)), function(i) state(d[i, ]), ""); d
 }
 show <- function(which, title) {
   d <- status(which); cat("\n", title, "\n", sep = "")
-  for (i in seq_len(nrow(d))) cat(sprintf("  %-8s %7s  %s\n", if (d$here[i]) "have" else "missing", mb(d$bytes[i]), d$what[i]))
+  for (i in seq_len(nrow(d))) cat(sprintf("  %-8s %7s  %s\n", d$state[i], mb(d$bytes[i]), d$what[i]))
 }
 
 steps <- c("base_file/run_base_file.R", "base_file/run_reweight.R", "base_file/run_marketplace_adjust.R", "base_file/build_v5.R", "base_file/build_v6.R",
@@ -88,15 +104,17 @@ if (!length(set)) {
   cat("\nNothing was downloaded.\n"); quit(status = 0)
 }
 
-d <- status(set); todo <- d[!d$here, ]
+d <- status(set); todo <- d[d$state == "missing", ]
+if ("--check" %in% args) { cat(sprintf("%-8s %s\n", d$state, d$needed), sep = ""); quit(status = if (all(d$state == "have")) 0 else 1) }
 unfinished <- "data/processed/base_file/rebuild_unfinished"   # there from the start of a build until it finishes, so a failed build can be run again
 if (set == "small" && file.exists(unfinished)) stop("A rebuild was started here and didn't finish. Run get_data.R rebuild again, or move data/processed/base_file/ somewhere else and run this again.", call. = FALSE)
 if (length(m <- missing_packages(set))) stop("Install these R packages first: install.packages(c(", paste0('"', m, '"', collapse = ", "), "))", call. = FALSE)
 if (set == "rebuild") {
-  final <- sources$needed[sources$set == "small"]
-  if (!"--download-only" %in% args && any(file.exists(final)) && !file.exists(unfinished))
-    stop("The population files are already here, and a rebuild would write over them. Rebuild in a fresh copy of the repository.", call. = FALSE)
+  # The build writes many files here, not only the three that scoring reads, so it starts only where there's nothing to lose.
+  if (!"--download-only" %in% args && !file.exists(unfinished) && length(list.files("data/processed", recursive = TRUE)))
+    stop("data/processed/ already has files in it, and a rebuild could write over them. Rebuild in a fresh copy of the repository.", call. = FALSE)
 }
+if (any(d$state == "wrong")) stop(paste(vapply(which(d$state == "wrong"), function(i) wrong_message(d[i, ]), ""), collapse = "\n"), call. = FALSE)
 
 cat("\n", if (nrow(todo)) sprintf("To download: %d files, %s.", nrow(todo), mb(sum(todo$bytes))) else "Every file is already here.", "\n", sep = "")
 if (nrow(todo)) cat(paste0("  ", todo$what, " (", todo$publisher, ")", collapse = "\n"), "\n", sep = "")
@@ -124,12 +142,16 @@ if (!file.exists(venv)) {
 # Every time, so an install that broke off gets finished. It takes a few seconds when everything is there.
 if (system2(venv, c("-m", "pip", "install", "-q", "-r", "base_file/policyengine/requirements.txt")) != 0)
   stop("Couldn't install PolicyEngine. It needs Python 3.13 and an internet connection. See base_file/policyengine/README.md.", call. = FALSE)
-dir.create("data/processed/base_file", recursive = TRUE, showWarnings = FALSE); file.create(unfinished); log_dir <- "data/processed/build_logs"; dir.create(log_dir, showWarnings = FALSE)
+dir.create("data/processed/base_file", recursive = TRUE, showWarnings = FALSE); log_dir <- "data/processed/build_logs"; dir.create(log_dir, showWarnings = FALSE)
+# The build also rewrites the tables in base_file/output/. Keep a copy of them as they were before the first try.
+if (!file.exists(unfinished) && !all(file.copy("base_file/output", log_dir, recursive = TRUE))) stop("Couldn't copy base_file/output/ to ", log_dir, ", so nothing was built.", call. = FALSE)
+if (!file.exists(unfinished) && !file.create(unfinished)) stop("Couldn't write to data/processed/base_file/.", call. = FALSE)
 Sys.setenv(OMP_NUM_THREADS = "1", VECLIB_MAXIMUM_THREADS = "1")
 writeLines(c(R.version.string, system2(venv, "--version", stdout = TRUE), vapply(packages$rebuild, function(p) paste(p, utils::packageVersion(p)), ""), grep("^policyengine", system2(venv, c("-m", "pip", "freeze"), stdout = TRUE), value = TRUE)), file.path(log_dir, "versions.txt"))
 for (s in steps) {
   log <- file.path(log_dir, sub("[.]R$", ".log", basename(s))); cat(format(Sys.time(), "%H:%M"), s, "\n")
   if (system2(file.path(R.home("bin"), "Rscript"), s, stdout = log, stderr = log) != 0) stop(s, " failed. The last lines of ", log, ":\n", paste(utils::tail(readLines(log), 8), collapse = "\n"), call. = FALSE)
 }
-unlink(unfinished)
-cat("\nDone. The population files are in data/processed/base_file/. To check them: OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_expected_answers.R\n")
+final <- sources$needed[sources$set == "small"]
+write.csv(data.frame(file = final, sha256 = vapply(final, sha256, "")), rebuilt, row.names = FALSE); unlink(unfinished)
+cat("\nDone. The tables in base_file/output/ were rewritten; the earlier ones are in data/processed/build_logs/output/. The population files are in data/processed/base_file/. To check them: OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_expected_answers.R\n")

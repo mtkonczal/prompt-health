@@ -13,6 +13,8 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --l
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=credits_permanent    # +3.15M insured, +$41.3B
 ```
 
+If the download fails, ask the user whether they have the files, and add `--from=FOLDER`. `README.md` lists the three it needs.
+
 `docs/sample_results.md` has the expected numbers, times and memory. `docs/add_a_policy.md` shows how to add a policy.
 
 **What a score means.** It compares 2026 with and without the policy, after people, premiums and employers have adjusted. Years to 2036 come from `run_projection.R`. When you report one, say which employer response it used, whether the policy is `citable` or `draft`, and that it isn't CBO's estimate.
