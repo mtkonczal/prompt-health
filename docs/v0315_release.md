@@ -48,15 +48,15 @@ Ten-year window, fiscal years 2027 to 2035:
 
 The close baseline match hides two offsetting misses: 9% fewer enrollees and 9% more spent on each.
 
-**Do not cite the public option, Medicare buy-in or MediKids scores.** Their designs don't match the bills and are being replaced ([specs](specs/README.md)).
+**Do not cite the public option, Medicare buy-in, MediKids, mandate or Medicare for America results.** Older public option, buy-in and MediKids scores didn't match the bills. New versions that follow the bills have been run on these settings, but they are drafts. *Updated December 24, 2026:* [what v0.3.15 covers](v0315_policies.md) has every policy, its result and how it was modeled.
 
 ## Known problems
 
-1. **Permanent credits cost about 40% more than CBO's estimate.** Coverage is close. The best lead is the credit per new enrollee, about $7,900 against CBO's $5,370, with different years and premium levels behind the two numbers.
+1. **Permanent credits cost about 40% more than CBO's estimate.** Coverage is close. The best lead is the credit per new enrollee, about $7,900 against CBO's $5,370, with different years and premium levels behind the two numbers. *Updated:* measured in 2026 it is $6,440, a 20% gap. With offers fixed, most of the gap is above 400% of poverty ([core checks](core_checks.md)).
 2. **Two of three graded backcasts still fail.** Marketplace enrollment above 400% of poverty falls 28.6% when credits expire (observed 35%). Silver loading raises enrollment at 250-400% of poverty by 47.5% (observed 8% to 14%).
 3. **Benchmark premiums respond less than CBO's**, 3.4% in one year and 4% to 5% over ten, against 7.6%.
-4. **After people lose Medicaid, too many end up uninsured** (69%, against 43% in KFF's survey) and too few move to employer coverage (5%, against 30%).
-5. **Some employer offers may follow the wrong person's employer.** A reviewer puts it at about 1.8M people. That count is unconfirmed and the effect is unmeasured. v0.3.10 has the same problem.
+4. **After people lose Medicaid, too many end up uninsured** (69%, against 43% in KFF's survey) and too few move to employer coverage (5%, against 30%). *Updated:* the two aren't comparable. Our test ends the Medicaid expansion; KFF surveyed people dropped in the 2023-24 reviews ([core checks](core_checks.md)).
+5. **Some employer offers may follow the wrong person's employer.** A reviewer puts it at about 1.8M families. v0.3.10 has the same problem. *Updated:* about 1.8M offers are affected, and blocking employers from dropping them moves the credits result by 0.008M insured and $0.11B. Too small to matter ([core checks](core_checks.md)).
 6. **The $1,000 consumption floor** still affects 1.61M single buyers in the baseline. The new affordability limit doesn't fix this: it rules out only plans that cost all of income, so a plan that leaves a household under $1,000 is still allowed, and there its price stops mattering.
 7. **The gradual employer path may be too slow.** Its speed comes from ordinary year-to-year changes in firms' offers, not from how firms respond to a lasting policy change.
 8. **MediKids can't yet run on these settings with parents' plans split out.** `ledger_liab_once` stops with an error when `sg_par` is on.
@@ -72,4 +72,4 @@ On December 23, 2026, on the final code, all 21 fast tests and all 12 slow tests
 
 ## Next
 
-Draft runs of several policies, then a decision on what to fix. The order and the full list of open problems are in the [breadth plan](breadth_plan.md).
+The draft policy runs are done: see [what v0.3.15 covers](v0315_policies.md). Next steps are in the [handoff](handoff_2026_12_24.md), and the full list of open problems is in the [breadth plan](breadth_plan.md).

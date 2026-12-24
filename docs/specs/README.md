@@ -1,6 +1,6 @@
 # Policy specs
 
-Drafts, December 23, 2026. Nothing here is approved, built or scored. Each spec says what the policy is, how the first version would be modeled, what it is compared with, and what the owner needs to decide.
+Specs drafted December 23, 2026; status updated December 24. All five policies have now been run as drafts on v0.3.15, and none can be cited. Results are in [what v0.3.15 covers](../v0315_policies.md). Mike approved the [Medicare for America build plan](medicare_for_america_build.md). Each spec says what the policy is, how the first version would be modeled, what it is compared with, and what the owner needs to decide.
 
 - [Medicare for America](medicare_for_america.md), the larger public option. Chosen by the owner, December 23, 2026
 - [Affordable CHOICE Act](public_option.md), the moderate public option
@@ -20,9 +20,9 @@ The order for draft runs, and the list of open problems, are in the [breadth pla
 
 ## What reading the bills turned up
 
-- MediKids covers everyone under 26. The current score stops at 18.
-- The Medicare buy-in bills start at 50. The current score starts at 55. The bills also bar people who qualify for Medicaid, and the current score lets them in.
+- MediKids covers everyone under 26. The earlier score stopped at 18.
+- The Medicare buy-in bills start at 50. The earlier score started at 55. The bills also bar people who qualify for Medicaid, and the earlier score let them in.
 - This Congress has at least three bills that add a public plan to the Marketplaces, and two of them also expand the premium credits. The credits have to be scored separately or they will swamp the public option.
-- Medicare for America goes much further. It replaces Medicaid, CHIP and the individual market, and nothing in PROMPT scores it today.
+- Medicare for America goes much further. It replaces Medicaid, CHIP and the individual market. A one-year draft for people under 65 was finished December 24.
 
-The current public option, buy-in and MediKids scores also come from settings chosen before this review, so differences from the new versions are expected.
+The earlier public option, buy-in and MediKids scores also came from settings chosen before this review, so differences from the new versions are expected.

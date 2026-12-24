@@ -1,5 +1,7 @@
 # Draft runs of four policies: results
 
+*December 24, 2026: for every policy in one place, including Medicare for America and CHOICE with the gradual employer response, see [what v0.3.15 covers](v0315_policies.md).*
+
 December 23, 2026. **Drafts, not for citing, and not a ranking.** One year, full response, 2026 dollars, v0.3.15 settings. A second agent reviewed the code before any run. We wrote down [what we expected](breadth_expectations.md) first. The numbers are in [results/breadth](../results/breadth/all.csv).
 
 **These employer losses are long-run figures.** They leave out the slow employer response that earlier public option runs included. See the [handoff](public_options_handoff.md) before using them.

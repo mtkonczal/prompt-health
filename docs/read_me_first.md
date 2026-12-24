@@ -8,7 +8,7 @@ PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed) is an open-
 
 It is built only from public data and published research. It is not CBO's model, and CBO has not reviewed it. Its structure started from CBO's published description of HISIM2, its health insurance simulation model. Since then its behavioral parameters have been set from the economics literature, and it is tested against real history.
 
-**Current version: Core v0.3.15** (tag `v0.3.15`, December 23, 2026). The locked settings are `choice_model/config/v0315_literature.R` and `choice_model/config/v0315_persistence.R`. Start with the [release note](v0315_release.md). Parts of this bundle still describe v0.3.5.
+**Current version: Core v0.3.15** (tag `v0.3.15`, December 23, 2026). The locked settings are `choice_model/config/v0315_literature.R` and `choice_model/config/v0315_persistence.R`. Start with the [release note](v0315_release.md), then [what it covers](v0315_policies.md). Parts of this bundle still describe v0.3.5.
 
 ## How to read this bundle
 

@@ -1,5 +1,7 @@
 # Three public options: start here
 
+*Superseded December 24, 2026. All three have been run; see [what v0.3.15 covers](v0315_policies.md) and the [current handoff](handoff_2026_12_24.md). Kept for the history.*
+
 Written December 23, 2026, for a fresh session. A second agent traced the history independently, and its main findings were checked against the files.
 
 ## The goal

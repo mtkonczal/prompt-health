@@ -1,5 +1,7 @@
 # PROMPT methods: how the model works (Core v0.3)
 
+*This page still describes v0.3. For what changed by v0.3.15, see the [release note](v0315_release.md); for how each policy is modeled, see [what v0.3.15 covers](v0315_policies.md).*
+
 This document describes PROMPT at Core v0.3 (tag `v0.3.0`) on `main`. It is written from the code. Where a statement rests on a README or decision record rather than on code that was read, the source is named. Statements that could not be confirmed in code are marked "(unverified)".
 
 Code references use the form `file.R: function()`. Unless noted, R files are in `choice_model/R/`. The locked calibration is `choice_model/config/v03_literature.R` (Calibration **L**, SHA-256 `8fac98ce58eb3bdf2059d10aad2f093ba232b5040c31c892c655ed2441bf33d8`; `v02_literature.R` preserved for v0.2.5 regression fixtures), applied on top of the defaults in `00_params.R: cm_params()`.

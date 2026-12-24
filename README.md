@@ -2,7 +2,7 @@
 
 **Status: Core v0.3.15 on `main` (December 23, 2026; tag `v0.3.15`).** Earlier versions are tagged; `v0.4` is reserved for the launch lock. An open-source R microsimulation model of U.S. under-65 health insurance coverage, premiums, subsidies, and federal outlays (283.4M Social Security area baseline in 2026; 238.12M modeled under-65 civilian non-Medicare choice universe), built independently from public data and the Congressional Budget Office's published **HISIM2** documentation.
 
-> **Start here: [v0.3.15 release note](docs/v0315_release.md)**, with the current results, the known problems and which scores can be cited. The interactive reports below cover earlier versions.
+> **Start here: [v0.3.15 release note](docs/v0315_release.md)**, with the current results, the known problems and which scores can be cited. Then [what v0.3.15 covers](docs/v0315_policies.md): every policy we've run, beside outside estimates. The interactive reports below cover earlier versions.
 
 ## Core v0.3.15 at a glance
 
@@ -13,7 +13,7 @@
 | Credits under current law, FY2027-35 | $850B | $853B |
 | Work requirements and redeterminations: insured, one year | -5.30M | -6.0M (derived sum) |
 
-Permanent credits cost about 40% more here than at CBO, and two of three graded backcasts still fail. The public option, Medicare buy-in and MediKids scores should not be cited: their designs are being [rewritten to follow actual bills](docs/specs/README.md). The locked settings are `choice_model/config/v0315_literature.R` and `choice_model/config/v0315_persistence.R`.
+Permanent credits cost about 40% more here than at CBO, and two of three graded backcasts still fail. Draft runs that follow actual bills now cover a public option, Medicare for America, a Medicare buy-in, MediKids and the individual mandate. [None of those can be cited yet](docs/v0315_policies.md). The locked settings are `choice_model/config/v0315_literature.R` and `choice_model/config/v0315_persistence.R`.
 
 > **Earlier: Interactive 7-Tab Core v0.3.5 Report & Slides** (full results in [`results/scorecard_v035/RESULTS.md`](results/scorecard_v035/RESULTS.md))
 > - **7-Tab Core v0.3.5 Evaluation Report:** [Local file (`prompt_v035_report.html`)](prompt_v035_report.html) | [Markdown summary (`RESULTS.md`)](results/scorecard_v035/RESULTS.md)
