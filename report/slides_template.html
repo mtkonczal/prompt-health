@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROMPT: an open model of health coverage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+:root{--teal:#0f5c66;--amber:#d55e00;--steel:#2f7eb2;--gray:#8b95a0;--ink:#16191d;--muted:#4e5c5e;--wash:#f2f6f6;--tint:#e3f0f1;--rule:#d2dfe0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font:400 19px/1.42 Jost,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.slide{position:relative;width:1280px;height:720px;padding:48px 64px 44px;margin:0 auto 32px;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:Newsreader,Georgia,serif;margin:0;line-height:1.14}
+h1{font-size:76px;font-weight:600}
+h2{font-size:39px;font-weight:600;max-width:1120px}
+h3{font-size:22px;font-weight:600;margin:0 0 6px;line-height:1.25}
+p{margin:0}
+.lead{font-size:21px;color:var(--muted);margin-top:8px;max-width:1080px}
+.src{margin-top:auto;padding-top:10px;font-size:14px;line-height:1.35;color:var(--muted);max-width:1090px}
+.num{position:absolute;right:64px;bottom:42px;font-size:14px;color:var(--muted)}
+.body{margin-top:26px}
+.cols{display:grid;gap:52px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}
+dl{margin:0;display:grid;grid-template-columns:205px 1fr;gap:11px 18px;font-size:17.5px;line-height:1.32}
+dt{font-weight:600}dd{margin:0;color:var(--muted)}
+.colhead{font-size:23px;font-weight:600;color:var(--teal);margin-bottom:14px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Jost,Helvetica,Arial,sans-serif;fill:var(--ink)}
+.band{background:var(--tint);padding:14px 22px;font-size:19px}
+.big{font:600 46px/1.05 Newsreader,Georgia,serif;color:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--rule);font-weight:400;vertical-align:top}
+thead th{font-weight:600}tbody th{font-weight:500}.n{text-align:right}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.steps p{color:var(--muted);font-size:17.5px;line-height:1.36}
+.talk p{font-size:23px;line-height:1.4}.talk h3,.talk .colhead{font-size:27px;margin-bottom:12px}
+.pitch{font:500 36px/1.4 Newsreader,Georgia,serif;margin-top:26px;max-width:1130px}
+.notes{display:none}
+.nav{display:none}
+.js.deck body{overflow:hidden;background:#fff}
+.js.deck .slide{position:absolute;left:0;top:0;margin:0;visibility:hidden;transform-origin:0 0}
+.js.deck .slide.on{visibility:visible}
+.js.deck .nav{display:flex;gap:6px;position:fixed;right:10px;bottom:6px;z-index:5}
+.nav button{font:500 14px Jost,Helvetica,Arial,sans-serif;color:var(--muted);background:#fff;border:1px solid var(--rule);padding:3px 10px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--steel)}
+.js.deck.shownotes .slide.on .notes{display:block;position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:18px 64px 22px;font-size:18px}
+@media screen and (max-width:820px){
+ .slide{width:auto;height:auto;padding:30px 20px;margin:0;overflow:visible}
+ h1{font-size:46px}.pitch{font-size:23px}h2{font-size:29px}.cols,.c2,.c3{grid-template-columns:1fr!important;gap:30px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:12px}
+ .num{display:none}.src{margin-top:20px}.wide{overflow-x:auto}.wide svg{min-width:620px}table{font-size:16px}
+}
+@page{size:1280px 720px;margin:0}
+@media print{html,body{overflow:visible!important}.js.deck .slide,.slide{position:relative!important;visibility:visible!important;transform:none!important;width:1280px;height:720px;margin:0;break-after:page;break-inside:avoid}.slide:last-of-type{break-after:auto}.nav,.js.deck .nav,.notes,.js.deck.shownotes .slide.on .notes{display:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+{{SLIDES}}
+<div class="nav"><button id="prev">Back</button><button id="next">Next</button><button id="nb">Notes</button></div>
+<script>
+(function(){var r=document.documentElement,s=[].slice.call(document.querySelectorAll('.slide')),i=0;r.classList.add('js');
+function show(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach(function(e,k){e.classList.toggle('on',k===i)});try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function fit(){var d=innerWidth>820;r.classList.toggle('deck',d);var k=Math.min(innerWidth/1280,innerHeight/720);s.forEach(function(e){e.style.transform=d?'translate('+(innerWidth-1280*k)/2+'px,'+(innerHeight-720*k)/2+'px) scale('+k+')':''})}
+function notes(){r.classList.toggle('shownotes')}
+addEventListener('resize',fit);
+addEventListener('keydown',function(e){if(!r.classList.contains('deck')||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key,b=e.target.tagName==='BUTTON';if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!b)){e.preventDefault();show(i+1)}else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();show(i-1)}else if(k==='Home')show(0);else if(k==='End')show(s.length-1);else if(k==='n'||k==='N')notes()});
+prev.onclick=function(){show(i-1)};next.onclick=function(){show(i+1)};nb.onclick=notes;
+var x=null;addEventListener('touchstart',function(e){x=e.touches[0].clientX},{passive:true});addEventListener('touchend',function(e){if(x===null||!r.classList.contains('deck'))return;var d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)show(i+(d<0?1:-1));x=null});
+addEventListener('hashchange',function(){show((parseInt(location.hash.slice(1),10)||1)-1)});
+fit();show((parseInt(location.hash.slice(1),10)||1)-1)})();
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@ PROMPT estimates what a health policy would do to coverage, premiums, employer p
 **Current version: 0.3.19** (December 2026). [What changed](CHANGELOG.md).
 
 - [Interactive report](prompt_report.html): results, comparisons and the full methods
+- [Slides](prompt_slides.html): ten slides on what goes in, how it runs and how it compares
 - [What the model covers](docs/policies.md): every policy, beside outside estimates, with the command to rerun it
 - [Results and known problems](docs/results_and_known_problems.md): which scores can be cited, and what's wrong
 - [Methods](docs/methods.md): how it works, with equations and code locations
@@ -41,6 +42,7 @@ Rscript get_data.R rebuild
 
 # Rebuild the report from saved results (needs pandoc and the jsonlite package)
 Rscript report/build_report.R
+Rscript report/build_slides.R
 ```
 
 If you were given the population files, or the download isn't available, add `--from=FOLDER`: `Rscript get_data.R small --from=FOLDER`. The folder needs `asec2026_persons_v6_areas.rds`, `asec2026_hiu_wealth_v5.rds` and `synthetic_firms_M_v6.rds`.
