@@ -62,13 +62,21 @@ n_ecd <- function(F) sum(fm_alts[F$oa$idx] %in% c("ECD1", "ECD2"))
 moved <- which(F0$oa$idx != F1$oa$idx)
 ok(n_ecd(F0) == 0 && n_ecd(F1) > 0 && length(moved) > 0 && all(fm_alts[F1$oa$idx[moved]] %in% c("ECD1", "ECD2")), sprintf("on: %d families are observed with a child on both; no other family's observed choice changes", n_ecd(F1)))
 ok(identical(F0$oa$matched_share, F1$oa$matched_share), "the share of families matched to an observed choice doesn't change")
-# Every group in the calibration, cell by cell, and the stored shifter matrix rebuilt from its parts.
+# Every coverage group, cell by cell, against the condition in docs/methods.md, worked out here from the raw weights. Cells with an effective sample of 100
+# or more hit their target. Smaller cells stop short of it: log(target / predicted) = penalty x (shifter - weighted mean of the income band's other cells).
 check_fit <- function(F, P, label) {
-  c1 <- F$cal
+  c1 <- F$cal; exact <- 0L; shrunk <- 0L
   for (t in names(c1$targets)) {
-    pr <- c(tapply(rowSums(P * F$tc$W[[t]]), factor(c1$cells[[t]], levels = names(c1$delta[[t]])), sum)); g <- max(abs(log(c1$targets[[t]]) - log(pr)))
-    ok(length(pr) > 0 && g < 1e-5, sprintf("%s: %s targets are hit in all %d cells (gap %.1e)", label, t, length(pr), g))
+    k <- names(c1$delta[[t]]); cell <- factor(c1$cells[[t]], levels = k); d <- unname(c1$delta[[t]])
+    obs <- F$tc$W[[t]][cbind(seq_len(nrow(P)), F$oa$idx)]
+    tgt <- c(tapply(obs, cell, sum)); n_eff <- tgt^2 / c(tapply(obs^2, cell, sum)); miss <- unname(log(tgt) - log(c(tapply(rowSums(P * F$tc$W[[t]]), cell, sum))))
+    penalty <- unname(0.1 * pmax(100 / pmax(n_eff, 1) - 1, 0)); band <- sub("[|].*", "", k)
+    if (t == "MCD_rep") { penalty <- pmax(penalty, 0.005); center <- rep(0, length(k)) } else center <- vapply(seq_along(k), function(i) {
+      o <- setdiff(which(band == band[i]), i); if (!length(o)) o <- setdiff(seq_along(k), i); sum(tgt[o] * d[o]) / sum(tgt[o]) }, 0)
+    g <- max(abs(miss - penalty * (d - center))); e <- penalty == 0; exact <- exact + sum(e); shrunk <- shrunk + sum(!e)
+    ok(identical(unname(c1$targets[[t]]), unname(tgt)) && g < 1e-5 && all(abs(miss[e]) < 1e-5), sprintf("%s: %s solves its condition in all %d cells, %d of them exactly on target (gap %.1e)", label, t, length(k), sum(e), g))
   }
+  ok(exact >= 20 && shrunk > 0, sprintf("%s: %d cells on target and %d shrunk, so both cases are tested", label, exact, shrunk))
   dc <- c1$dual; W <- fm_dual_weights(F$fam); cell <- factor(dc$cells, levels = names(dc$g)); fitted <- c(tapply(rowSums(P * W), cell, sum))
   ok(length(dc$g) == 1L && identical(dc$targets, c(tapply(W[cbind(seq_len(nrow(W)), F$oa$idx)], cell, sum))), sprintf("%s: one dual shifter, and its target is the number of such children observed", label))
   ok(max(abs(log(dc$targets) - log(fitted))) < 1e-5, sprintf("%s: the dual target is hit (%.2fM children)", label, sum(fitted) / 1e6))
