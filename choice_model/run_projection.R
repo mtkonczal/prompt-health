@@ -62,7 +62,7 @@ if (length(setdiff(scen, known_scen))) stop("Unknown scenario(s): ", paste(setdi
                                             ". Known: ", paste(known_scen, collapse = ", "), call. = FALSE)
 if (length(setdiff(years, proj_years))) stop("Unknown year(s): ", paste(setdiff(years, proj_years), collapse = ", "), ". Projection years are 2026-2036.", call. = FALSE)
 tag <- if (length(a) >= 4) a[4] else format(Sys.time(), "%Y%m%d_%H%M%S")
-out_dir <- file.path(root, "choice_model/output")
+out_dir <- file.path(root, "choice_model/output"); dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)                    # a fresh copy has no output folder
 fn <- file.path(out_dir, sprintf("projection_%s_%s.csv", mode, tag))
 pfile <- sub("[.]csv$", ".progress", fn)
 prog <- function(...) { msg <- sprintf("%s %s", format(Sys.time(), "%H:%M:%S"), sprintf(...)); cat(msg, "\n"); cat(msg, "\n", file = pfile, append = TRUE) }

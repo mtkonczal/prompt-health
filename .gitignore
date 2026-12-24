@@ -45,7 +45,8 @@ references/**/page_files/
 references/**/*_files/
 
 # --- Large per-run unit tables and runtime outputs in choice_model/output/ (regenerable; curated tables live in results/) ---
-choice_model/output/
+choice_model/output/*
+!choice_model/output/README.md
 
 # --- Base-file ephemeral check & seed-noise outputs ---
 base_file/output/chk/
