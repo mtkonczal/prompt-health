@@ -1,5 +1,5 @@
 # test_po_enhanced.R: a public plan plus enhanced credits solves with the ten-year runs' premium limit, from two starting points, to the same answer.
-# At the default limit (1e-5) it does not: households crossing the 30% budget cutoff move prices by more than that, so no exact solution exists.
+# At the default limit (1e-5) the solver finds no exact solution. The cause is open; v0.3.15 has no 30% budget cutoff.
 source("choice_model/breadth/common.R")
 ok <- function(x, msg) { if (!isTRUE(x)) stop("FAILED: ", msg, call. = FALSE); cat("ok  ", msg, "\n", sep = "") }
 bc <- breadth_base(); bc$prm$prem_joint_stall_tol <- 1e-4

@@ -1,0 +1,4 @@
+case,insured,benchmark_pct,credits_b,net_federal_b,load_private,load_public,load_baseline
+A. premiums held at baseline,0,0,,,0.25174127025769,,0.25174127025769
+"B. solved, separate silver loads",-0.0642239633545785,-0.213979021479893,-0.653750512037888,-0.670018497492116,0.247757802072738,0.2717574239075,0.25174127025769
+"C. solved, one pooled silver load",0,0,0,0,0.25174127025769,0.25174127025769,0.25174127025769

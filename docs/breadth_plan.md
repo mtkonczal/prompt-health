@@ -37,7 +37,7 @@ Nothing leaves this list without a result or an owner decision. Items that show 
 | With credits tied to the public plan, insured falls about 1M; RAND finds a gain | CHOICE, Medicare for America | Open |
 | Workers turning down an offer they still have: no evidence for how they respond to individual plan prices | All | Open |
 | The public plan is sold off the exchange, which the bill doesn't allow (4.1M of the gain) | CHOICE | Confirmed: 1.6M of the 2.9M employer loss with offers fixed, 2.9M of 6.4M in all. **Fixed** and rerun (`off_exchange = FALSE`) |
-| Public plan plus enhanced credits doesn't solve, on or off the exchange | CHOICE, Medicare for America | **Fixed** December 23, 2026: no exact solution exists, so these runs use the ten-year limits (`prem_joint_stall_tol = 1e-4`, `offer_outer_tol = 5e-4`). `test_po_enhanced.R` covers it. The 30% budget cutoff is the underlying cause and stays |
+| Public plan plus enhanced credits doesn't solve, on or off the exchange | CHOICE, Medicare for America | **Fixed** December 23, 2026: the solver found no exact solution, so these runs use the ten-year limits (`prem_joint_stall_tol = 1e-4`, `offer_outer_tol = 5e-4`). `test_po_enhanced.R` covers it. The cause is open: this line first blamed a 30% budget cutoff, which v0.3.15 does not have (its limit is 100% of income) |
 | Premiums respond less than CBO's (3.4% against 7.6%) | All | Open. The mandate barely moves premiums (0.1%), though the buy-in moves them 6.6%. First step: compare the health costs of people the mandate adds with those already enrolled |
 | Silver loading backcast fails | CHOICE, credits | Open |
 | Enrollment above 400% of poverty backcast fails | Credits | Open |

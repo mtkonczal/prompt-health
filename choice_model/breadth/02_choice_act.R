@@ -9,7 +9,7 @@ bc <- breadth_base(); stopifnot(!po_esi_on(bc$prm))
 run <- function(version, sched, po, md) {
   spec <- list(label = version, sched_scen = sched, offers = list(mode = md)); if (!is.null(po)) spec$po <- po
   t0 <- proc.time()[["elapsed"]]
-  # Public plan plus enhanced credits has no exact price solution: households crossing the 30% budget cutoff move prices by about 1e-5, above the
+  # Public plan plus enhanced credits: the solver finds no exact price solution (cause open; the lock has no 30% budget cutoff). It stops just above the
   # default limit (1e-5). These rows use the ten-year runs' limits (docs/v0315_release.md). The solutions found are within 2e-5.
   if (!is.null(po) && identical(sched, en)) { bc$prm$prem_joint_stall_tol <- 1e-4; bc$prm$offer_outer_tol <- 5e-4 }
   res <- score_policy(bc, spec, include = c("state", "eval"))

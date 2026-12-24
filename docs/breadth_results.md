@@ -29,9 +29,9 @@ Added December 23, 2026, at Medicare rates. This combination did not solve befor
 | Employers responding: credits alone | +3.1 | -3.5 | +6.6 | +41.3 |
 | Employers responding: credits plus public plan | +5.2 | -8.4 | +13.6 | +41.1 |
 
-Alone, the public plan saves $11.3B with employers responding. On top of enhanced credits it saves $0.2B, because 5.1M people lose offers and many of them move to larger credits. With offers fixed it still saves $3.3B. So the savings here depend on the untested employer response.
+Alone, the public plan saves $11.3B with employers responding. On top of enhanced credits it saves $0.2B, because 5.1M workers lose offers in all, 3.0M more than under the credits alone, and many of them move to larger credits. With offers fixed it still saves $3.3B. So the savings here depend on the untested employer response.
 
-**Why it failed.** When a household crosses the 30%-of-income budget cutoff, prices move by about 0.001%. With this combination those moves leave no exact solution. The solver came within 0.0014%, over its 0.001% limit, and passed the problem to an older solver that needs far more precision. These rows now use the looser limits already used for ten-year runs and are flagged `price_jump`. Two or three starting points agree within 0.002M people and $0.05B. A run that solved before gives the same score under the new limits.
+**Why it failed.** The cause is open. This page first blamed a 30%-of-income budget cutoff, but v0.3.15 sets that limit at 100% of income. The solver came within 0.0014%, over its 0.001% limit, and passed the problem to an older solver that needs far more precision. These rows now use the looser limits already used for ten-year runs and are flagged `price_jump`. Two or three starting points agree within 0.002M people and $0.05B. A run that solved before gives the same score under the new limits.
 
 ## Where employer losses come from
 
@@ -63,4 +63,4 @@ The employer response is the larger part each time. On credits the total matches
 
 ## Changed after seeing a result
 
-The first CHOICE runs assumed private insurers cut provider payments in response. The spec leaves that out of the main case. The equal-price check exposed the mistake: a public plan priced like private ones moved coverage by 0.17M. With the response off, and the plan sold only on the exchange, it moves 0.064M, still just over the spec's 0.05M limit. The insurer response is kept as an alternative, where the public plan saves more ($22.3B) and covers fewer people (+1.9M).
+The first CHOICE runs assumed private insurers cut provider payments in response. The spec leaves that out of the main case. The equal-price check moved coverage by 0.17M, and we read that as a mistake. It was not a fair test: with the response on, private prices fall even when the public plan matches them. With the response off, and the plan sold only on the exchange, it moves 0.064M, still just over the spec's 0.05M limit. The insurer response is kept as an alternative, where the public plan saves more ($22.3B) and covers fewer people (+1.9M).

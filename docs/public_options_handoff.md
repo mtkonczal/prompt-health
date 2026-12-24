@@ -49,7 +49,7 @@ Not for the first two. The problem was settings, plus weak evidence on a few par
 - Employers close 6.6% of the remaining gap each year: 7% of the full change by year 1, 29% by year 5, 49% by year 10.
 - The speed comes from Abraham, Royalty and Drake (2016). In 2013 to 2014, 1.50% of workers were at places that dropped coverage and 0.73% at places that added it. That is ordinary turnover in an ACA transition year. It shows offers are sticky. It doesn't measure how fast firms react to a public option.
 - The size of the full response comes from Abraham, Feldman and Graven's tax-price estimates.
-- It slows only **employers dropping offers**. **Workers leaving offers they still have** respond at once, with no evidence behind the size. That is 1.5M of the generic option's 3.6M employer loss, and 1.3M of CHOICE's 3.5M.
+- It slows **employers dropping or adding offers**. **Workers leaving offers they still have** respond at once, with no evidence behind the size. That is 1.5M of the generic option's 3.6M employer loss, and 1.3M of CHOICE's 3.5M.
 - A test on the 2021 credit increase was stopped because public data can't settle it ([why](offer_test_plan.md)).
 
 ## Assumptions with no source
@@ -95,4 +95,4 @@ This has not been run on v0.3.15. Traps:
 
 ## State of the repo
 
-Branch `breadth-drafts`, not pushed. `choice_model/breadth/05_generic_public_option.R` is a draft: its three fixed-offer rows ran, its employer-response rows didn't, and it lacks the slow response. The CHOICE, buy-in, MediKids and mandate drafts all use the full response, so the same fix applies to their employer numbers. No public option score is citable. `swarm_review/` is Mike's and stays uncommitted.
+Branch `breadth-drafts`, not pushed. `choice_model/breadth/05_generic_public_option.R` is a draft: its three fixed-offer rows ran, its employer-response rows didn't, and it lacks the slow response. The CHOICE, buy-in and mandate drafts use the full response, so the same fix applies to their employer numbers. MediKids holds offers fixed. No public option score is citable. `swarm_review/` is Mike's and stays uncommitted.

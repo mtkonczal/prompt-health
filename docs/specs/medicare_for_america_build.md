@@ -1,0 +1,107 @@
+# Medicare for America: build plan (draft)
+
+December 23, 2026. Goes with the [spec](medicare_for_america.md). Mike approved the plan on December 23, 2026. No score until the shared checks in the [round plan](../research/breadth_consensus/agreed_plan.md) (step 5) are done.
+
+**What the first score covers:** people under 65, one year, fully phased in, 2026 dollars, locked v0.3.15. Coverage and federal health cost. Not the cost of the bill.
+
+## What rereading the bill changed
+
+Read from the text of [H.R. 10924](https://www.govinfo.gov/content/pkg/BILLS-119hr10924ih/html/BILLS-119hr10924ih.htm) on December 23, 2026, and checked by both reviewers. The bill's cross-references are off: it cites section 126 for employer rules that are in section 125.
+
+1. **Employer plans get the public rates too.** Participating providers must accept them from employer plans (sec. 2206(b)(3)(D)). The spec leaves this out. It lowers the cost of offering.
+2. **Employer plans must also get better.** At least 80% as generous as the public plan, with dental, vision and hearing, at least 70% of the premium paid by the employer for family tiers too, and no prior authorization or step therapy (secs. 125(a), 126). That raises the cost of offering. Government plans are exempt from the first three.
+3. **The 8% is charged on the whole firm's wages,** including part-time and uncovered workers, with related firms combined (sec. 125(b)(2), (e)). The spec compared 8% of each covered worker's own pay.
+4. **The duty to offer or pay covers full-time workers** (30 hours or more). Contributions for part-time workers are prorated. That doesn't shrink the payroll the 8% applies to.
+5. **Large and small overlap.** Small means under 100 workers *or* payroll up to $2M. Large means 100 or more workers *or* payroll above $2M. A 50-person firm with a $5M payroll is both.
+6. **A worker who leaves an employer plan takes the contribution along** and pays the lesser of the income-based premium or the full premium minus that contribution (sec. 2204(b)(5)). Workers who turn down coverage today could now trigger a contribution, which raises firms' costs. The bill doesn't say whether anything above the 70% minimum follows the worker.
+7. **Premiums** vary only by family makeup, include administrative costs, and are zero below 200% of poverty, rising in a line to 600%, never above 8% of adjusted gross income. The bill doesn't say what the line measures.
+8. **Some people pay nothing for care:** under 21, medically frail, or with serious or complex conditions (sec. 2205(a)). Drugs, emergencies and pregnancy are also free to everyone.
+
+## Is paying the 8% cheaper than offering?
+
+For large private employers as a group, yes today. The advantage is gone if employer plan prices fall about 17%.
+
+| Employer plan prices | 8% of all wages, as a share of what employers pay for coverage |
+|---|---:|
+| Today's | 83% |
+| 15% lower | 98% |
+| 25% lower | 111% |
+| 30% lower | 119% |
+
+Private employers with 100 or more workers, 2025 wages and contributions: 85.1M workers, 50.0M on their own employer's plan. The 8% comes to $561B and coverage to $676B. Workers not on the plan earn 27% of the payroll. Using current job and all wages instead gives a break-even cut of 16.6%.
+
+**How far would prices fall?** The model's price ratios give 23% to 30% for provider rates alone, depending on what doctors are paid. The benefit rules in point 2 push back up by an amount we haven't measured. So the group could land on either side of break-even, and individual firms will fall on both. **We can't say how many,** because no file we have shows whole firms. The model's synthetic firms give workers with offers only coworkers with offers, which leaves out the uncovered payroll. They need rebuilding for this policy.
+
+This replaces the spec's 84%, which used each worker's own pay. Coverage is measured in early 2026 and jobs in 2025. [Script](../../choice_model/diagnosis/m4a_payroll_rule.R), [results](../../results/diagnosis/m4a_payroll_rule.csv).
+
+## How it would work
+
+| Piece | Rule | Reuse | New |
+|---|---|---|---|
+| Who goes where | Uninsured, Medicaid, CHIP, Marketplace and other individual coverage move to the public plan by rule. People on TRICARE, VA, federal employee or Indian Health Service coverage stay put in the first version, though the bill lets them join and brings the employer contribution along ("Enrollee choice") | Person file, coverage tables | Assignment rule |
+| Public plan | No deductible, 20% cost sharing with the bill's exemptions, out-of-pocket limit by income | Spending draws, out-of-pocket code | Plan design by income and age |
+| Premium | Lesser of the full premium and the income scale. The full premium is average cost with administration; federal money covers the gap | Family and poverty measures | Scale, plus one number to solve for |
+| Worker with an offer | Compares the employer plan with the public plan, with the contribution following them | Household utility, offer states | Public plan as an alternative to the employer plan |
+| Employer | Offer, or pay 8%. Small firms can stop offering and pay nothing. Large firms that don't offer now start paying | Wage pass-through, on savings after the 8% | Firms rebuilt with all their workers; firm-level cost test |
+| Employer plan prices | Repriced to the bill's rates, plus the added benefits | Public option price ratios (`commercial_esi`) | Pass-through to premiums and worker shares |
+| Budget | Public plan cost, less premiums, employer contributions and 8% payments, less Medicaid, CHIP and credits that end, plus the tax effect of changed employer coverage | Ledger pieces | Public plan and payroll lines |
+
+**One engine.** Household preferences, population, firms and accounting are shared. The Marketplace premium solver isn't used, because the Marketplace is gone; one full-premium number replaces it. That bends the "no separate solver" rule in the specs, and we should say so. New code goes in one file and leaves the locked settings alone.
+
+## Employer cases
+
+1. **None drop.** Offers stay. Workers can still move.
+2. **Drop if it saves a lot.** A firm drops only if the 8% (or zero, if small) saves more than a set share of its coverage cost. Shown at 25% and 10%.
+3. **Drop if it saves anything.**
+
+These are cost rules, not predictions. We leave out the model's own employer response: it was measured on small price changes, and both reviewers judged that stretching it here has no basis. The range is the result.
+
+## Assumptions with no source
+
+| Assumption | First version |
+|---|---|
+| How much workers like the public plan apart from price and coverage | Neutral, with the Marketplace and Medicaid values beside it |
+| How far employer premiums fall when provider rates do | Full, with half beside it |
+| Shape of the premium scale | Percent of income rising from 0 to 8% between 200% and 600% of poverty |
+| Extra care used when cost sharing falls and prior authorization ends | The model's existing response to cost sharing. Nothing for prior authorization, stated as a gap |
+| Cost of dental, vision and hearing | Needs a source before scoring |
+| Who counts as medically frail | Needs a rule from the health data we have |
+| Unpaid premiums | None. The bill has no enforcement |
+| People on TRICARE, VA, federal employee or Indian Health Service coverage who join | None. Size of the group shown, so readers can see what is left out |
+| Who pays when a firm switches to the 8% | Workers, through wages, as in the current pass-through |
+| State Medicaid money | Federal cost shown before and after state payments. The bill has states paying in from 2038 |
+
+## Checks before any result is read
+
+- Everyone under 65 is in exactly one place, before and after.
+- With the public plan closed and the 8% off, the baseline comes back exactly.
+- With offers fixed and the public plan unattractive, employer coverage doesn't move.
+- Employer coverage should fall from case 1 to 2 to 3. If it doesn't, explain why before going on.
+- Worker shares of employer premiums stay pretax; public plan premiums are paid after tax.
+- Every employer dollar appears once: as a plan cost, a contribution that follows a worker, or an 8% payment.
+- Under-65 people on Medicare move to the public plan. Their current Medicare and Medicaid spending is subtracted, and Part B enrollees keep the lower of their old and new premium (sec. 2204(a)(2)). Shown on their own line.
+- Public plan cost equals premiums, contributions and federal money.
+- Total health spending is explained by three parts: prices, more care used, and newly covered people.
+
+## Order, with stop rules
+
+1. **Assignment and accounting,** case 1 with workers held in place. Stop if people or dollars don't add up.
+2. **Public plan design and premium.** Stop if the full premium doesn't settle.
+3. **Worker choice.** Stop if results hinge mainly on the unsourced preference term. Then report the range.
+4. **Rebuild the firms,** with everyone on the payroll. Stop if they don't match published offer rates, coverage and payroll by firm size.
+5. **Employer cases** 1 and 3, then 2.
+6. **Compare** with Avalere's Medicare Extra estimate, with the design differences listed. No tuning to it.
+
+Write down expectations before stage 3. Each stage is reviewed before the next.
+
+## Decisions, approved by Mike on December 23, 2026
+
+1. **Version.** H.R. 10924.
+2. **Scope.** People under 65 first. People 65 and over and long-term care come later.
+3. **Enrollment.** Full automatic enrollment is the main case, as the bill says. Partial enrollment gets equal prominence. Gemini would have led with partial.
+4. **Taxes.** Left out, and we say so. Tax effects of changes in employer coverage and wages stay in.
+5. **Employer plans at public rates.** Yes in the main case, with today's prices beside it.
+6. **Firms that count as both large and small.** Small, with the other reading beside it. Gemini would have led with large.
+7. **State Medicaid money.** Federal cost is shown both before and after state payments. Codex wanted them in the main number; the bill starts them in 2038.
+
+Scoring still waits on the four core checks.
