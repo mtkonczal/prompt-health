@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROMPT v0.3.16: results and methods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+:root{--bg:#fff;--wash:#f2f6f6;--ink:#16191d;--muted:#4e5c5e;--rule:#d2dfe0;--accent:#0f5c66;--c2:#d55e00;--c3:#e0a81e;--base:#8b95a0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Libre Caslon Text",Georgia,serif}
+main,header{max-width:960px;margin:0 auto;padding:0 24px}
+header{padding-top:56px}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:2.5rem;margin:0 0 16px}
+h2{font-size:1.75rem;margin:0 0 12px}
+h3{font-size:1.25rem;margin:32px 0 8px}
+p,ul,ol{max-width:680px;margin:0 0 16px}
+section{padding:56px 0 0;scroll-margin-top:56px}
+a{color:var(--accent)}
+nav{position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--rule);margin-top:24px}
+nav ul{max-width:960px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:4px 24px;list-style:none;font:500 15px/1.5 Jost,Helvetica,Arial,sans-serif}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.ui,figure,table,summary,label,button{font-family:Jost,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+figure{margin:28px 0 8px}
+figcaption{margin-bottom:12px}
+figcaption b{display:block;font-size:1.15rem;font-weight:600;line-height:1.35}
+figcaption span{color:var(--muted);font-size:15px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0 0 8px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+legend{float:left;padding:0;margin-right:8px;color:var(--muted);font:500 15px Jost,Helvetica,Arial,sans-serif}
+button{font-size:15px;padding:6px 12px;min-height:36px;border:1px solid #8b95a0;border-radius:3px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--wash)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+.chart{width:100%;min-height:60px}
+.chart svg{display:block;width:100%;overflow:visible;font:14px Jost,Helvetica,Arial,sans-serif}
+.read{min-height:1.6em;font:15px/1.6 Jost,Helvetica,Arial,sans-serif;color:var(--ink);max-width:none;margin:4px 0 0}
+.note{font:15px/1.5 Jost,Helvetica,Arial,sans-serif;color:var(--muted);max-width:760px}
+.scroll{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.4;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+th,td{text-align:left;padding:8px 14px 8px 0;vertical-align:top}
+thead th{font-weight:600;border-bottom:1px solid var(--ink);vertical-align:bottom}
+tbody th{font-weight:500}
+.n{text-align:right;white-space:nowrap}thead .n{white-space:normal}
+details{max-width:960px}
+summary{cursor:pointer;font-weight:500;font-size:17px;padding:8px 0;color:var(--accent)}
+details[open]>summary{color:var(--ink)}
+details.data summary{font-size:15px}
+.meth h3{margin-top:24px}.meth>*:not(summary):not(.scroll){margin-left:20px}.meth>.scroll{margin-left:20px}
+.meth{scroll-margin-top:60px}
+code{font-size:.86em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--wash);padding:14px;font-size:14px;line-height:1.5}pre code{overflow-wrap:normal}
+math{font-size:1.05em}.meth p,.meth li{overflow-x:auto;overflow-y:hidden}math[display=block]{overflow-x:auto;padding:6px 0}
+footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
+@media(max-width:640px){body{font-size:16px}header{padding-top:32px}h1{font-size:2rem}nav{position:static}section{scroll-margin-top:8px}th,td{padding-right:12px}.meth>*:not(summary),.meth>.scroll{margin-left:0!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.controls{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>PROMPT: a health insurance model built on public data</h1>
+<p>PROMPT estimates what a policy would do to coverage, premiums, employer plans and federal spending for people under 65 in the United States. It runs on public data and published research. It isn't CBO's model, and CBO hasn't reviewed it.</p>
+<p>This report covers version 0.3.16, December 2026. The settings were locked as version 0.3.15; what's new is the set of policies it can run.</p>
+</header>
+<nav aria-label="Sections"><ul><li><a href="#policies">Policies</a></li><li><a href="#credits">Credits and CBO</a></li><li><a href="#history">Tests against history</a></li><li><a href="#public">Public option</a></li><li><a href="#m4a">Medicare for America</a></li><li><a href="#problems">Known problems</a></li><li><a href="#methods">Methods</a></li><li><a href="#run">Run it</a></li></ul></nav>
+<main>
+<section id="policies">
+<h2>Nine policies, three of them ready to cite</h2>
+<p>The credits and work requirements results can be cited. The other six are drafts, and their numbers will move. Don't rank them against each other: they assume different employer responses, and their ranges mean different things.</p>
+{{POLICY_TABLE}}
+<p class="note">Change from current law. 2026 population and dollars. For the two public options, the range is whether private insurers match a quarter of the public plan's price advantage or none of it. For Medicare for America, it covers firms' choices and how much workers like the public plan; its +25 million assumes everyone uninsured is enrolled, and its cost is before state payments.</p>
+<h3>How each one was modeled</h3>
+{{POLICY_DETAIL}}
+</section>
+
+<section id="credits">
+<h2>Permanent credits: close to CBO on coverage, high on cost</h2>
+<p>Over fiscal years 2027 to 2035 the model puts the cost at ${{TEN_FULL}} billion, or ${{TEN_GRAD}} billion if employers adjust gradually. CBO has ${{TEN_CBO}} billion. The gap grows over time.</p>
+<figure>
+<figcaption><b id="ten-cap">Permanent enhanced credits, by fiscal year</b><span id="ten-sub">Net federal cost, billions of dollars</span></figcaption>
+<div class="controls"><fieldset id="ten-metric"><legend>Show</legend></fieldset></div>
+<div class="chart" id="ten-chart"></div><p class="read" id="ten-read" aria-live="polite"></p>
+</figure>
+<p class="note">Marketplace and Medicaid trends follow CBO's baseline by construction. CBO figures are from September 2025 (publication 61734).</p>
+<details class="data"><summary>Net cost by year, as a table</summary>{{TEN_TABLE}}</details>
+</section>
+
+<section id="history">
+<h2>It passes one of three tests against history</h2>
+<p>These compare the model with things that happened. We'd seen the outcomes before setting this version, so a pass is weaker evidence than a forecast. Forecasts for 2027 were frozen on December 11, 2026.</p>
+<figure>
+<figcaption><b>Change in enrollment: acceptance bands and model</b><span>Percent. The gray bar is the acceptance band, the range that counts as a pass; the dot is the model. The last two are Marketplace enrollment.</span></figcaption>
+<div class="chart" id="back-chart"></div>
+</figure>
+<details class="data"><summary>The same results as a table</summary>{{BACK_TABLE}}</details>
+</section>
+
+<section id="public">
+<h2>A public option: employers matter more for coverage than for the budget</h2>
+<p>Firms don't react to a new policy all at once. This shows each version with employer offers fixed, after 1, 5 and 10 years of gradual adjustment, and with the full response.</p>
+<figure>
+<figcaption><b>Generic public option and the CHOICE Act</b><span id="po-sub"></span></figcaption>
+<div class="controls"><fieldset id="po-metric"><legend>Show</legend></fieldset><fieldset id="po-rho"><legend>Private insurers</legend></fieldset></div>
+<div class="chart" id="po-chart"></div><p class="read" id="po-read" aria-live="polite"></p>
+</figure>
+<p class="note">Draft. "Year 10" is ten years of adjustment on the 2026 population, not a budget projection. The adjustment rate comes from ordinary changes in firms' offers and may be too slow for a lasting policy.</p>
+<details class="data"><summary>CHOICE Act figures as a table</summary>{{PO_TABLE}}</details>
+</section>
+
+<section id="m4a">
+<h2>Medicare for America: firms move coverage far more than cost</h2>
+<p>Employer coverage falls from {{ESI_BEFORE}} million people to somewhere between {{ESI_HI}} million and {{ESI_LO}} million. The net new federal cost stays between ${{M4A_LO}} billion and ${{M4A_HI}} billion a year, because premiums, the 8% payroll charge and taxes on higher wages offset most of what firms stop paying. Changing one assumption at a time widens that to ${{SENS_LO}} billion to ${{SENS_HI}} billion.</p>
+<figure>
+<figcaption><b>What happens under each rule for firms</b><span>People under 65, one year, 2026 dollars, before state payments. Select a rule to see its budget.</span></figcaption>
+<div class="controls"><fieldset id="m4-pref"><legend>Workers' view of the public plan</legend></fieldset><fieldset id="m4-rule"><legend>Firms</legend></fieldset></div>
+<div class="chart" id="m4-chart"></div>
+<div id="m4-lines"></div>
+</figure>
+<p class="note">Draft. These are cost rules, not predictions: firms ignore hiring and retention, and workers switch at no cost. "Like the Marketplace" gives the public plan each household's calibrated Marketplace value; "like their own plan" gives it their employer plan's value.</p>
+<details class="data"><summary>All eight cases as a table</summary>{{M4A_TABLE}}</details>
+</section>
+
+<section id="problems">
+<h2>Known problems</h2>
+<ul>
+<li><b>Credits cost too much.</b> The estimated average credit per new enrollee is higher than CBO's, though the years compared differ.</li>
+<li><b>Premiums respond too little.</b> The benchmark falls 3.4% under permanent credits in one year; CBO's average is 7.6%.</li>
+<li><b>Two history tests fail,</b> silver loading by a wide margin.</li>
+<li><b>Employers' response to a better outside option is untested.</b> The evidence behind it is about the price of offering coverage, and public data can't settle the question.</li>
+<li><b>The poorest buyers stop noticing price.</b> A $1,000 floor on spending affects 1.61 million single buyers.</li>
+</ul>
+<p>The full list is in the <a href="docs/v0315_release.md">release note</a>.</p>
+</section>
+
+<section id="methods">
+<h2>Methods</h2>
+<p>This is the complete methods document, with equations, parameters and where each step lives in the code. Open the sections you need.</p>
+<div class="controls ui"><button type="button" id="open-all">Open all sections</button><button type="button" id="close-all">Close all sections</button></div>
+{{METHODS}}
+</section>
+
+<section id="run">
+<h2>Run it</h2>
+<p>The code is in R. From the top folder, this scores the three policies that can be cited. It needs the population files in <code>data/processed/</code>, which aren't in the repository yet; a script to fetch or rebuild them is planned for version 0.3.18.</p>
+<pre><code>OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R \
+  --policy=eptc_perm,eptc_temp,pl119_wr_rd \
+  --config=choice_model/config/v0315_literature.R \
+  --out=choice_model/output/v0315_scores.csv \
+  --rds-dir=choice_model/output/v0315_scores</code></pre>
+<p>Commands for the other policies are in <a href="docs/v0315_policies.md">what the model covers</a>.</p>
+</section>
+</main>
+<footer class="note">Mike Konczal. Built by <code>report/build_report.R</code> from the saved results in <code>results/</code>.</footer>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const C={ink:'#16191d',muted:'#4e5c5e',grid:'#e6eeee',teal:'#0f5c66',amber:'#d55e00',base:'#8b95a0'};
+const minus=s=>String(s).replace('-','\u2212'),fmt=(v,d)=>minus((+v.toFixed(d)).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})),sgn=(v,d)=>(+v.toFixed(d)>0?'+':'')+fmt(v,d);
+const usd=(v,d,s)=>{const r=+v.toFixed(d);return (r<0?'\u2212':(s&&r>0?'+':''))+'$'+Math.abs(r).toFixed(d)+'B'};
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function svg(box,h,label){box.textContent='';const w=Math.max(280,box.clientWidth),s=el(box,'svg',{viewBox:`0 0 ${w} ${h}`,height:h,role:'img','aria-label':label});return [s,w]}
+function choose(id,opts,get,set){const f=$(id);opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o[1];b.setAttribute('aria-pressed',get()===o[0]);b.onclick=()=>{set(o[0]);f.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};f.appendChild(b)})}
+function ticks(lo,hi,n){const r=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(r))),s=[1,2,2.5,5,10].map(x=>x*m).find(x=>x>=r),o=[];for(let v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)o.push(Math.abs(v)<1e-9?0:v);return o}
+// Lines with labels at the right end; hover, tap or arrow keys read out one column.
+function lines(box,read,xs,ser,f,label,xword){
+  const h=360,[s,w]=svg(box,h,label),narrow=w<560,m={l:52,r:narrow?16:170,t:narrow?14+ser.length*20:16,b:34},vals=ser.flatMap(d=>d.v).filter(v=>v!=null);
+  let lo=Math.min(0,...vals),hi=Math.max(0,...vals);const tk=ticks(lo,hi,5),step=tk[1]-tk[0];if(lo<0)lo=Math.min(lo,Math.floor(lo/step)*step);if(hi>0)hi=Math.ceil(hi/step)*step;
+  const X=i=>m.l+(w-m.l-m.r)*(xs.length===1?.5:i/(xs.length-1)),Y=v=>m.t+(h-m.t-m.b)*(hi-v)/(hi-lo||1);
+  const tv=ticks(lo,hi,5),ts=tv[1]-tv[0],td=[0,1,2,3].find(k=>Math.abs(ts*10**k-Math.round(ts*10**k))<1e-6)??3;
+  tv.forEach(v=>{el(s,'line',{x1:m.l,x2:w-m.r,y1:Y(v),y2:Y(v),stroke:v===0?C.ink:C.grid});el(s,'text',{x:m.l-8,y:Y(v)+5,'text-anchor':'end',fill:C.muted},f(v,td).replace('M',''))});
+  xs.forEach((x,i)=>{if(narrow&&xs.length>6&&i%2)return;const t=narrow&&String(x).length>7?(x==='Offers fixed'?'Fixed':String(x).split(' ')[0]):x;el(s,'text',{x:X(i),y:h-10,'text-anchor':i===0&&xs.length<6?'start':i===xs.length-1&&narrow?'end':'middle',fill:C.muted},t)});
+  const cur=el(s,'line',{y1:m.t,y2:h-m.b,stroke:C.base,visibility:'hidden'});
+  const ends=ser.map(d=>({d,y:Y(d.v[d.v.length-1])})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<18)ends[i].y=ends[i-1].y+18;
+  ser.forEach((d,j)=>{el(s,'path',{d:d.v.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(''),fill:'none',stroke:d.c,'stroke-width':3,'stroke-dasharray':d.dash||'none'});d.v.forEach((v,i)=>el(s,'circle',{cx:X(i),cy:Y(v),r:4,fill:d.c}));if(narrow){el(s,'line',{x1:m.l,x2:m.l+22,y1:10+j*20,y2:10+j*20,stroke:d.c,'stroke-width':3,'stroke-dasharray':d.dash||'none'});el(s,'text',{x:m.l+30,y:15+j*20,fill:C.ink},d.n)}});
+  if(!narrow)ends.forEach(e=>el(s,'text',{x:w-m.r+12,y:e.y+5,fill:C.ink,'font-weight':500},e.d.n));
+  let at=xs.length-1;const show=i=>{at=i;cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('visibility','visible');read.textContent=(xword||'')+xs[i]+': '+ser.map(d=>d.n+' '+f(d.v[i],1)).join('; ')+'.'};
+  const hit=el(s,'rect',{x:m.l-10,y:m.t,width:w-m.l-m.r+20,height:h-m.t-m.b,fill:'transparent',tabindex:0,'aria-label':'Read values with the left and right arrow keys'});
+  hit.onpointermove=hit.onpointerdown=e=>{const r=s.getBoundingClientRect(),x=(e.clientX-r.left)*w/r.width;show(Math.max(0,Math.min(xs.length-1,Math.round((x-m.l)/(w-m.l-m.r)*(xs.length-1)))))};
+  hit.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(Math.max(0,Math.min(xs.length-1,at+(e.key==='ArrowLeft'?-1:1))))}};show(at)}
+const st={ten:'net',po:'net',rho:0.25,pref:'Neutral',rule:'No firm drops'};
+function drawTen(){const m=D.ten[st.ten],f=st.ten==='net'?(v,d)=>usd(v,d):(v,d)=>fmt(v,d)+(d?'M':'');$('ten-sub').textContent=st.ten==='net'?'Net federal cost, billions of dollars':'More people insured, millions';const yr=st.ten==='net'?'fiscal year':'calendar year';$('ten-cap').textContent='Permanent enhanced credits, by '+yr;
+  lines($('ten-chart'),$('ten-read'),D.ten.year,[{n:'Full response',v:m.full,c:C.teal},{n:'Gradual response',v:m.gradual,c:C.amber},{n:'CBO',v:m.cbo,c:C.base,dash:'7 5'}],f,'Permanent enhanced credits by '+yr+', model and CBO')}
+function drawPo(){const g=p=>D.po.find(x=>x.policy===p&&x.rho===st.rho),a=g('choice'),b=g('generic'),f=st.po==='net'?(v,d)=>usd(v,d,true):(v,d)=>sgn(v,d)+(d?'M':'');
+  $('po-sub').textContent={net:'Change in net federal cost, billions of 2026 dollars',employer:'Change in people with employer coverage, millions',insured:'Change in people insured, millions'}[st.po];
+  const steps=a.step.filter(k=>b.step.includes(k)),pick=o=>steps.map(k=>o[st.po][o.step.indexOf(k)]);
+  lines($('po-chart'),$('po-read'),steps,[{n:'CHOICE Act',v:pick(a),c:C.teal},{n:'Generic option',v:pick(b),c:C.amber}],f,'Public option results as employers respond')}
+function drawBack(){const R=D.back,box=$('back-chart'),rowh=88,h=R.length*rowh+30,[s,w]=svg(box,h,'Acceptance bands and model results for three past episodes');const lo=-60,hi=60,X=v=>14+(w-60)*(v-lo)/(hi-lo);
+  [-60,-40,-20,0,20,40,60].forEach(v=>{el(s,'line',{x1:X(v),x2:X(v),y1:26,y2:h-26,stroke:v===0?C.ink:C.grid});el(s,'text',{x:X(v),y:h-6,'text-anchor':'middle',fill:C.muted},minus(v)+'%')});
+  R.forEach((r,i)=>{const y=i*rowh+18,t='Model '+sgn(r.model,1)+'%, '+(r.ok?'inside the band':'outside the band');el(s,'rect',{x:0,y:y-16,width:w,height:44,fill:'#fff'});el(s,'text',{x:0,y:y,fill:C.ink,'font-weight':500},r.n);el(s,'text',{x:0,y:y+20,fill:C.muted},t);
+    el(s,'rect',{x:X(r.lo),y:y+34,width:X(r.hi)-X(r.lo),height:16,fill:C.base});el(s,'circle',{cx:X(r.model),cy:y+42,r:8,fill:r.ok?C.teal:C.amber,stroke:'#fff','stroke-width':2})})}
+const rules=['No firm drops','Drops if it saves 25%','Drops if it saves 10%','Drops if it saves anything'];
+function drawM4(){const R=rules.map(k=>D.m4a.find(x=>x.preference===st.pref&&x.employers===k)),box=$('m4-chart');const probe=box.clientWidth,two=probe>=700,rowh=52,ph=rules.length*rowh+34,h=two?ph:2*ph+16,[s,w]=svg(box,h,'Employer coverage and net federal cost under four rules for firms');
+  const panel=(x0,y0,pw,title,get,max,f,ref)=>{el(s,'text',{x:x0,y:y0+14,fill:C.ink,'font-weight':600},title);const X=v=>x0+(pw-64)*v/max;R.forEach((r,i)=>{const y=y0+30+i*rowh,on=r.employers===st.rule,g=el(s,'g',{style:'cursor:pointer'});g.onclick=()=>{st.rule=r.employers;$('m4-rule').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',rules[j]===st.rule));drawM4()};
+      el(g,'rect',{x:x0,y:y-4,width:pw,height:rowh-4,fill:'transparent'});el(g,'text',{x:x0,y:y+10,fill:C.ink,'font-weight':on?600:400},r.employers);el(g,'rect',{x:x0,y:y+16,width:Math.max(1,X(get(r))-x0),height:18,fill:on?C.teal:C.base});el(g,'text',{x:X(get(r))+8,y:y+30,fill:C.ink,'font-weight':on?600:400},f(get(r)))})};
+  const pw=two?(w-48)/2:w;panel(0,0,pw,`Employer coverage, millions (${fmt(R[0].before,0)} today)`,r=>r.after,R[0].before,v=>fmt(v,0));panel(two?pw+48:0,two?0:ph+16,pw,'Net new federal cost, $ billions',r=>r.net,300,v=>fmt(v,0));
+  const r=R.find(x=>x.employers===st.rule),L=[['Public plan, with administration',r.plan],['Household premiums',-r.premium],['Employer contributions',-(r.contributions+r.excess)],['8% payroll charge',-r.charge],['Tax on higher wages',-r.tax],['Federal programs that end',-r.ended]];
+  $('m4-lines').innerHTML='<div class="scroll"><table><thead><tr><th>Budget: '+r.employers.toLowerCase()+'</th><th class="n">$ billions</th></tr></thead><tbody>'+L.map(x=>'<tr><th scope="row">'+x[0]+'</th><td class="n">'+sgn(x[1],0)+'</td></tr>').join('')+'<tr><th scope="row"><b>Net new federal cost</b></th><td class="n"><b>'+sgn(r.net,0)+'</b></td></tr></tbody></table></div>'}
+function draw(){drawTen();drawBack();drawPo();drawM4()}
+choose('ten-metric',[['net','Net cost'],['insured','People insured']],()=>st.ten,v=>st.ten=v);
+choose('po-metric',[['net','Net cost'],['employer','Employer coverage'],['insured','People insured']],()=>st.po,v=>st.po=v);
+choose('po-rho',[[0.25,'Match a quarter'],[0,"Don't respond"]],()=>st.rho,v=>st.rho=v);
+choose('m4-pref',[['Neutral','Like their own plan'],['Marketplace value','Like the Marketplace']],()=>st.pref,v=>st.pref=v);
+choose('m4-rule',rules.map(r=>[r,r.replace('Drops if it saves','Drop to save').replace('No firm drops','None drop')]),()=>st.rule,v=>st.rule=v);
+$('open-all').onclick=()=>document.querySelectorAll('.meth').forEach(d=>d.open=true);$('close-all').onclick=()=>document.querySelectorAll('.meth').forEach(d=>d.open=false);
+const jump=()=>{const t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){const d=t.closest('details');if(d)d.open=true;t.scrollIntoView()}};addEventListener('hashchange',jump);
+let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(draw,120)});draw();jump();if(document.fonts)document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>

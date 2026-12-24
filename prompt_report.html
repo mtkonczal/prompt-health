@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROMPT v0.3.16: results and methods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+:root{--bg:#fff;--wash:#f2f6f6;--ink:#16191d;--muted:#4e5c5e;--rule:#d2dfe0;--accent:#0f5c66;--c2:#d55e00;--c3:#e0a81e;--base:#8b95a0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Libre Caslon Text",Georgia,serif}
+main,header{max-width:960px;margin:0 auto;padding:0 24px}
+header{padding-top:56px}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:2.5rem;margin:0 0 16px}
+h2{font-size:1.75rem;margin:0 0 12px}
+h3{font-size:1.25rem;margin:32px 0 8px}
+p,ul,ol{max-width:680px;margin:0 0 16px}
+section{padding:56px 0 0;scroll-margin-top:56px}
+a{color:var(--accent)}
+nav{position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--rule);margin-top:24px}
+nav ul{max-width:960px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:4px 24px;list-style:none;font:500 15px/1.5 Jost,Helvetica,Arial,sans-serif}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.ui,figure,table,summary,label,button{font-family:Jost,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+figure{margin:28px 0 8px}
+figcaption{margin-bottom:12px}
+figcaption b{display:block;font-size:1.15rem;font-weight:600;line-height:1.35}
+figcaption span{color:var(--muted);font-size:15px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0 0 8px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+legend{float:left;padding:0;margin-right:8px;color:var(--muted);font:500 15px Jost,Helvetica,Arial,sans-serif}
+button{font-size:15px;padding:6px 12px;min-height:36px;border:1px solid #8b95a0;border-radius:3px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--wash)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+.chart{width:100%;min-height:60px}
+.chart svg{display:block;width:100%;overflow:visible;font:14px Jost,Helvetica,Arial,sans-serif}
+.read{min-height:1.6em;font:15px/1.6 Jost,Helvetica,Arial,sans-serif;color:var(--ink);max-width:none;margin:4px 0 0}
+.note{font:15px/1.5 Jost,Helvetica,Arial,sans-serif;color:var(--muted);max-width:760px}
+.scroll{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.4;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+th,td{text-align:left;padding:8px 14px 8px 0;vertical-align:top}
+thead th{font-weight:600;border-bottom:1px solid var(--ink);vertical-align:bottom}
+tbody th{font-weight:500}
+.n{text-align:right;white-space:nowrap}thead .n{white-space:normal}
+details{max-width:960px}
+summary{cursor:pointer;font-weight:500;font-size:17px;padding:8px 0;color:var(--accent)}
+details[open]>summary{color:var(--ink)}
+details.data summary{font-size:15px}
+.meth h3{margin-top:24px}.meth>*:not(summary):not(.scroll){margin-left:20px}.meth>.scroll{margin-left:20px}
+.meth{scroll-margin-top:60px}
+code{font-size:.86em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--wash);padding:14px;font-size:14px;line-height:1.5}pre code{overflow-wrap:normal}
+math{font-size:1.05em}.meth p,.meth li{overflow-x:auto;overflow-y:hidden}math[display=block]{overflow-x:auto;padding:6px 0}
+footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
+@media(max-width:640px){body{font-size:16px}header{padding-top:32px}h1{font-size:2rem}nav{position:static}section{scroll-margin-top:8px}th,td{padding-right:12px}.meth>*:not(summary),.meth>.scroll{margin-left:0!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.controls{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>PROMPT: a health insurance model built on public data</h1>
+<p>PROMPT estimates what a policy would do to coverage, premiums, employer plans and federal spending for people under 65 in the United States. It runs on public data and published research. It isn't CBO's model, and CBO hasn't reviewed it.</p>
+<p>This report covers version 0.3.16, December 2026. The settings were locked as version 0.3.15; what's new is the set of policies it can run.</p>
+</header>
+<nav aria-label="Sections"><ul><li><a href="#policies">Policies</a></li><li><a href="#credits">Credits and CBO</a></li><li><a href="#history">Tests against history</a></li><li><a href="#public">Public option</a></li><li><a href="#m4a">Medicare for America</a></li><li><a href="#problems">Known problems</a></li><li><a href="#methods">Methods</a></li><li><a href="#run">Run it</a></li></ul></nav>
+<main>
+<section id="policies">
+<h2>Nine policies, three of them ready to cite</h2>
+<p>The credits and work requirements results can be cited. The other six are drafts, and their numbers will move. Don't rank them against each other: they assume different employer responses, and their ranges mean different things.</p>
+<div class='scroll'><table><thead><tr><th>Policy</th><th class='n'>Insured (millions)</th><th class='n'>Employer coverage (millions)</th><th class='n'>Net federal cost, one year ($ billions)</th><th>Employer response</th><th>Status</th></tr></thead><tbody><tr><th scope='row'>Permanent enhanced credits</th><td class='n'>+3.15</td><td class='n'>−3.5</td><td class='n'>+41.3</td><td>Full</td><td>Can be cited</td></tr><tr><th scope='row'>Temporary enhanced credits</th><td class='n'>+3.45</td><td class='n'>−1.9</td><td class='n'>+39.4</td><td>Reduced, because the policy is temporary</td><td>Can be cited</td></tr><tr><th scope='row'>Medicaid work requirements and six-month reviews</th><td class='n'>−5.3</td><td class='n'>+0.2</td><td class='n'>−57.6</td><td>Full</td><td>Can be cited</td></tr><tr><th scope='row'>Generic public option</th><td class='n'>+1.7 to +2.4</td><td class='n'>−2.7 to −2.6</td><td class='n'>−17.3 to −8.5</td><td>Gradual, year 10</td><td>Draft</td></tr><tr><th scope='row'>Affordable CHOICE Act</th><td class='n'>+2.1 to +2.7</td><td class='n'>−2.6 to −2.4</td><td class='n'>−20.2 to −9.5</td><td>Gradual, year 10</td><td>Draft</td></tr><tr><th scope='row'>Medicare for America, under 65</th><td class='n'>+25</td><td class='n'>−114 to −34</td><td class='n'>+212 to +284</td><td>From no firm dropping to every firm that saves</td><td>Draft</td></tr><tr><th scope='row'>Individual mandate, full penalty</th><td class='n'>+4.5</td><td class='n'>+2.7</td><td class='n'>+5.6</td><td>Full</td><td>Draft</td></tr><tr><th scope='row'>Medicare buy-in, ages 50 to 64</th><td class='n'>+1.2</td><td class='n'>−1.7</td><td class='n'>+7.5</td><td>Full</td><td>Draft</td></tr><tr><th scope='row'>MediKids, under 26</th><td class='n'>+3.6</td><td class='n'>−3.3</td><td class='n'>+33</td><td>None</td><td>Draft</td></tr></tbody></table></div>
+<p class="note">Change from current law. 2026 population and dollars. For the two public options, the range is whether private insurers match a quarter of the public plan's price advantage or none of it. For Medicare for America, it covers firms' choices and how much workers like the public plan; its +25 million assumes everyone uninsured is enrolled, and its cost is before state payments.</p>
+<h3>How each one was modeled</h3>
+<details class='pol'><summary>Permanent enhanced credits</summary><p>Makes the 2021 to 2025 credits permanent. The credit schedule changes, premiums settle again, and employers respond.</p><p><b>Outside estimates.</b> CBO: $326 billion over 2027 to 2035, against $462 billion here. Coverage is close: 3.5 million more insured in 2027, against 3.4 million.</p><p><b>Main weakness.</b> Costs about 40% more than CBO's estimate. The estimated average credit per new enrollee is higher, though the years compared differ. With employer offers held fixed, most of that gap is above 400% of poverty.</p></details>
+<details class='pol'><summary>Temporary enhanced credits</summary><p>The same credits for three years. The model reduces the employer response because the extension lasts three years.</p><p><b>Outside estimates.</b> CBO, for credits through 2028: employer coverage 2.1 million lower in 2028.</p><p><b>Main weakness.</b> One-year result only on this page.</p></details>
+<details class='pol'><summary>Medicaid work requirements and six-month reviews</summary><p>Adults who fail an hours or earnings test lose Medicaid, along with an equal number who qualify but lose it over paperwork. Separately, six-month reviews remove 10% of expansion enrollees.</p><p><b>Outside estimates.</b> CBO: 6.0 million fewer insured, summed from its parts. This isn't an independent test, because the 10% rate comes from CBO.</p><p><b>Main weakness.</b> An annual survey misses month-to-month swings in hours.</p></details>
+<details class='pol'><summary>Generic public option</summary><p>A public plan at each metal tier that pays hospitals 125% and doctors 110% of Medicare rates, sold on and off the exchange.</p><p><b>Outside estimates.</b> RAND 2020, exchange plans only: 0.1 to 1.2 million more insured and 0.1 to 0.4 million fewer with employer coverage.</p><p><b>Main weakness.</b> Employer losses are several times RAND's, even with offers held fixed.</p></details>
+<details class='pol'><summary>Affordable CHOICE Act</summary><p>A public plan that pays Medicare rates and is sold only on the exchange, following S. 3599.</p><p><b>Outside estimates.</b> RAND 2020: 0.1 to 1.2 million more insured and 0.1 to 0.4 million fewer with employer coverage. RAND ties credits to the public plan's price and the bill doesn't.</p><p><b>Main weakness.</b> The savings depend more on three modeling choices than on the bill's own details.</p></details>
+<details class='pol'><summary>Medicare for America, under 65</summary><p>A public plan replaces Medicaid, CHIP and individual coverage, enrolls the uninsured, and is open to workers with job coverage. Large firms offer coverage or pay 8% of payroll, following H.R. 10924.</p><p><b>Outside estimates.</b> Avalere 2019, for a similar plan in 2031: employer coverage down 21%. Ours falls 21% to 70%.</p><p><b>Main weakness.</b> Leaves out long-term care, spending on people under 65 now on Medicare, and any cost of switching plans. Cost is before state payments.</p></details>
+<details class='pol'><summary>Individual mandate, full penalty</summary><p>Brings back the 2018 penalty in 2026 dollars, as a cost of being uninsured.</p><p><b>Outside estimates.</b> CBO, November 2017: ending it leaves 4 million more uninsured in the first year and 13 million by 2027. CBO later lowered that.</p><p><b>Main weakness.</b> Premiums hardly move, though CBO expected them to be about 10% higher without a mandate.</p></details>
+<details class='pol'><summary>Medicare buy-in, ages 50 to 64</summary><p>Sells traditional Medicare to people 50 to 64 in its own risk pool.</p><p><b>Outside estimates.</b> RAND 2019: 0 to 1.0 million more insured. Urban 2021: 0.07 million more, at $0.1 billion.</p><p><b>Main weakness.</b> Lacks the bill's cost-sharing help for low incomes. Supplemental coverage flips its effect on premiums.</p></details>
+<details class='pol'><summary>MediKids, under 26</summary><p>Opens Medicaid to everyone under 26. Sign-up rates come from published studies, not from the model.</p><p><b>Outside estimates.</b> We found no outside score.</p><p><b>Main weakness.</b> The sign-up assumption decides the result: $11 billion to $46 billion.</p></details>
+</section>
+
+<section id="credits">
+<h2>Permanent credits: close to CBO on coverage, high on cost</h2>
+<p>Over fiscal years 2027 to 2035 the model puts the cost at $462 billion, or $442 billion if employers adjust gradually. CBO has $326 billion. The gap grows over time.</p>
+<figure>
+<figcaption><b id="ten-cap">Permanent enhanced credits, by fiscal year</b><span id="ten-sub">Net federal cost, billions of dollars</span></figcaption>
+<div class="controls"><fieldset id="ten-metric"><legend>Show</legend></fieldset></div>
+<div class="chart" id="ten-chart"></div><p class="read" id="ten-read" aria-live="polite"></p>
+</figure>
+<p class="note">Marketplace and Medicaid trends follow CBO's baseline by construction. CBO figures are from September 2025 (publication 61734).</p>
+<details class="data"><summary>Net cost by year, as a table</summary><div class='scroll'><table><thead><tr><th>Fiscal year</th><th class='n'>Full response</th><th class='n'>Gradual response</th><th class='n'>CBO</th></tr></thead><tbody><tr><th scope='row'>2027</th><td class='n'>40.3</td><td class='n'>38.1</td><td class='n'>31.9</td></tr><tr><th scope='row'>2028</th><td class='n'>40.9</td><td class='n'>39.4</td><td class='n'>30.4</td></tr><tr><th scope='row'>2029</th><td class='n'>43.7</td><td class='n'>42.1</td><td class='n'>31.2</td></tr><tr><th scope='row'>2030</th><td class='n'>46.7</td><td class='n'>44.8</td><td class='n'>32.8</td></tr><tr><th scope='row'>2031</th><td class='n'>50.8</td><td class='n'>48.5</td><td class='n'>35.1</td></tr><tr><th scope='row'>2032</th><td class='n'>54.4</td><td class='n'>51.7</td><td class='n'>38.8</td></tr><tr><th scope='row'>2033</th><td class='n'>58.1</td><td class='n'>55.4</td><td class='n'>40.3</td></tr><tr><th scope='row'>2034</th><td class='n'>61.7</td><td class='n'>58.8</td><td class='n'>42.0</td></tr><tr><th scope='row'>2035</th><td class='n'>65.8</td><td class='n'>62.7</td><td class='n'>43.9</td></tr><tr><th scope='row'>Total</th><td class='n'>462</td><td class='n'>442</td><td class='n'>326</td></tr></tbody></table></div></details>
+</section>
+
+<section id="history">
+<h2>It passes one of three tests against history</h2>
+<p>These compare the model with things that happened. We'd seen the outcomes before setting this version, so a pass is weaker evidence than a forecast. Forecasts for 2027 were frozen on December 11, 2026.</p>
+<figure>
+<figcaption><b>Change in enrollment: acceptance bands and model</b><span>Percent. The gray bar is the acceptance band, the range that counts as a pass; the dot is the model. The last two are Marketplace enrollment.</span></figcaption>
+<div class="chart" id="back-chart"></div>
+</figure>
+<details class="data"><summary>The same results as a table</summary><div class='scroll'><table><thead><tr><th>Episode</th><th class='n'>Acceptance band (%)</th><th class='n'>Model (%)</th><th>Result</th></tr></thead><tbody><tr><th scope='row'>Credits expire: whole individual market</th><td class='n'>−22 to −10</td><td class='n'>−21.2</td><td>Pass</td></tr><tr><th scope='row'>Credits expire: above 400% of poverty</th><td class='n'>−55 to −35</td><td class='n'>−28.6</td><td>Fail</td></tr><tr><th scope='row'>Silver loading, 2018: 250 to 400% of poverty</th><td class='n'>+8 to +14</td><td class='n'>+47.5</td><td>Fail</td></tr></tbody></table></div></details>
+</section>
+
+<section id="public">
+<h2>A public option: employers matter more for coverage than for the budget</h2>
+<p>Firms don't react to a new policy all at once. This shows each version with employer offers fixed, after 1, 5 and 10 years of gradual adjustment, and with the full response.</p>
+<figure>
+<figcaption><b>Generic public option and the CHOICE Act</b><span id="po-sub"></span></figcaption>
+<div class="controls"><fieldset id="po-metric"><legend>Show</legend></fieldset><fieldset id="po-rho"><legend>Private insurers</legend></fieldset></div>
+<div class="chart" id="po-chart"></div><p class="read" id="po-read" aria-live="polite"></p>
+</figure>
+<p class="note">Draft. "Year 10" is ten years of adjustment on the 2026 population, not a budget projection. The adjustment rate comes from ordinary changes in firms' offers and may be too slow for a lasting policy.</p>
+<details class="data"><summary>CHOICE Act figures as a table</summary><div class='scroll'><table><thead><tr><th>CHOICE Act, insurers match a quarter</th><th class='n'>Insured (millions)</th><th class='n'>Employer coverage (millions)</th><th class='n'>Net federal cost ($ billions)</th></tr></thead><tbody><tr><th scope='row'>Offers fixed</th><td class='n'>+2.4</td><td class='n'>−1.5</td><td class='n'>−18.1</td></tr><tr><th scope='row'>Year 1</th><td class='n'>+2.4</td><td class='n'>−1.6</td><td class='n'>−18.4</td></tr><tr><th scope='row'>Year 5</th><td class='n'>+2.2</td><td class='n'>−2.1</td><td class='n'>−19.4</td></tr><tr><th scope='row'>Year 10</th><td class='n'>+2.1</td><td class='n'>−2.6</td><td class='n'>−20.2</td></tr><tr><th scope='row'>Full response</th><td class='n'>+1.9</td><td class='n'>−3.7</td><td class='n'>−22.3</td></tr></tbody></table></div></details>
+</section>
+
+<section id="m4a">
+<h2>Medicare for America: firms move coverage far more than cost</h2>
+<p>Employer coverage falls from 163 million people to somewhere between 129 million and 50 million. The net new federal cost stays between $212 billion and $284 billion a year, because premiums, the 8% payroll charge and taxes on higher wages offset most of what firms stop paying. Changing one assumption at a time widens that to $190 billion to $290 billion.</p>
+<figure>
+<figcaption><b>What happens under each rule for firms</b><span>People under 65, one year, 2026 dollars, before state payments. Select a rule to see its budget.</span></figcaption>
+<div class="controls"><fieldset id="m4-pref"><legend>Workers' view of the public plan</legend></fieldset><fieldset id="m4-rule"><legend>Firms</legend></fieldset></div>
+<div class="chart" id="m4-chart"></div>
+<div id="m4-lines"></div>
+</figure>
+<p class="note">Draft. These are cost rules, not predictions: firms ignore hiring and retention, and workers switch at no cost. "Like the Marketplace" gives the public plan each household's calibrated Marketplace value; "like their own plan" gives it their employer plan's value.</p>
+<details class="data"><summary>All eight cases as a table</summary><div class='scroll'><table><thead><tr><th>Case</th><th class='n'>Employer coverage after (millions)</th><th class='n'>On the public plan, not counting people already on Medicare (millions)</th><th class='n'>Net new federal cost ($ billions)</th></tr></thead><tbody><tr><th scope='row'>Marketplace value: no firm drops</th><td class='n'>129</td><td class='n'>134</td><td class='n'>212</td></tr><tr><th scope='row'>Marketplace value: drops if it saves 25%</th><td class='n'>87</td><td class='n'>176</td><td class='n'>275</td></tr><tr><th scope='row'>Marketplace value: drops if it saves 10%</th><td class='n'>73</td><td class='n'>189</td><td class='n'>259</td></tr><tr><th scope='row'>Marketplace value: drops if it saves anything</th><td class='n'>66</td><td class='n'>197</td><td class='n'>237</td></tr><tr><th scope='row'>Neutral: no firm drops</th><td class='n'>94</td><td class='n'>168</td><td class='n'>237</td></tr><tr><th scope='row'>Neutral: drops if it saves 25%</th><td class='n'>64</td><td class='n'>198</td><td class='n'>284</td></tr><tr><th scope='row'>Neutral: drops if it saves 10%</th><td class='n'>55</td><td class='n'>207</td><td class='n'>267</td></tr><tr><th scope='row'>Neutral: drops if it saves anything</th><td class='n'>50</td><td class='n'>213</td><td class='n'>246</td></tr></tbody></table></div></details>
+</section>
+
+<section id="problems">
+<h2>Known problems</h2>
+<ul>
+<li><b>Credits cost too much.</b> The estimated average credit per new enrollee is higher than CBO's, though the years compared differ.</li>
+<li><b>Premiums respond too little.</b> The benchmark falls 3.4% under permanent credits in one year; CBO's average is 7.6%.</li>
+<li><b>Two history tests fail,</b> silver loading by a wide margin.</li>
+<li><b>Employers' response to a better outside option is untested.</b> The evidence behind it is about the price of offering coverage, and public data can't settle the question.</li>
+<li><b>The poorest buyers stop noticing price.</b> A $1,000 floor on spending affects 1.61 million single buyers.</li>
+</ul>
+<p>The full list is in the <a href="docs/v0315_release.md">release note</a>.</p>
+</section>
+
+<section id="methods">
+<h2>Methods</h2>
+<p>This is the complete methods document, with equations, parameters and where each step lives in the code. Open the sections you need.</p>
+<div class="controls ui"><button type="button" id="open-all">Open all sections</button><button type="button" id="close-all">Close all sections</button></div>
+
+<p>This describes the model as it runs today: the settings locked as Core v0.3.15 and the policy code added since. For results and known problems, see the <a href="docs/v0315_release.md">release note</a> and <a href="docs/v0315_policies.md">what the model covers</a>. It is written from the code. Where a statement rests on another document, the source is named. Anything not confirmed in code is marked “(unverified)”.</p>
+<p>Code references use the form <code>file.R: function()</code>. Unless noted, R files are in <code>choice_model/R/</code>. The settings are <code>choice_model/config/v0315_literature.R</code> (called <strong>L</strong> below), applied on top of the defaults in <code>00_params.R: cm_params()</code>. A companion file, <code>v0315_persistence.R</code>, holds the same values plus the gradual employer response (Section 8.6).</p>
+
+<details class='meth' id='what-prompt-is-and-is-not'><summary>1. What PROMPT is and is not</summary>
+
+<p>PROMPT is a microsimulation of health insurance coverage for the U.S. population under 65. It predicts, for each household unit in a survey file, the probability of choosing each available coverage alternative; solves for nongroup premiums that balance the individual-market risk pool; lets employers drop or add offers in response to a policy; and books the federal cost of premium tax credits (PTC), Medicaid/CHIP, and the tax exclusion for employer coverage. Two policies depart from this. MediKids enrollment is assumed from published sign-up rates, and Medicare for America has its own accounting and firm rules (Section 9).</p>
+<p>Its architecture follows CBO’s HISIM2 (the 2019 code release and the 2021 specification described in <code>hisim2_spec/</code>). It departs from HISIM2 in data, in several structural choices, and above all in calibration: no behavioral parameter in L is fit to a CBO policy score (Section 12).</p>
+<p><strong>Framing.</strong> Each scored policy is a comparison of two steady states in one year. The base year is 2026, calibrated once to observed coverage. A policy changes premiums, credits, eligibility, or offers; the model re-solves choices, premiums, and offers to a new equilibrium; the score is scenario minus base. There is no dynamics within the scored year, no enrollment inertia, and no lagged premium setting. The one exception is employers, who can be made to adjust gradually (Section 8.6). An older transition layer (<code>15_transition.R</code>) is disabled: its parameters were fit to a CBO path, so they were set to <code>NA</code>, and <code>transition = TRUE</code> stops.</p>
+<p><strong>Units.</strong></p>
+<ul>
+<li>Dollars are annual 2026 dollars. In projection years the model works in 2026 income-equivalent dollars, but the ten-year budget results are reported in each year’s current dollars (Section 11).</li>
+<li>Persons are reported in millions; fiscal lines in billions of dollars per year, deficit-increasing positive.</li>
+<li>Coverage is a point-in-time concept (CPS coverage at interview).</li>
+<li>Income is HIU disposable income for utility and tax-unit MAGI as a percent of the HHS poverty guideline for eligibility and credits.</li>
+</ul>
+<p><strong>Scope limits.</strong> People 65 and over are outside the choice model. Single-person HIUs aged 65+ are dropped from the singles file entirely (<code>03_singles_data.R: build_singles()</code>). Members 65+ of larger HIUs are held constant (<code>07_family_data.R: fm_member_held_constant()</code>). Several groups under 65 are also held at their observed coverage (Section 2.3).</p>
+
+</details>
+<details class='meth' id='population-and-data'><summary>2. Population and data</summary>
+
+<h3 id="the-base-file">2.1 The base file</h3>
+<p>The person file is <code>data/processed/base_file/asec2026_persons_v6_areas.rds</code>, built from the Census Bureau’s 2026 CPS ASEC public-use files. Income refers to tax year 2025. Coverage is measured at interview (February to April 2026). The build chain:</p>
+<p>The table follows file numbering. The build order differs: <code>build_v5.R</code> reweights (10) before the Medicaid adjustment (09) and the Marketplace adjustment (11), so the Medicaid targets apply to the reweighted population.</p>
+<div class='scroll'><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Code</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read, code coverage</td>
+<td><code>base_file/R/01_read_asec.R</code>, <code>02_coverage.R</code></td>
+<td>CBO coverage categories from the <code>NOW_*</code> items. Person weight <code>MARSUPWT / 100</code>. In v5+, people whose only coverage is IHS are recoded insured under “other” (D39b, <code>base_file/build_v5.R</code>).</td>
+</tr>
+<tr>
+<td>HIUs</td>
+<td><code>base_file/R/03_hiu.R</code></td>
+<td>Health insurance units (Section 2.2)</td>
+</tr>
+<tr>
+<td>Tax units</td>
+<td><code>base_file/R/05_tax_units.R</code>, <code>tax_units/</code></td>
+<td>R translation of CBO’s CPS tax-filing-unit model</td>
+</tr>
+<tr>
+<td>Legal status</td>
+<td><code>base_file/R/07_legal_status.R</code>, <code>R/legal_status/</code></td>
+<td>R translation of CBO’s legal-status model, raked to OHSS controls, seed 731</td>
+</tr>
+<tr>
+<td>Taxes and eligibility</td>
+<td><code>base_file/R/06_taxes_eligibility.R</code>, <code>policyengine/run_pe.py</code></td>
+<td>PolicyEngine-US 2.153.8 on CBO tax units (Section 2.4)</td>
+</tr>
+<tr>
+<td>Health spending</td>
+<td><code>base_file/R/08_health_spending.R</code>, <code>R/health_spending/</code></td>
+<td>16-state spending distribution per person (Section 2.5)</td>
+</tr>
+<tr>
+<td>Medicaid adjustment</td>
+<td><code>base_file/R/09_medicaid_adjust.R</code></td>
+<td>Imputes Medicaid to CBO levels (Section 2.6)</td>
+</tr>
+<tr>
+<td>Reweighting</td>
+<td><code>base_file/R/10_reweight.R</code></td>
+<td>CBO’s adjusted CPS weights, stage 1 only in v5/v6</td>
+</tr>
+<tr>
+<td>Marketplace adjustment</td>
+<td><code>base_file/R/11_marketplace_adjust.R</code></td>
+<td>Relabels off-exchange reporters and maps projected income to CMS (Section 2.6)</td>
+</tr>
+<tr>
+<td>Wealth</td>
+<td><code>base_file/R/12_wealth.R</code></td>
+<td>SCF 2022 net worth and liquid assets by predictive mean matching</td>
+</tr>
+<tr>
+<td>v6 spending reimputation</td>
+<td><code>base_file/build_v6.R</code></td>
+<td>Re-imputes spending on the reweighted file with no level scalar</td>
+</tr>
+<tr>
+<td>Rating areas</td>
+<td><code>choice_model/data_build/assign_rating_areas.R</code></td>
+<td>One seeded PY2026 rating area per HIU in the 30 HealthCare.gov states</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Weights.</strong> <code>base_file/build_v5.R</code> calls <code>reweight_to_cbo(..., stage2_ss_area = FALSE)</code>, and <code>build_v6.R</code> asserts that <code>wgt</code> equals <code>wgt_cbo_civ</code>. Base-year weights are therefore CBO’s published adjustment factors for the civilian noninstitutional population (by age, sex, detailed race and Hispanic origin; CBO 57059 “Adjusted CPS Weights”). They are not scaled to the Social Security area population. The gap to the SS-area total is saved as a bridge (<code>base_file/output/population_scope_bridge_v6.csv</code>).</p>
+<h3 id="health-insurance-units-and-member-types">2.2 Health insurance units and member types</h3>
+<p>An HIU is the set of people one family policy could cover (<code>base_file/R/03_hiu.R</code>):</p>
+<ul>
+<li>married couples share an HIU;</li>
+<li>children under 19 join a parent’s HIU, and minors with no parent present join the family reference person or householder;</li>
+<li>adults 19-25 living with a parent are their own HIU, flagged as nondependent children;</li>
+<li>unmarried partners are separate HIUs.</li>
+</ul>
+<p><code>hiu_member_type</code> is 1 (unmarried head), 2 (member of a married couple) or 3 (dependent child). HIUs of size 1 enter the singles model. HIUs of size 2+ enter the family model, with each member’s coverage tracked separately.</p>
+<h3 id="held-constant-people">2.3 Held-constant people</h3>
+<p>Some people keep their observed coverage in the core model’s scenarios and are excluded from choice, following CBO’s guide (pp. 5-6). In PROMPT these are (<code>03_singles_data.R: build_singles()</code>, <code>07_family_data.R: fm_member_held_constant()</code>):</p>
+<ul>
+<li>people with Medicare (under 65: disability or ESRD);</li>
+<li>people with military, VA or other coverage;</li>
+<li>employer coverage held as a dependent, for singles. This includes nondependent children on a parent’s plan;</li>
+<li>for family members, employer coverage from outside the home;</li>
+<li>adults with both Medicaid and employer coverage;</li>
+<li>people Medicaid-eligible through disability (PolicyEngine categories SSI, senior or disabled, working-disabled buy-in, medically needy);</li>
+<li>family members 65+.</li>
+</ul>
+<p>Held-constant people enter coverage totals at their observed status (<code>13_projection.R: proj_held()</code>). Held-constant Medicaid enrollees are priced in the ledger (Section 10) but do not move. Medicare for America is the exception: it moves people under 65 on Medicare to the public plan (Section 9).</p>
+<p>Nondependent children not on a parent’s plan are modeled as singles with no option to join the parent’s plan. The parent-plan option (“Route S”, <code>21_nondep_par.R</code>, <code>sg_par</code>) exists but is off in L.</p>
+<h3 id="taxes-magi-and-eligibility-policyengine">2.4 Taxes, MAGI and eligibility (PolicyEngine)</h3>
+<p>PolicyEngine-US computes 2025 taxes and 2026 eligibility on CBO tax units, with 2025 incomes not uprated (<code>base_file/policyengine/README.md</code>). The columns the choice model reads:</p>
+<div class='scroll'><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Column</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pe_aca_magi_2026</code>, <code>pe_aca_magi_fpl_pct</code></td>
+<td>Tax-unit MAGI and MAGI as % of the 2025 HHS guideline (the guideline in force for 2026 coverage). Checked at load by <code>00_params.R: cm_check_pov_guideline()</code>.</td>
+</tr>
+<tr>
+<td><code>pe_disposable_income_hiu</code></td>
+<td>HIU disposable income: Census money income (<code>PTOTVAL</code>) minus federal income tax after refundable credits other than the PTC, state income tax, employee payroll tax and self-employment tax (<code>base_file/R/06_taxes_eligibility.R</code>). This is Y in utility.</td>
+</tr>
+<tr>
+<td><code>pe_fed_payroll_mtr_wages</code></td>
+<td>Federal income plus employee payroll marginal rate on wages, clipped to [0, 0.5]. Converts the pre-tax worker ESI contribution to an after-tax cost.</td>
+</tr>
+<tr>
+<td><code>pe_medicaid_eligible</code>, <code>pe_chip_eligible</code>, <code>pe_medicaid_category</code>, <code>pe_medicaid_group</code></td>
+<td>Rule-based Medicaid/CHIP eligibility and the ledger group</td>
+</tr>
+<tr>
+<td><code>pe_slcsp_tu</code></td>
+<td>Second-lowest-cost silver premium for the tax unit, where PolicyEngine reports it</td>
+</tr>
+<tr>
+<td><code>pe_fed_income_tax_before_refundable</code></td>
+<td>Income tax liability, used to split PTC into outlays and revenue (Section 10)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two Medicaid flags are carried. <code>medicaid_chip_elig_rules</code> is eligibility on the rules. <code>medicaid_chip_elig_hisim</code> is rules OR reports Medicaid, because about half of adult CPS Medicaid reporters fail the rules on annual income (<code>base_file/policyengine/README.md</code>). The choice model makes Medicaid available on <code>_hisim</code>. The shifter calibration separates rule-eligible members from reporter-only members (Section 6).</p>
+<p>Lawful presence (<code>lawful_present</code>) gates Marketplace purchase and credits.</p>
+<h3 id="health-spending-states">2.5 Health-spending states</h3>
+<p>Each person under 65 carries a discrete distribution of annual spending in a typical private plan: 16 states with probabilities <code>hs_prob_1..16</code> and amounts <code>hs_spend_1..16</code> (2026 dollars). The method follows CBO’s data paper (WP 2019-04, pp. 24-27; <code>base_file/R/health_spending/README.md</code>):</p>
+<ul>
+<li><strong>Alignment.</strong> MEPS-HC 2023 and 2024 are aligned to NHEA by the Bernard-Selden-Pylypchuk method.</li>
+<li><strong>State models.</strong> Logit for any spending, ordered logit for groups 2-14, and a pooled model above $25,000, estimated on full-year privately insured people under 65. Regressors are CBO’s list, including imputed prior-year spending.</li>
+<li><strong>Group boundaries.</strong> CBO’s 14 Figure 8 groups, with the top group split at $50,000 and $100,000.</li>
+<li><strong>Amounts.</strong> Drawn from MEPS donors within each state.</li>
+<li><strong>Aging and state factors.</strong> Aged to 2026 with the PGM premium growth series and scaled by NHEA state factors.</li>
+</ul>
+<p>v6 uses <code>alignment = "nhea_phc"</code> and <code>calibrate = "meps_by_group"</code> with no level scalar (<code>base_file/build_v6.R</code>). The README records that PROMPT’s spending level sits well below CBO’s implied 2015 level. That gap is an open data question, not a calibration target.</p>
+<p>Spending does not vary with the plan chosen. The plan-generosity switch (<code>01_plan_design.R: cm_generosity_m()</code>) is off in L.</p>
+<h3 id="cbo-derived-level-adjustments-to-observed-coverage">2.6 CBO-derived level adjustments to observed coverage</h3>
+<p>The coverage observed in the base file is adjusted before calibration. These adjustments set levels and use CBO targets:</p>
+<ol type="1">
+<li><strong>Medicaid undercount</strong> (<code>base_file/R/09_medicaid_adjust.R</code>). Rule-eligible people who do not report Medicaid are imputed onto Medicaid at rates by age group and reported coverage. The rates are chosen so Medicaid/CHIP hits CBO’s July 2026 level (children at CBO levels; adults at CBO’s rate times the CPS adult population). Imputed Medicaid replaces reported uninsurance, nongroup and other coverage. For children with employer coverage, it is added alongside (the “dual” children) or replaces ESI at an estimated share. In v5+ the dual-versus-replaced draw is shared within an HIU (<code>dual_draw = "hiu"</code>, <code>base_file/v5_dual_decisions.md</code>). Adjusted flags are <code>cov_*_adj</code>.</li>
+<li><strong>Marketplace level and income</strong> (<code>base_file/R/11_marketplace_adjust.R</code>).
+<ul>
+<li>Lawful off-exchange reporters are relabeled as Marketplace enrollees until the under-65 Marketplace level reaches CBO’s February 2026 baseline (16.891M x CMS’s under-65 share 0.982).</li>
+<li>Each enrollee tax unit gets a projected income <code>fpl_proj_mkt</code> from a quantile map of annual FPL onto CMS’s 2026 attested-income distribution by state group.</li>
+<li>v5+ trims the 100-150% FPL concentration to 30% of enrollees (<code>oep_100_150_target = 0.30</code>, <code>base_file/build_v5.R</code>).</li>
+<li><code>mkt_sub_adj</code> flags projected income in 100-400% FPL.</li>
+</ul></li>
+</ol>
+<h3 id="wealth">2.7 Wealth</h3>
+<p>SCF 2022 net worth and liquid assets are hot-decked onto each HIU (<code>base_file/R/12_wealth.R</code>). The file <code>asec2026_hiu_wealth_v5.rds</code> is attached by <code>12_uninsured_wealth.R: cm_attach_wealth()</code>. Wealth enters only the uninsured out-of-pocket cap (Section 4.3).</p>
+<h3 id="synthetic-firms">2.8 Synthetic firms</h3>
+<p>There is no employer-employee link in the CPS. <code>choice_model/data_build/build_synthetic_firms.R</code> builds one synthetic firm per wage-and-salary worker aged 19-64 with earnings of at least $5,000. Output: <code>synthetic_firms_M_v6.rds</code>, a sparse coworker matrix M and a per-worker baseline offer probability P0.</p>
+<ul>
+<li><strong>Firm size.</strong> CPS <code>NOEMP</code> brackets are mapped by weighted rank onto the average of the SUSB 2022 and MEPS-IC 2025 employment-share distributions over four classes: &lt;25, 25-99, 100-999, 1000+.</li>
+<li><strong>Coworkers.</strong> 8, 24, 48 or 72 coworkers, by size class, are drawn with replacement from a pool with the same sector, size, industry, Medicaid-expansion status and offer status. The draw is weighted by survey weight and by kernels in age, wage-percentile type and marital sorting. Row entries of M carry the CBO WTP weight (1 + wage percentile)/3, and rows are normalized to 1.</li>
+<li><strong>Baseline offer rate P0.</strong> MEPS-IC 2025 Series I private-sector offer rates by size x industry, with a low-wage-share log-odds contrast, shrunk toward the national size margin by reliability. Public-sector workers get the CPS offer rate by size.</li>
+</ul>
+<h3 id="plans-and-prices-cms-py2026">2.9 Plans and prices (CMS PY2026)</h3>
+<p>With <code>real_plans = TRUE</code> (default) <code>00_params.R: cm_apply_real_plans()</code> loads:</p>
+<ul>
+<li><strong>State tier ratios</strong> (<code>choice_model/data/exchange_py2026_state_tiers.csv</code>): lowest bronze and lowest gold premium over the benchmark at age 21, mean over rating areas. State-based-exchange states get the HealthCare.gov average.</li>
+<li><strong>Plan designs</strong> (<code>exchange_py2026_designs.csv</code>): enrollment-weighted average deductible by metal and CSR level, with plan-count median coinsurance and out-of-pocket maximum.</li>
+</ul>
+<div class='scroll'><table>
+<thead>
+<tr>
+<th>Plan</th>
+<th class="n">Deductible</th>
+<th class="n">Coinsurance</th>
+<th class="n">OOP max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bronze</td>
+<td class="n">6,500</td>
+<td class="n">0.50</td>
+<td class="n">10,000</td>
+</tr>
+<tr>
+<td>Silver</td>
+<td class="n">5,500</td>
+<td class="n">0.40</td>
+<td class="n">8,900</td>
+</tr>
+<tr>
+<td>Gold</td>
+<td class="n">1,600</td>
+<td class="n">0.25</td>
+<td class="n">8,200</td>
+</tr>
+<tr>
+<td>Silver CSR 73</td>
+<td class="n">3,650</td>
+<td class="n">0.40</td>
+<td class="n">7,500</td>
+</tr>
+<tr>
+<td>Silver CSR 87</td>
+<td class="n">600</td>
+<td class="n">0.30</td>
+<td class="n">3,300</td>
+</tr>
+<tr>
+<td>Silver CSR 94</td>
+<td class="n">0</td>
+<td class="n">0.25</td>
+<td class="n">1,750</td>
+</tr>
+<tr>
+<td>ESI (KFF EHBS 2026, <code>esi_plan</code>)</td>
+<td class="n">1,733</td>
+<td class="n">0.20</td>
+<td class="n">4,573</td>
+</tr>
+</tbody>
+</table></div>
+<p>Copays are not represented.</p>
+<p><strong>Benchmark premium</strong> (<code>03_singles_data.R: person_benchmark()</code>). The age-21 base premium is the weighted state median of <code>pe_slcsp_tu / age_curve</code> among one-person tax units. In the 30 HealthCare.gov states, the HIU’s assigned rating area replaces it with that area’s second-lowest silver at age 21 (<code>ra_bench21</code>) and supplies area-specific tier ratios. A person’s benchmark is base21 x the federal default age curve (<code>01_plan_design.R: aca_age_curve()</code>), except that one-person tax units with a PolicyEngine figure use their own <code>pe_slcsp_tu</code> directly (<code>bench_own</code>). In families, only the three oldest children under 21 are rated (<code>07_family_data.R: build_families()</code>, 45 CFR 147.102).</p>
+
+</details>
+<details class='meth' id='choice-sets'><summary>3. Choice sets</summary>
+
+<h3 id="singles">3.1 Singles</h3>
+<p>Nine alternatives (<code>03_singles_data.R</code>, <code>cm_alts</code>):</p>
+<div class='scroll'><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Alt.</th>
+<th>Meaning</th>
+<th>Nest</th>
+<th>Availability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UN</td>
+<td>uninsured</td>
+<td>UN</td>
+<td>always</td>
+</tr>
+<tr>
+<td>MCD</td>
+<td>Medicaid/CHIP</td>
+<td>MCD</td>
+<td><code>medicaid_chip_elig_hisim</code></td>
+</tr>
+<tr>
+<td>ESI</td>
+<td>own employer single coverage</td>
+<td>ESI</td>
+<td>holds ESI as policyholder or reports eligibility (<code>NOW_OWNGRP</code>, <code>ESICOULD</code>)</td>
+</tr>
+<tr>
+<td>mB, mS, mG</td>
+<td>Marketplace bronze, silver, gold</td>
+<td>MKT</td>
+<td>lawfully present</td>
+</tr>
+<tr>
+<td>oB, oS, oG</td>
+<td>off-exchange bronze, silver, gold</td>
+<td>OFF</td>
+<td>always, except under off-exchange dominance</td>
+</tr>
+</tbody>
+</table></div>
+<p>Employer offers are observed in the 2026 CPS, not imputed.</p>
+<h3 id="families">3.2 Families</h3>
+<p>Twenty-six alternatives over up to two offers held by HIU heads aged 19+ (<code>08_family_utility.R</code>, <code>fm_alts</code>). Each assigns every modeled member a cover code: F family plan, S own self-only employer plan, D on the employer family plan with Medicaid secondary, M Medicaid/CHIP, U uninsured.</p>
+<div class='scroll'><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Alternatives</th>
+<th>Members’ coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UN</td>
+<td>everyone U</td>
+</tr>
+<tr>
+<td>PUB</td>
+<td>public-eligible M, rest U</td>
+</tr>
+<tr>
+<td>EF1, EF2</td>
+<td>everyone on head k’s family plan</td>
+</tr>
+<tr>
+<td>EPO1, EPO2</td>
+<td>family plan; public-eligible members M</td>
+</tr>
+<tr>
+<td>ECD1, ECD2</td>
+<td>family plan; public-eligible children under 19 D</td>
+</tr>
+<tr>
+<td>S1, S2, S12</td>
+<td>offer holder(s) self-only, rest U</td>
+</tr>
+<tr>
+<td>SPO1, SPO2, SPO12</td>
+<td>same, public-eligible non-takers M</td>
+</tr>
+<tr>
+<td>mB, mS, mG</td>
+<td>Marketplace family plan; public-eligible M; not lawfully present U</td>
+</tr>
+<tr>
+<td>oB, oS, oG</td>
+<td>off-exchange plan for all non-public members</td>
+</tr>
+<tr>
+<td>SM1B/S/G, SM2B/S/G</td>
+<td>holder k self-only ESI; rest Marketplace (public-eligible M)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The SM alternatives are not in CBO’s released code. They were added because the 2023 family-glitch fix makes “worker on self-only ESI, family on the Marketplace” a real option.</p>
+<p>Availability rules (<code>08_family_utility.R: fm_availability()</code>):</p>
+<ul>
+<li>offers gate the E, S, SPO and SM alternatives;</li>
+<li>EPO and ECD need a split decision (<code>0 &lt; n_pub &lt; n_mod</code>), and ECD also needs a public-eligible child;</li>
+<li>self-only alternatives need two or more modeled members;</li>
+<li>Marketplace alternatives need a lawful non-public member;</li>
+<li>the employer plan for members not eligible for Medicaid (EPO) needs at least two people on it, one of them the policyholder (<code>fam_split_dedupe</code>). Otherwise it would repeat an SPO alternative or put dependents on the plan of a worker who is on Medicaid. Imputed offers (below) follow a looser version of this rule.</li>
+</ul>
+<p>An HIU with observed ESI but no head offer gets an imputed first offer (<code>offer_imputed</code>). In most of these families the coverage comes from someone the model holds constant, usually a spouse. The model can then drop that offer based on the wrong employer. About 1.8M offers are affected. Freezing all of them moves the enhanced-credits score by 0.008M insured, which shows how much it could matter, not the size of the error (<a href="docs/core_checks.md">core checks</a>). These families can’t gain a second offer.</p>
+<h3 id="budget-constraint">3.3 Budget constraint</h3>
+<p>An alternative with net premium C &gt; 0 is unavailable if C &gt;= Y, all of disposable income (<code>budget_frac = 1</code>; <code>04_utility.R: cm_availability()</code>, <code>08_family_utility.R: fm_availability()</code>). UN is always available except to families whose child is observed on Medicaid (Section 3.5). A choice someone was actually observed making stays available whatever it costs (Section 3.4).</p>
+<p>CBO’s rule, and ours through v0.3.10, was 30% of income. A preregistered test rejected it: people with no other option still buy when the cheapest plan costs 30% to 40% of income. The 100% limit is a safeguard, not a finding. Without one, the $1,000 consumption floor makes further premium increases costless to anyone already below it. Moving from 30% to 100% changes the permanent-credits score by $0.02B (<a href="docs/v0315_stage3.md">Stage 3</a>).</p>
+<h3 id="forced-observed-choices">3.4 Forced observed choices</h3>
+<p>The base-year observed choice must have positive probability, or the shifters cannot match it.</p>
+<ul>
+<li><strong>Singles</strong> (<code>cm_availability()</code>). If no alternative in the observed group survives eligibility and the budget test, the group is forced available (silver only for MKT and OFF). The counts forced, and the subset forced only because of the budget test, are reported (<code>16_scenario.R: p2_forced_counts()</code>).</li>
+<li><strong>Families</strong> (<code>09_family_calibrate.R: fm_observed_alt()</code>). The observed alternative is the one whose member coverage types best match members’ observed types, by person weight, searched over eligibility. Ties are broken by a second score, which lets public-eligible nongroup reporters match MCD and observed OFF match MKT (<code>fam_obs_tie2</code>), and, because <code>fam_ecd_shifter</code> is on in L, also on the observed dual child (<code>obs_dual</code>), then by order. That alternative is made available.</li>
+<li><strong>Scenarios.</strong> Forcing applies only where the observed choice is still reachable under the scenario’s eligibility (<code>no_force_*</code> columns, <code>F$force</code>). A person who loses Medicaid is not pushed back onto it.</li>
+</ul>
+<h3 id="other-availability-rules-in-l">3.5 Other availability rules in L</h3>
+<ul>
+<li><strong>Off-exchange dominance</strong> (<code>off_dominance</code>). A unit with a positive credit cannot buy off-exchange, since it would buy the same plan on the exchange. For families this applies only when every member can buy on the exchange (<code>n_on == n_off</code>, <code>fm_availability()</code>). In the base year, singles observed off-exchange with a positive current-law credit are relabeled MKT (<code>build_singles()</code>).</li>
+<li><strong>Child public dominance</strong> (<code>fam_pub_dominance</code>; <code>08_family_utility.R: fm_pub_dominance()</code>). An HIU whose public-eligible child is observed on Medicaid loses UN, and loses S_k where SPO_k is available. This reflects 12-month continuous eligibility for children.</li>
+</ul>
+
+</details>
+<details class='meth' id='utility'><summary>4. Utility</summary>
+
+<p>L uses the 2021 expected-log-consumption form (<code>utility_form = "2021"</code>). The 2019 CARA form remains for tests only.</p>
+<h3 id="singles-1">4.1 Singles</h3>
+<p>For person i and alternative j (<code>04_utility.R: cm_log_utility()</code>, <code>log_choice_utility()</code>, <code>log_eu()</code>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><munderover><mo>∑</mo><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><mn>16</mn></munderover><msub><mi>p</mi><mrow><mi>i</mi><mi>s</mi></mrow></msub><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>O</mi><mrow><mi>i</mi><mi>j</mi><mi>s</mi></mrow></msub><mo>,</mo><mspace width="0.222em"></mspace><munder><mi>c</mi><mo accent="true">_</mo></munder><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mo>+</mo><msub><mi>δ</mi><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">cell</mtext><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>+</mo><msub><mi>τ</mi><mrow><mi>t</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">
+V_{ij} = \beta(a_i, f_i)\sum_{s=1}^{16} p_{is}\,\ln\!\Big(\max\big(Y_i - C_{ij} - O_{ijs},\ \underline{c}\big)\Big) + \delta_{g(j),\,\text{cell}(i)} + \tau_{t(j)}
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\beta(a_i, f_i)</annotation></semantics></math>: the logit scale, by age and baseline income as a share of poverty (Section 4.5).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">Y_i</annotation></semantics></math>: HIU disposable income, floored at 0.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">C_{ij}</annotation></semantics></math>: net premium (Section 7). Employer contributions are after tax: contribution x (1 - mtr).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>O</mi><mrow><mi>i</mi><mi>j</mi><mi>s</mi></mrow></msub><annotation encoding="application/x-tex">O_{ijs}</annotation></semantics></math>: out-of-pocket cost in health state s.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><munder><mi>c</mi><mo accent="true">_</mo></munder><annotation encoding="application/x-tex">\underline{c}</annotation></semantics></math> = $1,000 (<code>log_cons_floor</code>, hand-set).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>: group shifter by cell; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>: tier offset (Section 6).</li>
+</ul>
+<p>Shifters are in choice-index units, because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> multiplies the log term inside utility. <code>cm_choice_beta()</code> returns 1 in the 2021 form.</p>
+<p>Income does not cancel. A dollar of premium costs about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><mi>C</mi><mo>−</mo><mi>O</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\beta / (Y - C - O)</annotation></semantics></math> utils, so price sensitivity falls with income.</p>
+<h3 id="out-of-pocket-functions">4.2 Out-of-pocket functions</h3>
+<p>One OOP function is used everywhere (<code>01_plan_design.R: oop()</code>). For spending s, deductible D, coinsurance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>1</mn></msub><annotation encoding="application/x-tex">c_1</annotation></semantics></math> and maximum M (with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c_0 = 1</annotation></semantics></math>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">OOP</mtext><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>s</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>D</mi><mo>+</mo><msub><mi>c</mi><mn>1</mn></msub><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mi>D</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>M</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\text{OOP}(s) = \min\big(s,\ D + c_1 \max(s - D, 0),\ M\big)
+</annotation></semantics></math></p>
+<ul>
+<li>Marketplace silver uses the person’s CSR variant. Off-exchange silver uses the standard design.</li>
+<li>Medicaid OOP = 0.0291 x s (<code>mcd_oop_share</code>, MEPS-HC 2023-24 pooled full-year Medicaid-only <code>&lt;65</code>).</li>
+<li>Family plans apply the deductible and maximum to members’ total spending, at 2x the single values when two or more members are on the plan (<code>family_multiplier = 2</code>). This is an aggregate deductible; embedded individual limits are ignored. S members are on their own single ESI plan.</li>
+</ul>
+<h3 id="uninsured-cost">4.3 Uninsured cost</h3>
+<p>The uninsured cost follows CBO’s 2021 wealth structure (<code>un_wealth = TRUE</code>; <code>04_utility.R: uninsured_cost()</code>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">paid</mtext><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>κ</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>s</mi><mo>,</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">cap</mtext><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>κ</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>0.0542</mn><mo>+</mo><mn>0.00310</mn><mspace width="0.167em"></mspace><mi>f</mi><mi>/</mi><mn>100</mn><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\text{paid}(s) = \min\big(\kappa(f)\, s,\ \text{cap}\big),\qquad \kappa(f) = \min\!\big(1,\ 0.0542 + 0.00310\, f/100\big)
+</annotation></semantics></math> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">cap</mtext><mo>=</mo><mn>1.042</mn><mspace width="0.167em"></mspace><mi>Y</mi><mo>+</mo><mtext mathvariant="normal">liquid assets</mtext><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">cost</mtext><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">paid</mtext><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>θ</mi><mspace width="0.167em"></mspace><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>s</mi><mo>−</mo><mtext mathvariant="normal">paid</mtext><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\text{cap} = 1.042\,Y + \text{liquid assets},\qquad \text{cost}(s) = \text{paid}(s) + \theta\, c(f)\,\big(s - \text{paid}(s)\big)
+</annotation></semantics></math></p>
+<ul>
+<li>f is annual MAGI FPL.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math> and the cap were fit to MEPS 2023-24 uninsured adults (comments in <code>00_params.R</code>).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>f</mi><mi>/</mi><mn>400</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c(f) = \min(1, f/400)</annotation></semantics></math>.</li>
+<li>In L, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta = 0</annotation></semantics></math>, so unpaid bills carry no utility cost and the uninsured cost is the charity-scaled, capped amount paid. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta = 0</annotation></semantics></math> is the preregistered fallback of v0.2.1 (<code>docs/prereg_v021_remove_cbo_fits.md</code>).</li>
+</ul>
+<p>For families, uninsured members’ spending is summed per draw and the cost is applied once per HIU, using the head’s FPL, HIU income and HIU liquid assets (<code>08_family_utility.R: fm_oop_moments()</code>).</p>
+<h3 id="families-1">4.4 Families</h3>
+<p>Family spending is simulated with R = 100 draws per member from the member’s 16-state distribution (<code>family_draws</code>, <code>family_seed = 20261125</code>). Members are independent. The same draws are used across alternatives and scenarios (<code>07_family_data.R: build_families()</code>). HIU utility (<code>08_family_utility.R: fm_log_utility()</code>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>h</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>β</mi><mi>h</mi></msub><mspace width="0.167em"></mspace><mfrac><mn>1</mn><mi>R</mi></mfrac><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><mi>R</mi></munderover><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mspace width="-0.167em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>Y</mi><mi>h</mi></msub><mo>−</mo><msub><mi>C</mi><mrow><mi>h</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>O</mi><mrow><mi>h</mi><mi>j</mi><mi>r</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>e</mi><mi>h</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><munder><mi>c</mi><mo accent="true">_</mo></munder><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mo>+</mo><msub><mtext mathvariant="normal">Sh</mtext><mrow><mi>h</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">
+V_{hj} = \beta_h\,\frac{1}{R}\sum_{r=1}^{R}\ln\!\Big(\max\big((Y_h - C_{hj} - O_{hjr})/e_h,\ \underline{c}\big)\Big) + \text{Sh}_{hj}
+</annotation></semantics></math></p>
+<p>The equivalence scale is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>h</mi></msub><mo>=</mo><msqrt><msub><mi>n</mi><mi>h</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">e_h = \sqrt{n_h}</annotation></semantics></math>, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>h</mi></msub><annotation encoding="application/x-tex">n_h</annotation></semantics></math> the full HIU size including held-constant members (<code>fm_log_scale()</code>). Because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mi>/</mi><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mi>x</mi><mo>−</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">\ln(x/e) = \ln x - \ln e</annotation></semantics></math> is common to all alternatives, the scale cancels from choice probabilities. It matters only where the consumption floor binds. The shifter term <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">Sh</mtext><mrow><mi>h</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\text{Sh}_{hj}</annotation></semantics></math> is defined in Section 6.</p>
+<h3 id="the-logit-scale-βage-fpl">4.5 The logit scale β(age, fpl)</h3>
+<p>The scale varies by age (<code>04_utility.R: cm_beta_age()</code>) and is multiplied by an income factor (<code>cm_beta_fpl_mult()</code>). Both are fit jointly to Tebaldi (2025) Table 3 row 3, CommCare, and Tebaldi Online Appendix Tables S2/S3.</p>
+<p>β(age) is continuous and piecewise linear through seven knots at Tebaldi’s bin midpoints, and flat outside the outer knots (<code>stats::approx(..., rule = 2)</code>):</p>
+<div class='scroll'><table>
+<thead>
+<tr>
+<th>Knot (age)</th>
+<th>28.5</th>
+<th>34.5</th>
+<th>40.5</th>
+<th>46.5</th>
+<th>52.5</th>
+<th>58.5</th>
+<th>63</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>β</td>
+<td>43.41</td>
+<td>43.24</td>
+<td>42.89</td>
+<td>38.09</td>
+<td>38.53</td>
+<td>31.94</td>
+<td>32.51</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>cm_beta_fpl_mult()</code> multiplies β(age) by <code>(clamp(fpl_proj_base, 138, 400) / 214.2)^η</code> with <code>η = 0.8768</code> (conditional SE <code>0.0585</code>, from the v0.3 fit). The factor is indexed to fixed baseline <code>fpl_proj_base</code> (preserving the W5 guard and stopping if missing when <code>eta != 0</code>) and clamped to Tebaldi’s California expansion support <code>[138, 400]</code>% FPL.</p>
+<ul>
+<li><strong>Singles</strong> use their own age and <code>fpl_proj_base</code> (<code>cm_beta_single()</code>).</li>
+<li><strong>Families</strong> (<code>fm_beta_hiu()</code>, <code>beta_family_rule = "adult_mean"</code>). β is the mean of β(age) over modeled members aged 19+, times the HIU’s income multiplier from <code>fpl_proj_base</code>. HIUs with no such member use β(26).</li>
+<li><strong>No-offer family states.</strong> These drop member rows, so the HIU scale is stamped at build time (<code>hiu$beta_hiu</code>, <code>hiu$beta_sig</code>), and a mismatched stamp is an error (W5, W14).</li>
+</ul>
+<p>The age profile stays non-monotone (a dip at 44-49). Monotonicity was reported, not imposed (Section 12). The scalar fields <code>beta_single_2021</code> and <code>beta_family_2021</code> are inert when knots are set.</p>
+
+</details>
+<details class='meth' id='choice-probabilities'><summary>5. Choice probabilities</summary>
+
+<h3 id="singles-nested-logit">5.1 Singles: nested logit</h3>
+<p>Nests are UN, MCD and ESI (singletons, μ = 1), MKT (μ = 0.35) and OFF (μ = 0.35) (<code>config</code>, <code>mu</code>). With V already in index units (<code>02_nested_logit.R: nl_probs()</code>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>m</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>m</mi><mo>,</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">avail</mtext></mrow></munder><msup><mi>e</mi><mrow><msub><mi>V</mi><mi>k</mi></msub><mi>/</mi><msub><mi>μ</mi><mi>m</mi></msub></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>P</mi><mi>j</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><mrow><msub><mi>V</mi><mi>j</mi></msub><mi>/</mi><msub><mi>μ</mi><mi>m</mi></msub></mrow></msup><msub><mi>S</mi><mi>m</mi></msub></mfrac><mo>⋅</mo><mfrac><msubsup><mi>S</mi><mi>m</mi><msub><mi>μ</mi><mi>m</mi></msub></msubsup><mrow><munder><mo>∑</mo><msup><mi>m</mi><mo>′</mo></msup></munder><msubsup><mi>S</mi><msup><mi>m</mi><mo>′</mo></msup><msub><mi>μ</mi><msup><mi>m</mi><mo>′</mo></msup></msub></msubsup></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+S_m = \sum_{k \in m,\ \text{avail}} e^{V_k/\mu_m},\qquad
+P_j = \frac{e^{V_j/\mu_m}}{S_m}\cdot\frac{S_m^{\mu_m}}{\sum_{m&#39;} S_{m&#39;}^{\mu_{m&#39;}}}
+</annotation></semantics></math></p>
+<p>The computation is in log space. Unavailable alternatives get zero probability.</p>
+<h3 id="families-generalized-nested-logit">5.2 Families: generalized nested logit</h3>
+<p>Families use the Wen and Koppelman (2001) GNL as CBO codes it (<code>06_gnl.R: gnl_probs()</code>). Nests are ESI, PUB (μ = 0.5 each), MKT, OFF (μ = 0.35 each) and UN (μ = 1):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>m</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>α</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub><msup><mi>e</mi><msub><mi>V</mi><mi>n</mi></msub></msup><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mrow><mn>1</mn><mi>/</mi><msub><mi>μ</mi><mi>m</mi></msub></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>P</mi><mi>n</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>m</mi></munder><mfrac><msubsup><mi>S</mi><mi>m</mi><msub><mi>μ</mi><mi>m</mi></msub></msubsup><mrow><munder><mo>∑</mo><msup><mi>m</mi><mo>′</mo></msup></munder><msubsup><mi>S</mi><msup><mi>m</mi><mo>′</mo></msup><msub><mi>μ</mi><msup><mi>m</mi><mo>′</mo></msup></msub></msubsup></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>α</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub><msup><mi>e</mi><msub><mi>V</mi><mi>n</mi></msub></msup><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>1</mn><mi>/</mi><msub><mi>μ</mi><mi>m</mi></msub></mrow></msup></mrow><msub><mi>S</mi><mi>m</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">
+S_m = \sum_n \big(\alpha_{nm} e^{V_n}\big)^{1/\mu_m},\qquad
+P_n = \sum_m \frac{S_m^{\mu_m}}{\sum_{m&#39;} S_{m&#39;}^{\mu_{m&#39;}}}\cdot\frac{(\alpha_{nm} e^{V_n})^{1/\mu_m}}{S_m}
+</annotation></semantics></math></p>
+<p>The allocations <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{nm}</annotation></semantics></math> are computed from the data (<code>08_family_utility.R: fm_alpha()</code>). For each alternative family, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> is the person-weighted share of members in each nest, among HIUs where the alternative is available:</p>
+<ul>
+<li>F and S members go to the plan’s nest;</li>
+<li>M members go to PUB and U members to UN;</li>
+<li>D members count half to ESI and half to PUB;</li>
+<li>off-exchange alternatives reuse the Marketplace shares with MKT relabeled OFF.</li>
+</ul>
+<p>Alpha is computed once in the base year and kept in scenarios (<code>alpha_rule = "base"</code>).</p>
+<p>MKT and OFF μ = 0.35 come from Saltzman (2019) Table 12 (non-inertia CA/WA mean <code>0.349</code>). This imports a parameter from a 15-30 insurer-by-metal nest to PROMPT’s 3-tier metal nest, OFF, and families; Saltzman is retired from held-out checks. Family ESI and PUB μ = 0.5 remain HISIM2-style assumptions. The held-out Tebaldi own-price test still misses sharply (Section 14).</p>
+<h3 id="enrollment">5.3 Enrollment</h3>
+<ul>
+<li><strong>Singles.</strong> Expected enrollment is weight x probability.</li>
+<li><strong>Families.</strong> Members are counted by the coverage type their cover code implies under each alternative (<code>fm_member_type()</code>, <code>fm_type_counts()</code>), weighted by member weights and the HIU’s probabilities (<code>fm_enrollment()</code>).</li>
+</ul>
+
+</details>
+<details class='meth' id='shifters-and-base-year-calibration'><summary>6. Shifters and base-year calibration</summary>
+
+<h3 id="structure">6.1 Structure</h3>
+<p>Shifters are alternative-specific constants that make base-year predicted enrollment match adjusted observed enrollment. They absorb everything the utility function leaves out: tastes, information, take-up frictions, and measurement error in eligibility and prices. They are held fixed in every scenario and projection year. The one addition is in aligned ten-year runs, which add yearly Medicaid and Marketplace constants (Section 11). They set levels; responses to policy come from β(age, fpl), μ, the utility’s curvature, the premium loop and the offer model.</p>
+<p>Shifter values depend on β, however. Raising β steepens premium sensitivity, but the recalibrated shifters offset part of the change. The v0.2.5 results put the response elasticity in β at about 0.45 for this reason.</p>
+<p><strong>Singles</strong> (<code>05_calibrate.R: cm_shift_matrix()</code>). One shifter per coverage group per cell, applied to every alternative in the group, plus national tier offsets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>B</mi></msub><mo>,</mo><msub><mi>τ</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">\tau_B, \tau_G</annotation></semantics></math> shared by on- and off-exchange plans, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>S</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau_S = 0</annotation></semantics></math>. The groups are ESI, MKT, OFF and Medicaid. In L, Medicaid is split into MCD_elig (rule-eligible) and MCD_rep (eligible only because they report Medicaid). UN is the reference with shifter 0.</p>
+<p><strong>Families</strong> (<code>09_family_calibrate.R: fm_apply_shifters()</code>). Shifters are per member, as in CBO:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">Sh</mtext><mrow><mi>h</mi><mi>j</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>N</mi><mrow><mi>h</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>δ</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">[</mo><msub><mtext mathvariant="normal">cell</mtext><mi>h</mi></msub><mo stretchy="false" form="postfix">]</mo><mo>+</mo><msub><mi>τ</mi><mrow><mi>t</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mspace width="0.167em"></mspace><msub><mi>N</mi><mrow><mi>h</mi><mo>,</mo><mtext mathvariant="normal">MKT/OFF</mtext></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mtext mathvariant="normal">segment and dual terms</mtext></mrow><annotation encoding="application/x-tex">
+\text{Sh}_{hj} = \sum_{t} N_{ht}(j)\,\delta_t[\text{cell}_h] + \tau_{t(j)}\,N_{h,\text{MKT/OFF}}(j) + \text{segment and dual terms}
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>h</mi><mi>t</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N_{ht}(j)</annotation></semantics></math> is the number of the HIU’s members of type t (ESI, MCD_elig, MCD_rep, MKT, OFF) under alternative j. The tier offset is scaled by the number of nongroup members (<code>fam_tau_scale = "member"</code>). L adds two calibration devices:</p>
+<ul>
+<li><strong>Glitch-exposed segment</strong> (<code>fam_segment = TRUE</code>; <code>fm_glitch_exposed()</code>). ESI and MCD_elig intercepts for HIUs whose credit eligibility differs between the 2023 rule and the pre-2023 family-glitch rule. They are calibrated so segment ESI and Medicaid person counts match observed counts.</li>
+<li><strong>Dual-child shifter</strong> (<code>fam_ecd_shifter = TRUE</code>). One constant g per D member (one cell), calibrated so predicted dual-child persons equal the dual-child persons under the observed alternatives. The target is the base file’s dual imputation, so this is a calibration device, not behavioral evidence (comment in <code>00_params.R</code>).</li>
+</ul>
+<h3 id="cells">6.2 Cells</h3>
+<p>A cell is income band x age band (<code>05_calibrate.R: cm_cell_map()</code>, <code>09_family_calibrate.R: fm_member_cells()</code>):</p>
+<ul>
+<li><strong>Income bands</strong>: &lt;100, 100-138, 138-250, 250-400, &gt;400 % FPL. Measured on projected income <code>fpl_proj</code> (CMS-mapped for Marketplace enrollees, annual otherwise; <code>cells_on_proj_income</code>).</li>
+<li><strong>Age bands</strong> (<code>shifter_age_cuts</code>, <code>shifter_age_cuts_groups = c("MKT", "ESI")</code>; <code>05_calibrate.R: cm_age_band_group()</code>). The model applies Tebaldi’s 8 age bands (<code>&lt;=25</code>, <code>26-31</code>, <code>32-37</code>, <code>38-43</code>, <code>44-49</code>, <code>50-55</code>, <code>56-61</code>, <code>62+</code>) to <code>MKT</code> and <code>ESI</code> only, while keeping CBO’s 3 age bands (<code>&lt;=30</code>, <code>31-50</code>, <code>51+</code>) on <code>OFF</code>, <code>MCD_elig</code>, and <code>MCD_rep</code> to fix W12 thin-cell fragmentation. Singles use own age; families use the first head’s age.</li>
+</ul>
+<p><strong>Pooling</strong> (<code>cm_pool_cells()</code>). A cell needs at least <code>min_cell_n = 25</code> unweighted observed choosers of the group. A thin cell joins the more populated adjacent age band in the same income band, if that band clears 25 (<code>shifter_pool_adjacent</code>). Failing that, it pools to the income band, then to “all”. For families, cells that pass the count but have zero target after the observed-alternative mapping are merged up (<code>fm_pool_zero_cells()</code>). Rule-eligible Medicaid cells above 400% FPL get their own pooling: age-specific if Kish n_eff &gt;= 100, else one high-income cell, else no shifter (<code>cm_high_mcd_cells()</code>).</p>
+<h3 id="targets-and-algorithm">6.3 Targets and algorithm</h3>
+<p><strong>Targets.</strong></p>
+<ul>
+<li>Singles: weighted observed choosers by group and cell.</li>
+<li>Families: member type counts under each HIU’s observed alternative, by type and cell. These are reachable by construction.</li>
+<li>Tier offsets: CMS 2026 OEP national metal shares of Marketplace selections: bronze 39.85%, silver 42.87%, gold 17.28% (<code>tier_share_target</code>).</li>
+</ul>
+<p><strong>Algorithm</strong> (<code>05_calibrate.R: cm_calibrate()</code>, <code>09_family_calibrate.R: calibrate_member_shifters()</code>). Each group’s shifters are updated by a damped Newton-style contraction:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>←</mo><mi>δ</mi><mo>+</mo><mfrac><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">target</mtext><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">pred</mtext><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mover><mi>n</mi><mo accent="true">‾</mo></mover><mi>t</mi></msub><mo>⋅</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mtext mathvariant="normal">pred</mtext><mi>/</mi><msub><mi>W</mi><mtext mathvariant="normal">avail</mtext></msub><mo>,</mo><mspace width="0.222em"></mspace><mn>0.05</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\delta \leftarrow \delta + \frac{\ln(\text{target}) - \ln(\text{pred})}{\bar n_t \cdot \max(1 - \text{pred}/W_\text{avail},\ 0.05)}
+</annotation></semantics></math></p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>n</mi><mo accent="true">‾</mo></mover><mi>t</mi></msub><annotation encoding="application/x-tex">\bar n_t</annotation></semantics></math> (families only) is the mean number of type-t members among HIUs with any. This is the singles form; for families, <code>calibrate_member_shifters()</code> divides by the whole cell’s HIU weight (<code>Wcell</code>) rather than the available weight, and under <code>fam_tau_scale = "member"</code> the tier-offset step is also divided by <code>nbar_tau</code>. Tier offsets move by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mtext mathvariant="normal">MKT</mtext></msub><annotation encoding="application/x-tex">\mu_\text{MKT}</annotation></semantics></math> x the log tier-share error, then are renormalized so silver is 0. Convergence tolerance is 1e-7 (singles) and 1e-6 (families), measured on max |log ratio|.</p>
+<p><strong>Shrinkage</strong> (<code>regularize_shifters = TRUE</code>; <code>cm_shifter_prior()</code>, <code>cm_shifter_step()</code>). Cells with low effective sample size are shrunk toward the weighted mean of the other age cells in their income band. The penalty is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mo>⋅</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>100</mn><mi>/</mi><msub><mi>n</mi><mtext mathvariant="normal">eff</mtext></msub><mo>−</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">0.1 \cdot \max(100/n_\text{eff} - 1, 0)</annotation></semantics></math>, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mtext mathvariant="normal">eff</mtext></msub><annotation encoding="application/x-tex">n_\text{eff}</annotation></semantics></math> the Kish effective size of observed choosers’ weights. MCD_rep cells get a penalty of at least 0.005 centered on 0, to avoid separation. At convergence the residual satisfies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">target</mtext><mi>/</mi><mtext mathvariant="normal">pred</mtext><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">penalty</mtext><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mi>δ</mi><mo>−</mo><mtext mathvariant="normal">prior</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ln(\text{target}/\text{pred}) = \text{penalty} \times (\delta - \text{prior})</annotation></semantics></math>. The base-year fit is therefore exact only in cells with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mtext mathvariant="normal">eff</mtext></msub><mo>≥</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n_\text{eff} \ge 100</annotation></semantics></math>. The size of the residual misfit in shrunk cells is not reported in the files read here (unverified).</p>
+<h3 id="why-this-is-level-calibration">6.4 Why this is level calibration</h3>
+<p>The shifters are the only parameters fit to coverage levels, and they are fit only to the base year. Their targets are the adjusted 2026 coverage mix, which embeds CBO levels for Medicaid and the Marketplace (Section 2.6). No shifter is tuned to a policy response. In scenarios, the shifters of members whose eligibility changes follow fixed rules: <code>shifter_rule = "base_cell"</code> keeps the base cell’s MKT/OFF value for displaced members, and <code>new_mcd_rule</code> sets the MCD shifter of newly eligible members (<code>16_scenario.R: build_scenario_state()</code>). The “neutral” and “donor_cell” rules are sensitivities.</p>
+
+</details>
+<details class='meth' id='premiums-credits-and-insurer-pricing'><summary>7. Premiums, credits and insurer pricing</summary>
+
+<h3 id="gross-premiums">7.1 Gross premiums</h3>
+<p>For a person or HIU, the gross premium for tier t is base21 x rating weight x tier ratio_t x φ_t (<code>10_premium_loop.R: tier_gross()</code>):</p>
+<ul>
+<li>the rating weight is the age-curve value for a person, or the sum over rated members for an HIU;</li>
+<li>φ_t is the premium-loop factor, equal to 1 in the base year.</li>
+</ul>
+<p>Off-exchange premiums equal on-exchange premiums.</p>
+<h3 id="premium-tax-credit">7.2 Premium tax credit</h3>
+<p>The credit (<code>01_plan_design.R: ptc_amount()</code>, <code>applicable_pct()</code>) is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">PTC</mtext><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>B</mi><mo>⋅</mo><msub><mi>φ</mi><mi>S</mi></msub><mo>−</mo><mtext mathvariant="normal">ap</mtext><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mtext mathvariant="normal">MAGI</mtext><mo>⋅</mo><mtext mathvariant="normal">share</mtext><mo>,</mo><mspace width="0.222em"></mspace><mn>0</mn><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+\text{PTC} = \max\big(B \cdot \varphi_S - \text{ap}(f)\cdot \text{MAGI}\cdot \text{share},\ 0\big)
+</annotation></semantics></math></p>
+<p>B is the benchmark of the eligible members and ap(f) is the applicable percentage, linear between knots. The credit is zero above the schedule’s income limit. The credit on a plan is capped at that plan’s gross premium for the eligible members (IRC 36B(b)(2)(A)). For families, excess bronze credit cannot subsidize a barred worker (<code>fm_premiums()</code>).</p>
+<p>Schedules (<code>00_params.R: applicable_pct_schedules()</code>):</p>
+<div class='scroll'><table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>FPL</th>
+<th>&lt;133</th>
+<th>133</th>
+<th>150</th>
+<th>200</th>
+<th>250</th>
+<th>300</th>
+<th>400</th>
+<th>limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Current law 2026 (%)</td>
+<td>2.10</td>
+<td>3.14</td>
+<td>4.19</td>
+<td>6.60</td>
+<td>8.44</td>
+<td>9.96</td>
+<td>9.96</td>
+<td>400%</td>
+</tr>
+<tr>
+<td>Enhanced (ARPA/IRA) (%)</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+<td>6</td>
+<td>8.5</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Eligibility before the income test</strong> (<code>03_singles_data.R: cm_single_ptc_base_elig()</code>). A person is eligible if lawfully present, not rule-eligible for Medicaid, at or above 100% FPL, and without an affordable offer. Alternatively, they are a “reporter”: lawfully present with CMS-mapped projected income in 100-400% FPL (<code>project_ptc_income()</code>, <code>mkt_proj_income = TRUE</code>), which overrides the three tests. Singles flagged Medicaid-eligible are barred in either case (<code>mcd_credit_bar</code>). A person-level statutory bar (<code>ptc_barred</code>) overrides every route.</p>
+<p><strong>Firewall.</strong> An offer is affordable if the worker’s single contribution is at most 9.96% of projected MAGI. Families follow the post-2023 rule (<code>07_family_data.R: fm_ptc_eligibility()</code>): members are barred if the family contribution is affordable, and the worker if the self-only contribution is affordable. The pre-2023 glitch rule is a switch (<code>family_glitch</code>).</p>
+<p><strong>Credit income.</strong> Credits run on projected income: CMS-mapped <code>fpl_proj_mkt</code> for enrollees, annual FPL otherwise. The poverty line is the 2025 HHS guideline (<code>poverty_line()</code>).</p>
+<h3 id="net-premium-and-csr">7.3 Net premium and CSR</h3>
+<ul>
+<li>Marketplace net premium = max(gross - credit, 0). Off-exchange pays gross.</li>
+<li>Credit recipients get the silver CSR variant by projected income: 94% at &lt;=150% FPL, 87% at &lt;=200%, 73% at &lt;=250% (<code>cm_premiums()</code>, <code>fm_premiums()</code>).</li>
+<li>SM alternatives price the taker’s self-only contribution plus the rest of the family’s Marketplace premium, net of a credit on the non-takers’ benchmark.</li>
+</ul>
+<h3 id="risk-pool-and-the-premium-fixed-point">7.4 Risk pool and the premium fixed point</h3>
+<p>There is one national nongroup pool covering on- and off-exchange plans (<code>10_premium_loop.R</code>). State pools are not modeled. Insurer claims for a unit on tier t are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mtext mathvariant="normal">spending of plan members</mtext><mo stretchy="false" form="postfix">]</mo><mo>−</mo><mi>E</mi><mo stretchy="false" form="prefix">[</mo><mtext mathvariant="normal">OOP under the plan</mtext><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">E[\text{spending of plan members}] - E[\text{OOP under the plan}]</annotation></semantics></math>. Silver CSR enrollees use the CSR plan’s OOP, so insurers bear the CSR cost (CSRs are unfunded). Families’ dollars enter at weight W/n_mod.</p>
+<p><strong>Silver-only loading</strong> (<code>silver_load = TRUE</code>; <code>solve_premiums_silver()</code>, <code>silver_components()</code>). Define:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mtext mathvariant="normal">std</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>φ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">R_\text{std}(\varphi)</annotation></semantics></math> = standard (non-CSR) claims / premiums at factor 1;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>φ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L(\varphi)</annotation></semantics></math> = (claims - standard claims) / silver premiums at factor 1, the CSR cost per dollar of silver premium.</li>
+</ul>
+<p>The model solves</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>φ</mi><mtext mathvariant="normal">std</mtext></msub><mo>=</mo><msub><mi>R</mi><mtext mathvariant="normal">std</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>φ</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><msub><mi>R</mi><mtext mathvariant="normal">std,0</mtext></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>φ</mi><mi>B</mi></msub><mo>=</mo><msub><mi>φ</mi><mi>G</mi></msub><mo>=</mo><msub><mi>φ</mi><mtext mathvariant="normal">std</mtext></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>φ</mi><mi>S</mi></msub><mo>=</mo><msub><mi>φ</mi><mtext mathvariant="normal">std</mtext></msub><mspace width="0.167em"></mspace><mfrac><mrow><mn>1</mn><mo>+</mo><mi>L</mi></mrow><mrow><mn>1</mn><mo>+</mo><msub><mi>L</mi><mn>0</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\varphi_\text{std} = R_\text{std}(\varphi)/R_\text{std,0},\qquad
+\varphi_B = \varphi_G = \varphi_\text{std},\qquad
+\varphi_S = \varphi_\text{std}\,\frac{1 + L}{1 + L_0}
+</annotation></semantics></math></p>
+<p>The zero subscript denotes the base evaluation.</p>
+<p><strong>Solver</strong> (<code>prem_solver = "joint"</code>; <code>joint_solve()</code>). <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mtext mathvariant="normal">std</mtext></msub><annotation encoding="application/x-tex">\varphi_\text{std}</annotation></semantics></math> and L are solved together by Broyden’s method, along with the public option’s silver load or the buy-in premium when there is one. It stops at 1e-7. Premiums can jump slightly when one household crosses an eligibility line, so an exact solution sometimes doesn’t exist. If the solver stalls within 1e-5 it accepts that point and flags the result <code>prem_discontinuous</code>; if it is further off, the older nested search takes over. Ten-year runs loosen the 1e-5 to 1e-4.</p>
+<p>Anchoring the base year at φ = 1 means insurers’ administrative loading never has to be specified. Standard claims and the CSR load are each measured against their own base-year value. The v0.3 results report the base ratio <code>R0 = 1.016</code> (claims above premiums), against a CMS loss ratio of <code>0.842</code>. That level miss is known and was not remeasured for v0.3.15. Because the benchmark is silver, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>S</mi></msub><annotation encoding="application/x-tex">\varphi_S</annotation></semantics></math> moves the credits of everyone eligible, up to the price of the plan they pick.</p>
+<p><strong>Policy modules.</strong> The public option uses <code>po_solver = "anderson"</code> for its inner loop when the joint solver falls back, and the buy-in uses <code>mbi_av_basis = "covered"</code>.</p>
+
+</details>
+<details class='meth' id='employer-offers'><summary>8. Employer offers</summary>
+
+<h3 id="worker-contributions-and-plans">8.1 Worker contributions and plans</h3>
+<p>With <code>esi_contrib_mode = "size_bins"</code> (<code>18_esi_contrib.R</code>), each offer holder’s single and family contributions are drawn from KFF EHBS 2025 contribution distributions (Figures 6.13, 6.14) by firm class. The classes are Small 10-199 and Large 200+, and the top bin is an exponential tail whose mean reproduces Figure 6.7. Draws use one uniform rank per worker for both tiers. Total premiums scale by <code>esi_prem_growth_2026 = 1.050</code> (KFF EHBS 2026 headline 5%), and worker contributions scale separately by <code>esi_contrib_growth_2026 = c(single = 1.1611, family = 1.0907)</code> (<code>+16.1%</code> single, <code>+9.1%</code> family). The same contribution feeds utility (after tax) and the affordability test.</p>
+<h3 id="willingness-to-pay-exact-compensating-variation">8.2 Willingness to pay: exact compensating variation</h3>
+<p>A holder’s WTP for their own offer is the income charge x that equates the expected maximum utility with the offer to that without it (<code>11_employer_offers.R: eo_wtp()</code>, <code>eo_log_cv()</code>, <code>eo_log_value()</code>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">with</mtext></msup><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">without</mtext></msup><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="script">ℒ</mi><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><munder><mo>∑</mo><mi>m</mi></munder><msubsup><mi>S</mi><mi>m</mi><msub><mi>μ</mi><mi>m</mi></msub></msubsup></mrow><annotation encoding="application/x-tex">
+\mathcal{L}^{\text{with}}(Y - x) = \mathcal{L}^{\text{without}}(Y),\qquad \mathcal{L} = \ln\sum_m S_m^{\mu_m}
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℒ</mi><annotation encoding="application/x-tex">\mathcal{L}</annotation></semantics></math> is the nested-logit (singles) or GNL (families) log-sum, with V recomputed at each charge, including the consumption floor. It is solved by bracketed, safeguarded Newton.</p>
+<p>The without-offer state removes the offer’s alternatives, lifts the firewall, and recomputes credit eligibility (<code>eo_singles_no_offer()</code>, <code>eo_family_variant()</code>). Under wage pass-through (8.4) it also raises income. WTP can be negative, for example when an affordable offer blocks a credit.</p>
+<p>The scenario-minus-base change is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><msub><mi>W</mi><mi>i</mi></msub><mo>=</mo><msubsup><mtext mathvariant="normal">WTP</mtext><mi>i</mi><mtext mathvariant="normal">scen</mtext></msubsup><mo>−</mo><msubsup><mtext mathvariant="normal">WTP</mtext><mi>i</mi><mtext mathvariant="normal">base</mtext></msubsup></mrow><annotation encoding="application/x-tex">\Delta W_i = \text{WTP}_i^\text{scen} - \text{WTP}_i^\text{base}</annotation></semantics></math>. Base WTP is measured on the base calibration state, so eligibility changes count. Offers and premiums are then solved back and forth until no offer probability moves by more than 1e-5 (<code>offer_outer_tol</code>; <code>eo_scenario()</code>). Ten-year runs use 5e-4. The search for each WTP stops at one cent (<code>offer_cv_tol</code>). When no finite charge would make the worker indifferent, WTP is set to all of their income.</p>
+<h3 id="firm-response">8.3 Firm response</h3>
+<p>Each worker’s firm signal mixes own and coworker WTP changes (<code>eo_firm_changes()</code>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mrow><mi mathvariant="normal">Δ</mi><mi>W</mi></mrow><mo accent="true">¯</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mi>i</mi></msub><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><mi mathvariant="normal">Δ</mi><msub><mi>W</mi><mi>j</mi></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><msub><mi>W</mi><mi>i</mi></msub></mrow><mrow><msub><mi>n</mi><mi>i</mi></msub><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mn mathvariant="double-struck">𝟙</mn><mi>j</mi></msub><mo>+</mo><msub><mn mathvariant="double-struck">𝟙</mn><mi>i</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\overline{\Delta W}_i = \frac{n_i \sum_j M_{ij}\,\Delta W_j + \Delta W_i}{n_i \sum_j M_{ij}\,\mathbb{1}_j + \mathbb{1}_i}
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>8</mn><mo>,</mo><mn>24</mn><mo>,</mo><mn>48</mn><mo>,</mo><mn>72</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">n_i \in \{8, 24, 48, 72\}</annotation></semantics></math> by size class.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">M_{ij}</annotation></semantics></math> carries CBO’s weight (1/3 + wage percentile/3), normalized by row (Section 2.8).</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mn mathvariant="double-struck">𝟙</mn><mi>j</mi></msub><annotation encoding="application/x-tex">\mathbb{1}_j</annotation></semantics></math> marks coworkers with a computed WTP.</li>
+</ul>
+<p>The offer probability shifts on the logit scale (<code>eo_offer_response()</code>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mo>*</mo></msup><mo>=</mo><mi mathvariant="normal">Λ</mi><mspace width="-0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msup><mi mathvariant="normal">Λ</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>κ</mi><mtext mathvariant="normal">size</mtext></msub><mspace width="0.167em"></mspace><mover><mrow><mi mathvariant="normal">Δ</mi><mi>W</mi></mrow><mo accent="true">¯</mo></mover><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>d</mi><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>1</mn><mo>−</mo><msub><mi>P</mi><mtext mathvariant="normal">eff</mtext></msub><mi>/</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+P^* = \Lambda\!\big(\Lambda^{-1}(P_0) + \kappa_{\text{size}}\,\overline{\Delta W}\big),\qquad d = \max(0,\ 1 - P_\text{eff}/P_0)
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mtext mathvariant="normal">eff</mtext></msub><mo>=</mo><msup><mi>P</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">P_\text{eff} = P^*</annotation></semantics></math> when employers respond fully. Under the gradual response it is the partly adjusted value in Section 8.6. d is the probability the holder’s offer is dropped. <code>κ_size</code> is <code>3.190e-4</code> for firms <code>&lt;25</code> and <code>25-99</code>, <code>6.223e-4</code> for <code>100-999</code>, and <code>3.570e-4</code> for <code>1000+</code> (per 2026 dollar). These slopes are fit to Abraham, Feldman and Graven (2014, Table 3) offer elasticities for a 10% increase in the employer tax price: -0.813 (0-49 workers), -0.262 (50-499), -0.123 (500+). The fit uses the same rules for who holds an offer as the policy runs do (<code>holders_drop</code>).</p>
+<p>These elasticities describe firms’ response to the price of offering. The model also applies them when a worker’s outside options improve, as under a public option. That step is untested, and <a href="docs/offer_test_plan.md">public data can’t test it</a>.</p>
+<p><strong>Offers that don’t move.</strong></p>
+<ul>
+<li>Government employers neither drop nor add offers (<code>offer_public_freeze = TRUE</code>).</li>
+<li>Neither do offers held by people who aren’t working, such as retirees and people with disabilities, about 3.05M holders (<code>offer_nonworker_freeze = TRUE</code>).</li>
+</ul>
+<p><strong>Workers with no matched firm.</strong> Private wage workers missing from the synthetic firms borrow a baseline offer rate and coworker signal from similar workers (<code>offer_unmatched_priv_impute = "dw_and_p0"</code>). Unmatched self-employed people still respond at private-sector slopes.</p>
+<p><strong>Two-way offers</strong> (<code>offer_two_way = TRUE</code>; <code>eo_gain_universe()</code>, <code>eo_gain_targets()</code>). Wage-and-salary workers 19-64 without an offer, who are modeled singles or family heads, can gain one with probability</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mtext mathvariant="normal">eff</mtext></msub><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+g = \min\big(1,\ \max(0, (P_\text{eff} - P_0)/(1 - P_0))\big)
+</annotation></semantics></math></p>
+<p>computed from their own firm signal. The premium loop then runs on a “full-offer universe” in which gainers hold offers with probability g.</p>
+<p><strong>Mixing.</strong> Household probabilities mix the kept and dropped offer states before the premium equilibrium. A family’s two offers drop independently, with weights <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>d</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1-d_1)(1-d_2)</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d_1(1-d_2)</annotation></semantics></math>, and so on (<code>eval_both_offers()</code>).</p>
+<h3 id="wage-pass-through">8.4 Wage pass-through</h3>
+<p>When an offer is dropped, the employer-paid premium of an observed policyholder becomes taxable wages, holding total compensation fixed (<code>esi_passthrough = TRUE</code>; <code>18_esi_contrib.R: cm_esi_pt_wage()</code>): w = er/1.0765. With the OASDI cap on (<code>esi_passthrough_oasdi_cap</code>), wages above the 2026 cap bear only the 1.45% HI rate. The wage raises MAGI, FPL and credit income, and raises disposable income by w(1 - mtr). Medicaid eligibility is not recomputed. For families, the family tier applies if the HIU has ESI dependents, and they are attributed to offer 1.</p>
+<h3 id="temporary-policies">8.5 Temporary policies</h3>
+<p>For a temporary policy (mode <code>"temp"</code>), κ is multiplied by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>+</mo><msub><mi>δ</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">1 - e^{-(r + \delta_s)T}</annotation></semantics></math> (<code>eo_kappa()</code>, <code>docs/offer_temp_mult_derivation.md</code>):</p>
+<ul>
+<li>r = 0.122 (Poterba and Summers 1995 hurdle rate);</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\delta_s</annotation></semantics></math> = employment-weighted firm death rates by size from Census BDS 2017-2022;</li>
+<li>T = 3.</li>
+</ul>
+<p>The resulting multipliers are 0.411, 0.371, 0.338 and 0.309 by size class.</p>
+<h3 id="gradual-employer-response">8.6 Gradual employer response</h3>
+<p>By default employers respond fully in the first year. With <code>v0315_persistence.R</code>, each worker’s offer probability moves part of the way toward its new long-run level each year (<code>11_employer_offers.R: eo_offer_response()</code>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>t</mi></msub><mo>=</mo><msub><mi>P</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msubsup><mi>P</mi><mi>t</mi><mo>*</mo></msubsup><mo>−</mo><msub><mi>P</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>r</mi><mo>=</mo><mn>0.934</mn></mrow><annotation encoding="application/x-tex">
+P_t = P_{t-1} + (1 - r)(P^*_t - P_{t-1}),\qquad r = 0.934
+</annotation></semantics></math></p>
+<p>About 7% of the response has happened after one year, 29% after five and 50% after ten. The rate comes from ordinary year-to-year changes in firms’ offers, so it may be too slow for a lasting policy change. This file also sets the temporary-policy multiplier (Section 8.5) to 1, so the response isn’t weakened twice. Ten-year credits runs carry offers forward year by year (<code>run_projection.R --persist</code>). For the public options, years 1, 5 and 10 are solved directly at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>r</mi><mi>t</mi></msup><annotation encoding="application/x-tex">r^t</annotation></semantics></math> on the 2026 population; for the CHOICE Act this matches the year-by-year solution to about 0.002M insured and $0.02B.</p>
+
+</details>
+<details class='meth' id='policy-scoring'><summary>9. Policy scoring</summary>
+
+<p>The scoring engine is <code>16_scenario.R</code>.</p>
+<ol type="1">
+<li><strong><code>calibrate_baseline(p_base, prm, sched_base)</code></strong> builds singles and families, calibrates shifters, and evaluates the base at φ = 1. It stores R0 and the silver components b0, offer holders, the no-offer variants, the base complete PTC and the forced-choice counts. The result is immutable.</li>
+<li><strong><code>build_scenario_state(base_cal, elig_modifier, ...)</code></strong> applies an eligibility modifier (a function of the person file) when there is one. Modifiers change only <code>medicaid_chip_elig_*</code>, <code>lawful_present</code> and <code>ptc_barred</code>, plus the projected-income columns for the sec. 71302 repeal. Singles are rebuilt. Moments, claims, type counts and shifter matrices are recomputed only for HIUs whose structure changed. Spending draws, base shifters, cells, tau, alpha and the observed choice are reused. When nothing changes, a fast path returns the base state.</li>
+<li><strong><code>score_policy(base_cal, scenario_spec)</code></strong> solves the scenario. The spec sets the credit schedule and an optional modifier. <code>offers$mode</code> is “none”, “perm” or “temp”; <code>premium_loop</code> is “solve” or “fixed”. Optional modules are listed below. The premium loop and offer response are anchored on the base calibration: R0, b0, base WTP. Year 2026 only.</li>
+</ol>
+<p><strong>Policy modules.</strong> Each one changes eligibility, plan prices, or what firms do. All are off unless a policy asks for them. <a href="docs/v0315_policies.md">What the model covers</a> gives results and limits.</p>
+<div class='scroll'><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Code</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enhanced credits</td>
+<td>credit schedule in <code>00_params.R</code></td>
+<td>The share of income people pay</td>
+</tr>
+<tr>
+<td>Work requirements, redeterminations, credit bars</td>
+<td><code>17_switches.R</code>, <code>27_pl119_ptc_bar.R</code>, <code>29_pl119_switches.R</code></td>
+<td>Who is eligible for Medicaid and credits</td>
+</tr>
+<tr>
+<td>Public option, generic and CHOICE Act</td>
+<td><code>28_public_option.R</code></td>
+<td>Adds a public plan at each metal tier, priced from what it pays providers</td>
+</tr>
+<tr>
+<td>Medicare buy-in</td>
+<td><code>26_medicare_buyin.R</code></td>
+<td>Adds a Medicare plan with its own risk pool and premium</td>
+</tr>
+<tr>
+<td>Individual mandate</td>
+<td><code>31_mandate.R</code></td>
+<td>Adds the 2018 penalty, in 2026 dollars, to the cost of being uninsured</td>
+</tr>
+<tr>
+<td>Medicare for America</td>
+<td><code>32_m4a.R</code></td>
+<td>Moves people to a public plan, then lets workers and firms choose</td>
+</tr>
+<tr>
+<td>MediKids</td>
+<td><code>20_kids_switch.R</code>, <code>21_kids_family_alt.R</code>; under-26 version in <code>choice_model/breadth/04_medikids.R</code></td>
+<td>Opens Medicaid to children and young adults</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Medicare for America works differently.</strong> It is accounting plus two choices, for one year and people under 65:</p>
+<ol type="1">
+<li>The uninsured and people on Medicaid, CHIP and individual plans move to the public plan by rule. So do people under 65 on Medicare, whom the model otherwise holds constant.</li>
+<li>Workers with an offer choose between it and the public plan, using the same utility as everywhere else. A contribution follows those who leave, except at small firms and for imputed offers, which pay nothing in the main case.</li>
+<li>The program’s cost is repriced to the bill’s provider rates and its premium is solved together with those choices. Unlike the rest of the model, people use more care when their share of costs falls: spending rises with the share the plan covers, to the power 0.3. That exponent is assumed.</li>
+<li>Each firm compares the cost of offering with 8% of its payroll, or with nothing if it is small. A firm counts as large if it has 100 or more workers and a payroll above $2M. Government employers always keep offering. Firms decide once; then workers choose again and the premium is solved again.</li>
+</ol>
+<p>These firms are simulated from the CPS for this policy and are separate from those in Section 2.8. The offer slopes in Section 8.3 aren’t used.</p>
+<p>The <a href="docs/specs/medicare_for_america_build.md">build plan</a> has the details.</p>
+<p><strong>MediKids enrollment is an input.</strong> The under-26 version counts who becomes eligible and applies published sign-up and crowd-out rates. It doesn’t use the choice model. Employer offers and Marketplace premiums stay fixed, and the calibrated base is used only to value the credits of young people who leave the Marketplace.</p>
+<p><strong>Coverage accounting</strong> (<code>p2_coverage()</code>, <code>p2_family_groups()</code>). Coverage tables cover the modeled population, with held-constant people reported separately. Two conventions are produced:</p>
+<ul>
+<li><strong><code>esi_priority</code></strong>: the model’s count. A D child counts as ESI only.</li>
+<li><strong><code>any_source</code></strong>: CBO’s convention, and the headline. A D child counts in ESI and in Medicaid, with a memo line DUAL_ESI_MCD, so UN + MCD + ESI + MKT + OFF - DUAL = persons.</li>
+</ul>
+<p>Bands are reported on annual MAGI FPL (primary) and on the cell income measure. Unit sets are all units, changed units only, and unchanged units (spillover through premiums and offers).</p>
+
+</details>
+<details class='meth' id='federal-ledger'><summary>10. Federal ledger</summary>
+
+<p><code>18_ledger.R: ledger_compute()</code> is accounting only; it never changes coverage. All lines are scenario minus base.</p>
+<p><strong>PTC.</strong> Gross credit = Σ over units, offer states and Marketplace tiers of probability x min(credit, gross premium of the eligible members). This includes the SM alternatives and the offer-dropped states (<code>14_ptc_full.R: proj_ptc_full()</code>). It is split by <code>ledger_ptc_split()</code>: the credit up to the unit’s income tax liability before refundable credits is a revenue reduction, and the excess is an outlay. The PTC is given first claim on liability, which overstates the revenue share where the EITC or refundable CTC would be ordered first (flagged in the code). A tax unit’s liability is split among its units that can get a credit, so it is counted once (<code>ledger_liab_once</code>). That moves dollars between revenue and outlays and leaves net cost alone.</p>
+<p><strong>Medicaid/CHIP</strong> (<code>ledger_medicaid()</code>). Persons by CBO eligibility group (ACA expansion adults, other adults, children, CHIP, disabled, aged) are priced at federal outlay per enrollee. Modeled persons use the esi_priority MCD type; held-constant enrollees are counted at observed status. The per-enrollee price comes from CBO 62539 Tables A-1 (FY2026 federal outlays) and A-2 (enrollment, put on a fiscal-year basis).</p>
+<p>L uses state FMAPs (<code>ledger_state_fmap = TRUE</code>; <code>choice_model/data/state_fmap_2026.csv</code>, Federal Register FY2026). The price is the national total cost per enrollee (federal outlay / national FMAP) x the state’s FMAP: 90% for expansion adults and the state’s CHIP enhanced FMAP for CHIP. Dual (cover D) children are also priced, at <code>ledger_dual_cost_share</code> = 0.25 of their group’s federal per-enrollee cost (secondary-payer wraparound). This is the <code>cm_params()</code> default: <code>ledger_compute()</code> passes the share to <code>ledger_medicaid()</code>, which adds the dual line whenever the share is above 0, whatever <code>ledger_state_fmap</code> says. A child who moves from ECD to EPO or PUB is priced at the full per-enrollee cost, so the code treats child Medicaid changes as an upper bound.</p>
+<p><strong>ESI exclusion offset</strong> (<code>ledger_esi_state()</code>, <code>ledger_esi_change()</code>). This follows the JCT constant-compensation convention.</p>
+<ul>
+<li>Premium base: KFF 2025 total premium ($9,325 single, $26,993 family) x <code>prm$esi_prem_growth_2026</code> (1.050).</li>
+<li>Tax per dollar of employer premium: (mtr + 0.0765)/1.0765 below the Social Security cap. A wage change that crosses the 2026 cap pays Social Security tax only on the part below it (<code>ledger_oasdi_cap_prorate</code>).</li>
+<li>The change is reported on-budget and off-budget (<code>ledger_esi_budget_split</code>).</li>
+<li>In families with two offers, both are taxed at the first holder’s wages and marginal rate (<code>ledger_holder2_mtr = FALSE</code>).</li>
+<li>The change splits into offer changes, where the full premium becomes wages and deductions end, and voluntary exits, where the worker’s pretax deduction ends. The employer share of voluntary exits is passed through at <code>esi_decline_passthrough</code>, which is 0 in L.</li>
+<li>A revenue gain lowers net cost.</li>
+</ul>
+<p><strong>BHP and section 1332</strong> (<code>ledger_bhp_1332 = TRUE</code>; <code>ledger_bhp_1332()</code>).</p>
+<ul>
+<li>BHP: 0.95 x administrative enrollment (DC, MN, NY, OR) x months/12 x the mean credit of a proxy CPS cohort in the state (lawful adults 19-64 at 138-200% FPL without ESI) under the scenario schedule and benchmark.</li>
+<li>1332: reinsurance pass-through awards x the state’s benchmark factor.</li>
+</ul>
+<p><strong>Net federal cost</strong> = Δ PTC gross + Δ Medicaid/CHIP - ESI revenue gain + Δ BHP/1332, plus module lines where present (MediKids 100% FMAP adjustment, public-option backstop). Fiscal-year lines use FY(t) = 0.75 CY(t) + 0.25 CY(t-1). The buy-in has its own ledger, <code>mbi_ledger()</code> in <code>26_medicare_buyin.R</code>, which a slow test holds to <code>ledger_compute()</code>.</p>
+
+</details>
+<details class='meth' id='projection-2027-2036'><summary>11. Projection (2027-2036)</summary>
+
+<p><code>13_projection.R</code> and <code>run_projection.R</code> score each year as a steady state on the same people, with the 2026 calibration held fixed. Nothing is recalibrated.</p>
+<p><strong>Units.</strong> Inside the model, dollars are 2026 income-equivalents: year-t dollars divided by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>t</mi></msub><annotation encoding="application/x-tex">I_t</annotation></semantics></math>, CBO’s nominal disposable income per capita relative to 2026 (macro forecast b251028i).</p>
+<ul>
+<li>Health spending, premiums, plan deductibles and maximums, and worker contributions (including <code>esi_contrib_growth_2026</code> in <code>13_projection.R</code> and <code>13b_projection_fast.R</code>) scale by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><msub><mi>H</mi><mi>t</mi></msub><mi>/</mi><msub><mi>I</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">r_t = H_t / I_t</annotation></semantics></math>. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>t</mi></msub><annotation encoding="application/x-tex">H_t</annotation></semantics></math> is the PGM age/sex-adjusted premium per enrollee.</li>
+<li>FPL ratios scale by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>t</mi></msub><mo>=</mo><msub><mi>I</mi><mi>t</mi></msub><mi>/</mi><msub><mi>P</mi><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">k_t = I_t / P_{t-2}</annotation></semantics></math> (PCE, two-year guideline lag).</li>
+<li>Current-law applicable percentages and the affordability threshold scale by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mi>/</mi><msub><mi>r</mi><mn>2025</mn></msub></mrow><annotation encoding="application/x-tex">a_t = r_{t-1}/r_{2025}</annotation></semantics></math>. The enhanced schedule is fixed.</li>
+</ul>
+<p>β(age, fpl), shifters and κ stay fixed in these units. Scaling every dollar by the same amount adds the same constant to every option’s log utility, so choices don’t change and this equals growing every dollar nominally (<code>proj_indices()</code>, <code>proj_inputs()</code>). For κ, which is a response per dollar, holding it fixed in these units means the response per current dollar falls as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>I</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">1/I_t</annotation></semantics></math>. The ledger converts back, so ten-year budget results are in current dollars.</p>
+<p><strong>Population.</strong> Weights scale by the CBO Social Security area population ratio (year t / 2026) by 5-year age group x sex (<code>proj_pop_ratios()</code>). Employment reweighting is off.</p>
+<p><strong>Premiums.</strong> The baseline premium loop of each year is re-solved against the 2026 anchors R0 and b0 (<code>proj_baseline()</code>).</p>
+<p><strong>Modes.</strong></p>
+<ul>
+<li><strong><code>drift</code></strong> (the default): no year-specific constants.</li>
+<li><strong><code>aligned</code></strong>: used for the published ten-year credits scores. Year-specific constants are added to the MCD and MKT shifters so modeled plus held-constant under-65 enrollment tracks the changes since 2026 in CBO’s February 2026 baseline (<code>proj_align()</code>, <code>proj_cbo_baseline()</code>). So Marketplace and Medicaid trends follow CBO by construction, and only employer coverage, other nongroup coverage and the uninsured are the model’s own.</li>
+</ul>
+<p>Medicaid alignment targets people mainly on Medicaid, not everyone who has it.</p>
+<p>The published runs need these flags: <code>--ledger --esi_path=model --set=prem_joint_stall_tol=1e-4,offer_outer_tol=5e-4</code>. Without <code>--esi_path=model</code> the ledger uses a different employer premium path, the budget numbers differ, and no error appears. Without the looser tolerances 2033 doesn’t solve.</p>
+<p><code>13b_projection_fast.R</code> reuses 2026 moments scaled by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>t</mi></msub><annotation encoding="application/x-tex">r_t</annotation></semantics></math>, recomputes the uninsured piece exactly, and falls back to a full rebuild if a homogeneity check fails.</p>
+
+</details>
+<details class='meth' id='calibration-philosophy-and-the-firewall'><summary>12. Calibration philosophy and the firewall</summary>
+
+<p>The rule (<code>CLAUDE.md</code>; <code>docs/prereg_v021_remove_cbo_fits.md</code>): behavioral parameters come from published elasticities, matched in their own estimand, and are never refit to held-out targets or outside scores.</p>
+<h3 id="tier-1-literature-inputs-matched-by-construction">Tier 1: literature inputs, matched by construction</h3>
+<p>These are inputs, not tests.</p>
+<ul>
+<li><strong>Tebaldi (2025, RES 92), Table 3 row 3, seven age bins.</strong> The estimand is the percent change in Marketplace enrollment for +$120/yr per member in 2014-17 dollars, restated as $165.56 in 2026 CPI-U. It is matched on Tebaldi’s universe: Marketplace members 26-64 with a positive baseline benchmark credit, projected income 138-400% FPL, in units with no dependents.</li>
+<li><strong>Tebaldi (2025), Online Appendix Tables S2/S3 income slope.</strong> Exact age-demeaned WLS projection of Tebaldi’s 28 age-by-year coefficients onto <code>ln(fpl_proj_base)</code> on PROMPT’s frozen baseline Tebaldi universe (<code>-0.05803</code>, between-year SE <code>0.05834</code>).</li>
+<li><strong>CommCare (Finkelstein, Hendren and Shepard 2019).</strong> -25.53% (SE 7.45 pp) for $39/month per adult in FY2011 dollars ($688/yr in 2026 CPI-U), among eligible adults below 200% FPL.</li>
+</ul>
+<p>The seven knots and η form a diagonal-weight minimum-distance fit with 9 moments and 8 parameters, so it has almost no power to reject. All seven Tebaldi age bins are matched within 0.001 points, CommCare is -25.03% (<code>z = 0.07</code>), and the income slope is -0.05812 (<code>z = -0.002</code>). The three offer slopes match their targets to seven digits. No parameter moved more than 1.4% from v0.3.10. Saltzman (2019) sets MKT/OFF <code>μ = 0.35</code>, MEPS-HC 2023-24 sets <code>mcd_oop_share = 0.0291</code>, and KFF EHBS 2026 sets <code>esi_plan</code> and ESI growth. <code>θ = 0</code> and the BDS temporary-offer multiplier were not fit. Tables: <code>results/v0315_stage3/moments_b100.csv</code>, <code>offers_b100.csv</code> and <code>parameters_b100.csv</code>.</p>
+<h3 id="tier-2-backcasts-and-prospective-forecasts">Tier 2: backcasts and prospective forecasts</h3>
+<p><code>validation_v2/02_backcast_real_world.R</code>:</p>
+<ul>
+<li><strong>2025 to 2026 enhanced-credit expiration.</strong> Calibrated on a 2025 base file under the enhanced schedule, then re-solved under 2026 current law. Compared with KFF individual-market and CMS &gt;400% FPL changes.</li>
+<li><strong>2018 silver loading.</strong> Compared with Marketplace growth at 250-400% FPL.</li>
+<li><strong>Medicaid unwinding destinations.</strong></li>
+</ul>
+<div class='scroll'><table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 28%" />
+<col style="width: 28%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th class="n">Observed or band</th>
+<th class="n">Model</th>
+<th>Grade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Credits expire: individual market</td>
+<td class="n">-18% (-22 to -10)</td>
+<td class="n">-21.2%</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Credits expire: Marketplace above 400% of poverty</td>
+<td class="n">-35% (-55 to -35)</td>
+<td class="n">-28.6%</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>Silver loading: Marketplace at 250-400% of poverty</td>
+<td class="n">8% to 14%</td>
+<td class="n">47.5%</td>
+<td>Fail</td>
+</tr>
+</tbody>
+</table></div>
+<p>We had seen these outcomes before the current version was set, so they are labeled post-revision. The unwinding rows are ungraded, and later work found the comparison isn’t like for like (<a href="docs/core_checks.md">core checks</a>). The graded forecasts are the ones frozen on December 11, 2026, for 2027 (<code>predict_2027.R</code>).</p>
+<h3 id="tier-3-comparisons-never-fit">Tier 3: comparisons, never fit</h3>
+<p>CBO, Urban, RAND and Avalere policy scores (except work requirements and redeterminations, which use CBO’s loss rate as an input, so that comparison isn’t independent); historical tests (Arkansas work requirements, the 2023 family-glitch fix); held-out literature checks (Tebaldi Table 3 row 4, Cutler worker take-up, child crowd-out). Saltzman (2019) is retired from held-out checks because <code>μ = 0.35</code> is sourced from it.</p>
+<h3 id="still-a-hisim2-assumption-or-hand-set-in-l">Still a HISIM2 assumption or hand-set in L</h3>
+<ul>
+<li><strong>HISIM2 structure:</strong> expected log consumption utility (partially offset in 138-400% FPL by η); family ESI and PUB <code>μ = 0.5</code>; the WTP weight 1/3 + percentile/3; the sqrt equivalence scale; CBO’s income bands.</li>
+<li><strong>Hand-set or fallback:</strong> the $1,000 floor; the 100%-of-income budget limit; shrinkage strength and <code>min_cell_n</code>; the family deductible multiplier 2; <code>θ = 0</code> as a fallback.</li>
+<li><strong>CBO-derived levels:</strong> Medicaid and Marketplace levels; the dual-child imputation; CBO-adjusted CPS weights; Medicaid per-enrollee cost; macro and demographic projections.</li>
+<li><strong>Transfers and selection:</strong> Saltzman’s <code>μ = 0.35</code> comes from a finer plan nest than ours. Every defect fix made for v0.3 moved enhanced credits toward CBO.</li>
+</ul>
+
+</details>
+<details class='meth' id='where-prompt-departs-from-hisim2'><summary>13. Where PROMPT departs from HISIM2</summary>
+
+<div class='scroll'><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Element</th>
+<th>HISIM2 (spec)</th>
+<th>PROMPT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base data</td>
+<td>CPS with CBO imputations; offers imputed from MEPS-HC</td>
+<td>CPS ASEC 2026; offers observed in CPS; CBO-adjusted civilian weights</td>
+</tr>
+<tr>
+<td>Taxes, eligibility</td>
+<td>TAXSIM and unreleased SAS rules</td>
+<td>PolicyEngine-US on CBO tax units</td>
+</tr>
+<tr>
+<td>Utility</td>
+<td>2021 expected log utility; θ(w) &gt; 0; mandate penalty term</td>
+<td>Same form; θ = 0; a mandate penalty only when that policy is run</td>
+</tr>
+<tr>
+<td>Health states</td>
+<td>14 (2021 deck) / 16 (2019 code)</td>
+<td>16; family joint distribution by 100 Monte Carlo draws</td>
+</tr>
+<tr>
+<td>β</td>
+<td>Set “consistent with evidence”; scalar</td>
+<td>β(age, fpl): seven knots × <code>(clamp(fpl_proj_base, 138, 400)/214.2)^0.8768</code>, fit to Tebaldi + S2/S3 + CommCare in 2026 dollars</td>
+</tr>
+<tr>
+<td>Shifter cells</td>
+<td>Age &lt;=30, 31-50, 51+ x income; finer member types</td>
+<td>Tebaldi age edges on MKT/ESI, CBO 3 bands on OFF/MCD; adjacent pooling, shrinkage; MCD split rules vs reporters</td>
+</tr>
+<tr>
+<td>Offers per HIU</td>
+<td>Up to 3</td>
+<td>Up to 2</td>
+</tr>
+<tr>
+<td>Nondependent children</td>
+<td>In parent HIU and as singles, weight split</td>
+<td>Singles; on-plan ones held constant (Route S off)</td>
+</tr>
+<tr>
+<td>Family alternatives</td>
+<td>CBO set</td>
+<td>CBO set plus SM (self-only ESI + family Marketplace)</td>
+</tr>
+<tr>
+<td>Budget limit</td>
+<td>Plans costing 30% of income or more are ruled out</td>
+<td>Only plans costing all of income</td>
+</tr>
+<tr>
+<td>Firm decision</td>
+<td>Deterministic max over 7 plan-type alternatives with calibrated intercepts and disturbances</td>
+<td>Logit shift of baseline offer rate P0 with size slopes κ fit to AFG; one ESI plan; two-way gains</td>
+</tr>
+<tr>
+<td>WTP</td>
+<td>Log-sum difference / marginal utility</td>
+<td>Exact compensating variation by root-finding</td>
+</tr>
+<tr>
+<td>Premiums</td>
+<td>Unreleased balancing by market</td>
+<td>One national pool, φ fixed point anchored at observed 2026 premiums, silver-only CSR load</td>
+</tr>
+<tr>
+<td>HIU income</td>
+<td>Capped at $500,000</td>
+<td>No cap; floored at 0</td>
+</tr>
+<tr>
+<td>Calibration of behavior</td>
+<td>Not published</td>
+<td>Literature-only, preregistered, firewall</td>
+</tr>
+</tbody>
+</table></div>
+
+</details>
+<details class='meth' id='known-limitations'><summary>14. Known limitations</summary>
+
+<p>PROMPT scores steady states. Households have no enrollment inertia, premiums adjust at once, and only employers can adjust gradually. Shifters are fixed across scenarios, so taste changes that a policy might cause are excluded. One national risk pool ignores state market dynamics. Spending does not respond to plan generosity, except in Medicare for America.</p>
+<p>The <a href="docs/v0315_release.md">release note</a> lists the known problems. The main ones:</p>
+<ul>
+<li><strong>Permanent credits cost more than CBO’s estimate:</strong> $462B against $326B over 2027 to 2035. Coverage is close.</li>
+<li><strong>Benchmark premiums respond too little:</strong> they fall 3.4% under permanent credits in one year, against 7.6% at CBO. A restored mandate barely moves them (<a href="docs/core_checks.md">core checks</a>).</li>
+<li><strong>Silver loading</strong> raises enrollment 47.5% at 250-400% of poverty, against 8% to 14% observed.</li>
+<li><strong>The credit cliff</strong> is too small above 400% of poverty: -28.6% against -35%.</li>
+<li><strong>Employer losses under a public option</strong> are several times RAND’s, even with offers held fixed.</li>
+<li><strong>The $1,000 floor</strong> affects 1.61M single buyers in the baseline. Below it, price stops mattering.</li>
+</ul>
+<p>Measured on v0.3 and not repeated since:</p>
+<ul>
+<li><strong>Switching between plans</strong> when silver prices rise (Tebaldi Table 3 row 4, held out): -1.46% to -0.49%, against -2.48% to -1.49%. This needs more than one plan per tier.</li>
+<li><strong>Work rules in Arkansas:</strong> 72.2% against about 25%, partly because monthly hours swing in ways an annual survey misses.</li>
+<li><strong>Claims level:</strong> base claims are 1.016 of premiums, against a CMS loss ratio of 0.842.</li>
+</ul></details>
+</section>
+
+<section id="run">
+<h2>Run it</h2>
+<p>The code is in R. From the top folder, this scores the three policies that can be cited. It needs the population files in <code>data/processed/</code>, which aren't in the repository yet; a script to fetch or rebuild them is planned for version 0.3.18.</p>
+<pre><code>OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/scorecard/run_scorecard.R \
+  --policy=eptc_perm,eptc_temp,pl119_wr_rd \
+  --config=choice_model/config/v0315_literature.R \
+  --out=choice_model/output/v0315_scores.csv \
+  --rds-dir=choice_model/output/v0315_scores</code></pre>
+<p>Commands for the other policies are in <a href="docs/v0315_policies.md">what the model covers</a>.</p>
+</section>
+</main>
+<footer class="note">Mike Konczal. Built by <code>report/build_report.R</code> from the saved results in <code>results/</code>.</footer>
+<script id="data" type="application/json">{"ten":{"year":[2027,2028,2029,2030,2031,2032,2033,2034,2035],"net":{"full":[40.262031,40.899635,43.693642,46.740108,50.778947,54.376452,58.118442,61.665495,65.827918],"gradual":[38.145598,39.440635,42.130188,44.840732,48.45529,51.735972,55.362716,58.76848,62.708276],"cbo":[31.919,30.382,31.154,32.814,35.12,38.754,40.285,42.044,43.922]},"insured":{"full":[3.398678,3.467032,3.514498,3.525435,3.579552,3.611783,3.672319,3.710885,3.782067],"gradual":[3.791722,3.836152,3.886257,3.917811,3.995345,4.017625,4.076183,4.111218,4.180023],"cbo":[3.5,3.7,3.6,3.6,3.5,3.6,3.7,3.8,3.8]}},"back":[{"n":"Credits expire: whole individual market","lo":-22,"hi":-10,"ref":-18,"model":-21.189248,"ok":true},{"n":"Credits expire: above 400% of poverty","lo":-55,"hi":-35,"ref":-34.7,"model":-28.575417,"ok":false},{"n":"Silver loading, 2018: 250 to 400% of poverty","lo":8,"hi":14,"ref":null,"model":47.536665,"ok":false}],"po":[{"policy":"choice","rho":0,"step":["Offers fixed","Year 1","Year 5","Year 10","Full response"],"insured":[2.99737,2.96272,2.846169,2.738984,2.482125],"employer":[-1.296133,-1.447982,-1.957714,-2.422161,-3.542629],"net":[-7.827569,-8.055235,-8.832946,-9.542842,-11.251218]},{"policy":"choice","rho":0.25,"step":["Offers fixed","Year 1","Year 5","Year 10","Full response"],"insured":[2.392158,2.356608,2.236899,2.129698,1.87015],"employer":[-1.47841,-1.630112,-2.137122,-2.596593,-3.698107],"net":[-18.138149,-18.415725,-19.360856,-20.204377,-22.27817]},{"policy":"generic","rho":0,"step":["Offers fixed","Year 1","Year 5","Year 10","Full response"],"insured":[2.691618,2.658122,2.545244,2.444349,2.195995],"employer":[-1.61207,-1.765839,-2.28045,-2.74944,-3.874049],"net":[-6.751422,-6.988662,-7.783439,-8.474502,-10.244397]},{"policy":"generic","rho":0.25,"step":["Offers fixed","Year 1","Year 5","Year 10","Full response"],"insured":[1.969446,1.935986,1.827149,1.729382,1.496987],"employer":[-1.538516,-1.680285,-2.15362,-2.582522,-3.597499],"net":[-15.410118,-15.659419,-16.502705,-17.275928,-19.122713]}],"m4a":[{"preference":"Marketplace value","employers":"No firm drops","before":163.322948,"after":128.977531,"public":133.771769,"plan":1052.548305,"premium":105.972574,"contributions":286.65032,"excess":1.185723,"charge":9.354986,"tax":42.612193,"ended":394.425582,"net":212.346927},{"preference":"Marketplace value","employers":"Drops if it saves 25%","before":163.322948,"after":86.580804,"public":176.022821,"plan":1379.990616,"premium":247.017433,"contributions":175.371472,"excess":0.7514,"charge":169.643187,"tax":117.441771,"ended":394.425582,"net":275.339771},{"preference":"Marketplace value","employers":"Drops if it saves 10%","before":163.322948,"after":73.417149,"public":189.14557,"plan":1487.055799,"premium":305.029248,"contributions":131.180617,"excess":0.555332,"charge":268.192247,"tax":128.867302,"ended":394.425582,"net":258.805472},{"preference":"Marketplace value","employers":"Drops if it saves anything","before":163.322948,"after":66.010176,"public":196.537047,"plan":1544.582691,"premium":341.840112,"contributions":112.961221,"excess":0.460573,"charge":325.095343,"tax":132.864365,"ended":394.425582,"net":236.935496},{"preference":"Neutral","employers":"No firm drops","before":163.322948,"after":94.301901,"public":168.447399,"plan":1305.195291,"premium":149.553373,"contributions":446.234647,"excess":1.810244,"charge":9.354986,"tax":66.892101,"ended":394.425582,"net":236.924359},{"preference":"Neutral","employers":"Drops if it saves 25%","before":163.322948,"after":64.256171,"public":198.34518,"plan":1553.420896,"premium":283.121035,"contributions":290.072044,"excess":1.010534,"charge":170.098632,"tax":130.466465,"ended":394.425582,"net":284.226605},{"preference":"Neutral","employers":"Drops if it saves 10%","before":163.322948,"after":55.189095,"public":207.37745,"plan":1631.787109,"premium":337.263804,"contributions":222.013425,"excess":0.742463,"charge":270.220646,"tax":140.027065,"ended":394.425582,"net":267.094124},{"preference":"Neutral","employers":"Drops if it saves anything","before":163.322948,"after":49.775708,"public":212.771515,"plan":1674.794934,"premium":371.536685,"contributions":192.949869,"excess":0.624152,"charge":326.476578,"tax":143.114749,"ended":394.425582,"net":245.66732}]}</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const C={ink:'#16191d',muted:'#4e5c5e',grid:'#e6eeee',teal:'#0f5c66',amber:'#d55e00',base:'#8b95a0'};
+const minus=s=>String(s).replace('-','\u2212'),fmt=(v,d)=>minus((+v.toFixed(d)).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})),sgn=(v,d)=>(+v.toFixed(d)>0?'+':'')+fmt(v,d);
+const usd=(v,d,s)=>{const r=+v.toFixed(d);return (r<0?'\u2212':(s&&r>0?'+':''))+'$'+Math.abs(r).toFixed(d)+'B'};
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function svg(box,h,label){box.textContent='';const w=Math.max(280,box.clientWidth),s=el(box,'svg',{viewBox:`0 0 ${w} ${h}`,height:h,role:'img','aria-label':label});return [s,w]}
+function choose(id,opts,get,set){const f=$(id);opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o[1];b.setAttribute('aria-pressed',get()===o[0]);b.onclick=()=>{set(o[0]);f.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};f.appendChild(b)})}
+function ticks(lo,hi,n){const r=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(r))),s=[1,2,2.5,5,10].map(x=>x*m).find(x=>x>=r),o=[];for(let v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)o.push(Math.abs(v)<1e-9?0:v);return o}
+// Lines with labels at the right end; hover, tap or arrow keys read out one column.
+function lines(box,read,xs,ser,f,label,xword){
+  const h=360,[s,w]=svg(box,h,label),narrow=w<560,m={l:52,r:narrow?16:170,t:narrow?14+ser.length*20:16,b:34},vals=ser.flatMap(d=>d.v).filter(v=>v!=null);
+  let lo=Math.min(0,...vals),hi=Math.max(0,...vals);const tk=ticks(lo,hi,5),step=tk[1]-tk[0];if(lo<0)lo=Math.min(lo,Math.floor(lo/step)*step);if(hi>0)hi=Math.ceil(hi/step)*step;
+  const X=i=>m.l+(w-m.l-m.r)*(xs.length===1?.5:i/(xs.length-1)),Y=v=>m.t+(h-m.t-m.b)*(hi-v)/(hi-lo||1);
+  const tv=ticks(lo,hi,5),ts=tv[1]-tv[0],td=[0,1,2,3].find(k=>Math.abs(ts*10**k-Math.round(ts*10**k))<1e-6)??3;
+  tv.forEach(v=>{el(s,'line',{x1:m.l,x2:w-m.r,y1:Y(v),y2:Y(v),stroke:v===0?C.ink:C.grid});el(s,'text',{x:m.l-8,y:Y(v)+5,'text-anchor':'end',fill:C.muted},f(v,td).replace('M',''))});
+  xs.forEach((x,i)=>{if(narrow&&xs.length>6&&i%2)return;const t=narrow&&String(x).length>7?(x==='Offers fixed'?'Fixed':String(x).split(' ')[0]):x;el(s,'text',{x:X(i),y:h-10,'text-anchor':i===0&&xs.length<6?'start':i===xs.length-1&&narrow?'end':'middle',fill:C.muted},t)});
+  const cur=el(s,'line',{y1:m.t,y2:h-m.b,stroke:C.base,visibility:'hidden'});
+  const ends=ser.map(d=>({d,y:Y(d.v[d.v.length-1])})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<18)ends[i].y=ends[i-1].y+18;
+  ser.forEach((d,j)=>{el(s,'path',{d:d.v.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(''),fill:'none',stroke:d.c,'stroke-width':3,'stroke-dasharray':d.dash||'none'});d.v.forEach((v,i)=>el(s,'circle',{cx:X(i),cy:Y(v),r:4,fill:d.c}));if(narrow){el(s,'line',{x1:m.l,x2:m.l+22,y1:10+j*20,y2:10+j*20,stroke:d.c,'stroke-width':3,'stroke-dasharray':d.dash||'none'});el(s,'text',{x:m.l+30,y:15+j*20,fill:C.ink},d.n)}});
+  if(!narrow)ends.forEach(e=>el(s,'text',{x:w-m.r+12,y:e.y+5,fill:C.ink,'font-weight':500},e.d.n));
+  let at=xs.length-1;const show=i=>{at=i;cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('visibility','visible');read.textContent=(xword||'')+xs[i]+': '+ser.map(d=>d.n+' '+f(d.v[i],1)).join('; ')+'.'};
+  const hit=el(s,'rect',{x:m.l-10,y:m.t,width:w-m.l-m.r+20,height:h-m.t-m.b,fill:'transparent',tabindex:0,'aria-label':'Read values with the left and right arrow keys'});
+  hit.onpointermove=hit.onpointerdown=e=>{const r=s.getBoundingClientRect(),x=(e.clientX-r.left)*w/r.width;show(Math.max(0,Math.min(xs.length-1,Math.round((x-m.l)/(w-m.l-m.r)*(xs.length-1)))))};
+  hit.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(Math.max(0,Math.min(xs.length-1,at+(e.key==='ArrowLeft'?-1:1))))}};show(at)}
+const st={ten:'net',po:'net',rho:0.25,pref:'Neutral',rule:'No firm drops'};
+function drawTen(){const m=D.ten[st.ten],f=st.ten==='net'?(v,d)=>usd(v,d):(v,d)=>fmt(v,d)+(d?'M':'');$('ten-sub').textContent=st.ten==='net'?'Net federal cost, billions of dollars':'More people insured, millions';const yr=st.ten==='net'?'fiscal year':'calendar year';$('ten-cap').textContent='Permanent enhanced credits, by '+yr;
+  lines($('ten-chart'),$('ten-read'),D.ten.year,[{n:'Full response',v:m.full,c:C.teal},{n:'Gradual response',v:m.gradual,c:C.amber},{n:'CBO',v:m.cbo,c:C.base,dash:'7 5'}],f,'Permanent enhanced credits by '+yr+', model and CBO')}
+function drawPo(){const g=p=>D.po.find(x=>x.policy===p&&x.rho===st.rho),a=g('choice'),b=g('generic'),f=st.po==='net'?(v,d)=>usd(v,d,true):(v,d)=>sgn(v,d)+(d?'M':'');
+  $('po-sub').textContent={net:'Change in net federal cost, billions of 2026 dollars',employer:'Change in people with employer coverage, millions',insured:'Change in people insured, millions'}[st.po];
+  const steps=a.step.filter(k=>b.step.includes(k)),pick=o=>steps.map(k=>o[st.po][o.step.indexOf(k)]);
+  lines($('po-chart'),$('po-read'),steps,[{n:'CHOICE Act',v:pick(a),c:C.teal},{n:'Generic option',v:pick(b),c:C.amber}],f,'Public option results as employers respond')}
+function drawBack(){const R=D.back,box=$('back-chart'),rowh=88,h=R.length*rowh+30,[s,w]=svg(box,h,'Acceptance bands and model results for three past episodes');const lo=-60,hi=60,X=v=>14+(w-60)*(v-lo)/(hi-lo);
+  [-60,-40,-20,0,20,40,60].forEach(v=>{el(s,'line',{x1:X(v),x2:X(v),y1:26,y2:h-26,stroke:v===0?C.ink:C.grid});el(s,'text',{x:X(v),y:h-6,'text-anchor':'middle',fill:C.muted},minus(v)+'%')});
+  R.forEach((r,i)=>{const y=i*rowh+18,t='Model '+sgn(r.model,1)+'%, '+(r.ok?'inside the band':'outside the band');el(s,'rect',{x:0,y:y-16,width:w,height:44,fill:'#fff'});el(s,'text',{x:0,y:y,fill:C.ink,'font-weight':500},r.n);el(s,'text',{x:0,y:y+20,fill:C.muted},t);
+    el(s,'rect',{x:X(r.lo),y:y+34,width:X(r.hi)-X(r.lo),height:16,fill:C.base});el(s,'circle',{cx:X(r.model),cy:y+42,r:8,fill:r.ok?C.teal:C.amber,stroke:'#fff','stroke-width':2})})}
+const rules=['No firm drops','Drops if it saves 25%','Drops if it saves 10%','Drops if it saves anything'];
+function drawM4(){const R=rules.map(k=>D.m4a.find(x=>x.preference===st.pref&&x.employers===k)),box=$('m4-chart');const probe=box.clientWidth,two=probe>=700,rowh=52,ph=rules.length*rowh+34,h=two?ph:2*ph+16,[s,w]=svg(box,h,'Employer coverage and net federal cost under four rules for firms');
+  const panel=(x0,y0,pw,title,get,max,f,ref)=>{el(s,'text',{x:x0,y:y0+14,fill:C.ink,'font-weight':600},title);const X=v=>x0+(pw-64)*v/max;R.forEach((r,i)=>{const y=y0+30+i*rowh,on=r.employers===st.rule,g=el(s,'g',{style:'cursor:pointer'});g.onclick=()=>{st.rule=r.employers;$('m4-rule').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',rules[j]===st.rule));drawM4()};
+      el(g,'rect',{x:x0,y:y-4,width:pw,height:rowh-4,fill:'transparent'});el(g,'text',{x:x0,y:y+10,fill:C.ink,'font-weight':on?600:400},r.employers);el(g,'rect',{x:x0,y:y+16,width:Math.max(1,X(get(r))-x0),height:18,fill:on?C.teal:C.base});el(g,'text',{x:X(get(r))+8,y:y+30,fill:C.ink,'font-weight':on?600:400},f(get(r)))})};
+  const pw=two?(w-48)/2:w;panel(0,0,pw,`Employer coverage, millions (${fmt(R[0].before,0)} today)`,r=>r.after,R[0].before,v=>fmt(v,0));panel(two?pw+48:0,two?0:ph+16,pw,'Net new federal cost, $ billions',r=>r.net,300,v=>fmt(v,0));
+  const r=R.find(x=>x.employers===st.rule),L=[['Public plan, with administration',r.plan],['Household premiums',-r.premium],['Employer contributions',-(r.contributions+r.excess)],['8% payroll charge',-r.charge],['Tax on higher wages',-r.tax],['Federal programs that end',-r.ended]];
+  $('m4-lines').innerHTML='<div class="scroll"><table><thead><tr><th>Budget: '+r.employers.toLowerCase()+'</th><th class="n">$ billions</th></tr></thead><tbody>'+L.map(x=>'<tr><th scope="row">'+x[0]+'</th><td class="n">'+sgn(x[1],0)+'</td></tr>').join('')+'<tr><th scope="row"><b>Net new federal cost</b></th><td class="n"><b>'+sgn(r.net,0)+'</b></td></tr></tbody></table></div>'}
+function draw(){drawTen();drawBack();drawPo();drawM4()}
+choose('ten-metric',[['net','Net cost'],['insured','People insured']],()=>st.ten,v=>st.ten=v);
+choose('po-metric',[['net','Net cost'],['employer','Employer coverage'],['insured','People insured']],()=>st.po,v=>st.po=v);
+choose('po-rho',[[0.25,'Match a quarter'],[0,"Don't respond"]],()=>st.rho,v=>st.rho=v);
+choose('m4-pref',[['Neutral','Like their own plan'],['Marketplace value','Like the Marketplace']],()=>st.pref,v=>st.pref=v);
+choose('m4-rule',rules.map(r=>[r,r.replace('Drops if it saves','Drop to save').replace('No firm drops','None drop')]),()=>st.rule,v=>st.rule=v);
+$('open-all').onclick=()=>document.querySelectorAll('.meth').forEach(d=>d.open=true);$('close-all').onclick=()=>document.querySelectorAll('.meth').forEach(d=>d.open=false);
+const jump=()=>{const t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t){const d=t.closest('details');if(d)d.open=true;t.scrollIntoView()}};addEventListener('hashchange',jump);
+let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(draw,120)});draw();jump();if(document.fonts)document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>                 

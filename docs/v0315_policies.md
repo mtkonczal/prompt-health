@@ -1,6 +1,6 @@
-# What v0.3.15 covers: policies, results and process
+# What the model covers: policies, results and process
 
-December 24, 2026. Every run here uses the locked v0.3.15 settings. One-year results use the 2026 population and 2026 dollars. The ten-year credits score uses each year's population and dollars. The [release note](v0315_release.md) covers the model itself.
+December 24, 2026. This is version 0.3.16: the locked v0.3.15 settings, plus the policies added since. One-year results use the 2026 population and 2026 dollars. The ten-year credits score uses each year's population and dollars. The [release note](v0315_release.md) covers the model itself.
 
 **Only the first group can be cited.** The rest are drafts.
 

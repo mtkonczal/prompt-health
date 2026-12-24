@@ -1,6 +1,6 @@
 # PROMPT: read me first
 
-PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed) is an open-source R microsimulation of health insurance for the U.S. population under 65. It takes a policy change, such as more generous Marketplace subsidies or Medicaid work requirements, and predicts:
+PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed) is a publicly available R microsimulation of health insurance for the U.S. population under 65. It takes a policy change, such as more generous Marketplace subsidies or Medicaid work requirements, and predicts:
 - who changes coverage;
 - how Marketplace premiums reprice;
 - how employers change their health-benefit offers;
@@ -8,7 +8,7 @@ PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed) is an open-
 
 It is built only from public data and published research. It is not CBO's model, and CBO has not reviewed it. Its structure started from CBO's published description of HISIM2, its health insurance simulation model. Since then its behavioral parameters have been set from the economics literature, and it is tested against real history.
 
-**Current version: Core v0.3.15** (tag `v0.3.15`, December 23, 2026). The locked settings are `choice_model/config/v0315_literature.R` and `choice_model/config/v0315_persistence.R`. Start with the [release note](v0315_release.md), then [what it covers](v0315_policies.md). Parts of this bundle still describe v0.3.5.
+**Current version: v0.3.16** (December 2026). Its settings are the ones locked as v0.3.15, `choice_model/config/v0315_literature.R` and `v0315_persistence.R`. Start with [what it covers](v0315_policies.md), then the [release note](v0315_release.md) for results and known problems, and [methods](methods.md) for how it works. Some other files listed below still describe v0.3.5; v0.3.17 will update or remove them.
 
 ## How to read this bundle
 
@@ -51,14 +51,14 @@ Read 00, 01, 03 and 04 first. 07 is process history; skip it unless you are audi
 | Silver loading | Insurers adding the cost of CSRs to silver premiums, which raises the benchmark and therefore the PTC. |
 | Bronze / silver / gold | Marketplace metal tiers, by actuarial value (about 60%, 70%, 80% of costs covered). |
 | Expected log utility | PROMPT's utility: the expected logarithm of consumption (income minus premium minus out-of-pocket costs) across possible health-spending states. A dollar matters more to a lower-income household. |
-| β, β(age, fpl) and η | The logit scale: how strongly a utility difference translates into a choice. Core v0.3 multiplies the seven-knot age curve β(age) by `(clamp(fpl_proj_base, 138, 400) / 214.2)^η`, with `η = 0.8767` (SE `0.0585`) fit jointly to Tebaldi (2025) Table 3 row 3, CommCare, and Tebaldi Online Appendix Tables S2/S3. |
+| β, β(age, fpl) and η | The logit scale: how strongly a utility difference translates into a choice. Core v0.3 multiplies the seven-knot age curve β(age) by `(clamp(fpl_proj_base, 138, 400) / 214.2)^η`, with `η = 0.8768` (SE `0.0585`) fit jointly to Tebaldi (2025) Table 3 row 3, CommCare, and Tebaldi Online Appendix Tables S2/S3. |
 | θ | Weight on unpaid medical debt when uninsured. Set to 0, a preregistered fallback. |
 | μ | Nest parameter: how readily people substitute among similar options, such as metal tiers. Core v0.3 sets 0.35 on MKT and OFF from Saltzman (2019) non-inertia CA/WA mean (retired from held-out checks); family ESI and PUB remain 0.5 by assumption. |
 | Nested logit / GNL | Choice models that allow closer substitution within groups of options. GNL (generalized nested logit) lets a family alternative belong partly to several nests. |
 | Shifters | Alternative-specific constants calibrated so the model reproduces observed base-year coverage by income and age cell. They set levels, not responses. |
 | κ (offer slopes) | How strongly employers' offer decisions respond to workers' valuation of coverage, by firm size; set from Abraham, Feldman and Graven (2014) under policy-path holder mechanics (`holders_drop`). Public-sector offers are frozen (`offer_public_freeze = TRUE`, owner confirmed 2026-12-19). |
 | WTP / CV | Willingness to pay / compensating variation: the dollar value a worker places on keeping employer coverage. |
-| R0, φ | Base claims-to-premium ratio and the premium factor that holds it fixed when the risk pool changes. |
+| R0, φ | R0 is the base-year ratio of claims to premiums. φ is the factor that moves premiums when the risk pool changes. Standard claims and the cost-sharing (CSR) load on silver plans are each measured against their own base-year value. |
 | Tier 1 / 2 / 3 | Literature inputs / real-world backcasts and forecasts / outside-model comparisons. |
 | Post-revision | A real-world test rerun after a model change, having been seen before the change. Not a blind test. |
 | Preregistration | Writing down targets, methods and expected directions before running. |
