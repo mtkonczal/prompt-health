@@ -1,7 +1,6 @@
 # =============================================================================
-# DRAFT v2 (after review; not in the repo, NOT RUN, not even parsed: no R process was allowed while this was written).
-# p5_kids_all(): eligibility modifier "every child 0-18 is Medicaid/CHIP eligible", the mirror image of p3_switch_a (R/17_switches.R:68-95).
-# Proposed home: choice_model/R/17_switches.R (below p3_switch_b), or a new R/20_kids_switch.R. Design: choice_model/output/p5_kids_design.md (v1, v2).
+# 20_kids_switch.R
+# p5_kids_all(): eligibility modifier "every child 0-18 is Medicaid/CHIP eligible".
 # Same contract as every modifier: function(p) -> p, edits medicaid_chip_elig_rules and medicaid_chip_elig_hisim ONLY (both, so
 # "rules implies hisim" holds), carries describe(p) for p3_switch_describe(). No coverage outcome is computed here.
 # Depends on: p3_state_fips, p3_wsum_m (17_switches.R), p2_band (16_scenario.R), fm_member_held_constant (07_family_data.R:17-22),
@@ -9,13 +8,13 @@
 #
 # NEWLY ELIGIBLE (flipped): child (A_AGE <= age_max) in the state set and FPL scope, rules FALSE and hisim FALSE, minus the exclusions below.
 # NOT flipped (counted only): already eligible by rules; "reporters-only" children (hisim TRUE, rules FALSE; the model already treats them as
-#   eligible, as Switch A leaves reporters-only adults alone, D42 (1)); excluded undocumented / barred-LPR children; rows out of scope.
+#   eligible); excluded undocumented / barred-LPR children; rows out of scope.
 # IMMIGRANT STATUS. pe_immigration_status is merged into the person file (base_file/R/06_taxes_eligibility.R:306-314; asserted at
 #   base_file/run_base_file.R:73-74). It is derived from legal_status: 1 and 2-with-citizenship = CITIZEN, 2 and not citizen = LEGAL_PERMANENT_RESIDENT
 #   (ALL lawful noncitizens are coded LPR, 06:113-114), 3 = UNDOCUMENTED. lawful_present = legal_status_final %in% 1:2 (07_legal_status.R:101), so
-#   !lawful_present equals UNDOCUMENTED row for row; there is no separate fallback concept. The draft therefore REQUIRES pe_immigration_status.
+#   !lawful_present equals UNDOCUMENTED row for row; there is no separate fallback concept. So the code requires pe_immigration_status.
 #   DEFAULT POLICY: lpr_bar = "override" sets lawfully present noncitizen children eligible even where PolicyEngine's 5-year bar (years_since_us_entry,
-#   passed at 06:237) made them ineligible, i.e. the CHIPRA/ICHIA state option applied in every state. [OWNER 2] Arm lpr_bar = "keep" leaves the bar.
+#   passed at 06:237) made them ineligible, i.e. the CHIPRA/ICHIA state option applied in every state. Arm lpr_bar = "keep" leaves the bar.
 #   Whether PolicyEngine already applies the option in some states is NOT verified here.
 # =============================================================================
 
@@ -125,24 +124,23 @@ p5_kids_all <- function(states = "all", age_max = 18L, fpl_max = NULL, undocumen
 }
 
 # =============================================================================
-# MediKids Stage 1 modifier, S. 5037 as written.
+# MediKids, S. 5037 as written, children only.
 # Default-OFF: nothing calls it unless a scenario names it.
-# Stage 1 = children 0-18 (A_AGE < 19), no income test, all states, undocumented INCLUDED, five-year bar waived (bill s. 2(e), new SSA 1903(v)(6) and
+# Children 0-18 (A_AGE < 19), no income test, all states, undocumented INCLUDED, five-year bar waived (bill s. 2(e), new SSA 1903(v)(6) and
 # PRWORA 402(b)(2)(H)). Sensitivity arms (fpl_max, states, undocumented = "keep_pe", lpr_bar = "keep") stay in p5_kids_all(), not here: they are not the bill.
-# age_lt: EXCLUSIVE upper age (19 = Stage 1, 26 = the bill's full text). p5_kids_all takes the INCLUSIVE age_max, so age_max = age_lt - 1.
+# age_lt: EXCLUSIVE upper age. p5_kids_all takes the INCLUSIVE age_max, so age_max = age_lt - 1.
 # Adds person columns (rows, pid and order unchanged; extra columns are ignored by the snapshot in R/16_scenario.R):
 #   mk_new              newly eligible (hisim flag FALSE in the base, TRUE after the switch)
 #   mk_fmap100_rules    in the new group and rules flag FALSE in the base: the 100 percent FMAP PROXY for "would not have been eligible under the State
 #                       plan as of Jan 1 2025" (1905(ll)(2)); includes reporters-only. PolicyEngine's flag is 2026 rules, not Jan 1 2025 (flagged).
 #   mk_fmap100_hisim    the same with the hisim flag: only the flipped rows (reporters-only treated as already eligible). The two bracket the ambiguity.
-#   ptc_mk_keep         credit = "enrolled_only" only: new members keep PTC eligibility (IRC 36B(c)(2)(D)); read by cm_single_ptc_base_elig (singles) -
-#                       see apply_patch_mk.py. NO effect on family HIUs (see p5_medikids_design.md section 2).
+#   ptc_mk_keep         credit = "enrolled_only" only: new members keep PTC eligibility (IRC 36B(c)(2)(D)); read by cm_single_ptc_base_elig (singles).
+#                       No effect on family HIUs.
 # =============================================================================
 # Age is the CPS age at the March survey (A_AGE), not age on the coverage date; a child can be 18 at survey and 19 during the year. Same convention as p5_kids_all.
-p5_medikids <- function(age_lt = 19L, undocumented = "include", lpr_bar = "override", credit = "bar", stage2 = FALSE) {
-  force(age_lt); force(undocumented); force(lpr_bar); force(credit); force(stage2)
-  if (age_lt > 19 && !isTRUE(stage2)) stop("p5_medikids: age_lt > 19 needs stage2 = TRUE (the ECD cover and n_kids still hard-code 19; R/08_family_utility.R:46, R/07_family_data.R).", call. = FALSE)
-  if (!(is.numeric(age_lt) && length(age_lt) == 1 && age_lt >= 1 && age_lt <= 26)) stop("age_lt must be a single number in [1, 26].", call. = FALSE)
+p5_medikids <- function(age_lt = 19L, undocumented = "include", lpr_bar = "override", credit = "bar") {
+  force(age_lt); force(undocumented); force(lpr_bar); force(credit)
+  if (!(is.numeric(age_lt) && length(age_lt) == 1 && age_lt >= 1 && age_lt <= 19)) stop("age_lt must be a single number in [1, 19] (the family coverage rules treat 19 as the end of childhood).", call. = FALSE)
   if (!credit %in% c("bar", "enrolled_only")) stop("credit must be \"bar\" (today's rule) or \"enrolled_only\" (IRC 36B(c)(2)(D)).", call. = FALSE)
   inner <- p5_kids_all(states = "all", age_max = as.integer(age_lt) - 1L, fpl_max = NULL, undocumented = undocumented, lpr_bar = lpr_bar)
   f <- function(p) {
@@ -166,7 +164,6 @@ p5_medikids <- function(age_lt = 19L, undocumented = "include", lpr_bar = "overr
     # state CHIP program type is not in references/); used only by ledger_fmap100(chip_reading = "b"). Absent pe_chip_eligible = FALSE.
     data.table::set(p, j = "mk_fmap100_chip", value = kid & base_h & (if ("pe_chip_eligible" %in% names(p)) p$pe_chip_eligible %in% TRUE else FALSE))
     data.table::set(p, j = "ptc_mk_keep", value = new & credit == "enrolled_only")
-    data.table::set(p, j = "mk_oop_1925", value = isTRUE(stage2) & !is.na(p$A_AGE) & p$A_AGE >= 19 & p$A_AGE < age_lt)   # Route S: Medicaid cost-sharing exemption mark (read only through cm_mcd_share, with scenario_spec$mcd_oop_1925)
     p
   }
   attr(f, "describe") <- function(p) {

@@ -2,9 +2,7 @@
 # test_mandate.R   (individual mandate, R/31_mandate.R; hand-built records, fast)
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_mandate.R
 # =============================================================================
-suppressPackageStartupMessages(library(data.table)); data.table::setDTthreads(1L)
-for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
-ok <- function(cond, msg) { if (!isTRUE(cond)) stop("FAIL: ", msg, call. = FALSE); cat("ok  ", msg, "\n") }
+source("choice_model/tests/helpers.R")
 r <- mandate_rules(bronze_cap = 5000)
 
 # ---- amounts, by hand ----
@@ -28,7 +26,7 @@ ok(identical(pen, c(895, 0, 895, 895)), "coverage above 8.05% of income exempts;
 ok(identical(mand_pen_singles(d, prm, list(mandate = 0.5), c(3000, 6000, 9000, 3000), 0), pen / 2), "half version is half the penalty")
 C <- matrix(0, 4, 2, dimnames = list(NULL, c("UN", "ESI"))); prem <- list(C = C, pen = pen, pen_dep = d$mand_dep & pen > 0)
 ok(identical(unname(cm_utility_cost(prem)[, "UN"]), c(895, 0, 895, 0)) && all(cm_utility_cost(prem)[, "ESI"] == 0) && all(prem$C == 0), "the penalty enters utility only, and only when uninsured; premiums untouched")
-pr <- cm_params_from_config("choice_model/config/v0315_literature.R")
+pr <- cm_params()
 V <- mand_dep_utility(C, d, pr, prem)
 ok(all(V[1:3, ] == 0) && V[4, "UN"] < 0 && abs(V[4, "UN"] - cm_beta_single(d, pr)[4] * log((80000 - 895) / 80000)) < 1e-12, "a dependent's penalty is valued at the filer's income")
 ok(identical(cm_utility_cost(list(C = C)), C) && identical(mand_dep_utility(C, d, pr, list(C = C)), C), "no mandate: nothing changes")

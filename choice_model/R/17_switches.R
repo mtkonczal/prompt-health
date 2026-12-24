@@ -1,10 +1,8 @@
 # =============================================================================
-# 17_switches.R   (NewPath Phase 3 prep; design: choice_model/output/p3_switch_design.md, decisions D42 in PROGRESS_PLAN.md)
+# 17_switches.R
 # Eligibility switches as MODIFIER FUNCTIONS for score_policy() / build_scenario_state() (R/16_scenario.R):
-#   p3_switch_a(): end the ACA adult-expansion eligibility in a state set (stylized clean repeal, unlike 61377's mix of state responses)
 #   p3_switch_b(): P.L. 119-21 sec. 71119 work-requirement denial: removes Medicaid eligibility AND sets ptc_barred (the PTC, and so CSR, only;
 #                  unsubsidized purchase stays open, a modeling ASSUMPTION pending the statute check)
-#   p3_compose(): apply several modifiers in order (state sets must be disjoint)
 # A modifier is function(p) -> p. It edits a COPY of the person table: medicaid_chip_elig_rules and medicaid_chip_elig_hisim (both, so the
 # contract "rules implies hisim" holds) and, for Switch B, ptc_barred. Nothing else is touched. Every modifier carries a describe(p) function
 # (p3_switch_describe) returning COUNTS of affected people only; no coverage outcome is computed anywhere in this file.
@@ -12,8 +10,8 @@
 # Identification [code, see the design note]: expansion adults are rows with pe_medicaid_eligible and pe_medicaid_category == "ADULT"
 # (PolicyEngine's adult expansion group, 42 CFR 435.119; PARENT is evaluated first, so parents under their state's parent limit are PARENT
 # and keep eligibility). The model flags are base_file/R/09_medicaid_adjust.R:78-79 (rules = pe_medicaid_eligible | pe_chip_eligible;
-# hisim = rules | cov_medicaid == 1). Reporters-only adults (hisim TRUE, rules FALSE) are untouched by default (D42 (1), a stated bound).
-# Medicaid+ESI dual adults are held constant by the model (07:21-25, 03:92-95) and so are flagged but not moved; their count is logged (D42 (3)).
+# hisim = rules | cov_medicaid == 1). Reporters-only adults (hisim TRUE, rules FALSE) are untouched by default.
+# Medicaid+ESI dual adults are held constant by the model (07:21-25, 03:92-95) and so are flagged but not moved; their count is logged.
 # =============================================================================
 
 # Standard FIPS codes of the 50 states and DC (GESTFIPS in the person file; the test checks this table against the file).
@@ -30,7 +28,7 @@ p3_expansion_adult <- function(p) p$pe_medicaid_eligible %in% TRUE & p$pe_medica
 p3_applicable_adult <- function(p) p$pe_medicaid_eligible %in% TRUE & p$pe_medicaid_category %in% c("ADULT", "SECTION_1115_MEC_ADULT") & p$A_AGE >= 19 & p$A_AGE <= 64
 
 # State sets. "all_expansion": every jurisdiction with at least one expansion-group adult in the person file, MINUS Wisconsin (limit 100% FPL, not an ACA
-# expansion; D42 (2)): 41 jurisdictions in the current file (CBO 61377 p. 2 counts 40 states and DC; the DC-inclusive data-derived set is the model's).
+# expansion): 41 jurisdictions in the current file (CBO 61377 p. 2 counts 40 states and DC; the DC-inclusive data-derived set is the model's).
 # "all_adult_group": every jurisdiction with any applicable adult, Wisconsin included (used by Switch B, which follows PolicyEngine's category rule).
 p3_expansion_states <- function(p, include_wi = FALSE) {
   s <- sort(unique(p$GESTFIPS[p3_expansion_adult(p)]))
@@ -60,54 +58,13 @@ p3_wsum_m <- function(p, i) sum(p$wgt[i]) / 1e6
 # Medicaid+ESI dual adults the model holds constant (adjusted coverage: both employer and Medicaid; build_singles 03:94, fm_member_held_constant 07:24).
 p3_held_dual <- function(p) p$cov_esi_adj %in% 1 & p$cov_medicaid_adj %in% 1 & p$A_AGE >= 19
 
-# ---- Switch A -----------------------------------------------------------------------------------------------------
-# states: "all_expansion" (default) or postal codes; target_adult_share: NULL (the full set; the primary run) or a share in (0, 1]: the states are
-# shuffled with a fixed seed and taken in that order until the cumulative WEIGHTED expansion-adult mass is closest to share x the total (at least one
-# state), for the share-stability diagnostic at a 61377-like scale (D42 (8); the share is of expansion ADULTS, not of states); include_reporters_only (default FALSE): the optional
-# sensitivity that also removes eligibility from reporters-only adults 19-64 (hisim TRUE, rules FALSE) in the state set.
-p3_switch_a <- function(states = "all_expansion", target_adult_share = NULL, seed = 20261128L, include_reporters_only = FALSE) {
-  force(states); force(target_adult_share); force(seed); force(include_reporters_only)
-  if (!is.null(target_adult_share) && !(is.numeric(target_adult_share) && length(target_adult_share) == 1 && target_adult_share > 0 && target_adult_share <= 1))
-    stop("target_adult_share must be NULL or a number in (0, 1].", call. = FALSE)
-  select <- function(p) {
-    fips <- p3_resolve_states(p, states, p3_expansion_adult, "all_expansion")
-    if (!is.null(target_adult_share)) {
-      ea <- p3_expansion_adult(p); w <- vapply(fips, function(g) sum(p$wgt[ea & p$GESTFIPS == g]), numeric(1))
-      ord <- p3_with_seed(seed, sample.int(length(fips)))
-      cum <- cumsum(w[ord]); k <- which.min(abs(cum - target_adult_share * sum(w)))
-      fips <- sort(fips[ord[seq_len(k)]])
-    }
-    in_s <- p$GESTFIPS %in% fips
-    exp_i <- which(p3_expansion_adult(p) & in_s)
-    rep_i <- if (include_reporters_only) which(p$medicaid_chip_elig_hisim %in% TRUE & !(p$medicaid_chip_elig_rules %in% TRUE) & p$A_AGE >= 19 & p$A_AGE <= 64 & in_s) else integer(0)
-    list(states = fips, expansion = exp_i, reporters_only = rep_i)
-  }
-  f <- function(p) {
-    sel <- select(p)
-    i <- c(sel$expansion, sel$reporters_only)
-    if (length(i)) p[i, `:=`(medicaid_chip_elig_rules = FALSE, medicaid_chip_elig_hisim = FALSE)]
-    p
-  }
-  attr(f, "describe") <- function(p) {
-    sel <- select(p); i <- c(sel$expansion, sel$reporters_only); fips <- p3_state_fips()
-    list(switch = "A", states_fips = sel$states, states = names(fips)[match(sel$states, fips)], n_states = length(sel$states),
-         target_adult_share = target_adult_share, seed = seed, include_reporters_only = include_reporters_only,
-         expansion_rows = length(sel$expansion), expansion_persons_m = p3_wsum_m(p, sel$expansion),
-         reporters_only_rows = length(sel$reporters_only), reporters_only_persons_m = p3_wsum_m(p, sel$reporters_only),
-         affected_rows = length(i), affected_persons_m = p3_wsum_m(p, i),
-         affected_reporting_medicaid_m = p3_wsum_m(p, i[p$cov_medicaid[i] %in% 1]), affected_adj_medicaid_m = p3_wsum_m(p, i[p$cov_medicaid_adj[i] %in% 1]),
-         held_constant_dual_adults_rows = sum(p3_held_dual(p)[i]), held_constant_dual_adults_m = p3_wsum_m(p, i[p3_held_dual(p)[i]]),
-         note = "counts of affected people only; held-constant dual adults are flagged but not moved by the model")
-  }
-  f
-}
 
 # ---- Switch B -----------------------------------------------------------------------------------------------------
 # Applicable adults (PolicyEngine's rule) in the state set who FAIL an observable activity screen and have no observable exemption are the
 # NON-COMPLIERS. PRIMARY run: procedural_ratio = 1: an equal weighted mass of PROCEDURAL losers is drawn at random (fixed seed) from the
-# compliant or exempt applicable adults (the 61837 p. 6 composition, 2.9M / 2.8M; the headcount is NOT scaled to CBO, D42 (7)). DIAGNOSTIC run:
+# compliant or exempt applicable adults (the 61837 p. 6 composition, 2.9M / 2.8M; the headcount is NOT scaled to CBO). DIAGNOSTIC run:
 # procedural_ratio = 0 (screen only). The denied lose eligibility (rules and hisim FALSE) and get ptc_barred = TRUE.
-# Activity screen (D42 (4); thresholds are arguments): monthly hours = weekly hours x 52 / 12 >= 80, or monthly earnings (PEARNVAL / 12) >= 80 x the
+# Activity screen: monthly hours = weekly hours x 52 / 12 >= 80, or monthly earnings (PEARNVAL / 12) >= 80 x the
 # federal minimum wage ($7.25, so $580). Weekly hours: A_USLHRS if >= 0; if -4 ("Hours vary", an EMPLOYED code, never zero hours) the first positive of
 # last week's hours A_HRS1 (x 52 / 12), else last year's usual weekly hours x weeks worked (HRSWK x WKSWORK / 12); with neither usable the person is
 # treated as working (not denied on hours); if -1 ("Not in universe") the test is monthly earnings, or last year's HRSWK x WKSWORK / 12, or A_HRS1 x 52 / 12.
@@ -170,22 +127,14 @@ p3_switch_b <- function(states = "all_adult_group", procedural_ratio = 1, seed =
   f
 }
 
-# ---- Composition and description -------------------------------------------------------------------------------------
-p3_compose <- function(...) {
-  mods <- list(...)
-  f <- function(p) {
-    sets <- lapply(mods, function(m) attr(m, "describe")(p)$states_fips)
-    if (length(sets) > 1 && anyDuplicated(unlist(sets))) stop("p3_compose: the modifiers' state sets overlap (a person would be processed twice).", call. = FALSE)
-    for (m in mods) p <- m(p); p
-  }
-  attr(f, "describe") <- function(p) {
-    d <- lapply(mods, function(m) attr(m, "describe")(p))
-    sets <- lapply(d, `[[`, "states_fips")
-    if (length(sets) > 1 && anyDuplicated(unlist(sets))) stop("p3_compose: the modifiers' state sets overlap (a person would be processed twice).", call. = FALSE)
-    d
-  }
-  f
-}
+# ---- Description -------------------------------------------------------------------------------------
 p3_switch_describe <- function(modifier, p) {
-  d <- attr(modifier, "describe"); if (is.null(d)) stop("Not a Phase 3 switch modifier.", call. = FALSE); d(p)
+  d <- attr(modifier, "describe"); if (is.null(d)) stop("Not an eligibility change from this file.", call. = FALSE); d(p)
+}
+
+# End the Medicaid expansion in every state that has one. People the model holds constant are not affected. Used by comparisons, not a policy score.
+p3_end_expansion <- function(p) {
+  i <- which(p3_expansion_adult(p) & p$GESTFIPS %in% p3_expansion_states(p))
+  p[i, `:=`(medicaid_chip_elig_rules = FALSE, medicaid_chip_elig_hisim = FALSE)]
+  p
 }

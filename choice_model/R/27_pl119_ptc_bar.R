@@ -3,7 +3,7 @@
 # Default OFF: cm_params(ptc_bar_71301_from = NA). With a year Y, people imputed into the barred groups get ptc_barred = TRUE
 # (the person-level bar read by cm_single_ptc_base_elig() and build_families(); every route to the credit, reporters included)
 # in model years >= Y: run_projection.R from Y on; calibrate_baseline() when Y <= 2026 (static use at the later law).
-# Who is barred (owner ruling 2026-12-08, OHSS cell shares): the legal-status model codes every lawfully present noncitizen alike
+# Who is barred: the legal-status model codes every lawfully present noncitizen alike
 # (legal_status 2, PRCITSHP 5), so each is barred with probability = the non-LPR share of OHSS's lawful noncitizen stock in their
 # raking cell (legal_cell_country x legal_cell_age; choice_model/data_build/pl119_71301_shares.R), with a fixed seed. Born in Cuba
 # (PENATVTY 327) or Haiti (332): exempt. COFA migrants cannot be identified in the CPS (PENATVTY 508 "Other Oceania" mixes

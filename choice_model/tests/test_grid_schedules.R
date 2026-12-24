@@ -1,4 +1,4 @@
-# Unit test: scenario grid schedules (docs/research/decisions/grid_decisions.md). No model run.
+# test_grid_schedules.R: the credit schedules used for the policy grid.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_grid_schedules.R
 suppressPackageStartupMessages(library(data.table))
 source("choice_model/R/00_params.R"); source("choice_model/R/01_plan_design.R")

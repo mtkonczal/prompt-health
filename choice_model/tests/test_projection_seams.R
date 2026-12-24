@@ -1,11 +1,8 @@
-# =============================================================================
-# test_projection_seams.R: projection-year hand-offs (docs/v0315_stage1.md). Synthetic, no data, no model run.
+# test_projection_seams.R: projection years pass the right prices, incomes and rules from one step to the next. Made-up inputs; test_projection_seams_2030.R does the same on real people.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_projection_seams.R
-# The same hand-offs on the real 2030 population: test_projection_seams_full.R (slow suite).
-# =============================================================================
 suppressPackageStartupMessages(library(data.table))
 data.table::setDTthreads(1L)
-for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
+source("choice_model/tests/helpers.R")
 fails <- 0L
 ok <- function(cond, msg) { good <- isTRUE(tryCatch(cond, error = function(e) { cat("     error:", conditionMessage(e), "\n"); FALSE }))
   cat(if (good) "ok  " else "FAIL", msg, "\n"); if (!good) fails <<- fails + 1L }
@@ -16,7 +13,7 @@ p <- data.table(A_AGE = c(30L, 50L), A_SEX = 1:2, wgt = 1e6, pe_slcsp_tu = 6000,
 p[, paste0("hs_spend_", 1:16) := 1000]
 pop <- list(ratio = CJ(year = 2030L, g = 0:17, A_SEX = 1:2)[, ratio := 1])
 ix <- data.table(year = 2030L, I = 1.16, H = 1.20, r = 1.04, k = 1.05, a = 1.06)
-prm <- cm_params(); sch <- applicable_pct_schedules()
+prm <- simple_params(); sch <- applicable_pct_schedules()
 ok(near(proj_inputs(p, prm, sch, ix, pop)$prm$pov_scale, 1 / 1.05), "proj_inputs() returns prm with pov_scale = 1 / k_t")
 prm_ni <- prm; prm_ni$proj_parts <- c("pop", "price")
 ok(near(proj_inputs(p, prm_ni, sch, ix, pop)$prm$pov_scale, 1), "with the income part off, pov_scale stays at 1")
@@ -46,7 +43,7 @@ mem <- transform(row[c(1, 1), ], h = 1L, pid = 1:2, pub = FALSE, is_o1 = c(TRUE,
 F <- list(fam = list(mem = mem, hiu = data.frame(n_mod = 2L, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held))
 ev <- function(x) { fp <- matrix(0, 1L, length(fm_alts), dimnames = list(NULL, fm_alts)); fp[, c("UN", "S12")] <- c(1 - x, x)
   list(sP = cbind(ESI = x, UN = 1 - x, MCD = 0), fP = fp) }
-pl <- cm_params(ledger_esi_budget_split = TRUE, ledger_oasdi_cap_prorate = TRUE)
+pl <- simple_params(ledger_esi_budget_split = TRUE, ledger_oasdi_cap_prorate = TRUE)
 line <- function(...) ledger_path_lines(S, F, ev(1), ev(0.5), 2030, pl, e_nd = ev(0.75), ...)
 I <- 1.16
 got <- tryCatch(line(income_index = I), error = function(e) { cat("     error:", conditionMessage(e), "\n"); NULL })
@@ -92,19 +89,37 @@ for (fn in c("ledger_path_lines", "po_exclusion_split")) {
 ok(all(vapply(find("ledger_path_lines"), function(k) { k <- match.call(ledger_path_lines, k); is.null(k$mt) && !is.null(k$esi_index) }, NA)), "run_projection.R: marginal rates come from the evaluated population; the employer premium path is passed")
 ok(length(find("proj_po_net_outlay")) == 1L && length(find("proj_state_program_nominal")) == 1L, "run_projection.R: public option and BHP / 1332 lines use the helpers, once each")
 
-# ---- 6. Misspelled scenarios and years outside the projection stop the run ----
-out <- suppressWarnings(system2("Rscript", c("choice_model/run_projection.R", "drift", "2027", "perm_ofers", "t",
-                                             "--config=choice_model/config/v0310_literature.R"), stdout = TRUE, stderr = TRUE))
-out_y <- suppressWarnings(system2("Rscript", c("choice_model/run_projection.R", "drift", "2037", "baseline", "t",
-                                               "--config=choice_model/config/v0310_literature.R"), stdout = TRUE, stderr = TRUE))
-ok(!is.null(attr(out_y, "status")) && any(grepl("Unknown year", out_y)), "run_projection.R refuses a year outside 2026-2036")
-ok(!is.null(attr(out, "status")) && any(grepl("Unknown scenario", out)), "run_projection.R refuses an unknown scenario name")
-
-# --persist carries each worker's offer state across years, so it needs a persistence config, and that config needs it.
+# ---- 6. Mistakes on the command line stop the run ----
 refuse <- function(...) { o <- suppressWarnings(system2("Rscript", c("choice_model/run_projection.R", "drift", ...), stdout = TRUE, stderr = TRUE)); if (is.null(attr(o, "status"))) "" else paste(o, collapse = " ") }
-ok(grepl("needs a config with offer_persistence_r", refuse("2027", "perm_offers", "t", "--persist", "--config=choice_model/config/v0310_literature.R")), "--persist refuses a config without offer_persistence_r")
-ok(grepl("needs a config with offer_persistence_r, consecutive years", refuse("2027,2029", "perm_offers", "t", "--persist", "--config=choice_model/config/v0310_persistence.R")), "--persist refuses years with a gap")
-ok(grepl("add --persist", refuse("2027", "perm_offers", "t", "--config=choice_model/config/v0310_persistence.R")), "a persistence config without --persist is refused")
+ok(grepl("Unknown year", refuse("2037", "baseline", "t")), "run_projection.R refuses a year outside 2026-2036")
+ok(grepl("Unknown scenario", refuse("2027", "perm_ofers", "t")), "run_projection.R refuses an unknown scenario name")
+ok(grepl("Unknown option", refuse("2027", "baseline", "t", "--config=x")), "run_projection.R refuses an unknown option")
+ok(grepl("unexpected extra positional", refuse("2027", "baseline", "t", "x")), "run_projection.R refuses an extra argument")
+ok(grepl("needs consecutive years", refuse("2027,2029", "perm_offers", "t", "--employers=gradual")), "gradual employers need consecutive years")
+
+# ---- 7. Separate 2026 worker-contribution growth (esi_contrib_growth_2026) & projection scaling ----
+prm_cg0 <- simple_params(esi_contrib_mode = "size_mean", esi_prem_growth_2026 = 1.050)
+prm_cg1 <- simple_params(esi_contrib_mode = "size_mean",
+                                 esi_prem_growth_2026 = 1.050,
+                                 esi_contrib_growth_2026 = c(single = 1672 / 1440, family = 7471 / 6850))
+ct0 <- cm_esi_contrib(prm_cg0, c(NA_integer_), c(0.5))
+ct1 <- cm_esi_contrib(prm_cg1, c(NA_integer_), c(0.5))
+ok(abs(ct1$s_tot - 9325 * 1.050) < 1e-6 && abs(ct1$f_tot - 26993 * 1.050) < 1e-6 &&
+   abs(ct1$s_ee - 1672) < 1e-6 && abs(ct1$f_ee - 7471) < 1e-6 &&
+   abs(ct0$s_ee - 1440 * 1.050) < 1e-6 && abs(ct0$f_ee - 6850 * 1.050) < 1e-6,
+   "esi_contrib_growth_2026 scales single/family worker contributions to $1,672/$7,471 while keeping total growth at 1.050")
+
+# Projection year scaling check: worker contributions scale by ix$r in proj_inputs()
+p_mini <- data.table(pid = 1:2, A_AGE = c(30L, 45L), A_SEX = c(1L, 2L), wgt = c(100, 100),
+                     pe_aca_magi_fpl_pct = c(300, 400), pe_slcsp_tu = c(6000, 7000), fpl_proj_mkt = c(300, 400))
+for (k in 1:16) p_mini[, (paste0("hs_spend_", k)) := 100 * k]
+ix_syn <- data.table(year = 2027L, r = 1.065, k = 1.02, a = 1.01)
+pop_syn <- list(ratio = CJ(year = 2027L, g = 0:17, A_SEX = 1:2)[, ratio := 1])
+inp_syn <- proj_inputs(p_mini, prm_cg1, applicable_pct_schedules(), ix_syn, pop_syn)
+ct_proj <- cm_esi_contrib(inp_syn$prm, c(NA_integer_), c(0.5))
+ok(abs(ct_proj$s_ee - 1672 * 1.065) < 1e-6 && abs(ct_proj$f_ee - 7471 * 1.065) < 1e-6 &&
+   abs(ct_proj$s_tot - 9325 * 1.050 * 1.065) < 1e-6,
+   "proj_inputs() scales esi_contrib_growth_2026 by ix$r so projected worker contributions = 2026 value x r")
 
 if (fails) stop(fails, " check(s) failed", call. = FALSE)
 cat("test_projection_seams: all passed\n")

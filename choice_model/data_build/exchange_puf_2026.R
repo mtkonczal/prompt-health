@@ -12,7 +12,7 @@
 #   data/raw/cms_exchange_puf_py2026_*/unzipped/rate-puf.csv
 #   data/raw/cms_oep_2026_*/unzipped/2014-2026 OEP Plan Design Public Use File.xlsx
 #   data/raw/cms_oep_2026_*/unzipped/2026 OEP State-Level Public Use File.csv
-# Outputs (small, committed; read by the choice model when HISIM_REAL_PLANS=1):
+# Outputs:
 #   choice_model/data/exchange_py2026_rating_areas.csv  prices by rating area
 #   choice_model/data/exchange_py2026_state_tiers.csv   tier price ratios by state (51 rows)
 #   choice_model/data/exchange_py2026_designs.csv       plan designs by metal and CSR level

@@ -4,10 +4,10 @@
 # spending mix of people 55 to 64.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/breadth/03_buyin.R
 source("choice_model/breadth/common.R")
-bc <- breadth_base()
+bc <- policy_base()
 run <- function(version, design, md) {
   t0 <- proc.time()[["elapsed"]]
-  prm <- cm_params_from_config(BREADTH_CONFIG, mbi_on = TRUE, mbi_min_age = 50L, mbi_design = design, mbi_bar_medicaid = TRUE)
+  prm <- cm_params(mbi_on = TRUE, mbi_min_age = 50L, mbi_design = design, mbi_bar_medicaid = TRUE)
   B <- mbi_setup(bc, prm, sch$current_law_2026, root = ".", offers = md)
   ref <- mbi_reference(B); sol <- mbi_solve(B, ref = ref); led <- mbi_ledger(B, sol, ref)
   dc <- led$coverage$change_total; g <- function(k) if (k %in% names(dc)) as.numeric(dc[[k]]) else 0

@@ -1,6 +1,5 @@
 # =============================================================================
-# 18_esi_contrib.R   (NewPath Phase 4, task T2b; design: choice_model/output/p4_design.md section 3,
-#                      data check: choice_model/output/p4_t2b_data_check.md)
+# 18_esi_contrib.R
 # Worker and employer ESI premium by firm size, in place of the flat worker contributions of 00_params.R
 # (esi_ee_contrib_single / esi_ee_contrib_family).  [EMPIRICAL MEANING when switched on]
 #
@@ -35,7 +34,6 @@
 #   esi_er = pmax(esi_tot - esi_ee, 0).
 # =============================================================================
 
-cm_esi_modes <- c("flat", "size_mean", "size_bins")
 # TRUE when the flat path applies (a prm without the field counts as flat).
 cm_esi_is_flat <- function(prm) is.null(prm$esi_contrib_mode) || identical(prm$esi_contrib_mode, "flat")
 
@@ -161,8 +159,7 @@ cm_esi_ee_fam <- function(hu, prm) {
 }
 
 # =============================================================================
-# T2a: fixed-total-compensation wage pass-through (prm$esi_passthrough; design p4_design.md section 3 T2a incl. [R1];
-# decisions and reviewer answers choice_model/output/p4_t2a_decisions.md). Applied ONLY in the no-offer states of the employer-offer
+# fixed-total-compensation wage pass-through (prm$esi_passthrough). Applied ONLY in the no-offer states of the employer-offer
 # module (eo_singles_no_offer, eo_family_variant), so the base year, the shifters and the kept-offer states are unchanged.
 #   w = er / (1 + prm$esi_passthrough_fica)          wage that costs the employer the same as the premium it stops paying
 #   magi, magi_proj += w ; fpl, fpl_proj += 100 w / poverty line ; income (disposable) += w x (1 - mtr)
@@ -210,7 +207,7 @@ cm_esi_pt_apply_singles <- function(d, d0, prm) {
   invisible(d0)
 }
 
-# Families: wage gain of offer k's holder per HIU. Reviewer fixes (p4_t2a_decisions.md Q2):
+# Families: wage gain of offer k's holder per HIU. Reviewer fixes:
 #  - WHO: the holder must be a POLICYHOLDER (cov_esi_adj == 1 and NOW_OWNGRP == 1, mem$policyholder), not merely covered by ESI (that includes
 #    dependents, whose employer pays nothing for them as holders).
 #  - TIER: OBSERVED tier. Family tier (family er) if at least one HIU member is covered by ESI as a non-policyholder (a dependent), else the single

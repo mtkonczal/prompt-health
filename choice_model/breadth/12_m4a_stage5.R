@@ -1,9 +1,9 @@
 # choice_model/breadth/12_m4a_stage5.R: Medicare for America, stage 5: employers decide whether to keep offering, then workers choose again. 2026 dollars, people under 65, one year,
 # fully phased in, no long-term care. Cost rules, not predictions. NOT A SCORE.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/breadth/12_m4a_stage5.R
-# M4A_BC=<rds of breadth_base()> skips the base build. Full set: bash choice_model/ops/run_m4a_stage5.sh
+# M4A_BC=<rds of policy_base()> skips the base build. Full set: bash choice_model/ops/run_m4a_stage5.sh
 source("choice_model/breadth/common.R"); ok <- function(x, m) { if (!isTRUE(x)) stop("FAILED: ", m, call. = FALSE); cat("ok:", m, "\n") }
-f0 <- Sys.getenv("M4A_BC"); bc <- if (nzchar(f0)) readRDS(f0) else breadth_base(); tick <- function(l) cat(sprintf("[%s: %.0fs]\n", l, proc.time()[["elapsed"]])); prm <- bc$prm; cfg <- m4a_config()
+f0 <- Sys.getenv("M4A_BC"); bc <- if (nzchar(f0)) readRDS(f0) else policy_base(); tick <- function(l) cat(sprintf("[%s: %.0fs]\n", l, proc.time()[["elapsed"]])); prm <- bc$prm; cfg <- m4a_config()
 x <- m4a_people(bc); y <- m4a_assign(x); p <- as.data.table(readRDS(bc$p_file)); raw <- fread("data/raw/census_asec/asec2026_2026-11-24/csv/pppub26.csv", select = c("PH_SEQ", "A_LINENO", "LJCW", "ERN_VAL", "WEMIND"))
 w <- m4a_workers(p, raw, M4A_WAGE_GROWTH); rh <- fread("results/breadth/m4a_stage4_rho.csv"); fm <- m4a_firm_draw(w, rh[case == "Main", rho]); fm2 <- m4a_firm_draw(w, rh[case == "Strong clustering", rho]); fm3 <- m4a_firm_draw(w, rh[case == "Main", rho], seed = 7L)
 size_it <- function(w, f, rule = c("both", "either")) { fp <- w$n * m4a_firm_mean(f, w$pay); if (match.arg(rule) == "both") w$n >= 100 & fp > 2e6 else w$n >= 100 | fp > 2e6 }

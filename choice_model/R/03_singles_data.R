@@ -25,6 +25,8 @@ cm_alts <- c("UN", "MCD", "ESI", "mB", "mS", "mG", "oB", "oS", "oG")
 cm_nest <- c(UN = "UN", MCD = "MCD", ESI = "ESI", mB = "MKT", mS = "MKT", mG = "MKT", oB = "OFF", oS = "OFF", oG = "OFF")
 cm_group <- c(UN = NA, MCD = "MCD", ESI = "ESI", mB = "MKT", mS = "MKT", mG = "MKT", oB = "OFF", oS = "OFF", oG = "OFF")
 cm_tier <- c(UN = NA, MCD = NA, ESI = NA, mB = "B", mS = "S", mG = "G", oB = "B", oS = "S", oG = "G")
+cm_groups <- c("MCD", "ESI", "MKT", "OFF")
+cm_cols_of <- function(g) names(cm_group)[cm_group %in% g]
 
 disability_medicaid_categories <- c("SSI_RECIPIENT", "SENIOR_OR_DISABLED", "WORKING_DISABLED_BUY_IN", "MEDICALLY_NEEDY")
 
@@ -36,8 +38,7 @@ disability_medicaid_categories <- c("SSI_RECIPIENT", "SENIOR_OR_DISABLED", "WORK
 # prem_scale (prm$prem_scale, default 1): THE one place the benchmark premium LEVEL is rescaled (historical
 # vintage checks, e.g. CBO's 2024-vintage prices). pe_slcsp_tu is multiplied on the caller's copy of the
 # person file, so the state base premium, singles' own benchmark and families' base premium all scale
-# together and the benchmark share is unchanged; worker contributions and claims are not touched. This is
-# exactly what the masked readRDS() of the retired analysis/t9_prelude.R did. p is modified by reference
+# together and the benchmark share is unchanged; worker contributions and claims are not touched. p is modified by reference
 # (both callers pass their own copy).
 person_benchmark <- function(p, prem_scale = 1) {
   if (prem_scale != 1) p[, pe_slcsp_tu := pe_slcsp_tu * prem_scale]
@@ -89,8 +90,8 @@ project_ptc_income <- function(s, prm) {
 # THE singles credit-eligibility rule (before the income test, which lives in the schedule), shared by build_singles()
 # and the employer-offer module's no-offer variant (eo_singles_no_offer, which sets affordable_esi = FALSE):
 #   (lawful, not Medicaid-eligible on the rules, >= 100% FPL, no affordable offer) or reports subsidized marketplace coverage;
-#   session 14 (M4): and not flagged Medicaid/CHIP-eligible (prm$mcd_credit_bar), since a single flagged eligible cannot also take
-#   a credit; NewPath Phase 2: and not ptc_barred (a person-level statutory bar, e.g. P.L. 119-21 s. 71119, which overrides every
+# and not flagged Medicaid/CHIP-eligible (prm$mcd_credit_bar), since a single flagged eligible cannot also take
+#   a credit;  and not ptc_barred (a person-level statutory bar, e.g. P.L. 119-21 s. 71119, which overrides every
 #   route to the credit, reporters included; absent or FALSE = no bar, no effect on any output).
 # Needs lawful_present, medicaid_chip_elig_rules, fpl_proj, affordable_esi, ptc_reporter, elig_mcd, ptc_barred on d.
 cm_single_ptc_base_elig <- function(d, prm) {
@@ -102,13 +103,13 @@ cm_single_ptc_base_elig <- function(d, prm) {
   x & !(d$ptc_barred %in% TRUE)
 }
 
-# gain_pids (Phase 4 T2d, R/11_employer_offers.R eo_gain_universe): pids that are given an offer in the 'full-offer universe'; NULL = as always.
-build_singles <- function(p, prm, gain_pids = NULL, par_parents = NULL) {
+# gain_pids: pids that are given an offer in the 'full-offer universe'; NULL = as always.
+build_singles <- function(p, prm, gain_pids = NULL) {
   p <- data.table::copy(p)
-  u_of <- if (!cm_esi_is_flat(prm)) cm_esi_u_of(p$pid, prm$esi_contrib_seed)   # T2b: ranks from the FULL person table
+  u_of <- if (!cm_esi_is_flat(prm)) cm_esi_u_of(p$pid, prm$esi_contrib_seed)   # ranks from the FULL person table
   base <- person_benchmark(p, prm$prem_scale)
   s <- p[hiu_size == 1 & A_AGE <= 64]
-  if (isTRUE(prm$un_wealth)) cm_attach_wealth(s, prm$wealth_file)   # session 10: liq, networth (R/12_uninsured_wealth.R)
+  if (isTRUE(prm$un_wealth)) cm_attach_wealth(s, prm$wealth_file)   # liq, networth (R/12_uninsured_wealth.R)
 
   # Employer coverage codes: NOW_OWNGRP 1 = policyholder; ESICOULD 1 = eligible.
   s[, esi_own := cov_esi_adj == 1 & NOW_OWNGRP == 1]
@@ -116,8 +117,6 @@ build_singles <- function(p, prm, gain_pids = NULL, par_parents = NULL) {
         (cov_esi_adj == 1 & NOW_OWNGRP != 1) |
         (cov_esi_adj == 1 & cov_medicaid_adj == 1) |
         pe_medicaid_category %in% disability_medicaid_categories]
-  # Route S (R/21_nondep_par.R): on-plan nondependents whose parent is in the family choice set are modeled; NULL = as always.
-  if (!is.null(par_parents)) s[, held_constant := held_constant & !par_release_flag(s, par_parents)]
   hc <- s[held_constant == TRUE]
   s <- s[held_constant == FALSE]
 
@@ -130,7 +129,7 @@ build_singles <- function(p, prm, gain_pids = NULL, par_parents = NULL) {
   if (is.null(gain_pids)) s[, elig_esi := NOW_OWNGRP == 1 | ESICOULD == 1] else s[, elig_esi := NOW_OWNGRP == 1 | ESICOULD == 1 | pid %in% gain_pids]
   s[, elig_mcd := medicaid_chip_elig_hisim == TRUE]
   s[, elig_mkt := lawful_present == TRUE]
-  # Worker contribution: the flat scalar, or (T2b, esi_contrib_mode != "flat") the worker's own firm-size value; the same value
+  # Worker contribution: the flat scalar, or the worker's own firm-size value; the same value
   # feeds the utility cost and the affordability firewall below.
   ee_single <- prm$esi_ee_contrib_single
   if (!cm_esi_is_flat(prm)) { cm_esi_attach_singles(s, prm, u_of); ee_single <- s$esi_ee_s }
@@ -139,7 +138,7 @@ build_singles <- function(p, prm, gain_pids = NULL, par_parents = NULL) {
   # Reporters of subsidized marketplace coverage with annual income outside
   # 100-400% FPL get the nearest boundary; everyone else keeps annual income.
   project_ptc_income(s, prm)
-  # v0.3: fixed baseline projected FPL stamped before any offer-drop wage pass-through,
+  # fixed baseline projected FPL stamped before any offer-drop wage pass-through,
   # so beta(age, fpl) stays strictly invariant across with-offer and without-offer states.
   s[, fpl_proj_base := fpl_proj]
   if (isTRUE(prm$single_contrib_full)) s[, bench_share := 1]
@@ -160,7 +159,7 @@ build_singles <- function(p, prm, gain_pids = NULL, par_parents = NULL) {
                                cov_marketplace_adj == 1 & !elig_mkt, "OFF",   # not lawfully present: cannot buy in the marketplace
                                cov_offmarket_adj == 1, "OFF",
                                default = "UN")]
-  # Session 14 (O4): off-exchange dominance. A unit that can buy on the exchange
+  # off-exchange dominance. A unit that can buy on the exchange
   # and has a positive credit at current law buys the same plan there, so its
   # off-marketplace observation is relabeled marketplace. This is the
   # credit-eligible margin of base_file v4's off->marketplace relabeling; it moves
@@ -175,7 +174,7 @@ build_singles <- function(p, prm, gain_pids = NULL, par_parents = NULL) {
 
   # Shifter cells, CBO's bands (calc_U_nongroup_hiu1.sas): age <=30, 31-50, 51+;
   # income bands in percent of poverty.
-  s[, age_band := cm_age_band(A_AGE, prm)]   # CBO's bands unless prm$shifter_age_cuts (v0.2.5)
+  s[, age_band := cm_age_band(A_AGE, prm)]   # CBO's bands unless prm$shifter_age_cuts
   # Cell income: projected income for marketplace enrollees when cells_on_proj_income
   # (base file v4: CMS-measured income, as in CBO's targets), annual otherwise.
   s[, fpl_cell := if (isTRUE(prm$cells_on_proj_income)) fpl_proj else fpl]
@@ -205,7 +204,6 @@ build_plan_designs <- function(p, prm) {
                                 c1 = c(unname(prm$tier_c1), e$c1),
                                 M = c(unname(prm$tier_moop), e$M))
   out[, av_our_pop := mapply(function(D, c1, M) plan_av(P, S, w, D, c1, M), D, c1, M)]
-  if (isTRUE(prm$generosity)) out <- cm_generosity_m(out, prm)   # session 15: adds gen_m, gen_m_oop
   av_order <- out[match(c("B", "S", "S73", "G", "S87", "S94"), plan), av_our_pop]
   if (is.unsorted(av_order)) warning("Plan AVs on our population are not ordered bronze < silver < 73 < gold < 87 < 94.", call. = FALSE)
   out

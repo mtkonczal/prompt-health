@@ -2,7 +2,7 @@
 # CHOICE (Medicare rates, exchange only), offers fixed, rho 0 and 0.25: the model's separate private and public loads against one load pooled over both.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/choice_silver_load.R
 source("choice_model/breadth/common.R")
-bc <- breadth_base(); split_loads <- silver_components_po
+bc <- policy_base(); split_loads <- silver_components_po
 pooled <- function(S, F, e, cache = NULL) {
   o <- split_loads(S, F, e, cache); fw <- F$fam$hiu$W / F$fam$hiu$n_mod; ss <- c("mS", "oS"); sf <- c("mS", "oS", "SM1S", "SM2S")
   prem <- function(w, f) sum(S$d$wgt * w[, ss] * e$sp$gross1[, ss]) + sum(fw * f[, sf] * e$fp$gross1[, sf])

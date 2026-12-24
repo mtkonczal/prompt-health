@@ -2,7 +2,7 @@
 # 2026 dollars, people under 65, no long-term care. NOT A SCORE. Stops if a check fails.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/breadth/09_m4a_stage2.R
 source("choice_model/breadth/common.R"); ok <- function(x, m) { if (!isTRUE(x)) stop("FAILED: ", m, call. = FALSE); cat("ok:", m, "\n") }
-bc <- breadth_base(); x <- m4a_people(bc); y <- m4a_assign(x); Z <- m4a_setup2(bc, x, y); d <- Z$d; t0 <- proc.time()[["elapsed"]]; r <- m4a_plan(Z, m4a_config()); cat(sprintf("one case: %.0fs\n", proc.time()[["elapsed"]] - t0))
+bc <- policy_base(); x <- m4a_people(bc); y <- m4a_assign(x); Z <- m4a_setup2(bc, x, y); d <- Z$d; t0 <- proc.time()[["elapsed"]]; r <- m4a_plan(Z, m4a_config()); cat(sprintf("one case: %.0fs\n", proc.time()[["elapsed"]] - t0))
 ok(abs(sum(d$w * r$on) - sum(y$PUB)) < 1, "same people as stage 1"); p <- readRDS(bc$p_file); hm <- p$hs_mean[match(y$pid, p$pid)]
 r0 <- m4a_plan(Z, m4a_config(reprice = FALSE, use = "none")); ok(abs(sum(d$w * r0$cost) / sum(y$PUB * hm) - 1) < 1e-3, sprintf("at employer-plan prices with no extra use, spending equals the base file ($%.0fB)", sum(d$w * r0$cost) / 1e9))
 low <- d$fpl < 200; ok(all(r$premium[low] == 0) && all(r$oop[low] == 0), "nobody under 200% of poverty pays anything"); young <- d$A_AGE < 21 | d$frail_adl; ok(all(r$oop[young] == 0), "no cost sharing under 21 or for frail people")

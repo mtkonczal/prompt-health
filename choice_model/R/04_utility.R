@@ -1,21 +1,9 @@
 # =============================================================================
 # 04_utility.R
-# Utility of each alternative for single-person HIUs. Two forms, chosen by
-# prm$utility_form (00_params.R):
-#
-# 2019 linear form (spec s. 4; 2019 deck slides 18-21):
-#   V_n = -C_n - E[OOP_n] - (rho/2) Var[OOP_n] + shifter_n
-#   Income y_i is common to every alternative and cancels in the logit, so it
-#   enters only through the budget constraint and the uninsured OOP cap.
-#
-# 2021 expected log utility (spec s. 9; 2021 deck slides 23, 26):
+# Utility of each alternative for single-person households: expected log utility over health states,
 #   V_n = sum_s p(s) ln( max(Y - C_n - OOP_n(s), floor) ) + shifter_n
-#   with OOP_n(s) for the uninsured = paid(s) + theta * debt(s). Income no
-#   longer cancels: a dollar of premium costs 1 / consumption in utility, so
-#   high-income HIUs respond less to the same dollar change. Shifters are in
-#   log points.
-#
-# C_n is the post-tax, post-credit premium.
+# C_n is the post-tax, post-credit premium. OOP_n(s) for the uninsured is paid(s) + theta * debt(s). A dollar of premium
+# costs 1 / consumption, so people with higher incomes respond less to the same change. Shifters are in log points.
 # =============================================================================
 
 # Expected log consumption over discrete states.
@@ -25,10 +13,8 @@ log_eu <- function(P, O, Y, C, floor, scale = 1) {
   rowSums(P * log(pmax((Y - C - O) / scale, floor)))
 }
 
-# Log 2021 utility and its shifters are already in choice-index units.
-cm_choice_beta <- function(prm) if (identical(prm$utility_form, "2021")) 1 else prm$beta
 
-# v0.2.5 age-specific logit scale on the 2021 log index (docs/prereg_v025_age_beta.md). Tebaldi (2025, RES 92, p. 599)
+# age-specific logit scale on the 2021 log index. Tebaldi (2025, RES 92, p. 599)
 # estimates a separate premium coefficient in each of seven age bins; one scalar beta cannot reproduce his age gradient.
 # prm$beta_age_knots NULL (every earlier config) keeps the scalar. Otherwise beta(age) is continuous piecewise-linear
 # through (beta_age_knots, beta_age_values), flat outside the knots; beta_age_form = "step" holds it constant within
@@ -54,7 +40,7 @@ cm_beta_age <- function(age, prm, scalar) {
   stats::approx(k, v, xout = age, rule = 2, ties = "ordered")$y
 }
 cm_beta_single <- function(d, prm) {
-  b <- cm_beta_age(d$A_AGE, prm, prm$beta_single_2021)
+  b <- cm_beta_age(d$A_AGE, prm, prm$beta)
   if (!cm_beta_fpl_on(prm)) return(b)
   if (!"fpl_proj_base" %in% names(d)) stop("cm_beta_single(): fpl_proj_base required when beta_fpl_eta != 0 (no silent fallback to fpl_proj).", call. = FALSE)
   b * cm_beta_fpl_mult(d$fpl_proj_base, prm)
@@ -62,7 +48,7 @@ cm_beta_single <- function(d, prm) {
 # Signature of the heterogeneous scale settings, stamped on hiu with beta_hiu so a member-less variant can be checked against prm.
 cm_beta_sig <- function(prm) {
   if (!cm_beta_is_heterog(prm)) return(NA_character_)
-  base_sig <- if (is.null(prm$beta_age_knots)) sprintf("scalar=%.12g", prm$beta_family_2021) else
+  base_sig <- if (is.null(prm$beta_age_knots)) sprintf("scalar=%.12g", prm$beta) else
     paste(c(sprintf("%.10g", prm$beta_age_knots), sprintf("%.12g", prm$beta_age_values), prm$beta_age_form, prm$beta_family_rule), collapse = "|")
   if (!cm_beta_fpl_on(prm)) return(base_sig)
   paste(c(base_sig, sprintf("eta=%.12g", prm$beta_fpl_eta), sprintf("ref=%.10g", prm$beta_fpl_ref),
@@ -70,17 +56,17 @@ cm_beta_sig <- function(prm) {
 }
 # Human-readable scale for logs.
 cm_beta_label <- function(prm) {
-  base_lbl <- if (is.null(prm$beta_age_knots)) sprintf("beta %.4f / %.4f", prm$beta_single_2021, prm$beta_family_2021) else
+  base_lbl <- if (is.null(prm$beta_age_knots)) sprintf("beta %.4f", prm$beta) else
     sprintf("beta(age) %s at ages %s (%s)", paste(sprintf("%.2f", prm$beta_age_values), collapse = ","),
             paste(prm$beta_age_knots, collapse = ","), prm$beta_age_form)
   if (!cm_beta_fpl_on(prm)) return(base_lbl)
   sprintf("%s, eta=%.4f ([%.0f,%.0f]/%.1f)", base_lbl, prm$beta_fpl_eta, prm$beta_fpl_lo, prm$beta_fpl_hi, prm$beta_fpl_ref)
 }
-# HIU scale: mean of member beta(age) over modeled members 19+ (prereg item 4); beta(26) for HIUs with no member 19+.
-# beta_family_rule = "oldest_adult" is the sensitivity. Multiplied by HIU income factor when beta_fpl_eta != 0 (v0.3).
+# HIU scale: mean of member beta(age) over modeled members 19+; beta(26) for HIUs with no member 19+.
+# beta_family_rule = "oldest_adult" is the sensitivity. Multiplied by HIU income factor when beta_fpl_eta != 0.
 fm_beta_hiu <- function(fam, prm) {
   H <- nrow(fam$hiu)
-  if (!cm_beta_is_heterog(prm)) return(prm$beta_family_2021)
+  if (!cm_beta_is_heterog(prm)) return(prm$beta)
   mem <- fam$mem
   if (is.null(mem)) {
     # Offer and policy variants carry hiu only (eo_family_variant() drops mem): use the scale build_families() stored.
@@ -93,7 +79,7 @@ fm_beta_hiu <- function(fam, prm) {
     return(b)
   }
   if (is.null(prm$beta_age_knots)) {
-    out <- rep(prm$beta_family_2021, H)
+    out <- rep(prm$beta, H)
   } else {
     stopifnot(all(mem$h >= 1L & mem$h <= H))
     adult <- mem$A_AGE >= 19
@@ -118,7 +104,7 @@ fm_beta_hiu <- function(fam, prm) {
 log_choice_utility <- function(P, costs, Y, C, floor, scale, beta, A = NULL) {
   V <- matrix(0, length(Y), length(costs), dimnames = list(NULL, names(costs)))
   scale <- rep_len(scale, length(Y))
-  beta <- rep_len(beta, length(Y))                 # scalar, or one scale per row (v0.2.5 beta(age))
+  beta <- rep_len(beta, length(Y))                 # scalar, or one scale per row (by age)
   for (a in names(costs)) {
     i <- if (is.null(A)) seq_along(Y) else which(A[, a])
     if (!length(i)) next
@@ -135,14 +121,14 @@ log_choice_utility <- function(P, costs, Y, C, floor, scale, beta, A = NULL) {
 cm_premiums <- function(d, prm, sched, factor = 1, bench_vec = NULL) {   # bench_vec: public-option module only (R/28), the per-person credit benchmark; NULL = as always
   # Projected income (fpl_proj, magi_proj): equals annual income except for
   # reporters of subsidized coverage outside 100-400% FPL (03_singles_data.R).
-  # factor: one number (all tiers) or c(B, S, G) (silver-only CSR loading, D11).
+  # factor: one number (all tiers) or c(B, S, G).
   fv <- tier_factor(factor)
   elig_ptc <- d$ptc_base_elig & d$fpl_proj <= sched$max_fpl
   ptc <- ptc_amount(elig_ptc, d$fpl_proj, d$magi_proj, if (is.null(bench_vec)) d$bench_own * fv[["S"]] else bench_vec, d$bench_share, sched)
   rat <- tier_ratio(d$GESTFIPS, prm, d)                                 # national c(B, S, G) or state matrix (real_plans)
   g1 <- tier_mult(d$bench_own, rat)                                  # B, S, G at factor 1
   # Scale the benchmark first, then apply the tier ratio: same floating-point
-  # order as before session 9, so a zero required contribution still gives a
+  # order this way, so a zero required contribution still gives a
   # net premium of exactly 0 (the budget test in cm_availability uses C > 0).
   gross <- tier_gross(d$bench_own, fv, rat)
   net_on <- pmax(gross - ptc, 0)
@@ -154,7 +140,6 @@ cm_premiums <- function(d, prm, sched, factor = 1, bench_vec = NULL) {   # bench
   C <- cbind(UN = 0, MCD = 0, ESI = d$esi_cost_post,
              mB = net_on[, "B"], mS = net_on[, "S"], mG = net_on[, "G"],
              oB = gross[, "B"], oS = gross[, "S"], oG = gross[, "G"])
-  if (cm_par_on(d)) C <- cbind(C, PAR = 0)                      # Route S: marginal premium 0 (family premium flat)
   # Gross (pre-credit) nongroup premium by alternative, at factor 1, for the pool.
   G1 <- cbind(mB = g1[, "B"], mS = g1[, "S"], mG = g1[, "G"], oB = g1[, "B"], oS = g1[, "S"], oG = g1[, "G"])
   out <- list(C = C, ptc = ptc, elig_ptc = elig_ptc, csr = csr, gross = gross, gross1 = G1)
@@ -165,32 +150,21 @@ cm_premiums <- function(d, prm, sched, factor = 1, bench_vec = NULL) {   # bench
   out
 }
 
-# Policy-independent OOP moments, n x J matrices of E[OOP] and Var[OOP].
+# Policy-independent OOP moments, n x J matrices of E[OOP].
 cm_oop_moments <- function(d, P, S, plans, prm) {
   mom_plan <- function(pl) {
     r <- plans[plan == pl]
-    mo <- if (is.null(r$gen_m_oop)) 1 else r$gen_m_oop   # session 15: 1 unless generosity scope "both"
-    oop_moments(P, oop(S * mo, D = r$D, c0 = 1, c1 = r$c1, M = r$M))
+    oop_moments(P, oop(S, D = r$D, c0 = 1, c1 = r$c1, M = r$M))
   }
   m <- lapply(stats::setNames(plans$plan, plans$plan), mom_plan)
   # Uninsured (00_params.R): charity-scaled bills, OOP cap, unpaid debt at theta.
   O_un <- uninsured_cost(S, d$fpl, d$income, prm, liq = d$liq, nw = d$networth)   # liq, nw NULL unless un_wealth
-  O_mcd <- cm_mcd_share(d, prm) * S                       # Route S addendum 1: scalar prm$mcd_oop_share unless the scenario marks rows (mk_oop_1925)
+  O_mcd <- prm$mcd_oop_share * S
   out <- list(plan = m, un = oop_moments(P, O_un), mcd = oop_moments(P, O_mcd))
-  # Session 15: insurer claims per plan under induced spending,
-  # E[S m_k] - E[OOP_k(S m_k)] (used by cm_claims when present).
-  if (!is.null(plans$gen_m)) out$gen_claims <- lapply(stats::setNames(plans$plan, plans$plan), function(pl) {
-    r <- plans[plan == pl]
-    rowSums(P * (S * r$gen_m)) - oop_moments(P, oop(S * r$gen_m, D = r$D, c0 = 1, c1 = r$c1, M = r$M))$e })
-  # 2021 form: premiums enter inside the log, so utility needs the cost in
-  # every health state, not just its mean and variance. Kept per plan design
-  # (policy-independent), with the probabilities.
-  if (identical(prm$utility_form, "2021")) {
-    out$P <- P
-    out$O <- c(lapply(stats::setNames(plans$plan, plans$plan), function(pl) {
-      r <- plans[plan == pl]; oop(S * (if (is.null(r$gen_m_oop)) 1 else r$gen_m_oop), D = r$D, c0 = 1, c1 = r$c1, M = r$M) }),
-      list(UN = O_un, MCD = O_mcd))
-  }
+  # Premiums enter inside the log, so utility needs the cost in every health state, not just its mean.
+  out$P <- P
+  out$O <- c(lapply(stats::setNames(plans$plan, plans$plan), function(pl) {
+    r <- plans[plan == pl]; oop(S, D = r$D, c0 = 1, c1 = r$c1, M = r$M) }), list(UN = O_un, MCD = O_mcd))
   out
 }
 
@@ -199,7 +173,7 @@ cm_oop_moments <- function(d, P, S, plans, prm) {
 # (Before 2026-11-25 evening, debt was billed - paid with billed = kappa * s,
 # which is zero whenever the cap does not bind.)
 # S: n x 16 spending; fpl, income: length n (recycled down rows).
-# Session 10 switch prm$un_wealth (HISIM_UN_WEALTH=1, default off): CBO's 2021
+# Session 10 switch prm$un_wealth: CBO's 2021
 # wealth structure. The cap adds liquid assets (liq), theta steps up with net
 # worth (nw); both length n, from cm_attach_wealth() (R/12_uninsured_wealth.R).
 uninsured_cost <- function(S, fpl, income, prm, part = c("cost", "paid", "debt"), liq = NULL, nw = NULL) {
@@ -220,46 +194,19 @@ uninsured_cost <- function(S, fpl, income, prm, part = c("cost", "paid", "debt")
   switch(part, paid = paid, debt = debt, cost = paid + theta * debt)   # theta (length n) recycles down rows
 }
 
-cm_base_utility <- function(d, prm, prem, mom, A = NULL) {
-  if (identical(prm$utility_form, "2021")) return(cm_log_utility(d, prm, prem, mom, A))
-  n <- nrow(d)
-  ev <- function(e, v, rho) -(e + rho / 2 * v)
-  # Silver: the person's CSR variant in the marketplace; standard silver outside.
-  csr_e <- csr_v <- numeric(n)
-  for (pl in unique(prem$csr)) {
-    i <- prem$csr == pl
-    csr_e[i] <- mom$plan[[pl]]$e[i]; csr_v[i] <- mom$plan[[pl]]$v[i]
-  }
-  V <- cbind(
-    UN  = ev(mom$un$e, mom$un$v, prm$rho_un),
-    MCD = ev(mom$mcd$e, mom$mcd$v, prm$rho),
-    ESI = ev(mom$plan$ESI$e, mom$plan$ESI$v, prm$rho),
-    mB  = ev(mom$plan$B$e, mom$plan$B$v, prm$rho),
-    mS  = ev(csr_e, csr_v, prm$rho),
-    mG  = ev(mom$plan$G$e, mom$plan$G$v, prm$rho),
-    oB  = ev(mom$plan$B$e, mom$plan$B$v, prm$rho),
-    oS  = ev(mom$plan$S$e, mom$plan$S$v, prm$rho),
-    oG  = ev(mom$plan$G$e, mom$plan$G$v, prm$rho)
-  )
-  if (cm_par_on(d)) V <- cbind(V, PAR = ev(mom$plan$ESI$e * prm$sg_par_oop, mom$plan$ESI$v * prm$sg_par_oop^2, prm$rho))   # Route S: the ESI single-plan cost sharing (times sg_par_oop) as the parent-plan proxy (INVENTED, flagged)
-  V - prem$C
-}
 
-# 2021 form: expected log utility (see the header). Same alternatives and
-# plan designs as the 2019 form; marketplace silver uses the person's CSR
-# variant, silver outside the marketplace the standard design.
+# Out-of-pocket cost of each alternative in each health state. Marketplace silver uses the person's cost-sharing-reduction variant.
 cm_log_costs <- function(d, prm, prem, mom) {
-  if (is.null(mom$O)) stop("2021 form needs state costs: build moments with utility_form = \"2021\".", call. = FALSE)
+  if (is.null(mom$O)) stop("cm_log_costs: the moments carry no state costs (build them with cm_oop_moments()).", call. = FALSE)
   n <- nrow(d); P <- mom$P
   O_ms <- matrix(0, n, ncol(P))
   for (pl in unique(prem$csr)) { i <- prem$csr == pl; O_ms[i, ] <- mom$O[[pl]][i, ] }
   state_cost <- list(UN = mom$O$UN, MCD = mom$O$MCD, ESI = mom$O$ESI, mB = mom$O$B, mS = O_ms, mG = mom$O$G,
                      oB = mom$O$B, oS = mom$O$S, oG = mom$O$G)
-  if (cm_par_on(d)) state_cost$PAR <- mom$O$ESI * prm$sg_par_oop
-  state_cost[cm_alts_of(d)]
+  state_cost[cm_alts]
 }
 
-cm_log_utility <- function(d, prm, prem, mom, A = NULL) {
+cm_base_utility <- function(d, prm, prem, mom, A = NULL) {
   V <- log_choice_utility(mom$P, cm_log_costs(d, prm, prem, mom), d$income, cm_utility_cost(prem),
                           prm$log_cons_floor, 1, cm_beta_single(d, prm), A)
   mand_dep_utility(V, d, prm, prem)
@@ -278,32 +225,30 @@ cm_availability <- function(d, prm, prem) {
   A <- cbind(UN = TRUE, MCD = d$elig_mcd, ESI = d$elig_esi,
              mB = d$elig_mkt, mS = d$elig_mkt, mG = d$elig_mkt,
              oB = TRUE, oS = TRUE, oG = TRUE)
-  if (cm_par_on(d)) A <- cbind(A, PAR = d$par_avail)             # Route S: PAR only in the available sub-rows and for on-plan rows
   A_el <- A                                                   # eligibility only, before the budget test (forced-over-budget count)
   if (is.finite(prm$budget_frac)) {
     over_budget <- prem$C >= cm_budget_cut(prm, d$pid) * d$income & prem$C > 0
     A <- A & !over_budget
   }
   A[, "UN"] <- TRUE
-  obs_cols <- lapply(cm_alts_of(d), function(a) d$obs == cm_group_of(d)[[a]] & !is.na(cm_group_of(d)[[a]]))
-  obs_alt <- do.call(cbind, obs_cols); colnames(obs_alt) <- cm_alts_of(d)
+  obs_cols <- lapply(cm_alts, function(a) d$obs == cm_group[[a]] & !is.na(cm_group[[a]]))
+  obs_alt <- do.call(cbind, obs_cols); colnames(obs_alt) <- cm_alts
   # For a nest (MKT, OFF) the observed choice is the nest; keep silver available.
   forced <- integer(0); forced_ob <- integer(0); forced_rows <- logical(nrow(A)); forced_ob_rows <- logical(nrow(A))
-  for (g in cm_groups_of(d)) {
-    cols <- cm_cols_of(d, g)
+  for (g in cm_groups) {
+    cols <- cm_cols_of(g)
     i <- d$obs == g & rowSums(A[, cols, drop = FALSE]) == 0
     # Scenario states (R/16_scenario.R): an eligibility the scenario REMOVED is not forced back through the observed
     # base-year choice (no_force_* columns; absent in every base-year and projection state: no effect there).
     if (g == "MCD" && !is.null(d$no_force_mcd)) i <- i & !d$no_force_mcd
     if (g == "MKT" && !is.null(d$no_force_mkt)) i <- i & !d$no_force_mkt
-    if (g == "NDC" && !is.null(d$no_force_ndc)) i <- i & !d$no_force_ndc   # Route S scenario: an on-plan row whose parent left family coverage is not forced back
     forced[g] <- sum(i)
     ob <- i & rowSums(A_el[, cols, drop = FALSE]) > 0          # forced although eligible: the budget test removed it
     forced_ob[g] <- sum(ob); forced_rows <- forced_rows | i; forced_ob_rows <- forced_ob_rows | ob
-    keep <- if (g %in% c("MKT", "OFF")) cols[cm_tier_of(d)[cols] == "S"] else cols
+    keep <- if (g %in% c("MKT", "OFF")) cols[cm_tier[cols] == "S"] else cols
     A[i, keep] <- TRUE
   }
-  # Session 14 (O4): off-exchange dominance, applied after the observed-choice
+  # off-exchange dominance, applied after the observed-choice
   # forcing so a unit observed off-exchange that gains a credit in the scenario
   # loses the off-exchange options (it buys the same plan on the exchange).
   if (isTRUE(prm$off_dominance)) A[prem$ptc > 0 & d$elig_mkt, c("oB", "oS", "oG")] <- FALSE

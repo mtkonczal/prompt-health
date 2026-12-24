@@ -1,16 +1,7 @@
 # choice_model/breadth/common.R: shared setup for the breadth-first draft runs (docs/breadth_plan.md). DRAFT scores, not for citing.
 suppressPackageStartupMessages(library(data.table)); data.table::setDTthreads(1L)
 for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
-BREADTH_CONFIG <- "choice_model/config/v0315_literature.R"
 sch <- applicable_pct_schedules()
-
-breadth_base <- function(...) {   # v0.3.15 lock plus policy switches that leave the baseline alone
-  prm <- cm_params_from_config(BREADTH_CONFIG, ...)
-  bf <- cm_base_file(normalizePath("."), prm$base_file)
-  p <- readRDS(bf)
-  bc <- calibrate_baseline(data.table::copy(p), prm, sch$current_law_2026); bc$p_file <- bf
-  bc
-}
 
 # benchmark_pct is the change in the private second-lowest silver premium.
 # One row per run from score_policy(): changes in millions of people and 2026 dollars. A person with employer coverage and Medicaid counts as employer.

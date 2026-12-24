@@ -1,12 +1,12 @@
 # =============================================================================
-# 26_medicare_buyin.R   (PROMPT; Wave 4, 2026-12-02; Step 6 G3, 2026-12-12: 2021 log utility, employer offers, merged 65+ pool)
+# 26_medicare_buyin.R
 # Medicare Buy-In at 55 (ages mbi_min_age..64) as a standalone scenario layer on a calibrated baseline. Default OFF: nothing in the
 # core model calls this file, and every entry point returns the reference state unchanged unless prm$mbi_on is TRUE.
 #
 #   1. Service split: choice_model/data/meps_55_64_service_shares.csv (MEPS-HC 2023-24, ages 55-64, by spending group g; built by
 #      choice_model/data_build/meps_55_64_service_shares.R). Spending in state g is split into A_inp, B_fac, B_prof, D_rx, other.
 #      Eligible people under 55 (mbi_min_age < 55, arm S50) get the 55-64 shares of their spending group: a stated assumption
-#      (medicare_buyin_v02_score_decisions.md, addendum of 2026-12-12), not an estimate.
+#     , not an estimate.
 #   2. oop_medicare(): Medicare cost sharing on Medicare-priced spending (commercial / mbi_price_ratio), three designs (00_params.R).
 #      Returns per-state OOP (the 2021 form's state costs), Medicare claims and wrap claims.
 #   3. COBRA / retiree ESI repricing (mbi_cobra_retiree), applied to the reference AND the scenario; shifters are not recalibrated.
@@ -14,19 +14,18 @@
 #      Families: for each HIU with an eligible member, every column where an eligible member is uninsured (U) or on the family's
 #      nongroup plan (m*, o*, SM*) gets an MBI variant in which those members take the buy-in and everyone else keeps the column's
 #      coverage (so UN -> MBI + rest uninsured, S2 -> ESI_2 + MBI_1, mB -> MBI_1 + MKT rest, SM1S -> ESI + MBI + MKT rest). The variant
-#      enters the column as a log-sum composite with scale mbi_lambda (the mBk pattern, R/21_kids_family_alt.R); fm_alts, alpha,
+#      enters the column as a log-sum composite with scale mbi_lambda (the the MediKids family option pattern, R/21_kids_family_alt.R); fm_alts, alpha,
 #      mu_family and beta are untouched. Variant shifter: the moved members count as Marketplace members (+ mbi_delta each).
-#   5. Utility. 2019 form: -E[OOP] - rho/2 Var[OOP] - premium (dollars; choice index = beta x dollars). 2021 form (G3): expected log
-#      consumption over the same health states / family draws as the core model (cm_log_utility, fm_log_utility), with the buy-in
-#      members' OOP from the Medicare engine and the uninsured cost at HIU level under un_wealth, exactly as fm_oop_moments(). Under
-#      2021 the choice index is the utility itself (cm_choice_beta() = 1), so mbi_delta and mbi_lambda are in choice-index units.
+#   5. Utility: expected log consumption over the same health states / family draws as the core model (cm_base_utility, fm_base_utility),
+#      with the buy-in members' OOP from the Medicare engine and the uninsured cost at HIU level under un_wealth, exactly as
+#      fm_oop_moments(). mbi_delta and mbi_lambda are in log points.
 #   6. Pools. ACA single risk pool (MKT + OFF, silver-only CSR loading, anchored at base_cal$b0, as solve_premiums_silver) and the
 #      buy-in pool. standalone_55_64: premium P = loaded average cost of buy-in enrollees, solved jointly (outer secant on P, inner
 #      ACA root at each P). pooled_65p: P fixed at the loaded average cost of all eligible persons; the selection loss is federal.
-#      merged_65p (G3): P fixed at mbi_cost_65p, the loaded cost per Medicare beneficiary 65+ of the same benefit (no default: no
+#      merged_65p: P fixed at mbi_cost_65p, the loaded cost per Medicare beneficiary 65+ of the same benefit (no default: no
 #      filed source). The 65+ pool is taken as large against the buy-in (about 60M against a few million), so the enrollees' own
 #      cost does not move P; their cost minus their premiums is a federal gain or loss, as under pooled_65p.
-#   7. Employer offers (G3; 2021 form only; mbi_setup(offers = "perm" or "temp")). The eo_scenario() logic of R/11 applied to the
+#   7. Employer offers (mbi_setup(offers = "perm" or "temp")). The eo_scenario() logic of R/11 applied to the
 #      buy-in states: each holder's willingness to pay for the offer (log-utility CV) with the buy-in available, minus the base
 #      WTP, gives drop (and, under offer_two_way, gain) probabilities through the R/11 functions (eo_drop_probs, eo_firm_changes,
 #      eo_gain_probs, eo_drop_vectors); the buy-in pool and the ACA pool are then solved on the offer-state mixture; two passes.
@@ -116,8 +115,8 @@ mbi_split <- function(S, shares, st = NULL) {
 }
 
 # Actuarial value of a design on a set of persons (P, S: n x 16), weights w.
-# basis = "mixed" (legacy v0.2): 1 - E[OOP_medicare + other] / E[commercial-priced spending].
-# basis = "covered" (v0.3): 1 - E[covered Medicare OOP] / E[covered Medicare-priced spending].
+# basis = "mixed": 1 - E[OOP_medicare + other] / E[commercial-priced spending].
+# basis = "covered": 1 - E[covered Medicare OOP] / E[covered Medicare-priced spending].
 mbi_av <- function(P, S, w, shares, prm, ratios = NULL, basis = if (!is.null(prm$mbi_av_basis)) prm$mbi_av_basis else "mixed") {
   basis <- match.arg(basis, c("mixed", "covered"))
   mc <- oop_medicare(mbi_split(S, shares), prm, ratios)
@@ -128,7 +127,7 @@ mbi_av <- function(P, S, w, shares, prm, ratios = NULL, basis = if (!is.null(prm
 }
 
 # AV of the design in prm on every eligible person aged 55-64 (singles and family members, person weights), the population of the
-# preregistered comparator rule (medicare_buyin_v02_score_decisions.md). Exact expectations over the 16 spending states.
+# comparator rule. Exact expectations over the 16 spending states.
 mbi_av_5564 <- function(base_cal, prm, root = ".", basis = if (!is.null(prm$mbi_av_basis)) prm$mbi_av_basis else "mixed") {
   basis <- match.arg(basis, c("mixed", "covered"))
   pc <- base_cal$prm; shares <- mbi_shares(root)
@@ -198,14 +197,12 @@ mbi_singles_setup <- function(S, prm, shares, rates = NULL) {
   elig <- d$A_AGE >= prm$mbi_min_age & d$A_AGE <= 64 & d$lawful_present == TRUE
   if (isTRUE(prm$mbi_bar_medicaid)) elig <- elig & !d$elig_mcd   # S. 5700: people eligible for Medicaid cannot join
   mc <- oop_medicare(mbi_split(S$sg$S, shares), prm, mbi_member_price_ratios(d, rates))
-  mo <- oop_moments(S$sg$P, mc$oop)
-  list(elig = elig, e = mo$e, v = mo$v, cost = rowSums(S$sg$P * mc$cost), claims = rowSums(S$sg$P * mc$claims), wrap = rowSums(S$sg$P * mc$wrap),
-       O = if (identical(prm$utility_form, "2021")) mc$oop else NULL)
+  list(elig = elig, cost = rowSums(S$sg$P * mc$cost), claims = rowSums(S$sg$P * mc$claims), wrap = rowSums(S$sg$P * mc$wrap), O = mc$oop)
 }
 
 # ---- 4b. Families setup ---------------------------------------------------------------------------------------------------
 # HIU OOP draw matrix for a coverage assignment (the arithmetic of fm_oop_moments, 08_family_utility.R, in the same order), with cover
-# "B" (buy-in) members priced by the Medicare engine (Omc: member x draw OOP) instead. Under the 2021 form with un_wealth the uninsured
+# "B" (buy-in) members priced by the Medicare engine (Omc: member x draw OOP) instead. With un_wealth the uninsured
 # cost is charged on the HIU's summed uninsured spending (one budget, one stock of liquid assets per draw), as in fm_oop_moments().
 mbi_fm_O <- function(fam, cover, plan, prm_core, esi_single, Omc) {
   mem <- fam$mem; Sp <- fam$Sp; h <- mem$h
@@ -213,14 +210,13 @@ mbi_fm_O <- function(fam, cover, plan, prm_core, esi_single, Omc) {
   O <- matrix(0, nrow(fam$hiu), ncol(Sp))
   if (any(isF)) {
     nF <- c(rowsum(as.numeric(isF), h, reorder = TRUE)); mult <- ifelse(nF >= 2, prm_core$family_multiplier, 1)
-    gmo <- if (is.null(plan$gen_m_oop)) 1 else plan$gen_m_oop
-    O <- O + oop(rowsum(Sp * isF, h, reorder = TRUE) * gmo, D = plan$D * mult, c0 = 1, c1 = plan$c1, M = plan$M * mult)
+    O <- O + oop(rowsum(Sp * isF, h, reorder = TRUE), D = plan$D * mult, c0 = 1, c1 = plan$c1, M = plan$M * mult)
   }
-  if (any(isS)) O <- O + rowsum(oop(Sp * (if (is.null(esi_single$gen_m_oop)) 1 else esi_single$gen_m_oop), D = esi_single$D, c0 = 1, c1 = esi_single$c1, M = esi_single$M) * isS, h, reorder = TRUE)
+  if (any(isS)) O <- O + rowsum(oop(Sp, D = esi_single$D, c0 = 1, c1 = esi_single$c1, M = esi_single$M) * isS, h, reorder = TRUE)
   O <- O + prm_core$mcd_oop_share * rowsum(Sp * isMD, h, reorder = TRUE)
   if (any(isU)) {
     hu <- fam$hiu
-    if (identical(prm_core$utility_form, "2021") && isTRUE(prm_core$un_wealth)) {
+    if (isTRUE(prm_core$un_wealth)) {
       O <- O + uninsured_cost(rowsum(Sp * isU, h, reorder = TRUE), hu$fpl, hu$income, prm_core, liq = hu$liq, nw = hu$networth)
     } else {
       O <- O + rowsum(uninsured_cost(Sp, hu$fpl[h], hu$income[h], prm_core, liq = hu$liq[h], nw = hu$networth[h]) * isU, h, reorder = TRUE)
@@ -229,12 +225,6 @@ mbi_fm_O <- function(fam, cover, plan, prm_core, esi_single, Omc) {
   if (any(isB)) O <- O + rowsum(Omc * isB, h, reorder = TRUE)
   O
 }
-# Moments of a draw matrix; keep_O (2021 form) also keeps the draws, which the log utility needs.
-mbi_mom <- function(O, keep_O = FALSE) {
-  e <- rowMeans(O); out <- list(e = e, v = pmax(rowMeans(O^2) - e^2, 0) * ncol(O) / (ncol(O) - 1))
-  if (keep_O) out$O <- O
-  out
-}
 
 mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
   mem <- F$fam$mem; hu <- F$fam$hiu
@@ -242,7 +232,6 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
   if (isTRUE(prm$mbi_bar_medicaid)) elig_m <- elig_m & !mem$pub
   kk <- sort(unique(mem$h[elig_m]))
   if (!length(kk)) return(NULL)
-  keep_O <- identical(prm_core$utility_form, "2021")
   im <- which(mem$h %in% kk)
   ms <- data.table::copy(mem[im]); ms[, h := match(h, kk)]
   hs <- data.table::copy(hu[kk]); hs[, h := seq_len(.N)]
@@ -281,7 +270,7 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
     isB <- eB & (cv == "U" | (cv == "F" & a %in% MBI_NG))
     cvv <- cv; cvv[isB] <- "B"; isB_l[[a]] <- isB; cov_var[[a]] <- cvv
     agg <- function(x) c(rowsum(as.numeric(x), h, reorder = TRUE))
-    # One variant per distinct coverage pattern (Wave 4 fix, v2): a nongroup column keeps a variant only if someone stays on its plan
+    # One variant per distinct coverage pattern : a nongroup column keeps a variant only if someone stays on its plan
     # (otherwise "all eligible on the buy-in" would repeat in mB..oG and UN), and PUB / SPO columns only if someone is on Medicaid
     # (otherwise they repeat UN / S). Without this the GNL saw the same pattern up to seven times (v1 batch, disclosed).
     keep[, a] <- if (a %in% MBI_NG) agg(cvv == "F") > 0 else if (a %in% c("PUB", "SPO1", "SPO2", "SPO12")) agg(cvv == "M") > 0 else TRUE
@@ -292,7 +281,7 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
     # shifter change: each moved member leaves its type and counts as a Marketplace member, plus mbi_delta
     dsh[, a] <- prm$mbi_delta * nB[, a]
     for (t in fm_types) { n_t <- agg(isB & ty == t); if (any(n_t > 0)) dsh[, a] <- dsh[, a] + n_t * (vals[["MKT"]] - vals[[t]]) }
-    # D72, fam_tau_scale = "member" (fm_apply_shifters): tau enters tiered columns times the nongroup member count (N_MKT on m*/SM*,
+    # fam_tau_scale = "member" (fm_apply_shifters): tau enters tiered columns times the nongroup member count (N_MKT on m*/SM*,
     # N_OFF on o*). A moved member counts as a Marketplace member (as for delta above), so N_MKT rises by the moved members of
     # every other type and N_OFF falls by the moved OFF members. Under "hiu" (tau once per HIU) the count does not enter: no term.
     if (tau_member && !is.na(fm_tier[[a]])) {
@@ -305,18 +294,18 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
   has <- nB > 0 & keep
   # variant moments (policy-independent), keyed like fm_all_moments(); under 2021 also the draw matrices
   pl <- function(x) plans[plan == x]; esi <- pl("ESI"); mom <- list(); ca <- list()
-  for (a in c("UN", "PUB", "S1", "S2", "S12", "SPO1", "SPO2", "SPO12")) mom[[a]] <- mbi_mom(mbi_fm_O(sub, cov_var[[a]], esi, prm_core, esi, Omc), keep_O)
+  for (a in c("UN", "PUB", "S1", "S2", "S12", "SPO1", "SPO2", "SPO12")) mom[[a]] <- list(O = mbi_fm_O(sub, cov_var[[a]], esi, prm_core, esi, Omc))
   for (t in c("B", "S", "G", "S73", "S87", "S94")) {
-    mom[[paste0("m", t)]] <- mbi_mom(mbi_fm_O(sub, cov_var[["mS"]], pl(t), prm_core, NULL, Omc), keep_O)
+    mom[[paste0("m", t)]] <- list(O = mbi_fm_O(sub, cov_var[["mS"]], pl(t), prm_core, NULL, Omc))
     ca[[paste0("m", t)]] <- fm_plan_claims(sub, cov_var[["mS"]], pl(t), prm_core)
     for (k in 1:2) {
       a <- paste0("SM", k, "S")
-      mom[[paste0("SM", k, t)]] <- mbi_mom(mbi_fm_O(sub, cov_var[[a]], pl(t), prm_core, esi, Omc), keep_O)
+      mom[[paste0("SM", k, t)]] <- list(O = mbi_fm_O(sub, cov_var[[a]], pl(t), prm_core, esi, Omc))
       ca[[paste0("SM", k, t)]] <- fm_plan_claims(sub, cov_var[[a]], pl(t), prm_core)
     }
   }
   for (t in c("B", "S", "G")) {
-    mom[[paste0("o", t)]] <- mbi_mom(mbi_fm_O(sub, cov_var[["oS"]], pl(t), prm_core, NULL, Omc), keep_O)
+    mom[[paste0("o", t)]] <- list(O = mbi_fm_O(sub, cov_var[["oS"]], pl(t), prm_core, NULL, Omc))
     ca[[paste0("o", t)]] <- fm_plan_claims(sub, cov_var[["oS"]], pl(t), prm_core)
   }
   list(kk = kk, sub = sub, eB = eB, nB = nB, nBe = nBe, wB = wB, rF = rF, rFe = rFe, rUe = rUe, cost = cB, claims = clB, wrap = wrB,
@@ -325,7 +314,7 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
 }
 
 # Credit-eligible buy-in members in each dropped-offer state. Losing an offer can make members eligible for the credit, so the kept-offer
-# counts (nBe, rFe, rUe) are wrong there (swarm 1A.3). V0: the offer-drop variants of the state MF was built on. Returns MF with $el_drop,
+# counts (nBe, rFe, rUe) are wrong there. V0: the offer-drop variants of the state MF was built on. Returns MF with $el_drop,
 # keyed "1", "2", "12" by the offers dropped.
 mbi_attach_drop_elig <- function(MF, V0, prm_core) {
   if (is.null(MF)) return(NULL)
@@ -350,7 +339,7 @@ mbi_attach_drop_elig <- function(MF, V0, prm_core) {
 # ---- 4c. Variant premiums, utilities and pool pieces at one evaluation ------------------------------------------------
 # hu: the HIU rows kk of the evaluated offer state (renumbered h), MF$sub$hiu for the state the setup was built on. Offer-drop states
 # change the credit eligibility columns of hiu (fm_ptc_eligibility), so they pass their own rows. keep_O: also return the draw matrix
-# of every column (2021 form; the log CV needs it).
+# of every column (the log CV needs it).
 mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fac, P_mbi, hu = MF$sub$hiu, keep_O = FALSE) {
   kk <- MF$kk; H <- length(kk)
   fv <- tier_factor(fac); b21 <- hu$base21; rat <- tier_ratio(hu$GESTFIPS, prm_core, hu)
@@ -358,24 +347,18 @@ mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fa
   ptcf <- function(el, rate) ptc_amount(el & rate > 0, hu$fpl_proj, hu$magi_proj, b21 * fv[["S"]] * rate, 1, sched)
   csrf <- function(el, ptc) data.table::fcase(el & ptc > 0 & hu$fpl_proj <= 150, "S94", el & ptc > 0 & hu$fpl_proj <= 200, "S87",
                                               el & ptc > 0 & hu$fpl_proj <= 250, "S73", default = "S")
-  ev <- function(m) -(m$e + prm_core$rho / 2 * m$v)
-  log_form <- identical(prm_core$utility_form, "2021")
-  if (log_form) {
-    R <- ncol(MF$mom$UN$O); sc <- fm_log_scale(hu)
-    bh <- fm_beta_hiu(list(hiu = hu, mem = MF$sub$mem), prm_core)   # v0.2.5: HIU scale (kk rows share MF$sub's member numbering)
-    lu <- function(O, Ca) bh * log_eu(1 / R, O, hu$income, Ca, prm_core$log_cons_floor, sc)   # fm_log_utility()
+  R <- ncol(MF$mom$UN$O); sc <- fm_log_scale(hu)
+  bh <- fm_beta_hiu(list(hiu = hu, mem = MF$sub$mem), prm_core)   # household price sensitivity (kk rows share MF$sub's member numbering)
+  lu <- function(O, Ca) bh * log_eu(1 / R, O, hu$income, Ca, prm_core$log_cons_floor, sc)   # as fm_base_utility()
+  pick_O <- function(prefix, csr) {
+    O <- matrix(0, H, R)
+    for (t in unique(csr)) { i <- csr == t; O[i, ] <- MF$mom[[paste0(prefix, t)]]$O[i, ] }
+    O
   }
-  pick <- function(prefix, csr, what = c("mom", "ca", "O")) {
-    what <- match.arg(what)
-    if (what == "O") {
-      O <- matrix(0, H, R)
-      for (t in unique(csr)) { i <- csr == t; O[i, ] <- MF$mom[[paste0(prefix, t)]]$O[i, ] }
-      return(O)
-    }
-    e <- numeric(H); v <- numeric(H)
-    for (t in unique(csr)) { i <- csr == t; x <- MF[[if (what == "ca") "ca" else "mom"]][[paste0(prefix, t)]]
-      if (what == "mom") { e[i] <- x$e[i]; v[i] <- x$v[i] } else e[i] <- x[i] }
-    if (what == "mom") list(e = e, v = v) else e
+  pick_ca <- function(prefix, csr) {
+    e <- numeric(H)
+    for (t in unique(csr)) { i <- csr == t; e[i] <- MF$ca[[paste0(prefix, t)]][i] }
+    e
   }
   J <- length(MBI_VAR_COLS)
   C <- V <- Cl <- Cl_std <- G1 <- cred <- cred_mbi <- matrix(0, H, J, dimnames = list(NULL, MBI_VAR_COLS))
@@ -408,9 +391,8 @@ mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fa
       C[, a] <- esi_part + pmax(g_mkt + mbi_prem - used, 0)
       csr <- if (t == "S") csrf(el, ptc) else rep(t, H)
       pre <- if (k == 0) "m" else paste0("SM", k)
-      if (log_form) { Oa <- pick(pre, csr, "O"); V[, a] <- lu(Oa, C[, a]); if (keep_O) Ol[[a]] <- Oa }
-      else { mo <- pick(pre, csr); V[, a] <- -(mo$e + prm_core$rho / 2 * mo$v) }
-      Cl[, a] <- pick(pre, csr, "ca"); Cl_std[, a] <- MF$ca[[paste0(pre, t)]]
+      Oa <- pick_O(pre, csr); V[, a] <- lu(Oa, C[, a]); if (keep_O) Ol[[a]] <- Oa
+      Cl[, a] <- pick_ca(pre, csr); Cl_std[, a] <- MF$ca[[paste0(pre, t)]]
       G1[, a] <- tier_mult(b21 * (r_on - rF), rat)[, t]
       cred[, a] <- used; cred_mbi[, a] <- ifelse(cap > 0, used * mbi_prem_e / cap, 0)
     } else {
@@ -430,13 +412,13 @@ mbi_fam_variant <- function(MF, fp, A_struct, shift_kk, prm_core, prm, sched, fa
       } else {
         C[, a] <- fp$C[kk, a] + pmax(mbi_prem - used, 0)
       }
-      if (log_form) { V[, a] <- lu(MF$mom[[a]]$O, C[, a]); if (keep_O) Ol[[a]] <- MF$mom[[a]]$O } else V[, a] <- ev(MF$mom[[a]])
+      V[, a] <- lu(MF$mom[[a]]$O, C[, a]); if (keep_O) Ol[[a]] <- MF$mom[[a]]$O
       cred[, a] <- used; cred_mbi[, a] <- used
     }
   }
   # utility with shifters: the column's calibrated shift for the HIU plus the change from moving members to the buy-in
   sh <- shift_kk + MF$dshift
-  Vv <- if (log_form) V + sh else V - C + shift_kk + MF$dshift
+  Vv <- V + sh
   # availability: structural (no budget test) x has a variant x budget test on the variant premium
   over_v <- if (is.finite(prm_core$budget_frac)) (C >= cm_budget_cut(prm_core, hu$hiu_id) * hu$income & C > 0) else FALSE
   Av <- A_struct[, MBI_VAR_COLS, drop = FALSE] & MF$has & !over_v
@@ -461,13 +443,11 @@ mbi_s_state <- function(B, d, no_offer, fac, P_mbi, active) {
   As <- cm_availability(d, pc, sp)
   if (no_offer) As[, "ESI"] <- FALSE
   Vs <- cm_base_utility(d, pc, sp, S$mom, As) + (Sh <- cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau))
-  V_mbi <- if (identical(pc$utility_form, "2021")) {
-    cm_beta_single(d, pc) * log_eu(S$mom$P, B$MS$O, d$income, C_mbi, pc$log_cons_floor) + Sh[, "mS"] + prm$mbi_delta   # cm_log_utility()
-  } else -(B$MS$e + pc$rho / 2 * B$MS$v) - C_mbi + Sh[, "mS"] + prm$mbi_delta
+  V_mbi <- cm_beta_single(d, pc) * log_eu(S$mom$P, B$MS$O, d$income, C_mbi, pc$log_cons_floor) + Sh[, "mS"] + prm$mbi_delta   # as cm_base_utility()
   over_s <- if (is.finite(pc$budget_frac)) (C_mbi >= cm_budget_cut(pc, d$pid) * d$income & C_mbi > 0) else FALSE
   A_mbi <- active & B$MS$elig & !over_s
-  nst <- c(cm_nest_of(d)[cm_alts_of(d)], MBI = "MKT")
-  sP <- nl_probs(cbind(Vs, MBI = V_mbi), cbind(As, MBI = A_mbi), nst, cm_mu_of(d, pc), cm_choice_beta(pc))
+  nst <- c(cm_nest[cm_alts], MBI = "MKT")
+  sP <- nl_probs(cbind(Vs, MBI = V_mbi), cbind(As, MBI = A_mbi), nst, pc$mu)
   list(sP = sP, sp = sp, ptc_mbi_s = x$ptc_mbi_s, Cl = cm_claims(S$sg, S$mom, sp), d = d)
 }
 
@@ -479,7 +459,7 @@ mbi_f_premiums <- function(B, fam, dropped, fac) {
   fA <- fm_availability(fam, pc, fp); fA[fm_force_index(F, nrow(fA))] <- TRUE
   for (k in dropped) fA[, eo_alts_offer[[k]]] <- FALSE
   if (isTRUE(pc$off_dominance)) fA[fp$ptc > 0 & fam$hiu$n_on == fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE
-  fA <- fm_pub_dominance(fA, F, pc)                                # D87 Change 2, after forcing
+  fA <- fm_pub_dominance(fA, F, pc)                                # coverage-priority rule, after forcing
   list(fp = fp, fA = fA)
 }
 mbi_f_variant_at <- function(B, fam, dropped, fp, fac, P_mbi, keep_O = FALSE) {
@@ -495,7 +475,7 @@ mbi_f_variant_at <- function(B, fam, dropped, fp, fac, P_mbi, keep_O = FALSE) {
   mbi_fam_variant(MF, fp, A_struct, F$cal$shift[kk, MBI_VAR_COLS, drop = FALSE], pc, B$prm, B$sched, fac, P_mbi, hu = hs, keep_O = keep_O)
 }
 mbi_f_state <- function(B, fam, dropped, fac, P_mbi, active) {
-  F <- B$F; pc <- B$base_cal$prm; prm <- B$prm; cb <- cm_choice_beta(pc); H <- nrow(fam$hiu)
+  F <- B$F; pc <- B$base_cal$prm; prm <- B$prm; H <- nrow(fam$hiu)
   pa <- mbi_f_premiums(B, fam, dropped, fac); fp <- pa$fp; fA <- pa$fA
   fV <- fm_base_utility(fam, pc, fp, F$mom, fA) + F$cal$shift
   Pi <- matrix(0, H, length(fm_alts), dimnames = list(NULL, fm_alts)); fv_out <- NULL
@@ -506,17 +486,17 @@ mbi_f_state <- function(B, fam, dropped, fac, P_mbi, active) {
     lam <- prm$mbi_lambda
     for (a in MBI_VAR_COLS) {
       avM <- fA[kk, a]; avB <- fv_out$A[, a]
-      WM <- cb * fV[kk, a]; WB <- cb * fv_out$V[, a]
+      WM <- fV[kk, a]; WB <- fv_out$V[, a]
       both <- which(avM & avB); onlyB <- which(avB & !avM)
       if (length(both)) {
         m <- pmax(WM[both], WB[both])
-        fV[kk[both], a] <- (m + lam * log(exp((WM[both] - m) / lam) + exp((WB[both] - m) / lam))) / cb
+        fV[kk[both], a] <- m + lam * log(exp((WM[both] - m) / lam) + exp((WB[both] - m) / lam))
         Pi[kk[both], a] <- 1 / (1 + exp((WM[both] - WB[both]) / lam))
       }
       if (length(onlyB)) { fV[kk[onlyB], a] <- fv_out$V[onlyB, a]; Pi[kk[onlyB], a] <- 1 }
       fA[kk, a] <- avM | avB
     }
-    fA <- fm_pub_dominance(fA, F, pc)   # D87: the MBI composite rebuilds UN and S1/S2/S12 from A_struct (no gate), so re-apply it
+    fA <- fm_pub_dominance(fA, F, pc)   # the MBI composite rebuilds UN and S1/S2/S12 from A_struct (no gate), so re-apply it
   }
   fP <- F$probs(fV, fA)
   fPB <- if (is.null(fv_out)) NULL else fP[MF$kk, MBI_VAR_COLS, drop = FALSE] * Pi[MF$kk, MBI_VAR_COLS, drop = FALSE]
@@ -603,7 +583,7 @@ mbi_eval <- function(B, fac, P_mbi, active = TRUE, dv = NULL) {
 # ---- 4e. Employer-offer response (2021 form) ----------------------------------------------------------------------------
 # Log-utility CV states on B's offer-state objects X (list(S, F, V0, MS, MF)): eo_log_s_state() / eo_log_f_state() of R/11 with the
 # buy-in added. Singles: one more column MBI in the MKT nest (eo_log_value() handles it as any column). Families: the final availability
-# (composite and D87 re-applied, as mbi_f_state) and, in $cmp, what the composite needs at any disposable income: the variant premium,
+# and, in $cmp, what the composite needs at any disposable income: the variant premium,
 # draws, shifter and availability of every buy-in column. active = FALSE: the plain R/11 states (with the COBRA / retiree repricing).
 mbi_cv_s_state <- function(B, X, d, no_offer, fac, P_mbi, active) {
   pc <- B$base_cal$prm; Bx <- mbi_on_state(B, X)
@@ -636,7 +616,7 @@ mbi_cv_f_state <- function(B, X, fam, dropped, fac, P_mbi, active) {
 mbi_on_state <- function(B, X) { B$S <- X$S; B$F <- X$F; B$V0 <- X$V0; B$MS <- X$MS; B$MF <- X$MF; B }
 
 # GNL log-sum of a family CV state with the buy-in composite at disposable income income - charge (rows: HIU indices). The plain part
-# is eo_log_value()'s arithmetic; a column with an available variant takes the composite (choice index, cm_choice_beta() = 1).
+# is eo_log_value()'s arithmetic; a column with an available variant takes the composite.
 # derivative = TRUE: list(L, marginal), marginal = minus the derivative in the charge (the value hook of eo_log_value(), R/11).
 mbi_log_value_f <- function(st, rows, charge, floor, derivative = FALSE) {
   cm <- st$cmp
@@ -961,14 +941,13 @@ mbi_outer_solve <- function(h_fun, P0, tol = 0.5, maxit = 40L, max_mult = 5, min
 
 # ---- 6. Setup and scenario solve -------------------------------------------------------------------------------------------
 # base_cal: calibrate_baseline() (silver_load on). prm: cm_params() carrying the mbi_* switches (the core fields must equal base_cal$prm's,
-# which is checked). sched: schedule of the scenario and the reference (current law). offers: "none" (no offer response, the Wave 4
-# behavior) or "perm" / "temp" (employer offers respond, kappa = eo_kappa(); 2021 form only; under offer_two_way the evaluation runs on
+# which is checked). sched: schedule of the scenario and the reference (current law). offers: "none" (no offer response, the
+# behavior) or "perm" / "temp" (employer offers respond, kappa = eo_kappa(); under offer_two_way the evaluation runs on
 # the full-offer universe of eo_gain_universe(), as score_policy() does).
 mbi_setup <- function(base_cal, prm, sched, root = ".", offers = c("none", "perm", "temp")) {
   offers <- match.arg(offers)
   pc <- base_cal$prm
-  if (!pc$utility_form %in% c("2019", "2021")) stop("Medicare Buy-In module: unknown utility form.", call. = FALSE)
-  if (!is.null(base_cal$F$k) || cm_par_on(base_cal$S$d)) stop("Medicare Buy-In module: mBk and Route S must be off.", call. = FALSE)
+  if (!is.null(base_cal$F$k)) stop("Medicare Buy-In module: mBk must be off.", call. = FALSE)
   core <- setdiff(names(pc), grep("^mbi_", names(pc), value = TRUE))
   if (!identical(pc[core], prm[core])) stop("mbi_setup: prm must match base_cal$prm outside the mbi_* fields.", call. = FALSE)
   if (identical(prm$mbi_pool, "merged_65p") && !(is.numeric(prm$mbi_cost_65p) && is.finite(prm$mbi_cost_65p) && prm$mbi_cost_65p > 0))
@@ -987,7 +966,6 @@ mbi_setup <- function(base_cal, prm, sched, root = ".", offers = c("none", "perm
             S = base_cal$S, F = base_cal$F, V0 = base_cal$V0, offers = NULL)
   if (offers == "none") return(B)
   # ---- employer-offer response ----
-  if (!identical(pc$utility_form, "2021")) stop("mbi_setup: the offer response is built for the 2021 log form only.", call. = FALSE)
   if (is.null(base_cal$V0) || is.null(base_cal$holders)) stop("mbi_setup: the offer response needs base_cal$V0 and base_cal$holders.", call. = FALSE)
   MF <- mbi_attach_drop_elig(MF, base_cal$V0, pc)
   Xh <- list(S = base_cal$S, F = base_cal$F, V0 = base_cal$V0, MS = MS, MF = MF)       # holders' WTP: the fixed-offer state
@@ -1087,7 +1065,7 @@ mbi_solve <- function(B, ref = NULL, verbose = FALSE, active = TRUE, P_prev = NU
         if (verbose) cat(sprintf("Buy-in offer outer loop converged at pass %d (gap %.2e < %.2e)\n", pass, outer_gap, pc$offer_outer_tol))
         break
       }
-      # v0.3.10 N5 / B2: relative 2-cycle detection (gap2 < 1e-3 * outer_gap on 2 consecutive passes while outer_gap >= tol).
+      # N5 / B2: relative 2-cycle detection (gap2 < 1e-3 * outer_gap on 2 consecutive passes while outer_gap >= tol).
       if (use_tol && pass >= 4L && !is.null(prev2_od) && outer_gap >= pc$offer_outer_tol) {
         g2_d <- max(abs(od$holders$d - prev2_od$holders$d))
         g2_ph <- max(abs(od$holders$P_eff - prev2_od$holders$P_eff))
@@ -1123,7 +1101,7 @@ mbi_solve <- function(B, ref = NULL, verbose = FALSE, active = TRUE, P_prev = NU
     }
     prev_e <- if (pass > 1L) e else NULL
     if (isTRUE(active)) {
-      # Start each standalone buy-in pool solve from P (within a single node's outer loop; across nodes, mbi_persistence_option_b starts from P_pop per Opus E3).
+      # Start each standalone buy-in pool solve from P (within a single node's outer loop; across nodes, each year starts afresh).
       e <- mbi_solve_pool(B, od$dv, st0, P, verbose, joint = if (length(e$joint$x) == 3L) e$joint)
     } else {
       e <- mbi_solve_aca(B, 0, active = FALSE, start = st0, verbose = verbose, dv = od$dv)
@@ -1195,132 +1173,6 @@ mbi_persistence_path <- function(base_cal, prm, sched, years = 10L, policy_years
   list(B = B, ref = ref, years = yr_res, summary = data.table::rbindlist(rows))
 }
 
-# v0.3.10 N6: Option B "single-target persistence" for Medicare Buy-In.
-# Solves finite-year nodes (default c(1L, 5L, 10L)) directly with offer_persistence_r = r^t synchronized on
-# BOTH base_cal$prm and prm, P_prev = NULL, offer_temp_mult = 1, starting every node from P_pop (per Opus E3).
-# B4: saves each node immediately to save_dir (if given) and returns pass/fail flags without discarding solves.
-mbi_persistence_option_b <- function(base_cal, prm, sched, years = 10L, nodes = c(1L, 5L, 10L), outer_tol = 1e-8, root = ".", verbose = FALSE, r0_ref = NULL, save_dir = NULL) {
-  stopifnot(inherits(base_cal, "base_cal"), is.numeric(years), length(years) == 1L, years >= 1L)
-  years <- as.integer(years); nodes <- sort(unique(as.integer(nodes)))
-  r_base <- base_cal$prm$offer_persistence_r
-  if (is.null(r_base)) r_base <- prm$offer_persistence_r
-  if (is.null(r_base)) stop("mbi_persistence_option_b: offer_persistence_r must be set.", call. = FALSE)
-  is_scalar_r <- length(r_base) == 1L && r_base > 0 && r_base < 1
-  if (is_scalar_r && length(nodes) != 3L) stop("mbi_persistence_option_b: quadratic interpolation requires exactly 3 nodes.", call. = FALSE)
-  if (!is.null(save_dir)) dir.create(save_dir, recursive = TRUE, showWarnings = FALSE)
-  sum_fn <- if (isTRUE(prm$mbi_stable_sum)) neumaier_sum else sum
-  node_res <- vector("list", length(nodes)); names(node_res) <- paste0("y", nodes)
-  node_rows <- vector("list", length(nodes))
-  # Build B and ref once with node 1's synchronized prm (B$offers holds firms/h/wb; offer_persistence_r is updated on BOTH objects per node).
-  bc0 <- base_cal; p0 <- prm
-  if (!is.null(outer_tol)) { bc0$prm$offer_outer_tol <- outer_tol; p0$offer_outer_tol <- outer_tol }
-  if (!is.null(bc0$prm$offer_temp_mult)) { bc0$prm$offer_temp_mult[] <- 1; p0$offer_temp_mult[] <- 1 }
-  bc0$prm$offer_persistence_r <- r_base^nodes[1L]; p0$offer_persistence_r <- r_base^nodes[1L]
-  B <- mbi_setup(bc0, p0, sched, root = root, offers = "perm")
-  ref <- mbi_reference(B, verbose = FALSE)
-  for (i in seq_along(nodes)) {
-    t <- nodes[i]
-    B$base_cal$prm$offer_persistence_r <- r_base^t
-    B$prm$offer_persistence_r <- r_base^t
-    if (verbose) cat(sprintf("mbi_persistence_option_b node year %d (r^t = %s)\n", t, paste(format(r_base^t, digits = 6), collapse = ",")))
-    t0 <- proc.time()[["elapsed"]]
-    e <- mbi_solve(B, ref = ref, verbose = verbose, active = TRUE, P_prev = NULL, P0_override = NULL)
-    led <- mbi_ledger(B, e, ref)
-    el <- proc.time()[["elapsed"]] - t0
-    node_res[[i]] <- list(eval = e, ledger = led)
-    ch <- led$coverage$change_total
-    bhp_b <- if (!is.null(led$bhp_1332)) sum(led$bhp_1332$change) else 0
-    led_resid <- led$net_federal_B - (led$ptc$change_B + led$medicaid_change_B - led$esi$revenue_gain_B + led$mbi$net_federal_B + bhp_b)
-    row_i <- data.table::data.table(
-      year = t, s = if (is_scalar_r) 1 - r_base^t else NA_real_, node_type = "solved",
-      d_insured_m = -ch[["UN"]], d_mkt_m = ch[["MKT"]], d_esi_m = ch[["ESI"]],
-      d_mcd_m = ch[["MCD"]], d_off_m = ch[["OFF"]], d_mbi_m = ch[["MBI"]],
-      offers_lost_m = e$offers$passes[.N, offers_lost_m],
-      offers_gained_m = e$offers$passes[.N, gained_m],
-      bench_pct = 100 * (unname(e$factors[["S"]]) / unname(ref$factors[["S"]]) - 1),
-      P_mbi = e$P_mbi, ac_minus_P = e$ac - e$P_mbi,
-      discontinuous = isTRUE(e$outer$discontinuous),
-      aca_discontinuous = isTRUE(e$aca_discontinuous),
-      prem_resid = if (!is.null(e$prem_resid)) as.numeric(e$prem_resid) else NA_real_,
-      prem_jump_width = if (!is.null(e$prem_jump_width)) as.numeric(e$prem_jump_width) else NA_real_,
-      pool_converged = isTRUE(e$outer$converged) && !isTRUE(e$outer$unraveled),
-      ptc_B = led$ptc$change_B, mcd_fed_B = led$medicaid_change_B,
-      esi_excl_B = -led$esi$revenue_gain_B, mbi_net_B = led$mbi$net_federal_B,
-      bhp_1332_B = bhp_b, net_fed_B = led$net_federal_B,
-      outer_gap = e$offers$outer_gap, outer_passes = nrow(e$offers$passes),
-      outer_converged = isTRUE(e$offers$outer_converged),
-      any_cap_hit = isTRUE(e$any_cap_hit),
-      cov_cons_m = sum_fn(unname(ch)),
-      ledger_resid_B = led_resid,
-      elapsed_s = el
-    )
-    node_rows[[i]] <- row_i
-    if (!is.null(save_dir)) {
-      saveRDS(list(node = t, eval = e, ledger = led, row = row_i), file.path(save_dir, sprintf("mbi_optb_y%d.rds", t)))
-      data.table::fwrite(data.table::rbindlist(node_rows[seq_len(i)]), file.path(save_dir, "mbi_optb_nodes_partial.csv"))
-    }
-  }
-  nd <- data.table::rbindlist(node_rows)
-  interp_cols <- c("d_insured_m", "d_mkt_m", "d_esi_m", "d_mcd_m", "d_off_m", "d_mbi_m",
-                   "offers_lost_m", "offers_gained_m", "bench_pct", "P_mbi",
-                   "ptc_B", "mcd_fed_B", "esi_excl_B", "mbi_net_B", "bhp_1332_B", "net_fed_B")
-  solved_checks <- list(
-    all_finite = all(vapply(interp_cols, function(cl) all(is.finite(nd[[cl]])), logical(1))),
-    outer_converged = all(nd$outer_converged %in% TRUE),
-    pool_converged = all(nd$pool_converged %in% TRUE),
-    no_cap_hit = !any(nd$any_cap_hit %in% TRUE),
-    no_aca_jump = !any(nd$aca_discontinuous %in% TRUE),
-    cov_cons_1e12 = all(is.finite(nd$cov_cons_m) & abs(nd$cov_cons_m) < 1e-12),
-    ledger_resid_1e9 = all(is.finite(nd$ledger_resid_B) & abs(nd$ledger_resid_B) < 1e-9)
-  )
-  if (!is_scalar_r) {
-    return(list(B = B, ref = ref, nodes = node_res, node_table = nd, summary = nd, interpolated = FALSE, oos_r0 = NULL,
-                checks_pass = all(unlist(solved_checks)), check_details = solved_checks))
-  }
-  s_nodes <- 1 - r_base^nodes
-  yrs <- seq_len(years); s_all <- 1 - r_base^yrs
-  W <- lagrange_quad_weights(s_nodes, s_all)
-  M <- as.matrix(nd[, interp_cols, with = FALSE])
-  out_mat <- W %*% M
-  sm <- data.table::data.table(year = yrs, s = s_all,
-                               node_type = ifelse(yrs %in% nodes, "solved", "interpolated_single_target"))
-  for (j in seq_along(interp_cols)) sm[, (interp_cols[j]) := out_mat[, j]]
-  sm[, `:=`(ac_minus_P = NA_real_, discontinuous = NA, aca_discontinuous = NA, prem_resid = NA_real_, prem_jump_width = NA_real_,
-            pool_converged = NA,
-            outer_gap = NA_real_, outer_passes = NA_integer_, outer_converged = NA, any_cap_hit = NA,
-            cov_cons_m = -d_insured_m + d_mkt_m + d_esi_m + d_mcd_m + d_off_m + d_mbi_m,
-            ledger_resid_B = net_fed_B - (ptc_B + mcd_fed_B + esi_excl_B + mbi_net_B + bhp_1332_B),
-            elapsed_s = NA_real_)]
-  for (i in seq_along(nodes)) {
-    k <- which(sm$year == nodes[i])
-    sm[k, `:=`(ac_minus_P = nd$ac_minus_P[i], discontinuous = nd$discontinuous[i],
-               aca_discontinuous = nd$aca_discontinuous[i], prem_resid = nd$prem_resid[i],
-               prem_jump_width = nd$prem_jump_width[i],
-               pool_converged = nd$pool_converged[i],
-               outer_gap = nd$outer_gap[i], outer_passes = nd$outer_passes[i],
-               outer_converged = nd$outer_converged[i], any_cap_hit = nd$any_cap_hit[i],
-               cov_cons_m = nd$cov_cons_m[i], ledger_resid_B = nd$ledger_resid_B[i],
-               elapsed_s = nd$elapsed_s[i])]
-  }
-  interp_checks <- list(
-    interp_cov_cons_1e11 = all(is.finite(sm$cov_cons_m) & abs(sm$cov_cons_m) < 1e-11),
-    interp_ledger_resid_1e9 = all(is.finite(sm$ledger_resid_B) & abs(sm$ledger_resid_B) < 1e-9)
-  )
-  all_checks <- c(solved_checks, interp_checks)
-  oos_r0 <- NULL
-  if (!is.null(r0_ref)) {
-    w1 <- lagrange_quad_weights(s_nodes, 1)
-    pred_s1 <- drop(w1 %*% M); names(pred_s1) <- interp_cols
-    oos_r0 <- data.table::data.table(
-      metric = c("offers_lost_m", "d_insured_m", "d_esi_m", "d_mbi_m", "bench_pct", "net_fed_B"),
-      quad_at_s1 = unname(pred_s1[c("offers_lost_m", "d_insured_m", "d_esi_m", "d_mbi_m", "bench_pct", "net_fed_B")]),
-      actual_r0 = c(r0_ref$offers_lost_m, r0_ref$d_insured_m, r0_ref$d_esi_m, r0_ref$d_mbi_m, r0_ref$bench_pct, r0_ref$net_fed_B)
-    )
-    oos_r0[, diff := quad_at_s1 - actual_r0]
-  }
-  list(B = B, ref = ref, nodes = node_res, node_table = nd, summary = sm[], interpolated = TRUE, s_nodes = s_nodes, oos_r0 = oos_r0,
-       checks_pass = all(unlist(all_checks)), check_details = all_checks)
-}
 
 # ---- 7. Coverage and ledger -------------------------------------------------------------------------------------------------------
 # Neumaier compensated column summation over blocks (eliminates O(N * eps) drift in rowsum() without any residual plug).
@@ -1441,7 +1293,7 @@ mbi_ledger <- function(B, e, ref) {
   m0 <- ledger_medicaid(S, F, std(ref), per, age_19_25_ratio = age_r, dual_cost_share = dual_s, fmap = fmap)
   tax <- function(x) ledger_esi_tax_state(S, F, std(x), pc, pc$esi_prem_growth_2026, mt, budget_split = TRUE)
   x1 <- tax(e); x0 <- tax(ref)
-  # Offer/voluntary split (v0.3): when offers respond, evaluate the fixed-offer counterfactual at solved scenario
+  # Offer/voluntary split: when offers respond, evaluate the fixed-offer counterfactual at solved scenario
   # prices (e$fac, e$P_mbi) holding employer offers at B$offers$dv0, matching ledger_compute() in 18_ledger.R.
   e_fixed <- if (is.null(B$offers)) e else mbi_eval(B, e$fac, e$P_mbi, active = isTRUE(e$active), dv = B$offers$dv0)
   x_fixed <- if (is.null(B$offers)) x1 else tax(e_fixed)

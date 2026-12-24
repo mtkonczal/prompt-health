@@ -1,5 +1,5 @@
-# choice_model/diagnosis/employer_loss.R: why do so many people leave employer coverage? (docs/employer_diagnosis.md). Diagnosis, NOT scores.
-# No locked setting changes. The published runs switched off-exchange sales off in memory; that is now po_config(off_exchange = FALSE).
+# choice_model/diagnosis/employer_loss.R: why do so many people leave employer coverage? (docs/evidence/employer_diagnosis.md). Diagnosis, NOT scores.
+# No setting changes. The published runs switched off-exchange sales off in memory; that is now po_config(off_exchange = FALSE).
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/employer_loss.R --part=1   (offers fixed)
 #   ... --part=2   (employers responding)
 #   ... --part=3   (credits tied to the public plan's price, RAND's rule; not S. 3599's. Also repeats enhanced credits after the solver fixes.)
@@ -7,7 +7,7 @@ source("choice_model/breadth/common.R")
 part <- as.integer(sub("--part=", "", grep("^--part=", commandArgs(TRUE), value = TRUE))); stopifnot(part %in% 1:3)
 OUT <- "results/diagnosis"
 
-bc <- breadth_base(); cl <- sch$current_law_2026; en <- sch$enhanced
+bc <- policy_base(); cl <- sch$current_law_2026; en <- sch$enhanced
 plan <- function(q, statute = "current_law") po_config(rates = "rates_100_100", rho = 0, q_override = q, statute = statute)
 q100 <- po_config(rates = "rates_100_100", rho = 0)$q
 grp <- c("UN", "MCD", "ESI", "MKT", "OFF")

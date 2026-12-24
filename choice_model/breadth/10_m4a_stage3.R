@@ -1,16 +1,16 @@
 # choice_model/breadth/10_m4a_stage3.R: Medicare for America stage 3: worker choice with every firm still offering. 2026 dollars, people under 65, no long-term care. NOT A SCORE.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/breadth/10_m4a_stage3.R
-# M4A_BC=<rds of breadth_base()> skips the base build while developing; M4A_QUICK=1 stops after the main case.
+# M4A_BC=<rds of policy_base()> skips the base build while developing; M4A_QUICK=1 stops after the main case.
 source("choice_model/breadth/common.R"); ok <- function(x, m) { if (!isTRUE(x)) stop("FAILED: ", m, call. = FALSE); cat("ok:", m, "\n") }
-f <- Sys.getenv("M4A_BC"); bc <- if (nzchar(f)) readRDS(f) else breadth_base(); tick <- function(l) cat(sprintf("[%s: %.0fs]\n", l, proc.time()[["elapsed"]]))
+f <- Sys.getenv("M4A_BC"); bc <- if (nzchar(f)) readRDS(f) else policy_base(); tick <- function(l) cat(sprintf("[%s: %.0fs]\n", l, proc.time()[["elapsed"]]))
 x <- m4a_people(bc); y <- m4a_assign(x); Z <- m4a_setup2(bc, x, y); cfg <- m4a_config(); r2 <- m4a_plan(Z, cfg); K <- m4a_choice_setup(bc, Z, cfg); d <- Z$d; S <- bc$S; F <- bc$F; prm <- bc$prm; tick("setup")
 
-# --- The choice code against the locked model -------------------------------------------------
+# --- The choice code against the main model -------------------------------------------------
 today <- m4a_choice_config(reprice = FALSE, extra = 0, min_share = 0, strip = FALSE); B0 <- m4a_choice_base(K, today, cfg); Q0 <- m4a_choice_probs(K, Z, B0, m4a_choice_combos(K, Z, B0$con), 1e-13 * r2$rate, cfg)   # a public premium near zero, so a spouse held on the public plan adds nothing
 bV <- fm_base_utility(F$fam, prm, bc$base_eval$fp, F$mom) + F$cal$shift; off <- K$A[, "EF1"]; two <- K$A[, "S12"] & F$fam$hiu$n_mod == 2; gap <- max(abs(Q0$V[off, "EF1"] - bV[off, "EF1"]), abs(Q0$V[K$A[, "EF2"], "EF2"] - bV[K$A[, "EF2"], "EF2"]), abs(Q0$V[two, "S12"] - bV[two, "S12"]))
-ok(gap < 1e-8, sprintf("families: employer utilities equal the locked model's (largest gap %.1e)", gap))
+ok(gap < 1e-8, sprintf("families: employer utilities equal the main model's (largest gap %.1e)", gap))
 sA <- cm_availability(S$d, prm, bc$base_eval$sp); sV <- cm_base_utility(S$d, prm, bc$base_eval$sp, S$mom, sA) + cm_shift_matrix(S$d, S$cal$cells, S$cal$delta, S$cal$tau); o <- S$d$elig_esi & sA[, "ESI"]
-ok(max(abs(Q0$Vs[o, "ESI"] - sV[o, "ESI"])) < 1e-8, "singles: employer utilities equal the locked model's")
+ok(max(abs(Q0$Vs[o, "ESI"] - sV[o, "ESI"])) < 1e-8, "singles: employer utilities equal the main model's")
 inc <- { v <- sV; v[!sA] <- -Inf; nest <- function(k, mu) mu * logsumexp_rows(v[, k, drop = FALSE] / mu); logsumexp_rows(cbind(v[, c("UN", "MCD")], nest(c("mB", "mS", "mG"), prm$mu[["MKT"]]), nest(c("oB", "oS", "oG"), prm$mu[["OFF"]]))) }
 bk <- nl_probs(cbind(PUB = inc, ESI = sV[, "ESI"]), cbind(PUB = TRUE, ESI = sA[, "ESI"]), c("PUB", "ESI"), c(PUB = 1, ESI = 1), 1); ok(max(abs(bk[, "ESI"] - bc$base_eval$sP[, "ESI"])) < 1e-8, "singles: a public plan worth today's other options returns today's employer coverage")
 

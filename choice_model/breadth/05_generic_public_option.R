@@ -3,7 +3,7 @@
 # rho is how much of the public plan's cost advantage private insurers match. 0.25 is a judgment with no source, so 0 and 0.5 run beside it.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/breadth/05_generic_public_option.R [--part=1|2]
 source("choice_model/breadth/common.R")
-bc <- breadth_base()
+bc <- policy_base()
 part <- as.integer(sub("--part=", "", grep("^--part=", commandArgs(TRUE), value = TRUE)))
 todo <- list(list(0.25, "none", 1), list(0.25, "perm", 1), list(0, "none", 2), list(0.5, "none", 2), list(0, "perm", 2), list(0.5, "perm", 1))
 rows <- list()

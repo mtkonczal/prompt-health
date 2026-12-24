@@ -1,5 +1,5 @@
 # =============================================================================
-# 31_mandate.R   Individual mandate penalty (spec: docs/specs/individual_mandate.md). Default OFF.
+# 31_mandate.R   Individual mandate penalty. Default OFF.
 #
 # prm$mandate (NULL = off) holds the rules and makes build_singles() / build_families() add the penalty inputs to each record.
 # sched$mandate (NULL = off) is the share of the statutory penalty people act on; it is set on the POLICY schedule only, so the

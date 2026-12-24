@@ -27,9 +27,7 @@ oop <- function(s, D, c0 = 1, c1, M) {
 # Mean and variance of a function of spending over the discrete health states.
 # P, S: n x 16 matrices of probabilities and spending amounts.
 oop_moments <- function(P, O) {
-  e <- rowSums(P * O)
-  v <- pmax(rowSums(P * O^2) - e^2, 0)
-  list(e = e, v = v)
+  list(e = rowSums(P * O))
 }
 
 # Actuarial value of a plan on a standard population: share of total expected
@@ -39,49 +37,7 @@ plan_av <- function(P, S, w, D, c1, M, c0 = 1) {
   1 - sum(w * rowSums(P * O)) / sum(w * rowSums(P * S))
 }
 
-# Deductible that gives the target AV, holding c1 and M fixed. Fails loudly if
-# the target is outside what the design can reach.
-solve_deductible <- function(P, S, w, av, c1, M) {
-  f <- function(D) plan_av(P, S, w, D, c1, M) - av
-  lo <- f(0); hi <- f(M)
-  if (lo < 0 || hi > 0) {
-    stop(sprintf("AV %.2f not reachable with c1 = %.2f, M = %.0f (AV range %.3f to %.3f)",
-                 av, c1, M, hi + av, lo + av), call. = FALSE)
-  }
-  stats::uniroot(f, c(0, M), tol = 0.01)$root
-}
 
-# Session 15 (task 6): plan-generosity spending multiplier, only called when
-# prm$generosity (HISIM_GENEROSITY=1). Adds to the plan table:
-#   gen_m     = ((1 - AV_k) / (1 - AV_ref))^(-gen_eps): total spending under plan k
-#               relative to the reference spending, used for insurer claims;
-#   gen_m_oop = gen_m if gen_scope == "both", else 1: the multiplier applied to
-#               spending inside the consumer's OOP moments.
-# Alternative form gen_form = "av": gen_m = (AV_k / AV_ref)^gen_eta.
-# AV_k is av_our_pop (the plan's AV on privately insured under-65 at reference
-# spending); AV_ref defaults to the ESI design's AV on the same population.
-cm_generosity_m <- function(plans, prm) {
-  av_ref <- if (is.na(prm$gen_av_ref)) plans[plan == "ESI", av_our_pop] else prm$gen_av_ref
-  stopifnot(av_ref > 0, av_ref < 1, prm$gen_eps >= 0)
-  if (identical(prm$gen_form, "csr")) {
-    # Session 15 (t8d): induced demand factor of each plan = metal IDF x CSR IDF (CMS 2021 technical
-    # paper, App. A). The IDF at the reference AV is interpolated linearly in AV_k (our population)
-    # through the six plan nodes, flat beyond the ends. Every plan, CSR or not, is on one scale.
-    stopifnot(length(prm$gen_csr_idf) == 3, all(prm$gen_csr_idf > 0))
-    metal <- c(B = 1.00, S = 1.03, G = 1.08, S73 = 1.03, S87 = 1.03, S94 = 1.03)
-    csr <- c(B = 1, S = 1, G = 1, S73 = prm$gen_csr_idf[1], S87 = prm$gen_csr_idf[2], S94 = prm$gen_csr_idf[3])
-    nd <- plans[plan != "ESI"]
-    idf_k <- (metal * csr)[nd$plan]
-    o <- order(nd$av_our_pop)
-    idf_ref <- stats::approx(nd$av_our_pop[o], idf_k[o], xout = av_ref, rule = 2, ties = "ordered")$y
-    plans[, gen_m := unname((metal * csr)[plan] / idf_ref)]
-    plans[plan == "ESI", gen_m := stats::approx(nd$av_our_pop[o], idf_k[o], xout = av_our_pop, rule = 2, ties = "ordered")$y / idf_ref]
-  } else
-  plans[, gen_m := if (identical(prm$gen_form, "av")) (av_our_pop / av_ref)^prm$gen_eta else ((1 - av_our_pop) / (1 - av_ref))^(-prm$gen_eps)]
-  plans[, gen_m_oop := if (identical(prm$gen_scope, "both")) gen_m else 1]
-  attr(plans, "gen_av_ref") <- av_ref
-  plans
-}
 
 # Federal default age curve for individual-market rating (CMS, applies from
 # 2018). Ratio to the age-21 premium.

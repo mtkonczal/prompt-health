@@ -1,5 +1,5 @@
 # choice_model/diagnosis/offer_test_power.R: could MEPS-IC show whether the 2021 credits cut employer offers by what the model says?
-# Uses offer rates from 2012-2019 ONLY. No outcome from 2020 on is read here. Plan and stopping rule: docs/offer_test_plan.md.
+# Uses offer rates from 2012-2019 ONLY. No outcome from 2020 on is read here. Plan and stopping rule: docs/evidence/offer_test_plan.md.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/offer_test_power.R
 source("choice_model/breadth/common.R"); suppressPackageStartupMessages(library(fixest))
 OUT <- "results/diagnosis"
@@ -10,7 +10,7 @@ sizes <- c("lt25", "s25_99", "s100_999", "s1000p")
 #    Saved, so reruns of the power check take seconds; delete the file to rebuild it.
 pred_file <- file.path(OUT, "offer_test_predictions.csv")
 if (!file.exists(pred_file)) {
-  bc <- breadth_base()
+  bc <- policy_base()
   res <- score_policy(bc, list(label = "enhanced credits", sched_scen = sch$enhanced, offers = list(mode = "perm")), include = c("state", "eval"))
   p1 <- res$offers$P_state$h; p0 <- res$offers$P0_state$h
   firms <- readRDS(bc$prm$synthetic_firms_file); h <- eo_firm_rates(copy(bc$holders), firms); k <- paste(h$src, h$pid, sep = "|"); stopifnot(setequal(k, names(p1)))
@@ -42,7 +42,7 @@ print(d[, .(cells = .N, mean_pred = weighted.mean(pred, emp_1), sd_pred = sd(pre
 
 # Sampling variance alone would give near-infinite weight to large-firm cells at about 100% offering, so add the variance across states beyond it.
 d[, vt := vy + max(0, var(dy) - mean(vy)), by = size]
-r_w <- 0.93398778459925436                                       # yearly persistence, locked
+r_w <- 0.93398778459925436                                       # yearly persistence
 realized <- mean(1 - r_w^(2:5))                                  # average share of the full response reached in 2022-2025, first year 2021
 fit <- function(name, dat, f, fx) {
   b <- feols(f, dat, weights = ~ I(1 / vt), cluster = ~ fips); se <- se(b)[["pred"]]

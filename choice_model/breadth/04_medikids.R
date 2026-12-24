@@ -4,7 +4,7 @@
 # Left out: more sign-up among people already eligible, and the reading that gives separate CHIP programs the 100% federal share.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/breadth/04_medikids.R
 source("choice_model/breadth/common.R")
-bc <- breadth_base(); p <- as.data.table(readRDS(bc$p_file))
+bc <- policy_base(); p <- as.data.table(readRDS(bc$p_file))
 # Credit lost per Marketplace member under 26 who leaves: a single person's own credit; in a family, that member's share of the benchmark
 # (the family's required contribution doesn't change), if the family gets a credit.
 e <- bc$base_eval; d <- bc$S$d; mem <- bc$F$fam$mem; hu <- bc$F$fam$hiu; mk <- c("mB", "mS", "mG")

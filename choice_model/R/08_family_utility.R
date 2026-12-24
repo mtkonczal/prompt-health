@@ -24,10 +24,9 @@
 # employer plan, own spending; D on the family plan with Medicaid as
 # secondary payer (pays Medicaid cost sharing); M public; U uninsured.
 #
-# Utility at the HIU level, by prm$utility_form (00_params.R):
-#   2019: V = -C - E[OOP_HIU] - rho/2 Var[OOP_HIU] + shifters
-#   2021: V = mean over draws r of ln( max(Y - C - OOP_HIU(r), floor) ) + shifters
-#         (2021 deck slide 30: expected log utility over the joint
+# Utility at the household (HIU) level:
+#   V = mean over draws r of ln( max(Y - C - OOP_HIU(r), floor) ) + shifters
+#         (expected log utility over the joint
 #         distribution of members' health states, cost sharing applied to the
 #         plan members' total spending; our draws are that distribution, with
 #         members independent). Y is the HIU's disposable income.
@@ -66,7 +65,7 @@ fm_member_type <- function(alt, cover) {
   data.table::fcase(cover %in% c("F", "S", "D"), plan, cover == "M", "MCD", default = "UN")
 }
 
-# E and Var of HIU out-of-pocket cost for one coverage assignment.
+# HIU out-of-pocket cost for one coverage assignment: the mean and every draw.
 # plan: design for F members (family deductible and max when 2+ are on it);
 # esi_single: design for S members (each on their own self-only plan).
 fm_oop_moments <- function(fam, cover, plan, prm, esi_single = NULL) {
@@ -77,14 +76,13 @@ fm_oop_moments <- function(fam, cover, plan, prm, esi_single = NULL) {
   if (any(isF)) {
     nF <- c(rowsum(as.numeric(isF), h, reorder = TRUE))
     mult <- ifelse(nF >= 2, prm$family_multiplier, 1)
-    gmo <- if (is.null(plan$gen_m_oop)) 1 else plan$gen_m_oop   # session 15: 1 unless scope "both"
-    O <- O + oop(rowsum(Sp * isF, h, reorder = TRUE) * gmo, D = plan$D * mult, c0 = 1, c1 = plan$c1, M = plan$M * mult)
+    O <- O + oop(rowsum(Sp * isF, h, reorder = TRUE), D = plan$D * mult, c0 = 1, c1 = plan$c1, M = plan$M * mult)
   }
-  if (any(isS)) O <- O + rowsum(oop(Sp * (if (is.null(esi_single$gen_m_oop)) 1 else esi_single$gen_m_oop), D = esi_single$D, c0 = 1, c1 = esi_single$c1, M = esi_single$M) * isS, h, reorder = TRUE)
+  if (any(isS)) O <- O + rowsum(oop(Sp, D = esi_single$D, c0 = 1, c1 = esi_single$c1, M = esi_single$M) * isS, h, reorder = TRUE)
   O <- O + prm$mcd_oop_share * rowsum(Sp * isMD, h, reorder = TRUE)
   if (any(isU)) {
     hu <- fam$hiu
-    if (identical(prm$utility_form, "2021") && isTRUE(prm$un_wealth)) {
+    if (isTRUE(prm$un_wealth)) {
       # An HIU shares one budget and one stock of liquid assets per draw.
       uninsured_spend <- rowsum(Sp * isU, h, reorder = TRUE)
       O <- O + uninsured_cost(uninsured_spend, hu$fpl, hu$income, prm, liq = hu$liq, nw = hu$networth)
@@ -93,11 +91,7 @@ fm_oop_moments <- function(fam, cover, plan, prm, esi_single = NULL) {
                                     liq = hu$liq[h], nw = hu$networth[h]) * isU, h, reorder = TRUE)
     }
   }
-  e <- rowMeans(O)
-  out <- list(e = e, v = pmax(rowMeans(O^2) - e^2, 0) * ncol(O) / (ncol(O) - 1))
-  # 2021 form: keep the cost in every draw (H x draws); the log utility needs it.
-  if (identical(prm$utility_form, "2021")) out$O <- O
-  out
+  list(e = rowMeans(O), O = O)   # the log utility needs the cost in every draw (H x draws)
 }
 
 # Policy-independent moments, computed once. Silver in the marketplace has a
@@ -125,7 +119,7 @@ fm_all_moments <- function(fam, plans, prm) {
 fm_premiums <- function(fam, prm, sched, factor = 1, bench_fac = NULL) {   # bench_fac: public-option module only (R/28), the credit-benchmark factor per HIU; NULL = fv[["S"]] as always
   hu <- fam$hiu
   # Premium-loop factor: one number scales all nongroup premiums and the
-  # benchmark; c(B, S, G) prices tiers separately (silver-only CSR load, D11).
+  # benchmark; c(B, S, G) prices tiers separately.
   fv <- tier_factor(factor)
   bf <- if (is.null(bench_fac)) fv[["S"]] else bench_fac
   b21 <- hu$base21
@@ -145,7 +139,7 @@ fm_premiums <- function(fam, prm, sched, factor = 1, bench_fac = NULL) {   # ben
   csr <- data.table::fcase(elig & ptc > 0 & hu$fpl_proj <= 150, "S94",
                            elig & ptc > 0 & hu$fpl_proj <= 200, "S87",
                            elig & ptc > 0 & hu$fpl_proj <= 250, "S73", default = "S")
-  # Worker contribution of offer k: flat scalars, or (T2b) the offer holder's own firm-size value (cm_esi_ee_fam).
+  # Worker contribution of offer k: flat scalars, or the offer holder's own firm-size value (cm_esi_ee_fam).
   # Default (esi_ee1_tier = FALSE): 2-tier single (n=1) vs family (n>=2).
   # MediKids Phase B (esi_ee1_tier = TRUE): 3-tier MEPS-IC single (n=1), employee-plus-one (n=2, ratio esi_ee1_contrib_ratio), family (n>=3).
   ee <- cm_esi_ee_fam(hu, prm)
@@ -195,40 +189,11 @@ fm_premiums <- function(fam, prm, sched, factor = 1, bench_fac = NULL) {   # ben
   out
 }
 
-fm_base_utility <- function(fam, prm, prem, mom, A = NULL) {
-  if (identical(prm$utility_form, "2021")) return(fm_log_utility(fam, prm, prem, mom, A))
-  ev <- function(x, rho) -(x$e + rho / 2 * x$v)
-  H <- nrow(fam$hiu)
-  ms_e <- ms_v <- numeric(H)
-  for (pl in unique(prem$csr)) {
-    i <- prem$csr == pl; k <- paste0("m", pl)
-    ms_e[i] <- mom[[k]]$e[i]; ms_v[i] <- mom[[k]]$v[i]
-  }
-  # Risk aversion: rho_un for the all-uninsured alternative, rho otherwise.
-  V <- cbind(UN = ev(mom$UN, prm$rho_un), PUB = ev(mom$PUB, prm$rho),
-             EF1 = ev(mom$EF1, prm$rho), EF2 = ev(mom$EF1, prm$rho),
-             EPO1 = ev(mom$EPO1, prm$rho), EPO2 = ev(mom$EPO1, prm$rho),
-             ECD1 = ev(mom$ECD1, prm$rho), ECD2 = ev(mom$ECD1, prm$rho),
-             S1 = ev(mom$S1, prm$rho), S2 = ev(mom$S2, prm$rho), S12 = ev(mom$S12, prm$rho),
-             SPO1 = ev(mom$SPO1, prm$rho), SPO2 = ev(mom$SPO2, prm$rho), SPO12 = ev(mom$SPO12, prm$rho),
-             mB = ev(mom$mB, prm$rho), mS = -(ms_e + prm$rho / 2 * ms_v), mG = ev(mom$mG, prm$rho),
-             oB = ev(mom$oB, prm$rho), oS = ev(mom$oS, prm$rho), oG = ev(mom$oG, prm$rho))
-  for (k in 1:2) {
-    se <- sv <- numeric(H)
-    for (pl in unique(prem$csr_sm[[k]])) {
-      i <- prem$csr_sm[[k]] == pl; key <- paste0("SM", k, pl)
-      se[i] <- mom[[key]]$e[i]; sv[i] <- mom[[key]]$v[i]
-    }
-    V <- cbind(V, ev(mom[[paste0("SM", k, "B")]], prm$rho), -(se + prm$rho / 2 * sv), ev(mom[[paste0("SM", k, "G")]], prm$rho))
-    colnames(V)[ncol(V) - 2:0] <- paste0("SM", k, c("B", "S", "G"))
-  }
-  V[, fm_alts] - prem$C[, fm_alts]
-}
 
-# 2021 form: expected log utility over the family spending draws (equal weights).
-# Marketplace silver (and SMk silver) use the HIU's CSR variant, as in the 2019 form.
+# Expected log utility over the family spending draws (equal weights).
+# Marketplace silver (and SMk silver) use the HIU's CSR variant.
 fm_log_costs <- function(fam, prem, mom) {
-  if (is.null(mom$UN$O)) stop("2021 form needs draw costs: build moments with utility_form = \"2021\".", call. = FALSE)
+  if (is.null(mom$UN$O)) stop("fm_log_costs: the moments carry no draw costs (build them with fm_all_moments()).", call. = FALSE)
   H <- nrow(fam$hiu)
   R <- ncol(mom$UN$O)
   pick <- function(prefix, csr) {
@@ -248,7 +213,7 @@ fm_log_costs <- function(fam, prem, mom) {
 
 fm_log_scale <- function(hu) sqrt(if (is.null(hu$hiu_size)) hu$n_mod else hu$hiu_size)
 
-fm_log_utility <- function(fam, prm, prem, mom, A = NULL) {
+fm_base_utility <- function(fam, prm, prem, mom, A = NULL) {
   R <- ncol(mom$UN$O)
   log_choice_utility(1 / R, fm_log_costs(fam, prem, mom), fam$hiu$income, cm_utility_cost(prem),
                      prm$log_cons_floor, fm_log_scale(fam$hiu), fm_beta_hiu(fam, prm), A)
@@ -272,7 +237,7 @@ fm_availability <- function(fam, prm, prem) {
   if (isFALSE(prm$fam_imputed_offer_real)) A[hu$offer_imputed %in% TRUE, c("S1", "S12", "SPO1", "SPO12", "SM1B", "SM1S", "SM1G")] <- FALSE
   if (is.finite(prm$budget_frac)) A <- A & !(prem$C >= cm_budget_cut(prm, hu$hiu_id) * hu$income & prem$C > 0)
   A[, "UN"] <- TRUE
-  # Session 14 (O4): off-exchange dominance. A family whose plan members can all
+  # off-exchange dominance. A family whose plan members can all
   # buy on the exchange (n_on == n_off) and that has a positive credit buys the
   # same plan there. In the base year fm_observed_alt() then matches such HIUs to
   # a marketplace alternative (moving their observed outside probability onto the
@@ -285,7 +250,7 @@ fm_availability <- function(fam, prm, prem) {
   A
 }
 
-# D87 Change 2 (fam_pub_dominance; design docs/research/designs/d86_family_medicaid_fix_design.md): enrolled children stay enrolled.
+# coverage-priority rule: enrolled children stay enrolled.
 # pubdom_m (member-level, computed ONCE in the base by fm_pubdom_members() and carried on F into scenarios): a public-eligible child
 # under 19 whose HIU's observed alternative covers them by Medicaid (cover M or D). An HIU with such a member who is still
 # public-eligible loses UN, which PUB dominates (same private coverage, zero premium, the child stays on Medicaid); 12-month
@@ -314,7 +279,7 @@ fm_pub_dominance <- function(A, F, prm) {
 
 # Member counts (unweighted N, for shifters) and weights (W, for enrollment)
 # by coverage type for every HIU and alternative: lists by type of H x J matrices.
-# dual = TRUE (Phase 4 T3d only): also returns ND, the H x J count of "D" members (a child on the employer plan with Medicaid secondary), the regressor of
+# dual = TRUE: also returns ND, the H x J count of "D" members (a child on the employer plan with Medicaid secondary), the regressor of
 # the ECD shifter. dual = FALSE (default) returns exactly list(N, W) as before (no ND element).
 fm_type_counts <- function(fam, dual = FALSE, split_mcd = FALSE) {
   mem <- fam$mem; H <- nrow(fam$hiu)
@@ -334,7 +299,7 @@ fm_type_counts <- function(fam, dual = FALSE, split_mcd = FALSE) {
   if (dual) list(N = N, W = W, ND = ND) else list(N = N, W = W)
 }
 
-# DUAL-COVERAGE REPORTING (NewPath Phase 3 prep; reporting only; the model reads it only when fam_ecd_shifter is TRUE, as the ECD calibration targets in calibrate_member_shifters): weight (persons) of members with
+# DUAL-COVERAGE REPORTING (reporting only; the model reads it only when fam_ecd_shifter is TRUE, as the ECD calibration targets in calibrate_member_shifters): weight (persons) of members with
 # cover code "D" (a child on the employer family plan with Medicaid as secondary payer; alternatives ECD1 / ECD2) per HIU and
 # alternative, H x J. fm_member_type() counts a D member as ESI only (the model's convention, "esi_priority"); CBO counts a person
 # with several sources in EACH source (51298 Table 1 fn i; the base file imputes Medicaid on top of employer coverage,
@@ -351,7 +316,7 @@ fm_dual_weights <- function(fam) {
 # averaged over HIUs where it is available. Members with double coverage (D)
 # count half to the employer nest and half to the public nest. Off-marketplace
 # alternatives reuse the marketplace shares (CBO's code, multi-person HIUs, lines 289-300).
-# fallback (NewPath Phase 2, alpha_rule "scenario"): a base-year alpha matrix; any entry that is not finite (an alternative
+# fallback: a base-year alpha matrix; any entry that is not finite (an alternative
 # available to no HIU in the scenario, den == 0, so 0 / 0) takes the base value. NULL = as always.
 fm_alpha <- function(fam, A, fallback = NULL) {
   mem <- fam$mem; nests <- c("ESI", "MKT", "OFF", "PUB", "UN")

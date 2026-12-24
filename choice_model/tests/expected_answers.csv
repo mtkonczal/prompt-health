@@ -1,0 +1,703 @@
+case,measure,unit,value
+baseline,loss_ratio,ratio,1.014807528
+baseline,coverage:0-50:ESI,million,0.7579876476
+baseline,coverage:0-50:MCD,million,11.81631536
+baseline,coverage:0-50:MKT,million,0.6292956954
+baseline,coverage:0-50:OFF,million,0.1611909189
+baseline,coverage:0-50:UN,million,3.099206334
+baseline,coverage:100-138:ESI,million,1.503630282
+baseline,coverage:100-138:MCD,million,8.330001801
+baseline,coverage:100-138:MKT,million,1.073745239
+baseline,coverage:100-138:OFF,million,0.2746841728
+baseline,coverage:100-138:UN,million,1.824690819
+baseline,coverage:138-200:ESI,million,7.811457818
+baseline,coverage:138-200:MCD,million,10.28764301
+baseline,coverage:138-200:MKT,million,3.28409964
+baseline,coverage:138-200:OFF,million,0.2218911605
+baseline,coverage:138-200:UN,million,3.47104658
+baseline,coverage:200+:ESI,million,129.9545691
+baseline,coverage:200+:MCD,million,13.80475476
+baseline,coverage:200+:MKT,million,9.321050023
+baseline,coverage:200+:OFF,million,2.250417641
+baseline,coverage:200+:UN,million,14.09526916
+baseline,coverage:50-100:ESI,million,1.407049638
+baseline,coverage:50-100:MCD,million,9.303411431
+baseline,coverage:50-100:MKT,million,0.5243530844
+baseline,coverage:50-100:OFF,million,0.1263902253
+baseline,coverage:50-100:UN,million,2.78674547
+baseline,coverage:ALL:ESI,million,141.4346945
+baseline,coverage:ALL:MCD,million,53.54212636
+baseline,coverage:ALL:MKT,million,14.83254368
+baseline,coverage:ALL:OFF,million,3.034574118
+baseline,coverage:ALL:UN,million,25.27695837
+baseline,singles:26-34:UN,million,3.612548842
+baseline,singles:35-44:UN,million,2.255491362
+baseline,singles:45-54:UN,million,1.733216495
+baseline,singles:55 up:UN,million,1.681893652
+baseline,singles:to 25:UN,million,4.108486267
+baseline,singles:26-34:MCD,million,2.596411045
+baseline,singles:35-44:MCD,million,1.660685543
+baseline,singles:45-54:MCD,million,1.471406067
+baseline,singles:55 up:MCD,million,1.939076322
+baseline,singles:to 25:MCD,million,4.442698904
+baseline,singles:26-34:ESI,million,11.38013775
+baseline,singles:35-44:ESI,million,6.257357105
+baseline,singles:45-54:ESI,million,4.865202905
+baseline,singles:55 up:ESI,million,5.792758121
+baseline,singles:to 25:ESI,million,3.956595566
+baseline,singles:26-34:mB,million,0.668722613
+baseline,singles:35-44:mB,million,0.3949352406
+baseline,singles:45-54:mB,million,0.3243584682
+baseline,singles:55 up:mB,million,0.3597592204
+baseline,singles:to 25:mB,million,0.7694654907
+baseline,singles:26-34:mS,million,0.5600981326
+baseline,singles:35-44:mS,million,0.338842071
+baseline,singles:45-54:mS,million,0.2836455028
+baseline,singles:55 up:mS,million,0.6711436208
+baseline,singles:to 25:mS,million,0.8542787646
+baseline,singles:26-34:mG,million,0.2536449544
+baseline,singles:35-44:mG,million,0.152056628
+baseline,singles:45-54:mG,million,0.1690585144
+baseline,singles:55 up:mG,million,0.2261059195
+baseline,singles:to 25:mG,million,0.290675389
+baseline,singles:26-34:oB,million,0.1646168569
+baseline,singles:35-44:oB,million,0.07873181315
+baseline,singles:45-54:oB,million,0.05187185184
+baseline,singles:55 up:oB,million,0.04383712023
+baseline,singles:to 25:oB,million,0.1574889654
+baseline,singles:26-34:oS,million,0.03357324569
+baseline,singles:35-44:oS,million,0.02668415201
+baseline,singles:45-54:oS,million,0.01718972275
+baseline,singles:55 up:oS,million,0.01937337996
+baseline,singles:to 25:oS,million,0.1137396154
+baseline,singles:26-34:oG,million,0.09276065571
+baseline,singles:35-44:oG,million,0.03509564302
+baseline,singles:45-54:oG,million,0.02551531105
+baseline,singles:55 up:oG,million,0.02359253216
+baseline,singles:to 25:oG,million,0.07249527456
+baseline,families:UN,million,3.047256947
+baseline,families:PUB,million,12.89426
+baseline,families:EF1,million,23.55433806
+baseline,families:EF2,million,5.122571743
+baseline,families:EPO1,million,0.4049169867
+baseline,families:EPO2,million,0.0397835218
+baseline,families:ECD1,million,1.519013718
+baseline,families:ECD2,million,0.141793798
+baseline,families:S1,million,2.365268501
+baseline,families:S2,million,0.2065360666
+baseline,families:S12,million,5.79785469
+baseline,families:SPO1,million,2.287732359
+baseline,families:SPO2,million,0.04745384778
+baseline,families:SPO12,million,0.3744296398
+baseline,families:mB,million,1.424372005
+baseline,families:mS,million,1.686759015
+baseline,families:mG,million,0.5994729014
+baseline,families:oB,million,0.7602433148
+baseline,families:oS,million,0.05076432787
+baseline,families:oG,million,0.1822364118
+baseline,families:SM1B,million,0.5911425213
+baseline,families:SM1S,million,0.2115953317
+baseline,families:SM1G,million,0.2523553792
+baseline,families:SM2B,million,0.06964535558
+baseline,families:SM2S,million,0.01721995173
+baseline,families:SM2G,million,0.0268753224
+literature,tb_26_31,moment,-7.434910758
+literature,tb_32_37,moment,-6.822394186
+literature,tb_38_43,moment,-6.552173668
+literature,tb_44_49,moment,-5.689741544
+literature,tb_50_55,moment,-4.859916921
+literature,tb_56_61,moment,-3.832056673
+literature,tb_62_64,moment,-3.137207765
+literature,commcare,moment,-25.03057703
+literature,tb_inc_slope,moment,-0.05811569345
+literature,offer_0_49,moment,-0.8133000254
+literature,offer_50_499,moment,-0.2618999566
+literature,offer_500_plus,moment,-0.1226999854
+credits_permanent,insured_m,million,3.145915446
+credits_permanent,employer_m,million,-3.549749839
+credits_permanent,medicaid_m,million,0.2694203193
+credits_permanent,marketplace_m,million,6.645971778
+credits_permanent,other_nongroup_m,million,-0.2197268115
+credits_permanent,on_public_plan_m,million,0
+credits_permanent,benchmark_pct,pct,-3.355124148
+credits_permanent,credits_b,billion,48.44593155
+credits_permanent,medicaid_b,billion,0.7414120317
+credits_permanent,net_federal_b,billion,41.25883139
+credits_permanent,offers_lost_m,million,2.049527914
+credits_permanent,change:0-50:ESI,million,-0.006736629394
+credits_permanent,change:0-50:MCD,million,0.002119238638
+credits_permanent,change:0-50:MKT,million,0.04486660764
+credits_permanent,change:0-50:OFF,million,0.002625399975
+credits_permanent,change:0-50:UN,million,-0.04287461686
+credits_permanent,change:100-138:ESI,million,-0.05748386313
+credits_permanent,change:100-138:MCD,million,0.02698073552
+credits_permanent,change:100-138:MKT,million,0.1076325642
+credits_permanent,change:100-138:OFF,million,0.01980282048
+credits_permanent,change:100-138:UN,million,-0.09693225708
+credits_permanent,change:138-200:ESI,million,-0.3681667319
+credits_permanent,change:138-200:MCD,million,0.1126835189
+credits_permanent,change:138-200:MKT,million,1.029237155
+credits_permanent,change:138-200:OFF,million,0.01666860671
+credits_permanent,change:138-200:UN,million,-0.7904225485
+credits_permanent,change:200+:ESI,million,-3.072111536
+credits_permanent,change:200+:MCD,million,0.09730587977
+credits_permanent,change:200+:MKT,million,5.388462406
+credits_permanent,change:200+:OFF,million,-0.2650347708
+credits_permanent,change:200+:UN,million,-2.148621979
+credits_permanent,change:50-100:ESI,million,-0.04525107887
+credits_permanent,change:50-100:MCD,million,0.03033094645
+credits_permanent,change:50-100:MKT,million,0.07577304498
+credits_permanent,change:50-100:OFF,million,0.00621113208
+credits_permanent,change:50-100:UN,million,-0.06706404465
+credits_permanent,ledger:PTC outlays,billion,29.96493839
+credits_permanent,ledger:PTC revenue reductions,billion,18.48099317
+credits_permanent,ledger:PTC gross,billion,48.44593155
+credits_permanent,ledger:Medicaid/CHIP federal,billion,0.7414120317
+credits_permanent,ledger:ESI exclusion offset (labeled; revenue gain shown negative),billion,-8.280893641
+credits_permanent,ledger:Basic Health Program PTC component,billion,0.4790331011
+credits_permanent,ledger:Section 1332 pass-through proxy,billion,-0.1266516613
+credits_permanent,ledger:Net federal cost,billion,41.25883139
+credits_permanent_gradual,insured_m,million,3.489525163
+credits_permanent_gradual,employer_m,million,-1.608087607
+credits_permanent_gradual,medicaid_m,million,0.1632444959
+credits_permanent_gradual,marketplace_m,million,5.284034902
+credits_permanent_gradual,other_nongroup_m,million,-0.3496666281
+credits_permanent_gradual,on_public_plan_m,million,0
+credits_permanent_gradual,benchmark_pct,pct,-3.867803163
+credits_permanent_gradual,credits_b,billion,40.94593115
+credits_permanent_gradual,medicaid_b,billion,0.4010629318
+credits_permanent_gradual,net_federal_b,billion,38.77068835
+credits_permanent_gradual,offers_lost_m,million,0.5980781342
+credits_permanent_gradual,change:0-50:ESI,million,-0.003029120546
+credits_permanent_gradual,change:0-50:MCD,million,-0.0007606413101
+credits_permanent_gradual,change:0-50:MKT,million,0.04491155441
+credits_permanent_gradual,change:0-50:OFF,million,0.003033862003
+credits_permanent_gradual,change:0-50:UN,million,-0.04415565456
+credits_permanent_gradual,change:100-138:ESI,million,-0.033783296
+credits_permanent_gradual,change:100-138:MCD,million,0.01318427209
+credits_permanent_gradual,change:100-138:MKT,million,0.09838346758
+credits_permanent_gradual,change:100-138:OFF,million,0.02448762541
+credits_permanent_gradual,change:100-138:UN,million,-0.1022720691
+credits_permanent_gradual,change:138-200:ESI,million,-0.263479553
+credits_permanent_gradual,change:138-200:MCD,million,0.08244334229
+credits_permanent_gradual,change:138-200:MKT,million,0.9707406182
+credits_permanent_gradual,change:138-200:OFF,million,0.02158798265
+credits_permanent_gradual,change:138-200:UN,million,-0.8112923901
+credits_permanent_gradual,change:200+:ESI,million,-1.290952622
+credits_permanent_gradual,change:200+:MCD,million,0.05955293249
+credits_permanent_gradual,change:200+:MKT,million,4.101609088
+credits_permanent_gradual,change:200+:OFF,million,-0.4073619375
+credits_permanent_gradual,change:200+:UN,million,-2.462847461
+credits_permanent_gradual,change:50-100:ESI,million,-0.01684301463
+credits_permanent_gradual,change:50-100:MCD,million,0.008824590367
+credits_permanent_gradual,change:50-100:MKT,million,0.06839017326
+credits_permanent_gradual,change:50-100:OFF,million,0.008585839362
+credits_permanent_gradual,change:50-100:UN,million,-0.06895758836
+credits_permanent_gradual,ledger:PTC outlays,billion,26.16769872
+credits_permanent_gradual,ledger:PTC revenue reductions,billion,14.77823244
+credits_permanent_gradual,ledger:PTC gross,billion,40.94593115
+credits_permanent_gradual,ledger:Medicaid/CHIP federal,billion,0.4010629318
+credits_permanent_gradual,ledger:ESI exclusion offset (labeled; revenue gain shown negative),billion,-2.872314914
+credits_permanent_gradual,ledger:Basic Health Program PTC component,billion,0.4420138217
+credits_permanent_gradual,ledger:Section 1332 pass-through proxy,billion,-0.1460046408
+credits_permanent_gradual,ledger:Net federal cost,billion,38.77068835
+credits_temporary,insured_m,million,3.453221276
+credits_temporary,employer_m,million,-1.900177635
+credits_temporary,medicaid_m,million,0.1778388674
+credits_temporary,marketplace_m,million,5.516908983
+credits_temporary,other_nongroup_m,million,-0.3413489398
+credits_temporary,on_public_plan_m,million,0
+credits_temporary,benchmark_pct,pct,-3.791015803
+credits_temporary,credits_b,billion,42.30477404
+credits_temporary,medicaid_b,billion,0.4483487564
+credits_temporary,net_federal_b,billion,39.36958407
+credits_temporary,offers_lost_m,million,0.7858063794
+credits_temporary,change:0-50:ESI,million,-0.003541383652
+credits_temporary,change:0-50:MCD,million,-0.0003540127726
+credits_temporary,change:0-50:MKT,million,0.04488990648
+credits_temporary,change:0-50:OFF,million,0.002965985273
+credits_temporary,change:0-50:UN,million,-0.04396049533
+credits_temporary,change:100-138:ESI,million,-0.0375618118
+credits_temporary,change:100-138:MCD,million,0.01549774999
+credits_temporary,change:100-138:MKT,million,0.09981481437
+credits_temporary,change:100-138:OFF,million,0.02379623199
+credits_temporary,change:100-138:UN,million,-0.1015469846
+credits_temporary,change:138-200:ESI,million,-0.2768873747
+credits_temporary,change:138-200:MCD,million,0.08631110261
+credits_temporary,change:138-200:MKT,million,0.9781948584
+credits_temporary,change:138-200:OFF,million,0.02084083734
+credits_temporary,change:138-200:UN,million,-0.8084594237
+credits_temporary,change:200+:ESI,million,-1.560625961
+credits_temporary,change:200+:MCD,million,0.06393630865
+credits_temporary,change:200+:MKT,million,4.32435566
+credits_temporary,change:200+:OFF,million,-0.3971110184
+credits_temporary,change:200+:UN,million,-2.430554989
+credits_temporary,change:50-100:ESI,million,-0.02156110388
+credits_temporary,change:50-100:MCD,million,0.01244771891
+credits_temporary,change:50-100:MKT,million,0.06965374429
+credits_temporary,change:50-100:OFF,million,0.008159023922
+credits_temporary,change:50-100:UN,million,-0.06869938325
+credits_temporary,ledger:PTC outlays,billion,26.81139659
+credits_temporary,ledger:PTC revenue reductions,billion,15.49337745
+credits_temporary,ledger:PTC gross,billion,42.30477404
+credits_temporary,ledger:Medicaid/CHIP federal,billion,0.4483487564
+credits_temporary,ledger:ESI exclusion offset (labeled; revenue gain shown negative),billion,-3.687991164
+credits_temporary,ledger:Basic Health Program PTC component,billion,0.4475584465
+credits_temporary,ledger:Section 1332 pass-through proxy,billion,-0.1431060158
+credits_temporary,ledger:Net federal cost,billion,39.36958407
+credits_temporary_gradual,insured_m,million,3.540349893
+credits_temporary_gradual,employer_m,million,-1.322576975
+credits_temporary_gradual,medicaid_m,million,0.1476894167
+credits_temporary_gradual,marketplace_m,million,5.085135679
+credits_temporary_gradual,other_nongroup_m,million,-0.3698982276
+credits_temporary_gradual,on_public_plan_m,million,0
+credits_temporary_gradual,benchmark_pct,pct,-3.951379392
+credits_temporary_gradual,credits_b,billion,39.84826531
+credits_temporary_gradual,medicaid_b,billion,0.3509999239
+credits_temporary_gradual,net_federal_b,billion,38.41023937
+credits_temporary_gradual,offers_lost_m,million,0.3836202547
+credits_temporary_gradual,change:0-50:ESI,million,-0.002486738775
+credits_temporary_gradual,change:0-50:MCD,million,-0.001189170491
+credits_temporary_gradual,change:0-50:MKT,million,0.04492114096
+credits_temporary_gradual,change:0-50:OFF,million,0.003103145643
+credits_temporary_gradual,change:0-50:UN,million,-0.04434837734
+credits_temporary_gradual,change:100-138:ESI,million,-0.03034947705
+credits_temporary_gradual,change:100-138:MCD,million,0.01117071516
+credits_temporary_gradual,change:100-138:MKT,million,0.09703386887
+credits_temporary_gradual,change:100-138:OFF,million,0.02524633644
+credits_temporary_gradual,change:100-138:UN,million,-0.1031014434
+credits_temporary_gradual,change:138-200:ESI,million,-0.2481668696
+credits_temporary_gradual,change:138-200:MCD,million,0.07802608141
+credits_temporary_gradual,change:138-200:MKT,million,0.9621727343
+credits_temporary_gradual,change:138-200:OFF,million,0.02235504768
+credits_temporary_gradual,change:138-200:UN,million,-0.8143869938
+credits_temporary_gradual,change:200+:ESI,million,-1.02888813
+credits_temporary_gradual,change:200+:MCD,million,0.05401233972
+credits_temporary_gradual,change:200+:MKT,million,3.913692632
+credits_temporary_gradual,change:200+:OFF,million,-0.4295645003
+credits_temporary_gradual,change:200+:UN,million,-2.509252342
+credits_temporary_gradual,change:50-100:ESI,million,-0.01268576031
+credits_temporary_gradual,change:50-100:MCD,million,0.005669450936
+credits_temporary_gradual,change:50-100:MKT,million,0.06731530276
+credits_temporary_gradual,change:50-100:OFF,million,0.008961742875
+credits_temporary_gradual,change:50-100:UN,million,-0.06926073626
+credits_temporary_gradual,ledger:PTC outlays,billion,25.60836636
+credits_temporary_gradual,ledger:PTC revenue reductions,billion,14.23989895
+credits_temporary_gradual,ledger:PTC gross,billion,39.84826531
+credits_temporary_gradual,ledger:Medicaid/CHIP federal,billion,0.3509999239
+credits_temporary_gradual,ledger:ESI exclusion offset (labeled; revenue gain shown negative),billion,-2.075845315
+credits_temporary_gradual,ledger:Basic Health Program PTC component,billion,0.4359789897
+credits_temporary_gradual,ledger:Section 1332 pass-through proxy,billion,-0.1491595369
+credits_temporary_gradual,ledger:Net federal cost,billion,38.41023937
+work_requirements,insured_m,million,-5.300351027
+work_requirements,employer_m,million,0.1891728001
+work_requirements,medicaid_m,million,-5.852625011
+work_requirements,marketplace_m,million,0.05102122022
+work_requirements,other_nongroup_m,million,0.3120799641
+work_requirements,on_public_plan_m,million,0
+work_requirements,benchmark_pct,pct,-0.02844462548
+work_requirements,credits_b,billion,0.05370811331
+work_requirements,medicaid_b,billion,-57.82279259
+work_requirements,net_federal_b,billion,-57.56298407
+work_requirements,offers_lost_m,million,0.004204676219
+work_requirements,change:0-50:ESI,million,0.006661864652
+work_requirements,change:0-50:MCD,million,-2.389236642
+work_requirements,change:0-50:MKT,million,0.02841526917
+work_requirements,change:0-50:OFF,million,0.0275083266
+work_requirements,change:0-50:UN,million,2.326651181
+work_requirements,change:100-138:ESI,million,0.04698778364
+work_requirements,change:100-138:MCD,million,-1.430387541
+work_requirements,change:100-138:MKT,million,0.02741614125
+work_requirements,change:100-138:OFF,million,0.202769556
+work_requirements,change:100-138:UN,million,1.153214061
+work_requirements,change:138-200:ESI,million,0.0446478444
+work_requirements,change:138-200:MCD,million,-0.1819214681
+work_requirements,change:138-200:MKT,million,-0.0005205904449
+work_requirements,change:138-200:OFF,million,0.004941081277
+work_requirements,change:138-200:UN,million,0.1328531328
+work_requirements,change:200+:ESI,million,0.02987002524
+work_requirements,change:200+:MCD,million,-0.2894757992
+work_requirements,change:200+:MKT,million,-0.01570117808
+work_requirements,change:200+:OFF,million,-0.000177635618
+work_requirements,change:200+:UN,million,0.2754845877
+work_requirements,change:50-100:ESI,million,0.06100528212
+work_requirements,change:50-100:MCD,million,-1.561603561
+work_requirements,change:50-100:MKT,million,0.01141157832
+work_requirements,change:50-100:OFF,million,0.07703863587
+work_requirements,change:50-100:UN,million,1.412148064
+work_requirements,ledger:PTC outlays,billion,0.230274906
+work_requirements,ledger:PTC revenue reductions,billion,-0.1765667927
+work_requirements,ledger:PTC gross,billion,0.05370811331
+work_requirements,ledger:Medicaid/CHIP federal,billion,-57.82279259
+work_requirements,ledger:ESI exclusion offset (labeled; revenue gain shown negative),billion,0.2092280695
+work_requirements,ledger:Basic Health Program PTC component,billion,-0.002053915812
+work_requirements,ledger:Section 1332 pass-through proxy,billion,-0.001073748366
+work_requirements,ledger:Net federal cost,billion,-57.56298407
+work_requirements_gradual,insured_m,million,-5.319131967
+work_requirements_gradual,employer_m,million,0.1429461499
+work_requirements_gradual,medicaid_m,million,-5.83788229
+work_requirements_gradual,marketplace_m,million,0.060481348
+work_requirements_gradual,other_nongroup_m,million,0.3153228249
+work_requirements_gradual,on_public_plan_m,million,0
+work_requirements_gradual,benchmark_pct,pct,-0.03808577064
+work_requirements_gradual,credits_b,billion,0.08673674221
+work_requirements_gradual,medicaid_b,billion,-57.75911694
+work_requirements_gradual,net_federal_b,billion,-57.56478239
+work_requirements_gradual,offers_lost_m,million,0.001217165675
+work_requirements_gradual,change:0-50:ESI,million,0.004140894785
+work_requirements_gradual,change:0-50:MCD,million,-2.387558964
+work_requirements_gradual,change:0-50:MKT,million,0.02845785781
+work_requirements_gradual,change:0-50:OFF,million,0.02763883697
+work_requirements_gradual,change:0-50:UN,million,2.327321375
+work_requirements_gradual,change:100-138:ESI,million,0.04191311347
+work_requirements_gradual,change:100-138:MCD,million,-1.428203885
+work_requirements_gradual,change:100-138:MKT,million,0.02743455814
+work_requirements_gradual,change:100-138:OFF,million,0.2030506372
+work_requirements_gradual,change:100-138:UN,million,1.155805576
+work_requirements_gradual,change:138-200:ESI,million,0.03774305746
+work_requirements_gradual,change:138-200:MCD,million,-0.1795821745
+work_requirements_gradual,change:138-200:MKT,million,0.001442848014
+work_requirements_gradual,change:138-200:OFF,million,0.005129624645
+work_requirements_gradual,change:138-200:UN,million,0.1352666443
+work_requirements_gradual,change:200+:ESI,million,0.009615657734
+work_requirements_gradual,change:200+:MCD,million,-0.2881892581
+work_requirements_gradual,change:200+:MKT,million,-0.008403143006
+work_requirements_gradual,change:200+:OFF,million,0.001897866861
+work_requirements_gradual,change:200+:UN,million,0.2850788765
+work_requirements_gradual,change:50-100:ESI,million,0.0495334265
+work_requirements_gradual,change:50-100:MCD,million,-1.554348008
+work_requirements_gradual,change:50-100:MKT,million,0.01154922704
+work_requirements_gradual,change:50-100:OFF,million,0.07760585917
+work_requirements_gradual,change:50-100:UN,million,1.415659495
+work_requirements_gradual,ledger:PTC outlays,billion,0.2494881413
+work_requirements_gradual,ledger:PTC revenue reductions,billion,-0.1627513991
+work_requirements_gradual,ledger:PTC gross,billion,0.08673674221
+work_requirements_gradual,ledger:Medicaid/CHIP federal,billion,-57.75911694
+work_requirements_gradual,ledger:ESI exclusion offset (labeled; revenue gain shown negative),billion,0.1117855723
+work_requirements_gradual,ledger:Basic Health Program PTC component,billion,-0.002750078977
+work_requirements_gradual,ledger:Section 1332 pass-through proxy,billion,-0.00143768931
+work_requirements_gradual,ledger:Net federal cost,billion,-57.56478239
+public_option,insured_m,million,1.729381561
+public_option,employer_m,million,-2.58252185
+public_option,medicaid_m,million,0.1311881163
+public_option,marketplace_m,million,2.070212569
+public_option,other_nongroup_m,million,2.110502726
+public_option,on_public_plan_m,million,16.67100378
+public_option,benchmark_pct,pct,-13.416966
+public_option,credits_b,billion,-11.26163055
+public_option,medicaid_b,billion,-0.06700151694
+public_option,net_federal_b,billion,-17.27592818
+public_option,offers_lost_m,million,0.7500807573
+public_option,change:0-50:ESI,million,-0.005457354496
+public_option,change:0-50:MCD,million,-0.01325111879
+public_option,change:0-50:MKT,million,0.03128098207
+public_option,change:0-50:OFF,million,0.02398167927
+public_option,change:0-50:UN,million,-0.03655418806
+public_option,change:100-138:ESI,million,-0.07326325858
+public_option,change:100-138:MCD,million,0.01450283859
+public_option,change:100-138:MKT,million,0.02680983014
+public_option,change:100-138:OFF,million,0.1620289907
+public_option,change:100-138:UN,million,-0.1300784008
+public_option,change:138-200:ESI,million,-0.2456532475
+public_option,change:138-200:MCD,million,0.06092243421
+public_option,change:138-200:MKT,million,0.3871023282
+public_option,change:138-200:OFF,million,0.2178047901
+public_option,change:138-200:UN,million,-0.4201763051
+public_option,change:200+:ESI,million,-2.237971856
+public_option,change:200+:MCD,million,0.07386601857
+public_option,change:200+:MKT,million,1.589155128
+public_option,change:200+:OFF,million,1.63397303
+public_option,change:200+:UN,million,-1.05902232
+public_option,change:50-100:ESI,million,-0.02017613282
+public_option,change:50-100:MCD,million,-0.004852056242
+public_option,change:50-100:MKT,million,0.03586430045
+public_option,change:50-100:OFF,million,0.07271423557
+public_option,change:50-100:UN,million,-0.08355034696
+public_option,ledger:PTC outlays,billion,-10.70967876
+public_option,ledger:PTC revenue reductions,billion,-0.5519517889
+public_option,ledger:PTC gross,billion,-11.26163055
+public_option,ledger:Medicaid/CHIP federal,billion,-0.06700151694
+public_option,ledger:ESI exclusion offset (labeled; revenue gain shown negative),billion,-4.253035387
+public_option,ledger:Basic Health Program PTC component,billion,-1.113820754
+public_option,ledger:Section 1332 pass-through proxy,billion,-0.5804399642
+public_option,"ledger:Public plan premium receipts (memo, not in net)",billion,98.60689734
+public_option,"ledger:Public plan cost (memo, not in net)",billion,98.60689734
+public_option,ledger:Public plan backstop,billion,0
+public_option,ledger:Public plan start-up outlay,billion,0
+public_option,ledger:Net federal cost,billion,-17.27592818
+choice_act,insured_m,million,2.129698002
+choice_act,employer_m,million,-2.59659313
+choice_act,medicaid_m,million,0.1255577409
+choice_act,marketplace_m,million,4.047158619
+choice_act,other_nongroup_m,million,0.5535747719
+choice_act,on_public_plan_m,million,15.32422829
+choice_act,benchmark_pct,pct,-16.05947825
+choice_act,credits_b,billion,-13.68413775
+choice_act,medicaid_b,billion,0.03940458925
+choice_act,net_federal_b,billion,-20.20437742
+choice_act,offers_lost_m,million,0.8176424821
+choice_act,change:0-50:ESI,million,-0.004173097274
+choice_act,change:0-50:MCD,million,-0.01148536395
+choice_act,change:0-50:MKT,million,0.04359323965
+choice_act,change:0-50:OFF,million,0.00545774782
+choice_act,change:0-50:UN,million,-0.03339252624
+choice_act,change:100-138:ESI,million,-0.04601114858
+choice_act,change:100-138:MCD,million,0.01377018616
+choice_act,change:100-138:MKT,million,0.02884546107
+choice_act,change:100-138:OFF,million,0.08213967462
+choice_act,change:100-138:UN,million,-0.07874417327
+choice_act,change:138-200:ESI,million,-0.213434018
+choice_act,change:138-200:MCD,million,0.05465314535
+choice_act,change:138-200:MKT,million,0.5905448029
+choice_act,change:138-200:OFF,million,0.09718709862
+choice_act,change:138-200:UN,million,-0.5289510289
+choice_act,change:200+:ESI,million,-2.315213741
+choice_act,change:200+:MCD,million,0.07245501532
+choice_act,change:200+:MKT,million,3.333705601
+choice_act,change:200+:OFF,million,0.3422559081
+choice_act,change:200+:UN,million,-1.433202783
+choice_act,change:50-100:ESI,million,-0.01776112454
+choice_act,change:50-100:MCD,million,-0.003835242002
+choice_act,change:50-100:MKT,million,0.05046951485
+choice_act,change:50-100:OFF,million,0.02653434272
+choice_act,change:50-100:UN,million,-0.05540749103
+choice_act,ledger:PTC outlays,billion,-13.99864845
+choice_act,ledger:PTC revenue reductions,billion,0.3145107072
+choice_act,ledger:PTC gross,billion,-13.68413775
+choice_act,ledger:Medicaid/CHIP federal,billion,0.03940458925
+choice_act,ledger:ESI exclusion offset (labeled; revenue gain shown negative),billion,-4.581506133
+choice_act,ledger:Basic Health Program PTC component,billion,-1.300204153
+choice_act,ledger:Section 1332 pass-through proxy,billion,-0.6779339755
+choice_act,"ledger:Public plan premium receipts (memo, not in net)",billion,86.58541655
+choice_act,"ledger:Public plan cost (memo, not in net)",billion,86.58541655
+choice_act,ledger:Public plan backstop,billion,0
+choice_act,ledger:Public plan start-up outlay,billion,0
+choice_act,ledger:Net federal cost,billion,-20.20437742
+mandate,insured_m,million,4.531659073
+mandate,employer_m,million,2.710025718
+mandate,medicaid_m,million,0.2219314026
+mandate,marketplace_m,million,1.435711064
+mandate,other_nongroup_m,million,0.1639908893
+mandate,on_public_plan_m,million,0
+mandate,benchmark_pct,pct,-0.1145950587
+mandate,credits_b,billion,7.717864598
+mandate,medicaid_b,billion,2.828358641
+mandate,net_federal_b,billion,5.609191166
+mandate,offers_lost_m,million,0.01450160017
+mandate,change:0-50:ESI,million,0.008572444113
+mandate,change:0-50:MCD,million,-0.004271976661
+mandate,change:0-50:MKT,million,-0.0002591804995
+mandate,change:0-50:OFF,million,-0.0001544329917
+mandate,change:0-50:UN,million,-0.003886853961
+mandate,change:100-138:ESI,million,0.03766649713
+mandate,change:100-138:MCD,million,0.2180829785
+mandate,change:100-138:MKT,million,-0.001080990305
+mandate,change:100-138:OFF,million,0.005085522255
+mandate,change:100-138:UN,million,-0.2597540076
+mandate,change:138-200:ESI,million,0.4044855693
+mandate,change:138-200:MCD,million,0.003443509243
+mandate,change:138-200:MKT,million,0.4501475958
+mandate,change:138-200:OFF,million,0.007152938435
+mandate,change:138-200:UN,million,-0.8652296127
+mandate,change:200+:ESI,million,2.212504779
+mandate,change:200+:MCD,million,-0.0006299341115
+mandate,change:200+:MKT,million,0.9876382115
+mandate,change:200+:OFF,million,0.1514692005
+mandate,change:200+:UN,million,-3.350982257
+mandate,change:50-100:ESI,million,0.04679642815
+mandate,change:50-100:MCD,million,0.005306825682
+mandate,change:50-100:MKT,million,-0.0007345726578
+mandate,change:50-100:OFF,million,0.0004376611003
+mandate,change:50-100:UN,million,-0.05180634227
+mandate,ledger:PTC outlays,billion,5.764986379
+mandate,ledger:PTC revenue reductions,billion,1.952878219
+mandate,ledger:PTC gross,billion,7.717864598
+mandate,ledger:Medicaid/CHIP federal,billion,2.828358641
+mandate,ledger:ESI exclusion offset (labeled; revenue gain shown negative),billion,2.849458294
+mandate,ledger:Basic Health Program PTC component,billion,-0.008274624791
+mandate,ledger:Section 1332 pass-through proxy,billion,-0.004325817442
+mandate,ledger:Net federal cost,billion,13.38308109
+medicare_buyin,insured_m,million,1.159367395
+medicare_buyin,employer_m,million,-1.708866594
+medicare_buyin,medicaid_m,million,0.04723522927
+medicare_buyin,marketplace_m,million,-1.614304144
+medicare_buyin,other_nongroup_m,million,-0.4318249413
+medicare_buyin,on_public_plan_m,million,4.867127844
+medicare_buyin,benchmark_pct,pct,6.61567346
+medicare_buyin,credits_b,billion,11.25343759
+medicare_buyin,medicaid_b,billion,0.2304997979
+medicare_buyin,net_federal_b,billion,7.485896414
+medicare_buyin,offers_lost_m,million,1.083443687
+medikids,insured_m,million,3.64231074
+medikids,employer_m,million,-3.254577969
+medikids,medicaid_m,million,7.28462148
+medikids,marketplace_m,million,-0.3157500184
+medikids,other_nongroup_m,million,-0.07198275264
+medikids,on_public_plan_m,million,0
+medikids,credits_b,billion,-1.448704724
+medikids,medicaid_b,billion,34.54688253
+medikids,net_federal_b,billion,33.0981778
+medikids,offers_lost_m,million,0
+medicare_for_america,employer_before_m,million,141.4346945
+medicare_for_america,employer_after_m,million,68.29315244
+medicare_for_america,employer_change_m,million,-73.14154201
+medicare_for_america,public_m,million,172.5678944
+medicare_for_america,plan_b,billion,1309.388146
+medicare_for_america,admin_b,billion,39.28164438
+medicare_for_america,premium_b,billion,145.9627256
+medicare_for_america,contributions_b,billion,448.8421885
+medicare_for_america,from_leavers_b,billion,359.4355743
+medicare_for_america,from_decliners_b,billion,89.40661417
+medicare_for_america,contributions_medicare_b,billion,0.6312449072
+medicare_for_america,excess_b,billion,13.84702945
+medicare_for_america,federal_b,billion,753.8648762
+projection_gradual,2026:baseline:level_ESI,million_projected,162.8502322
+projection_gradual,2026:baseline:level_MCD,million_projected,67.46552463
+projection_gradual,2026:baseline:level_MKT,million_projected,15.41658398
+projection_gradual,2026:baseline:level_OFF,million_projected,3.134440407
+projection_gradual,2026:baseline:level_UN,million_projected,25.4322566
+projection_gradual,2026:baseline:bench_factor,pct_projected,1
+projection_gradual,2026:baseline:factor_B,pct_projected,1
+projection_gradual,2026:baseline:factor_G,pct_projected,1
+projection_gradual,2026:baseline:R,pct_projected,1.014807528
+projection_gradual,2026:baseline:ptc_full_outlay_nominal_b,billion_projected,92.61455116
+projection_gradual,2026:baseline:ptc_full_outlay_2026inc_b,billion_projected,92.61455116
+projection_gradual,2026:baseline:ptc_ownmkt_only_outlay_nominal_b,billion_projected,89.87403848
+projection_gradual,2026:baseline:ptc_ownmkt_only_outlay_2026inc_b,billion_projected,89.87403848
+projection_gradual,2026:baseline:pop_u65,million_projected,275.5277345
+projection_gradual,2026:baseline:held_ESI,million_projected,21.41553775
+projection_gradual,2026:baseline:held_MCD,million_projected,13.92339827
+projection_gradual,2026:baseline:dual_esi_mcd_modeled,million_projected,3.928927017
+projection_gradual,2026:baseline:level_MCD_any_source,million_projected,71.39445165
+projection_gradual,2026:perm_offers:level_ESI,million_projected,161.8555836
+projection_gradual,2026:perm_offers:level_MCD,million_projected,67.59537118
+projection_gradual,2026:perm_offers:level_MKT,million_projected,20.2730129
+projection_gradual,2026:perm_offers:level_OFF,million_projected,2.741617309
+projection_gradual,2026:perm_offers:level_UN,million_projected,21.83345282
+projection_gradual,2026:perm_offers:bench_factor,pct_projected,0.9595123499
+projection_gradual,2026:perm_offers:bench_pct,pct_projected,-4.048765012
+projection_gradual,2026:perm_offers:d_insured,million_projected,3.598803779
+projection_gradual,2026:perm_offers:d_marketplace,million_projected,4.856428924
+projection_gradual,2026:perm_offers:d_medicaid,million_projected,0.1298465513
+projection_gradual,2026:perm_offers:d_outside,million_projected,-0.392823098
+projection_gradual,2026:perm_offers:d_employer,million_projected,-0.9946485982
+projection_gradual,2026:perm_offers:R,pct_projected,0.9862692513
+projection_gradual,2026:perm_offers:ptc_ownmkt_only_outlay_nominal_b,billion_projected,97.09337334
+projection_gradual,2026:perm_offers:d_ptc_ownmkt_only_nominal_b,billion_projected,7.219334866
+projection_gradual,2026:perm_offers:offers_lost_m,million_projected,0.1369394373
+projection_gradual,2026:perm_offers:offers_gained_m,million_projected,0.0003000765384
+projection_gradual,2026:perm_offers:ptc_full_outlay_nominal_b,billion_projected,131.2064262
+projection_gradual,2026:perm_offers:d_ptc_full_nominal_b,billion_projected,38.59187502
+projection_gradual,2026:perm_offers:d_ptc_full_2026inc_b,billion_projected,38.59187502
+projection_gradual,2026:perm_offers:dual_esi_mcd_modeled,million_projected,3.831221134
+projection_gradual,2026:perm_offers:level_MCD_any_source,million_projected,71.42659232
+projection_gradual,2026:perm_offers:d_medicaid_any_source,million_projected,0.03214066827
+projection_gradual,2026:perm_offers:led_bhp_change_nominal_b,billion_projected,0.4289470158
+projection_gradual,2026:perm_offers:led_section1332_change_nominal_b,billion_projected,-0.15283572
+projection_gradual,2026:perm_offers:led_medicaid_change_nominal_b,billion_projected,0.2935349058
+projection_gradual,2026:perm_offers:led_esi_revenue_gain_nominal_b,billion_projected,1.160797031
+projection_gradual,2026:perm_offers:led_esi_voluntary_employer_gain_nominal_b,billion_projected,0
+projection_gradual,2026:perm_offers:led_esi_voluntary_employee_gain_nominal_b,billion_projected,0.6498778981
+projection_gradual,2026:perm_offers:led_esi_offer_change_gain_nominal_b,billion_projected,0.5109191325
+projection_gradual,2026:perm_offers:led_esi_index,pct_projected,1
+projection_gradual,2026:perm_offers:net_federal_nominal_b,billion_projected,38.00072419
+projection_gradual,2027:baseline:level_ESI,million_projected,164.6090437
+projection_gradual,2027:baseline:level_MCD,million_projected,65.15590837
+projection_gradual,2027:baseline:level_MKT,million_projected,11.67199456
+projection_gradual,2027:baseline:level_OFF,million_projected,3.305550287
+projection_gradual,2027:baseline:level_UN,million_projected,28.7427618
+projection_gradual,2027:baseline:bench_factor,pct_projected,1.035001675
+projection_gradual,2027:baseline:factor_B,pct_projected,1.039975499
+projection_gradual,2027:baseline:factor_G,pct_projected,1.039975499
+projection_gradual,2027:baseline:R,pct_projected,1.04684761
+projection_gradual,2027:baseline:ptc_full_outlay_nominal_b,billion_projected,80.46257371
+projection_gradual,2027:baseline:ptc_full_outlay_2026inc_b,billion_projected,77.43678312
+projection_gradual,2027:baseline:ptc_ownmkt_only_outlay_nominal_b,billion_projected,78.16418971
+projection_gradual,2027:baseline:ptc_ownmkt_only_outlay_2026inc_b,billion_projected,75.22482972
+projection_gradual,2027:baseline:pop_u65,million_projected,274.6908958
+projection_gradual,2027:baseline:held_ESI,million_projected,21.38544926
+projection_gradual,2027:baseline:held_MCD,million_projected,13.88849811
+projection_gradual,2027:baseline:dual_esi_mcd_modeled,million_projected,4.738945382
+projection_gradual,2027:baseline:level_MCD_any_source,million_projected,69.89485375
+projection_gradual,2027:perm_offers:level_ESI,million_projected,163.6849219
+projection_gradual,2027:perm_offers:level_MCD,million_projected,65.26510459
+projection_gradual,2027:perm_offers:level_MKT,million_projected,16.69093995
+projection_gradual,2027:perm_offers:level_OFF,million_projected,2.893252112
+projection_gradual,2027:perm_offers:level_UN,million_projected,24.95104013
+projection_gradual,2027:perm_offers:bench_factor,pct_projected,0.9755407978
+projection_gradual,2027:perm_offers:bench_pct,pct_projected,-5.745002986
+projection_gradual,2027:perm_offers:d_insured,million_projected,3.79172167
+projection_gradual,2027:perm_offers:d_marketplace,million_projected,5.018945392
+projection_gradual,2027:perm_offers:d_medicaid,million_projected,0.109196225
+projection_gradual,2027:perm_offers:d_outside,million_projected,-0.4122981746
+projection_gradual,2027:perm_offers:d_employer,million_projected,-0.9241217725
+projection_gradual,2027:perm_offers:R,pct_projected,1.001034198
+projection_gradual,2027:perm_offers:ptc_ownmkt_only_outlay_nominal_b,billion_projected,88.01270577
+projection_gradual,2027:perm_offers:d_ptc_ownmkt_only_nominal_b,billion_projected,9.848516064
+projection_gradual,2027:perm_offers:offers_lost_m,million_projected,0.2257625983
+projection_gradual,2027:perm_offers:offers_gained_m,million_projected,0.0009893298228
+projection_gradual,2027:perm_offers:ptc_full_outlay_nominal_b,billion_projected,119.5575216
+projection_gradual,2027:perm_offers:d_ptc_full_nominal_b,billion_projected,39.09494789
+projection_gradual,2027:perm_offers:d_ptc_full_2026inc_b,billion_projected,37.62478456
+projection_gradual,2027:perm_offers:dual_esi_mcd_modeled,million_projected,4.653931466
+projection_gradual,2027:perm_offers:level_MCD_any_source,million_projected,69.91903606
+projection_gradual,2027:perm_offers:d_medicaid_any_source,million_projected,0.02418230915
+projection_gradual,2027:perm_offers:led_bhp_change_nominal_b,billion_projected,0.522995838
+projection_gradual,2027:perm_offers:led_section1332_change_nominal_b,billion_projected,-0.2362462561
+projection_gradual,2027:perm_offers:led_medicaid_change_nominal_b,billion_projected,0.2275767333
+projection_gradual,2027:perm_offers:led_esi_revenue_gain_nominal_b,billion_projected,1.415385481
+projection_gradual,2027:perm_offers:led_esi_voluntary_employer_gain_nominal_b,billion_projected,0
+projection_gradual,2027:perm_offers:led_esi_voluntary_employee_gain_nominal_b,billion_projected,0.5235371531
+projection_gradual,2027:perm_offers:led_esi_offer_change_gain_nominal_b,billion_projected,0.8918483276
+projection_gradual,2027:perm_offers:led_esi_index,pct_projected,1.052522352
+projection_gradual,2027:perm_offers:net_federal_nominal_b,billion_projected,38.19388873
+projection_full_2033,2033:baseline:level_ESI,million_projected,165.4370184
+projection_full_2033,2033:baseline:level_MCD,million_projected,56.77785445
+projection_full_2033,2033:baseline:level_MKT,million_projected,13.06758162
+projection_full_2033,2033:baseline:level_OFF,million_projected,2.501867125
+projection_full_2033,2033:baseline:level_UN,million_projected,33.76250989
+projection_full_2033,2033:baseline:bench_factor,pct_projected,1.00529833
+projection_full_2033,2033:baseline:factor_B,pct_projected,1.018255124
+projection_full_2033,2033:baseline:factor_G,pct_projected,1.018255124
+projection_full_2033,2033:baseline:R,pct_projected,1.019353304
+projection_full_2033,2033:baseline:ptc_full_outlay_nominal_b,billion_projected,103.5832822
+projection_full_2033,2033:baseline:ptc_full_outlay_2026inc_b,billion_projected,80.21784555
+projection_full_2033,2033:baseline:ptc_ownmkt_only_outlay_nominal_b,billion_projected,100.8853568
+projection_full_2033,2033:baseline:ptc_ownmkt_only_outlay_2026inc_b,billion_projected,78.12849526
+projection_full_2033,2033:baseline:pop_u65,million_projected,272.7819108
+projection_full_2033,2033:baseline:held_ESI,million_projected,21.08462906
+projection_full_2033,2033:baseline:held_MCD,million_projected,13.80624201
+projection_full_2033,2033:baseline:dual_esi_mcd_modeled,million_projected,6.557193371
+projection_full_2033,2033:baseline:level_MCD_any_source,million_projected,63.33504782
+projection_full_2033,2033:perm_offers:level_ESI,million_projected,161.5156596
+projection_full_2033,2033:perm_offers:level_MCD,million_projected,57.09617143
+projection_full_2033,2033:perm_offers:level_MKT,million_projected,20.64384915
+projection_full_2033,2033:perm_offers:level_OFF,million_projected,2.200960305
+projection_full_2033,2033:perm_offers:level_UN,million_projected,30.09019097
+projection_full_2033,2033:perm_offers:bench_factor,pct_projected,0.9603050176
+projection_full_2033,2033:perm_offers:bench_pct,pct_projected,-4.475617922
+projection_full_2033,2033:perm_offers:d_insured,million_projected,3.672318927
+projection_full_2033,2033:perm_offers:d_marketplace,million_projected,7.576267526
+projection_full_2033,2033:perm_offers:d_medicaid,million_projected,0.3183169791
+projection_full_2033,2033:perm_offers:d_outside,million_projected,-0.3009068202
+projection_full_2033,2033:perm_offers:d_employer,million_projected,-3.921358758
+projection_full_2033,2033:perm_offers:R,pct_projected,0.974692036
+projection_full_2033,2033:perm_offers:ptc_ownmkt_only_outlay_nominal_b,billion_projected,121.1799952
+projection_full_2033,2033:perm_offers:d_ptc_ownmkt_only_nominal_b,billion_projected,20.29463838
+projection_full_2033,2033:perm_offers:offers_lost_m,million_projected,2.365334584
+projection_full_2033,2033:perm_offers:offers_gained_m,million_projected,0.008739098619
+projection_full_2033,2033:perm_offers:ptc_full_outlay_nominal_b,billion_projected,173.8613212
+projection_full_2033,2033:perm_offers:d_ptc_full_nominal_b,billion_projected,70.27803903
+projection_full_2033,2033:perm_offers:d_ptc_full_2026inc_b,billion_projected,54.42531614
+projection_full_2033,2033:perm_offers:dual_esi_mcd_modeled,million_projected,6.36095475
+projection_full_2033,2033:perm_offers:level_MCD_any_source,million_projected,63.45712618
+projection_full_2033,2033:perm_offers:d_medicaid_any_source,million_projected,0.1220783586
+projection_full_2033,2033:perm_offers:led_bhp_change_nominal_b,billion_projected,0.8435367078
+projection_full_2033,2033:perm_offers:led_section1332_change_nominal_b,billion_projected,-0.2341181417
+projection_full_2033,2033:perm_offers:led_medicaid_change_nominal_b,billion_projected,1.161898774
+projection_full_2033,2033:perm_offers:led_esi_revenue_gain_nominal_b,billion_projected,12.96116367
+projection_full_2033,2033:perm_offers:led_esi_voluntary_employer_gain_nominal_b,billion_projected,0
+projection_full_2033,2033:perm_offers:led_esi_voluntary_employee_gain_nominal_b,billion_projected,0.7187543113
+projection_full_2033,2033:perm_offers:led_esi_offer_change_gain_nominal_b,billion_projected,12.24240936
+projection_full_2033,2033:perm_offers:led_esi_index,pct_projected,1.378430288
+projection_full_2033,2033:perm_offers:net_federal_nominal_b,billion_projected,59.0881927

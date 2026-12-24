@@ -1,5 +1,5 @@
 # =============================================================================
-# 32_m4a.R: Medicare for America (H.R. 10924), stage 1: who moves where, and which dollars end. Plan: docs/specs/medicare_for_america_build.md.
+# 32_m4a.R: Medicare for America (H.R. 10924), who moves where, and which dollars end. Plan: docs/specs/medicare_for_america_build.md.
 # ACCOUNTING ONLY. No choices, no public plan cost or premium (stage 2), no 8% payments (stage 4, needs whole firms). NOT A SCORE.
 # Employer case 1: no employer drops and workers are held in place. People under 65, 2026.
 #   m4a_people(bc)           one row per person under 65 with baseline mass by place, held-constant people included at observed coverage
@@ -18,8 +18,8 @@ m4a_held_place <- function(d) {
 
 m4a_people <- function(bc) {
   S <- bc$S; F <- bc$F; p <- readRDS(bc$p_file)
-  mod <- p5_mass_by_pid(S, F, bc$base_eval); g <- c("UN", "MCD", "ESI", "PAR", "MKT", "OFF"); mod[, (c("w", g)) := lapply(.SD, `*`, 1e6), .SDcols = c("w", g)]
-  mod[, `:=`(MCR = 0, MIL = 0, IHS = 0, held = FALSE)]
+  mod <- p5_mass_by_pid(S, F, bc$base_eval); g <- c("UN", "MCD", "ESI", "MKT", "OFF"); mod[, (c("w", g)) := lapply(.SD, `*`, 1e6), .SDcols = c("w", g)]
+  mod[, `:=`(MCR = 0, PAR = 0, MIL = 0, IHS = 0, held = FALSE)]   # people in these places are all held constant
   hc <- data.table::rbindlist(list(S$sg$held_constant, F$fam$held_constant), use.names = TRUE, fill = TRUE)[A_AGE <= 64]
   pl <- m4a_held_place(hc); h <- data.table::data.table(pid = hc$pid, w = hc$wgt); for (k in M4A_PLACES) h[, (k) := w * (pl == k)]; h[, held := TRUE]
   x <- rbind(mod, h, use.names = TRUE)
@@ -67,7 +67,7 @@ m4a_dollars <- function(bc, x, y) {
 
 # =============================================================================
 # STAGE 2: plan design, cost and premium for the people stage 1 moves. Long-term care is left out everywhere. NOT A SCORE.
-# Spending states are what each person would spend in a typical private plan at employer-plan prices (docs/methods.md 2.5), so they are repriced service by service.
+# Spending states are what each person would spend in a typical private plan at employer-plan prices, so they are repriced service by service.
 # Household premiums and out-of-pocket limits are worked out for each combination of members on the plan, then averaged over the model's choice probabilities.
 #   m4a_config(...)          settings; defaults are the main case
 #   m4a_setup2(bc, x, y)     people, spending states and draws (once)

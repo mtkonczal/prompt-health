@@ -12,7 +12,7 @@ p <- data.table(pid = 1:7, PH_SEQ = c(1, 1, 1, 1, 2, 2, 3), cov_esi_own = c(1, 0
 eq(m4a_policyholder(p), c(1, 1, 1, 1, 5, NA, NA), "own job, spouse, parent, same household, outside, none")
 # Drawing firms leaves the pay distribution alone: coworkers' average pay equals the pool's.
 set.seed(1); n <- 4000; v <- data.table(pid = 1:n, wgt = 1, private = TRUE, federal = FALSE, sz = 4L, grp = 2L, offers = TRUE, n = 60L, pay = exp(rnorm(n, 10.7, .8))); h <- m4a_firm_draw(v, c(.3, .4, .4)); stopifnot(abs(mean(v$pay[h$j]) / mean(v$pay) - 1) < 0.03, all(h$m == 60L))
-# Taxes: a rise in wages equals the locked ledger's answer, alone and combined, below, across and above the cap; a rise then the same fall nets to zero; both sides share one cap.
+# Taxes: a rise in wages equals the ledger's answer, alone and combined, below, across and above the cap; a rise then the same fall nets to zero; both sides share one cap.
 g <- CJ(er = c(0, 5000, 30000), ee = c(0, 4000), mtr = c(NA, .1, .3), wages = c(20000, 175000, 180000, 250000)); L <- ledger_esi_tax_prorated(g$er, g$ee, g$mtr, g$wages); eq(m4a_wage_tax(g$er, g$ee, g$mtr, g$wages), L$er_tot + L$ee_tot, "same as the ledger")
 eq(m4a_wage_tax(-10765, 0, .2, 100000), -(.2 + .0765) * 10000, "a $10,765 rise in employer cost cuts pay $10,000"); eq(m4a_wage_tax(5000, -5000 / 1.0765, .2, 90000), 0, "savings that offset leave tax alone")
 cat("test_m4a_firms: all checks passed\n")

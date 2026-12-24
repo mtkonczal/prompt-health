@@ -1,7 +1,7 @@
 # choice_model/breadth/06_generic_to_choice.R: generic public option to the Affordable CHOICE Act, one change at a time. DRAFT scores, not for citing.
-# Plan: docs/research/breadth_consensus/agreed_plan.md, step 2. Locked v0.3.15, 2026 population and dollars, current-law credits.
+# Plan: docs/research/breadth_consensus/agreed_plan.md, step 2. 2026 population and dollars, current-law credits.
 #   generic: 125% hospital / 110% physician, on and off the exchange -> exchange only -> CHOICE: Medicare rates, exchange only.
-# offers: fixed; y1, y5, y10 = gradual employer response after that many years (r^t, as in eo_persistence_option_b); full = long run.
+# offers: fixed; y1, y5, y10 = gradual employer response after that many years (r^t); full = long run.
 # rho: share of the public plan's cost advantage that private insurers match. lambda: how readily buyers switch between the two plans. Neither has a source.
 # Each finished cell is saved, and a rerun skips it. --part=i/n splits the cells; at most two processes at once. --combine writes the table.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/breadth/06_generic_to_choice.R --part=1/2
@@ -12,14 +12,14 @@ cells <- rbind(CJ(design = c("generic", "exchange_only", "choice"), rho = c(0.25
 cells[, file := file.path(out_dir, sprintf("%s_rho%g_lambda%g_%s.csv", design, rho, lambda, offers))]
 if ("--combine" %in% args) {
   done <- cells[file.exists(file)]; cat(sprintf("%d of %d cells done\n", nrow(done), nrow(cells)))
-  unsolved <- "choice_rho0_lambda0.15_full.csv"   # does not solve at the locked limits (best price error 2.8e-05, limit 1e-05); left out, not loosened
+  unsolved <- "choice_rho0_lambda0.15_full.csv"   # does not solve at the default limits (best price error 2.8e-05, limit 1e-05); left out, not loosened
   stopifnot(setequal(basename(cells[!file.exists(file), file]), unsolved), !anyDuplicated(cells$file))   # no partial tables. Cells are cached: delete choice_model/output/generic_to_choice after any model or settings change
   fwrite(rbindlist(lapply(done$file, fread), fill = TRUE), "results/breadth/generic_to_choice.csv"); quit(save = "no")
 }
 part <- as.integer(strsplit(sub("--part=", "", grep("^--part=", args, value = TRUE)), "/")[[1]])
 todo <- cells[seq_len(.N) %% part[2] == part[1] %% part[2]][!file.exists(file)]
 source("choice_model/breadth/common.R")
-bc <- breadth_base(); r_year <- cm_params_from_config("choice_model/config/v0315_persistence.R")$offer_persistence_r
+bc <- policy_base(); r_year <- cm_gradual_rate()
 stopifnot(length(r_year) == 1L, r_year > 0, r_year < 1, !po_esi_on(bc$prm))
 for (i in seq_len(nrow(todo))) {
   x <- todo[i]; b <- bc; t0 <- proc.time()[["elapsed"]]

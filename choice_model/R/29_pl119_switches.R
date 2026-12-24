@@ -1,25 +1,18 @@
 # =============================================================================
-# 29_pl119_switches.R   (PROMPT; Step 6 group G2: P.L. 119-21 reversal switches)
-# Design: docs/research/designs/step6_policy_modules_design.md (Debate 2; flags 3, 4, 8). Registration:
-# docs/research/preregistrations/pl119_reversal_score_decisions.md (and its dated addenda) and _expectations.md.
+# 29_pl119_switches.R
 #
 # Modifiers in the 17_switches.R contract: function(p) -> p on a COPY of the person table, with attr "describe" returning COUNTS of
 # affected people only (no coverage outcome is computed here). All are default off: nothing in this file runs unless a caller builds a
-# modifier and passes it to score_policy() / build_scenario_state(). 17_switches.R (p3_switch_b, p3_compose) is NOT edited: the frozen
-# D81 work-requirement forecasts depend on it.
+# modifier and passes it to score_policy() / build_scenario_state().
 #
 #   p3_switch_redeterm()      sec. 71107 six-month redeterminations: a churn draw of applicable adults loses Medicaid; procedural losers
 #                             are barred from the credit (central) or credit-eligible (sensitivity); ineligible losers follow the usual rules.
-#   p3_switch_state_fiscal()  sec. 71115 provider-tax limits: fed_cut_share is in PEOPLE (millions), CBO's 2.4M Medicaid loss at 0% backfill,
-#                             scaled linearly by (1 - backfill_share). Reported only.
 #   p3_switch_71301()         sec. 71301 credit bar as a modifier (wraps R/27_pl119_ptc_bar.R), for the MKT and ALL compositions.
 #   p3_pl119_71302()          REPEAL of sec. 71302 (the model base already has it in force; see below): lawfully present people below 100%
 #                             FPL who are Medicaid-ineligible only because of status become credit "reporters".
 #   p3_pl119_compose()        first-cause-precedence composer for the ALL and MKT arms.
 #
-# NOT here (Wave 2, serial): sec. 71303 (pl119_71303_cost) and 71304 (pl119_71304_friction) frictions need R/04_utility.R and
-# R/08_family_utility.R; the provisions in proj_inputs() (R/13_projection.R); run_projection.R columns. Both params stay 0 and are read
-# nowhere in this file. A modifier cannot carry a utility friction: STOP here and build those in Wave 2.
+# Not here: the paperwork costs of secs. 71303 and 71304, which would need changes to the utility functions. Their settings stay at 0.
 # =============================================================================
 
 # Weighted draw: shuffle `pool` (row indices) with a fixed seed, then take the leading rows whose cumulative weight is closest to
@@ -84,45 +77,6 @@ p3_switch_redeterm <- function(churn_rate = 0.10, procedural_share = 0.70, proce
   f
 }
 
-# ---- sec. 71115: provider-tax limits (state fiscal response) ------------------------------------------------------------------
-# fed_cut_share is defined in PEOPLE (flag 4): millions of people who lose Medicaid when states backfill none of the federal cut, CBO 61837's
-# 2.4M. The loss at backfill b is fed_cut_share x (1 - b) (linear: 1.2M at the central 50%, 0.6M at 75%). The 2.4M is itself the eligibility
-# response, so elig_cut_share / rate_cut_share (30 / 70, the split of the state response between eligibility and provider-rate cuts) are
-# validated and REPORTED, not multiplied into the count (that would count the split twice). Rate cuts change no eligibility in the model.
-# Losers: a fixed-seed weighted draw of expansion adults (p3_expansion_adult) in the expansion states, minus held-constant duals,
-# enrolled by default (CBO's 2.4M is an enrollment loss). Their eligibility truly ends, so they are NOT barred from the credit.
-# Reported only (with CBO's 1.3M other coverage beside it): the count is set by a CBO parameter.
-p3_switch_state_fiscal <- function(fed_cut_share = 2.4, backfill_share = 0.5, elig_cut_share = 0.30, rate_cut_share = 0.70, states = "all_expansion",
-                                   pool = c("enrolled", "eligible"), seed = 20261213L) {
-  pool <- match.arg(pool); force(states); force(seed)
-  num1 <- function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
-  if (!(num1(fed_cut_share) && fed_cut_share >= 0)) stop("fed_cut_share must be a number >= 0 (millions of people losing Medicaid at 0% backfill).", call. = FALSE)
-  if (!(num1(backfill_share) && backfill_share >= 0 && backfill_share <= 1)) stop("backfill_share must be a number in [0, 1].", call. = FALSE)
-  if (!(num1(elig_cut_share) && num1(rate_cut_share) && elig_cut_share >= 0 && rate_cut_share >= 0 && isTRUE(all.equal(elig_cut_share + rate_cut_share, 1))))
-    stop("elig_cut_share and rate_cut_share must be in [0, 1] and sum to 1.", call. = FALSE)
-  lose_m <- fed_cut_share * (1 - backfill_share)
-  select <- function(p) {
-    fips <- p3_resolve_states(p, states, p3_expansion_adult, "all_expansion")
-    pool_i <- p3_pl119_pool(p, which(p3_expansion_adult(p) & p$GESTFIPS %in% fips), pool)
-    if (lose_m * 1e6 > sum(p$wgt[pool_i])) stop(sprintf("p3_switch_state_fiscal: the loss (%.2fM) exceeds the pool (%.2fM).", lose_m, sum(p$wgt[pool_i]) / 1e6), call. = FALSE)
-    list(states = fips, pool = pool_i, lost = p3_pl119_draw(p$wgt, pool_i, lose_m * 1e6, seed))
-  }
-  f <- function(p) {
-    sel <- select(p)
-    if (length(sel$lost)) p[sel$lost, `:=`(medicaid_chip_elig_rules = FALSE, medicaid_chip_elig_hisim = FALSE)]
-    p
-  }
-  attr(f, "describe") <- function(p) {
-    sel <- select(p); fips <- p3_state_fips()
-    list(switch = "PT", provision = "71115", states_fips = sel$states, states = names(fips)[match(sel$states, fips)], n_states = length(sel$states),
-         fed_cut_share_people_m = fed_cut_share, backfill_share = backfill_share, target_m = lose_m,
-         elig_cut_share = elig_cut_share, rate_cut_share = rate_cut_share, pool = pool, seed = seed,
-         pool_rows = length(sel$pool), pool_persons_m = p3_wsum_m(p, sel$pool),
-         lost_rows = length(sel$lost), lost_persons_m = p3_wsum_m(p, sel$lost),
-         note = "counts of affected people only; reported, not graded; CBO's 1.3M other coverage is reported beside it")
-  }
-  f
-}
 
 # ---- sec. 71301: the credit bar as a modifier ---------------------------------------------------------------------------------
 p3_switch_71301 <- function(prm, seed = 71301L) {
@@ -158,18 +112,15 @@ p3_switch_71301 <- function(prm, seed = 71301L) {
 # UNIT RULES (each exclusion counted in describe):
 #  - offer units: the reporter route also skips the employer-offer firewall, which sec. 71302 does not. Units (HIUs) with any member who
 #    holds or could take ESI (NOW_OWNGRP 1, ESICOULD 1 or cov_esi_adj 1) are excluded when exclude_offer_units = TRUE (default);
-#  - families with a real CMS projected income (any non-held member with fpl_proj_mkt) are skipped (precedence guard, as T3a);
+#  - families with a real CMS projected income (any non-held member with fpl_proj_mkt) are skipped;
 #  - families whose head (the first non-held member in build_families() order) has FPL >= 100 already pass the HIU income test: not binding.
-# REFUSED: prm$family_glitch == "2" (rep_ok is FALSE for every HIU, so the family route is blocked: flag 7 moves sec. 71302 to 03_/07_
-# edits in Wave 2), prm$mkt_proj_income FALSE (the NOW_MRKS route would clamp fpl_proj to 100 and move shifter cells), and
+# REFUSED: prm$family_glitch == "2" (rep_ok is FALSE for every HIU, so the family route is blocked), prm$mkt_proj_income FALSE (the NOW_MRKS route would clamp fpl_proj to 100 and move shifter cells), and
 # prm$ptc_reporters_eligible FALSE.
 # FAST PATH. build_scenario_state() (R/16_scenario.R:269) returns the base state when no column in p2_elig_cols changed, and mkt_sub_adj /
 # fpl_proj_mkt are not in that list: a score with this modifier ALONE must set scenario_spec force_full = TRUE (attr "needs_force_full").
 # The family "changed_only" coverage set (chg_h, 16_scenario.R:348) also misses HIUs changed only through this route.
-# TODO (Wave 2, serial edits to 16_scenario.R, not made here): score_policy() should stop when a modifier with needs_force_full = TRUE
-# arrives without force_full = TRUE, and chg_h should include families changed only through mkt_sub_adj / fpl_proj_mkt.
 p3_pl119_71302 <- function(prm, exclude_offer_units = TRUE) {
-  if (identical(prm$family_glitch, "2")) stop("p3_pl119_71302: family_glitch = \"2\" zeroes the family reporter override (R/07_family_data.R:182); sec. 71302 needs the 03_/07_ route (Wave 2, design flag 7).", call. = FALSE)
+  if (identical(prm$family_glitch, "2")) stop("p3_pl119_71302: family_glitch = \"2\" zeroes the family reporter override (R/07_family_data.R:182); sec. 71302 cannot run with it.", call. = FALSE)
   if (!isTRUE(prm$mkt_proj_income)) stop("p3_pl119_71302: needs mkt_proj_income = TRUE (the NOW_MRKS reporter route clamps fpl_proj to 100% FPL and moves shifter cells).", call. = FALSE)
   if (!isTRUE(prm$ptc_reporters_eligible)) stop("p3_pl119_71302: needs ptc_reporters_eligible = TRUE (the reporter route).", call. = FALSE)
   if (!(is.logical(exclude_offer_units) && length(exclude_offer_units) == 1 && !is.na(exclude_offer_units))) stop("exclude_offer_units must be TRUE or FALSE.", call. = FALSE)
@@ -227,8 +178,7 @@ p3_pl119_71302 <- function(prm, exclude_offer_units = TRUE) {
 }
 
 # ---- First-cause-precedence composer (flag 8; the ALL and MKT arms) -------------------------------------------------------------
-# p3_compose (17_switches.R) stays as is for D81: it applies modifiers in sequence and refuses overlapping state sets. This composer
-# instead lets the provisions overlap. Rules:
+# Combines several provisions whose populations overlap. Rules:
 #  1. Every modifier is evaluated on the SAME input table (its own copy), so each arm's selection, and its own describe() counts, do not
 #     depend on the order.
 #  2. Cell values: for each tracked column, a row takes the value set by the FIRST modifier in order that changed that cell. The P.L. 119-21
@@ -242,7 +192,7 @@ p3_pl119_71302 <- function(prm, exclude_offer_units = TRUE) {
 #     modifier such as p3_pl119_71302() (attr direction = "repeal") is refused, and so is any cell change that widens eligibility (a
 #     Medicaid flag FALSE -> TRUE, ptc_barred TRUE -> FALSE, mkt_sub_adj -> TRUE). Repeals belong in the scenario, applied on their own.
 # Modifiers are given as named arguments (names label the causes), e.g. p3_pl119_compose(WR = p3_switch_b(), RD = p3_switch_redeterm(),
-# PT = p3_switch_state_fiscal(), `71301` = p3_switch_71301(prm)). With no modifiers it is the identity.
+# `71301` = p3_switch_71301(prm)). With no modifiers it is the identity.
 P3_PL119_TRACKED <- c("medicaid_chip_elig_rules", "medicaid_chip_elig_hisim", "ptc_barred", "mkt_sub_adj", "fpl_proj_mkt")
 
 p3_pl119_cell_changed <- function(a, b) {

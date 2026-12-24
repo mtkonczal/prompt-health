@@ -13,7 +13,7 @@
 # Silver with cost-sharing reductions uses the CSR plan's out-of-pocket, so
 # the insurer bears the reduction (CSRs are unfunded since 2017; insurers
 # load the cost onto silver premiums). Spending does not vary by plan
-# (HISIM2 holds the spending distribution fixed across options).
+# .
 #
 # Premiums: every nongroup premium is base premium x factor phi. Balance
 # requires premiums x (1 - load) = claims. Anchoring the base year at phi = 1
@@ -26,7 +26,7 @@
 # given the scenario's CSR level for marketplace silver.
 cm_claims <- function(sg, mom, prem) {
   Es <- rowSums(sg$P * sg$S)
-  cl <- if (!is.null(mom$gen_claims)) function(t) mom$gen_claims[[t]] else function(t) Es - mom$plan[[t]]$e   # session 15: induced spending
+  cl <- function(t) Es - mom$plan[[t]]$e
   ms <- numeric(length(Es))
   for (t in unique(prem$csr)) { i <- prem$csr == t; ms[i] <- cl(t)[i] }
   cbind(mB = cl("B"), mS = ms, mG = cl("G"), oB = cl("B"), oS = cl("S"), oG = cl("G"))
@@ -38,8 +38,7 @@ fm_plan_claims <- function(fam, cover, plan, prm) {
   tot <- rowsum(fam$Sp * isF, mem$h, reorder = TRUE)
   nF <- c(rowsum(as.numeric(isF), mem$h, reorder = TRUE))
   mult <- ifelse(nF >= 2, prm$family_multiplier, 1)
-  gm <- if (is.null(plan$gen_m)) 1 else plan$gen_m     # session 15: induced spending (1 when off)
-  rowMeans(tot * gm) - rowMeans(oop(tot * gm, D = plan$D * mult, c0 = 1, c1 = plan$c1, M = plan$M * mult))
+  rowMeans(tot) - rowMeans(oop(tot, D = plan$D * mult, c0 = 1, c1 = plan$c1, M = plan$M * mult))
 }
 
 fm_claims_all <- function(fam, plans, prm) {
@@ -71,8 +70,8 @@ fm_claims <- function(fam, ca, prem) {
 }
 
 # ---- Setup: calibrated singles and families at base-year premiums -------------------------
-setup_singles <- function(p, prm, sched, plans, par_parents = NULL) {
-  sg <- if (is.null(par_parents)) build_singles(p, prm) else build_singles_par(p, prm, par_parents); d <- sg$d   # Route S: NULL = as always
+setup_singles <- function(p, prm, sched, plans) {
+  sg <- build_singles(p, prm); d <- sg$d
   mom <- cm_oop_moments(d, sg$P, sg$S, plans, prm)
   prem0 <- cm_premiums(d, prm, sched)
   V0 <- cm_base_utility(d, prm, prem0, mom); A0 <- cm_availability(d, prm, prem0)
@@ -82,17 +81,17 @@ setup_singles <- function(p, prm, sched, plans, par_parents = NULL) {
 
 setup_families <- function(p, prm, sched, plans) {
   fam <- build_families(p, prm)
-  need_dual <- isTRUE(prm$fam_ecd_shifter) || (!is.null(prm$ecd_cal_mode) && !identical(prm$ecd_cal_mode, "off"))
+  need_dual <- isTRUE(prm$fam_ecd_shifter)
   mom <- fm_all_moments(fam, plans, prm); tc <- fm_type_counts(fam, dual = need_dual, split_mcd = isTRUE(prm$regularize_shifters))
   prem0 <- fm_premiums(fam, prm, sched)
   V0 <- fm_base_utility(fam, prm, prem0, mom); A0 <- fm_availability(fam, prm, prem0)
   prem_free <- prem0; prem_free$C[] <- 0
-  od <- if (isTRUE(prm$fam_ecd_shifter)) fm_obs_dual(fam$mem) else NULL            # Phase 4 T3d (NULL = as always)
-  oa <- fm_observed_alt(fam, A0, fm_availability(fam, prm, prem_free), obs_dual = od, tie2 = isTRUE(prm$fam_obs_tie2)); A0 <- oa$A   # D87 tie2
-  pubdom_m <- if (isTRUE(prm$fam_pub_dominance)) fm_pubdom_members(fam$mem, oa$idx) else NULL      # D87 Change 2 (NULL = as always)
+  od <- if (isTRUE(prm$fam_ecd_shifter)) fm_obs_dual(fam$mem) else NULL            # children on both employer coverage and Medicaid
+  oa <- fm_observed_alt(fam, A0, fm_availability(fam, prm, prem_free), obs_dual = od, tie2 = isTRUE(prm$fam_obs_tie2)); A0 <- oa$A   # second tie-break
+  pubdom_m <- if (isTRUE(prm$fam_pub_dominance)) fm_pubdom_members(fam$mem, oa$idx) else NULL      # coverage-priority rule (NULL = off)
   A0 <- fm_pub_dominance(A0, list(fam = fam, pubdom_m = pubdom_m), prm)
   alpha <- fm_alpha(fam, A0)
-  probs <- function(V, A) gnl_probs(V, A, alpha, prm$mu_family, cm_choice_beta(prm))
+  probs <- function(V, A) gnl_probs(V, A, alpha, prm$mu_family)
   cal <- calibrate_member_shifters(fam, V0, A0, tc, probs, prm, obs_idx = oa$idx, verbose = FALSE, obs_dual = od)
   out <- list(fam = fam, mom = mom, tc = tc, oa = oa, alpha = alpha, probs = probs, cal = cal, prem0 = prem0, A0 = A0,
        ca = fm_claims_all(fam, plans, prm))
@@ -119,13 +118,13 @@ eval_both <- function(S, F, prm, sched, phi) {
   fp <- fm_premiums(F$fam, prm, sched, factor = phi)
   fA <- fm_availability(F$fam, prm, fp); fA[fm_force_index(F, nrow(fA))] <- TRUE
   if (isTRUE(prm$off_dominance)) fA[fp$ptc > 0 & F$fam$hiu$n_on == F$fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE
-  fA <- fm_pub_dominance(fA, F, prm)                            # D87 Change 2, after forcing (before p5_k_compose reads fA)
+  fA <- fm_pub_dominance(fA, F, prm)                            # coverage-priority rule, after forcing (before p5_k_compose reads fA)
   fV <- fm_base_utility(F$fam, prm, fp, F$mom, if (is.null(F$k)) fA else NULL) + F$cal$shift
-  fk <- NULL                                                    # mBk (design v4): composite of the two variants on k-eligible HIUs; NULL = as always
+  fk <- NULL                                                    # MediKids family option: composite of the two variants on k-eligible HIUs; NULL = as always
   if (!is.null(F$k)) { fk <- p5_k_compose(F, fV, fA, prm, sched, phi); fV <- fk$V; fA <- fk$A }
   fP <- F$probs(fV, fA)
   if (!is.null(fk)) fk <- p5_k_finish(fk, F, fP)
-  fPM <- if (is.null(fk)) fP else fP * (1 - fk$Pi)               # M-variant part of the probability (fP itself when mBk is off)
+  fPM <- if (is.null(fk)) fP else fP * (1 - fk$Pi)               # M-variant part of the probability (fP itself when the MediKids family option is off)
   ng <- c("mB", "mS", "mG", "oB", "oS", "oG")
   sw <- S$d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod          # families: HIU dollars x average member weight
   sCl <- cm_claims(S$sg, S$mom, sp); fCl <- fm_claims(F$fam, F$ca, fp)
@@ -133,7 +132,7 @@ eval_both <- function(S, F, prm, sched, phi) {
   prem1 <- sum(sw * sP[, ng] * sp$gross1) + sum(fw * fPM * fp$gross1) + (if (is.null(fk)) 0 else sum(fw[fk$kk] * fk$Pk * fk$G1))
   out <- list(sP = sP, fP = fP, sp = sp, fp = fp, R = claims / prem1, claims = claims, prem1 = prem1,
        s_enr = cm_enrollment(S$d, sP), f_enr = p5_k_enr(fm_enrollment(F$fam, fPM, F$tc), fk))
-  if (!is.null(fk)) out$fk <- fk                                 # a new element ONLY when mBk is on
+  if (!is.null(fk)) out$fk <- fk                                 # a new element ONLY when the MediKids family option is on
   out
 }
 
@@ -142,11 +141,11 @@ eval_both <- function(S, F, prm, sched, phi) {
 # with uniroot (damped iteration failed to converge at one grid point on
 # 2026-11-25). The bracket widens if needed; errors if no root is found.
 # eval_fun: the evaluation to iterate (default eval_both); the employer offer
-# module passes eval_both_offers with the scenario's offer drops (session 9).
+# module passes eval_both_offers with the scenario's offer drops.
 # base: the base-year evaluation (eval_both at the base schedule, factor 1);
 # needed only when prm$silver_load is TRUE, which hands off to
 # solve_premiums_silver().
-# b0 (projection years, session 12): the base year's silver_components(),
+# b0: the base year's silver_components(),
 # passed instead of base when the anchor is an earlier year's base evaluation.
 solve_premiums <- function(S, F, prm, sched, R0, tol = 1e-5, lower = 0.6, upper = 1.15, verbose = TRUE, eval_fun = eval_both, base = NULL, b0 = NULL, po_warm = NULL, ...) {
   tol_use <- if (!is.null(prm$prem_root_tol)) prm$prem_root_tol else tol
@@ -168,11 +167,11 @@ solve_premiums <- function(S, F, prm, sched, R0, tol = 1e-5, lower = 0.6, upper 
   e$phi <- r$root; e$iterations <- r$iter; e$prem_resid <- e$R / R0 - r$root; e
 }
 
-# ---- Silver-only CSR loading (owner decision D11; built session 9, 2026-11-26) ----------------
+# ---- Silver-only CSR loading ----------------
 # The default loop scales every nongroup premium by one factor, so the cost of
 # cost-sharing reductions (CSRs, unfunded since 2017) is spread over all tiers.
 # Insurers actually load it on silver ("silver loading"), and the benchmark is
-# silver. Here, following session 8's definitions (analysis/premium_gap.R, 2e):
+# silver. Here:
 #   index rate:  phi_std = Rstd(f) / Rstd0, Rstd = standard claims / premiums at factor 1
 #   silver load: L = CSR cost / silver premiums at factor 1 (on- and off-marketplace silver)
 #   factors:     bronze and gold phi_std; silver phi_std * (1 + L) / (1 + L0)
@@ -181,7 +180,7 @@ solve_premiums <- function(S, F, prm, sched, R0, tol = 1e-5, lower = 0.6, upper 
 # factor: one number (all tiers), c(B, S, G) (named; tier-specific), or an
 # unnamed vector of per-unit factors (one per person or HIU, all tiers alike;
 # premium_gap.R's state-pool counterfactual). The per-unit case was rejected
-# from session 9 until session 10 (fix suggested by the wealth session).
+# in early versions.
 tier_factor <- function(factor) {
   if (length(factor) == 1) return(c(B = factor, S = factor, G = factor))
   if (is.null(names(factor))) return(list(B = factor, S = factor, G = factor))
@@ -201,7 +200,7 @@ tier_gross <- function(base, fv, ratio, rate = 1) {
 
 # Tier price ratios to the benchmark for people in states `fips`: the national
 # c(B, S, G) vector (default; same object as before, so default arithmetic is
-# unchanged) or, with real plan prices (prm$tier_ratio_state, session 10), an
+# unchanged) or, with real plan prices, an
 # n x 3 matrix of state ratios.
 tier_ratio <- function(fips, prm, rows = NULL) {
   local <- !is.null(rows$RatingAreaId) && any(!is.na(rows$RatingAreaId))
@@ -234,7 +233,7 @@ silver_components <- function(S, F, e) {
   sw <- S$d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod
   s_std <- cm_claims(S$sg, S$mom, list(csr = rep("S", n)))
   f_std <- fm_claims(F$fam, F$ca, list(csr = rep("S", H), csr_sm = list(rep("S", H), rep("S", H))))
-  fk <- e$fk                                                   # mBk (design v4): NULL = as always
+  fk <- e$fk                                                   # MediKids family option: NULL = as always
   fPM <- if (is.null(fk)) e$fP else e$fP * (1 - fk$Pi)
   Hk <- if (is.null(fk)) 0L else length(fk$kk)
   f_std_k <- if (is.null(fk)) NULL else fm_claims(F$k$fam, F$k$ca, list(csr = rep("S", Hk), csr_sm = list(rep("S", Hk), rep("S", Hk))))
@@ -244,7 +243,7 @@ silver_components <- function(S, F, e) {
   list(Rstd = std / e$prem1, L = (e$claims - std) / silver_prem)
 }
 
-# ---- Joint solver (prm$prem_solver == "joint", v0.3.15) -----------------------------------------
+# ---- Joint solver -----------------------------------------
 # Finds x with r(x) = x - G(x) = 0 for all prices at once by Broyden's method, instead of a bracketing root around an inner fixed
 # point. r_of(x) returns list(r = residuals, ...) and the whole list is kept, so the state returned is the one evaluated at x.
 # Budget cliffs make G jump by about 1e-5 to 1e-4 as single households cross a threshold. So the Jacobian is updated only on steps

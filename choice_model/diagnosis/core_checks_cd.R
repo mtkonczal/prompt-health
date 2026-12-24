@@ -1,9 +1,9 @@
-# choice_model/diagnosis/core_checks_cd.R: agreed plan step 5, checks (c) and (d). Locked v0.3.15. Diagnosis, not a score.
+# choice_model/diagnosis/core_checks_cd.R: checks (c) and (d). Diagnosis, not a score.
 # (c) Permanent credits: new Marketplace enrollees and credit each, by income, offers held fixed, 2026. Set beside CBO 60437 Table 3 (average 2025-2034, June 2024 baseline).
-#     Credits here are the whole change less what current enrollees gain at the old choices, as in 25_v0315_credit_cost_split.R.
+#     Credits here are the whole change less what current enrollees gain at the old choices, as in comparisons/credit_cost_split.R.
 # (d) "Unwinding" backcast: it ends ACA expansion for adults on Medicaid. KFF surveyed people dropped in 2023-24. Splits the model's result by income and by whether a job offer is on hand.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/diagnosis/core_checks_cd.R
-source("choice_model/breadth/common.R"); bc <- breadth_base(); S <- bc$S; F <- bc$F; hu <- F$fam$hiu; mem <- F$fam$mem; b <- bc$base_eval
+source("choice_model/breadth/common.R"); bc <- policy_base(); S <- bc$S; F <- bc$F; hu <- F$fam$hiu; mem <- F$fam$mem; b <- bc$base_eval
 # ---- c ----
 r <- score_policy(bc, list(label = "credits", sched_scen = sch$enhanced, offers = list(mode = "none")), include = c("state", "eval")); e <- r$eval; mk <- c("mB", "mS", "mG")
 bin <- function(x) cut(x, c(-Inf, 150, 200, 300, 400, 500, 600, 750, Inf), right = FALSE, labels = c("<150", "150-200", "200-300", "300-400", "400-500", "500-600", "600-750", "750+"))
@@ -21,7 +21,7 @@ tab <- rbind(tab, tab[band %in% c("<150", "150-200", "200-300", "300-400"), .(ba
 tab[, credit_per_new := 1000 * new_credits_b / new_m][, share_new_pct := 100 * new_m / new_m[band == "all"]]; fwrite(tab, "results/diagnosis/credit_per_new_enrollee.csv"); print(tab)
 rm(r, e, s0, s1, f0, f1); invisible(gc())
 # ---- d ----
-p <- readRDS(bc$p_file); repeal <- p3_switch_a(); cf <- repeal(copy(p))
+p <- readRDS(bc$p_file); repeal <- p3_end_expansion; cf <- repeal(copy(p))
 t <- p[which(A_AGE >= 19 & A_AGE <= 64 & cov_medicaid_adj %in% 1 & medicaid_chip_elig_hisim %in% TRUE & !cf$medicaid_chip_elig_hisim), .(pid, wgt, fpl = pe_aca_magi_fpl_pct, own = NOW_OWNGRP == 1 | ESICOULD == 1, lawful = lawful_present %in% c(1, TRUE), work = WSAL_VAL > 0)]
 ss <- build_scenario_state(bc, elig_modifier = repeal); e <- solve_premiums(ss$S, ss$F, prm, bc$sched_base, bc$R0, verbose = FALSE, base = b, b0 = bc$b0)
 S2 <- ss$S; F2 <- ss$F; m2 <- F2$fam$mem; g <- function(k) ledger_member_prob(F2, e$fP, k); off_h <- F2$fam$hiu$offer1 | F2$fam$hiu$offer2

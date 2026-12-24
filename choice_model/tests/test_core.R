@@ -1,8 +1,8 @@
-# Unit tests for the choice-model core. Run from the project root:
-#   Rscript choice_model/tests/test_core.R
+# test_core.R: premiums, credits, plan choice and calibration, on hand-made people.
+#   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_core.R
 suppressPackageStartupMessages(library(data.table))
 data.table::setDTthreads(1L)
-for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
+source("choice_model/tests/helpers.R")
 ok <- function(cond, msg) { if (!isTRUE(cond)) stop("FAIL: ", msg, call. = FALSE); cat("ok  ", msg, "\n") }
 near <- function(a, b, tol = 1e-9) isTRUE(all(abs(a - b) < tol))
 
@@ -19,7 +19,7 @@ ok(identical(dim(oop(m, D = 1000, c1 = 0.2, M = 5000)), dim(m)), "oop: keeps mat
 # ---- Moments ----
 P <- matrix(c(0.5, 0.5), 1); O <- matrix(c(0, 100), 1)
 mo <- oop_moments(P, O)
-ok(near(mo$e, 50) && near(mo$v, 2500), "oop_moments: mean 50, variance 2500 for a 50/50 draw of 0 or 100")
+ok(near(mo$e, 50), "oop_moments: mean 50 for a 50/50 draw of 0 or 100")
 
 # ---- Applicable percentage ----
 cl <- applicable_pct_schedules()$current_law_2026; en <- applicable_pct_schedules()$enhanced
@@ -63,9 +63,9 @@ ok(near(rowSums(gnl_probs(V * 1e3, A, al, mus, 1e-3)), rep(1, 5), 1e-12), "gnl_p
 # ---- Age curve ----
 ok(near(aca_age_curve(c(10, 21, 40, 64, 70)), c(0.765, 1, 1.278, 3, 3)), "aca_age_curve: default federal curve, 3:1")
 # ---- Poverty line and projected income ----
-ok(near(poverty_line_2025(c(1, 2, 4, 1, 1), c(6L, 6L, 6L, 2L, 15L)), c(15650, 21150, 32150, 19550, 17990)),
-   "poverty_line_2025: 48 states, Alaska, Hawaii")
-pr <- cm_params()
+ok(near(poverty_line(c(1, 2, 4, 1, 1), c(6L, 6L, 6L, 2L, 15L)), c(15650, 21150, 32150, 19550, 17990)),
+   "poverty_line, 2025: 48 states, Alaska, Hawaii")
+pr <- simple_params()
 toy <- data.table(fpl = c(50, 250, 600, 50), NOW_MRKS = c(1L, 1L, 1L, 2L), lawful_present = TRUE,
                   tax_unit_size = 1, GESTFIPS = 6L, magi = c(7825, 39125, 93900, 7825))
 project_ptc_income(toy, pr)
@@ -75,7 +75,7 @@ pr$ptc_reporters_eligible <- FALSE; toy2 <- copy(toy)[, c("ptc_reporter", "fpl_p
 project_ptc_income(toy2, pr)
 ok(near(toy2$fpl_proj, toy2$fpl) && !any(toy2$ptc_reporter), "project_ptc_income: switch off leaves annual income")
 # ---- Uninsured cost ----
-pu <- cm_params(); pu$spend_scale <- 1; pu$un_kappa <- c(k0 = 0.1, k1 = 0.05); pu$un_cap <- c(c0 = 1000, c1 = 0.1); pu$un_debt_theta <- 0.5
+pu <- simple_params(); pu$spend_scale <- 1; pu$un_kappa <- c(k0 = 0.1, k1 = 0.05); pu$un_cap <- c(c0 = 1000, c1 = 0.1); pu$un_debt_theta <- 0.5
 Su <- matrix(c(5000, 50000), 1)
 # fpl 200: kappa 0.2 -> billed 1000, 10000; cap 1000 + 0.1 * 20000 = 3000 -> paid 1000, 3000;
 # c(200) = 0.5 -> debt 0.5 * (5000 - 1000) = 2000, 0.5 * (50000 - 3000) = 23500; theta 0.5 -> cost 2000, 14750
@@ -86,7 +86,7 @@ ok(near(uninsured_cost(Su, 600, 0, modifyList(pu, list(un_cap = c(c0 = Inf, c1 =
 ok(near(uninsured_cost(Su, 2000, 0, pu, "paid"), c(1000, 1000)), "uninsured_cost: kappa capped at 1")
 
 # ---- Projected income for the credit (base file v4 columns vs legacy clamp) ----
-pp <- cm_params()
+pp <- simple_params()
 d <- data.table(fpl = c(80, 260, 260, 450), magi = c(12000, 40000, 40000, 70000), lawful_present = c(TRUE, TRUE, TRUE, TRUE),
                 NOW_MRKS = c(1L, 1L, 2L, 2L), tax_unit_size = 1L, GESTFIPS = 12L,
                 fpl_proj_mkt = c(105, 135, NA, 520), mkt_sub_adj = c(TRUE, TRUE, FALSE, FALSE))
@@ -98,21 +98,19 @@ project_ptc_income(d, pp)
 ok(near(d$fpl_proj, c(100, 260, 260, 450)) && identical(d$ptc_reporter, c(TRUE, TRUE, FALSE, FALSE)),
    "project_ptc_income: legacy rule clamps NOW_MRKS reporters' annual income to 100-400%")
 
-# ---- 2021 utility form and v02 constructor defaults ----
-pDef <- cm_params()
-ok(pDef$utility_form == "2021" && isTRUE(pDef$real_plans) && isTRUE(pDef$silver_load) &&
+# ---- Utility and settings switches ----
+pDef <- simple_params()
+ok(isTRUE(pDef$real_plans) && isTRUE(pDef$silver_load) &&
      pDef$un_debt_theta == 0 && isTRUE(pDef$mcd_credit_bar) && isTRUE(pDef$off_dominance) &&
      isTRUE(pDef$fam_obs_tie2) && isTRUE(pDef$fam_pub_dominance),
-   "cm_params: default v02 preset enables 2021 log utility, real plans, silver loading, theta 0, M4, O4, and D87 fixes")
-pOff <- cm_params(real_plans = FALSE, silver_load = FALSE)
-ok(!isTRUE(pOff$real_plans) && !isTRUE(pOff$silver_load) && pOff$beta == cm_params()$beta &&
+   "settings: observed plans, silver loading, no cost of unpaid debt, and the coverage-priority rules are on")
+pOff <- simple_params(real_plans = FALSE, silver_load = FALSE)
+ok(!isTRUE(pOff$real_plans) && !isTRUE(pOff$silver_load) && pOff$beta == simple_params()$beta &&
      identical(pOff$tier_prem_ratio, c(B = 0.80, S = 1.00, G = 1.05)),
    "cm_params: plan and silver-loading switches leave beta alone and restore representative ratios")
-pNoFix <- cm_params(mcd_credit_bar = FALSE, off_dominance = FALSE)
+pNoFix <- simple_params(mcd_credit_bar = FALSE, off_dominance = FALSE)
 ok(isFALSE(pNoFix$mcd_credit_bar) && isFALSE(pNoFix$off_dominance), "cm_params: mcd_credit_bar = FALSE and off_dominance = FALSE turn the fixes off")
-p21 <- cm_params(utility_form = "2021")
-ok(p21$utility_form == "2021" && p21$beta == p21$beta_single_2021 && p21$un_debt_theta == p21$un_debt_theta_2021,
-   "cm_params: utility_form = \"2021\" switches beta and theta to their 2021 values")
+p21 <- pDef
 # Hand case: 50/50 states with costs 0 and 10,000; income 50,000; premium 2,000.
 # V = 0.5 ln(48,000) + 0.5 ln(38,000) = 0.5 (10.778956 + 10.545341) = 10.662149
 ok(near(log_eu(matrix(0.5, 1, 2), matrix(c(0, 10000), 1), 50000, 2000, 1000), 10.6621486, 1e-6),
@@ -132,7 +130,7 @@ dd <- data.table(fpl = 200, income = 40000)
 Pq <- matrix(0.5, 1, 2); Sq <- matrix(c(0, 50000), 1)
 mq <- cm_oop_moments(dd, Pq, Sq, pl, pq)
 Cq <- matrix(c(0, 0, 1200, 900, 1500, 2100, 4000, 5000, 5600), 1, dimnames = list(NULL, cm_alts))
-Vq <- cm_base_utility(dd, pq, list(C = Cq, csr = "S87"), mq) / pq$beta_single_2021
+Vq <- cm_base_utility(dd, pq, list(C = Cq, csr = "S87"), mq) / pq$beta
 # Uninsured, fpl 200: kappa 0.2 -> paid 0, 10,000; debt c(200) = 0.5 x (50,000 - 10,000) = 20,000; theta 0.5 -> cost 0, 20,000.
 # ESI (D 1,000, c1 0.2, M 4,000): OOP 0 and 4,000. Marketplace silver with CSR 87 (D 500, M 3,000): 0 and 3,000.
 ok(near(Vq[1, "UN"], 0.5 * log(40000) + 0.5 * log(20000), 1e-12) &&
@@ -140,26 +138,25 @@ ok(near(Vq[1, "UN"], 0.5 * log(40000) + 0.5 * log(20000), 1e-12) &&
    near(Vq[1, "mS"], 0.5 * log(40000 - 1500) + 0.5 * log(40000 - 1500 - 3000), 1e-12) &&
    near(Vq[1, "oS"], 0.5 * log(40000 - 5000) + 0.5 * log(40000 - 5000 - 8000), 1e-12) &&
    near(Vq[1, "MCD"], 0.5 * log(40000) + 0.5 * log(40000 - p21$mcd_oop_share * 50000), 1e-12),
-   "cm_base_utility (2021): hand-computed log utility for uninsured (theta x debt), ESI, CSR silver, Medicaid")
-ok(Vq[1, "ESI"] > Vq[1, "UN"] && is.null(cm_oop_moments(dd, Pq, Sq, pl, cm_params(utility_form = "2019"))$O),
-   "cm_base_utility (2021): insurance beats a 50% chance of $20,000 of uninsured cost; 2019 moments carry no state costs")
+   "cm_base_utility: hand-computed log utility for uninsured (theta x debt), ESI, CSR silver, Medicaid")
+ok(Vq[1, "ESI"] > Vq[1, "UN"], "cm_base_utility: insurance beats a 50% chance of $20,000 of uninsured cost")
 # Families: two members on one family plan, two draws; spending (1,000; 0) and (3,000; 20,000).
 # Totals 4,000 and 20,000; family D = 2 x 1,000, M = 2 x 4,000 (family_multiplier 2), c1 0.2:
 # OOP 2,000 + 0.2 x 2,000 = 2,400 and 2,000 + 0.2 x 18,000 = 5,600.
 fam_t <- list(mem = data.table(h = c(1L, 1L)), Sp = matrix(c(1000, 3000, 0, 20000), 2), hiu = data.table(fpl = 300, income = 60000, n_mod = 2L))
 fo <- fm_oop_moments(fam_t, c("F", "F"), pl[plan == "ESI"], pq)
-ok(near(fo$O, matrix(c(2400, 5600), 1)) && near(fo$e, 4000), "fm_oop_moments (2021): keeps per-draw family OOP")
+ok(near(fo$O, matrix(c(2400, 5600), 1)) && near(fo$e, 4000), "fm_oop_moments: keeps per-draw family OOP")
 mom_t <- sapply(c("UN", "PUB", "EF1", "EPO1", "ECD1", "S1", "S2", "S12", "SPO1", "SPO2", "SPO12", paste0("m", c("B", "S", "G", "S73", "S87", "S94")),
                   paste0("o", c("B", "S", "G")), paste0("SM", rep(1:2, each = 6), c("B", "S", "G", "S73", "S87", "S94"))),
                 function(k) fo, simplify = FALSE)
 mom_t$UN <- list(O = matrix(c(0, 30000), 1)); mom_t$mS73 <- list(O = matrix(c(500, 1000), 1))
 Cf <- matrix(seq(0, 2500, 100), 1, dimnames = list(NULL, fm_alts))
-Vf <- fm_base_utility(fam_t, pq, list(C = Cf, csr = "S73", csr_sm = list("S", "S")), mom_t) / pq$beta_family_2021
+Vf <- fm_base_utility(fam_t, pq, list(C = Cf, csr = "S73", csr_sm = list("S", "S")), mom_t) / pq$beta
 Vf <- Vf + log(sqrt(2))
 ok(near(Vf[1, "UN"], 0.5 * log(60000) + 0.5 * log(30000), 1e-12) &&
    near(Vf[1, "EF2"], 0.5 * log(60000 - 300 - 2400) + 0.5 * log(60000 - 300 - 5600), 1e-12) &&
    near(Vf[1, "mS"], 0.5 * log(60000 - 1500 - 500) + 0.5 * log(60000 - 1500 - 1000), 1e-12),
-   "fm_base_utility (2021): hand-computed family log utility, EF2 reuses EF1's costs, marketplace silver uses the CSR draws")
+   "fm_base_utility: hand-computed family log utility, EF2 reuses EF1's costs, marketplace silver uses the CSR draws")
 
 # Household SCF resources are shared across uninsured members.
 wealth_fam <- fam_t
@@ -167,9 +164,9 @@ wealth_fam$hiu <- copy(fam_t$hiu)[, `:=`(liq = 0, networth = 0)]
 wealth_prm <- modifyList(pq, list(un_wealth = TRUE, un_w_cap = c(c0 = 1000, c1 = 0, c2 = 1),
                                  un_debt_theta = 0, un_w_kappa = c(k0 = 1, k1 = 0)))
 wealth_mom <- fm_oop_moments(wealth_fam, c("U", "U"), pl[plan == "ESI"], wealth_prm)
-ok(all(wealth_mom$O == 1000), "2021: one SCF cash cap applies to both uninsured family members")
+ok(all(wealth_mom$O == 1000), "one SCF cash cap applies to both uninsured family members")
 
-# ---- Employer offer module: log-sums (session 9) ----
+# ---- Employer offer module: log-sums ----
 set.seed(7)
 Vt <- matrix(rnorm(12, 0, 800), 3, 4, dimnames = list(NULL, c("a", "b", "c", "d")))
 At <- matrix(TRUE, 3, 4); At[2, 4] <- FALSE

@@ -26,12 +26,12 @@
 # counts under each HIU's observed alternative, so they are always reachable.
 # Returns the index, the share of person weight matched, and the updated A.
 #
-# Phase 4 T3d: obs_dual (member-level logical, observed ESI and Medicaid and age < 19; NULL = as always, bit-identical) breaks TIES in the type score.
+# obs_dual (member-level logical, observed ESI and Medicaid and age < 19; NULL = as always, bit-identical) breaks TIES in the type score.
 # EF1 and ECD1 (and EF2/ECD2) have identical member types (cover D counts as ESI), so the old rule always chose the earlier one, EF. Among the eligible
 # alternatives EXACTLY tied on the type score, the one with the highest dual score wins (weight of D members who are observed duals, minus weight of D
 # members who are not), then the earlier alternative. The type score and matched_share are unchanged.
 #
-# D87 (tie2 = TRUE; design docs/research/designs/d86_family_medicaid_fix_design.md, Change 1): a SECOND score ranks alternatives exactly
+# Second tie-break: a SECOND score ranks alternatives exactly
 # tied on the type score, before obs_dual and before order in fm_alts. It is the full match score with two added equivalences: a
 # public-eligible member observed with nongroup coverage (MKT or OFF) matches MCD, and an observed OFF member matches a MKT type
 # (one way only: two-way matching flipped old mB/oB ties in mixed-status HIUs to oB, moving 0.077M of the 2025 MKT target to OFF). Why: a public-eligible nongroup reporter gets obs_type OFF (on_plan = lawful & !pub, 07_family_data.R) and no alternative can
@@ -75,8 +75,8 @@ fm_observed_alt <- function(fam, A, A_elig, obs_dual = NULL, tie2 = FALSE) {
   list(idx = idx, matched_share = sum(matched) / sum(mem$wgt), forced = forced, A = A)
 }
 
-# Phase 4 T3d helpers (only called when fam_ecd_shifter is TRUE).
-# Observed dual child: member-level flag from the adjusted coverage flags (the base-file imputation, D37b).
+# Dual-coverage helpers (only called when fam_ecd_shifter is TRUE).
+# Observed dual child: member-level flag from the adjusted coverage flags.
 fm_obs_dual <- function(mem) (mem$cov_esi_adj == 1 & mem$cov_medicaid_adj == 1 & mem$A_AGE < 19) %in% TRUE
 # Cells of the dual shifter g. "all" (default): one cell. "band": the income band, pooled to "all" when fewer than min_cell_n dual members are under the
 # observed alternatives in the band (the same quantity the calibration target sums; nd_obs = D member counts under each HIU's observed alternative).
@@ -94,28 +94,13 @@ fm_epo_segment <- function(fam, kind = "segment") {
   esi_kid <- c(rowsum(as.numeric(mem$pub & mem$A_AGE < 19 & mem$obs_type == "ESI"), mem$h, reorder = TRUE)) > 0
   as.numeric((hu$offer1 | hu$offer2) & hu$split_ok & hu$has_pubkid & !esi_kid)
 }
-# Reporting only (T3d diagnostics): in HIUs with an offer, split_ok and a public child, the W-weighted mean predicted probability of EF1, EPO1 and ECD1
+# Reporting only: in HIUs with an offer, split_ok and a public child, the W-weighted mean predicted probability of EF1, EPO1 and ECD1
 # by OBSERVED alternative (rows), plus the HIU-equivalents in millions (weight_M). Pr: H x J probabilities.
 fm_ecd_report <- function(hiu, obs_idx, Pr) {
   g <- (hiu$offer1 | hiu$offer2) & hiu$split_ok & hiu$has_pubkid; by <- fm_alts[obs_idx][g]; W <- hiu$W[g]
   out <- sapply(c("EF1", "EPO1", "ECD1"), function(a) tapply(W * Pr[g, a], by, sum) / tapply(W, by, sum))
   cbind(out, weight_M = tapply(W, by, sum) / 1e6)
 }
-# Reporting only (T3d tests): within S_C (offer, split_ok, public child), by subgroup defined from the DATA, not from the arm: "mcd_only" = S_M (public kids observed
-# Medicaid-only), "dual_obs" = at least one member is an observed dual child, "other". Columns: HIU-equivalents (M), mean predicted P(ECD1), P(EPO1 or EPO2), the
-# observed-alternative share on ECD1/ECD2 and on EPO1/EPO2 (under this arm's observed alternatives), and |predicted - observed| EPO.
-fm_ecd_subgroups <- function(fam, obs_idx, Pr) {
-  hu <- fam$hiu; mem <- fam$mem; W <- hu$W
-  sc <- fm_epo_segment(fam, "covariate") > 0
-  dual_h <- c(rowsum(as.numeric(fm_obs_dual(mem)), mem$h, reorder = TRUE)) > 0
-  grp <- ifelse(fm_epo_segment(fam, "segment") > 0, "mcd_only", ifelse(dual_h, "dual_obs", "other")); grp[!sc] <- NA
-  oa <- fm_alts[obs_idx]; pe <- Pr[, "EPO1"] + Pr[, "EPO2"]
-  do.call(rbind, lapply(c("mcd_only", "dual_obs", "other"), function(g) { i <- which(grp == g); w <- W[i]
-    o_epo <- sum(w * (oa[i] %in% c("EPO1", "EPO2"))) / sum(w); p_epo <- sum(w * pe[i]) / sum(w)
-    data.frame(group = g, weight_M = sum(w) / 1e6, pred_ECD1 = sum(w * Pr[i, "ECD1"]) / sum(w), pred_EPO = p_epo, obs_ECD = sum(w * (oa[i] %in% c("ECD1", "ECD2"))) / sum(w),
-               obs_EPO = o_epo, gap_EPO = abs(p_epo - o_epo)) }))
-}
-# The argument fm_apply_shifters() takes from a calibration (cal) and a D-count matrix (NULL when the switch is off).
 fm_dual_arg <- function(cal, ND) if (is.null(cal$dual)) NULL else list(g = cal$dual$g, ND = ND, cells = cal$dual$cells, epo = cal$dual$epo, dtype = cal$dual$dtype)
 
 fm_member_cells <- function(fam, prm) {
@@ -140,7 +125,7 @@ fm_member_cells <- function(fam, prm) {
   out
 }
 
-# Session 15 (t8c), switch HISIM_FAM_SEGMENT. HIUs "exposed to the glitch rule": at least one member
+# setting fam_segment. HIUs "exposed to the glitch rule": at least one member
 # is credit-eligible under the 2023 rule (family_glitch "0") but not under the pre-2023 rule ("1").
 # Defined from the HIU's own data, so the flag is the same whichever rule the base is calibrated
 # under. Works on copies (fm_ptc_eligibility modifies by reference).
@@ -158,7 +143,7 @@ fm_glitch_exposed <- function(fam, prm) {
 #   tcN: tc$N, list by type of H x J member counts; delta: list by type of named cell vectors; cells: list by type of
 #   per-HIU cell keys; tau: named tier offsets; seg: NULL, or list(d = named type intercepts, ex_num = 0/1 per HIU, types).
 # Operation order is the one the in-calibration closure always used (bit-identical).
-# tau_scale (prm$fam_tau_scale, Step 2b consensus item 4): "hiu" (default) adds tau once per HIU, as always; "member"
+# tau_scale: "hiu" (default) adds tau once per HIU, as always; "member"
 # multiplies it by the alternative's nongroup member count (N_MKT on m* and SM*, N_OFF on o*). A calibration made with
 # "member" records cal$tau_scale; every caller passes fm_tau_scale_of(cal) so scenario states use the same form.
 fm_tau_scale_of <- function(cal) if (is.null(cal$tau_scale)) "hiu" else cal$tau_scale
@@ -172,12 +157,12 @@ cm_cell_value <- function(delta, keys) {
 
 fm_apply_shifters <- function(tcN, delta, cells, tau, seg = NULL, dual = NULL, tau_scale = "hiu") {
   types <- names(delta)
-  # Phase 4 T3d option B (dual$dtype "mcd"): a D child counts as a MEDICAID member in the shifter (shifter counts only; the reporting type is unchanged)
+  # With (dual$dtype "mcd"): a D child counts as a MEDICAID member in the shifter (shifter counts only; the reporting type is unchanged)
   if (!is.null(dual) && identical(dual$dtype, "mcd")) { tcN[["ESI"]] <- tcN[["ESI"]] - dual$ND; tcN[["MCD"]] <- tcN[["MCD"]] + dual$ND }
   Sh <- matrix(0, nrow(tcN[[types[1]]]), length(fm_alts), dimnames = list(NULL, fm_alts))
   for (t in types) Sh <- Sh + tcN[[t]] * cm_cell_value(delta[[t]], cells[[t]])
   if (!is.null(seg)) for (t in seg$types) Sh <- Sh + tcN[[t]] * (seg$d[[t]] * seg$ex_num)
-  if (!is.null(dual)) {            # Phase 4 T3d: N_D(alt) x g[cell], and an EPO constant in the Medicaid-only-kids segment
+  if (!is.null(dual)) {            # N_D(alt) x g[cell], and an EPO constant in the Medicaid-only-kids segment
     Sh <- Sh + dual$ND * unname(dual$g[dual$cells])
     if (!is.null(dual$epo)) for (a in dual$epo$cols) Sh[, a] <- Sh[, a] + dual$epo$flag * dual$epo$g
   }
@@ -189,7 +174,7 @@ fm_apply_shifters <- function(tcN, delta, cells, tau, seg = NULL, dual = NULL, t
   Sh
 }
 
-# Step 2 (D69). Merge zero-target member cells up the fm_member_cells() hierarchy ("band|age" -> "band" -> "all").
+# Merge zero-target member cells up the fm_member_cells() hierarchy ("band|age" -> "band" -> "all").
 #   cells: list by type of per-HIU cell keys; obs_W: list by type of per-HIU member weights under the observed alternative.
 # A zero-target key is merged with its FPL-band siblings into the band-level key (the band is then calibrated as one cell);
 # a band whose keys ALL have zero target goes to "all". Repeats until no non-"all" key is empty. Returns NULL when no cell
@@ -233,7 +218,7 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
   obs_W <- lapply(stats::setNames(types, types), function(t) tc$W[[t]][cbind(seq_len(nrow(hu)), obs_idx)])
   tgt <- lapply(stats::setNames(types, types), function(t) {
     x <- c(tapply(obs_W[[t]], fac(t), sum)); x[is.na(x)] <- 0; x })
-  # Step 2 (D69): fm_member_cells() sizes cells on RAW member types, but targets use the MAPPED observed alternative
+  # fm_member_cells() sizes cells on RAW member types, but targets use the MAPPED observed alternative
   # (off_dominance etc.), so a residual cell can pass min_cell_n yet carry zero target (v5: "OFF f_250_400"). Merge such
   # cells up the hierarchy (see fm_pool_zero_cells). No-op whenever no cell is empty (v4 / s14: bit-identical); the stop() below
   # still catches an empty "all".
@@ -266,11 +251,8 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
                                         if (dual_on) list(g = gdual, ND = tc$ND, cells = dcells,
                                                           epo = if (epo_on) list(g = gepo, flag = eflag, cols = epo_cols) else NULL, dtype = prm$fam_ecd_dtype) else NULL,
                                         tau_scale = tau_scale)
-  # ---- ECD dual-child shifter (Phase 4 T3d OR MediKids Phase B ecd_cal_mode; switch off: nothing below is created or read) ----
-  ecd_mode <- if (!is.null(prm$ecd_cal_mode)) prm$ecd_cal_mode else "off"
-  if (isTRUE(prm$fam_ecd_shifter) && !identical(ecd_mode, "off")) stop("Cannot set both fam_ecd_shifter = TRUE and ecd_cal_mode != \"off\".", call. = FALSE)
-  dual_on <- isTRUE(prm$fam_ecd_shifter) || !identical(ecd_mode, "off")
-  dual_update <- isTRUE(prm$fam_ecd_shifter) || identical(ecd_mode, "target")
+  # ---- shifter for children with both employer coverage and Medicaid (switch off: nothing below is created or read) ----
+  dual_on <- isTRUE(prm$fam_ecd_shifter)
   epo_on <- FALSE; newton_c <- FALSE
   if (isTRUE(prm$fam_ecd_shifter)) {
     if (is.null(tc$ND) || is.null(obs_dual)) stop("fam_ecd_shifter needs tc$ND (fm_type_counts(dual = TRUE)) and obs_dual.", call. = FALSE)
@@ -284,7 +266,7 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
     if (any(dtgt <= 0)) stop("Dual cells with zero target: ", paste(names(dtgt)[dtgt <= 0], collapse = ", "), call. = FALSE)
     d_nbar <- { hw <- hu$W / hu$n_mod; x <- c(tapply(obs_Wd, dfac, sum)) / c(tapply(hw * (obs_Wd > 0), dfac, sum)); x[!is.finite(x)] <- 1; pmax(x, 1) }
     d_Wcell <- c(tapply(hu$W, dfac, sum))
-    # T3d addendum 2: with dtype "mcd" and newton "consistent", nbar counts a D child as MCD (the shifter typing) and the step share uses the shifter-typed prediction.
+    # with dtype "mcd" and newton "consistent", nbar counts a D child as MCD (the shifter typing) and the step share uses the shifter-typed prediction.
     # Wcell (HIU weight per cell) does not involve member types. Residuals and targets stay in the reporting types. Default "as_reported": nothing changes.
     newton_c <- identical(prm$fam_ecd_dtype, "mcd") && identical(prm$fam_ecd_newton, "consistent")
     if (newton_c) {
@@ -304,22 +286,6 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
     if (verbose) cat(sprintf("Dual (ECD) calibration: %d cells, %.2fM dual-child persons under the observed alternatives, %d HIUs observed on ECD%s\n",
                              nlevels(dfac), sum(obs_Wd) / 1e6, sum(fm_alts[obs_idx] %in% c("ECD1", "ECD2")),
                              if (epo_on) sprintf("; EPO %s segment %.2fM HIU-equivalents, observed EPO share %.3f", prm$fam_ecd_epo, eW / 1e6, etgt) else ""))
-  } else if (!identical(ecd_mode, "off")) {
-    if (is.null(tc$ND)) stop("ecd_cal_mode != \"off\" needs tc$ND (fm_type_counts(dual = TRUE)).", call. = FALSE)
-    dcells <- rep("all", nrow(hu))
-    dfac <- factor(dcells, levels = "all")
-    if (identical(ecd_mode, "target")) {
-      Wd <- fm_dual_weights(fam)
-      gdual <- c(all = 0)
-      dtgt <- c(all = prm$ecd_target_dual_m * 1e6)
-      d_nbar <- c(all = 1.6)
-      d_Wcell <- c(all = sum(hu$W))
-      if (verbose) cat(sprintf("Phase B ECD target calibration: target %.2fM dual-child persons (single scalar g_dual)\n", prm$ecd_target_dual_m))
-    } else {
-      gdual <- c(all = -abs(prm$ecd_penalty))
-      dtgt <- NULL
-      if (verbose) cat(sprintf("Phase B ECD fixed penalty: %.0f $/dual child on ECD1/ECD2\n", gdual[["all"]]))
-    }
   }
   # ---- segment intercepts (switch off: nothing below is created or read) ----
   seg_on <- isTRUE(prm$fam_segment)
@@ -372,38 +338,38 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
       keep <- !is.na(cidx[[t]])
       pred <- stats::setNames(c(rowsum(masses[keep], cidx[[t]][keep], reorder = TRUE)), names(delta[[t]]))
       r <- log(tgt[[t]]) - log(pred)
-      pred_j <- pred                                           # share used in the step; the reporting-type prediction unless newton "consistent" (T3d addendum 2)
+      pred_j <- pred                                           # share used in the step; the reporting-type prediction unless newton "consistent"
       if (newton_c && t %in% c("ESI", "MCD")) { pd_t <- stats::setNames(c(rowsum(rowSums(Pr * Wd), cidx[[t]], reorder = TRUE)), names(delta[[t]])); pred_j <- if (t == "ESI") pred - pd_t else pred + pd_t }
       if (is.null(prior)) {
-        delta[[t]] <- delta[[t]] + damping * r / (cm_choice_beta(prm) * nbar[[t]] * pmax(1 - pred_j / Wcell[[t]], 0.05))
+        delta[[t]] <- delta[[t]] + damping * r / (nbar[[t]] * pmax(1 - pred_j / Wcell[[t]], 0.05))
         worst <- max(worst, abs(r))
       } else {
-        adj <- cm_shifter_step(r, delta[[t]], cm_choice_beta(prm) * nbar[[t]] * pmax(1 - pred_j / Wcell[[t]], 0.05), prior[[t]])
+        adj <- cm_shifter_step(r, delta[[t]], nbar[[t]] * pmax(1 - pred_j / Wcell[[t]], 0.05), prior[[t]])
         delta[[t]] <- delta[[t]] + damping * adj$step
         worst <- max(worst, abs(adj$residual))
       }
-      if (t == "MCD") { r_mcd_prev <- r_mcd; r_mcd <- r }       # T3d addendum 2b: last two MCD residuals by cell, printed only on non-convergence (diagnostic; no effect on the iteration)
+      if (t == "MCD") { r_mcd_prev <- r_mcd; r_mcd <- r }       # last two MCD residuals by cell, printed only on non-convergence (diagnostic; no effect on the iteration)
       if (trace_every > 0 && it %% trace_every == 0) worst_by[t] <- max(abs(r))
     }
     if (seg_on) for (t in seg_types) {
       pr <- sum(rowSums(Pr * tc$W[[t]])[exposed]); r_s <- log(seg_tgt[[t]]) - log(pr)
       # damped Newton-style step; the shifter acts on exposed HIUs only
-      dseg[[t]] <- dseg[[t]] + prm$fam_segment_damp * r_s / (cm_choice_beta(prm) * seg_nbar[[t]] * pmax(1 - pr / seg_W, 0.05))
+      dseg[[t]] <- dseg[[t]] + prm$fam_segment_damp * r_s / (seg_nbar[[t]] * pmax(1 - pr / seg_W, 0.05))
       worst <- max(worst, abs(r_s))
     }
-    if (dual_update) {
+    if (dual_on) {
       pd <- c(tapply(rowSums(Pr * Wd), dfac, sum)); r_d <- log(dtgt) - log(pd)
-      gdual <- gdual + prm$fam_ecd_damp * r_d / (cm_choice_beta(prm) * d_nbar * pmax(1 - pd / d_Wcell, 0.05))
+      gdual <- gdual + prm$fam_ecd_damp * r_d / (d_nbar * pmax(1 - pd / d_Wcell, 0.05))
       worst <- max(worst, abs(r_d))
       if (epo_on) {
         pe <- sum(hu$W * eflag * rowSums(Pr[, epo_cols, drop = FALSE])) / eW; r_e <- log(etgt) - log(pe)
-        gepo <- gepo + prm$fam_ecd_damp * r_e / (cm_choice_beta(prm) * pmax(1 - pe, 0.05))
+        gepo <- gepo + prm$fam_ecd_damp * r_e / (pmax(1 - pe, 0.05))
         worst <- max(worst, abs(r_e))
       }
     }
     tp <- vapply(tiers, function(x) sum(Pr[, mkt_tier_cols[[x]]] * tc$W$MKT[, mkt_tier_cols[[x]]]), numeric(1))
     r_t <- log(prm$tier_share_target) - log(tp / sum(tp))
-    tau <- if (identical(tau_scale, "member")) tau + prm$mu_family[["MKT"]] * r_t / (cm_choice_beta(prm) * nbar_tau) else tau + prm$mu_family[["MKT"]] * r_t / cm_choice_beta(prm)
+    tau <- if (identical(tau_scale, "member")) tau + prm$mu_family[["MKT"]] * r_t / nbar_tau else tau + prm$mu_family[["MKT"]] * r_t
     tau <- cm_tau_normalize(tau, prm)
     worst <- max(worst, abs(r_t))
     if (trace_every > 0 && it %% trace_every == 0)

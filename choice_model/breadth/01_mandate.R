@@ -1,12 +1,12 @@
 # choice_model/breadth/01_mandate.R: restore the 2018 individual mandate penalty in 2026 (docs/specs/individual_mandate.md). DRAFT.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/breadth/01_mandate.R
 source("choice_model/breadth/common.R")
-bc0 <- breadth_base()                                             # the lock, to confirm the mandate columns change nothing
+bc0 <- policy_base()                                             # without a mandate, to confirm the mandate columns change nothing
 bz <- weighted.mean(tier_mult(bc0$S$d$bench_own, tier_ratio(bc0$S$d$GESTFIPS, bc0$prm, bc0$S$d))[, "B"], bc0$S$d$wgt)
 cat(sprintf("Average bronze premium (cap, per person a year): $%.0f\n", bz))
 sP0 <- bc0$base_eval$sP; fP0 <- bc0$base_eval$fP; R0 <- bc0$R0; rm(bc0); invisible(gc())
-bc <- breadth_base(mandate = mandate_rules(bronze_cap = bz))
-stopifnot(identical(bc$base_eval$sP, sP0), identical(bc$base_eval$fP, fP0), identical(bc$R0, R0)); cat("ok: the baseline is identical to the v0.3.15 lock\n")
+bc <- policy_base(mandate = mandate_rules(bronze_cap = bz))
+stopifnot(identical(bc$base_eval$sP, sP0), identical(bc$base_eval$fP, fP0), identical(bc$R0, R0)); cat("ok: the baseline is identical to the published baseline\n")
 rm(sP0, fP0); invisible(gc())
 
 d <- bc$S$d; hu <- bc$F$fam$hiu; cl <- sch$current_law_2026

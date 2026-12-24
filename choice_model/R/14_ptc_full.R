@@ -1,5 +1,5 @@
 # =============================================================================
-# 14_ptc_full.R   (session 15, task t4 part A)
+# 14_ptc_full.R
 # Complete premium tax credit (PTC) outlay for a scored state, to be used next
 # to proj_ptc() (R/13_projection.R), which it leaves unchanged.
 #
@@ -10,14 +10,13 @@
 # family's own benchmark), and (ii) the offer-dropped states, in which people
 # who lose an employer offer become credit-eligible. In the base year these
 # omissions understate the enhanced-credit change by about 26% ($37.0B vs
-# $49.8B, session 15 task 2).
+# $49.8B).
 #
 # proj_ptc_full() mixes the offer states with the drop vectors dv (NULL: no
 # drops, e.g. current law without an offer response) and computes credit
-# dollars as sum over tiers of P x min(credit, gross premium). The code is the
-# task-2 decomposition (analysis/t2_cost_match.R) as a function; it returns
+# dollars as sum over tiers of P x min(credit, gross premium). It returns
 # billions of dollars (annual, 2026 income units, like proj_ptc()).
-# NewPath Phase 1: this is now the DEFAULT reported credit outlay in run_projection.R (ptc_full_* columns); proj_ptc()
+# This is the reported credit outlay in run_projection.R (ptc_full_* columns); proj_ptc()
 # stays available as the own-marketplace-only figure (ptc_ownmkt_only_* columns).
 # =============================================================================
 ptcf_s_state <- function(S, ev, wt) {
@@ -34,7 +33,7 @@ ptcf_f_state <- function(ev, fam, fac, wt, sched) {
   mk <- c("mB", "mS", "mG"); tn <- c("B", "S", "G")
   fv <- tier_factor(fac); fw <- fam$hiu$W / fam$hiu$n_mod; fp <- ev$fp; hu <- fam$hiu
   g_elig <- sweep(fp$gross1_elig[, mk], 2, unlist(fv[tn]), "*")
-  fk <- ev$fk                                       # mBk (stage B): NULL = as always. PM = the M-variant part of the probability (ev$P itself when off)
+  fk <- ev$fk                                       # MediKids family option: NULL = as always. PM = the M-variant part of the probability (ev$P itself when off)
   PM <- if (is.null(fk)) ev$P else ev$P * (1 - fk$Pi)
   po <- !is.null(ev$Pi); Pq <- if (po) ev$P * ev$Pi; if (po) PM <- ev$P - Pq        # public option (R/28): public part of each column, credit at the public gross premium
   bS <- if (po && !is.null(ev$bfac)) ev$bfac else fv[["S"]]                         # statute: benchmark factor (HIU vector under po_benchmark)
@@ -62,7 +61,7 @@ proj_ptc_full <- function(S, F, prm, V0, sched, fac, dv = NULL) {
   d1 <- if (is.null(dv)) numeric(nrow(F$fam$hiu)) else dv$d1
   d2 <- if (is.null(dv)) numeric(nrow(F$fam$hiu)) else dv$d2
   s <- sum(ptcf_s_state(S, eo_s_eval(S, S$d, prm, sched, fac, FALSE, need_L = FALSE, active = ds < 1), 1 - ds))
-  if (any(ds > 0) && nrow(V0$d0) != nrow(S$d)) stop("proj_ptc_full: V0$d0 is not aligned with S$d (row counts differ).", call. = FALSE)   # Route S: split rows
+  if (any(ds > 0) && nrow(V0$d0) != nrow(S$d)) stop("proj_ptc_full: V0$d0 is not aligned with S$d (row counts differ).", call. = FALSE)
   if (any(ds > 0)) s <- s + sum(ptcf_s_state(S, eo_s_eval(S, V0$d0, prm, sched, fac, TRUE, need_L = FALSE, active = ds > 0), ds))
   states <- list(list(f = F$fam, k = character(0), w = (1 - d1) * (1 - d2)), list(f = V0$f01, k = "1", w = d1 * (1 - d2)),
                  list(f = V0$f10, k = "2", w = (1 - d1) * d2), list(f = V0$f00, k = c("1", "2"), w = d1 * d2))

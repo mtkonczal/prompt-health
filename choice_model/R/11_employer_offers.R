@@ -2,12 +2,11 @@
 # 11_employer_offers.R
 # Employer offer response. A holder's willingness to pay is the disposable
 # income charge that equates the with-offer and without-offer inclusive values.
-# The 2019 model divides the inclusive value difference by its dollar scale.
-# The 2021 model solves the same equation over health-state consumption.
+# The value of an offer is the cash that leaves the worker as well off without it, solved over health-state consumption.
 #
-# The Phase 2 candidate uses wage-percentile-weighted synthetic coworkers with
-# explicit enterprise sizes and MEPS-IC establishment offer rates. Archived
-# configurations use the original CPS wage-cell averages. For both approaches
+# The model uses wage-percentile-weighted synthetic coworkers with
+# explicit enterprise sizes and MEPS-IC establishment offer rates. The
+# older CPS wage-cell averages are still an option. For both approaches
 # the logit probability reacts to the scenario-minus-baseline change in WTP.
 # The household probabilities mix the kept and dropped offer states before
 # premium equilibrium. Offers held by two family members drop independently.
@@ -19,7 +18,7 @@ eo_alts_offer <- list(
 
 # Log of the nested-logit denominator (expected maximum utility in utils, up to
 # a constant): log sum_m S_m^mu_m with S_m = sum_{n in m} exp(beta V_n / mu_m).
-nl_logsum <- function(V, avail, nest, mu, beta) {
+nl_logsum <- function(V, avail, nest, mu, beta = 1) {
   nests <- unique(nest)
   logI <- matrix(-Inf, nrow(V), length(nests))
   for (k in seq_along(nests)) {
@@ -35,7 +34,7 @@ nl_logsum <- function(V, avail, nest, mu, beta) {
 }
 
 # Same for the GNL: log sum_m S_m^mu_m, S_m = sum_n (alpha_nm exp(beta V_n))^(1/mu_m).
-gnl_logsum <- function(V, avail, alpha, mu, beta) {
+gnl_logsum <- function(V, avail, alpha, mu, beta = 1) {
   H <- nrow(V); nests <- colnames(alpha); M <- length(nests)
   bV <- beta * V
   bV[!avail] <- -Inf
@@ -66,16 +65,16 @@ eo_singles_no_offer <- function(d, prm) {
 eo_family_variant <- function(fam, prm, drop1, drop2) {
   f <- fam
   f$hiu <- data.table::copy(fam$hiu)
-  # MEMORY (NewPath Phase 3 prep): fm_ptc_eligibility() writes mem$ptc_elig_m by reference, which used to need a full deep copy of mem
+  # MEMORY: fm_ptc_eligibility() writes mem$ptc_elig_m by reference, which used to need a full deep copy of mem
   # (117 MB per variant). It reads only these six member columns; after it has run nothing reads a variant's mem (eo_f_eval, fm_premiums,
   # fm_availability, fm_base_utility, fm_claims and proj_ptc_full use the variant's hiu; member-level objects come from the state's own F),
   # so the variant carries hiu only and mem is dropped. Same hiu values as before (bit-identical).
   m <- fam$mem[, c("h", "on_plan", "is_o1", "is_o2", "rate_w", "ptc_barred"), with = FALSE]
-  if (cm_esi_pt_on(prm)) cm_esi_pt_apply_hiu(f$hiu, fam, prm, drop1, drop2)   # T2a: before the offer flags change (w uses the original offers)
+  if (cm_esi_pt_on(prm)) cm_esi_pt_apply_hiu(f$hiu, fam, prm, drop1, drop2)   # before the offer flags change (w uses the original offers)
   if (drop1) f$hiu[, offer1 := FALSE]
   if (drop2) f$hiu[, offer2 := FALSE]
   fm_ptc_eligibility(f$hiu, m, prm)
-  # v0.2.5 / v0.3: restamp the HIU scale from the members under the current prm before mem is dropped, so a variant can never
+  # restamp the HIU scale from the members under the current prm before mem is dropped, so a variant can never
   # carry a scale built under other knots or income elasticity (fm_beta_hiu() reads hiu$beta_hiu when mem is absent).
   if (cm_beta_is_heterog(prm)) f$hiu[, `:=`(beta_hiu = fm_beta_hiu(fam, prm), beta_sig = cm_beta_sig(prm))]
   f$mem <- NULL
@@ -94,13 +93,13 @@ eo_setup <- function(S, F, prm) {
 # availability matrix still governs probabilities. Rows with zero mixture
 # weight contribute zero regardless of the placeholder utilities.
 eo_active_rows <- function(A, active, prm) {
-  if (!is.null(active) && identical(prm$utility_form, "2021")) A[!active, ] <- FALSE
+  if (!is.null(active)) A[!active, ] <- FALSE
   A
 }
 
-# ---- Composite-evaluator registry (Step 6 Wave 0) ---------------------------------------------
+# ---- Composite-evaluator registry ---------------------------------------------
 # A policy module whose plan enters the offer evaluators as a composite alternative registers its evaluators here from its own
-# file, so the Wave 1 modules (buy-in, mBk, public option employer arm) never edit this file's dispatch. An entry is consulted
+# file, so the policy modules (buy-in, the MediKids family option, public option employer arm) never edit this file's dispatch. An entry is consulted
 # only when its *_on test is TRUE for the state; every state the core model builds fails every test, so the default path is
 # the code below the dispatch, unchanged.
 # Entry fields:
@@ -115,7 +114,7 @@ eo_active_rows <- function(A, active, prm) {
 # stale closure from older code cannot outlive a fresh source of choice_model/R. Re-sourcing this file alone drops the later
 # files' entries: source the whole directory, as every runner and test does.
 # Known second dispatch point: eval_both() (10_premium_loop.R:114) and the silver-load solve (10_premium_loop.R:247) still test
-# S$po inline for the public option. They are outside the offer evaluators and were left as is in Wave 0; a module that needs
+# S$po inline for the public option. They are outside the offer evaluators ; a module that needs
 # its composite in the no-offer path must handle those two lines too.
 eo_composite_registry <- new.env(parent = emptyenv())
 eo_register_composite <- function(name, s_on = function(S) FALSE, f_on = function(F) FALSE, mix_on = function(S, F) FALSE,
@@ -154,12 +153,12 @@ eo_s_eval <- function(S, d, prm, sched, phi, no_offer, need_P = TRUE, need_L = T
   A <- cm_availability(d, prm, sp)
   if (no_offer) A[, "ESI"] <- FALSE
   shift <- cm_shift_matrix(d, S$cal$cells, S$cal$delta, S$cal$tau)
-  nst <- cm_nest_of(d)[cm_alts_of(d)]; mu_s <- cm_mu_of(d, prm)
+  nst <- cm_nest[cm_alts]; mu_s <- prm$mu
   if (cv) return(eo_log_s_state(S, d, prm, sp, shift, A))
   Vs <- cm_base_utility(d, prm, sp, S$mom, eo_active_rows(A, active, prm)) + shift
   list(sp = sp,
-       P = if (need_P) nl_probs(Vs, A, nst, mu_s, cm_choice_beta(prm)) else NULL,   # Route S scenario step: PAR-aware (the same constants when OFF)
-       L = if (need_L) nl_logsum(Vs, A, nst, mu_s, cm_choice_beta(prm)) else NULL,
+       P = if (need_P) nl_probs(Vs, A, nst, mu_s) else NULL,
+       L = if (need_L) nl_logsum(Vs, A, nst, mu_s) else NULL,
        Cl = if (need_P) cm_claims(S$sg, S$mom, sp) else NULL)
 }
 
@@ -170,28 +169,28 @@ eo_f_eval <- function(F, fam, prm, sched, phi, dropped, need_P = TRUE, need_L = 
   A <- fm_availability(fam, prm, fp)
   A[fm_force_index(F, nrow(A))] <- TRUE         # observed alternative reachable, as in eval_both (scenario states: only where still reachable)
   for (k in dropped) A[, eo_alts_offer[[k]]] <- FALSE   # ... unless it needs a dropped offer
-  if (isTRUE(prm$off_dominance)) A[fp$ptc > 0 & fam$hiu$n_on == fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE   # session 14 (O4), after the observed forcing
-  A <- fm_pub_dominance(A, F, prm)                 # D87 Change 2, after forcing
+  if (isTRUE(prm$off_dominance)) A[fp$ptc > 0 & fam$hiu$n_on == fam$hiu$n_off, c("oB", "oS", "oG")] <- FALSE   # after the observed forcing
+  A <- fm_pub_dominance(A, F, prm)                 # coverage-priority rule, after forcing
   if (cv) return(eo_log_f_state(F, fam, prm, fp, A))
   V <- fm_base_utility(fam, prm, fp, F$mom, if (is.null(F$k)) eo_active_rows(A, active, prm) else NULL) + F$cal$shift
-  fk <- NULL                                       # mBk (stage B): composite of the two variants on the UNDROPPED state only; NULL = as always
+  fk <- NULL                                       # MediKids family option: composite of the two variants on the UNDROPPED state only; NULL = as always
   if (!is.null(F$k)) {
     if (length(dropped) > 0 || is.null(fam$mem)) stop("eo_f_eval: mk_family_alt is not supported with offer-drop states.", call. = FALSE)
     fk <- p5_k_compose(F, V, A, prm, sched, phi); V <- fk$V; A <- fk$A
   }
-  P <- if (need_P) gnl_probs(V, A, F$alpha, prm$mu_family, cm_choice_beta(prm)) else NULL
+  P <- if (need_P) gnl_probs(V, A, F$alpha, prm$mu_family) else NULL
   if (!is.null(fk) && need_P) fk <- p5_k_finish(fk, F, P)
   out <- list(fp = fp, P = P,
-              L = if (need_L) gnl_logsum(V, A, F$alpha, prm$mu_family, cm_choice_beta(prm)) else NULL,
+              L = if (need_L) gnl_logsum(V, A, F$alpha, prm$mu_family) else NULL,
               Cl = if (need_P) fm_claims(fam, F$ca, fp) else NULL)
-  if (!is.null(fk)) out$fk <- fk                   # a new element ONLY when mBk is on
+  if (!is.null(fk)) out$fk <- fk                   # a new element ONLY when the MediKids family option is on
   out
 }
 
 eo_log_s_state <- function(S, d, prm, prem, shift, A) {
   list(C = cm_utility_cost(prem), costs = cm_log_costs(d, prm, prem, S$mom), weights = S$mom$P,
        income = d$income, scale = rep(1, nrow(d)), beta = cm_beta_single(d, prm), shift = mand_dep_utility(shift, d, prm, prem),
-       A = A, nest = cm_nest_of(d)[cm_alts_of(d)], mu = cm_mu_of(d, prm))
+       A = A, nest = cm_nest[cm_alts], mu = prm$mu)
 }
 
 eo_log_f_state <- function(F, fam, prm, prem, A) {
@@ -203,7 +202,7 @@ eo_log_f_state <- function(F, fam, prm, prem, A) {
 # A CV transfer changes disposable consumption holding the policy terms, prices,
 # available plans, and health-state costs fixed within each offer state.
 eo_log_value <- function(st, rows, charge, floor, derivative = TRUE) {
-  # Step 6 G5: a registered composite whose variants differ in OOP draws or shifters (mBk, R/21) carries its own value function on the
+  # a registered composite whose variants differ in OOP draws or shifters (the MediKids family option, R/21) carries its own value function on the
   # state; it values non-composite rows by calling this function on the state without $value. Every core and PO state lacks $value.
   if (!is.null(st$value)) return(st$value(st, rows, charge, floor, derivative))
   A <- st$A[rows, , drop = FALSE]
@@ -306,17 +305,13 @@ eo_log_cv <- function(with, without, rows, floor, tol = NULL) {
 
 # WTP (annual dollars) of each holder for their own offer.
 eo_wtp <- function(S, F, V0, prm, sched, phi, targets = NULL) {
-  log_form <- identical(prm$utility_form, "2021")
-  # A registered family composite owns its CV evaluation (Wave 0 hook); the inline mBk path below has none.
-  if (log_form && !is.null(F$k) && is.null(eo_composite_for("f", F = F))) stop("Log-utility employer CV does not support the MediKids composite.", call. = FALSE)
-  s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = FALSE, cv = log_form)
-  s0 <- eo_s_eval(S, V0$d0, prm, sched, phi, TRUE, need_P = FALSE, cv = log_form)
-  f11 <- eo_f_eval(F, F$fam, prm, sched, phi, character(0), need_P = FALSE, cv = log_form)
-  f01 <- eo_f_eval(F, V0$f01, prm, sched, phi, "1", need_P = FALSE, cv = log_form)
-  f10 <- eo_f_eval(F, V0$f10, prm, sched, phi, "2", need_P = FALSE, cv = log_form)
-  if (!log_form) {
-    return(list(s = (s1$L - s0$L) / prm$beta, f1 = (f11$L - f01$L) / prm$beta, f2 = (f11$L - f10$L) / prm$beta))
-  }
+  # A registered family composite owns its CV evaluation ; the inline MediKids path below has none.
+  if (!is.null(F$k) && is.null(eo_composite_for("f", F = F))) stop("Log-utility employer CV does not support the MediKids composite.", call. = FALSE)
+  s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = FALSE, cv = TRUE)
+  s0 <- eo_s_eval(S, V0$d0, prm, sched, phi, TRUE, need_P = FALSE, cv = TRUE)
+  f11 <- eo_f_eval(F, F$fam, prm, sched, phi, character(0), need_P = FALSE, cv = TRUE)
+  f01 <- eo_f_eval(F, V0$f01, prm, sched, phi, "1", need_P = FALSE, cv = TRUE)
+  f10 <- eo_f_eval(F, V0$f10, prm, sched, phi, "2", need_P = FALSE, cv = TRUE)
   solve_cv <- function(with, without, offer, source) {
     ans <- numeric(length(offer))
     i <- if (is.null(targets)) which(offer) else targets$row[targets$src == source]
@@ -334,7 +329,7 @@ eo_raw_noemp_size <- function(noemp) data.table::fcase(noemp %in% 1:2, "lt25", n
 eo_wage <- function(w) data.table::fcase(w < 30000, "w_lt30k", w < 70000, "w_30_70k", default = "w_70kp")
 eo_sgrp <- function(fips) data.table::fifelse(fips %in% c(1L, 12L, 13L, 20L, 28L, 45L, 47L, 48L, 55L, 56L), "nonexp", "exp")
 
-# Pooling hierarchy of firm types (T2c offer_mix); shared by eo_holders() and the T2d gain cells.
+# Pooling hierarchy of firm types; shared by eo_holders() and the T2d gain cells.
 eo_levels <- function(prm) switch(prm$offer_mix,
   own_cell = list(c("size", "ind", "wage", "sgrp"), c("size", "wage", "sgrp"), c("size")),
   firm_avg = list(c("size", "ind", "sgrp"), c("size", "sgrp"), c("size")),
@@ -405,14 +400,14 @@ eo_public_mask <- function(pids, firms, peio1cow = NULL) {
   out
 }
 
-# v0.3.5 E1: Unmatched non-worker mask (PEIO1COW == 0 & PEMLR %in% 5:7, i.e. retired/disabled/other NILF).
+# E1: Unmatched non-worker mask (PEIO1COW == 0 & PEMLR %in% 5:7, i.e. retired/disabled/other NILF).
 # Strictly restricted to unmatched rows (!pid %in% firms$workers$pid); never touches matched synthetic-firm workers.
 eo_nonworker_mask <- function(pids, firms, peio1cow, pemlr) {
   unmatched <- if (!is.null(firms) && !is.null(firms$workers$pid)) is.na(match(pids, firms$workers$pid)) else rep(TRUE, length(pids))
   unmatched & (peio1cow %in% 0L) & (pemlr %in% 5:7)
 }
 
-# v0.3.5 sensitivity: Unmatched self-employed mask (PEIO1COW 6 = incorporated, 7 = unincorporated).
+# sensitivity: Unmatched self-employed mask (PEIO1COW 6 = incorporated, 7 = unincorporated).
 # Strictly restricted to unmatched rows (!pid %in% firms$workers$pid).
 eo_selfemp_mask <- function(pids, firms, peio1cow, mode = NULL) {
   if (is.null(mode)) return(rep(FALSE, length(pids)))
@@ -462,7 +457,7 @@ eo_lookup_keyed <- function(vec, keys, label) {
   out
 }
 
-# v0.3.5 E2: Donor imputation for unmatched private workers (PEIO1COW %in% 4:5) with known raw_noemp_size.
+# E2: Donor imputation for unmatched private workers (PEIO1COW %in% 4:5) with known raw_noemp_size.
 # Donors are matched private workers in the same table (holders or gainers separately) with known raw_noemp_size.
 # Hierarchy: (raw_noemp_size, sgrp, wage) -> (raw_noemp_size, sgrp) -> (raw_noemp_size), min_n = prm$offer_min_cell_n.
 # Unknown raw_noemp_size (NA) is excluded BEFORE fallback; recipients are never inserted into firms$M.
@@ -545,7 +540,7 @@ eo_firm_rates <- function(h, firms) {
 #   - optional fixed P0_override across persistence years,
 #   - E4 Markov persistence recursion P_eff = P_prev + (1 - r) * (P* - P_prev) with cumulative d, g relative to P0,
 #   - public, E1 nonworker, and self-employed freezes (P1 = P0, P_eff = P0, d = 0, g = 0).
-# Returns list(holders, gainers, P_state, P0_state) with bit-identical results to v0.3 when all v0.3.5 switches are OFF.
+# Returns list(holders, gainers, P_state, P0_state) with the plain result when the optional switches are off.
 eo_offer_response <- function(h, nh = NULL, dW_in, dWn_in = NULL, firms = NULL, prm, kappa, P_prev = NULL, P0_override = NULL) {
   hd <- data.table::copy(h)
   nhp <- if (is.null(nh)) NULL else data.table::copy(nh)
@@ -736,14 +731,14 @@ eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
 # Base (current law, phi = 1, no drops) vs scenario schedule: WTP change at
 # phi, drops, premium loop with drops; `passes` > 1 recomputes WTP at the
 # solved premium factor and re-solves.
-# phi_base, b0 (projection years, session 12): the base premium factor(s) of
+# phi_base, b0: the base premium factor(s) of
 # the year (c(B, S, G) under silver loading) and the base year's silver
 # components; defaults are the 2026 behavior. After pass 1, WTP is recomputed
 # at the solved premium factors: the tier factors lp$factors under silver
-# loading. (Fix, session 12, reported by session 9 in d4dbb19: until then pass
+# loading. (Before this was fixed, pass
 # 2 used the scalar benchmark factor lp$phi for every tier, which made bronze
-# and gold too cheap; kappa was refit after the fix, D18.)
-# base_state (NewPath Phase 2): NULL = the base WTP is computed on the S, F, V0 passed in (as always, for schedule-only
+# and gold too cheap.)
+# base_state: NULL = the base WTP is computed on the S, F, V0 passed in (as always, for schedule-only
 # scenarios). For an ELIGIBILITY scenario score_policy() passes list(S, F, V0) of the BASE calibration state, so the change in an
 # offer's value is measured against the base world and includes the eligibility change (e.g. a worker whose family loses
 # Medicaid values the employer plan more), not only the schedule change. [EMPIRICAL MEANING]
@@ -806,7 +801,7 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
         if (verbose) cat(sprintf("Offer outer loop converged at pass %d (gap %.2e < %.2e)\n", pass, outer_gap, prm$offer_outer_tol))
         break
       }
-      # v0.3.10 N5 / B2: relative 2-cycle detection (gap2 < 1e-3 * outer_gap on 2 consecutive passes while outer_gap >= tol).
+      # N5 / B2: relative 2-cycle detection (gap2 < 1e-3 * outer_gap on 2 consecutive passes while outer_gap >= tol).
       if (use_tol && pass >= 4L && !is.null(prev2_resp) && outer_gap >= prm$offer_outer_tol) {
         g2_d <- max(abs(hd$d - prev2_resp$holders$d))
         g2_ph <- max(abs(hd$P_eff - prev2_resp$holders$P_eff))
@@ -886,7 +881,7 @@ eo_scenario <- function(S, F, prm, sched_base, sched_scen, R0, kappa, V0 = NULL,
 }
 
 # =============================================================================
-# T2d: two-way offers (prm$offer_two_way; decisions choice_model/output/p4_t2d_decisions.md)
+# two-way offers
 # =============================================================================
 # pids of workers who could gain an offer: wage-and-salary workers 19-64 with no offer (no NOW_OWNGRP, no ESICOULD) who are modeled singles with no
 # offer or family heads with no offer (held-constant persons stay as they are).
@@ -902,7 +897,6 @@ eo_gain_targets <- function(p, S, F) {
 # elig_modifier. Returns list(S, F, V0, nh) with nh = the gainers table (src s / f1 / f2, row in the universe tables, pid, weight and cell keys).
 eo_gain_universe <- function(S, F, p, prm, plans) {
   gp <- eo_gain_targets(p, S, F)
-  if (cm_par_on(S$d)) stop("eo_gain_universe: not built for sg_par singles tables (pid alignment).", call. = FALSE)
   sg <- build_singles(p, prm, gain_pids = gp); d <- sg$d
   if (!identical(d$pid, S$d$pid)) stop("eo_gain_universe: singles rows differ from the state.", call. = FALSE)
   # the universe must carry the state's eligibility (a scenario state is rebuilt from the same modified person file)
@@ -931,7 +925,6 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
     mom <- F$mom
     for (k in names(mom)) {
       mom[[k]]$e[chg] <- mom_s[[k]]$e
-      mom[[k]]$v[chg] <- mom_s[[k]]$v
       if (!is.null(mom_s[[k]]$O)) mom[[k]]$O[chg, ] <- mom_s[[k]]$O
     }
     ca <- F$ca; for (k in names(ca)) ca[[k]][chg] <- ca_s[[k]]
@@ -974,7 +967,7 @@ eo_gain_probs <- function(hd, nh, kappa, prm, dWg = NULL) {   # dWg: NULL (holde
   nh[]
 }
 
-# Independent ledger component extraction & residual check for score_policy() results (no balancing plug; v0.3.10 B1).
+# Independent ledger component extraction & residual check for score_policy() results.
 eo_ledger_components <- function(res) {
   led <- res$ledger
   cy <- if (!is.null(led) && !is.null(led$cy)) led$cy else NULL
@@ -995,12 +988,12 @@ eo_ledger_components <- function(res) {
        po_net_B = po_b, fmap100_B = fmap_b, net_fed_B = net_b, ledger_resid_B = resid_b)
 }
 
-# ---- v0.3.5 E4 / v0.3.10 N6: Fixed-cohort 2026$ persistence paths -----------------------------------------------
+# ---- Year-by-year employer response, same people, 2026 dollars -----------------------------------------------
 # Runs years t = 1..years carrying P_prev (from year t-1's converged P_eff) and P0_override (fixed from t=1)
 # across years on a fixed 2026 cohort. For temporary policies (policy_years < years, e.g. policy_years = 3L),
 # uses permanent kappa (offer_temp_mult = 1, offers$mode = "perm") for t <= policy_years and reverts to sched_base
 # (and no elig_modifier / no po) for t > policy_years while keeping the offer loop active to track post-expiry decay.
-# reuse_inforce (v0.3.10 N6): optional prior eo_persistence_path() result from the identical permanent policy;
+# reuse_inforce: optional prior eo_persistence_path() result from the identical permanent policy;
 # verifies identical base_cal fingerprint, prm, sched_scen, kappa, r, converged & non-diagnostic in-force years.
 eo_persistence_path <- function(base_cal, scenario_spec, years = 10L, policy_years = Inf, outer_tol = 1e-8, verbose = FALSE, reuse_inforce = NULL) {
   stopifnot(inherits(base_cal, "base_cal"), is.numeric(years), length(years) == 1L, years >= 1L)
@@ -1104,138 +1097,4 @@ eo_persistence_path <- function(base_cal, scenario_spec, years = 10L, policy_yea
   list(years = yr_res, summary = data.table::rbindlist(rows, fill = TRUE), meta = meta_sig)
 }
 
-# Exact 3-node Lagrange quadratic weights at evaluation points s_eval given distinct nodes s_nodes (length 3).
-lagrange_quad_weights <- function(s_nodes, s_eval) {
-  stopifnot(is.numeric(s_nodes), length(s_nodes) == 3L, all(is.finite(s_nodes)), length(unique(s_nodes)) == 3L)
-  stopifnot(is.numeric(s_eval), all(is.finite(s_eval)))
-  s1 <- s_nodes[1L]; s2 <- s_nodes[2L]; s3 <- s_nodes[3L]
-  w1 <- ((s_eval - s2) * (s_eval - s3)) / ((s1 - s2) * (s1 - s3))
-  w2 <- ((s_eval - s1) * (s_eval - s3)) / ((s2 - s1) * (s2 - s3))
-  w3 <- ((s_eval - s1) * (s_eval - s2)) / ((s3 - s1) * (s3 - s2))
-  cbind(w1 = w1, w2 = w2, w3 = w3)
-}
 
-# v0.3.10 N6: Option B "single-target persistence" for eo_scenario() / score_policy() (permanent policies).
-# Solves finite-year nodes (default c(1L, 5L, 10L)) directly with offer_persistence_r = r^t, P_prev = NULL,
-# offer_temp_mult = 1, permanent kappa. For scalar r in (0, 1), fits one quadratic in s_t = 1 - r^t across
-# the three nodes using identical Lagrange weights for EVERY coverage and ledger component (preserving conservation
-# and ledger identities identically without any balancing plug). Saves each node to save_dir immediately (B4).
-eo_persistence_option_b <- function(base_cal, scenario_spec, years = 10L, nodes = c(1L, 5L, 10L), outer_tol = 1e-8, verbose = FALSE, r0_ref = NULL, save_dir = NULL, tag = "eo") {
-  stopifnot(inherits(base_cal, "base_cal"), is.numeric(years), length(years) == 1L, years >= 1L)
-  years <- as.integer(years); nodes <- sort(unique(as.integer(nodes)))
-  r_base <- base_cal$prm$offer_persistence_r
-  if (is.null(r_base)) stop("eo_persistence_option_b: base_cal$prm$offer_persistence_r must be set.", call. = FALSE)
-  is_scalar_r <- length(r_base) == 1L && r_base > 0 && r_base < 1
-  if (is_scalar_r && length(nodes) != 3L) stop("eo_persistence_option_b: quadratic interpolation requires exactly 3 nodes.", call. = FALSE)
-  if (!is.null(save_dir)) dir.create(save_dir, recursive = TRUE, showWarnings = FALSE)
-  mode_in <- if (!is.null(scenario_spec$offers$mode) && identical(scenario_spec$offers$mode, "kappa")) "kappa" else "perm"
-  use_stable <- isTRUE(base_cal$prm$cov_stable_sum)
-  sum_fn <- if (use_stable) neumaier_sum else sum
-  node_res <- vector("list", length(nodes)); names(node_res) <- paste0("y", nodes)
-  node_rows <- vector("list", length(nodes))
-  for (i in seq_along(nodes)) {
-    t <- nodes[i]
-    bc_t <- base_cal
-    if (!is.null(outer_tol)) bc_t$prm$offer_outer_tol <- outer_tol
-    if (!is.null(bc_t$prm$offer_temp_mult)) bc_t$prm$offer_temp_mult[] <- 1
-    bc_t$prm$offer_persistence_r <- r_base^t
-    sp_t <- scenario_spec
-    sp_t$offers <- list(mode = mode_in, kappa = sp_t$offers$kappa, P_prev = NULL, P0_override = NULL)
-    if (verbose) cat(sprintf("eo_persistence_option_b node year %d (r^t = %s)\n", t, paste(format(r_base^t, digits = 6), collapse = ",")))
-    t0 <- proc.time()[["elapsed"]]
-    res <- score_policy(bc_t, sp_t)
-    el <- proc.time()[["elapsed"]] - t0
-    node_res[[i]] <- res
-    cov_tot <- res$coverage[scope == "total" & fpl_def == "fpl" & unit_set == "all" & convention == "esi_priority" & band == "ALL"]
-    cov_any <- res$coverage[scope == "total" & fpl_def == "fpl" & unit_set == "all" & convention == "any_source" & band == "ALL"]
-    get_c <- function(g, tab = cov_tot) { v <- tab[group == g, change]; if (length(v)) v else 0 }
-    cons_any <- sum_fn(c(get_c("UN", cov_any), get_c("MCD", cov_any), get_c("ESI", cov_any), get_c("MKT", cov_any), get_c("OFF", cov_any), -get_c("DUAL_ESI_MCD", cov_any)))
-    gained_m <- if ("gained_m" %in% names(res$offers$passes)) res$offers$passes[.N, gained_m] else 0
-    lc <- eo_ledger_components(res)
-    po_ok <- if (!is.null(res$public_option)) isTRUE(res$public_option$converged) && !isTRUE(res$public_option$any_cap_hit) else !isTRUE(res$premiums$any_cap_hit)
-    row_i <- data.table::data.table(
-      year = t, s = if (is_scalar_r) 1 - r_base^t else NA_real_, node_type = "solved",
-      d_insured_m = -get_c("UN"), d_mkt_m = get_c("MKT"), d_esi_m = get_c("ESI"),
-      d_mcd_m = get_c("MCD"), d_off_m = get_c("OFF"),
-      offers_lost_m = res$offers$offers_lost_m, offers_gained_m = gained_m,
-      bench_pct = res$premiums$bench_pct,
-      ptc_B = lc$ptc_B, mcd_fed_B = lc$mcd_fed_B, esi_excl_B = lc$esi_excl_B,
-      bhp_1332_B = lc$bhp_1332_B, po_net_B = lc$po_net_B, fmap100_B = lc$fmap100_B,
-      net_fed_B = lc$net_fed_B,
-      outer_gap = res$offers$outer_gap, outer_passes = nrow(res$offers$passes),
-      outer_converged = isTRUE(res$offers$outer_converged),
-      inner_health_ok = po_ok,
-      prem_resid = if (!is.null(res$premiums$prem_resid)) as.numeric(res$premiums$prem_resid) else NA_real_,
-      prem_discontinuous = isTRUE(res$premiums$prem_discontinuous),
-      prem_jump_width = if (!is.null(res$premiums$prem_jump_width)) as.numeric(res$premiums$prem_jump_width) else NA_real_,
-      cov_cons_m = sum_fn(cov_tot$change), cov_cons_any_m = cons_any,
-      ledger_resid_B = lc$ledger_resid_B,
-      elapsed_s = el
-    )
-    node_rows[[i]] <- row_i
-    if (!is.null(save_dir)) {
-      saveRDS(list(node = t, res = res, row = row_i), file.path(save_dir, sprintf("%s_optb_y%d.rds", tag, t)))
-      data.table::fwrite(data.table::rbindlist(node_rows[seq_len(i)]), file.path(save_dir, sprintf("%s_optb_nodes_partial.csv", tag)))
-    }
-  }
-  nd <- data.table::rbindlist(node_rows)
-  interp_cols <- c("d_insured_m", "d_mkt_m", "d_esi_m", "d_mcd_m", "d_off_m",
-                   "offers_lost_m", "offers_gained_m", "bench_pct",
-                   "ptc_B", "mcd_fed_B", "esi_excl_B", "bhp_1332_B", "po_net_B", "fmap100_B", "net_fed_B")
-  solved_checks <- list(
-    all_finite = all(vapply(interp_cols, function(cl) all(is.finite(nd[[cl]])), logical(1))),
-    outer_converged = all(nd$outer_converged %in% TRUE),
-    inner_health_ok = all(nd$inner_health_ok %in% TRUE),
-    no_prem_jump = !any(nd$prem_discontinuous %in% TRUE),
-    cov_cons_1e12 = all(is.finite(nd$cov_cons_m) & abs(nd$cov_cons_m) < 1e-12),
-    cov_cons_any_1e12 = all(is.finite(nd$cov_cons_any_m) & abs(nd$cov_cons_any_m) < 1e-12),
-    ledger_resid_1e9 = all(is.finite(nd$ledger_resid_B) & abs(nd$ledger_resid_B) < 1e-9)
-  )
-  if (!is_scalar_r) {
-    return(list(nodes = node_res, node_table = nd, summary = nd, interpolated = FALSE, oos_r0 = NULL,
-                checks_pass = all(unlist(solved_checks)), check_details = solved_checks))
-  }
-  s_nodes <- 1 - r_base^nodes
-  yrs <- seq_len(years); s_all <- 1 - r_base^yrs
-  W <- lagrange_quad_weights(s_nodes, s_all)
-  M <- as.matrix(nd[, interp_cols, with = FALSE])
-  out_mat <- W %*% M
-  sm <- data.table::data.table(year = yrs, s = s_all,
-                               node_type = ifelse(yrs %in% nodes, "solved", "interpolated_single_target"))
-  for (j in seq_along(interp_cols)) sm[, (interp_cols[j]) := out_mat[, j]]
-  # Exact conservation & ledger identity check on interpolated rows using identical Lagrange weights (no plug)
-  sm[, `:=`(outer_gap = NA_real_, outer_passes = NA_integer_, outer_converged = NA, inner_health_ok = NA,
-            prem_resid = NA_real_, prem_discontinuous = NA, prem_jump_width = NA_real_,
-            cov_cons_m = -d_insured_m + d_mkt_m + d_esi_m + d_mcd_m + d_off_m,
-            cov_cons_any_m = NA_real_,
-            ledger_resid_B = net_fed_B - (ptc_B + mcd_fed_B + esi_excl_B + bhp_1332_B + po_net_B + fmap100_B),
-            elapsed_s = NA_real_)]
-  for (i in seq_along(nodes)) {
-    k <- which(sm$year == nodes[i])
-    sm[k, `:=`(outer_gap = nd$outer_gap[i], outer_passes = nd$outer_passes[i],
-               outer_converged = nd$outer_converged[i], inner_health_ok = nd$inner_health_ok[i],
-               prem_resid = nd$prem_resid[i], prem_discontinuous = nd$prem_discontinuous[i],
-               prem_jump_width = nd$prem_jump_width[i],
-               cov_cons_m = nd$cov_cons_m[i], cov_cons_any_m = nd$cov_cons_any_m[i],
-               ledger_resid_B = nd$ledger_resid_B[i], elapsed_s = nd$elapsed_s[i])]
-  }
-  interp_checks <- list(
-    interp_cov_cons_1e11 = all(is.finite(sm$cov_cons_m) & abs(sm$cov_cons_m) < 1e-11),
-    interp_ledger_resid_1e9 = all(is.finite(sm$ledger_resid_B) & abs(sm$ledger_resid_B) < 1e-9)
-  )
-  all_checks <- c(solved_checks, interp_checks)
-  oos_r0 <- NULL
-  if (!is.null(r0_ref)) {
-    w1 <- lagrange_quad_weights(s_nodes, 1)
-    pred_s1 <- drop(w1 %*% M)
-    names(pred_s1) <- interp_cols
-    oos_r0 <- data.table::data.table(
-      metric = c("offers_lost_m", "d_insured_m", "d_esi_m", "bench_pct", "net_fed_B"),
-      quad_at_s1 = unname(pred_s1[c("offers_lost_m", "d_insured_m", "d_esi_m", "bench_pct", "net_fed_B")]),
-      actual_r0 = c(r0_ref$offers_lost_m, r0_ref$d_insured_m, r0_ref$d_esi_m, r0_ref$bench_pct, r0_ref$net_fed_B)
-    )
-    oos_r0[, diff := quad_at_s1 - actual_r0]
-  }
-  list(nodes = node_res, node_table = nd, summary = sm[], interpolated = TRUE, s_nodes = s_nodes, oos_r0 = oos_r0,
-       checks_pass = all(unlist(all_checks)), check_details = all_checks)
-}

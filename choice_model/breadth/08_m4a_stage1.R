@@ -1,6 +1,6 @@
 # choice_model/breadth/08_m4a_stage1.R: Medicare for America stage 1, full population. Accounting check, NOT A SCORE. Stops if people or dollars don't add up.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/breadth/08_m4a_stage1.R
-source("choice_model/breadth/common.R"); bc <- breadth_base(); S <- bc$S; F <- bc$F; b <- bc$base_eval; ok <- function(x, m) { if (!isTRUE(x)) stop("FAILED: ", m, call. = FALSE); cat("ok:", m, "\n") }
+source("choice_model/breadth/common.R"); bc <- policy_base(); S <- bc$S; F <- bc$F; b <- bc$base_eval; ok <- function(x, m) { if (!isTRUE(x)) stop("FAILED: ", m, call. = FALSE); cat("ok:", m, "\n") }
 x <- m4a_people(bc); p <- readRDS(bc$p_file); col <- function(y) y[, sapply(.SD, sum) / 1e6, .SDcols = intersect(c(M4A_PLACES, "PUB"), names(y))]
 ok(nrow(x) == p[A_AGE <= 64, .N] && abs(sum(x$w) - p[A_AGE <= 64, sum(wgt)]) < 1, sprintf("all %.2fM people under 65 are here once", sum(x$w) / 1e6)); ok(m4a_gap(x) < 1e-6, "before: each person's places sum to their weight")
 # The modeled part must equal the model's own coverage table (held-constant people are not in it).

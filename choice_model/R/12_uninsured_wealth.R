@@ -14,13 +14,13 @@
 # prm$wealth_file sets the file (path relative to the project root); no environment read.
 # =============================================================================
 
-cm_wealth_file <- function(f = "data/processed/base_file/asec2026_hiu_wealth_v4.rds") {
+cm_wealth_file <- function(f = "data/processed/base_file/asec2026_hiu_wealth_v5.rds") {
   if (!file.exists(f)) stop("Wealth file ", f, " not found: run Rscript base_file/run_wealth_impute.R", call. = FALSE)
   f
 }
 
 # Adds liq and networth (by reference) to a data.table carrying hiu_id.
-cm_attach_wealth <- function(x, file = "data/processed/base_file/asec2026_hiu_wealth_v4.rds") {
+cm_attach_wealth <- function(x, file = "data/processed/base_file/asec2026_hiu_wealth_v5.rds") {
   w <- readRDS(cm_wealth_file(file))
   i <- match(x$hiu_id, w$hiu_id)
   if (anyNA(i)) stop(sprintf("%d units have no imputed wealth (base file and wealth file out of step).", sum(is.na(i))), call. = FALSE)

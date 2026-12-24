@@ -1,45 +1,34 @@
 # =============================================================================
 # run_projection.R
-# Projection years 2026-2036 (session 12; design in choice_model/README.md,
-# "Projection years 2027-2036"; functions in R/13_projection.R).
+# Projection years 2026-2036. Functions are in R/13_projection.R; the method is in docs/methods.md.
 #
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R <mode> <years> [scenarios] [tag] [options]
 #
 # mode:      drift   - no year-specific alignment (structural path)
 #            aligned - year constants on Medicaid and marketplace shifters so
 #                      the baseline's under-65 changes since 2026 match CBO's
-#                      February 2026 baseline (D18)
+#                      February 2026 baseline
 #            profile - one year, timing of every step (aligned)
 # years:     2027 | 2027:2030 | 2027,2031,2036
 # scenarios: comma list of baseline, perm_hh, perm_offers, s3385_offers, grid_low, grid_mid (grid arms only when named)
 #            (default: all; s3385_offers runs only in 2026-2028, enhanced
 #            credits; from 2029 S. 3385 is current law, so its static effect is 0)
-# options (NewPath Phase 1: no environment variables are read; every setting is an explicit argument):
-#   --align=MCD,MKT     aligned groups (aligned mode; default MCD,MKT; single groups isolate each constant's effect)
-#   --parts=pop,price,income   drift decomposition (cm_params proj_parts, R/13_projection.R)
-#   --fixprem           also report the insured effect at the BASELINE premium factors (input to the transition layer)
-#   --ledger            also report Medicaid/CHIP and employer-exclusion lines and net federal cost per policy (nominal; R/18_ledger.R)
-#   --esi_path=jct|model  employer premium growth in the ledger: JCT exclusion value per enrollee (default) or the model's own premium path H_t
-#   --persist           gradual employer response: each worker's offer moves from last year's position toward the new long-run one, at the
-#                       config's offer_persistence_r. Years must be consecutive; the first is the policy's first year. perm_offers only.
-#   --decomp=<year>     with po scenarios and --ledger: PTC decomposition (steps a-d, both orders) of the no-offer arms in that year (po_decomp_* rows; R/28 po_decompose)
-#   --set=name=value,name=value   cm_params() overrides, validated (unknown names are an error); a vector value is
-#                       separated by semicolons (--set=proj_parts=pop;price). Example (a sensitivity, not a calibration):
-#                       --set=budget_frac=0.5,log_cons_floor=2000
-#   --preset=v02        parameter preset (default v02; overrides the preset of --config)
-#   --fast=1|0          1 (default): proj_build() reuses the 2026 moments scaled by r_t, with the uninsured piece exact
-#                       (R/13b_projection_fast.R); 0: full rebuild every year.
-#                       The path that ran is written per year as measures fast_singles / fast_families (1 = fast) in the CSV
-#                       and in the progress file, with any fallback reason.
-#   --config=<path>     REQUIRED: path to a locked config file (e.g. choice_model/config/v0310_literature.R); --set values go on top.
-#   --trace-offers      log timing and convergence for the employer-offer passes.
-# PTC FIGURE (CHANGE IN MEANING, NewPath Phase 1): the headline credit outlay is now proj_ptc_full()
-# (R/14_ptc_full.R), written as ptc_full_outlay_*_b and d_ptc_full_*_b. It includes the worker-ESI plus
-# marketplace alternatives (SM1*, SM2*) and the offer-dropped states. Base-year enhanced-credit change:
-# about $49.8B a year with proj_ptc_full() against about $37.0B with proj_ptc(). proj_ptc() is still
-# computed and written, but under the explicit names ptc_ownmkt_only_outlay_*_b and d_ptc_ownmkt_only_*_b:
-# it is the own-marketplace-alternatives-only figure and excludes SM1/SM2 and offer-dropped states, so it
-# understates the cost. Files written before this change carry it as ptc_outlay_nominal_b / d_ptc_nominal_b.
+# options (no environment variables are read):
+#   --employers=full|gradual   the whole long-run employer response every year (default), or gradual adjustment from the policy's first year.
+#                       "gradual" needs consecutive years starting with the policy's first year, and scores perm_offers only.
+#   --no-ledger         skip the federal budget lines (Medicaid/CHIP, employer tax exclusion, net federal cost; nominal, R/18_ledger.R)
+#   --esi_path=model|jct   employer premium growth in those lines: the model's own premium path (default) or JCT's exclusion value per enrollee
+#   --set=name=value,name=value   change any setting in choice_model/settings.R; a vector value is separated by semicolons
+#                       (--set=proj_parts=pop;price). Two solver tolerances are looser here than in settings.R, because 2033 has no exact
+#                       solution at the tighter ones: prem_joint_stall_tol = 1e-4 and offer_outer_tol = 5e-4.
+#   --align=MCD,MKT     aligned groups (aligned mode)
+#   --parts=pop,price,income   which changes over time to include (proj_parts)
+#   --fixprem           also report the insured effect at the baseline premiums
+#   --po=name=value,... --po_start=2028   public option settings (po_config(), R/28_public_option.R) and first year, for the po scenarios
+#   --decomp=<year>     with po scenarios: split the change in premium credits into steps, in that year
+#   --trace-offers      log timing and convergence of the employer-offer passes
+# Premium credits: ptc_full_* is the whole cost and the one to use. ptc_ownmkt_only_* leaves out families that split between a worker's
+# employer plan and the Marketplace, and people whose employer drops coverage, so it understates the cost.
 # Writes choice_model/output/projection_<mode>_<tag>.csv (long, appended year
 # by year) and a progress file choice_model/output/projection_<mode>_<tag>.progress.
 # =============================================================================
@@ -50,9 +39,8 @@ for (f in sort(list.files(file.path(root, "choice_model/R"), pattern = "^[0-9].*
 a_all <- commandArgs(trailingOnly = TRUE)
 opts <- a_all[startsWith(a_all, "--")]; a <- a_all[!startsWith(a_all, "--")]
 opt <- function(key, default = NULL) { h <- opts[startsWith(opts, paste0("--", key, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else default }
-unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "preset", "config", "fast",
-                                                              "sched", "vintage", "hgrowth", "align_source", "ledger", "po", "po_start", "decomp",
-                                                              "trace-offers", "esi_path", "persist"))
+unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "employers", "no-ledger",
+                                                              "po", "po_start", "decomp", "trace-offers", "esi_path"))
 if (length(unknown_opts)) stop("Unknown option(s): ", paste(unknown_opts, collapse = ", "), call. = FALSE)
 # --set=a=1,b=x;y -> list(a = 1, b = c("x", "y")); values typed by utils::type.convert (numbers, TRUE/FALSE, else text).
 parse_set <- function(x) {
@@ -62,11 +50,10 @@ parse_set <- function(x) {
   stats::setNames(lapply(kv, function(z) utils::type.convert(strsplit(z[2], ";", fixed = TRUE)[[1]], as.is = TRUE)), vapply(kv, `[`, "", 1))
 }
 # --po=name=value,...: po_config() arguments for the po scenarios (po, po_enh, po_offers, po_enh_offers; R/28_public_option.R), active from --po_start (default 2028).
-# The public rate-growth path enters through years_since = year - po_start (po_pi_rate). Not a reported score without pre-registration.
+# The public rate-growth path enters through years_since = year - po_start (po_pi_rate).
 po_args <- parse_set(opt("po")); po_start <- as.integer(opt("po_start", "2028"))
-mode <- if (length(a) >= 1) a[1] else "drift"   # v0.2.5: statutory drift by default; "profile"/"aligned" (CBO alignment) are opt-in diagnostics
-if (length(a) > 4L) stop("run_projection.R: unexpected extra positional argument(s): ", paste(a[5:length(a)], collapse = " "),
-                         ". Pass config files via --config=<path>.", call. = FALSE)
+mode <- if (length(a) >= 1) a[1] else "drift"   # statutory drift by default; "profile"/"aligned" (CBO alignment) are opt-in diagnostics
+if (length(a) > 4L) stop("run_projection.R: unexpected extra positional argument(s): ", paste(a[5:length(a)], collapse = " "), call. = FALSE)
 stopifnot(mode %in% c("drift", "aligned", "profile"))
 years <- if (length(a) >= 2) eval(parse(text = paste0("c(", a[2], ")"))) else 2030L
 scen <- if (length(a) >= 3 && a[3] != "all") strsplit(a[3], ",")[[1]] else c("baseline", "perm_hh", "perm_offers", "s3385_offers")
@@ -84,42 +71,23 @@ timing <- list()
 timed <- function(label, expr) { t0 <- tick(); v <- force(expr); timing[[label]] <<- tick() - t0; prog("  %-28s %6.1f s", label, timing[[label]]); v }
 
 # ---- Base year: calibrate once ---------------------------------------------------------------
-set_ov <- parse_set(opt("set"))
+set_ov <- utils::modifyList(list(prem_joint_stall_tol = 1e-4, offer_outer_tol = 5e-4), parse_set(opt("set")), keep.null = TRUE)
 if (!is.null(opt("parts"))) set_ov$proj_parts <- strsplit(opt("parts"), ",")[[1]]
-cfg_path <- opt("config")
-if (is.null(cfg_path) || !nzchar(cfg_path)) {
-  stop("run_projection.R requires --config=<path> (e.g. --config=choice_model/config/v0310_literature.R). --preset alone does not satisfy --config.", call. = FALSE)
-}
-cfg <- cm_read_config(cfg_path)
-cfg_ov <- cfg$overrides; for (n in names(set_ov)) cfg_ov[n] <- list(set_ov[[n]])
-prm <- do.call(cm_params, c(list(preset = opt("preset", cfg$preset)), cfg_ov)); sch <- applicable_pct_schedules()
-persist_on <- "--persist" %in% opts
-if (persist_on && (is.null(prm$offer_persistence_r) || !identical(as.integer(diff(years)), rep(1L, length(years) - 1L)) ||
-                   !identical(intersect(scen, c("s3385_offers", "grid_low", "grid_mid", "po_offers", "po_enh_offers")), character(0))))
-  stop("--persist needs a config with offer_persistence_r, consecutive years and no offer scenario but perm_offers.", call. = FALSE)
-if (persist_on && years[1] != 2026L) message("WARNING: --persist treats ", years[1], " as the policy's first year, so employers have only begun to respond. To score a policy that starts in 2026, run from 2026.")
-if (!persist_on && !is.null(prm$offer_persistence_r) && any(grepl("offers|grid", scen)))
-  stop("This config has offer_persistence_r: add --persist, or every year would be scored as the policy's first year.", call. = FALSE)
-# Vintage-test options (2026-12-08; all default OFF, so the default run is unchanged):
-#   --sched=cbo2024       current-law schedule = CBO June 2024 path (60437 Table 1): the 2026 schedule from cbo2024_current_law()
-#                         in calibration, and a_t = cbo2024_index(t) / cbo2024_index(2026) in place of the statutory indexing.
-#                         Set --set=affordability_pct=<9.5 x cbo2024_index(2026)> beside it.
-#   --vintage=<macro>     macro forecast vintage for I, P (default b251028i); --hgrowth=<column> premium path H from a growth
-#                         column of pgm_r/output/baseline_2026/headline_premium_growth.csv (e.g. growth_b2025_pct).
-#   --align_source=60039  aligned-mode targets from CBO's June 2024 marketplace path (needs --align=MKT).
-sched_opt <- opt("sched", "statute"); stopifnot(sched_opt %in% c("statute", "cbo2024"))
-if (sched_opt == "cbo2024") sch$current_law_2026 <- cbo2024_current_law(2026L)
-align_src <- opt("align_source", "62539"); stopifnot(align_src %in% c("62539", "60039"))
-if (!is.null(opt("config"))) prog("config file %s", opt("config"))
-if (length(cfg_ov)) prog("cm_params overrides: %s", paste(names(cfg_ov), vapply(cfg_ov, paste, "", collapse = ";"), sep = "=", collapse = ", "))
+employers <- opt("employers", "full"); stopifnot(employers %in% c("full", "gradual"))
+persist_on <- employers == "gradual"
+prm <- do.call(cm_params, c(list(employer_response = employers), set_ov)); sch <- applicable_pct_schedules()
+if (persist_on && (!identical(as.integer(diff(years)), rep(1L, length(years) - 1L)) ||
+                   length(intersect(scen, c("s3385_offers", "grid_low", "grid_mid", "po_offers", "po_enh_offers")))))
+  stop("--employers=gradual needs consecutive years, and perm_offers is the only offer scenario it can score.", call. = FALSE)
+if (persist_on && years[1] != 2026L) message("WARNING: --employers=gradual treats ", years[1], " as the policy's first year, so employers have only begun to respond. To score a policy that starts in 2026, run from 2026.")
+prog("employers %s; settings changed: %s", employers, paste(names(set_ov), vapply(set_ov, paste, "", collapse = ";"), sep = "=", collapse = ", "))
 format_kappa <- function(mode) {
   k <- eo_kappa(prm, mode)
   if (length(k) == 1L) return(format(k, digits = 4))
   paste(paste(names(k), format(k, digits = 4), sep = "="), collapse = ",")
 }
-prog("mode %s, years %s, scenarios %s; utility %s, beta %s, theta %.3f, kappa %s / %s, silver_load %s, real_plans %s, prem_scale %.3f, spend_scale %.4f",
-     mode, paste(years, collapse = ","), paste(scen, collapse = ","), prm$utility_form,
-     if (identical(prm$utility_form, "2021")) cm_beta_label(prm) else format(prm$beta, digits = 4),
+prog("mode %s, years %s, scenarios %s; %s, theta %.3f, kappa %s / %s, silver_load %s, real_plans %s, prem_scale %.3f, spend_scale %.4f",
+     mode, paste(years, collapse = ","), paste(scen, collapse = ","), cm_beta_label(prm),
      prm$un_debt_theta, format_kappa("perm"), format_kappa("temp"), prm$silver_load, prm$real_plans, prm$prem_scale, prm$spend_scale)
 p26 <- readRDS(cm_base_file(root, prm$base_file))
 # P.L. 119-21 sec. 71301 (default OFF): impute the barred group once; proj_inputs() applies it in years >= ptc_bar_71301_from,
@@ -136,53 +104,35 @@ setup <- timed("setup_2026", {
   F26 <- setup_families(p26, prm, sch$current_law_2026, plans26)
   TRUE })
 S26$cal0 <- S26$cal; F26$cal0 <- F26$cal
-# One-off 2026 decomposition for the fast projection path, computed here while only the 2026 objects are in memory.
-fast <- !identical(opt("fast", "1"), "0")
-hom <- if (fast && !length(proj_hom_static_ok(list(prm = prm, prm26 = prm, ix = list(r = 1))))) {
-  timed("hom_prepare", proj_hom_prepare(S26, F26, prm))
-} else NULL
 b26 <- eval_both(S26, F26, prm, sch$current_law_2026, 1)
 R0 <- b26$R
 b0 <- if (isTRUE(prm$silver_load)) silver_components(S26, F26, b26) else NULL
 held26 <- proj_held(S26, F26)
 tot26 <- proj_modeled(b26) + held26[c("ESI", "MCD", "MKT", "OFF", "UN")]
-ix <- if (is.null(opt("vintage")) && is.null(opt("hgrowth"))) proj_indices(root) else
-  proj_indices(root, vintage = opt("vintage", "b251028i"), h_growth_col = opt("hgrowth", NULL))
-if (sched_opt == "cbo2024") ix[, a := cbo2024_index(year) / cbo2024_index(2026)]
+ix <- proj_indices(root)
 pop <- proj_pop_ratios(root)
-cbo <- if (align_src == "62539") proj_cbo_baseline(file.path(root, "targets/coverage_targets_long.csv")) else
-  proj_cbo_baseline_60039(file.path(root, "references/baselines/2024-06_cbo_60039/cbo_2024-06_marketplace_coverage_and_ptc_outlays.csv"))
-if (sched_opt != "statute" || align_src != "62539" || !is.null(opt("vintage")) || !is.null(opt("hgrowth")))
-  prog("vintage options: sched %s, macro %s, H %s, alignment source %s", sched_opt, opt("vintage", "b251028i"), opt("hgrowth", "level_b2026"), align_src)
+cbo <- proj_cbo_baseline(file.path(root, "targets/coverage_targets_long.csv"))
 prog("2026 base: R0 %.4f; modeled + held under 65: ESI %.2f MCD %.2f MKT %.2f OFF %.2f UN %.2f (M)", R0,
      tot26[["ESI"]], tot26[["MCD"]], tot26[["MKT"]], tot26[["OFF"]], tot26[["UN"]])
 
 groups <- c("ESI", "MCD", "MKT", "OFF", "UN")
-# --align (aligned mode): which groups get year constants; default MCD,MKT (D18j).
+# --align (aligned mode): which groups get year constants; default MCD,MKT.
 # Single groups isolate each constant's effect.
 align_groups <- strsplit(opt("align", "MCD,MKT"), ",")[[1]]
 stopifnot(all(align_groups %in% c("MCD", "MKT", "ESI", "OFF")))
-if (align_src == "60039" && !identical(align_groups, "MKT")) stop("--align_source=60039 has a marketplace path only: use --align=MKT.", call. = FALSE)
 rows <- function(yr, scenario, tot, extra) {
   data.table(year = yr, mode = mode, scenario = scenario,
              measure = c(paste0("level_", groups), names(extra)), value = c(unname(tot[groups]), unname(unlist(extra))))
 }
 
-offer_state <- list()   # --persist: last year's offer state by scenario
+offer_state <- list()   # gradual employers: last year's offer state by scenario
 for (yr in years) {
   t_year <- tick()
   prog("== %d", yr)
   ixy <- ix[year == yr]
   inp <- timed("inputs", proj_inputs(p26, prm, sch, ixy, pop))
   po_on <- any(grepl("^po", scen)) && yr >= po_start
-  if (po_on) inp$po <- TRUE            # 13b guard: the fast path refuses public-option years (proj_hom_static_ok)
-  # Collect proj_build's fallback warnings so a background run's log shows which path ran (and why a fallback happened).
-  build_warn <- character(0)
-  ob <- timed("build", withCallingHandlers(proj_build(inp, S26, F26, fast = fast, hom = hom),
-                                           warning = function(w) { build_warn <<- c(build_warn, conditionMessage(w)); invokeRestart("muffleWarning") }))
-  prog("  proj_build path: singles %s, families %s%s", if (ob$fast[["singles"]]) "FAST" else "full", if (ob$fast[["families"]]) "FAST" else "full",
-       if (fast && !all(ob$fast)) paste0(" (FALLBACK: ", ob$fast_note, ")") else "")
-  for (w in setdiff(build_warn, ob$fast_note)) prog("  proj_build warning: %s", w)
+  ob <- timed("build", proj_build(inp, S26, F26))
   S <- ob$S; F <- ob$F; prm_t <- inp$prm; cl <- inp$sched$current_law; enh <- inp$sched$enhanced
   held <- proj_held(S, F)
   cst <- c(MCD = 0, MKT = 0, ESI = 0, OFF = 0)[union(c("MCD", "MKT"), align_groups)]
@@ -198,7 +148,7 @@ for (yr in years) {
         for (inner in 1:12) {
           mod <- proj_modeled(e)[align_groups]; gap <- tgt - (mod + held[align_groups])
           if (max(abs(gap)) < 0.005) break
-          cst[align_groups] <- cst[align_groups] + (log(mod + gap) - log(mod)) / (cm_choice_beta(prm_t) * (1 - mod / n_mod))
+          cst[align_groups] <- cst[align_groups] + (log(mod + gap) - log(mod)) / (1 - mod / n_mod)
           al <- proj_align(S, F, cst)
           e <- eval_both(al$S, al$F, prm_t, cl, bl$factors)
         }
@@ -218,10 +168,10 @@ for (yr in years) {
   # Optional insured effect at the BASELINE premium factors (--fixprem), with the scenario's offer drops: the part of the
   # steady-state coverage effect that does not need a premium response (input to the transition layer, R/15_transition.R).
   fixp_on <- "--fixprem" %in% opts
-  # --ledger (default OFF; grid addendum 2026-12-08): Medicaid/CHIP and employer-exclusion lines and net federal cost per policy, nominal $B,
+  # Medicaid/CHIP and employer-exclusion lines and net federal cost per policy, nominal $B,
   # priced at CBO 62539 Tables A-1/A-2 for the year (R/18_ledger.R, ledger_path_lines). Extra rows only.
-  led_on <- "--ledger" %in% opts
-  esi_path <- opt("esi_path", "jct"); stopifnot(esi_path %in% c("jct", "model"))
+  led_on <- !"--no-ledger" %in% opts
+  esi_path <- opt("esi_path", "model"); stopifnot(esi_path %in% c("jct", "model"))
   state_program_base <- if (led_on && isTRUE(prm$ledger_bhp_1332)) ledger_bhp_1332(S, F, bl, bl$factors, cl, yr) else NULL
   V0f <- eo_setup(S, F, prm_t)
   ptcf_b <- proj_ptc_full(S, F, prm_t, V0f, cl, bl$factors)$B
@@ -232,7 +182,6 @@ for (yr in years) {
   Wd <- fm_dual_weights(F$fam); dual_b <- sum(bl$fP * Wd) / 1e6
   out <- rows(yr, "baseline", tot_b, list(
     bench_factor = bl$factors[["S"]], factor_B = bl$factors[["B"]], factor_G = bl$factors[["G"]], R = bl$R,
-    fast_singles = as.numeric(ob$fast[["singles"]]), fast_families = as.numeric(ob$fast[["families"]]),   # 1 = fast path ran
     ptc_full_outlay_nominal_b = ptcf_b * ixy$I, ptc_full_outlay_2026inc_b = ptcf_b,
     ptc_ownmkt_only_outlay_nominal_b = ptc_b * ixy$I, ptc_ownmkt_only_outlay_2026inc_b = ptc_b, pop_u65 = held[["POP"]] + sum(S$d$wgt) / 1e6 + sum(F$fam$mem$wgt) / 1e6,
     held_ESI = held[["ESI"]], held_MCD = held[["MCD"]], align_MCD = cst[["MCD"]], align_MKT = cst[["MKT"]],
@@ -241,7 +190,7 @@ for (yr in years) {
   # t8a: record the ESI and OFF alignment constants only when those groups are aligned (default MCD,MKT output unchanged).
   for (g in intersect(c("ESI", "OFF"), align_groups))
     out <- rbind(out, rows(yr, "baseline", tot_b, setNames(list(cst[[g]]), paste0("align_", g)))[measure == paste0("align_", g)])
-  pair_e <- list(baseline = list(e = bl, e_nd = bl, sched = cl))   # no-option states the po scenarios are reported against (Phase 3; po runs only)
+  pair_e <- list(baseline = list(e = bl, e_nd = bl, sched = cl))   # no-option states the po scenarios are reported against
   # ---- Policies ----
   pol <- function(label, e, fac, extra = list(), dv = NULL, sch_p = enh, Sx = NULL, Fx = NULL, e_nd = NULL) {   # sch_p: the policy schedule (grid arms; default enhanced); S, F: the objects the evaluation ran on (public-option states carry the plan)
     S <- if (is.null(Sx)) S else Sx; F <- if (is.null(Fx)) F else Fx
@@ -290,13 +239,13 @@ for (yr in years) {
   if ("perm_hh" %in% scen) {
     e <- timed("perm_hh", solve_premiums(S, F, prm_t, enh, R0, verbose = FALSE, b0 = b0))
     out <- rbind(out, pol("perm_hh", e, if (is.null(e$factors)) e$phi else e$factors))
-    if (po_on) pair_e[["perm_hh"]] <- list(e = e, e_nd = e, sched = enh)   # no-option pairing of po_enh (Phase 3 reporting only)
+    if (po_on) pair_e[["perm_hh"]] <- list(e = e, e_nd = e, sched = enh)   # no-option pairing of po_enh
   }
   need_eo <- any(c("perm_offers", "s3385_offers", "grid_low", "grid_mid") %in% scen) && (any(c("perm_offers", "grid_low", "grid_mid") %in% scen) || yr <= 2028)
   if (need_eo) {
     eoh <- timed("offer_setup", list(V0 = eo_setup(S, F, prm_t), h = eo_holders(inp$p, S, F, prm_t)))
     gain <- if (isTRUE(prm_t$offer_two_way)) timed("gain_universe", eo_gain_universe(S, F, inp$p, prm_t, ob$plans))
-    run_eo <- function(response, sch_p, st = NULL) {   # st: last year's offer state (--persist)
+    run_eo <- function(response, sch_p, st = NULL) {   # st: last year's offer state (gradual employers)
       e <- eo_scenario(S, F, prm_t, cl, sch_p, R0, eo_kappa(prm_t, response),
                        V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0, gain = gain,
                        verbose = "--trace-offers" %in% opts, P_prev = st$P_prev, P0_override = st$P0)
@@ -340,7 +289,7 @@ for (yr in years) {
     Sr <- Sp; Fr <- Fp                  # the objects the evaluation ran on (the gain universe under offer_two_way), for the reporting rows below
     if (grepl("offers", pn)) {
       eoh <- timed("offer_setup", list(V0 = eo_setup(S, F, prm_t), h = eo_holders(inp$p, S, F, prm_t)))
-      # Step 6 Wave 2: size-specific kappa and, under offer_two_way, the gain universe with the gainers' no-plan base (as score_policy()).
+      # size-specific kappa and, under offer_two_way, the gain universe with the gainers' no-plan base (as score_policy()).
       poi <- timed("po_offer_inputs", proj_po_offer_inputs(Sp, Fp, inp$p, prm_t, ob$plans)); gain_po <- poi$gain
       e <- timed(pn, eo_scenario(Sp, Fp, prm_t, cl, sch_p, R0, poi$kappa, V0 = eoh$V0, h = eoh$h, phi_base = bl$factors, b0 = b0,
                                  base_state = list(S = S, F = F, V0 = eoh$V0), gain = gain_po))   # base WTP on the state WITHOUT the plan

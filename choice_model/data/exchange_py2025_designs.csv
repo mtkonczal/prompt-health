@@ -1,0 +1,7 @@
+plan,D,c1,M,D_cms_enrollment_weighted,M_mean,av_issuer,n_plans,plan_set
+B,6250,0.5,9200,6265,9000,0.638,1413,all on-exchange plans
+S,4650,0.4,8200,4664,8397,0.705,1601,all on-exchange plans
+G,1000,0.25,7800,1022,7686,0.796,1347,all on-exchange plans
+S73,3550,0.4,7000,3563,6804,0.734,1601,all on-exchange plans
+S87,450,0.3,3000,438,2866,0.875,1601,all on-exchange plans
+S94,50,0.25,1500,41,1546,0.944,1601,all on-exchange plans
