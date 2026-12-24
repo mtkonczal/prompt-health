@@ -38,8 +38,6 @@ v0.3.16 added the policy code and the report. v0.3.17 is the cleanup: one settin
 - Supplemental coverage in the Medicare buy-in.
 - When to push to GitHub, and publishing the data files. Mike chose a GitHub Release, `data-v1`, from the files in `data/release/`.
 - Replace two saved Medicare for America stage 3 tables (`m4a_stage3_cases.csv`, `m4a_stage3_stop_rule.csv`). Their "Employee-plus-one tier" row was saved before the engine fix in `6e11bab`. The rerun is in `choice_model/output/m4a_stage3_rerun/`.
-- Whether `references/`, which includes full-text extracts of others' papers, belongs in a public repository.
-- What to do with the untracked `swarm_review/` folder, and about 4 GB of old local data files.
 - There is no `v0.3.18` tag, because that version's `get_data.R` had problems fixed later.
 
 ## Modeling, after v0.3.19

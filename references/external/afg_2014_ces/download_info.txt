@@ -1,5 +1,0 @@
-Primary reference archive (afg_2014_ces)
-Retrieved 2026-12-19.
-
-CES-WP-14-01.pdf | 292389 bytes | SHA-256 5b9073ce47bcdb00cfb662f7bac950b4ce792a1ce2c1fdd539a9b3ae8eadf42b
-https://www2.census.gov/ces/wp/2014/CES-WP-14-01.pdf

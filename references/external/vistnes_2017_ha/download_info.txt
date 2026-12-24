@@ -1,5 +1,0 @@
-Primary reference archive (vistnes_2017_ha)
-Retrieved 2026-12-19.
-
-pubmed_28874491.json | 5696 bytes | SHA-256 319c7df6b3d351a6c7181e6bfe2f69a6c6da13a5311782d4378d8f66723fb6ca
-https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=28874491&retmode=xml

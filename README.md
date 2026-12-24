@@ -62,11 +62,11 @@ Run at most two model processes at once on a 16 GB machine.
 | `results/` | Saved result tables |
 | `report/` | Script and template for the report |
 | `docs/` | Methods, results, policy descriptions, and the evidence behind them |
-| `targets/`, `references/`, `pgm_r/`, `data_pipeline/`, `hisim2_spec/` | CBO targets, source material and supporting code |
+| `targets/`, `pgm_r/`, `data_pipeline/`, `hisim2_spec/` | CBO targets and supporting code. Source documents (`references/`) aren't published |
 | `AGENTS.md` | Working rules and known traps, for people and AI assistants (`CLAUDE.md` points to it) |
 
 Everything removed in 0.3.17 is at the git tag `pre-cleanup`.
 
 ## License
 
-The code and PROMPT's own results are under the [MIT license](LICENSE): use them, change them and share them, and keep the copyright notice. Data and documents from other sources, in `references/`, `targets/`, `CBO/`, `data/` and `choice_model/data/`, keep their own terms. `data/sources.csv` lists the terms for the data. Rebuilding the population files runs PolicyEngine, a separate program with its own license (AGPL).
+The code and PROMPT's own results are under the [MIT license](LICENSE): use them, change them and share them, and keep the copyright notice. Data and documents from other sources, in `targets/`, `CBO/`, `data/` and `choice_model/data/`, keep their own terms. `data/sources.csv` lists the terms for the data. Rebuilding the population files runs PolicyEngine, a separate program with its own license (AGPL).
