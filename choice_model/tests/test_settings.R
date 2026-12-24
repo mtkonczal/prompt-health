@@ -13,13 +13,14 @@ ok(errs(cm_params(employer_response = "gradual", offer_temp_mult = 0.4), "always
 ok(errs(cm_params(employer_response = "slow"), "full"), "an unknown employer response is refused")
 r <- c(lt25 = 0.87, s25_99 = 0.89, s100_999 = 0.92, s1000p = 0.94); rate <- function(x) cm_params(employer_response = "gradual", gradual_employer_rate = x)
 ok(identical(rate(r)$offer_persistence_r, r) && identical(rate(0)$offer_persistence_r, 0), "yearly rates may differ by firm size, and may be 0")
-ok(errs(cm_params(gradual_employer_rate = -1)), "a bad yearly rate is refused even when employers respond fully")
+ok(errs(cm_params(gradual_employer_rate = -1)) && errs(cm_params(gradual_employer_rate = unname(r)), "names"), "a bad yearly rate is refused even when employers respond fully")
 ok(errs(rate(-0.01)) && errs(rate(1)) && errs(rate(r[1:2])) && errs(rate(stats::setNames(r, letters[1:4]))), "rates outside [0, 1), or for the wrong sizes, are refused")
 
 # ---- Policies are off, and nothing is hidden ----
 ok(!p$mbi_on && is.null(p$mandate) && identical(p$po_employer_access, "none") && p$pl119_71303_cost == 0 && p$pl119_71304_friction == 0 &&
    is.na(p$pl119_71302_repeal_from) && is.na(p$ptc_bar_71301_from), "optional policies and switches are off")
-ok(all(file.exists(p$base_file, p$wealth_file, p$synthetic_firms_file)), "the population files named in settings.R exist")
+pop <- c(p$base_file, p$wealth_file, p$synthetic_firms_file); have <- file.exists(pop)
+if (!any(have)) cat("skipped: the population files aren't here yet (Rscript get_data.R small)\n") else ok(length(pop) == 3L && all(have), "the population files named in settings.R exist")
 code <- unlist(lapply(list.files("choice_model/R", "[.]R$", full.names = TRUE), function(f) sub("#.*$", "", readLines(f, warn = FALSE))))
 ok(!any(grepl("options\\s*\\(\\s*hisim|Sys[.]getenv", code)), "the engine reads no environment variables or global options")
 ok(!any(grepl("system2?\\([^)]*git", code)), "the engine doesn't call git")

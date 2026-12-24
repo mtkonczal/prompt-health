@@ -32,6 +32,7 @@ cm_params <- function(...) {
     stop("cm_params(): employer_response must be \"full\" or \"gradual\".", call. = FALSE)
   gr <- prm$gradual_employer_rate
   if (!is.numeric(gr) || !length(gr) %in% c(1L, 4L) || anyNA(gr) || any(gr < 0 | gr >= 1)) stop("cm_params(): gradual_employer_rate must be in [0, 1): one rate, or one for each firm size.", call. = FALSE)
+  if (length(gr) == 4L && !setequal(names(gr), c("lt25", "s25_99", "s100_999", "s1000p"))) stop("cm_params(): a gradual_employer_rate for each firm size needs the names lt25, s25_99, s100_999 and s1000p.", call. = FALSE)
   prm["offer_persistence_r"] <- list(NULL)
   if (prm$employer_response == "gradual") {
     if ("offer_temp_mult" %in% names(ov)) stop("cm_params(): offer_temp_mult is always 1 with employer_response = \"gradual\".", call. = FALSE)

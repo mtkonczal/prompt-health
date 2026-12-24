@@ -13,7 +13,7 @@ PROMPT is a microsimulation of health insurance coverage for the U.S. population
 
 Its architecture follows CBO's HISIM2 (the 2019 code release and the 2021 specification described in `hisim2_spec/`). It departs from HISIM2 in data, in several structural choices, and above all in calibration: no behavioral parameter is fit to a CBO policy score (Section 12).
 
-**Framing.** Each scored policy is a comparison of two steady states in one year. The base year is 2026, calibrated once to observed coverage. A policy changes premiums, credits, eligibility, or offers; the model re-solves choices, premiums, and offers to a new equilibrium; the score is scenario minus base. There is no dynamics within the scored year, no enrollment inertia, and no lagged premium setting. The one exception is employers, who can be made to adjust gradually (Section 8.6). An older transition layer (`15_transition.R`) is disabled: its parameters were fit to a CBO path, so they were set to `NA`, and `transition = TRUE` stops.
+**Framing.** Each scored policy is a comparison of two steady states in one year. The base year is 2026, calibrated once to observed coverage. A policy changes premiums, credits, eligibility, or offers; the model re-solves choices, premiums, and offers to a new equilibrium; the score is scenario minus base. There is no dynamics within the scored year, no enrollment inertia, and no lagged premium setting. The one exception is employers, who can be made to adjust gradually (Section 8.6).
 
 **Units.**
 - Dollars are annual 2026 dollars. In projection years the model works in 2026 income-equivalent dollars, but the ten-year budget results are reported in each year's current dollars (Section 11).

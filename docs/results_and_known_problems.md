@@ -9,7 +9,7 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_projection.R aligned 2026:2036 baseline,perm_offers gradual --employers=gradual
 ```
 
-The gradual path must start in 2026. Projections use slightly looser solver limits than one-year scores, because 2033 has no exact solution at the tighter ones. `choice_model/comparisons/ten_year_tables.R` turns the output into the saved tables.
+The gradual path must start in 2026. Projections use slightly looser solver limits than one-year scores, because 2033 has no exact solution at the tighter ones. `choice_model/comparisons/ten_year_tables.R` turns the output into the saved tables, which it writes to `results/v0315_stage4/` unless you add `--out=FOLDER`.
 
 ## What the last refit changed (0.3.10 to 0.3.15)
 
@@ -20,7 +20,7 @@ The gradual path must start in 2026. Projections use slightly looser solver limi
 
 ## Results that can be cited
 
-One year, 2026 dollars, full long-run response:
+One year, 2026 dollars. Employers respond fully to the permanent policies and partly to the temporary one:
 
 | | Insured (M) | Net federal cost ($B) |
 |---|---:|---:|

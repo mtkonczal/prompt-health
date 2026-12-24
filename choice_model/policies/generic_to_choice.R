@@ -23,7 +23,7 @@ bc <- policy_base(); r_year <- cm_gradual_rate()
 stopifnot(length(r_year) == 1L, r_year > 0, r_year < 1, !po_esi_on(bc$prm))
 for (i in seq_len(nrow(todo))) {
   x <- todo[i]; b <- bc; t0 <- proc.time()[["elapsed"]]
-  if (startsWith(x$offers, "y")) b$prm$offer_persistence_r <- r_year^as.integer(sub("y", "", x$offers))
+  if (startsWith(x$offers, "y")) b$prm <- policy_employers(b$prm, sub("y", "year", x$offers))
   po <- po_config(rates = if (x$design == "choice") "rates_100_100" else "rates_125_110", rho = x$rho, lambda = x$lambda, off_exchange = x$design == "generic")
   res <- tryCatch(score_policy(b, list(label = x$design, sched_scen = sch$current_law_2026, po = po, offers = list(mode = if (x$offers == "fixed") "none" else "perm")), include = c("state", "eval")),
                   error = function(e) { cat("FAILED ", x$file, ": ", conditionMessage(e), "\n", sep = ""); NULL })

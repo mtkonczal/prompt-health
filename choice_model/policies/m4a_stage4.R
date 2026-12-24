@@ -1,7 +1,7 @@
 # choice_model/policies/m4a_stage4.R: Medicare for America, stage 4: whole firms checked against published offers, eligibility, coverage and payroll by firm size. NOT A SCORE.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/policies/m4a_stage4.R
 suppressPackageStartupMessages(library(data.table)); setDTthreads(1L)
-for (f in list.files("choice_model/R", "\\.R$", full.names = TRUE)) source(f)
+for (f in sort(list.files("choice_model/R", "^[0-9].*[.]R$", full.names = TRUE))) source(f)
 t0 <- proc.time()[["elapsed"]]; tick <- function(m) cat(sprintf("[%s: %.0fs]\n", m, proc.time()[["elapsed"]] - t0))
 p <- as.data.table(readRDS("data/processed/base_file/asec2026_persons_v6_areas.rds")); x <- fread("data/raw/census_asec/asec2026_2026-11-24/csv/pppub26.csv", select = c("PH_SEQ", "A_LINENO", "LJCW", "ERN_VAL", "WEMIND"))
 w <- m4a_workers(p, x, growth = M4A_WAGE_GROWTH); tick("workers"); R <- m4a_firm_rho(w); tick("rho"); f <- m4a_firm_draw(w, R$rho); tg <- m4a_firm_targets(); ic <- tg$ic
