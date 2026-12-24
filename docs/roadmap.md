@@ -30,13 +30,17 @@ v0.3.16 added the policy code and the report. v0.3.17 is the cleanup: one settin
 
 ## v0.3.19: ready for someone else's AI
 
-`check_setup.R`, a first-time section in `AGENTS.md`, sample results with times and memory, a guide to adding a policy, and an MIT license. The test is to give an AI that hasn't seen the project a fresh copy, and have it set up, reproduce a score, explain it and run a variation.
+`check_setup.R`, a first-time section in `AGENTS.md`, sample results with times and memory, a guide to adding a policy, and an MIT license. Done December 24, 2026, and tagged locally as `v0.3.19`. The test was to give an AI that hasn't seen the project a fresh copy, and have it set up, reproduce a score, explain it and run a variation.
 
 ## Waiting on Mike
 
 - Accept or reject the Medicare for America stage 4 miss: coverage at offering firms with 1,000 or more workers is 5.2 points high.
 - Supplemental coverage in the Medicare buy-in.
-- When to push to GitHub, and publishing the data files. Mike chose a GitHub Release.
+- When to push to GitHub, and publishing the data files. Mike chose a GitHub Release, `data-v1`, from the files in `data/release/`.
+- Replace two saved Medicare for America stage 3 tables (`m4a_stage3_cases.csv`, `m4a_stage3_stop_rule.csv`). Their "Employee-plus-one tier" row was saved before the engine fix in `6e11bab`. The rerun is in `choice_model/output/m4a_stage3_rerun/`.
+- Whether `references/`, which includes full-text extracts of others' papers, belongs in a public repository.
+- What to do with the untracked `swarm_review/` folder, and about 4 GB of old local data files.
+- There is no `v0.3.18` tag, because that version's `get_data.R` had problems fixed later.
 
 ## Modeling, after v0.3.19
 
