@@ -54,30 +54,33 @@ ok(identical(fm_epo_segment(sg), c(1, 0, 0)), "fm_epo_segment (S_M): a public ch
 ok(identical(fm_epo_segment(sg, "covariate"), c(1, 1, 0)), "fm_epo_segment (S_C): offer + split_ok + public child, NOT conditioned on observed kid coverage")
 ok(is.null(fm_dual_arg(list(dual = NULL), tcd$ND)) && identical(fm_dual_arg(list(dual = list(g = 1, cells = "a", dtype = "mcd")), 5)$dtype, "mcd"), "fm_dual_arg: NULL when off, carries ND and dtype when on")
 
-# ---- Part 2: base calibrations ---------------------------------------------------------------------------------------------------
-root <- normalizePath("."); p <- readRDS(cm_base_file(root)); sch <- applicable_pct_schedules()
-plans <- build_plan_designs(p, simple_params())
-arm <- function(...) { prm <- simple_params(...); F <- setup_families(p, prm, sch$current_law_2026, plans)
-  V0 <- fm_base_utility(F$fam, prm, F$prem0, F$mom); F$Pr <- F$probs(V0 + F$cal$shift, F$A0); F$prm <- prm; F }
-Foff <- arm()
-Fa <- arm(fam_ecd_shifter = TRUE, fam_ecd_epo = "covariate", fam_ecd_dtype = "esi")
-ok(!("dual" %in% names(Foff$cal)) && is.null(Foff$tc$ND) && identical(names(Foff$tc), c("N", "W")), "OFF: no dual element in cal (not even NULL), no ND matrix")
+# ---- Part 2: the model's own baseline, and the same baseline without the separate shifter for children with both kinds of coverage ----
+bc <- base_2026(); p <- readRDS(bc$p_file); F1 <- bc$F; P1 <- bc$base_eval$fP
+F0 <- setup_families(p, cm_params(fam_ecd_shifter = FALSE), applicable_pct_schedules()$current_law_2026, bc$plans)
+ok(!("dual" %in% names(F0$cal)) && is.null(F0$tc$ND), "off: no dual shifter and no count of dual children")
 n_ecd <- function(F) sum(fm_alts[F$oa$idx] %in% c("ECD1", "ECD2"))
-ok(n_ecd(Foff) == 0 && n_ecd(Fa) > 0, sprintf("observed-on-ECD HIUs: OFF %d, A %d", n_ecd(Foff), n_ecd(Fa)))
-ok(identical(Foff$oa$matched_share, Fa$oa$matched_share) && TRUE, "matched_share identical OFF vs ON")
-ch <- which(Foff$oa$idx != Fa$oa$idx); ok(length(ch) > 0 && all(fm_alts[Fa$oa$idx[ch]] %in% c("ECD1", "ECD2")), sprintf("only HIUs that move observed alternative go to ECD (%d HIUs)", length(ch)))
-chk <- function(F, label) {
-  Wd <- fm_dual_weights(F$fam); dc <- F$cal$dual; dfac <- factor(dc$cells, levels = names(dc$g)); pred_d <- c(tapply(rowSums(F$Pr * Wd), dfac, sum))
-  ok(max(abs(log(dc$targets) - log(pred_d))) < 1e-5, sprintf("%s: predicted dual-child persons equal the targets (%d cell, max |log ratio| %.1e)", label, length(pred_d), max(abs(log(dc$targets) - log(pred_d)))))
-  ok(identical(dc$targets, c(tapply(Wd[cbind(seq_len(nrow(Wd)), F$oa$idx)], dfac, sum))) && length(dc$g) == 1L, sprintf("%s: ONE g; target = D persons under each HIU's observed alternative", label))
-  ok(identical(fm_apply_shifters(F$tc$N, F$cal$delta, F$cal$cells, F$cal$tau, NULL, fm_dual_arg(F$cal, F$tc$ND), tau_scale = fm_tau_scale_of(F$cal)), F$cal$shift), sprintf("%s: fm_apply_shifters(... dual) reproduces cal$shift", label))
-  for (t in setdiff(fm_types, "UN")) {
-    fac <- factor(F$cal$cells[[t]], levels = names(F$cal$delta[[t]])); pr <- c(tapply(rowSums(F$Pr * F$tc$W[[t]]), fac, sum))
-    ok(max(abs(log(F$cal$targets[[t]]) - log(pr))) < 1e-5, sprintf("%s: type %s targets (reporting types) still hit by cell", label, t))
+moved <- which(F0$oa$idx != F1$oa$idx)
+ok(n_ecd(F0) == 0 && n_ecd(F1) > 0 && length(moved) > 0 && all(fm_alts[F1$oa$idx[moved]] %in% c("ECD1", "ECD2")), sprintf("on: %d families are observed with a child on both; no other family's observed choice changes", n_ecd(F1)))
+ok(identical(F0$oa$matched_share, F1$oa$matched_share), "the share of families matched to an observed choice doesn't change")
+# Every group in the calibration, cell by cell, and the stored shifter matrix rebuilt from its parts.
+check_fit <- function(F, P, label) {
+  c1 <- F$cal
+  for (t in names(c1$targets)) {
+    pr <- c(tapply(rowSums(P * F$tc$W[[t]]), factor(c1$cells[[t]], levels = names(c1$delta[[t]])), sum)); g <- max(abs(log(c1$targets[[t]]) - log(pr)))
+    ok(length(pr) > 0 && g < 1e-5, sprintf("%s: %s targets are hit in all %d cells (gap %.1e)", label, t, length(pr), g))
   }
+  dc <- c1$dual; W <- fm_dual_weights(F$fam); cell <- factor(dc$cells, levels = names(dc$g)); fitted <- c(tapply(rowSums(P * W), cell, sum))
+  ok(length(dc$g) == 1L && identical(dc$targets, c(tapply(W[cbind(seq_len(nrow(W)), F$oa$idx)], cell, sum))), sprintf("%s: one dual shifter, and its target is the number of such children observed", label))
+  ok(max(abs(log(dc$targets) - log(fitted))) < 1e-5, sprintf("%s: the dual target is hit (%.2fM children)", label, sum(fitted) / 1e6))
+  s <- c1$segment; seg <- if (is.null(s)) NULL else list(d = s$d, ex_num = as.numeric(s$exposed), types = names(s$d))
+  ok(identical(fm_apply_shifters(F$tc$N, c1$delta, c1$cells, c1$tau, seg, fm_dual_arg(c1, F$tc$ND), tau_scale = fm_tau_scale_of(c1)), c1$shift), sprintf("%s: the shifter matrix is exactly the sum of its parts", label))
 }
-chk(Fa, "A (epo covariate)")
-ep <- Fa$cal$dual$epo; hu <- Fa$fam$hiu; pe <- sum(hu$W * ep$flag * rowSums(Fa$Pr[, ep$cols])) / sum(hu$W * ep$flag)
-ok(ep$kind == "covariate" && abs(log(ep$target) - log(pe)) < 1e-5, sprintf("A: predicted P(EPO) in S_C %.3f equals the observed share %.3f (fitted)", pe, ep$target))
+check_fit(F1, P1, "baseline")
 
+# ---- Part 3: the optional setting that also fits the share of families with everyone on the employer plan ----
+prm_e <- cm_params(fam_ecd_epo = "covariate"); Fe <- setup_families(p, prm_e, applicable_pct_schedules()$current_law_2026, bc$plans)
+Pe <- Fe$probs(fm_base_utility(Fe$fam, prm_e, Fe$prem0, Fe$mom) + Fe$cal$shift, Fe$A0)
+check_fit(Fe, Pe, "with the covariate")
+ep <- Fe$cal$dual$epo; hw <- Fe$fam$hiu$W * ep$flag; pe <- sum(hw * rowSums(Pe[, ep$cols])) / sum(hw)
+ok(ep$kind == "covariate" && abs(log(ep$target) - log(pe)) < 1e-5, sprintf("the predicted share %.3f equals the observed share %.3f", pe, ep$target))
 cat("ALL OK\n")

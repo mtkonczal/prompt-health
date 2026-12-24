@@ -37,15 +37,15 @@ ok(near(ledger_esi_base(c(0, 1, 2, 4), growth = g26), c(0, 9325, 26993, 26993) *
 ok(near(LEDGER_KFF$single_total - LEDGER_KFF$single_worker + LEDGER_KFF$single_worker, 9325) && near(LEDGER_KFF$family_total - LEDGER_KFF$family_worker, 20143), "esi: employer-paid = total - worker contribution (family 20,143), both parts move")
 ok(near(ledger_tax_rate(c(0.20, NA, -0.30, 0.9)), c(0.2765, 0.153, 0.0765, 0.5765) / 1.0765), "esi: exact JCT algebra, tax per premium dollar = (clipped mtr + 0.0765) / 1.0765; a dependent worker (NA) gets (0.0765 + 0.0765) / 1.0765")
 ok(near(ledger_tax_rate(0.20) * 9325 * g26, 9325 * g26 / 1.0765 * 0.2765), "esi: W = P / 1.0765 and tax = (mtr + employer FICA) x W")
-# A person who drops single ESI at a 20% marginal rate (2026 dollars): 9325 * 1.06 * 0.2765 / 1.0765.
-ok(near(ledger_esi_base(1) * ledger_tax_rate(0.20), 9325 * g26 * 0.2765 / 1.0765), "esi: one person leaving single ESI at 20% marginal rate (2026 dollars)")
-ok(near(2 * ledger_esi_base(1), 18650 * g26) && near(ledger_esi_base(2), 26993 * g26), "esi: two self-only plans (S12, SPO12) = 2 x 9,325 x 1.06, not the 26,993 x 1.06 family plan")
+# A person who drops single ESI at a 20% marginal rate (2026 dollars): 9325 * growth * 0.2765 / 1.0765.
+ok(near(ledger_esi_base(1, growth = g26) * ledger_tax_rate(0.20), 9325 * g26 * 0.2765 / 1.0765), "esi: one person leaving single ESI at 20% marginal rate (2026 dollars)")
+ok(near(2 * ledger_esi_base(1, growth = g26), 18650 * g26) && near(ledger_esi_base(2, growth = g26), 26993 * g26), "esi: two self-only plans (S12, SPO12) = 2 x 9,325, not the 26,993 family plan")
 # Sign: tax base falls when ESI falls, so the revenue GAIN (= minus the change in tax) is positive; reverse for a gain of ESI.
-tax <- function(p_esi) 1e6 * p_esi * ledger_esi_base(1) * ledger_tax_rate(0.20) / 1e9
+tax <- function(p_esi) 1e6 * p_esi * ledger_esi_base(1, growth = g26) * ledger_tax_rate(0.20) / 1e9
 ok(-(tax(0.5) - tax(0.6)) > 0 && -(tax(0.7) - tax(0.6)) < 0, "esi: sign convention (ESI down = revenue gain > 0, ESI up = revenue loss)")
 
 # One weighted single and one two-earner family with two self-only plans.
-row <- data.frame(A_AGE = 35L, pe_medicaid_group = "not_eligible", pe_chip_eligible = FALSE,
+row <- data.frame(A_AGE = 35L, GESTFIPS = 6L, pe_medicaid_group = "not_eligible", pe_chip_eligible = FALSE,
                   pe_fed_payroll_mtr_wages = 0.20, wgt = 1e6)
 held <- transform(row[FALSE, ], cov_medicaid_adj = integer())
 S <- list(d = row, sg = list(held_constant = held))
@@ -58,7 +58,7 @@ evaluation <- function(share) {
   list(sP = cbind(ESI = share, UN = 1 - share, MCD = 0), fP = fp)
 }
 eb <- evaluation(1); nd <- evaluation(0.75); es <- evaluation(0.5)
-prm <- cm_params()
+prm <- simple_params(esi_prem_growth_2026 = g26)   # one hand-made household: no state match rates, no reinsurance
 employee_tax <- 3 * LEDGER_KFF$single_worker * g26 * (0.20 + LEDGER_FICA_RATE) / 1000
 employer_tax <- 3 * (LEDGER_KFF$single_total - LEDGER_KFF$single_worker) * g26 * ledger_tax_rate(0.20) / 1000
 path <- ledger_path_lines(S, F, eb, es, 2026, prm, e_nd = nd)
@@ -66,14 +66,14 @@ ok(path$esi_voluntary_employer_gain_B == 0 && near(path$esi_voluntary_employee_g
    "esi: voluntary exits restore employee pretax wages with zero employer cash-out")
 ok(near(path$esi_offer_change_gain_B, .25 * (employee_tax + employer_tax)) &&
    near(path$esi_revenue_gain_B, .5 * employee_tax + .25 * employer_tax), "esi: firm offer losses retain full employer pass-through")
-half <- ledger_path_lines(S, F, eb, es, 2026, cm_params(esi_decline_passthrough = .5), e_nd = nd)
+half <- ledger_path_lines(S, F, eb, es, 2026, simple_params(esi_prem_growth_2026 = g26, esi_decline_passthrough = .5), e_nd = nd)
 ok(near(half$esi_revenue_gain_B - path$esi_revenue_gain_B, .125 * employer_tax), "esi: cash-out sensitivity applies only to the employer premium on voluntary exits")
-full <- ledger_path_lines(S, F, eb, es, 2026, cm_params(esi_decline_passthrough = 1), e_nd = nd)
+full <- ledger_path_lines(S, F, eb, es, 2026, simple_params(esi_prem_growth_2026 = g26, esi_decline_passthrough = 1), e_nd = nd)
 ok(near(full$esi_revenue_gain_B, .5 * (employee_tax + employer_tax)), "esi: full cash-out sensitivity restores the entire employer premium")
 static <- ledger_compute(list(prm = prm, S = S, F = F, base_eval = eb), list(S = S, F = F), nd, 1, NULL, NULL)
 ok(static$esi$voluntary_employer_gain_B == 0 && near(static$esi$revenue_gain_B, path$esi_voluntary_employee_gain_B),
    "esi: static scoring matches the path accounting when offers stay fixed")
-split <- ledger_compute(list(prm = cm_params(ledger_esi_budget_split = TRUE), S = S, F = F, base_eval = eb), list(S = S, F = F), nd, 1, NULL, NULL)$esi
+split <- ledger_compute(list(prm = simple_params(esi_prem_growth_2026 = g26, ledger_esi_budget_split = TRUE), S = S, F = F, base_eval = eb), list(S = S, F = F), nd, 1, NULL, NULL)$esi
 ok(near(split$on_budget_gain_B + split$off_budget_gain_B, static$esi$revenue_gain_B), "esi: on- and off-budget gains sum to the total")
 pair <- po_exclusion_split(S, F, es, evaluation(.8), nd, evaluation(.9), 2026, prm, ledger_mtr(S, F))
 ok(pair[["decline_employer"]] == 0 && near(pair[["decline"]], -.15 * employee_tax) &&
@@ -99,8 +99,8 @@ ad <- p5_anchored_decay_delta(c(120, 200, 300, 400, 600), rep("a_31_50", 5), dm,
 ok(near(ad[1], 706) && near(ad[2], 1969) && near(ad[3], 1969 * exp(-0.5)) && near(ad[4], 1969 * exp(-1.0)) && near(ad[5], 1969 * exp(-2.0)),
    "phaseA: anchored_decay keeps clean <=200% cells and decays f_138_250 anchor above 200% FPL without using reporters-only >250% cells")
 # 5. Phase B MEPS-IC Employee-Plus-One (EE+1) ESI base tier
-ok(near(ledger_esi_base(c(0, 1, 2, 3, 4), ee1_tier = FALSE), c(0, 9325, 26993, 26993, 26993) * g26), "phaseB: ee1_tier FALSE is bit-identical to 2-tier single/family")
-ok(near(ledger_esi_base(c(0, 1, 2, 3, 4), ee1_tier = TRUE, ee1_prem_ratio = 0.70), c(0, 9325, 26993 * 0.70, 26993, 26993) * g26),
+ok(near(ledger_esi_base(c(0, 1, 2, 3, 4), growth = g26, ee1_tier = FALSE), c(0, 9325, 26993, 26993, 26993) * g26), "phaseB: ee1_tier FALSE is bit-identical to 2-tier single/family")
+ok(near(ledger_esi_base(c(0, 1, 2, 3, 4), growth = g26, ee1_tier = TRUE, ee1_prem_ratio = 0.70), c(0, 9325, 26993 * 0.70, 26993, 26993) * g26),
    "phaseB: ee1_tier TRUE prices n=2 at 0.70 x family (MEPS-IC EE+1) and n>=3 at full family")
 
 # ---- Part 2: real person file (no calibration) -------------------------------------------------------------------------------------------------

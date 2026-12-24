@@ -1,5 +1,5 @@
 # =============================================================================
-# test_medicare_buyin.R   ( R/26_medicare_buyin.R on calibration L, docs/research/designs/step6_policy_modules_design.md Debate 4)
+# test_medicare_buyin.R   ( R/26_medicare_buyin.R on the calibrated baseline)
 #   1. merged_65p: refused without mbi_cost_65p (cm_params and mbi_setup); with it the buy-in premium is mbi_cost_65p.
 #   2. 2021 log utility: the family draw-cost arithmetic of the buy-in variants (mbi_fm_O, un_wealth at HIU level) reproduces the core
 #      model's draw matrices exactly for every base coverage pattern.
@@ -12,7 +12,7 @@
 #      and a priced-in evaluation on those offer states is valid and conserves coverage; the ledger against the base-offer reference.
 #   4b. Hand check from the raw CSV inputs: one single's and one family's buy-in Medicare OOP and net premium. 5 also hand-checks the
 #      buy-in-only branch of the family CV solver when an offer holder has such a column.
-# Off is identical by construction (nothing in the core calls R/26); check_v02_fixture.R checks the L fingerprint.
+# Off is identical by construction (nothing in the core calls R/26).
 # Run from the repository root:
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_medicare_buyin.R
 # =============================================================================
@@ -34,7 +34,7 @@ pc <- cm_params()
 bf <- cm_base_file(file = pc$base_file)
 bc <- base_2026(); pc <- bc$prm
 ok(isTRUE(pc$offer_two_way) && isTRUE(pc$un_wealth), sprintf("L calibrated: two-way offers, un_wealth (%.0f s)", el()))
-pm <- cm_params(mbi_on = TRUE)
+pm <- pc; pm$mbi_on <- TRUE
 ok(grepl("mbi_cost_65p", err_of(mbi_setup(bc, within(pm, { mbi_pool <- "merged_65p"; mbi_cost_65p <- NA_real_ }), cl26))), "mbi_setup refuses merged_65p without mbi_cost_65p")
 B <- mbi_setup(bc, pm, cl26)
 MF <- B$MF; kk <- MF$kk
@@ -104,9 +104,9 @@ mk1 <- mkt_of(d$cov_esi_adj[i1], d$cov_offmarket_adj[i1])
 O_hand <- vapply(1:16, function(g) hand_oop(bc$S$sg$S[i1, g], g, mk1, pm$mbi_design), numeric(1))
 C_hand <- Pp - min(ptc_core[i1], Pp)
 C_mod <- mbi_s_premiums(B, d, 1, Pp)$C_mbi[i1]
-ok(!is.na(i1) && B$MS$elig[i1] && max(abs(B$MS$O[i1, ] - O_hand)) < 1e-8 && abs(B$MS$e[i1] - sum(bc$S$sg$P[i1, ] * O_hand)) < 1e-8 &&
+ok(!is.na(i1) && B$MS$elig[i1] && max(abs(B$MS$O[i1, ] - O_hand)) < 1e-8 &&
    abs(C_mod - C_hand) < 1e-8 && abs(e1$ptc_mbi_s[i1] - min(ptc_core[i1], Pp)) < 1e-8,
-   sprintf("hand check, single %d (%s prices, %s): Medicare OOP in all 16 states and E[OOP] $%.2f match; net premium $%.2f = P $%.0f - credit $%.2f",
+   sprintf("hand check, single %d (%s prices, %s): Medicare out-of-pocket costs match in all 16 states (average $%.2f); net premium $%.2f = P $%.0f - credit $%.2f",
            i1, mk1, pm$mbi_design, sum(bc$S$sg$P[i1, ] * O_hand), C_hand, Pp, min(ptc_core[i1], Pp)))
 rt1 <- mbi_member_price_ratios(d[i1], provider_price_ratios())
 dd <- c()

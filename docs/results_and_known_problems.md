@@ -50,6 +50,7 @@ The close baseline match hides two offsetting misses: 9% fewer enrollees and 9% 
 6. **The $1,000 consumption floor** still affects 1.61M single buyers in the baseline. The new affordability limit doesn't fix this: it rules out only plans that cost all of income, so a plan that leaves a household under $1,000 is still allowed, and there its price stops mattering.
 7. **The gradual employer path may be too slow.** Its speed comes from ordinary year-to-year changes in firms' offers, not from how firms respond to a lasting policy change.
 8. **Unexamined:** how `build_families` calls the rule for employer-only plans, and how small calibration cells are pooled.
+9. **A public plan that costs the same as private ones still moves premiums a little.** They should stay within 0.2%. They do with the starting public share the policies use (0.1%), but not with a constant 20% share, which no policy uses (0.3%).
 
 ## Changes made after seeing results
 

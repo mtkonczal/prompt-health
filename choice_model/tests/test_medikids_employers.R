@@ -200,7 +200,7 @@ ok(all(is.na(ssN$S$cal$cells$MCD_elig[!bc$S$d$elig_mcd & ssN$S$d$elig_mcd & cm_r
 rm(ssN); invisible(gc())
 ssD <- build_scenario_state(bc, mod, new_mcd_rule = "donor_cell"); tt("donor state")
 dmap <- p5_donor_mcd(bc$S, F0, prm)$F
-dk <- unname(dmap[paste(FK$fam$hiu$fpl_band, FK$fam$hiu$age_band, sep = "|")]); dval <- cm_cell_value(F0$cal$delta$MCD_elig, dk)
+dk <- unname(dmap[paste(FK$fam$hiu$fpl_band, cm_age_band_group(FK$fam$hiu$head_age, prm, "MCD_elig"), sep = "|")]); dval <- cm_cell_value(F0$cal$delta$MCD_elig, dk)
 dD <- ssD$F$cal$shift[hh, "PUB"] - FK$cal$shift[hh, "PUB"]; hand_D <- n_new[hh] * (dval[hh] - own_d[hh])
 ok(max(abs(dD - hand_D)) < 1e-8 && any(abs(hand_D) > 0) && any(!is.na(dk)) && all(stats::na.omit(dk) %in% names(F0$cal$delta$MCD_elig)),
    "donor_cell: PUB shifter moves by n_new x (donor MCD_elig delta - own MCD_elig delta), by hand; donor keys are MCD_elig cells")

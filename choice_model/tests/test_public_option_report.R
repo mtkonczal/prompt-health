@@ -2,7 +2,7 @@
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_public_option_report.R
 source("choice_model/tests/helpers.R")
 prm <- cm_params(); root <- normalizePath("."); sch <- applicable_pct_schedules(); sched <- sch$enhanced
-bc <- base_2026(); prm <- bc$prm
+bc <- base_2026(); bc$prm$prem_joint_stall_tol <- 1e-4; prm <- bc$prm   # a public plan plus enhanced credits needs this limit, as in policies/choice_act.R
 run <- function(...) score_policy(bc, c(list(label = "x", sched_scen = sched), list(...)), include = c("state", "eval"))
 rr <- run(); rp <- run(po = po_config()); rof <- run(offers = list(mode = "perm"), po = po_config()); rbo <- run(offers = list(mode = "perm"))
 S <- rp$state$S; F <- rp$state$F; d <- S$d; tc <- F$tc; er <- rr$eval; ep <- rp$eval
@@ -31,14 +31,15 @@ ok(abs(xs[["decline"]] + l_po$esi$voluntary_employee_gain_B - l_ref$esi$voluntar
 
 # ---- 3. offers arm ----
 ss <- rof$state; eo <- rof$eval
-e_nd <- eval_both_po(ss$S, ss$F, prm, sched, eo$factors, eo$po$L_po)
-xo <- po_exclusion_split(ss$S, ss$F, eo, rbo$eval, e_nd, eval_both(rbo$state$S, rbo$state$F, prm, sched, rbo$eval$factors), 2026, prm, mt)
+# As in the ledger, "offers fixed" means the state before any new offers were added.
+ok(!is.null(rof$state$esi_fixed_offers) && !is.null(rbo$state$esi_fixed_offers), "both runs with offer responses kept the state from before new offers")
+o1 <- rof$state$esi_fixed_offers; o0 <- rbo$state$esi_fixed_offers
+e_nd <- eval_both_po(o1$S, o1$F, prm, sched, eo$factors, eo$po$L_po); e0_nd <- eval_both(o0$S, o0$F, prm, sched, rbo$eval$factors)
+xo <- po_exclusion_split(ss$S, ss$F, eo, rbo$eval, e_nd, e0_nd, 2026, prm, ledger_mtr(ss$S, ss$F))
 ok(abs(xo[["decline"]] + xo[["drops"]] - xo[["total"]]) < 1e-12, "offers arm: decline part + drop part = total exclusion change")
 ok(abs(xo[["total"]] - (-(rof$ledger$esi$revenue_gain_B - rbo$ledger$esi$revenue_gain_B))) < 1e-9, sprintf("offers arm total equals the ledger difference against enhanced with offers (%.3f B; decline %.3f, drops %.3f)", xo[["total"]], xo[["decline"]], xo[["drops"]]))
-lp <- ledger_compute(bc, ss, e_nd, eo$factors, NULL, sched, NULL)
-e0_nd <- eval_both(rbo$state$S, rbo$state$F, prm, sched, rbo$eval$factors)
-lp0 <- ledger_compute(bc, rbo$state, e0_nd, rbo$eval$factors, NULL, sched, NULL)
-ok(abs(xo[["decline"]] - (-(lp$esi$revenue_gain_B - lp0$esi$revenue_gain_B))) < 1e-9, "decline part equals the ledger line evaluated with the drop vectors removed in both states")
+vol <- function(r) r$ledger$esi$voluntary_employer_gain_B + r$ledger$esi$voluntary_employee_gain_B
+ok(abs(xo[["decline"]] + vol(rof) - vol(rbo)) < 1e-9, "decline part equals the ledger's own line for workers who turn down an offer they still have")
 
 # ---- 4. enrollment and insured change ----
 pl <- po_ledger(S, F, ep)
@@ -54,12 +55,12 @@ ok(abs(dins - direct) < 1e-9, sprintf("insured change by FPL band and credit sta
 ctx <- po_ctx(S, F, ep$factors, ep$po$L_po)
 ctx$po$delta <- 0
 f0 <- po_f_eval(F, F$fam, prm, sched, ctx)
-ctx$po$delta <- 300
+ctx$po$delta <- 0.3   # family utilities already include price sensitivity, so this is in log-odds units
 f1 <- po_f_eval(F, F$fam, prm, sched, ctx)
 # Use interior probabilities so rounding at the tails cannot dominate the log-odds comparison.
 both <- f0$Pi > 1e-5 & f0$Pi < 1 - 1e-5 & f1$Pi > 1e-5 & f1$Pi < 1 - 1e-5
 ng <- tc$N$MKT + tc$N$OFF
-ok(any(both & ng > 1) && max(abs(qlogis(f1$Pi[both]) - qlogis(f0$Pi[both]) - 300 * prm$beta * ng[both] / ctx$po$lambda)) < 1e-8,
+ok(any(both & ng > 1) && max(abs(qlogis(f1$Pi[both]) - qlogis(f0$Pi[both]) - 0.3 * ng[both] / ctx$po$lambda)) < 1e-8,
    "the public preference shifts within-tier log odds per family member covered")
 
 ok(all(is.finite(rep1[c("po_pubshare_tier_B", "po_pubshare_tier_S", "po_pubshare_tier_G")])) && all(rep1[grep("^po_pubshare", names(rep1))] >= 0 & rep1[grep("^po_pubshare", names(rep1))] <= 1, na.rm = TRUE), "public shares are finite and in [0, 1]")

@@ -15,6 +15,6 @@ same <- function(S, F, p, prm, plans, yr) {
 same(S26, F26, p26, prm, plans, 2026)
 S26$cal0 <- S26$cal; F26$cal0 <- F26$cal
 inp <- proj_inputs(p26, prm, sch, proj_indices()[year == 2030], proj_pop_ratios())
-yr <- suppressWarnings(proj_build(inp, S26, F26, fast = FALSE)); rm(p26, S26, F26); invisible(gc())
+yr <- suppressWarnings(proj_build(inp, S26, F26)); rm(p26, S26, F26); invisible(gc())
 same(yr$S, yr$F, inp$p, inp$prm, yr$plans, 2030)
 cat("test_projection_seams_2030: all passed\n")

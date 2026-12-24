@@ -121,42 +121,44 @@ ok(identical(ss_none$F$cal$shift, ss_off$F$cal$shift) && identical(ss_none$S$cal
    "OFF: new_mcd_rule = base_cell gives the identical state (family shifter matrix, singles calibration, type counts) as a call without the field")
 ss_neu <- NULL; c_neu <- cnt_calls(ss_neu <- build_scenario_state(bc, mod, new_mcd_rule = "neutral"))
 ok(c_neu > c_off, sprintf("OFF builds no Nn: fm_member_type calls %d (base_cell) < %d (neutral)", c_off, c_neu))
-# (c) neutral: the family shifter matrix differs from OFF exactly by -Nn * (base MCD delta of the HIU's cell + segment term), nowhere else
+# (c) neutral: the family shifter matrix differs from OFF exactly by -Nn * (base MCD_elig shifter of the HIU's cell), nowhere else
 F0 <- bc$F; mem1 <- ss_off$F$fam$mem
+# Children made eligible count as MCD_elig, the Medicaid group for people who qualify under the rules. Its shifters vary by the age bands of settings.R.
+mt <- "MCD_elig"; stopifnot(mt %in% names(F0$cal$delta), mt %in% names(bc$S$cal$delta))
 nn_matrix <- function(F, flipped) {            # independent recomputation of the count of newly eligible members of type MCD, per HIU and alternative
   mem <- F$fam$mem; N <- matrix(0, nrow(F$fam$hiu), length(fm_alts), dimnames = list(NULL, fm_alts)); isnew <- mem$pid %in% flipped
   for (a in fm_alts) { ty <- fm_member_type(a, fm_member_cover(mem, a)); r <- rowsum(as.numeric(ty == "MCD" & isnew), mem$h, reorder = TRUE); N[as.integer(rownames(r)), a] <- r[, 1] }
   N }
 Nn_t <- nn_matrix(ss_off$F, fl_pid)
 ok(sum(Nn_t) > 0, sprintf("Part 3: %.0f newly eligible member-alternative slots of type MCD in the test's own count", sum(Nn_t)))
-cv <- unname(F0$cal$delta[["MCD"]][F0$cal$cells[["MCD"]]])
-seg0 <- F0$cal$segment
-segterm <- if (!is.null(seg0) && "MCD" %in% names(seg0$d)) unname(seg0$d[["MCD"]]) * as.numeric(seg0$exposed) else 0
+cv <- unname(F0$cal$delta[[mt]][F0$cal$cells[[mt]]]); cv[is.na(cv)] <- 0; stopifnot(length(cv) == nrow(Nn_t), any(cv != 0))
+seg0 <- F0$cal$segment; stopifnot(mt %in% names(seg0$d))   # the separate constant for families the 2023 family-offer rule affects goes too
+segterm <- unname(seg0$d[[mt]]) * as.numeric(seg0$exposed)
 d_neu <- ss_neu$F$cal$shift - ss_off$F$cal$shift
 exp_neu <- -Nn_t * (cv + segterm)
-ok(max(abs(d_neu - exp_neu)) < 1e-9 && all(d_neu[Nn_t == 0] == 0), "neutral: shifter matrix changes by exactly -Nn x (MCD delta + segment term) and is bit-equal where no newly eligible MCD member sits")
+ok(max(abs(d_neu - exp_neu)) < 1e-9 && all(d_neu[Nn_t == 0] == 0), "neutral: shifter matrix changes by exactly -Nn x (MCD_elig shifter + family-rule constant) and is bit-equal where no newly eligible MCD member sits")
 ok(identical(ss_neu$F$tc, ss_off$F$tc) && identical(ss_neu$F$mom, ss_off$F$mom) && identical(ss_neu$F$fam$mem$pub, ss_off$F$fam$mem$pub),
    "neutral: type counts, moments and eligibility are unchanged (only the shifter matrix moves)")
 # singles: the MCD cell key of newly eligible singles is NA (shifter 0); all other keys and all other groups are as OFF
 new_s <- !bc$S$d$elig_mcd & ss_off$S$d$elig_mcd
-kn <- ss_neu$S$cal$cells[["MCD"]]; ko <- ss_off$S$cal$cells[["MCD"]]
+kn <- ss_neu$S$cal$cells[[mt]]; ko <- ss_off$S$cal$cells[[mt]]
 ok(all(is.na(kn[new_s])) && identical(kn[!new_s], ko[!new_s]) && identical(ss_neu$S$cal$cells[c("ESI", "MKT", "OFF")], ss_off$S$cal$cells[c("ESI", "MKT", "OFF")]) && identical(ss_neu$S$cal$delta, ss_off$S$cal$delta),
    sprintf("neutral, singles (%d newly eligible): MCD key NA only on them; every other key, group and delta as OFF", sum(new_s)))
 rm(ss_neu); invisible(gc())
 # (d) donor_cell: shift differs from OFF by exactly Nn x (donor delta - own-cell delta), donor restricted to rule-eligible observed children
 ss_don <- build_scenario_state(bc, mod, new_mcd_rule = "donor_cell")
 dn <- p5_donor_mcd(bc$S, bc$F, bc$prm)
-dkm <- unname(dn$F[paste(ss_off$F$fam$hiu$fpl_band, ss_off$F$fam$hiu$age_band, sep = "|")]); dvm <- unname(F0$cal$delta[["MCD"]][dkm]); dvm[is.na(dvm)] <- 0
+dkm <- unname(dn$F[paste(ss_off$F$fam$hiu$fpl_band, cm_age_band_group(ss_off$F$fam$hiu$head_age, bc$prm, mt), sep = "|")]); dvm <- unname(F0$cal$delta[[mt]][dkm]); dvm[is.na(dvm)] <- 0
 d_don <- ss_don$F$cal$shift - ss_off$F$cal$shift
 ok(max(abs(d_don - Nn_t * (dvm - cv))) < 1e-9 && all(d_don[Nn_t == 0] == 0), "donor_cell: shifter matrix changes by exactly Nn x (donor delta - own-cell delta), nowhere else (the segment term is kept, as for displaced members)")
-ok(all(names(dn$F) %in% outer(c("f_lt100", "f_100_138", "f_138_250", "f_250_400", "f_gt400"), c("a_le30", "a_31_50", "a_51p"), paste, sep = "|")) &&
-   all(dn$F[!is.na(dn$F)] %in% c(names(F0$cal$delta[["MCD"]]))), "donor map: one key per (band, age band) cell, each a calibrated MCD cell or NA (= neutral)")
+ok(all(names(dn$F) %in% outer(c("f_lt100", "f_100_138", "f_138_250", "f_250_400", "f_gt400"), cm_age_levels_group(bc$prm, mt), paste, sep = "|")) &&
+   all(dn$F[!is.na(dn$F)] %in% c(names(F0$cal$delta[[mt]]))), "donor map: one key per (band, age band) cell, each a calibrated MCD cell or NA (= neutral)")
 # hand-checked: a cell whose OWN support (observed rule-eligible children on MCD) is >= min_cell_n maps to itself
 m0 <- F0$fam$mem; hu0 <- F0$fam$hiu
-sup <- c(tapply((m0$obs_type %in% "MCD") & (m0$A_AGE %in% 0:18) & (m0$medicaid_chip_elig_rules %in% TRUE), paste(hu0$fpl_band[m0$h], hu0$age_band[m0$h], sep = "|"), sum))
-big <- names(sup)[sup >= bc$prm$min_cell_n & names(sup) %in% names(F0$cal$delta[["MCD"]])]
+sup <- c(tapply((m0$obs_type %in% "MCD") & (m0$A_AGE %in% 0:18) & (m0$medicaid_chip_elig_rules %in% TRUE), paste(hu0$fpl_band, cm_age_band_group(hu0$head_age, bc$prm, mt), sep = "|")[m0$h], sum))
+big <- names(sup)[sup >= bc$prm$min_cell_n & names(sup) %in% names(F0$cal$delta[[mt]])]
 ok(length(big) > 0 && all(unname(dn$F[big]) == big), sprintf("donor map: the %d cells with own support >= min_cell_n (%d) map to themselves", length(big), bc$prm$min_cell_n))
-kd <- ss_don$S$cal$cells[["MCD"]]
+kd <- ss_don$S$cal$cells[[mt]]
 ok(identical(kd[!new_s], ko[!new_s]) && identical(ss_don$F$tc, ss_off$F$tc), "donor_cell, singles: keys differ from OFF only on newly eligible singles; type counts unchanged")
 rm(ss_don); invisible(gc())
 # (d2) singles path, which the kids modifier never reaches (0 newly eligible singles there): a TEST-ONLY modifier flips about 50 currently ineligible,
@@ -167,10 +169,10 @@ mod_s <- function(pc) { pc[pc$pid %in% sing_pid, `:=`(medicaid_chip_elig_rules =
 ss_s0 <- build_scenario_state(bc, mod_s); ss_sn <- build_scenario_state(bc, mod_s, new_mcd_rule = "neutral"); ss_sd <- build_scenario_state(bc, mod_s, new_mcd_rule = "donor_cell")
 new_s2 <- !bc$S$d$elig_mcd & ss_s0$S$d$elig_mcd
 ok(sum(new_s2) > 0, sprintf("singles test modifier: %d of %d chosen adult singles are newly eligible in the singles state (cannot pass vacuously)", sum(new_s2), length(sing_pid)))
-k0 <- ss_s0$S$cal$cells[["MCD"]]; kn2 <- ss_sn$S$cal$cells[["MCD"]]; kd2 <- ss_sd$S$cal$cells[["MCD"]]
+k0 <- ss_s0$S$cal$cells[[mt]]; kn2 <- ss_sn$S$cal$cells[[mt]]; kd2 <- ss_sd$S$cal$cells[[mt]]
 ok(all(is.na(kn2[new_s2])) && identical(unname(kn2[!new_s2]), unname(k0[!new_s2])) && identical(ss_sn$S$cal$cells[c("ESI", "MKT", "OFF")], ss_s0$S$cal$cells[c("ESI", "MKT", "OFF")]),
    "singles, neutral: the MCD keys of the flipped singles are NA, all other keys and groups identical to OFF")
-exp_d <- unname(dn$S[paste(bc$S$d$fpl_band[new_s2], bc$S$d$age_band[new_s2], sep = "|")])     # the BASE band, as in the code
+exp_d <- unname(dn$S[paste(bc$S$d$fpl_band[new_s2], cm_age_band_group(bc$S$d$A_AGE[new_s2], bc$prm, mt), sep = "|")])     # the BASE band, as in the code
 ok(identical(unname(kd2[new_s2]), exp_d) && identical(unname(kd2[!new_s2]), unname(k0[!new_s2])),
    "singles, donor_cell: the flipped singles' keys equal p5_donor_mcd()$S at the BASE band; all other keys identical to OFF")
 rm(ss_s0, ss_sn, ss_sd); invisible(gc())

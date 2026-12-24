@@ -1,6 +1,6 @@
 # HISIM2 specification
 
-> **Reading note (PROMPT v0.2.5).** These files document CBO's HISIM2, the model PROMPT started from. They are a reference, not PROMPT's specification. PROMPT's own model is described in `docs/methods.md`, and its calibration in `docs/calibration_and_evidence.md`. Where these files suggest fitting parameters to CBO's published scores, that was the v0.1 approach. PROMPT dropped it in v0.2.
+> **Reading note (PROMPT v0.2.5).** These files document CBO's HISIM2, the model PROMPT started from. They are a reference, not PROMPT's specification. PROMPT's own model is described in `docs/methods.md`. Where these files suggest fitting parameters to CBO's published scores, that was the v0.1 approach. PROMPT dropped it in v0.2.
 
 A plain-language specification of CBO's HISIM2, written from CBO's released SAS code and documentation so it can be implemented in R. Each file cites the SAS code by `file:line` and CBO's decks by slide number, and marks anything inferred.
 

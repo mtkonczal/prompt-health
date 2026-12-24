@@ -78,11 +78,12 @@ ce0 <- p5_k_compose(F1, inp$fV, inp$fA, prm, sched, 1, Vk_override = inp$fV[kk, 
 same_av <- apply(inp$fA[kk, cols, drop = FALSE] == ce0$Ak[, cols, drop = FALSE], 1, all); rows_eq <- kk[same_av]
 cat(sprintf("     P2 rows with identical availability of the two variants: %d of %d k-eligible HIUs\n", length(rows_eq), nK))
 P0 <- F1$probs(inp$fV, inp$fA); base_share <- share(P0, rows_eq, cols); infl <- numeric(0)
-for (lam in c(0.1, 0.5)) {   # the two ends of the pre-registered bracket lambda_rel in {0.2, 1}
+mu_m <- prm$mu_family[["MKT"]]
+for (lam in c(0.1, mu_m)) {   # the two ends of the pre-registered bracket lambda_rel in {0.2, 1}
   Fl <- F1; Fl$k$lambda <- lam
   ce <- p5_k_compose(Fl, inp$fV, inp$fA, prm, sched, 1, Vk_override = inp$fV[kk, , drop = FALSE])
   both <- which(inp$fA[kk, "mB"] & ce$Ak[, "mB"])
-  d <- (ce$V[kk[both], "mB"] - inp$fV[kk[both], "mB"]) * prm$beta
+  d <- ce$V[kk[both], "mB"] - inp$fV[kk[both], "mB"]   # price sensitivity is already inside the family utilities
   ok(length(both) > 0 && max(abs(d - lam * log(2))) < 1e-9, sprintf("P2: lambda %.1f: equal utilities give an index inflation of lambda*ln2 = %.4f (%d HIUs)", lam, lam * log(2), length(both)))
   infl[as.character(lam)] <- share(F1$probs(ce$V, ce$A), rows_eq, cols) - base_share
   cat(sprintf("     lambda %.1f on the index scale = %.2f of the nest scale mu_MKT = %.2f; implied within-nest weight factor 2^(lambda/mu) = %.2f (column-adding = 2)\n", lam, lam / prm$mu_family[["MKT"]], prm$mu_family[["MKT"]], 2^(lam / prm$mu_family[["MKT"]])))
@@ -90,11 +91,11 @@ for (lam in c(0.1, 0.5)) {   # the two ends of the pre-registered bracket lambda
 alpha_x <- rbind(F1$alpha, F1$alpha[cols, , drop = FALSE]); rownames(alpha_x) <- c(rownames(F1$alpha), paste0(cols, "k"))
 fVx <- cbind(inp$fV, inp$fV[, cols]); colnames(fVx) <- c(colnames(inp$fV), paste0(cols, "k"))
 fAx <- cbind(inp$fA, inp$fA[, cols]); colnames(fAx) <- colnames(fVx); fAx[-rows_eq, paste0(cols, "k")] <- FALSE
-Px <- gnl_probs(fVx, fAx, alpha_x, prm$mu_family, prm$beta); infl_cols <- share(Px, rows_eq, c(cols, paste0(cols, "k"))) - base_share
-cat(sprintf("     P2 diagnostic (mean probability of the six nongroup columns on those HIUs, equal utilities, change vs one column): composite lambda 0.1: %+.4f; lambda 0.5: %+.4f; column-adding: %+.4f\n", infl[["0.1"]], infl[["0.5"]], infl_cols))
-ok(infl[["0.1"]] >= -1e-12 && infl[["0.1"]] < infl[["0.5"]], "P2: the composite inflation is non-negative and smaller at lambda 0.1 than at lambda 0.5")
+Px <- gnl_probs(fVx, fAx, alpha_x, prm$mu_family); infl_cols <- share(Px, rows_eq, c(cols, paste0(cols, "k"))) - base_share
+cat(sprintf("     P2 diagnostic (mean probability of the six nongroup columns on those HIUs, equal utilities, change vs one column): composite lambda 0.1: %+.4f; lambda = mu: %+.4f; column-adding: %+.4f\n", infl[[1]], infl[[2]], infl_cols))
+ok(infl[[1]] >= -1e-12 && infl[[1]] < infl[[2]], "P2: the composite inflation is non-negative and smaller at lambda 0.1 than at lambda = mu")
 # lambda = mu is the column-adding equivalent INSIDE a nest of scale mu (weight factor 2^(lambda/mu) = 2); an alternative with weight in the UN nest (mu = 1) is not duplicated exactly, so the match is approximate
-ok(abs(infl[["0.5"]] - infl_cols) < 0.1 * abs(infl_cols), sprintf("P2: lambda_rel = 1 (lambda = mu) matches column-adding within 10 percent: composite %+.6f vs duplicate columns %+.6f", infl[["0.5"]], infl_cols))
+ok(abs(infl[[2]] - infl_cols) < 0.1 * abs(infl_cols), sprintf("P2: lambda_rel = 1 (lambda = mu) matches column-adding within 10 percent: composite %+.6f vs duplicate columns %+.6f", infl[[2]], infl_cols))
 
 # ---- availability cross-tab against the BASE A0 (design v8) ----
 cx_all <- p5_k_compose(F1, inp$fV, inp$fA, prm, sched, 1)

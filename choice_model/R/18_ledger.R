@@ -51,7 +51,7 @@ LEDGER_A1 <- data.frame(
   stringsAsFactors = FALSE)
 LEDGER_A1_SUBTOTAL_B <- 668                                        # printed subtotal, Table A-1 FY2026
 LEDGER_KFF <- list(single_total = 9325, family_total = 26993, single_worker = 1440, family_worker = 6850)
-LEDGER_ESI_GROWTH_2026 <- 1.06  # matches cm_params()$esi_prem_growth_2026 (2025 KFF EHBS -> 2026 dollars)
+LEDGER_ESI_GROWTH_2026 <- 1.06  # only for callers that pass no settings; scores use esi_prem_growth_2026 from settings.R
 LEDGER_FICA_RATE <- 0.0765
 LEDGER_OASDI_RATE <- 0.062      # Social Security (off-budget) payroll tax rate, each side
 LEDGER_HI_RATE <- 0.0145        # Medicare Hospital Insurance (on-budget) payroll tax rate, each side

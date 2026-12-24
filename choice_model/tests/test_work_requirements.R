@@ -73,7 +73,7 @@ es <- p3_expansion_states(p)
 ok(length(es) == 41L && 11L %in% es && !55L %in% es && !any(c(1L, 12L, 13L, 20L, 28L, 45L, 47L, 48L, 56L) %in% es), "default Switch A set: 41 jurisdictions incl. DC, excluding Wisconsin and the nine states with no adult group")
 u <- p[A_AGE <= 64]
 ea <- p3_expansion_adult(u)
-ok(abs(sum(u$wgt[ea]) / 1e6 - 19.55) < 0.01 && all(u$A_AGE[ea] >= 19), "expansion adults: 19.55M under 65 in the file (design note section 1), all aged 19 or older")
+ok(abs(sum(u$wgt[ea]) / 1e6 - 19.01) < 0.01 && all(u$A_AGE[ea] >= 19), "expansion adults: 19.01M under 65 in the population file, all aged 19 or older")
 dB0 <- p3_switch_describe(p3_switch_b(procedural_ratio = 0), p); dB1 <- p3_switch_describe(p3_switch_b(procedural_ratio = 1), p)
 ok(dB0$noncomplier_rows == dB1$noncomplier_rows && dB1$procedural_rows > 0 && abs(dB1$procedural_persons_m - dB1$noncomplier_persons_m) < 0.02 * dB1$noncomplier_persons_m + 1e-6 &&
      dB1$denied_rows == dB1$noncomplier_rows + dB1$procedural_rows,

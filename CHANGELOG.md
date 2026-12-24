@@ -9,6 +9,7 @@ Cleanup. No results were meant to change, and `choice_model/tests/test_expected_
 - All settings are in `choice_model/settings.R`. The versioned settings files and presets are gone.
 - The gradual employer response is one option, so its yearly rate and the temporary-policy multiplier can't be set separately by mistake.
 - `run_policy.R` scores any policy by name.
+- `run_projection.R` now defaults to what the published ten-year runs used: the federal budget lines on, employer premiums from the model's own path, and slightly looser solver limits. In 0.3.16 these were options you had to add, so a bare command gives different numbers now.
 - Removed code that no current setting or policy uses: the transition layer, the 2019 utility form, displaced-income rules, the fast projection path, separate insurance for young adults on parents' plans, state budget effects, and others.
 - Tests run on current settings and are named for what they check.
 - Removed the reports, slides, scorecards and logs of versions 0.2 to 0.3.10. The tag `pre-cleanup` has them.

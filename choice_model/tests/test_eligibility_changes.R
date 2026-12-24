@@ -25,7 +25,7 @@ bc <- base_2026(); prm <- bc$prm
 F0 <- bc$F; S0 <- bc$S; mem0 <- F0$fam$mem; hiu0 <- F0$fam$hiu; tc0 <- F0$tc
 ok(inherits(bc, "base_cal") && all(c("prm", "S", "F", "V0", "base_eval", "R0", "b0", "holders", "plans") %in% names(bc)), "base_cal has the designed contents")
 ok(identical(bc$base_eval$R, bc$R0) && !is.null(bc$b0), "R0 and b0 (silver components) are stored")
-ok(identical(fm_apply_shifters(F0$tc$N, F0$cal$delta, F0$cal$cells, F0$cal$tau, if (is.null(F0$cal$segment)) NULL else list(d = F0$cal$segment$d, ex_num = as.numeric(F0$cal$segment$exposed), types = names(F0$cal$segment$d)), tau_scale = fm_tau_scale_of(F0$cal)), F0$cal$shift),
+ok(identical(fm_apply_shifters(F0$tc$N, F0$cal$delta, F0$cal$cells, F0$cal$tau, if (is.null(F0$cal$segment)) NULL else list(d = F0$cal$segment$d, ex_num = as.numeric(F0$cal$segment$exposed), types = names(F0$cal$segment$d)), fm_dual_arg(F0$cal, F0$tc$ND), tau_scale = fm_tau_scale_of(F0$cal)), F0$cal$shift),
    "fm_apply_shifters() reproduces the calibrated shift matrix exactly")
 
 # ---- helper: independent recomputation of the HIU columns from member rows -----------------------------------------------
@@ -59,10 +59,14 @@ nrem <- kid_rows[, .(n = .N, nl = sum(lawful), nu = sum(!lawful)), by = h][order
 mS <- "mS"; ix <- nrem$h
 ok(all(tc1$N$MCD[ix, mS] == tc0$N$MCD[ix, mS] - nrem$n) && all(tc1$N$MKT[ix, mS] == tc0$N$MKT[ix, mS] + nrem$nl) && all(tc1$N$UN[ix, mS] == tc0$N$UN[ix, mS] + nrem$nu),
    "test 1: type counts under the marketplace alternative: Medicaid members become marketplace (lawful) or uninsured (not lawful)")
+dN <- function(t) tc1$N[[t]][ix, mS] - tc0$N[[t]][ix, mS]
+ok(all(dN("MCD_elig") + dN("MCD_rep") == -nrem$n) && all(dN("MKT") == nrem$nl) && all(dN("ESI") == 0) && all(dN("OFF") == 0), "test 1: the two Medicaid groups together lose exactly the children removed; employer and off-market counts don't move")
 seg0 <- F0$cal$segment; D <- F0$cal$delta; ce <- F0$cal$cells
-expd <- -nrem$n * unname(D$MCD[ce$MCD[ix]]) + nrem$nl * unname(D$MKT[ce$MKT[ix]])
-if (!is.null(seg0)) for (t in names(seg0$d)) { dn <- c(MCD = -nrem$n, MKT = nrem$nl)[t]; if (!is.na(dn[1])) expd <- expd + (if (t == "MCD") -nrem$n else if (t == "MKT") nrem$nl else 0) * seg0$d[[t]] * as.numeric(seg0$exposed[ix]) }
-ok(isTRUE(all.equal(F1$cal$shift[ix, mS] - F0$cal$shift[ix, mS], expd, tolerance = 1e-9)), "test 1: shift[h, mS] changes by n_rem * (delta_MKT[cell] - delta_MCD[cell]) (base cells, base deltas, by hand)")
+# By hand: each coverage type's change in members times that household's base shifter, plus the silver offset for each member added.
+expd <- rowSums(vapply(names(D), function(t) { v <- unname(D[[t]][ce[[t]][ix]]); v[is.na(v)] <- 0; dN(t) * v }, numeric(length(ix))))
+if (fm_tau_scale_of(F0$cal) == "member") expd <- expd + dN("MKT") * F0$cal$tau[["S"]]
+if (!is.null(seg0)) for (t in names(seg0$d)) expd <- expd + dN(t) * seg0$d[[t]] * as.numeric(seg0$exposed[ix])
+ok(isTRUE(all.equal(F1$cal$shift[ix, mS] - F0$cal$shift[ix, mS], expd, tolerance = 1e-9)), "test 1: shift[h, mS] changes by the members who moved times the base shifters (by hand)")
 oth <- setdiff(seq_len(nrow(hiu0)), tgt_h)
 ok(identical(F1$cal$shift[oth, ], F0$cal$shift[oth, ]) && identical(F1$mom$mS$e[oth], F0$mom$mS$e[oth]) && identical(tc1$W$MCD[oth, ], tc0$W$MCD[oth, ]), "test 1: rows of unchanged HIUs are bit-identical to the base")
 pf <- fm_premiums(F1$fam, prm, cl); Av <- fm_availability(F1$fam, prm, pf)
@@ -71,9 +75,9 @@ ok(all(!Av[hiu1$n_pub == 0, "PUB"]) && all(!Av[hiu1$n_pub == 0, "EPO1"]), "test 
 # ---- Test 4: row-wise assembly equals a full rebuild, tolerance 0 -----------------------------------------------------------------
 t4 <- system.time({
   pS <- mod1(data.table::copy(p)); full <- build_families(pS, prm, Sp = F0$fam$Sp)
-  mom_f <- fm_all_moments(full, bc$plans, prm); ca_f <- fm_claims_all(full, bc$plans, prm); tc_f <- fm_type_counts(full)
+  mom_f <- fm_all_moments(full, bc$plans, prm); ca_f <- fm_claims_all(full, bc$plans, prm); tc_f <- fm_type_counts(full, dual = !is.null(F0$cal$dual), split_mcd = isTRUE(prm$regularize_shifters))
   seg <- if (is.null(seg0)) NULL else list(d = seg0$d, ex_num = as.numeric(seg0$exposed), types = names(seg0$d))
-  sh_f <- fm_apply_shifters(tc_f$N, F0$cal$delta, F0$cal$cells, F0$cal$tau, seg, tau_scale = fm_tau_scale_of(F0$cal)) })
+  sh_f <- fm_apply_shifters(tc_f$N, F0$cal$delta, F0$cal$cells, F0$cal$tau, seg, fm_dual_arg(F0$cal, tc_f$ND), tau_scale = fm_tau_scale_of(F0$cal)) })
 cat(sprintf("MEASURED full family rebuild + moments + claims + type counts (reference for test 4): %.1fs\n", t4[["elapsed"]]))
 ok(identical(F1$mom, mom_f) && identical(F1$ca, ca_f) && identical(F1$tc, tc_f) && identical(F1$cal$shift, sh_f), "test 4: row-wise assembly equals a full rebuild exactly (moments, claims, type counts, shifters; tolerance 0)")
 rm(full, mom_f, ca_f, tc_f, sh_f); invisible(gc())
@@ -85,8 +89,9 @@ ok(identical(ss$V0$f00$hiu$n_pub, hiu1$n_pub) && identical(ss$V0$f10$hiu$n_on, h
 ok(is.null(ss$V0$f01$mem) && is.null(bc$V0$f10$mem), "memory cut: offer-state variants carry no member table")
 ok(all(vapply(list(c(TRUE, FALSE, "f01"), c(FALSE, TRUE, "f10"), c(TRUE, TRUE, "f00")), function(a) {
   hh <- data.table::copy(F0$fam$hiu); mm <- data.table::copy(F0$fam$mem)
+  if (cm_esi_pt_on(prm)) cm_esi_pt_apply_hiu(hh, F0$fam, prm, a[1] == "TRUE", a[2] == "TRUE")   # the dropped employer premium becomes wages
   if (a[1] == "TRUE") hh[, offer1 := FALSE]; if (a[2] == "TRUE") hh[, offer2 := FALSE]
-  fm_ptc_eligibility(hh, mm, prm); identical(hh, bc$V0[[a[3]]]$hiu) }, NA)), "memory cut: slim variants have exactly the hiu a full deep copy of mem gives (f01, f10, f00; bit-identical)")
+  fm_ptc_eligibility(hh, mm, prm); v <- bc$V0[[a[3]]]$hiu; identical(names(hh), names(v)) && all(vapply(names(hh), function(n) identical(hh[[n]], v[[n]]), NA)) }, NA)), "memory cut: slim variants have exactly the hiu a full deep copy of mem gives (f01, f10, f00; bit-identical)")
 
 # ---- Memory cut: base_cal without p_base (re-read from p_file when a modifier needs it) -----------------------------------------------------------
 bcf <- bc; bcf$p_base <- NULL; bcf$p_file <- bf
@@ -232,7 +237,7 @@ sh0 <- ss$F$cal$shift
 ok(identical(ssN$F$cal$shift[oth, ], F0$cal$shift[oth, ]) && identical(ssD$F$cal$shift[oth, ], F0$cal$shift[oth, ]), "test 11: both sensitivity rules leave unchanged HIUs bit-identical to the base")
 ok(isTRUE(all.equal(ssN$F$cal$shift[ix, "mS"] - sh0[ix, "mS"], -nrem$nl * unname(D$MKT[ce$MKT[ix]]), tolerance = 1e-9)), "test 11: neutral: displaced lawful members' marketplace shifter is removed (mS), by hand")
 ok(isTRUE(all.equal(ssN$F$cal$shift[ix, "oS"] - sh0[ix, "oS"], -nrem$n * unname(D$OFF[ce$OFF[ix]]), tolerance = 1e-9)), "test 11: neutral: displaced members' outside-marketplace shifter is removed (oS), by hand")
-dkM <- unname(bc$donor$F$MKT[paste(hiu0$fpl_band, hiu0$age_band, sep = "|")]); dvM <- unname(D$MKT[dkM]); dvM[is.na(dvM)] <- 0
+dkM <- unname(bc$donor$F$MKT[paste(hiu0$fpl_band, cm_age_band_group(hiu0$head_age, prm, "MKT"), sep = "|")]); dvM <- unname(D$MKT[dkM]); dvM[is.na(dvM)] <- 0
 ok(isTRUE(all.equal(ssD$F$cal$shift[ix, "mS"] - sh0[ix, "mS"], nrem$nl * (dvM[ix] - unname(D$MKT[ce$MKT[ix]])), tolerance = 1e-9)), "test 11: donor_cell: displaced members take the donor cell's marketplace shifter (mS), by hand")
 ok(all(stats::na.omit(unlist(bc$donor$F)) %in% unique(unlist(lapply(D, names)))) && all(stats::na.omit(unlist(bc$donor$S)) %in% unique(unlist(lapply(S0$cal$delta, names)))), "test 11: every donor key is a calibrated cell")
 ok(identical(ssN$F$cal$shift[, "EF1"], sh0[, "EF1"]) && identical(ssD$F$cal$shift[, "EF1"], sh0[, "EF1"]) && identical(ssN$F$cal$shift[, "EPO1"], sh0[, "EPO1"]) && identical(ssD$F$cal$shift[, "S1"], sh0[, "S1"]),
@@ -245,7 +250,7 @@ shS0 <- cm_shift_matrix(S0$d, S0$cal$cells, S0$cal$delta, S0$cal$tau)
 shSn <- cm_shift_matrix(ssSn$S$d, ssSn$S$cal$cells, ssSn$S$cal$delta, ssSn$S$cal$tau); shSd <- cm_shift_matrix(ssSd$S$d, ssSd$S$cal$cells, ssSd$S$cal$delta, ssSd$S$cal$tau)
 ok(all(shSn[rows, "mS"] == S0$cal$tau[["S"]]) && all(shSn[rows, "oS"] == S0$cal$tau[["S"]]) && all(shSn[rows, "ESI"] == shS0[rows, "ESI"]) && identical(shSn[-rows, ], shS0[-rows, ]),
    "test 11: singles neutral: displaced singles' MKT and OFF shifters are 0 (tau only), ESI untouched, everyone else identical")
-dkS <- unname(bc$donor$S$MKT[paste(S0$d$fpl_band[rows], S0$d$age_band[rows], sep = "|")]); dvS <- unname(S0$cal$delta$MKT[dkS]); dvS[is.na(dvS)] <- 0
+dkS <- unname(bc$donor$S$MKT[paste(S0$d$fpl_band[rows], cm_age_band_group(S0$d$A_AGE[rows], prm, "MKT"), sep = "|")]); dvS <- unname(S0$cal$delta$MKT[dkS]); dvS[is.na(dvS)] <- 0
 ok(isTRUE(all.equal(shSd[rows, "mS"], dvS + S0$cal$tau[["S"]], tolerance = 1e-12)) && identical(shSd[-rows, ], shS0[-rows, ]), "test 11: singles donor_cell: displaced singles take the donor cell's MKT shifter")
 ok(errs(build_scenario_state(bc, mod1, "donor"), "shifter_rule") && errs(build_scenario_state(bc, mod1, "base_cell", "x"), "alpha_rule"), "test 11: invalid rules error")
 # alpha_rule scenario: finite, rows are distributions, fallback works, probabilities valid

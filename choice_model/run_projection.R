@@ -166,7 +166,7 @@ for (yr in years) {
   ptc_b <- proj_ptc(S, F, bl, bl$factors)
   # COMPLETE credit outlay, the headline figure (proj_ptc_full, R/14_ptc_full.R): adds SMk alternatives and dropped-offer states.
   # Optional insured effect at the BASELINE premium factors (--fixprem), with the scenario's offer drops: the part of the
-  # steady-state coverage effect that does not need a premium response (input to the transition layer, R/15_transition.R).
+  # steady-state coverage effect that does not need a premium response.
   fixp_on <- "--fixprem" %in% opts
   # Medicaid/CHIP and employer-exclusion lines and net federal cost per policy, nominal $B,
   # priced at CBO 62539 Tables A-1/A-2 for the year (R/18_ledger.R, ledger_path_lines). Extra rows only.
