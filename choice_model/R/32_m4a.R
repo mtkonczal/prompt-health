@@ -256,6 +256,7 @@ m4a_employer <- function(K, ch) {
 # who stays on an employer plan brings nothing (sec. 125(c)). So does an imputed offer: it stands for the job of someone held constant, usually a spouse who stays on that plan.
 m4a_contributions <- function(K, E, ch) {
   hu <- K$F$fam$hiu; H <- nrow(hu); o1 <- hu$offer1; o2 <- hu$offer2; dep <- hu$n_mod - o1 - o2 > 0; w1 <- w2 <- matrix(0, H, 6, dimnames = list(NULL, M4A_CH))
+  three <- ifelse(o1 & o2 & hu$n_mod == 3, ch$plus_one, 1); E$cf1 <- E$cf1 * three; E$cf2 <- E$cf2 * three                 # two workers and one dependent: whoever takes the dependent covers two people
   o <- if (ch$second_single) 1 else 0; first <- !o2 | (o1 & E$cf1 + o * E$cs2 >= E$cf2 + o * E$cs1)
   w1[, "PUB"] <- ifelse(o1, ifelse(dep, ifelse(first, E$cf1, o * E$cs1), E$cs1), 0); w2[, "PUB"] <- ifelse(o2, ifelse(dep, ifelse(first, o * E$cs2, E$cf2), E$cs2), 0)
   w2[, "S1"] <- ifelse(o2, ifelse(dep, E$cf2, E$cs2), 0); w1[, "S2"] <- ifelse(o1, ifelse(dep, E$cf1, E$cs1), 0); w1[hu$offer_imputed %in% TRUE, ] <- 0
@@ -279,7 +280,8 @@ m4a_choice_combos <- function(K, Z, con) {
   i <- seq_len(Z$nf); d <- Z$d; m <- match(d$pid[i], Z$mem$pid); held <- is.na(m); always <- held & d$PUB[i] > 0; hh <- d$hh[i]; nh <- nrow(Z$hx); offer <- K$F$fam$hiu$offer1 | K$F$fam$hiu$offer2; hp <- Z$hx$h
   at <- function(who) { j <- which(!held & K$F$fam$mem[[who]][m]); v <- rep(NA_integer_, nrow(K$F$fam$hiu)); v[d$h[j]] <- hh[j]; v }; p1 <- at("is_o1"); p2 <- at("is_o2")
   lapply(stats::setNames(M4A_CH, M4A_CH), function(a) { cn <- numeric(nh); for (z in list(list(p1, con$w1), list(p2, con$w2))) { k <- which(!is.na(z[[1]]) & z[[2]][, a] > 0); cn[z[[1]][k]] <- cn[z[[1]][k]] + z[[2]][k, a] }
-    list(is_on = ifelse(held, always, !K$on_esi[m, a]), con = cn, hp = hp) })
+    is_on <- ifelse(held, always, !K$on_esi[m, a]); if (!is.null(K$ext)) { k <- which(is_on & K$ext[i] > 0); t <- rowsum(K$ext[i][k], hh[k]); g <- as.integer(rownames(t)); cn[g] <- cn[g] + t[, 1] }   # stage 5: uncovered full-time workers at large firms bring a contribution too
+    list(is_on = is_on, con = cn, hp = hp) })
 }
 
 # asked: what the other insurance units on the same tax return might owe, from the last round of the accounting (NULL = first round). See m4a_share().
@@ -296,11 +298,11 @@ m4a_choice_probs <- function(K, Z, B, combos, rate, cfg, asked = NULL) {
 # Put probabilities into the stage 2 accounting.
 m4a_choice_state <- function(K, Z, B, combos, Q) {
   Z3 <- Z; d <- data.table::copy(Z$d); hp <- Z$hx$h; hh <- d$hh[seq_len(Z$nf)]; on <- numeric(Z$nf); Z3$combos <- lapply(M4A_CH, function(a) { cc <- combos[[a]]; cc$pr <- ifelse(is.na(hp), as.numeric(a == "PUB"), Q$fQ[cbind(ifelse(is.na(hp), 1L, hp), match(a, M4A_CH))]); on <<- on + cc$is_on * cc$pr[hh]; cc })
-  pub <- d$PUB; pub[seq_len(Z$nf)] <- d$w[seq_len(Z$nf)] * on; pub[K$js] <- K$S$d$wgt * Q$sQ[, "PUB"]; d[, PUB := pub]; Z3$d <- d; Z3$con_s <- numeric(nrow(d)); Z3$con_s[K$js] <- B$E$cs; Z3
+  pub <- d$PUB; pub[seq_len(Z$nf)] <- d$w[seq_len(Z$nf)] * on; pub[K$js] <- K$S$d$wgt * Q$sQ[, "PUB"]; d[, PUB := pub]; Z3$d <- d; Z3$con_s <- if (is.null(K$ext)) numeric(nrow(d)) else ifelse(d$fam, 0, K$ext); Z3$con_s[K$js] <- B$E$cs; Z3
 }
 
 m4a_choice_solve <- function(K, Z, ch, cfg, start = c(child = 4000, adult = 10000), tol = 0.01, tol_p = 1e-5, maxit = 60L) {
-  B <- m4a_choice_base(K, ch, cfg); combos <- m4a_choice_combos(K, Z, B$con); rate <- start; asked <- NULL; old <- NULL   # settled = the full premium within tol dollars and every household's choice probabilities within tol_p
+  B <- m4a_choice_base(K, ch, cfg); if (!is.null(K$ext)) B$E$cs <- B$E$cs + K$ext[K$js]; combos <- m4a_choice_combos(K, Z, B$con); rate <- start; asked <- NULL; old <- NULL   # settled = the full premium within tol dollars and every household's choice probabilities within tol_p
   for (it in seq_len(maxit)) { Q <- m4a_choice_probs(K, Z, B, combos, rate, cfg, asked); Z3 <- m4a_choice_state(K, Z, B, combos, Q); r <- m4a_plan(Z3, cfg); gap <- max(abs(r$rate - rate)); gp <- if (is.null(old)) Inf else max(abs(Q$fQ - old$fQ), abs(Q$sQ - old$sQ)); old <- Q; rate <- r$rate; asked <- r$asked; if (gap < tol && gp < tol_p) break }
   if (gap >= tol || gp >= tol_p) stop(sprintf("m4a_choice_solve: didn't settle (full premium gap $%.3f, probability gap %.1e).", gap, gp), call. = FALSE)
   list(r = r, Z = Z3, Q = Q, B = B, rate = rate, asked = asked, iterations = it)
@@ -312,4 +314,120 @@ m4a_choice_row <- function(K, s, cfg) {
   d <- s$Z$d; r <- s$r; mc <- d$cov_medicare_adj %in% 1; b <- function(v, k = !mc) sum((d$w * v)[k]) / 1e9; new_esi <- numeric(nrow(d)); jm <- c(K$js, K$jf); new_esi[jm] <- d$w[jm] - d$PUB[jm]; left <- pmin(pmax(K$esi_w - new_esi, 0) / pmax(d$PUB, 1e-9), 1)
   data.table::data.table(employer_before_m = sum(K$esi_w) / 1e6, employer_after_m = sum(new_esi) / 1e6, employer_change_m = (sum(new_esi) - sum(K$esi_w)) / 1e6, public_m = sum(d$PUB[!mc]) / 1e6, plan_b = b(r$plan), admin_b = b(cfg$admin * r$plan), premium_b = b(r$premium), contributions_b = b(r$contrib), from_leavers_b = b(r$contrib * left), from_decliners_b = b(r$contrib * (1 - left)), contributions_medicare_b = b(r$contrib, mc), excess_b = b(r$excess, TRUE),
                          federal_b = b(r$federal - r$contrib), full_adult = s$rate[["adult"]], full_child = s$rate[["child"]], employer_price = s$B$E$kp, iterations = s$iterations)
+}
+
+# =============================================================================
+# STAGE 4: whole firms. Every wage worker with a job last year is on some firm's payroll, covered or not. Each worker anchors one firm and draws coworkers from the same
+# sector, size and offer status, so sums over anchors with their own weights add up to the workforce. NOT A SCORE.
+#   m4a_workers(p, x, seed)      workers: pay in 2026 dollars, size, sector, whether the employer offers to anyone
+#   m4a_firm_draw(w, rho, seed)  coworkers; rho = share of the variation in pay ranks that lies between firms, by size group
+#   m4a_firm_rho(w)              rho that matches the share of workers in establishments where at least half earn low wages (MEPS-IC I.B.1)
+#   m4a_firm_mean(f, v)          average of v over each anchor's firm
+# =============================================================================
+M4A_SIZES <- c("lt10", "s10_24", "s25_99", "s100_999", "s1000p"); M4A_GROUP <- c(1L, 1L, 1L, 2L, 3L); M4A_GROUP_NAMES <- c("under 100", "100 to 999", "1,000 or more")
+M4A_WAGE_GROWTH <- 0.032                                                 # private wages and salaries, 2025 to 2026, CBO December 2026 outlook
+m4a_firm_targets <- function() list(ic = data.table::fread("choice_model/data/mepsic_2025_firm_size_targets.csv"), susb = data.table::fread("choice_model/data/susb_2022_firm_size.csv"))
+
+# x: raw ASEC columns PH_SEQ, A_LINENO, LJCW, ERN_VAL, WEMIND (longest job last year). growth: 2025 to 2026 wage growth. low: hourly pay that MEPS-IC counts as low (under $18 in 2025).
+m4a_workers <- function(p, x, growth, seed = 10924L, low = 18, tg = m4a_firm_targets()) {
+  w <- merge(p[, .(PH_SEQ, A_LINENO, pid, wgt, age = A_AGE, NOEMP, HRSWK, WKSWORK, own = NOW_OWNGRP == 1 | ESICOULD == 1, cov = cov_esi_own == 1, fam = NOW_GRPFTYP == 1, says = ESIOFFER)], x, by = c("PH_SEQ", "A_LINENO"))[LJCW %in% 1:4 & ERN_VAL > 0 & wgt > 0]
+  data.table::setorder(w, pid); w[, own := own | cov]; w[, `:=`(private = LJCW == 1L, federal = LJCW == 2L, pay = ERN_VAL * (1 + growth), low = ERN_VAL / pmax(HRSWK * WKSWORK, 1) < low, full = HRSWK >= 30)]
+  ic <- tg$ic[scope == "all"]; emp <- ic[measure == "employees"][match(M4A_SIZES, size), value]; sb <- tg$susb[, .(e = sum(employees)), by = size][match(M4A_SIZES, size), e]; share <- (emp / sum(emp) + sb / sum(sb)) / 2
+  p3_with_seed(seed, {
+    # Private size: CPS brackets kept in order, cut at the published shares. Government keeps its own brackets.
+    w[, sz := c(1L, 2L, 3L, 4L, 4L, 5L)[NOEMP]]; o <- w[, which(private)]; o <- o[order(w$NOEMP[o], stats::runif(length(o)))]; m <- w$wgt[o]; w[o, sz := findInterval((cumsum(m) - m / 2) / sum(m), cumsum(share)[-5]) + 1L]
+    w[is.na(sz), sz := 5L]; w[, grp := M4A_GROUP[sz]]
+    for (s in 1:5) { b <- tg$susb[size == M4A_SIZES[s]]; k <- which(w$sz == s); j <- b[sample.int(nrow(b), length(k), TRUE, prob = employees)]; w[k, n := as.integer(j$lo + floor(stats::runif(length(k)) * (j$hi - j$lo + 1)))] }   # headcount
+    # Does the employer offer to anyone? Yes if this worker has or could have the plan, or says so. Then switch only workers with no offer of their own, by size class, to reach
+    # the published share; a switch is likelier where the industry's other workers have offers.
+    w[, offers := own | says %in% 1]; w[, ind := stats::weighted.mean(offers, wgt), by = .(private, grp, WEMIND)]
+    for (g in 1:5) { goal <- ic[measure == "offer_pct"][match(M4A_SIZES[g], size), value] / 100; k <- w[, which(private & sz == g)]; gap <- goal * sum(w$wgt[k]) - sum((w$wgt * w$offers)[k]); up <- gap > 0
+      c1 <- k[!w$own[k] & w$offers[k] != up]; c1 <- c1[order(stats::rexp(length(c1)) / (if (up) w$ind[c1] else 1 - w$ind[c1] + 0.01))]; take <- c1[cumsum(w$wgt[c1]) <= abs(gap)]; w[take, offers := up] }
+  })
+  w[]
+}
+
+m4a_firm_draw <- function(w, rho, seed = 10924L, cap = 150L) {
+  cell <- w[, paste(private, federal, sz, offers)]; z <- numeric(nrow(w)); i <- j <- vector("list", 0)
+  p3_with_seed(seed, for (g in unique(cell)) {
+    k <- which(cell == g); k <- k[order(w$pay[k], w$pid[k])]; cw <- cumsum(w$wgt[k]); tot <- cw[length(cw)]; z[k] <- stats::qnorm((cw - w$wgt[k] / 2) / tot); r <- rho[w$grp[k[1]]]
+    m <- pmin(w$n[k], cap) - 1L; a <- rep(seq_along(k), m); if (!length(a)) next
+    mu <- r * z[k] + sqrt(r * (1 - r)) * stats::rnorm(length(k)); u <- stats::pnorm(mu[a] + sqrt(1 - r) * stats::rnorm(length(a))); i[[g]] <- k[a]; j[[g]] <- k[pmin(findInterval(u * tot, cw) + 1L, length(k))]
+  })
+  i <- unlist(i, use.names = FALSE); list(i = i, j = unlist(j, use.names = FALSE), m = tabulate(i, nrow(w)) + 1L)
+}
+m4a_firm_mean <- function(f, v) { s <- numeric(length(f$m)); t <- rowsum(v[f$j], f$i); s[as.integer(rownames(t))] <- t[, 1]; (s + v) / f$m }
+
+# Share of the variance of log pay that lies between firms (firms of 50 or more, private), by size group.
+m4a_between <- function(w, f) { z <- log(w$pay); m1 <- m4a_firm_mean(f, z); m2 <- m4a_firm_mean(f, z^2); sapply(2:3, function(g) { k <- which(w$private & w$grp == g); wt <- w$wgt[k]; mm <- stats::weighted.mean(m1[k], wt); stats::weighted.mean((m1[k] - mm)^2, wt) / (stats::weighted.mean(m2[k], wt) - mm^2) }) }
+# Under 100 workers: matches the low-wage establishment share. 100 or more: "firm" matches the between-firm share of the variance of log earnings, 41% (Song et al., "Firming Up Inequality", 2007 to
+# 2013, men 20 to 60, NBER conference draft Table 2), because the 8% is charged on whole firms and big firms have many locations; "establishment" matches the low-wage establishment share there too (strong clustering).
+m4a_firm_rho <- function(w, large = c("firm", "establishment"), seed = 10924L, tg = m4a_firm_targets(), between = 0.41) {
+  large <- match.arg(large); ic <- tg$ic[measure == "employees"]; goal <- sapply(1:3, function(g) { s <- M4A_SIZES[M4A_GROUP == g]; ic[scope == "low_wage_half" & size %in% s, sum(value)] / ic[scope == "all" & size %in% s, sum(value)] })
+  if (large == "firm") goal[2:3] <- between
+  at <- function(r) { f <- m4a_firm_draw(w, r, seed); h <- m4a_firm_mean(f, w$low * 1) >= 0.5; v <- sapply(1:3, function(g) { k <- w$private & w$grp == g; stats::weighted.mean(h[k], w$wgt[k]) }); if (large == "firm") v[2:3] <- m4a_between(w, f); v }
+  lo <- rep(0.02, 3); hi <- rep(0.95, 3); for (it in 1:9) { mid <- (lo + hi) / 2; v <- at(mid); up <- v < goal; lo[up] <- mid[up]; hi[!up] <- mid[!up] }
+  list(rho = (lo + hi) / 2, goal = goal, got = at((lo + hi) / 2))
+}
+
+# =============================================================================
+# STAGE 5: employers decide, then workers choose again. A firm compares what it would spend on coverage with 8% of its payroll (large) or nothing (small). Large = 100 or
+# more workers and payroll above $2M (the approved reading). These are cost rules, not predictions. NOT A SCORE.
+# =============================================================================
+# Whose job an employer plan comes from: the person's own, else a spouse's or parent's, else someone else's in the household. NA = outside the household or unknown.
+m4a_policyholder <- function(p) { own <- p$pid[p$cov_esi_own %in% 1]; hit <- function(v) ifelse(v %in% own, v, NA_real_); o <- p[cov_esi_own %in% 1][order(-wgt)][!duplicated(PH_SEQ)]; data.table::fcoalesce(hit(p$pid), hit(p$spouse_pid), hit(p$par1_pid), hit(p$par2_pid), ifelse(p$cov_esi_out %in% 1, NA_real_, as.numeric(o$pid[match(p$PH_SEQ, o$PH_SEQ)]))) }
+
+# Employer plan premiums by worker in the solved state: total premium (tot), worker share (ee) and contributions sent to the public plan (sent). $ per worker, 2026.
+m4a_worker_spend <- function(K, s, ch) {
+  z <- function(v) ifelse(is.na(v), 0, v); hu <- K$F$fam$hiu; sd <- K$S$d; kp <- s$B$E$kp; cut <- function(e, t) pmin(z(e) * kp, (1 - ch$min_share) * z(t) * kp); p2 <- ifelse(hu$n_mod == 2, ch$plus_one, 1); fam <- hu$n_mod >= 2; q <- s$Q$fQ; real <- !(hu$offer_imputed %in% TRUE)
+  one <- function(k, pid, qf, qs, W, on) { t1 <- z(hu[[paste0("esi_tot_s", k)]]); e1 <- hu[[paste0("esi_ee_s", k)]]; t2 <- ifelse(fam, z(hu[[paste0("esi_tot_f", k)]]) * p2, t1); e2 <- ifelse(fam, z(hu[[paste0("esi_ee_f", k)]]) * p2, e1)
+    data.table::data.table(pid = pid, tot = (qf * t2 + qs * t1) * kp, ee = qf * cut(e2, t2) + qs * cut(e1, t1), sent = rowSums(q * W))[on] }
+  a <- rbind(one(1, hu$pid1, q[, "EF1"], q[, "S1"] + q[, "S12"], s$B$con$w1, hu$offer1 & real), one(2, hu$pid2, q[, "EF2"], q[, "S2"] + q[, "S12"], s$B$con$w2, hu$offer2),
+             data.table::data.table(pid = sd$pid, tot = s$Q$sQ[, "ESI"] * z(sd$esi_tot_s) * kp, ee = s$Q$sQ[, "ESI"] * cut(sd$esi_ee_s, sd$esi_tot_s), sent = s$Q$sQ[, "PUB"] * s$B$E$cs)[sd$elig_esi])
+  if (anyDuplicated(a$pid)) stop("m4a_worker_spend: a worker appears twice.", call. = FALSE); a
+}
+
+# People, plan accounts and choices once the employers in `drop` (worker ids) have stopped offering. Everyone those plans covered goes to the public plan or a spouse's plan.
+# holder: whose job each held-constant person's plan comes from. large: worker ids at firms that count as large. ext: contribution by worker id for full-time workers with no offer today.
+m4a_after_drop <- function(bc, x, y, cfg, drop, large, w, holder, ext = NULL) {
+  y2 <- data.table::copy(y); mv <- which(y2$held & y2$ESI > 0 & holder$job[match(y2$pid, holder$pid)] %in% drop); y2[mv, `:=`(PUB = PUB + ESI, ESI = 0)]
+  Z <- m4a_setup2(bc, x, y2); K <- m4a_choice_setup(bc, Z, cfg); hu <- data.table::copy(K$F$fam$hiu); sm <- function(pid, old) ifelse(pid %in% w$pid, !(pid %in% large), old); K$small1 <- sm(hu$pid1, K$small1); K$small2 <- sm(hu$pid2, K$small2); K$small_s <- sm(K$S$d$pid, K$small_s)
+  src <- ifelse(hu$offer_imputed %in% TRUE, holder$job[match(K$F$fam$mem$pid[match(seq_len(nrow(hu)), K$F$fam$mem$h)], holder$pid)], hu$pid1); d1 <- hu$offer1 & src %in% drop; d2 <- hu$offer2 & hu$pid2 %in% drop      # an imputed offer ends with the job it stands for
+  K$A[d1, c("EF1", "S1", "S12")] <- FALSE; K$A[d2, c("EF2", "S2", "S12")] <- FALSE; hu[d1, offer1 := FALSE]; hu[d2, offer2 := FALSE]; K$F$fam$hiu <- hu
+  # A worker who loses an offer can still be covered on the spouse's: with one offer left, "only the offer holder" is the single plan and everyone else is on the public plan.
+  sd <- data.table::copy(K$S$d); sd[pid %in% drop, elig_esi := FALSE]; K$S$d <- sd; if (!is.null(ext)) { K$ext <- ext[match(Z$d$pid, ext$pid)]$amount; K$ext[is.na(K$ext)] <- 0 }
+  list(Z = Z, K = K, y = y2, moved_held = y$pid[mv])
+}
+
+# Worker-level spending on coverage: today (before) and in the solved state. $ per worker, 2026. Includes people the model holds constant and workers 65 and over, at KFF averages.
+m4a_firm_spend <- function(w, st, s, ch, prm, drop) {
+  kp <- s$B$E$kp; a <- m4a_worker_spend(st$K, s, ch); u <- data.table::copy(w)[, .(pid, grp, cov, own, fam, pay)]; j <- match(u$pid, a$pid); m <- cm_esi_means(cm_esi_kff_table(prm)); val <- function(tr, v) m[tier == tr][[v]][match(ifelse(u$grp == 1, "Small", "Large"), m[tier == tr]$firm_class)] * prm$esi_prem_growth_2026
+  tot <- ifelse(u$fam %in% TRUE, val("family", "total"), val("single", "total")); ee <- ifelse(u$fam %in% TRUE, val("family", "worker"), val("single", "worker"))
+  on <- s$Z$d$PUB / s$Z$d$w; on <- on[match(u$pid, s$Z$d$pid)]; on[is.na(on)] <- 0; ex <- if (is.null(st$K$ext)) 0 else { e <- st$K$ext[match(u$pid, st$Z$d$pid)]; ifelse(is.na(e), 0, e) * on }
+  held <- is.na(j) & u$cov & !(u$pid %in% drop); z <- function(v) ifelse(is.na(v), 0, v)
+  u[, `:=`(prem = z(a$tot[j]) + ifelse(held, tot * kp, 0), ee = z(a$ee[j]) + ifelse(held, pmin(ee, (1 - ch$min_share) * tot) * kp, 0), sent = z(a$sent[j]) + ex)][, employer := prem - ee + sent][]
+}
+
+# Premiums today by worker, from the locked model's baseline choices, in the same units as m4a_firm_spend(): total employer plan premium and the worker's share.
+m4a_spend_today <- function(w, K0, bc, ch, prm) {
+  hu <- bc$F$fam$hiu; q <- bc$base_eval$fP; g <- function(k) rowSums(q[, intersect(k, colnames(q)), drop = FALSE]); z <- function(v) ifelse(is.na(v), 0, v); p2 <- ifelse(hu$n_mod == 2, ch$plus_one, 1); fam <- hu$n_mod >= 2; real <- !(hu$offer_imputed %in% TRUE); sd <- bc$S$d
+  one <- function(k, on) { v <- function(item) { a1 <- z(hu[[paste0("esi_", item, "_s", k)]]); a2 <- z(hu[[paste0("esi_", item, "_f", k)]]); full <- ifelse(fam, a2 * p2, a1); part <- ifelse(hu$n_off >= 2, a2 * ifelse(hu$n_off == 2, ch$plus_one, 1), a1)   # part: some members have Medicaid, so the plan covers n_off people
+      g(paste0(c("EF", "ECD"), k)) * full + g(paste0("EPO", k)) * part + g(c(paste0("S", k), paste0("SPO", k), paste0("SM", k, c("B", "S", "G")), "S12", "SPO12")) * a1 }
+    data.table::data.table(pid = hu[[paste0("pid", k)]], tot = v("tot"), ee = v("ee"))[on] }
+  a <- rbind(one(1, hu$offer1 & real), one(2, hu$offer2), data.table::data.table(pid = sd$pid, tot = bc$base_eval$sP[, "ESI"] * z(sd$esi_tot_s), ee = bc$base_eval$sP[, "ESI"] * z(sd$esi_ee_s))[sd$elig_esi]); m <- cm_esi_means(cm_esi_kff_table(prm)); val <- function(tr, k) m[tier == tr][[k]][match(ifelse(w$grp == 1, "Small", "Large"), m[tier == tr]$firm_class)] * prm$esi_prem_growth_2026
+  j <- match(w$pid, a$pid); pick <- function(k, col) ifelse(is.na(j), ifelse(w$cov, ifelse(w$fam %in% TRUE, val("family", k), val("single", k)), 0), a[[col]][j]); data.table::data.table(tot = pick("total", "tot"), ee = pick("worker", "ee"))
+}
+
+# Which workers' firms stop offering. need: least saving, as a share of what the firm spends on coverage. small_drop: whether small firms follow the same rule (they pay nothing if they stop).
+m4a_drop_rule <- function(w, f, cost, need, rate = 0.08, public_drop = FALSE) {
+  C <- m4a_firm_mean(f, cost); P <- m4a_firm_mean(f, w$pay) * rate * w$is_large; save <- ifelse(C > 0, (C - P) / C, 0); drop <- w$offers & (w$private | (public_drop & !w$federal)) & is.finite(save) & save > need; list(drop = drop, save = save, cost = C, charge = P)
+}
+
+# Federal income and payroll tax, both sides, on compensation that moves between untaxed coverage and wages. er: what the employer stops spending (negative = spends more), with total
+# compensation fixed; ee: pretax worker premiums that end. One signed change in wages against one Social Security cap. Same rates and rule as ledger_esi_tax_prorated() in the locked ledger.
+m4a_wage_tax <- function(er, ee, mtr, wages) {
+  ss <- LEDGER_OASDI_RATE; hi <- LEDGER_HI_RATE; cap <- LEDGER_OASDI_CAP_2026; w0 <- pmax(wages, 0); in_mtr <- ss * pmin(pmax((LEDGER_PE_OASDI_CAP_2025 - w0) / LEDGER_PE_MTR_STEP, 0), 1)
+  rate <- ifelse(is.na(mtr), hi, pmin(pmax(mtr, LEDGER_MTR_CLIP[1]), LEDGER_MTR_CLIP[2]) - in_mtr) + hi                          # everything but Social Security
+  a <- pmax(w0 + ee, 0); g <- a * (1 + hi) + ss * pmin(a, cap) + er; top <- cap * (1 + hi + ss); w1 <- pmax(ifelse(g <= top, g / (1 + hi + ss), cap + (g - top) / (1 + hi)), 0)   # wages that keep the employer's total cost fixed
+  rate * (w1 - w0) + 2 * ss * (pmin(w1, cap) - pmin(w0, cap))
 }

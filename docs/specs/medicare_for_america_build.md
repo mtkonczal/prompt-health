@@ -152,6 +152,83 @@ Every firm that offers today keeps offering. 2026 dollars, people under 65, no l
 
 **Left out:** switching costs, tax effects, the 8%, firms' decisions, and the 21.9M people on employer plans whom the model holds constant. Both ends of the range go into stages 4 and 5.
 
+## Stage 4 result (firms, not a score)
+
+The CPS says how big a worker's employer is, but not who else works there. An 8% payroll charge depends on everyone's pay, so stage 4 builds each firm: every wage worker anchors one and draws up to 149 coworkers of the same size class, sector and offer status. [Script](../../choice_model/breadth/11_m4a_stage4.R), [comparison](../../results/breadth/m4a_stage4_firms.csv), [pay clustering](../../results/breadth/m4a_stage4_rho.csv).
+
+**Offers, eligibility and payroll match. Coverage is close but misses at the largest firms.** The first three are within 2 points of published figures in all three size groups. Offers are targeted directly; eligibility and payroll are independent checks.
+
+| Published / model, % | Under 100 workers | 100 to 999 | 1,000 or more |
+|---|---:|---:|---:|
+| Workers at firms that offer | 58.1 / 58.7 | 96.4 / 96.4 | 96.3 / 96.3 |
+| Eligible, at those firms | 77.6 / 77.1 | 78.5 / 76.8 | 80.9 / 81.1 |
+| Covered, at those firms | 51.3 / 53.2 | 52.5 / 56.4 | 56.3 / 61.5 |
+| Share of private payroll | 25.2 / 24.4 | 19.0 / 20.2 | 55.8 / 55.4 |
+
+- **We went on despite a coverage miss.** The approved plan said to stop if offers, coverage or payroll didn't match. The later design note set a 5-point limit but took coverage out of it, because the CPS counts people and MEPS-IC counts jobs. Coverage runs 1.9, 3.9 and 5.2 points high, so it would have failed that limit at 1,000 or more workers. Codex wanted coverage kept in the rule. Both reviewers agreed to go on with the miss stated.
+- **Low-wage large employers are the weak spot.** At 1,000 or more workers, 83% of workers at low-wage employers are at one that offers coverage, against 98% in MEPS-IC. The model has 6.0M workers at low-wage employers that size, against 13.2M. Part of that gap is firms against single locations.
+- **How much pay clusters by firm** is matched to a published fact. At 100 or more workers, 41% of the variance of log earnings lies between firms ([Song et al., conference draft](https://conference.nber.org/conf_papers/f89043/f89043.pdf), Table 2, men 20 to 60, 2007 to 2013). We apply that one figure to both large size groups and to all workers, which stretches it. It also departs from the design, which used MEPS-IC's low-wage locations; that put 75% to 84% of the variance between firms. Stage 5 shows the original version as "strong clustering."
+- **Wages** are raised 3.2% from 2025 to 2026, CBO's forecast [as reported by Fortune](https://fortune.com/2026/12/18/cbo-economic-forecast-2027-inflation-fed-rate-hikes-labor-force/). We could not open CBO's own file.
+
+## Stage 5 result (employer decisions, not a score)
+
+Each firm compares what offering costs it with what dropping costs: 8% of payroll at large firms, nothing at small ones. These are cost rules, not predictions. They leave out hiring, retention, unions and habit. [Script](../../choice_model/ops/run_m4a_stage5.sh), [cases](../../results/breadth/m4a_stage5_cases.csv), [firms](../../results/breadth/m4a_stage5_firms.csv), [by pay](../../results/breadth/m4a_stage5_by_pay.csv), [partial enrollment](../../results/breadth/m4a_stage5_enrollment.csv), [other settings](../../results/breadth/m4a_stage5_sensitivity.csv).
+
+**What employers do moves coverage far more than it moves the federal cost.** Employer coverage falls from 163M to between 129M and 50M. The net new federal cost stays between $212B and $284B a year.
+
+| $B a year, 2026 | Marketplace value: none drop | Drops if it saves 25% | 10% | Anything | Neutral: none drop | Drops if it saves 25% | 10% | Anything |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Employer coverage after (M; 163 today) | 129 | 87 | 73 | 66 | 94 | 64 | 55 | 50 |
+| Public plan, with administration | 1,053 | 1,380 | 1,487 | 1,545 | 1,305 | 1,553 | 1,632 | 1,675 |
+| Less premiums | 106 | 247 | 305 | 342 | 150 | 283 | 337 | 372 |
+| Less employer contributions | 287 | 175 | 131 | 113 | 446 | 290 | 222 | 193 |
+| Less 8% charge, workers under 65 | 9 | 170 | 268 | 325 | 9 | 170 | 270 | 326 |
+| Less added income and payroll tax, under 65 | 43 | 117 | 129 | 133 | 67 | 130 | 140 | 143 |
+| Less federal programs that end | 394 | 394 | 394 | 394 | 394 | 394 | 394 | 394 |
+| **Net new federal cost** | **212** | **275** | **259** | **237** | **237** | **284** | **267** | **246** |
+
+The table also nets out $0.5B to $1.8B of contributions above what the plan charges. "Marketplace value" and "neutral" are the two preference settings from stage 3.
+
+- **Why the cost barely moves.** When a firm drops, the plan covers more people and loses that firm's contributions. Household premiums, the 8% and taxes on higher wages offset most of it.
+- **The federal cost peaks at the 25% rule.** The firms that leave there are small ones, which owe nothing, and low-wage large ones, which owe little. That reading fits the numbers, but we have not broken the change down firm by firm.
+- **Large firms sort by pay.** At neutral, if any saving is enough, all covered workers at large private firms averaging under $80,000 in pay lose their firm's offer. Nobody at firms averaging above $125,000 does. The sharp line comes from the cost rule and the simulated firms. Real firms would not split so cleanly.
+- **All covered workers at small private firms lose their offer under every savings rule,** because those firms owe nothing. Treat that as an extreme assumption.
+- **State payments.** States would stop spending $142B on programs that end. The bill has them paying in from 2038. If they paid that same $142B, the net federal cost would be $70B to $142B.
+
+**If automatic enrollment falls short.** With nobody uninsured today signing up, 24M to 25M stay uninsured and the net federal cost is $72B to $128B. With half, 12M to 13M and $148B to $206B. This is arithmetic only: premiums, choices, firms' decisions and taxes stay fixed.
+
+**Other settings.** Changing one thing at a time, with no drops and with drops for any saving, gives $190B to $290B. The low end counts a firm as large if it has 100 workers or a $2M payroll. The high end is strong pay clustering. Employer coverage ends as low as 32M, with today's employer prices and no added benefits.
+
+**Against what we expected** ([design](../research/breadth_consensus/m4a_stage4_5_brief.md)). The 8% raises $346B to $348B across all ages if any saving is enough ($325B to $326B for workers under 65), inside the expected $200B to $400B. At neutral, 70.3% of covered workers at large private firms have an employer that drops, just above the expected 40% to 70%. We expected drops to lower the federal cost. They raise it, by $9B to $63B.
+
+**Scope.**
+- Plan costs rest on stage 2's private spending basis and 3% administration. In stage 2, with employer enrollment fixed, the Medicaid basis added $79B and 8% administration added $36B. We haven't rerun either with employer decisions.
+- Income and payroll taxes assume lower employer costs become wages in full, at once. Without that offset the net cost would be $43B to $143B higher.
+- The 8% paid on workers 65 and over, and tax on their wages, are left out because their coverage costs are too. Counting them lowers the net cost by $3B to $29B.
+- Not subtracted or modeled: Medicare spending on people under 65, Medicaid spending on 9.2M people who also have employer, military or tribal coverage, long-term care, the end of the ACA employer penalty, and firms splitting or outsourcing to stay under 100 workers.
+- Uncovered full-time workers at large firms that offer bring a contribution but get no employer-plan choice. People covered from outside the household never lose coverage.
+- Two-person families are priced at 70% of the family premium here, so the no-drop case differs a little from stage 3.
+
+## Stage 6 result (beside Avalere)
+
+[Avalere's 2019 estimate](https://www.americanprogress.org/article/medicare-extra/) for the Center for American Progress is the closest outside number we found. It scored Medicare Extra, a similar plan, for 2031. Nothing here was tuned to it. [Script](../../choice_model/breadth/13_m4a_stage6.R), [table](../../results/breadth/m4a_stage6_avalere.csv).
+
+| Share of employer coverage lost, % | Total | Workers choose the public plan | Small firms drop | Large firms drop |
+|---|---:|---:|---:|---:|
+| Avalere, Medicare Extra | 21 | 12 | 6 | 3 |
+| Ours, Marketplace value, none drop | 21 | 21 | 0 | 0 |
+| Ours, Marketplace value, any saving | 60 | 21 | 12 | 26 |
+| Ours, neutral, none drop | 42 | 42 | 0 | 0 |
+| Ours, neutral, any saving | 70 | 42 | 9 | 18 |
+
+**Our lowest case rounds to Avalere's total, but that is not agreement.** All of ours is workers choosing; Avalere has 12 points from choice and 9 from firms. Our other cases are about two to more than three times as large.
+
+Two kinds of difference are mixed together, and we can't separate them:
+- **Method.** Avalere applied CBO's price response to the gap in cost. Ours lets workers move with no cost of switching, and firms follow a cost rule.
+- **Policy.** Medicare Extra charges employers 10% of payroll, not 8%, exempts firms under 100 full-time workers, and charges premiums up to 9% of income above 400% of poverty. It is also a different year and counts all ages.
+
+We don't compare federal costs. Avalere's $2.8T to $4.5T covers ten years and includes about $1T for people already on Medicare. Our recommended next step is to test a smaller response to cost, for workers and firms, before anyone cites these numbers.
+
 ## Decisions, approved by Mike on December 23, 2026
 
 1. **Version.** H.R. 10924.
