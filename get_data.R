@@ -43,7 +43,7 @@ members <- function(s) {
 # A finished rebuild records the SHA-256 of what it made, because those files carry a time stamp and never match the published ones.
 rebuilt <- "data/processed/base_file/rebuilt.csv"
 good_sha <- function(s) c(s$sha256, if (file.exists(rebuilt)) with(read.csv(rebuilt), sha256[file == s$needed]))
-# "have", "missing", or "wrong": there, but not the file PROMPT expects.
+# "have", "missing", or "wrong": there, but not the file PROMPT expects. Unpacked files are compared by size here, and byte for byte in fetch().
 state <- function(s) {
   if (!file.exists(s$file)) return("missing")
   if (!sha256(s$file) %in% good_sha(s)) return("wrong")
@@ -53,10 +53,11 @@ state <- function(s) {
 
 move <- function(a, b) if (!isTRUE(file.rename(a, b))) stop("Couldn't write ", b, ". Check that the folder can be written to.", call. = FALSE)
 
+not_expected <- function(bad) paste0("Not the file PROMPT expects: ", paste(bad, collapse = ", "), ". Move it away and run this again.")
 wrong_message <- function(s) {
   bad <- s$file
-  if (nzchar(s$unzip_to) && sha256(s$file) == s$sha256) { m <- members(s); bad <- m$path[!file.exists(m$path) | file.size(m$path) != m$bytes] }
-  paste0("Not the file PROMPT expects: ", paste(bad, collapse = ", "), ". Move it away and run this again.")
+  if (nzchar(s$unzip_to) && sha256(s$file) == s$sha256) { m <- members(s); bad <- m$path[file.exists(m$path) & file.size(m$path) != m$bytes] }
+  not_expected(bad)
 }
 
 fetch <- function(s) {
@@ -74,11 +75,13 @@ fetch <- function(s) {
     move(part, s$file)
   }
   if (nzchar(s$unzip_to)) {
-    # Unzip next to the final place, check the sizes, then move only what isn't there yet.
+    # Unzip next to the final place and check the sizes. Files already there must match what's in the zip; the rest are moved into place.
     tmp <- tempfile("unzip_", tmpdir = dirname(s$file)); on.exit(unlink(tmp, recursive = TRUE), add = TRUE); m <- members(s)
     utils::unzip(s$file, files = if (nzchar(s$unzip_only)) m$name, exdir = tmp, unzip = if (nzchar(Sys.which("unzip"))) Sys.which("unzip") else "internal")
     if (!identical(as.numeric(file.size(file.path(tmp, m$name))), as.numeric(m$bytes))) stop("Couldn't unpack all of ", s$file, ". Check that the disk isn't full, then run this again.", call. = FALSE)
-    for (k in which(!file.exists(m$path))) { dir.create(dirname(m$path[k]), recursive = TRUE, showWarnings = FALSE); move(file.path(tmp, m$name[k]), m$path[k]) }
+    old <- file.exists(m$path); same <- unname(tools::md5sum(m$path[old])) == unname(tools::md5sum(file.path(tmp, m$name[old])))
+    if (!all(same %in% TRUE)) stop(not_expected(m$path[old][!same %in% TRUE]), call. = FALSE)
+    for (k in which(!old)) { dir.create(dirname(m$path[k]), recursive = TRUE, showWarnings = FALSE); move(file.path(tmp, m$name[k]), m$path[k]) }
   }
   if (state(s) != "have") stop(wrong_message(s), call. = FALSE)
   cat("  ok ", s$needed, "\n")
@@ -104,6 +107,14 @@ if (!length(set)) {
   cat("\nNothing was downloaded.\n"); quit(status = 0)
 }
 
+building <- set == "rebuild" && !"--download-only" %in% args
+if (building) {
+  # One rebuild at a time. Creating a folder either works or fails, so two can't both get the lock. One left by a build that was killed is taken over.
+  lock <- "data/build_lock"; pid <- file.path(lock, "pid")
+  if (file.exists(pid) && !isTRUE(tools::pskill(as.integer(readLines(pid, 1L)), 0L))) unlink(lock, recursive = TRUE)
+  if (!dir.create(lock, showWarnings = FALSE)) stop("Another rebuild is running in this folder. If you're sure none is, delete ", lock, " and run this again.", call. = FALSE)
+  writeLines(as.character(Sys.getpid()), pid); invisible(reg.finalizer(globalenv(), function(e) unlink("data/build_lock", recursive = TRUE), onexit = TRUE))
+}
 d <- status(set); todo <- d[d$state == "missing", ]
 if ("--check" %in% args) { cat(sprintf("%-8s %s\n", d$state, d$needed), sep = ""); quit(status = if (all(d$state == "have")) 0 else 1) }
 unfinished <- "data/processed/base_file/rebuild_unfinished"   # there from the start of a build until it finishes, so a failed build can be run again
@@ -111,7 +122,7 @@ if (set == "small" && file.exists(unfinished)) stop("A rebuild was started here 
 if (length(m <- missing_packages(set))) stop("Install these R packages first: install.packages(c(", paste0('"', m, '"', collapse = ", "), "))", call. = FALSE)
 if (set == "rebuild") {
   # The build writes many files here, not only the three that scoring reads, so it starts only where there's nothing to lose.
-  if (!"--download-only" %in% args && !file.exists(unfinished) && length(list.files("data/processed", recursive = TRUE)))
+  if (building && !file.exists(unfinished) && length(list.files("data/processed", recursive = TRUE)))
     stop("data/processed/ already has files in it, and a rebuild could write over them. Rebuild in a fresh copy of the repository.", call. = FALSE)
 }
 if (any(d$state == "wrong")) stop(paste(vapply(which(d$state == "wrong"), function(i) wrong_message(d[i, ]), ""), collapse = "\n"), call. = FALSE)
@@ -120,14 +131,14 @@ cat("\n", if (nrow(todo)) sprintf("To download: %d files, %s.", nrow(todo), mb(s
 if (nrow(todo)) cat(paste0("  ", todo$what, " (", todo$publisher, ")", collapse = "\n"), "\n", sep = "")
 cat(if (set == "small") "Scoring one policy then takes 2 to 5 minutes and 5 to 7 GB of memory.\n" else if (set == "census") "Space on disk: about 450 MB.\n" else
   "Space on disk: about 5 GB, including Python and PolicyEngine. The build takes about half an hour on a recent laptop, mostly PolicyEngine, and about 5 GB of memory.\n")
-if (!"--yes" %in% args && (nrow(todo) || (set == "rebuild" && !"--download-only" %in% args))) {
+if (!"--yes" %in% args && (nrow(todo) || building)) {
   cat("Go ahead? [y/N] "); a <- readLines(file("stdin"), 1L)
   if (!length(a)) { cat("\nNo answer, so nothing was downloaded. To go ahead without being asked, add --yes.\n"); quit(status = 1) }
   if (!tolower(a) %in% c("y", "yes")) { cat("Stopped. Nothing was downloaded.\n"); quit(status = 0) }
 }
 options(timeout = max(3600, getOption("timeout")))
-for (i in seq_len(nrow(todo))) fetch(todo[i, ])
-if (set != "rebuild" || "--download-only" %in% args) { cat("\nDone. README.md shows what to run next.\n"); quit(status = 0) }
+for (i in seq_len(nrow(d))) fetch(d[i, ])   # files already here too: that checks the unpacked ones against the zip
+if (!building) { cat("\nDone. README.md shows what to run next.\n"); quit(status = 0) }
 
 # ---- Build ---------------------------------------------------------------------------------------------------------------------------------
 venv <- "base_file/policyengine/.venv/bin/python"
