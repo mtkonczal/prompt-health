@@ -148,7 +148,7 @@ Every firm that offers today keeps offering. 2026 dollars, people under 65, no l
 - **Who moves.** Below 400% of poverty, the public plan costs more than the employer plan for about 1% or fewer of families with an offer. Employer enrollment there falls 53% at the Marketplace value and 83% at neutral.
 - **Weak spot.** Above 600% of poverty, the public plan costs more for more than 60% of families, yet enrollment still falls 11% to 31%. At high incomes the model's choices respond little to dollars.
 - **Federal money moves less than enrollment,** because employer contributions follow workers. Some of that money would come for people who turn down their employer's plan today, a new cost to firms. Splitting contributions in proportion to each person's net fall in employer coverage puts it at $80B to $89B, but the model gives net changes, so that is an allocation and not a finding. Stage 4 needs costs worker by worker.
-- **Other settings.** At neutral, today's employer prices give a 91M drop, and a public premium that rises in dollars gives 55M. Small firms contributing too cuts federal money by $91B. A lower premium tier for two-person households gives 69M.
+- **Other settings.** At neutral, today's employer prices give a 91M drop, and a public premium that rises in dollars gives 55M. Small firms contributing too cuts federal money by $91B. A lower premium tier for two-person households gives 67M.
 
 **Left out:** switching costs, tax effects, the 8%, firms' decisions, and the 21.9M people on employer plans whom the model holds constant. Both ends of the range go into stages 4 and 5.
 

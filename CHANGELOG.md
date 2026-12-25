@@ -4,11 +4,12 @@ Each entry says what changed, why, and how the main results moved. Full files fo
 
 ## 0.4.0 (December 2026)
 
-The first public beta. The model, settings and results are the same as 0.3.19.
+The first public beta. The model and settings are the same as 0.3.19, and so are the results except for one draft table row.
 
 - New slides, and a one-page graphic comparing the enhanced credits result with CBO, Urban and 2026 (`report/coverage_graphic.png`).
 - The roadmap is rewritten for someone new to the project.
 - Source documents (`references/`) are no longer in the repository.
+- Medicare for America, stage 3: the "Employee-plus-one tier" row in `m4a_stage3_cases.csv` was saved before an engine fix (`6e11bab`) and is now up to date. In it, employer enrollment falls by 1.1M to 2.0M less, federal money is $3.2B to $4.5B higher, and the two stop-rule figures move by $0.8B and $1.3B. No conclusion changes.
 
 ## 0.3.19 (December 2026)
 

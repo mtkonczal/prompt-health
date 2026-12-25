@@ -25,7 +25,6 @@ Permanent credits cost about 40% more here than at CBO, with similar coverage. T
 
 - Medicare for America: coverage at offering firms with 1,000 or more workers is 5.2 points too high in stage 4. Is that acceptable for a draft?
 - Medicare buy-in: how should supplemental coverage be treated? It flips the effect on premiums.
-- Two saved Medicare for America tables, `m4a_stage3_cases.csv` and `m4a_stage3_stop_rule.csv`, have an out-of-date "Employee-plus-one tier" row. It was saved before an engine fix (`6e11bab`).
 
 ## Getting the data
 
