@@ -13,7 +13,7 @@ The rest are in `AGENTS.md`.
 
 ## Next: cost
 
-Permanent credits cost about 40% more here than at CBO, with similar coverage. The best lead is the credit per new enrollee. Most of the gap is above 400% of poverty.
+Permanent credits cost about 40% more here than at CBO, with similar coverage. The best lead is the credit per new enrollee, which is 20% higher than CBO's in 2026. With employer offers held fixed, that difference is mostly above 400% of poverty. We don't have the full cost gap by income ([core checks](evidence/core_checks.md)).
 
 ## Next: the draft policies
 
