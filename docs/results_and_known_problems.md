@@ -28,7 +28,7 @@ One year, 2026 dollars. Employers respond fully to the permanent policies and pa
 | Temporary enhanced credits | +3.45 | +39.4 |
 | Work requirements and redeterminations | -5.30 | -57.6 |
 
-Ten-year window, fiscal years 2027 to 2035:
+Nine fiscal years, 2027 to 2035:
 
 | | PROMPT | CBO |
 |---|---:|---:|

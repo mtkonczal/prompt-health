@@ -2,6 +2,14 @@
 
 Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag.
 
+## 0.4.0 (December 2026)
+
+The first public beta. The model, settings and results are the same as 0.3.19.
+
+- New slides, and a one-page graphic comparing the enhanced credits result with CBO, Urban and 2026 (`report/coverage_graphic.png`).
+- The roadmap is rewritten for someone new to the project.
+- Source documents (`references/`) are no longer in the repository.
+
 ## 0.3.19 (December 2026)
 
 Made for someone who has just downloaded it, and their AI. No results changed.
