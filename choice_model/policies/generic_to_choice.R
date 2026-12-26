@@ -5,16 +5,19 @@
 # rho: share of the public plan's cost advantage that private insurers match. lambda: how readily buyers switch between the two plans. Neither has a source.
 # Each finished cell is saved, and a rerun skips it. --part=i/n splits the cells; at most two processes at once. --combine writes the table.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/policies/generic_to_choice.R --part=1/2
+# --main runs only the 20 cells the report uses (generic and CHOICE, lambda 0.25). --cells=FOLDER and --table=FILE say where the cells and the table go.
 library(data.table)
-args <- commandArgs(TRUE); out_dir <- "choice_model/output/generic_to_choice"; dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+args <- commandArgs(TRUE); opt <- function(k, d) { h <- args[startsWith(args, paste0("--", k, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else d }
+out_dir <- opt("cells", "choice_model/output/generic_to_choice"); table_file <- opt("table", "results/policies/generic_to_choice.csv"); dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 cells <- rbind(CJ(design = c("generic", "exchange_only", "choice"), rho = c(0.25, 0), lambda = 0.25, offers = c("fixed", "y1", "y5", "y10", "full"), sorted = FALSE),
                CJ(design = c("generic", "choice"), rho = c(0.25, 0), lambda = 0.15, offers = c("fixed", "y1", "y5", "y10", "full"), sorted = FALSE))
+if ("--main" %in% args) cells <- cells[design != "exchange_only" & lambda == 0.25]
 cells[, file := file.path(out_dir, sprintf("%s_rho%g_lambda%g_%s.csv", design, rho, lambda, offers))]
 if ("--combine" %in% args) {
   done <- cells[file.exists(file)]; cat(sprintf("%d of %d cells done\n", nrow(done), nrow(cells)))
-  unsolved <- "choice_rho0_lambda0.15_full.csv"   # does not solve at the default limits (best price error 2.8e-05, limit 1e-05); left out, not loosened
-  stopifnot(setequal(basename(cells[!file.exists(file), file]), unsolved), !anyDuplicated(cells$file))   # no partial tables. Cells are cached: delete choice_model/output/generic_to_choice after any model or settings change
-  fwrite(rbindlist(lapply(done$file, fread), fill = TRUE), "results/policies/generic_to_choice.csv"); quit(save = "no")
+  unsolved <- if ("--main" %in% args) character() else "choice_rho0_lambda0.15_full.csv"   # does not solve at the default limits (best price error 2.8e-05, limit 1e-05); left out, not loosened
+  stopifnot(setequal(basename(cells[!file.exists(file), file]), unsolved), !anyDuplicated(cells$file))   # no partial tables. Cells are cached: delete the folder after any model or settings change
+  fwrite(rbindlist(lapply(done$file, fread), fill = TRUE), table_file); quit(save = "no")
 }
 part <- as.integer(strsplit(sub("--part=", "", grep("^--part=", args, value = TRUE)), "/")[[1]])
 todo <- cells[seq_len(.N) %% part[2] == part[1] %% part[2]][!file.exists(file)]
