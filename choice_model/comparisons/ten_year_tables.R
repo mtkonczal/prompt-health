@@ -3,12 +3,12 @@
 # ten_year_tables.R: tables for the ten-year baseline and permanent credits, beside CBO.
 # Reads run_projection.R output; runs no model.
 # full, gradual and public_option are the names the three projections were saved under. A missing public option run is skipped.
-#   Rscript choice_model/comparisons/ten_year_tables.R [--full=full] [--gradual=gradual] [--public_option=public_option] [--out=results/v0315_stage4]
+#   Rscript choice_model/comparisons/ten_year_tables.R [--full=full] [--gradual=gradual] [--public_option=public_option] [--out=results/v041]
 # =============================================================================
 suppressPackageStartupMessages(library(data.table)); options(width = 220)
 source("choice_model/R/13_projection.R")
 opt <- function(name, default) { a <- grep(paste0("^--", name, "="), commandArgs(TRUE), value = TRUE); if (length(a)) sub("^[^=]*=", "", a[1]) else default }
-out <- opt("out", "results/v0315_stage4"); po_tag <- opt("public_option", "public_option")
+out <- opt("out", "results/v041"); po_tag <- opt("public_option", "public_option")
 rd <- function(tag) unique(fread(sprintf("choice_model/output/projection_aligned_%s.csv", tag))[, .(year, scenario, measure, value)])
 wide <- function(x, s) dcast(x[scenario == s], year ~ measure, value.var = "value")
 m <- rd(opt("full", "full")); stopifnot(setequal(m$year, 2026:2036))

@@ -23,7 +23,7 @@ PROMPT was designed and directed by Mike Konczal and vibe coded with AI agents: 
 | Permanent enhanced credits: net cost, FY2027-35 | $467B | $326B |
 | Credits under current law, FY2027-35 | $850B | $853B |
 
-Permanent credits cost about 43% more here than at CBO. Higher premiums since CBO's September 2025 estimate explain more than half of the gap: [Would CBO get our number?](docs/cbo_and_our_number.html) Two of three tests against history fail.
+Permanent credits cost about 43% more here than at CBO. Higher premiums in PROMPT than in CBO's 2025 baseline explain more than half of the gap: [Would CBO get our number?](docs/cbo_and_our_number.html) Two of three tests against history fail.
 
 Public option, CHOICE Act, Medicare for America, Medicare buy-in, MediKids and individual mandate results are drafts. Don't cite them yet.
 

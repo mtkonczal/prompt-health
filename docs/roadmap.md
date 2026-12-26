@@ -4,7 +4,7 @@ Version 0.4.1 is a public beta. The enhanced credits scores can be cited. Work r
 
 ## Rules for every version
 
-- Nothing is fit to CBO, Urban or RAND.
+- No behavioral setting is fit to CBO, Urban or RAND. Starting enrollment and the ten-year Marketplace and Medicaid trends do follow CBO's baseline.
 - Cleanup never changes results. Changes that move results get their own commits.
 - The 2027 forecasts stay exactly as made, so they can be checked against what happens.
 - The fast and slow tests pass before a version is tagged.
@@ -13,7 +13,7 @@ The rest are in `AGENTS.md`.
 
 ## Next: cost
 
-Permanent credits cost about 43% more here than at CBO, with similar coverage. Higher premiums explain about 57% to 69% of the gap ([memo](cbo_and_our_number.html)). The best lead on the rest is the tax recovered when people leave employer plans, where we appear to count much less than CBO. CBO publishes only the net, so that's an inference.
+Permanent credits cost about 43% more here than at CBO, with similar coverage. Higher premiums in PROMPT than in CBO's 2025 baseline explain about 57% to 69% of the gap ([memo](cbo_and_our_number.html)). The best lead on the rest is the tax recovered when people leave employer plans, where we appear to count much less than CBO. CBO publishes only the net, so that's an inference.
 
 ## Next: the draft policies
 
@@ -23,6 +23,7 @@ Permanent credits cost about 43% more here than at CBO, with similar coverage. H
 
 ## Open questions
 
+- Work requirements: rerun the Arkansas test on enrolled people only, and handle missing survey values in the SNAP check.
 - Medicare for America: coverage at offering firms with 1,000 or more workers is 5.2 points too high in stage 4. Is that acceptable for a draft?
 - Medicare buy-in: how should supplemental coverage be treated? It flips the effect on premiums.
 

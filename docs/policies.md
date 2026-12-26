@@ -18,7 +18,7 @@ December 26, 2026. One-year results use the 2026 population and 2026 dollars. Th
 | [Medicare buy-in](evidence/breadth_results.md), 50 to 64 | +1.2 | -1.7 | +8 | Full | Draft |
 | [MediKids](evidence/breadth_results.md), under 26, middle case | +3.6 | -3.3 | +33 (11 to 46) | None | Draft |
 
-**Why work requirements is under review:** the model's test is stricter than the law and the federal rule. It ignores school enrollment, household income and the SNAP exclusion, so it probably overstates losses. **With those corrected, 1.4M to 3.0M more people are uninsured**, not 5.3M, and net federal spending falls by $15B to $33B. The range depends mostly on how many people who qualify lose coverage over paperwork (2% to 21%), and a little on whose income counts, which is a legal question we haven't settled. The corrections are options, off by default, so the table above still shows the old score. Don't cite either one.
+**Why work requirements is under review:** the model's test is stricter than the law and the federal rule. It ignores school enrollment, household income and the SNAP exclusion, so it probably overstates losses. **With those corrected, 1.4M to 3.0M more people are uninsured**, not 5.3M, and net federal spending falls by $15B to $33B. The range depends mostly on how many people who qualify lose coverage over paperwork (2% to 21%), and a little on whose income counts, which is a legal question we haven't settled. It also rests on corrections for caregivers, the child rule and Indian Health coverage, and on a flat paperwork loss rate. The corrections are options, off by default, so the table above still shows the old score. Don't cite either one. [All eleven corrected cases](../results/v041/work_requirements_corrected.csv).
 
 Don't rank these. They use different employer responses, and the ranges mean different things. For the generic option and CHOICE, the range is whether private insurers match a quarter of the public plan's price advantage or none of it.
 
@@ -29,7 +29,7 @@ No behavioral setting was fit to these. The work requirements row isn't an indep
 | Policy | Ours | Outside |
 |---|---|---|
 | Permanent credits, 2027 to 2035 | $467B; insured +3.4M in 2027 | CBO: $326B; +3.5M in 2027 |
-| Work requirements and redeterminations | -5.3M insured | CBO: -6.0M, summed from its parts |
+| Work requirements and redeterminations (under review) | -5.3M insured, uncorrected | CBO: -6.0M, summed from its parts |
 | Public option (CHOICE) | +2.1M to +2.7M insured; employer -2.6M to -2.4M | RAND 2020, Marketplace only: +0.1M to +1.2M; employer -0.4M to -0.1M. RAND ties credits to the public plan and CHOICE doesn't |
 | Medicare buy-in, 50 to 64 | +1.2M insured; +$8B | RAND 2019: 0 to +1.0M insured; credit spending alone changes by -$6B to +$1B. Urban 2021: +0.07M; +$0.1B |
 | Individual mandate | +4.5M insured | CBO, November 2017: 4M more uninsured in the first year without it, 13M by 2027. It later lowered that |
@@ -41,7 +41,7 @@ No behavioral setting was fit to these. The work requirements row isn't an indep
 One model runs all of them: the same people, calibration and budget rules. Each policy changes who is eligible, what plans cost, or what firms do.
 
 - **Enhanced credits.** The credit schedule changes, premiums settle again, and employers respond. The temporary version uses a weaker employer response.
-- **Work requirements and redeterminations.** Adults who fail an hours or earnings test lose Medicaid, along with an equal number who qualify but lose it over paperwork. Separately, six-month reviews remove 10% of Medicaid expansion enrollees subject to them, using CBO's rate. Anyone caught by both is counted once.
+- **Work requirements and redeterminations (under review).** Adults who fail an hours or earnings test lose Medicaid, along with an equal number who qualify but lose it over paperwork. Separately, six-month reviews remove 10% of Medicaid expansion enrollees subject to them, using CBO's rate. Anyone caught by both is counted once.
 - **Generic public option and CHOICE.** A public plan is added at each metal tier, priced from what it pays providers. The generic version pays above Medicare rates and sells on and off the exchange. CHOICE pays Medicare rates and sells only on the exchange. Employers respond gradually: about 7% of the full response in year 1 and 50% by year 10. "Year 10" means ten years of adjustment on the 2026 population, not a budget projection.
 - **Medicare for America.** Six stages: who moves, what the plan costs, what workers choose, simulated firms, what firms choose, and a comparison with Avalere. It uses the model's people and choices but not its employer response, which was measured on small price changes. Firms follow cost rules instead. No path over time.
 - **Individual mandate.** The 2018 penalty in 2026 dollars, as a cost of being uninsured. Run at full and half strength.
@@ -74,4 +74,9 @@ Expectations were [written down](evidence/breadth_expectations.md) before the fi
 ```bash
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=credits_permanent,credits_temporary,work_requirements
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=choice_act --options=rho=0
+
+# One corrected work requirements case: 7% paperwork loss, tax-unit income, 1.77M more uninsured
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=work_requirements --options=school=full_time,household_income=tax_unit,snap=TRUE,indian_health=TRUE,caregivers=household,child_rule=caretakers,paperwork=rate,paperwork_rate=0.07
 ```
+
+`snap` and `frailty` read the raw Census survey file, which `get_data.R small` doesn't fetch. `Rscript get_data.R census` does.

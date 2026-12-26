@@ -154,7 +154,7 @@ prompt_2030_control,credits,55.1421847077801,"PROMPT permanent credits, calendar
 prompt_2030_control,offset,8.83299593777138,"PROMPT permanent credits, calendar 2030, our own premiums; measured before the couples tax fix of December 26, 2026"
 prompt_2030_control,net,47.4810777438239,"PROMPT permanent credits, calendar 2030, our own premiums; measured before the couples tax fix of December 26, 2026"
 prompt_2030_control,mkt,6.62864093945878,"PROMPT permanent credits, calendar 2030, our own premiums; measured before the couples tax fix of December 26, 2026"
-prompt_2030_level,credits,47.6245065526028,The same with premiums on CBO's February 2026 path
-prompt_2030_level,offset,7.30901321006948,The same with premiums on CBO's February 2026 path
-prompt_2030_level,net,41.4558263013813,The same with premiums on CBO's February 2026 path
-prompt_2030_level,mkt,6.25565463300154,The same with premiums on CBO's February 2026 path
+prompt_2030_level,credits,47.6245065526028,The same with premiums on CBO's September 2023 path ($697 a month in 2030)
+prompt_2030_level,offset,7.30901321006948,The same with premiums on CBO's September 2023 path ($697 a month in 2030)
+prompt_2030_level,net,41.4558263013813,The same with premiums on CBO's September 2023 path ($697 a month in 2030)
+prompt_2030_level,mkt,6.25565463300154,The same with premiums on CBO's September 2023 path ($697 a month in 2030)

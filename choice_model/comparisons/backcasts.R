@@ -157,7 +157,7 @@ expiration <- function() {
 #   broad: the study's price effects taken back out (bronze x 1.161, silver x 1.014, gold x 1.099), the same cost spread over every tier.
 #   none:  silver / 1.114, bronze and gold unchanged.
 # The study counts subsidized enrollees in two income bands, so this counts people who can get a credit, in households of every kind.
-# Its border-county estimates (standard errors) are the main design; the all-county ones are its second design. Neither is used as a pass mark.
+# Its border-county estimates (standard errors) are the main design; the all-county ones are its second design. The pass mark is the border-county estimate plus or minus two standard errors (below), for broad loading only.
 silver_loading <- function(bc) {
   S <- bc$S; F <- bc$F; prm <- bc$prm; h <- F$fam$hiu; after <- bc$base_eval
   starts <- list(broad = c(B = 1.161, S = 1.014, G = 1.099), none = c(B = 1, S = 1 / 1.114, G = 1))
