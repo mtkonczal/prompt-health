@@ -21,14 +21,14 @@ policy_base <- function(...) {
   bc
 }
 
-# status: "citable" or "draft". spec: a function of the credit schedules returning the score_policy() fields that differ from current law.
+# status: "citable", "under review" or "draft". spec: a function of the credit schedules returning the score_policy() fields that differ from current law.
 # run: a function(bc, employers) for the policies that don't go through score_policy().
 policy_list <- function() list(
   credits_permanent = list(label = "Permanent enhanced credits", status = "citable", employers = "full",
     spec = function(sch) list(sched_scen = sch$enhanced)),
   credits_temporary = list(label = "Temporary enhanced credits", status = "citable", employers = "temporary", lasts = 3L,
     spec = function(sch) list(sched_scen = sch$enhanced)),
-  work_requirements = list(label = "Medicaid work requirements and six-month reviews", status = "citable", employers = "full",
+  work_requirements = list(label = "Medicaid work requirements and six-month reviews", status = "under review", employers = "full",
     spec = function(sch) list(elig_modifier = p3_pl119_compose(WR = p3_switch_b(), RD = p3_switch_redeterm()), force_full = TRUE)),
   # 125% of Medicare for hospitals and 110% for physicians, on and off the exchange. rho: share of the public plan's price advantage that
   # private insurers match. lambda: how readily buyers switch between the two. Neither has a source; run rho = 0 beside it.

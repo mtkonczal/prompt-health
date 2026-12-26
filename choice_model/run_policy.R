@@ -43,4 +43,4 @@ out <- rbindlist(rows)
 cat("\nChanges from current law, 2026. People in millions, dollars in billions.\n")
 print(out[, .(policy, status, employers, insured = round(insured_m, 2), employer = round(employer_m, 2), medicaid = round(medicaid_m, 2), marketplace = round(marketplace_m, 2),
               other = round(other_nongroup_m, 2), benchmark_pct = round(benchmark_pct, 1), net_federal = round(net_federal_b, 1))])
-if (any(out$status == "draft")) cat("Draft policies are not for citing.\n")
+if (any(out$status != "citable")) cat("Policies marked draft or under review are not for citing.\n")
