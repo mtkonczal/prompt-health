@@ -1,6 +1,6 @@
 # Results and known problems
 
-The settings behind these results were approved on December 23, 2026 and haven't changed since. They are in `choice_model/settings.R`.
+The behavioral settings behind these results were approved on December 23, 2026 and haven't changed since. Version 0.4.1 corrects one budget line: the tax value of employer plans that cover two people. It changes costs, not coverage or premiums. The settings are in `choice_model/settings.R`.
 
 ## Rerunning the ten-year results
 
@@ -24,8 +24,8 @@ One year, 2026 dollars. Employers respond fully to the permanent policies and pa
 
 | | Insured (M) | Net federal cost ($B) |
 |---|---:|---:|
-| Permanent enhanced credits | +3.15 | +41.3 |
-| Temporary enhanced credits | +3.45 | +39.4 |
+| Permanent enhanced credits | +3.15 | +41.7 |
+| Temporary enhanced credits | +3.45 | +39.6 |
 
 Medicaid work requirements and redeterminations (-5.30M insured, -$57.6B) is under review and shouldn't be cited. The model's test is stricter than the law and the federal rule: it ignores school enrollment, household income and the SNAP exclusion.
 
@@ -34,8 +34,8 @@ Nine fiscal years, 2027 to 2035:
 | | PROMPT | CBO |
 |---|---:|---:|
 | Credits under current law | $850B | $853B |
-| Permanent enhanced credits, net cost | $462B | $326B |
-| Same, gradual employer response | $442B | $326B |
+| Permanent enhanced credits, net cost | $467B | $326B |
+| Same, gradual employer response | $444B | $326B |
 
 The close baseline match hides two offsetting misses: 9% fewer enrollees and 9% more spent on each.
 
@@ -43,7 +43,7 @@ The close baseline match hides two offsetting misses: 9% fewer enrollees and 9% 
 
 ## Known problems
 
-1. **Permanent credits cost about 40% more than CBO's estimate.** Coverage is close. The best lead is the credit per new enrollee, about $7,900 against CBO's $5,370, with different years and premium levels behind the two numbers. *Updated:* measured in 2026 it is $6,440, a 20% gap. With offers fixed, most of the gap is above 400% of poverty ([core checks](evidence/core_checks.md)).
+1. **Permanent credits cost about 43% more than CBO's estimate**, $467B against $326B. Coverage is close. *Updated December 26, 2026:* higher premiums explain about 57% to 69% of the gap, depending on which premiums CBO used in September 2025, which it hasn't published. The best lead on the rest is the tax recovered when people leave employer plans, where we appear to count much less than CBO. If CBO changed only its premiums, we calculate its estimate would be about $406B to $476B. That isn't a forecast of what CBO would publish. [Would CBO get our number?](cbo_and_our_number.html)
 2. **Two of three graded backcasts still fail.** Marketplace enrollment above 400% of poverty falls 28.6% when credits expire (observed 35%). Silver loading raises enrollment at 250-300% of poverty by 23.4%, against 7.9% (standard error 3.5) in the study's preferred design. At 300-400% it's 26.6% against 16.5% (8.4), inside a wide margin of error. *Updated December 25, 2026:* the earlier 47.5% came from a test that was set up wrong.
 3. **Benchmark premiums respond less than CBO's**, 3.4% in the one-year score and 4.4% to 5.9% in 2027 to 2036, against 7.6%.
 4. **After people lose Medicaid, too many end up uninsured** (69%, against 43% in KFF's survey) and too few move to employer coverage (5%, against 30%). *Updated:* the two aren't comparable. Our test ends the Medicaid expansion; KFF surveyed people dropped in the 2023-24 reviews ([core checks](evidence/core_checks.md)).
@@ -53,6 +53,8 @@ The close baseline match hides two offsetting misses: 9% fewer enrollees and 9% 
 8. **Unexamined:** how `build_families` calls the rule for employer-only plans, and how small calibration cells are pooled.
 9. **A public plan that costs the same as private ones still moves premiums a little.** They should stay within 0.2%. They do with the starting public share the policies use (0.1%), but not with a constant 20% share, which no policy uses (0.3%).
 10. **Our 2026 Marketplace enrollment is probably too low.** We match CBO's February 2026 baseline, which averages 16.9M over the year. CMS counted 20.2M in January and 19.2M in February. People drop out during the year, so the average will be lower than those counts. We can't yet say how a higher starting point would change the scores.
+11. **Couples choose between plans using the full family premium.** The budget now values their employer plans correctly, but the choice step still charges them the worker's share of a family plan, about $7,920 a year instead of $5,170. That makes employer coverage look too expensive for about 17M people. Fixing it means recalibrating.
+12. **The MediKids draft leaves out a tax offset.** About 3.25M people leave employer plans, and the net cost counts no tax recovered from them. Counting it would lower the cost from $33.1B to about $31B to $32B.
 
 ## Changes made after seeing results
 
