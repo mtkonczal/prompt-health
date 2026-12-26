@@ -1,0 +1,11 @@
+Case,C adds,B adds
+"High A, everything else central",98.6050782907388,26.15467796869783
+"High A, age factor 1.12",88.57107746079623,23.49319171470391
+"High A, bronze cap 30% and 27%",89.02059022263347,23.600698734784547
+"Faster-growth A, age factor 1.12, bronze cap 30% and 27%",101.81501616035978,43.05221837257721
+"High A, bronze cap with the policy only",76.02146310739626,20.051473691336867
+"Low end of range: high A, age factor 1.12, bronze cap 30% and 27%",79.96190185019314,21.199104062410612
+The same with the employer offset returning 20%,63.75362434515901,16.902045668959985
+"Low stack: high A, N 7.0M, age 1.12, cap with the policy only",57.68201681633257,15.202682100134531
+"Low A, everything else central",150.7350469173991,78.28464659535813
+"High stack: low A, N 8.5M, age 1.33, no cap",174.78185188713405,90.77179457739936

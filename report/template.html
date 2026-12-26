@@ -65,7 +65,7 @@ footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
 <header>
 <h1>PROMPT: a health insurance model built on public data</h1>
 <p>PROMPT estimates what a policy would do to coverage, premiums, employer plans and federal spending for people under 65 in the United States. It runs on public data and published research. It isn't CBO's model.</p>
-<p>These results are from December 2026. The settings behind them were approved on December 23.</p>
+<p>These results are from December 2026. The behavioral settings behind them were approved on December 23.</p>
 </header>
 <nav aria-label="Sections"><ul><li><a href="#policies">Policies</a></li><li><a href="#credits">Credits and CBO</a></li><li><a href="#history">Tests against history</a></li><li><a href="#public">Public option</a></li><li><a href="#m4a">Medicare for America</a></li><li><a href="#problems">Known problems</a></li><li><a href="#methods">Methods</a></li><li><a href="#run">Run it</a></li></ul></nav>
 <main>
@@ -80,7 +80,7 @@ footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
 
 <section id="credits">
 <h2>Permanent credits: close to CBO on coverage, high on cost</h2>
-<p>Over fiscal years 2027 to 2035 the model puts the cost at ${{TEN_FULL}} billion, or ${{TEN_GRAD}} billion if employers adjust gradually. CBO has ${{TEN_CBO}} billion. The gap grows over time.</p>
+<p>Over fiscal years 2027 to 2035 the model puts the cost at ${{TEN_FULL}} billion, or ${{TEN_GRAD}} billion if employers adjust gradually. CBO has ${{TEN_CBO}} billion. The gap grows over time. Higher premiums in PROMPT than in CBO's 2025 baseline explain more than half of the gap: <a href="docs/cbo_and_our_number.html">Would CBO get our number?</a></p>
 <figure>
 <figcaption><b id="ten-cap">Permanent enhanced credits, by fiscal year</b><span id="ten-sub">Net federal cost, billions of dollars</span></figcaption>
 <div class="controls"><fieldset id="ten-metric"><legend>Show</legend></fieldset></div>
@@ -128,7 +128,7 @@ footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
 <section id="problems">
 <h2>Known problems</h2>
 <ul>
-<li><b>Credits cost too much.</b> The estimated average credit per new enrollee is higher than CBO's, though the years compared differ.</li>
+<li><b>Credits cost more than CBO's estimate.</b> Higher premiums in PROMPT than in CBO's 2025 baseline explain more than half of the gap. The best lead on the rest is the tax recovered when people leave employer plans, where we appear to count much less than CBO.</li>
 <li><b>Premiums respond too little.</b> The benchmark falls 3.4% under permanent credits in one year; CBO's average is 7.6%.</li>
 <li><b>Two history tests fail.</b> Enrollment above 400% of poverty falls too little when credits expire, and silver loading raises enrollment too much at 250 to 300% of poverty.</li>
 <li><b>Employers' response to a better outside option is untested.</b> The evidence behind it is about the price of offering coverage, and public data can't settle the question.</li>

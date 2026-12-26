@@ -142,6 +142,7 @@ cm_params <- function(...) {
             is.numeric(prm$new_mcd_decay_fpl0), length(prm$new_mcd_decay_fpl0) == 1, is.finite(prm$new_mcd_decay_fpl0), prm$new_mcd_decay_fpl0 >= 0,
             is.numeric(prm$new_mcd_decay_rate), length(prm$new_mcd_decay_rate) == 1, is.finite(prm$new_mcd_decay_rate), prm$new_mcd_decay_rate >= 0,
             is.logical(prm$esi_ee1_tier), length(prm$esi_ee1_tier) == 1, !is.na(prm$esi_ee1_tier),
+            is.logical(prm$ledger_ee1_tier), length(prm$ledger_ee1_tier) == 1, !is.na(prm$ledger_ee1_tier),
             is.numeric(prm$esi_ee1_contrib_ratio), length(prm$esi_ee1_contrib_ratio) == 1, is.finite(prm$esi_ee1_contrib_ratio),
             prm$esi_ee1_contrib_ratio > 0, prm$esi_ee1_contrib_ratio <= 1,
             is.numeric(prm$esi_ee1_prem_ratio), length(prm$esi_ee1_prem_ratio) == 1, is.finite(prm$esi_ee1_prem_ratio),

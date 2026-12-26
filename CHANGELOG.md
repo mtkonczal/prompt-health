@@ -2,13 +2,16 @@
 
 Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag.
 
-## Unreleased
+## 0.4.1 (December 2026)
 
-No setting changed, and no policy score moved.
+One setting changed. Budget totals moved, and no coverage, premium or credit number did.
 
-- **Medicaid work requirements is under review.** The model's test is stricter than the law and the federal rule on school, household income and SNAP. Corrections are in the code as options, all off by default.
+- **Couples on an employer plan are now taxed as couples in the budget ledger.** Two people on one plan were counted at the family premium. They are now at 68.1% of it, the employee-plus-one share in the 2025 MEPS-IC (`ledger_ee1_tier`). When people leave employer plans the government recovers less tax, so most scores cost more. Permanent credits cost $41.7B in 2026, up from $41.3B, and $467B over 2027 to 2035, up from $462B ($444B, up from $442B, if employers respond gradually). **Known limitation:** couples still weigh the full family contribution when they choose coverage, and the wage gain when their firm drops coverage still uses the full family employer premium. About 8.6M two-person plans are affected. Among the drafts, the Medicare buy-in moves most, from $7.5B to $8.1B, and the mandate goes the other way, from $5.6B to $5.3B.
+- **Why permanent credits cost more here than at CBO.** [Would CBO get our number?](docs/cbo_and_our_number.html) reprices CBO's September 2025 estimate at later premiums. Higher premiums in PROMPT than in CBO's 2025 baseline explain about 57% to 69% of the gap. `choice_model/comparisons/cbo_todays_premiums.R` redoes the arithmetic, and `results/cbo_todays_premiums/` has the tables.
+- **New result tables are in `results/v041/`:** the ten-year credits scores, the public option and CHOICE runs, and Medicare for America's starting dollars (employer premiums $1,217B, not $1,294B). They also hold the credits score on six premium paths and the corrected work requirements cases. The older tables stay as the record.
+- **Medicaid work requirements is under review.** The model's test is stricter than the law and the federal rule on school, household income and SNAP. Corrections are in the code as options, all off by default. With them on, 1.4M to 3.0M more people are uninsured, not 5.3M. That range also rests on corrections for caregivers, the child rule and Indian Health coverage, and on a flat paperwork loss rate.
 - **Silver loading backcast corrected.** The old test added a silver load to prices that already had one. It now starts from broad loading, like the study. At 250-300% of poverty enrollment rises 23.4% (study 7.9%), and at 300-400% 26.6% (study 16.5%). It replaces 47.5% against 8% to 14%, and still fails.
-- **Arkansas comparison corrected.** A bug let the work rule reach adults outside ages 30 to 49. The Medicaid loss is now 30.8% of the target group, not 72.2%. The state removed about 25% of enrollees subject to the rule, a slightly different share.
+- **Arkansas comparison corrected.** A bug let the work rule reach adults outside ages 30 to 49. The Medicaid loss is now 30.8% of everyone eligible aged 30 to 49, enrolled or not, instead of 72.2%. Of people enrolled in the model it's 38% to 49%, about three times the 14.5% of enrollees that age the state removed. (The 25% usually quoted is of people subject to the rule, which stopped at 100% of poverty.)
 
 ## 0.4.0 (December 2026)
 

@@ -59,13 +59,18 @@ p3_wsum_m <- function(p, i) sum(p$wgt[i]) / 1e6
 p3_held_dual <- function(p) p$cov_esi_adj %in% 1 & p$cov_medicaid_adj %in% 1 & p$A_AGE >= 19
 
 
-# Lives in a unit that got SNAP at any time last year. The population file has no SNAP column, so this reads the raw survey file.
-p3_snap_unit <- function(p, file = "data/raw/census_asec/asec2026_2026-11-24/csv/pppub26.csv") {
-  if (!file.exists(file)) stop("snap = TRUE needs the raw survey file: ", file, call. = FALSE)
-  r <- data.table::fread(file, select = c("PH_SEQ", "PPPOS", "SPM_SNAPSUB")); m <- match(paste(p$PH_SEQ, p$PPPOS), paste(r$PH_SEQ, r$PPPOS))
-  if (anyNA(m)) stop("snap = TRUE: ", sum(is.na(m)), " people aren't in the raw survey file.", call. = FALSE)
-  r$SPM_SNAPSUB[m] > 0
+# Columns the population file lacks, read from the raw survey file and matched to p's rows.
+p3_raw_columns <- function(p, cols, option, file = "data/raw/census_asec/asec2026_2026-11-24/csv/pppub26.csv") {
+  if (!file.exists(file)) stop(option, " = TRUE needs the raw survey file: ", file, call. = FALSE)
+  r <- data.table::fread(file, select = c("PH_SEQ", "PPPOS", cols)); m <- match(paste(p$PH_SEQ, p$PPPOS), paste(r$PH_SEQ, r$PPPOS))
+  if (anyNA(m)) stop(option, " = TRUE: ", sum(is.na(m)), " people aren't in the raw survey file.", call. = FALSE)
+  r[m, cols, with = FALSE]
 }
+# Lives in a unit that got SNAP at any time last year.
+p3_snap_unit <- function(p) p3_raw_columns(p, "SPM_SNAPSUB", "snap")$SPM_SNAPSUB > 0
+# Health signs of medical frailty: a health problem or disability that prevents or limits work (DIS_HP), didn't work last year because ill or disabled (RSNNOTW), or
+# poor health (HEA). The survey has no diagnoses, so this can miss frail people and count people a state wouldn't.
+p3_frail <- function(p, raw = p3_raw_columns(p, c("DIS_HP", "RSNNOTW"), "frailty")) raw$DIS_HP %in% 1 | raw$RSNNOTW %in% 1 | p$HEA %in% 5
 # Subject to a SNAP work rule: 7 U.S.C. 2015(d) at ages 16 to 59, or the time limit in 2015(o) as amended by P.L. 119-21 sec. 10102 at 60 to 64. Exempt from both:
 # disability, a child under 6, school at least half time, 30 hours a week or the equivalent pay, unemployed and drawing benefits. Exempt from the time limit only: a child
 # under 14, Indian Health Service coverage. Care of an incapacitated person isn't observed. school and child_rule follow the settings of p3_switch_b(): the survey can't see
@@ -100,6 +105,7 @@ p3_snap_work_rule <- function(p, school = "full_time", child_rule = "tax_unit") 
 #   snap              TRUE: people in a SNAP unit who are subject to a SNAP work rule are excluded. Receipt is any time last year, so this is an upper bound.
 #                     Reads the raw survey file, which isn't part of the public download.
 #   indian_health     TRUE: people with Indian Health Service coverage are excluded. The legal test is wider (tribal members and others), so this is a lower bound.
+#   frailty           TRUE: people with health signs of medical frailty (p3_frail above) are excluded. A sensitivity. Reads the raw survey file.
 #   caregivers        "parents": parents of a child aged 13 or under anywhere in the household; "household": also anyone living with a disabled person
 #                     (caregiving isn't observed, so an upper bound).
 #   child_rule        "caretakers": an adult claimed as a dependent is no longer exempt because of a child who isn't theirs. This adds failures.
@@ -110,14 +116,15 @@ p3_snap_work_rule <- function(p, school = "full_time", child_rule = "tax_unit") 
 # the screen or is exempt), whatever the number of failures, drawn separately among people on and off Medicaid so each group's rate is right.
 # Everyone has one fixed random rank, so draws don't reshuffle, and a higher rate only adds people. Evidence supports about 2% to 21%, with no central case.
 p3_switch_b <- function(states = "all_adult_group", procedural_ratio = 1, seed = 20261128L, min_hours = 80, min_wage = 7.25, dependent_age_limit = 13L,
-                        school = c("none", "full_time", "any"), household_income = c("none", "tax_unit", "person"), snap = FALSE, indian_health = FALSE, caregivers = c("none", "parents", "household"),
+                        school = c("none", "full_time", "any"), household_income = c("none", "tax_unit", "person"), snap = FALSE, indian_health = FALSE, frailty = FALSE, caregivers = c("none", "parents", "household"),
                         child_rule = c("tax_unit", "caretakers"), paperwork = c("ratio", "today", "rate"), paperwork_rate = NULL, credit_bar = c("all", "not_marketplace")) {
   school <- match.arg(school); household_income <- match.arg(household_income); caregivers <- match.arg(caregivers); child_rule <- match.arg(child_rule); paperwork <- match.arg(paperwork); credit_bar <- match.arg(credit_bar)
   if (!isTRUE(snap) && !isFALSE(snap)) stop("snap must be TRUE or FALSE.", call. = FALSE)
   if (!isTRUE(indian_health) && !isFALSE(indian_health)) stop("indian_health must be TRUE or FALSE.", call. = FALSE)
+  if (!isTRUE(frailty) && !isFALSE(frailty)) stop("frailty must be TRUE or FALSE.", call. = FALSE)
   if (paperwork == "rate" && !(is.numeric(paperwork_rate) && length(paperwork_rate) == 1 && is.finite(paperwork_rate) && paperwork_rate >= 0 && paperwork_rate <= 1)) stop("paperwork = \"rate\" needs paperwork_rate, a number from 0 to 1.", call. = FALSE)
   if (paperwork != "rate" && !is.null(paperwork_rate)) stop("paperwork_rate needs paperwork = \"rate\".", call. = FALSE)
-  corrected <- school != "none" || household_income != "none" || snap || indian_health || caregivers != "none" || child_rule != "tax_unit"
+  corrected <- school != "none" || household_income != "none" || snap || indian_health || frailty || caregivers != "none" || child_rule != "tax_unit"
   force(states); force(procedural_ratio); force(seed)
   if (!(is.numeric(procedural_ratio) && length(procedural_ratio) == 1 && procedural_ratio >= 0)) stop("procedural_ratio must be a number >= 0 (0 = screen only).", call. = FALSE)
   screen <- function(p) {
@@ -153,6 +160,7 @@ p3_switch_b <- function(states = "all_adult_group", procedural_ratio = 1, seed =
     complies <- ok
     if (snap) ok <- ok | (p3_snap_unit(p)[i] & p3_snap_work_rule(p, school, child_rule)[i])
     if (indian_health) ok <- ok | q$NOW_IHSFLG %in% 1
+    if (frailty) ok <- ok | p3_frail(p)[i]
     if (caregivers != "none") ok <- ok | own_kid(dependent_age_limit)
     if (caregivers == "household") { n_dis <- tapply(dis, p$PH_SEQ, sum); ok <- ok | n_dis[as.character(q$PH_SEQ)] > dis[i] }
     added <- integer(0)
@@ -195,7 +203,7 @@ p3_switch_b <- function(states = "all_adult_group", procedural_ratio = 1, seed =
     sel <- select(p); fips <- p3_state_fips(); hd <- p3_held_dual(p)
     list(switch = "B", states_fips = sel$states, states = names(fips)[match(sel$states, fips)], n_states = length(sel$states),
          procedural_ratio = procedural_ratio, seed = seed,
-         corrections = list(school = school, household_income = household_income, snap = snap, indian_health = indian_health, caregivers = caregivers, child_rule = child_rule, paperwork = paperwork, paperwork_rate = paperwork_rate, credit_bar = credit_bar),
+         corrections = list(school = school, household_income = household_income, snap = snap, indian_health = indian_health, frailty = frailty, caregivers = caregivers, child_rule = child_rule, paperwork = paperwork, paperwork_rate = paperwork_rate, credit_bar = credit_bar),
          keeps_credit_rows = length(keep_credit(p, sel$denied)), keeps_credit_persons_m = p3_wsum_m(p, keep_credit(p, sel$denied)),
          restored_rows = length(sel$restored), restored_persons_m = p3_wsum_m(p, sel$restored), added_rows = length(sel$added), added_persons_m = p3_wsum_m(p, sel$added),
          applicable_rows = length(sel$app), applicable_persons_m = p3_wsum_m(p, sel$app),

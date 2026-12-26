@@ -956,7 +956,7 @@ ledger_esi_tax_state <- function(S, F, e, prm, growth, mt, budget_split = FALSE,
   mtr_h2 <- if (!is.null(mt$h2)) mt$h2 else mt$h
   wages_h2 <- if (!is.null(wages$h2)) wages$h2 else wages$h
   ledger_esi_state(S, F, e, mt$s, mt$h, growth = growth, budget_split = budget_split,
-                   wages_s = wages$s, wages_h = wages$h, ee1_tier = isTRUE(prm$esi_ee1_tier),
+                   wages_s = wages$s, wages_h = wages$h, ee1_tier = isTRUE(prm$esi_ee1_tier) || isTRUE(prm$ledger_ee1_tier),
                    ee1_prem_ratio = prem_ratio, ee1_contrib_ratio = contrib_ratio, worker_growth = wg,
                    prorate = prorate, holder2_mtr = holder2_mtr, mtr_h2 = mtr_h2, wages_h2 = wages_h2)
 }
