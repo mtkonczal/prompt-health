@@ -28,8 +28,11 @@ policy_list <- function() list(
     spec = function(sch) list(sched_scen = sch$enhanced)),
   credits_temporary = list(label = "Temporary enhanced credits", status = "citable", employers = "temporary", lasts = 3L,
     spec = function(sch) list(sched_scen = sch$enhanced)),
+  # The options correct who the work rules reach, and are off (R/17_switches.R says what each does). snap needs the raw survey file.
   work_requirements = list(label = "Medicaid work requirements and six-month reviews", status = "under review", employers = "full",
-    spec = function(sch) list(elig_modifier = p3_pl119_compose(WR = p3_switch_b(), RD = p3_switch_redeterm()), force_full = TRUE)),
+    spec = function(sch, school = "none", household_income = "none", snap = FALSE, indian_health = FALSE, caregivers = "none", child_rule = "tax_unit", paperwork = "ratio", paperwork_rate = NULL, credit_bar = "all")
+      list(elig_modifier = p3_pl119_compose(WR = p3_switch_b(school = school, household_income = household_income, snap = snap, indian_health = indian_health, caregivers = caregivers,
+                                                             child_rule = child_rule, paperwork = paperwork, paperwork_rate = paperwork_rate, credit_bar = credit_bar), RD = p3_switch_redeterm()), force_full = TRUE)),
   # 125% of Medicare for hospitals and 110% for physicians, on and off the exchange. rho: share of the public plan's price advantage that
   # private insurers match. lambda: how readily buyers switch between the two. Neither has a source; run rho = 0 beside it.
   public_option = list(label = "Generic public option", status = "draft", employers = "year10",

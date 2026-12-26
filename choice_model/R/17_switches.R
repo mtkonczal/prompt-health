@@ -59,6 +59,25 @@ p3_wsum_m <- function(p, i) sum(p$wgt[i]) / 1e6
 p3_held_dual <- function(p) p$cov_esi_adj %in% 1 & p$cov_medicaid_adj %in% 1 & p$A_AGE >= 19
 
 
+# Lives in a unit that got SNAP at any time last year. The population file has no SNAP column, so this reads the raw survey file.
+p3_snap_unit <- function(p, file = "data/raw/census_asec/asec2026_2026-11-24/csv/pppub26.csv") {
+  if (!file.exists(file)) stop("snap = TRUE needs the raw survey file: ", file, call. = FALSE)
+  r <- data.table::fread(file, select = c("PH_SEQ", "PPPOS", "SPM_SNAPSUB")); m <- match(paste(p$PH_SEQ, p$PPPOS), paste(r$PH_SEQ, r$PPPOS))
+  if (anyNA(m)) stop("snap = TRUE: ", sum(is.na(m)), " people aren't in the raw survey file.", call. = FALSE)
+  r$SPM_SNAPSUB[m] > 0
+}
+# Subject to a SNAP work rule: 7 U.S.C. 2015(d) at ages 16 to 59, or the time limit in 2015(o) as amended by P.L. 119-21 sec. 10102 at 60 to 64. Exempt from both:
+# disability, a child under 6, school at least half time, 30 hours a week or the equivalent pay, unemployed and drawing benefits. Exempt from the time limit only: a child
+# under 14, Indian Health Service coverage. Care of an incapacitated person isn't observed. school and child_rule follow the settings of p3_switch_b(): the survey can't see
+# half time, so "any" counts part-time students and the others count full-time students only. Hours that vary use last week's, else last year's average, as in the main screen.
+p3_snap_work_rule <- function(p, school = "full_time", child_rule = "tax_unit") {
+  own <- if (child_rule == "caretakers") p$status_on_tax_return %in% c("head", "spouse") else TRUE
+  kid <- function(age) (p$tu_id %in% p$tu_id[p$A_AGE <= age] & own) | p$pid %in% unlist(p[A_AGE <= age, .(par1_pid, par2_pid)])
+  hrs <- p$A_USLHRS; v <- which(hrs == -4); last <- p$HRSWK[v] * p$WKSWORK[v] / 52; hrs[v] <- ifelse(p$A_HRS1[v] %in% 1:168, p$A_HRS1[v], ifelse(last %in% NA, 0, last))
+  exempt <- p$PRDISFLG %in% 1 | p$PEMLR %in% 6 | kid(5) | (p$A_ENRLW %in% 1 & (school == "any" | p$A_FTPT %in% 1)) | hrs >= 30 | p$PEARNVAL >= 30 * 7.25 * 52 | (p$PEMLR %in% 3:4 & p$UC_VAL > 0)
+  !(exempt %in% TRUE) & ((p$A_AGE >= 16 & p$A_AGE <= 59) | (p$A_AGE >= 60 & p$A_AGE <= 64 & !kid(13) & !(p$NOW_IHSFLG %in% 1)))
+}
+
 # ---- Switch B -----------------------------------------------------------------------------------------------------
 # Applicable adults (PolicyEngine's rule) in the state set who FAIL an observable activity screen and have no observable exemption are the
 # NON-COMPLIERS. PRIMARY run: procedural_ratio = 1: an equal weighted mass of PROCEDURAL losers is drawn at random (fixed seed) from the
@@ -69,9 +88,36 @@ p3_held_dual <- function(p) p$cov_esi_adj %in% 1 & p$cov_medicaid_adj %in% 1 & p
 # last week's hours A_HRS1 (x 52 / 12), else last year's usual weekly hours x weeks worked (HRSWK x WKSWORK / 12); with neither usable the person is
 # treated as working (not denied on hours); if -1 ("Not in universe") the test is monthly earnings, or last year's HRSWK x WKSWORK / 12, or A_HRS1 x 52 / 12.
 # HRSWK is usual weekly hours in the weeks worked LAST YEAR (universe WKSWORK > 0), A_HRS1 is hours LAST WEEK, so HRSWK is never annualized at 52 weeks. Observable exemptions: disability (PRDISFLG == 1 or PEMLR == 6), Medicare (cov_medicare), a parent of a child aged 13 or
-# under in the tax unit (tu_id), a caretaker of a disabled dependent in the tax unit. NOT modeled: students, IHS/AI-AN, veterans, pregnancy/postpartum,
+# under in the tax unit (tu_id), a caretaker of a disabled dependent in the tax unit. NOT modeled (but see the corrections below): students, IHS/AI-AN, veterans, pregnancy/postpartum,
 # medically frail, treatment programs, incarceration, hardship exceptions, monthly dynamics, state timing options, ex parte verification.
-p3_switch_b <- function(states = "all_adult_group", procedural_ratio = 1, seed = 20261128L, min_hours = 80, min_wage = 7.25, dependent_age_limit = 13L) {
+#
+# Corrections, all off by default (P.L. 119-21 sec. 71119; 42 CFR 435.550 to 435.558, 91 FR 33348). Each changes who fails the screen:
+#   school            "full_time": enrolled full time in high school or college complies; "any": part time too (the survey can't see half time; asked to age 54).
+#   household_income  "tax_unit": tax-unit Medicaid income (pe_medicaid_magi_tu, nominal 2025 dollars, like PEARNVAL) of at least $580 a month complies. Too
+#                     generous for people claimed by someone whose Medicaid household they aren't in. "person": their own Medicaid household
+#                     (42 CFR 435.603). The file holds that income as a share of the 2026 guideline, so $6,960 is divided by the same guideline (one person, by state),
+#                     which undoes the division: the dollars are the same as in "tax_unit". A lower bound, since a larger household needs a smaller share.
+#   snap              TRUE: people in a SNAP unit who are subject to a SNAP work rule are excluded. Receipt is any time last year, so this is an upper bound.
+#                     Reads the raw survey file, which isn't part of the public download.
+#   indian_health     TRUE: people with Indian Health Service coverage are excluded. The legal test is wider (tribal members and others), so this is a lower bound.
+#   caregivers        "parents": parents of a child aged 13 or under anywhere in the household; "household": also anyone living with a disabled person
+#                     (caregiving isn't observed, so an upper bound).
+#   child_rule        "caretakers": an adult claimed as a dependent is no longer exempt because of a child who isn't theirs. This adds failures.
+#   credit_bar        "not_marketplace": people who lose eligibility, aren't on Medicaid and have Marketplace coverage in the base file keep their credits.
+#                     The law is unclear for them, so this is the other bound, not a correction.
+# paperwork: "ratio" (default) draws one paperwork loss per failure, so it moves with the switches. "today" keeps the people drawn with every switch off,
+# less any who now fail the screen; people the switches restore face no paperwork loss. "rate" loses the share paperwork_rate of everyone who qualifies (meets
+# the screen or is exempt), whatever the number of failures, drawn separately among people on and off Medicaid so each group's rate is right.
+# Everyone has one fixed random rank, so draws don't reshuffle, and a higher rate only adds people. Evidence supports about 2% to 21%, with no central case.
+p3_switch_b <- function(states = "all_adult_group", procedural_ratio = 1, seed = 20261128L, min_hours = 80, min_wage = 7.25, dependent_age_limit = 13L,
+                        school = c("none", "full_time", "any"), household_income = c("none", "tax_unit", "person"), snap = FALSE, indian_health = FALSE, caregivers = c("none", "parents", "household"),
+                        child_rule = c("tax_unit", "caretakers"), paperwork = c("ratio", "today", "rate"), paperwork_rate = NULL, credit_bar = c("all", "not_marketplace")) {
+  school <- match.arg(school); household_income <- match.arg(household_income); caregivers <- match.arg(caregivers); child_rule <- match.arg(child_rule); paperwork <- match.arg(paperwork); credit_bar <- match.arg(credit_bar)
+  if (!isTRUE(snap) && !isFALSE(snap)) stop("snap must be TRUE or FALSE.", call. = FALSE)
+  if (!isTRUE(indian_health) && !isFALSE(indian_health)) stop("indian_health must be TRUE or FALSE.", call. = FALSE)
+  if (paperwork == "rate" && !(is.numeric(paperwork_rate) && length(paperwork_rate) == 1 && is.finite(paperwork_rate) && paperwork_rate >= 0 && paperwork_rate <= 1)) stop("paperwork = \"rate\" needs paperwork_rate, a number from 0 to 1.", call. = FALSE)
+  if (paperwork != "rate" && !is.null(paperwork_rate)) stop("paperwork_rate needs paperwork = \"rate\".", call. = FALSE)
+  corrected <- school != "none" || household_income != "none" || snap || indian_health || caregivers != "none" || child_rule != "tax_unit"
   force(states); force(procedural_ratio); force(seed)
   if (!(is.numeric(procedural_ratio) && length(procedural_ratio) == 1 && procedural_ratio >= 0)) stop("procedural_ratio must be a number >= 0 (0 = screen only).", call. = FALSE)
   screen <- function(p) {
@@ -96,26 +142,62 @@ p3_switch_b <- function(states = "all_adult_group", procedural_ratio = 1, seed =
     noncomp <- !ok & !exempt
     list(states = fips, app = app, noncomplier = app[noncomp], compliant_or_exempt = app[!noncomp], exempt = app[exempt], meets = app[ok])
   }
+  # The corrections, applied to today's screen: who no longer fails, and who fails now.
+  correct <- function(p, sc) {
+    if (!corrected) return(c(sc, list(restored = integer(0), added = integer(0))))
+    i <- sc$app; q <- p[i]; ok <- rep(FALSE, length(i)); dis <- p$PRDISFLG %in% 1 | p$PEMLR %in% 6
+    own_kid <- function(age) q$pid %in% unlist(p[A_AGE <= age, .(par1_pid, par2_pid)])                       # parent of a child in the household
+    if (school != "none") ok <- ok | (q$A_ENRLW %in% 1 & (school == "any" | q$A_FTPT %in% 1))
+    if (household_income == "tax_unit") ok <- ok | (q$pe_medicaid_magi_tu / 12 >= min_hours * min_wage) %in% TRUE
+    if (household_income == "person") ok <- ok | (q$pe_medicaid_income_level >= 12 * min_hours * min_wage / c(19950, 18360, 15960)[match(q$GESTFIPS, c(2L, 15L), nomatch = 3L)]) %in% TRUE   # 2026 guidelines: Alaska, Hawaii, other states
+    complies <- ok
+    if (snap) ok <- ok | (p3_snap_unit(p)[i] & p3_snap_work_rule(p, school, child_rule)[i])
+    if (indian_health) ok <- ok | q$NOW_IHSFLG %in% 1
+    if (caregivers != "none") ok <- ok | own_kid(dependent_age_limit)
+    if (caregivers == "household") { n_dis <- tapply(dis, p$PH_SEQ, sum); ok <- ok | n_dis[as.character(q$PH_SEQ)] > dis[i] }
+    added <- integer(0)
+    if (child_rule == "caretakers") {
+      only_kid <- !(i %in% sc$meets) & !dis[i] & !(q$cov_medicare %in% 1) & i %in% sc$exempt & !(q$tu_id %in% p$tu_id[p$dep_child %in% TRUE & p$PRDISFLG %in% 1])
+      added <- i[only_kid & !(q$status_on_tax_return %in% c("head", "spouse")) & !own_kid(dependent_age_limit) & !ok]
+    }
+    fails <- sort(c(i[i %in% sc$noncomplier & !ok], added))
+    list(states = sc$states, app = i, noncomplier = fails, compliant_or_exempt = setdiff(i, fails), exempt = sort(union(setdiff(sc$exempt, added), i[ok & !complies])), meets = sort(union(sc$meets, i[complies])),
+         restored = setdiff(sc$noncomplier, fails), added = added)
+  }
+  take <- function(p, ord, target) if (target > 0 && length(ord)) ord[seq_len(which.min(abs(cumsum(p$wgt[ord]) - target)))] else integer(0)
   select <- function(p) {
-    sc <- screen(p); chosen <- integer(0)
-    target <- procedural_ratio * sum(p$wgt[sc$noncomplier])
-    if (target > 0 && length(sc$compliant_or_exempt)) {
-      ci <- sc$compliant_or_exempt; ord <- ci[p3_with_seed(seed, sample.int(length(ci)))]
-      cum <- cumsum(p$wgt[ord]); k <- which.min(abs(cum - target))
-      chosen <- ord[seq_len(k)]
+    sc0 <- screen(p); ci <- sc0$compliant_or_exempt; target <- procedural_ratio * sum(p$wgt[sc0$noncomplier])
+    ord <- if (length(ci)) ci[p3_with_seed(seed, sample.int(length(ci)))] else ci
+    chosen <- take(p, ord, target); sc <- correct(p, sc0)
+    if (corrected && paperwork == "today") chosen <- setdiff(chosen, sc$noncomplier)
+    if (paperwork == "rate" || (corrected && paperwork == "ratio")) {
+      # Rank: today's order for people in today's pool; a separate fixed draw places those who enter it.
+      rank <- rep(NA_real_, nrow(p)); rank[ord] <- seq_along(ord) / (length(ord) + 1); rank[sc0$noncomplier] <- p3_with_seed(seed + 1L, stats::runif(length(sc0$noncomplier)))
+      pool <- sc$compliant_or_exempt[order(rank[sc$compliant_or_exempt])]
+      if (paperwork == "ratio") {
+        target <- procedural_ratio * sum(p$wgt[sc$noncomplier]); chosen <- take(p, pool, target)
+      } else {
+        on <- p$cov_medicaid_adj[pool] %in% 1; target <- paperwork_rate * sum(p$wgt[pool])
+        chosen <- c(take(p, pool[on], paperwork_rate * sum(p$wgt[pool[on]])), take(p, pool[!on], paperwork_rate * sum(p$wgt[pool[!on]])))
+      }
     }
     c(sc, list(procedural = chosen, denied = c(sc$noncomplier, chosen), target_m = target / 1e6))
   }
+  keep_credit <- function(p, i) if (credit_bar == "all") integer(0) else i[!(p$cov_medicaid_adj[i] %in% 1) & p$cov_marketplace_adj[i] %in% 1]
   f <- function(p) {
     sel <- select(p)
     if (!"ptc_barred" %in% names(p)) p[, ptc_barred := FALSE]
-    if (length(sel$denied)) p[sel$denied, `:=`(medicaid_chip_elig_rules = FALSE, medicaid_chip_elig_hisim = FALSE, ptc_barred = TRUE)]
+    if (length(sel$denied)) p[sel$denied, `:=`(medicaid_chip_elig_rules = FALSE, medicaid_chip_elig_hisim = FALSE)]
+    if (length(b <- setdiff(sel$denied, keep_credit(p, sel$denied)))) p[b, ptc_barred := TRUE]
     p
   }
   attr(f, "describe") <- function(p) {
     sel <- select(p); fips <- p3_state_fips(); hd <- p3_held_dual(p)
     list(switch = "B", states_fips = sel$states, states = names(fips)[match(sel$states, fips)], n_states = length(sel$states),
          procedural_ratio = procedural_ratio, seed = seed,
+         corrections = list(school = school, household_income = household_income, snap = snap, indian_health = indian_health, caregivers = caregivers, child_rule = child_rule, paperwork = paperwork, paperwork_rate = paperwork_rate, credit_bar = credit_bar),
+         keeps_credit_rows = length(keep_credit(p, sel$denied)), keeps_credit_persons_m = p3_wsum_m(p, keep_credit(p, sel$denied)),
+         restored_rows = length(sel$restored), restored_persons_m = p3_wsum_m(p, sel$restored), added_rows = length(sel$added), added_persons_m = p3_wsum_m(p, sel$added),
          applicable_rows = length(sel$app), applicable_persons_m = p3_wsum_m(p, sel$app),
          noncomplier_rows = length(sel$noncomplier), noncomplier_persons_m = p3_wsum_m(p, sel$noncomplier),
          procedural_rows = length(sel$procedural), procedural_persons_m = p3_wsum_m(p, sel$procedural), procedural_target_m = sel$target_m,
