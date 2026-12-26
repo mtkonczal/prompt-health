@@ -33,9 +33,9 @@ make_wr_modifier <- function(states = "all_adult_group", age_min = 19L, age_max 
     app <- which(p3_applicable_adult(p) & p$GESTFIPS %in% fips & in_age)
 
     if (!sipp_mode) {
-      # Run baseline p3_switch_b, then restore rows outside [age_min, age_max]
-      p_orig_elig <- p$medicaid_chip_elig_hisim
-      p_orig_rules <- p$medicaid_chip_elig_rules
+      # Run baseline p3_switch_b, then restore rows outside [age_min, age_max]. Copy first: the switch updates these columns in place.
+      p_orig_elig <- data.table::copy(p$medicaid_chip_elig_hisim)
+      p_orig_rules <- data.table::copy(p$medicaid_chip_elig_rules)
       p <- base_mod(p)
       out_age <- !in_age
       if (any(out_age)) {
@@ -47,8 +47,8 @@ make_wr_modifier <- function(states = "all_adult_group", age_min = 19L, age_max 
     }
 
     # CPS annual-work-pattern sensitivity: run annual screen (procedural_ratio = 0) to get substantive noncompliers
-    p_orig_elig <- p$medicaid_chip_elig_hisim
-    p_orig_rules <- p$medicaid_chip_elig_rules
+    p_orig_elig <- data.table::copy(p$medicaid_chip_elig_hisim)
+    p_orig_rules <- data.table::copy(p$medicaid_chip_elig_rules)
     p <- base_mod(p)
     # Restore outside age window first
     out_age <- !in_age
