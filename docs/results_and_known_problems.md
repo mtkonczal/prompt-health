@@ -52,6 +52,7 @@ The close baseline match hides two offsetting misses: 9% fewer enrollees and 9% 
 7. **The gradual employer path may be too slow.** Its speed comes from ordinary year-to-year changes in firms' offers, not from how firms respond to a lasting policy change.
 8. **Unexamined:** how `build_families` calls the rule for employer-only plans, and how small calibration cells are pooled.
 9. **A public plan that costs the same as private ones still moves premiums a little.** They should stay within 0.2%. They do with the starting public share the policies use (0.1%), but not with a constant 20% share, which no policy uses (0.3%).
+10. **Our 2026 Marketplace enrollment is probably too low.** We match CBO's February 2026 baseline, which averages 16.9M over the year. CMS counted 20.2M in January and 19.2M in February. People drop out during the year, so the average will be lower than those counts. We can't yet say how a higher starting point would change the scores.
 
 ## Changes made after seeing results
 
