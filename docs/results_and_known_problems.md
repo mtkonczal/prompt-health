@@ -26,7 +26,8 @@ One year, 2026 dollars. Employers respond fully to the permanent policies and pa
 |---|---:|---:|
 | Permanent enhanced credits | +3.15 | +41.3 |
 | Temporary enhanced credits | +3.45 | +39.4 |
-| Work requirements and redeterminations | -5.30 | -57.6 |
+
+Medicaid work requirements and redeterminations (-5.30M insured, -$57.6B) is under review and shouldn't be cited. The model's test is stricter than the law and the federal rule: it ignores school enrollment, household income and the SNAP exclusion.
 
 Nine fiscal years, 2027 to 2035:
 
