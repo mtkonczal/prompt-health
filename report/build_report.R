@@ -14,7 +14,7 @@ s3 <- rd("results/v0315_stage3/policy_comparison.csv")[config == "candidate"]; g
 g[, step := offers]; g <- g[policy %in% c("generic", "choice") & grepl("lambda 0.25", version)]
 all <- rd("results/policies/all.csv"); m5 <- rd("results/policies/m4a_stage5_cases.csv"); s1 <- rd("results/policies/m4a_stage1_people.csv"); av <- rd("results/policies/m4a_stage6_avalere.csv"); sens <- rd("results/policies/m4a_stage5_sensitivity.csv")
 full <- rd("results/v0315_stage4/permanent_credits_2026_2036.csv")[year %between% c(2027, 2035)]; grad <- rd("results/v0315_stage4/permanent_credits_gradual_2026_2036.csv")[year %between% c(2027, 2035)]
-bt <- rd("results/v0315_stage3/backcast_comparison.csv")
+bt <- rd("results/v0315_stage3/backcast_comparison.csv"); sl <- rd("results/v040_corrected_checks/backcast_comparison.csv")   # the silver test was corrected on December 25, 2026
 s <- function(id) s3[policy_id == id]; y10 <- function(p) g[policy == p & step == "y10"]; one <- function(p, v) { o <- all[policy == p & version == v & offers == "respond"]; if (!nrow(o)) o <- all[policy == p & version == v]; stopifnot(nrow(o) == 1); o }
 mk <- all[policy == "MediKids" & grepl("under 26", version)]
 P <- list(
@@ -41,9 +41,11 @@ policy_table <- tbl(c("Policy", "Insured (millions)", "Employer coverage (millio
 policy_detail <- paste(vapply(P, function(p) sprintf("<details class='pol'><summary>%s</summary><p>%s</p><p><b>Outside estimates.</b> %s</p><p><b>Main weakness.</b> %s</p></details>", esc(p$id), esc(p$how), esc(p$out), esc(p$miss)), ""), collapse = "\n")
 
 b <- function(c0, m) bt[case == c0 & metric == m]
-back <- list(list(n = "Credits expire: whole individual market", v = b("1_expiration", "individual_market")), list(n = "Credits expire: above 400% of poverty", v = b("1_expiration", "marketplace_gt400")), list(n = "Silver loading, 2018: 250 to 400% of poverty", v = b("2_silver_loading", "marketplace_250_400")))
+back <- list(list(n = "Credits expire: whole individual market", v = b("1_expiration", "individual_market")), list(n = "Credits expire: above 400% of poverty", v = b("1_expiration", "marketplace_gt400")), list(n = "Silver loading: 250 to 300% of poverty", v = sl[case == "2_silver_from_broad" & metric == "credit_eligible_250_300"]), list(n = "Silver loading: 300 to 400% of poverty", v = sl[case == "2_silver_from_broad" & metric == "credit_eligible_300_400"]))
 back <- lapply(back, function(x) list(n = x$n, lo = x$v$lower, hi = x$v$upper, ref = if (is.na(x$v$reference)) NULL else x$v$reference, model = x$v$candidate, ok = x$v$candidate >= x$v$lower && x$v$candidate <= x$v$upper))
-back_table <- tbl(c("Episode", "Acceptance band (%)", "Model (%)", "Result"), lapply(back, function(x) c(x$n, paste(sg(x$lo, 0), "to", sg(x$hi, 0)), sg(x$model), if (x$ok) "Pass" else "Fail")), 2:3)
+ok <- vapply(back, `[[`, NA, "ok"); stopifnot(identical(c(ok[1:2], all(ok[3:4])), c(TRUE, FALSE, FALSE)))   # the page says one of three tests passes; the two silver rows are one test
+verdict <- ifelse(ok, "Pass", "Fail"); if (!all(ok[3:4])) verdict[3:4][ok[3:4]] <- "In the band, but both groups have to pass"
+back_table <- tbl(c("Episode", "Acceptance band (%)", "Model (%)", "Result"), Map(function(x, v) c(x$n, { d <- if (all(c(x$lo, x$hi) %% 1 == 0)) 0 else 1; paste(sg(x$lo, d), "to", sg(x$hi, d)) }, sg(x$model), v), back, verdict), 2:3)
 ten_table <- tbl(c("Fiscal year", "Full response", "Gradual response", "CBO"), c(lapply(seq_len(nrow(full)), function(i) c(full$year[i], n1(full$net_fy_b[i]), n1(grad$net_fy_b[i]), n1(full$cbo_net_fy_b[i]))), list(c("Total", n1(sum(full$net_fy_b), 0), n1(sum(grad$net_fy_b), 0), n1(sum(full$cbo_net_fy_b), 0)))))
 stepn <- c(fixed = "Offers fixed", y1 = "Year 1", y5 = "Year 5", y10 = "Year 10", full = "Full response"); setorder(g[, o := match(step, names(stepn))], policy, rho, o)
 po_table <- tbl(c("CHOICE Act, insurers match a quarter", "Insured (millions)", "Employer coverage (millions)", "Net federal cost ($ billions)"), lapply(names(stepn), function(k) { r <- g[policy == "choice" & rho == 0.25 & step == k]; c(stepn[[k]], sg(r$insured), sg(r$employer), sg(r$net_federal_b)) }))

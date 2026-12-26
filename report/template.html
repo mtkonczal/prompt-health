@@ -94,7 +94,7 @@ footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
 <h2>It passes one of three tests against history</h2>
 <p>These compare the model with things that happened. We'd seen the outcomes before setting this version, so a pass is weaker evidence than a forecast. Forecasts for 2027 were frozen on December 11, 2026.</p>
 <figure>
-<figcaption><b>Change in enrollment: acceptance bands and model</b><span>Percent. The gray bar is the acceptance band, the range that counts as a pass; the dot is the model. The last two are Marketplace enrollment.</span></figcaption>
+<figcaption><b>Change in enrollment: acceptance bands and model</b><span>Percent. The gray bar is the acceptance band, the range that counts as a pass; the dot is the model. All but the first are Marketplace enrollment. The two silver loading rows are one test, and both must be inside the band to pass. We chose their bands after seeing the result.</span></figcaption>
 <div class="chart" id="back-chart"></div>
 </figure>
 <details class="data"><summary>The same results as a table</summary>{{BACK_TABLE}}</details>
@@ -130,7 +130,7 @@ footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
 <ul>
 <li><b>Credits cost too much.</b> The estimated average credit per new enrollee is higher than CBO's, though the years compared differ.</li>
 <li><b>Premiums respond too little.</b> The benchmark falls 3.4% under permanent credits in one year; CBO's average is 7.6%.</li>
-<li><b>Two history tests fail,</b> silver loading by a wide margin.</li>
+<li><b>Two history tests fail.</b> Enrollment above 400% of poverty falls too little when credits expire, and silver loading raises enrollment too much at 250 to 300% of poverty.</li>
 <li><b>Employers' response to a better outside option is untested.</b> The evidence behind it is about the price of offering coverage, and public data can't settle the question.</li>
 <li><b>The poorest buyers stop noticing price.</b> A $1,000 floor on spending affects 1.61 million single buyers.</li>
 </ul>
@@ -187,7 +187,7 @@ function drawPo(){const g=p=>D.po.find(x=>x.policy===p&&x.rho===st.rho),a=g('cho
   $('po-sub').textContent={net:'Change in net federal cost, billions of 2026 dollars',employer:'Change in people with employer coverage, millions',insured:'Change in people insured, millions'}[st.po];
   const steps=a.step.filter(k=>b.step.includes(k)),pick=o=>steps.map(k=>o[st.po][o.step.indexOf(k)]);
   lines($('po-chart'),$('po-read'),steps,[{n:'CHOICE Act',v:pick(a),c:C.teal},{n:'Generic option',v:pick(b),c:C.amber}],f,'Public option results as employers respond')}
-function drawBack(){const R=D.back,box=$('back-chart'),rowh=88,h=R.length*rowh+30,[s,w]=svg(box,h,'Acceptance bands and model results for three past episodes');const lo=-60,hi=60,X=v=>14+(w-60)*(v-lo)/(hi-lo);
+function drawBack(){const R=D.back,box=$('back-chart'),rowh=88,h=R.length*rowh+30,[s,w]=svg(box,h,'Acceptance bands and model results for three tests against history');const lo=-60,hi=60,X=v=>14+(w-60)*(v-lo)/(hi-lo);
   [-60,-40,-20,0,20,40,60].forEach(v=>{el(s,'line',{x1:X(v),x2:X(v),y1:26,y2:h-26,stroke:v===0?C.ink:C.grid});el(s,'text',{x:X(v),y:h-6,'text-anchor':'middle',fill:C.muted},minus(v)+'%')});
   R.forEach((r,i)=>{const y=i*rowh+18,t='Model '+sgn(r.model,1)+'%, '+(r.ok?'inside the band':'outside the band');el(s,'rect',{x:0,y:y-16,width:w,height:44,fill:'#fff'});el(s,'text',{x:0,y:y,fill:C.ink,'font-weight':500},r.n);el(s,'text',{x:0,y:y+20,fill:C.muted},t);
     el(s,'rect',{x:X(r.lo),y:y+34,width:X(r.hi)-X(r.lo),height:16,fill:C.base});el(s,'circle',{cx:X(r.model),cy:y+42,r:8,fill:r.ok?C.teal:C.amber,stroke:'#fff','stroke-width':2})})}

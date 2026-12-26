@@ -1,6 +1,6 @@
 # =============================================================================
 # work_requirements_and_family_glitch.R: three policies with outside evidence. Nothing here is used to set the model.
-#   1. Arkansas, 2018: work requirements for expansion adults 30 to 49 (Sommers et al., NEJM 2019).
+#   1. Arkansas, 2018: work requirements for expansion adults 30 to 49 (the state's count, via Urban Institute 2019; Sommers et al., NEJM 2019).
 #   2. National work requirements (CBO 61837; Urban, March 2026).
 #      Both also run with a different rule for who loses coverage, based on last year's work pattern. Its rates are set by hand, not estimated.
 #   3. The 2023 rule that opened Marketplace credits to families of workers with affordable single coverage (CBO 58313), under the 2023 credits.
@@ -132,10 +132,10 @@ cat(sprintf("National applicable expansion adults (19-64): unweighted N = %d, we
 
 rows[[1]] <- run_wr_case("ar_30_49_base", "Arkansas 2018 Work Req (ages 30-49, baseline CPS)",
                          "AR", 30L, 49L, FALSE, ar_30_49_m,
-                         "Sommers et al. (NEJM 2019): ~25% of targeted 30-49 lost Medicaid; ~0 ESI shift")
+                         "State count, via Urban Institute 2019: ~25% of enrollees subject to the rule removed by December 2018 (18,164 people); Sommers et al. (NEJM 2019): ~0 ESI shift")
 rows[[2]] <- run_wr_case("ar_30_49_sipp", "Arkansas 2018 Work Req (ages 30-49, CPS annual-work-pattern sensitivity)",
                          "AR", 30L, 49L, TRUE, ar_30_49_m,
-                         "Sommers et al. (NEJM 2019): ~25% of targeted 30-49 lost Medicaid; ~0 ESI shift")
+                         "State count, via Urban Institute 2019: ~25% of enrollees subject to the rule removed by December 2018 (18,164 people); Sommers et al. (NEJM 2019): ~0 ESI shift")
 rows[[3]] <- run_wr_case("nat_wr_base", "National Work Req (19-64, baseline CPS)",
                          "all_adult_group", 19L, 64L, FALSE, nat_app_m,
                          "CBO 61837 (-5.3M uninsured, sec. 71119); Urban Mar 2026 (-3.0M to -7.0M, med -4.9M / -27%)")

@@ -1,10 +1,12 @@
 # =============================================================================
 # backcasts.R: does the model reproduce changes that already happened? Nothing here is used to set the model.
 #   1. The enhanced credits expire at the end of 2025 (2025 population and premiums). Observed: KFF, Families USA.
-#   2. Insurers load the cost of cost-sharing reductions onto silver premiums (2026 population). Drake et al., NBER w35955, pp. 14, 35, 38 and 40. Not graded.
+#   2. Insurers load the cost of cost-sharing reductions onto silver premiums (2026 population). Drake et al., NBER w35955, pp. 14, 35, 38 and 40.
+#      Graded from broad loading only, on two income groups that count as one test: it passes only if both do. The rest is ungraded.
 #   3. People lose Medicaid. The model ends the Medicaid expansion; KFF surveyed people dropped in the 2023-24 reviews, so the two aren't
 #      the same event and this one isn't graded.
-# The bands were written down before the first run.
+# The bands for 1 were written down before the first run. The band for 2 was set on December 25, 2026, after we had seen the result: the study's
+# border-county estimate plus or minus two standard errors.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/comparisons/backcasts.R [OUT.csv]     about 10 minutes
 # Needs the 2025 population file and data/processed/base_file/asec2025_hiu_wealth.rds (build_2025_wealth.R).
 # =============================================================================
@@ -159,6 +161,8 @@ expiration <- function() {
 silver_loading <- function(bc) {
   S <- bc$S; F <- bc$F; prm <- bc$prm; h <- F$fam$hiu; after <- bc$base_eval
   starts <- list(broad = c(B = 1.161, S = 1.014, G = 1.099), none = c(B = 1, S = 1 / 1.114, G = 1))
+  # Band: border-county estimate plus or minus two standard errors, set after the result was known. Broad loading only.
+  graded <- function(k, x) if (k == "broad") x[1] + c(-2, 2) * x[2] else c(NA_real_, NA_real_)
   bands <- list(`250_300` = c(250, 300), `300_400` = c(300, 400))
   study <- list(broad = list(`250_300` = c(7.9, 3.5, 28.3, 10.5), `300_400` = c(16.5, 8.4, 38.9, 12.3)), none = list(`250_300` = c(7.6, 3.3), `300_400` = c(14.0, 7.1)))
   shares <- list(bronze = c(5.0, 3.5, 10.2, 2.9), silver = c(-7.2, 1.8, -13.4, 5.3), gold = c(4.2, 3.4, 6.9, 3.0))
@@ -176,14 +180,17 @@ silver_loading <- function(bc) {
   }
   rbindlist(lapply(names(starts), function(k) {
     case <- paste0("2_silver_from_", k); before <- eval_both(S, F, prm, bc$sched_base, starts[[k]]); a <- market(S, F, before); z <- market(S, F, after)
-    rbind(
+    o <- rbind(
       rbindlist(lapply(names(bands), function(n) {
         x <- enrolled(before, bands[[n]]); y <- enrolled(after, bands[[n]]); u <- at_40(starts[[k]], bands[[n]]); v <- at_40(c(B = 1, S = 1, G = 1), bands[[n]])
-        rbind(metric(case, paste0("credit_eligible_", n), x, y, 100 * (y / x - 1), reference = study[[k]][[n]][1], note = says(study[[k]][[n]])),
+        rbind(metric(case, paste0("credit_eligible_", n), x, y, 100 * (y / x - 1), reference = study[[k]][[n]][1], lower = graded(k, study[[k]][[n]])[1], upper = graded(k, study[[k]][[n]])[2], note = says(study[[k]][[n]])),
               metric(case, paste0("cheapest_net_premium_at_40_", n), u, v, v - u, units = "2026 dollars a year"))
       })),
       rbindlist(lapply(names(shares), function(n) market_metric(case, n, a, z, pp = TRUE, reference = if (k == "broad") shares[[n]][1] else NA_real_,
                                                                note = if (k == "broad") says(shares[[n]]) else "No study estimate"))))
+    if (k != "broad") return(o)
+    g <- o[metric %in% paste0("credit_eligible_", names(bands)), status]
+    rbind(o, metric(case, "credit_eligible_both", value = sum(g == "pass"), reference = 2, units = "income groups inside the band", status = if (all(g == "pass")) "pass" else "fail", note = "The graded result: one test, and both groups must pass"))
   }))
 }
 

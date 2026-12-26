@@ -2,6 +2,14 @@
 
 Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag.
 
+## Unreleased
+
+No setting changed, and no policy score moved.
+
+- **Medicaid work requirements is under review.** The model's test is stricter than the law and the federal rule on school, household income and SNAP. Corrections are in the code as options, all off by default.
+- **Silver loading backcast corrected.** The old test added a silver load to prices that already had one. It now starts from broad loading, like the study. At 250-300% of poverty enrollment rises 23.4% (study 7.9%), and at 300-400% 26.6% (study 16.5%). It replaces 47.5% against 8% to 14%, and still fails.
+- **Arkansas comparison corrected.** A bug let the work rule reach adults outside ages 30 to 49. The Medicaid loss is now 30.8% of the target group, not 72.2%. The state removed about 25% of enrollees subject to the rule, a slightly different share.
+
 ## 0.4.0 (December 2026)
 
 The first public beta. The model and settings are the same as 0.3.19, and so are the results except for one draft table row.
