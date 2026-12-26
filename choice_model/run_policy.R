@@ -5,7 +5,7 @@
 #   --policy=a,b         one or more of them
 #   --employers=NAME     fixed, full, temporary, or year1 to year10 (default: each policy's own; meanings in R/40_policies.R)
 #   --options=rho=0,...  the policy's own options: rho and lambda (public_option, choice_act), share (mandate), design (medicare_buyin), case (medikids),
-#                        school, household_income, snap, indian_health, caregivers, child_rule, paperwork, paperwork_rate, credit_bar (work_requirements)
+#                        school, household_income, snap, indian_health, frailty, caregivers, child_rule, paperwork, paperwork_rate, credit_bar (work_requirements)
 #   --out=FILE.csv       also save the table
 # Calibrating takes about a minute, then most policies take 1 to 3 minutes. Needs about 5 GB of memory.
 # Ten-year paths: run_projection.R. Medicare for America: policies/m4a_stage1.R to m4a_stage6.R.

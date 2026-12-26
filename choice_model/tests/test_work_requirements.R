@@ -80,6 +80,7 @@ ih <- data.table::copy(pc); f0 <- which(!p3_switch_b(procedural_ratio = 0)(data.
 s1 <- environment(p3_switch_b(procedural_ratio = 0, indian_health = TRUE))$select(ih); s2 <- environment(p3_switch_b(procedural_ratio = 0, school = "full_time"))$select(pc); s0 <- environment(p3_switch_b(procedural_ratio = 0))$select(pc)
 ok(identical(s1$noncomplier, setdiff(s0$noncomplier, f0[1])) && f0[1] %in% s1$exempt && !(f0[1] %in% s1$meets), "corrections, Indian Health Service: only that person is excluded, and counts as exempt, not as meeting the rule")
 ok(length(s2$restored) > 0 && all(s2$restored %in% s2$meets) && !any(s2$noncomplier %in% union(s2$meets, s2$exempt)) && setequal(union(s2$meets, s2$exempt), s2$compliant_or_exempt), "corrections: meets and exempt describe the corrected screen")
+ok(identical(p3_frail(data.table::data.table(HEA = c(1:5, 1L, 1L)), data.table::data.table(DIS_HP = c(0L, 2L, 2L, 2L, 2L, 1L, 2L), RSNNOTW = c(0L, 2:5, 0L, 1L))), rep(c(FALSE, TRUE), c(4, 3))), "corrections, frailty: poor health, a work-limiting condition, or not working because ill or disabled; fair health and other reasons don't count")
 # A flat rate: 100 people who qualify (1 to 60 on Medicaid) and 20 who fail (101 to 120, not working).
 rt <- pc[rep(1, 120)]; rt[, `:=`(pid = .I, PH_SEQ = .I, tu_id = .I, cov_medicaid_adj = as.integer(.I <= 60))]; rt[101:120, `:=`(A_USLHRS = -1L, PEARNVAL = 0, A_ENRLW = 2L)]
 flat <- function(rate, d = rt, ...) which(!p3_switch_b(seed = 11L, paperwork = "rate", paperwork_rate = rate, ...)(data.table::copy(d))$medicaid_chip_elig_hisim)
@@ -91,7 +92,7 @@ ok(q$noncomplier_rows == 10L && q$procedural_rows == 11L && identical(flat(0, mo
 ok(errs(p3_switch_b(paperwork = "rate")) && errs(p3_switch_b(paperwork = "rate", paperwork_rate = 7)) && errs(p3_switch_b(paperwork_rate = 0.07)), "paperwork rate: missing, over 1, or given without paperwork = rate errors")
 cb <- data.table::copy(pc); cb[c(2, 4), cov_marketplace_adj := 1L]; cb[4, cov_medicaid_adj := 1L]; oc <- p3_switch_b(procedural_ratio = 0, credit_bar = "not_marketplace")(data.table::copy(cb))
 ok(identical(which(oc$ptc_barred), c(4L, 8L, 9L, 14L)) && identical(which(!oc$medicaid_chip_elig_hisim), c(2L, 4L, 8L, 9L, 14L)), "credit bar bound: a denied person with Marketplace coverage and no Medicaid keeps the credit; everyone still loses Medicaid")
-ok(errs(p3_switch_b(school = "half_time")) && errs(p3_switch_b(snap = NA)) && errs(p3_switch_b(indian_health = "yes")) && errs(p3_switch_b(household_income = TRUE)), "corrections: unknown values error")
+ok(errs(p3_switch_b(school = "half_time")) && errs(p3_switch_b(snap = NA)) && errs(p3_switch_b(indian_health = "yes")) && errs(p3_switch_b(frailty = 1)) && errs(p3_switch_b(household_income = TRUE)), "corrections: unknown values error")
 hb <- data.table::copy(pb); hb[4, `:=`(cov_esi_adj = 1L, cov_medicaid_adj = 1L)]
 ok(p3_switch_describe(msw, hb)$held_constant_dual_adults_rows == 1L, "switch B describe(): held-constant dual adults among the denied are counted")
 # Switch B hours screen (HRSWK is last YEAR's usual weekly hours in the weeks worked; A_HRS1 is LAST WEEK's hours)
