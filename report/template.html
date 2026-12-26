@@ -70,8 +70,8 @@ footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
 <nav aria-label="Sections"><ul><li><a href="#policies">Policies</a></li><li><a href="#credits">Credits and CBO</a></li><li><a href="#history">Tests against history</a></li><li><a href="#public">Public option</a></li><li><a href="#m4a">Medicare for America</a></li><li><a href="#problems">Known problems</a></li><li><a href="#methods">Methods</a></li><li><a href="#run">Run it</a></li></ul></nav>
 <main>
 <section id="policies">
-<h2>Nine policies, three of them ready to cite</h2>
-<p>The credits and work requirements results can be cited. The other six are drafts, and their numbers will move. Don't rank them against each other: they assume different employer responses, and their ranges mean different things.</p>
+<h2>Nine policies, two of them ready to cite</h2>
+<p>Only the two credits results can be cited. Work requirements is under review, and the other six are drafts. Those seven numbers will move. Don't rank them against each other: they assume different employer responses, and their ranges mean different things.</p>
 {{POLICY_TABLE}}
 <p class="note">Change from current law. 2026 population and dollars. For the two public options, the range is whether private insurers match a quarter of the public plan's price advantage or none of it. For Medicare for America, it covers firms' choices and how much workers like the public plan; its +25 million assumes everyone uninsured is enrolled, and its cost is before state payments.</p>
 <h3>How each one was modeled</h3>
@@ -146,9 +146,9 @@ footer{max-width:960px;margin:72px auto 48px;padding:0 24px}
 
 <section id="run">
 <h2>Run it</h2>
-<p>The code is in R. From the top folder, this scores the three policies that can be cited. It needs the population files in <code>data/processed/</code>, which are too large for the repository. <code>Rscript get_data.R small</code> fetches them.</p>
+<p>The code is in R. From the top folder, this scores the two policies that can be cited. It needs the population files in <code>data/processed/</code>, which are too large for the repository. <code>Rscript get_data.R small</code> fetches them.</p>
 <pre><code>OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R \
-  --policy=credits_permanent,credits_temporary,work_requirements</code></pre>
+  --policy=credits_permanent,credits_temporary</code></pre>
 <p>Commands for the other policies are in <a href="docs/policies.md">what the model covers</a>.</p>
 </section>
 </main>
