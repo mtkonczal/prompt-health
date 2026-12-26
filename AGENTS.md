@@ -10,7 +10,7 @@ Read first: `README.md` (what it is, how to run it), `docs/results_and_known_pro
 Rscript check_setup.R           # says what's missing and how to fix it
 Rscript get_data.R small --yes  # downloads the population files, 76 MB; ask the user first
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --list
-OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=credits_permanent    # +3.15M insured, +$41.3B
+OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=credits_permanent    # +3.15M insured, +$41.7B
 ```
 
 If the download fails, ask the user whether they have the files, and add `--from=FOLDER`. `README.md` lists the three it needs.

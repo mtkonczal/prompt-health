@@ -1,6 +1,6 @@
 # Roadmap
 
-Version 0.4.0 is a public beta. The enhanced credits scores can be cited. Work requirements is under review, and everything else is a draft. [Results and known problems](results_and_known_problems.md) says what's wrong today.
+Version 0.4.1 is a public beta. The enhanced credits scores can be cited. Work requirements is under review, and everything else is a draft. [Results and known problems](results_and_known_problems.md) says what's wrong today.
 
 ## Rules for every version
 
@@ -13,7 +13,7 @@ The rest are in `AGENTS.md`.
 
 ## Next: cost
 
-Permanent credits cost about 40% more here than at CBO, with similar coverage. The best lead is the credit per new enrollee, which is 20% higher than CBO's in 2026. With employer offers held fixed, that difference is mostly above 400% of poverty. We don't have the full cost gap by income ([core checks](evidence/core_checks.md)).
+Permanent credits cost about 43% more here than at CBO, with similar coverage. Higher premiums explain about 57% to 69% of the gap ([memo](cbo_and_our_number.html)). The best lead on the rest is the tax recovered when people leave employer plans, where we appear to count much less than CBO. CBO publishes only the net, so that's an inference.
 
 ## Next: the draft policies
 
