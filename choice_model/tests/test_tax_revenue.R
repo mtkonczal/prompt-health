@@ -81,6 +81,17 @@ ok(st_e3a$tax_parts_B["total", "employer"] < st_leg0$tax_parts_B["total", "emplo
    near(st_e3a$tax_parts_B["total", ], st_e3b$tax_parts_B["total", ], tol = 1e-14),
    "E3a vs E3b: holder2_mtr=TRUE shifts EF2 & S12 holder-2 onto 0.15 MTR, matching E3b identically below cap")
 
+# Employee-plus-one tier in the ledger: two people on one employer plan are priced at the couple ratio, not the family premium. Two self-only plans, one covered
+# person and three or more people don't move. The tier that also changes what couples pay when they choose (esi_ee1_tier) stays off.
+ok(isTRUE(cm_params()$ledger_ee1_tier) && identical(cm_params()$esi_ee1_tier, FALSE), "couple tier: on in the ledger, off in the choices, by default")
+only <- function(a) { e <- ev_lo; e$sP[] <- c(0, 1, 0); e$fP[] <- 0; e$fP[, a] <- 1; e }
+base_at <- function(a, on, FF = F_lo) ledger_esi_tax_state(S_lo, FF, only(a), simple_params(ledger_ee1_tier = on), g26, mt_lo, budget_split = FALSE)
+for (a in c("EF1", "EF2")) { x <- base_at(a, FALSE); y <- base_at(a, TRUE)
+  ok(near(x$base_B, 26993 * g26 / 1e3) && near(y$base_B, 0.681 * x$base_B) && y$tax_parts_B["total", "employer"] < x$tax_parts_B["total", "employer"], paste("couple tier: two people on", a, "are priced at 0.681 of the family premium")) }
+ok(near(base_at("S12", TRUE)$base_B, base_at("S12", FALSE)$base_B) && near(base_at("S12", TRUE)$base_B, 2 * 9325 * g26 / 1e3), "couple tier: two self-only plans are still two single premiums")
+F_3 <- F_lo; F_3$fam$mem <- rbind(mem_lo, transform(mem_lo[2, ], A_AGE = 10L, pid = 3L, is_o2 = FALSE)); F_3$fam$hiu$n_mod <- 3L; F_3$fam$hiu$W <- 3e6
+ok(near(base_at("EF1", TRUE, F_3)$base_B, base_at("EF1", FALSE, F_3)$base_B), "couple tier: three people still pay the family premium")
+
 # PO employer-access S12 guard with holder2_mtr = TRUE
 ev_po_s12 <- ev_lo
 fpub_s12 <- matrix(0, 1L, length(PO_FESI), dimnames = list(NULL, PO_FESI)); fpub_s12[1L, "S12"] <- 0.1
