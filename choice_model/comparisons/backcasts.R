@@ -1,10 +1,12 @@
 # =============================================================================
 # backcasts.R: does the model reproduce changes that already happened? Nothing here is used to set the model.
 #   1. The enhanced credits expire at the end of 2025 (2025 population and premiums). Observed: KFF, Families USA.
-#   2. Insurers load the cost of cost-sharing reductions onto silver premiums (2026 population). Observed: Drake et al., NBER w35955.
+#   2. Insurers load the cost of cost-sharing reductions onto silver premiums (2026 population). Drake et al., NBER w35955, pp. 14, 35, 38 and 40.
+#      Graded from broad loading only, on two income groups that count as one test: it passes only if both do. The rest is ungraded.
 #   3. People lose Medicaid. The model ends the Medicaid expansion; KFF surveyed people dropped in the 2023-24 reviews, so the two aren't
 #      the same event and this one isn't graded.
-# The bands were written down before the first run.
+# The bands for 1 were written down before the first run. The band for 2 was set on December 25, 2026, after we had seen the result: the study's
+# border-county estimate plus or minus two standard errors.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/comparisons/backcasts.R [OUT.csv]     about 10 minutes
 # Needs the 2025 population file and data/processed/base_file/asec2025_hiu_wealth.rds (build_2025_wealth.R).
 # =============================================================================
@@ -151,50 +153,45 @@ expiration <- function() {
     })), platform)
 }
 
+# 2026 prices already carry a silver load, so each test ends there and starts from the same prices without it. Prices are set, not solved, and offers are fixed.
+#   broad: the study's price effects taken back out (bronze x 1.161, silver x 1.014, gold x 1.099), the same cost spread over every tier.
+#   none:  silver / 1.114, bronze and gold unchanged.
+# The study counts subsidized enrollees in two income bands, so this counts people who can get a credit, in households of every kind.
+# Its border-county estimates (standard errors) are the main design; the all-county ones are its second design. Neither is used as a pass mark.
 silver_loading <- function(bc) {
-  # Hold standard-claims financing at the uniform-load baseline ratio and
-  # apply the repository's silver-specific fixed point with no base silver surcharge.
-  prm <- bc$prm
-  prm$silver_load <- TRUE
-  loaded <- solve_premiums_silver(bc$S, bc$F, prm, bc$sched_base, bc$base_eval,
-                                  b0 = list(Rstd = bc$R0, L = 0), verbose = FALSE)
-  a <- market(bc$S, bc$F, bc$base_eval)
-  b <- market(bc$S, bc$F, loaded)
-  bc2 <- "2_silver_loading"
-  bronze <- market_metric(bc2, "bronze", a, b, pp = TRUE, note = "Expected positive")
-  silver <- market_metric(bc2, "silver", a, b, pp = TRUE, note = "Expected negative")
-  gold <- market_metric(bc2, "gold", a, b, pp = TRUE, note = "Expected positive")
-  bronze[, status := fifelse(value > 0, "direction_matches", "direction_misses")]
-  silver[, status := fifelse(value < 0, "direction_matches", "direction_misses")]
-  gold[, status := fifelse(value > 0, "direction_matches", "direction_misses")]
-  # Direct appropriation reimburses the incremental CSR claims, holding
-  # members' CSR benefits fixed. Use the same standard-pool anchor.
-  funded_eval <- function(S, F, prm, sched, phi) {
-    e <- eval_both(S, F, prm, sched, phi)
-    e$R <- silver_components(S, F, e)$Rstd
-    e
+  S <- bc$S; F <- bc$F; prm <- bc$prm; h <- F$fam$hiu; after <- bc$base_eval
+  starts <- list(broad = c(B = 1.161, S = 1.014, G = 1.099), none = c(B = 1, S = 1 / 1.114, G = 1))
+  # Band: border-county estimate plus or minus two standard errors, set after the result was known. Broad loading only.
+  graded <- function(k, x) if (k == "broad") x[1] + c(-2, 2) * x[2] else c(NA_real_, NA_real_)
+  bands <- list(`250_300` = c(250, 300), `300_400` = c(300, 400))
+  study <- list(broad = list(`250_300` = c(7.9, 3.5, 28.3, 10.5), `300_400` = c(16.5, 8.4, 38.9, 12.3)), none = list(`250_300` = c(7.6, 3.3), `300_400` = c(14.0, 7.1)))
+  shares <- list(bronze = c(5.0, 3.5, 10.2, 2.9), silver = c(-7.2, 1.8, -13.4, 5.3), gold = c(4.2, 3.4, 6.9, 3.0))
+  says <- function(x) paste0("Border counties ", x[1], " (SE ", x[2], ")", if (length(x) == 4L) paste0("; all counties ", x[3], " (", x[4], ")"))
+  can_s <- S$d$ptc_base_elig %in% TRUE; can_h <- h$ptc_base_elig %in% TRUE | h$elig_x1 %in% TRUE | h$elig_x2 %in% TRUE
+  enrolled <- function(e, b) {
+    s <- can_s & S$d$fpl_proj > b[1] & S$d$fpl_proj <= b[2]; f <- can_h & h$fpl_proj > b[1] & h$fpl_proj <= b[2]
+    a <- c(paste0("m", metals), paste0("SM1", metals), paste0("SM2", metals))
+    (sum(S$d$wgt[s] * e$sP[s, paste0("m", metals)]) + sum(F$tc$W$MKT[f, a] * e$fP[f, a])) / 1e6
   }
-  prm$silver_load <- FALSE
-  funded <- solve_premiums(bc$S, bc$F, prm, bc$sched_base, bc$R0, verbose = FALSE,
-                           eval_fun = funded_eval)
-  reverse <- market(bc$S, bc$F, funded)
-  rev_mkt <- market_metric(bc2, "marketplace", b, reverse,
-                            note = "Direct-CSR-financing reverse diagnostic; relative to loaded arm")
-  rev_mkt[, metric := "reverse_marketplace"]
-  gross <- 100 * (loaded$factors[["S"]] - 1)
-  gross_check <- metric(bc2, "gross_silver_premium", 1, loaded$factors[["S"]], gross,
-                         reference = 11.4, note = "Memo mechanical reference ±3 pp; not a behavioral grade",
-                         status = if (abs(gross - 11.4) <= 3) "mechanical_in_range" else "mechanical_outside_range")
-  rbind(
-    gross_check,
-    bronze, silver, gold,
-    metric(bc2, "reverse_gross_silver_premium", loaded$factors[["S"]], funded$phi,
-           100 * (funded$phi / loaded$factors[["S"]] - 1), note = "Direct-CSR-financing reverse diagnostic"),
-    rev_mkt,
-    market_metric(bc2, "marketplace_250_300", a, b),
-    market_metric(bc2, "marketplace_300_400", a, b),
-    market_metric(bc2, "marketplace_250_400", a, b, lower = 8, upper = 14,
-                  note = "Transported band from Drake et al. NBER w35955 abstract"))
+  # Cheapest net premium a year for a single 40-year-old: each credit-eligible single in the band, priced at age 40.
+  at_40 <- function(price, b) {
+    d <- data.table::copy(S$d[can_s & S$d$fpl_proj > b[1] & S$d$fpl_proj <= b[2]]); d[, bench_own := bench_own * aca_age_curve(40) / aca_age_curve(A_AGE)]
+    C <- cm_premiums(d, prm, bc$sched_base, factor = price)$C[, paste0("m", metals)]; weighted.mean(pmin(C[, 1], C[, 2], C[, 3]), d$wgt)
+  }
+  rbindlist(lapply(names(starts), function(k) {
+    case <- paste0("2_silver_from_", k); before <- eval_both(S, F, prm, bc$sched_base, starts[[k]]); a <- market(S, F, before); z <- market(S, F, after)
+    o <- rbind(
+      rbindlist(lapply(names(bands), function(n) {
+        x <- enrolled(before, bands[[n]]); y <- enrolled(after, bands[[n]]); u <- at_40(starts[[k]], bands[[n]]); v <- at_40(c(B = 1, S = 1, G = 1), bands[[n]])
+        rbind(metric(case, paste0("credit_eligible_", n), x, y, 100 * (y / x - 1), reference = study[[k]][[n]][1], lower = graded(k, study[[k]][[n]])[1], upper = graded(k, study[[k]][[n]])[2], note = says(study[[k]][[n]])),
+              metric(case, paste0("cheapest_net_premium_at_40_", n), u, v, v - u, units = "2026 dollars a year"))
+      })),
+      rbindlist(lapply(names(shares), function(n) market_metric(case, n, a, z, pp = TRUE, reference = if (k == "broad") shares[[n]][1] else NA_real_,
+                                                               note = if (k == "broad") says(shares[[n]]) else "No study estimate"))))
+    if (k != "broad") return(o)
+    g <- o[metric %in% paste0("credit_eligible_", names(bands)), status]
+    rbind(o, metric(case, "credit_eligible_both", value = sum(g == "pass"), reference = 2, units = "income groups inside the band", status = if (all(g == "pass")) "pass" else "fail", note = "The graded result: one test, and both groups must pass"))
+  }))
 }
 
 destinations <- function(S, F, e, target) {

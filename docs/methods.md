@@ -644,16 +644,17 @@ The seven knots and η form a diagonal-weight minimum-distance fit with 9 moment
 
 `choice_model/comparisons/backcasts.R`:
 - **2025 to 2026 enhanced-credit expiration.** Calibrated on a 2025 base file under the enhanced schedule, then re-solved under 2026 current law. Compared with KFF individual-market and CMS >400% FPL changes.
-- **2018 silver loading.** Compared with Marketplace growth at 250-400% FPL.
+- **Silver loading.** Starts from 2026 prices with the CSR cost spread over every tier (broad loading) and ends at actual 2026 prices, with employer offers fixed. Compared with Drake et al. (2026, NBER 35955), by income. The band is their border-county estimate, the design they prefer, plus or minus two standard errors. We chose that band after seeing the result. It counts as one test, and both income groups have to pass.
 - **Medicaid unwinding destinations.**
 
 | | Observed or band | Model | Grade |
 |---|---:|---:|---|
 | Credits expire: individual market | -18% (-22 to -10) | -21.2% | Pass |
 | Credits expire: Marketplace above 400% of poverty | -35% (-55 to -35) | -28.6% | Fail |
-| Silver loading: Marketplace at 250-400% of poverty | 8% to 14% | 47.5% | Fail |
+| Silver loading: credit-eligible enrollment at 250-300% of poverty | +7.9% (0.9 to 14.9) | +23.4% | Fail |
+| Silver loading: same, at 300-400% of poverty | +16.5% (-0.3 to 33.3) | +26.6% | In the band, but both groups have to pass |
 
-We had seen these outcomes before the current version was set, so they are labeled post-revision. The unwinding rows are ungraded, and later work found the comparison isn't like for like ([core checks](evidence/core_checks.md)). The graded forecasts are the ones frozen on December 11, 2026, for 2027 (`results/forecasts_2027/`).
+We had seen these outcomes before the current version was set, so they are labeled post-revision. The silver loading test was corrected on December 25, 2026, after we had seen its result. The old one added a silver load to prices that already had one, and compared the result with the study's estimate for a different change. It gave 47.5% against 8% to 14%. The study's other design, using all counties, finds 28.3% (standard error 10.5) and 38.9% (12.3). The band at 300-400% is too wide to test much. The unwinding rows are ungraded, and later work found the comparison isn't like for like ([core checks](evidence/core_checks.md)). The graded forecasts are the ones frozen on December 11, 2026, for 2027 (`results/forecasts_2027/`).
 
 ### Tier 3: comparisons, never fit
 
@@ -697,12 +698,12 @@ PROMPT scores steady states. Households have no enrollment inertia, premiums adj
 The [release note](results_and_known_problems.md) lists the known problems. The main ones:
 - **Permanent credits cost more than CBO's estimate:** $462B against $326B over 2027 to 2035. Coverage is close.
 - **Benchmark premiums respond too little:** they fall 3.4% under permanent credits in one year, against 7.6% at CBO. A restored mandate barely moves them ([core checks](evidence/core_checks.md)).
-- **Silver loading** raises enrollment 47.5% at 250-400% of poverty, against 8% to 14% observed.
+- **Silver loading** raises enrollment too much at 250-300% of poverty: 23.4%, against 7.9% in the study's preferred design. At 300-400% it's 26.6% against 16.5%, inside a wide margin of error.
 - **The credit cliff** is too small above 400% of poverty: -28.6% against -35%.
 - **Employer losses under a public option** are several times RAND's, even with offers held fixed.
 - **The $1,000 floor** affects 1.61M single buyers in the baseline. Below it, price stops mattering.
+- **Work rules in Arkansas:** Medicaid enrollment falls by 30.8% of the eligible adults aged 30 to 49. The state removed about 25% of the enrollees subject to its rule by December 2018 (18,164 people, [Urban Institute 2019](https://www.urban.org/research/publication/lessons-launching-medicaid-work-requirements-arkansas)). The two shares have different denominators, so this is a rough check. We used to report 72.2%, because a bug let the rule reach other ages. It isn't a pass yet: the test uses the work rules now under review, which fail too many people. In a survey, over 95% of the target group already met the rule or should have been exempt ([Sommers et al. 2019](https://doi.org/10.1056/NEJMsr1901772)).
 
 Measured on earlier settings:
 - **Switching between plans** when silver prices rise (Tebaldi Table 3 row 4, held out): -1.46% to -0.49%, against -2.48% to -1.49%. This needs more than one plan per tier.
-- **Work rules in Arkansas:** 72.2% against about 25%, partly because monthly hours swing in ways an annual survey misses.
 - **Claims level:** base claims are 1.015 of premiums, against a CMS loss ratio of 0.842.

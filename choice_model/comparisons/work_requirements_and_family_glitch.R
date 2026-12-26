@@ -1,6 +1,6 @@
 # =============================================================================
 # work_requirements_and_family_glitch.R: three policies with outside evidence. Nothing here is used to set the model.
-#   1. Arkansas, 2018: work requirements for expansion adults 30 to 49 (Sommers et al., NEJM 2019).
+#   1. Arkansas, 2018: work requirements for expansion adults 30 to 49 (the state's count, via Urban Institute 2019; Sommers et al., NEJM 2019).
 #   2. National work requirements (CBO 61837; Urban, March 2026).
 #      Both also run with a different rule for who loses coverage, based on last year's work pattern. Its rates are set by hand, not estimated.
 #   3. The 2023 rule that opened Marketplace credits to families of workers with affordable single coverage (CBO 58313), under the 2023 credits.
@@ -33,9 +33,9 @@ make_wr_modifier <- function(states = "all_adult_group", age_min = 19L, age_max 
     app <- which(p3_applicable_adult(p) & p$GESTFIPS %in% fips & in_age)
 
     if (!sipp_mode) {
-      # Run baseline p3_switch_b, then restore rows outside [age_min, age_max]
-      p_orig_elig <- p$medicaid_chip_elig_hisim
-      p_orig_rules <- p$medicaid_chip_elig_rules
+      # Run baseline p3_switch_b, then restore rows outside [age_min, age_max]. Copy first: the switch updates these columns in place.
+      p_orig_elig <- data.table::copy(p$medicaid_chip_elig_hisim)
+      p_orig_rules <- data.table::copy(p$medicaid_chip_elig_rules)
       p <- base_mod(p)
       out_age <- !in_age
       if (any(out_age)) {
@@ -47,8 +47,8 @@ make_wr_modifier <- function(states = "all_adult_group", age_min = 19L, age_max 
     }
 
     # CPS annual-work-pattern sensitivity: run annual screen (procedural_ratio = 0) to get substantive noncompliers
-    p_orig_elig <- p$medicaid_chip_elig_hisim
-    p_orig_rules <- p$medicaid_chip_elig_rules
+    p_orig_elig <- data.table::copy(p$medicaid_chip_elig_hisim)
+    p_orig_rules <- data.table::copy(p$medicaid_chip_elig_rules)
     p <- base_mod(p)
     # Restore outside age window first
     out_age <- !in_age
@@ -132,10 +132,10 @@ cat(sprintf("National applicable expansion adults (19-64): unweighted N = %d, we
 
 rows[[1]] <- run_wr_case("ar_30_49_base", "Arkansas 2018 Work Req (ages 30-49, baseline CPS)",
                          "AR", 30L, 49L, FALSE, ar_30_49_m,
-                         "Sommers et al. (NEJM 2019): ~25% of targeted 30-49 lost Medicaid; ~0 ESI shift")
+                         "State count, via Urban Institute 2019: ~25% of enrollees subject to the rule removed by December 2018 (18,164 people); Sommers et al. (NEJM 2019): ~0 ESI shift")
 rows[[2]] <- run_wr_case("ar_30_49_sipp", "Arkansas 2018 Work Req (ages 30-49, CPS annual-work-pattern sensitivity)",
                          "AR", 30L, 49L, TRUE, ar_30_49_m,
-                         "Sommers et al. (NEJM 2019): ~25% of targeted 30-49 lost Medicaid; ~0 ESI shift")
+                         "State count, via Urban Institute 2019: ~25% of enrollees subject to the rule removed by December 2018 (18,164 people); Sommers et al. (NEJM 2019): ~0 ESI shift")
 rows[[3]] <- run_wr_case("nat_wr_base", "National Work Req (19-64, baseline CPS)",
                          "all_adult_group", 19L, 64L, FALSE, nat_app_m,
                          "CBO 61837 (-5.3M uninsured, sec. 71119); Urban Mar 2026 (-3.0M to -7.0M, med -4.9M / -27%)")

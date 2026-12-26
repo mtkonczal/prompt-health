@@ -2,7 +2,7 @@
 
 December 24, 2026. One-year results use the 2026 population and 2026 dollars. The ten-year credits score uses each year's population and dollars. [Results and known problems](results_and_known_problems.md) covers the model itself.
 
-**Only the first group can be cited.** The rest are drafts.
+**Only the two enhanced credits results can be cited.** Work requirements is under review, and the rest are drafts.
 
 ## Results
 
@@ -10,13 +10,15 @@ December 24, 2026. One-year results use the 2026 population and 2026 dollars. Th
 |---|---:|---:|---:|---|---|
 | Permanent enhanced credits | +3.15 | -3.5 | +41 | Full | Citable |
 | Temporary enhanced credits | +3.45 | -1.9 | +39 | Reduced, because the policy is temporary | Citable |
-| Work requirements and redeterminations | -5.3 | +0.2 | -58 | Full | Citable |
+| Medicaid work requirements and redeterminations | -5.3 | +0.2 | -58 | Full | Under review |
 | [Generic public option](evidence/generic_to_choice.md) | +1.7 to +2.4 | -2.7 to -2.6 | -17 to -8 | Gradual, year 10 | Draft |
 | [Affordable CHOICE Act](evidence/generic_to_choice.md) | +2.1 to +2.7 | -2.6 to -2.4 | -20 to -10 | Gradual, year 10 | Draft |
 | [Medicare for America](specs/medicare_for_america_build.md), under 65 | +25.4 if everyone uninsured is enrolled automatically | -114 to -34 | +212 to +284, before state payments | None to every firm that saves | Draft |
 | [Individual mandate](evidence/breadth_results.md), full penalty | +4.5 | +2.7 | +6 | Full | Draft |
 | [Medicare buy-in](evidence/breadth_results.md), 50 to 64 | +1.2 | -1.7 | +7 | Full | Draft |
 | [MediKids](evidence/breadth_results.md), under 26, middle case | +3.6 | -3.3 | +33 (11 to 46) | None | Draft |
+
+**Why work requirements is under review:** the model's test is stricter than the law and the federal rule. It ignores school enrollment, household income and the SNAP exclusion, so it probably overstates losses. Don't cite it until it's rescored.
 
 Don't rank these. They use different employer responses, and the ranges mean different things. For the generic option and CHOICE, the range is whether private insurers match a quarter of the public plan's price advantage or none of it.
 
