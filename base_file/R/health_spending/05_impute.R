@@ -48,6 +48,14 @@ hs_benchmarks <- function(alignment, nhe, yr, bsp_csv) {
          stop("alignment must be 'bsp', 'nhea_full' or 'nhea_phc'", call. = FALSE))
 }
 
+# Write beside the target, then rename, so an interrupted write can't leave a
+# partial cache file.
+save_rds_atomic <- function(x, path) {
+  part <- tempfile("part_", tmpdir = dirname(path), fileext = ".rds"); on.exit(unlink(part))
+  saveRDS(x, part)
+  if (!file.rename(part, path)) stop("Couldn't write ", path, call. = FALSE)
+}
+
 fit_or_load_hs_models <- function(root, n_groups, alignment = "bsp", base_year = 2024L, refit = FALSE, verbose = TRUE) {
   n_groups <- as.integer(n_groups)
   inp <- hs_inputs(root)
@@ -111,7 +119,7 @@ fit_or_load_hs_models <- function(root, n_groups, alignment = "bsp", base_year =
               est = est[, .(cohort, DUPERSID, mg, age, female, race, health, disabled, educ, famsize, pov, prior, agec, spend, grp, w)],
               base_year = base_year, to_base = to_base, align = align_diag, factors = factor_diag, top = top_diag,
               medicaid_share = lapply(al, `[[`, "medicaid_share"), created = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"))
-  saveRDS(obj, cache)
+  save_rds_atomic(obj, cache)
   if (verbose) cat("Saved", cache, "\n")
   obj
 }
@@ -154,7 +162,7 @@ hs_test_2015 <- function(root, verbose = TRUE) {
               matched_cells_over_meps = sum(nhea_full_benchmarks(nhe, 2015L)$bench_b) / meps_tot,
               bsp_bench_over_meps = sum(meps_consistent_benchmarks(nhe, 2015L, inp$bsp)$bench_b) / meps_tot)
   obj <- list(key = key, by_group = res, payer = agg, ratios = ratios)
-  saveRDS(obj, cache)
+  save_rds_atomic(obj, cache)
   obj
 }
 
