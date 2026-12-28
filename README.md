@@ -1,4 +1,11 @@
-# PROMPT (Prompt-coded Reform Outlay Microsimulation & Policy Testbed)
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/prompt-lockup-dark.svg">
+    <img src="assets/prompt-lockup.svg" alt="PROMPT" height="44">
+  </picture>
+</h1>
+
+**Prompt-coded Reform Outlay Microsimulation & Policy Testbed**
 
 PROMPT estimates what a health policy would do to coverage, premiums, employer plans and federal spending for people under 65 in the United States. It's an R microsimulation that uses public data and published research. It isn't CBO's model. Its structure started from CBO's published description of HISIM2.
 
