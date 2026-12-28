@@ -146,7 +146,7 @@ With `real_plans = TRUE` (default) `00_params.R: cm_apply_real_plans()` loads:
 
 Copays are not represented.
 
-**Benchmark premium** (`03_singles_data.R: person_benchmark()`). The age-21 base premium is the weighted state median of `pe_slcsp_tu / age_curve` among one-person tax units. In the 30 HealthCare.gov states, the HIU's assigned rating area replaces it with that area's second-lowest silver at age 21 (`ra_bench21`) and supplies area-specific tier ratios. A person's benchmark is base21 x the federal default age curve (`01_plan_design.R: aca_age_curve()`), except that one-person tax units with a PolicyEngine figure use their own `pe_slcsp_tu` directly (`bench_own`). In families, only the three oldest children under 21 are rated (`07_family_data.R: build_families()`, 45 CFR 147.102).
+**Benchmark premium** (`03_singles_data.R: person_benchmark()`). The age-21 base premium is the weighted state median of `pe_slcsp_tu / age_curve` among one-person tax units. In the 30 HealthCare.gov states, the HIU's assigned rating area replaces it with that area's second-lowest silver at age 21 (`ra_bench21`) and supplies area-specific tier ratios. A person's benchmark is base21 x the federal default age curve (`01_plan_design.R: aca_age_curve()`), except that one-person tax units with a PolicyEngine figure use their own `pe_slcsp_tu` directly (`bench_own`) where there is no rating-area benchmark. Where there is one, `ra_bench21` x the age curve replaces it. In families, only the three oldest children under 21 are rated (`07_family_data.R: build_families()`, 45 CFR 147.102).
 
 ---
 
@@ -293,7 +293,7 @@ The scale varies by age (`04_utility.R: cm_beta_age()`) and is multiplied by an 
 - **Families** (`fm_beta_hiu()`, `beta_family_rule = "adult_mean"`). β is the mean of β(age) over modeled members aged 19+, times the HIU's income multiplier from `fpl_proj_base`. HIUs with no such member use β(26).
 - **No-offer family states.** These drop member rows, so the HIU scale is stamped at build time (`hiu$beta_hiu`, `hiu$beta_sig`), and a mismatched stamp is an error (W5, W14).
 
-The age profile stays non-monotone (a dip at 44-49). Monotonicity was reported, not imposed (Section 12). The scalar fields `beta_single_2021` and `beta_family_2021` are inert when knots are set.
+The age profile stays non-monotone (a dip at 44-49). Monotonicity was reported, not imposed (Section 12). The scalar field `beta` is inert when knots are set.
 
 ---
 
@@ -379,7 +379,7 @@ $$
 
 where $\bar n_t$ (families only) is the mean number of type-t members among HIUs with any. This is the singles form; for families, `calibrate_member_shifters()` divides by the whole cell's HIU weight (`Wcell`) rather than the available weight, and under `fam_tau_scale = "member"` the tier-offset step is also divided by `nbar_tau`. Tier offsets move by $\mu_\text{MKT}$ x the log tier-share error, then are renormalized so silver is 0. Convergence tolerance is 1e-7 (singles) and 1e-6 (families), measured on max |log ratio|.
 
-**Shrinkage** (`regularize_shifters = TRUE`; `cm_shifter_prior()`, `cm_shifter_step()`). Cells with low effective sample size are shrunk toward the weighted mean of the other age cells in their income band. The penalty is $0.1 \cdot \max(100/n_\text{eff} - 1, 0)$, with $n_\text{eff}$ the Kish effective size of observed choosers' weights. MCD_rep cells get a penalty of at least 0.005 centered on 0, to avoid separation. At convergence the residual satisfies $\ln(\text{target}/\text{pred}) = \text{penalty} \times (\delta - \text{prior})$. The base-year fit is therefore exact only in cells with $n_\text{eff} \ge 100$. The size of the residual misfit in shrunk cells is not reported in the files read here (unverified).
+**Shrinkage** (`regularize_shifters = TRUE`; `cm_shifter_prior()`, `cm_shifter_step()`). Cells with low effective sample size are shrunk toward the weighted mean of the other age cells in their income band. The penalty is $0.1 \cdot \max(100/n_\text{eff} - 1, 0)$, with $n_\text{eff}$ the Kish effective size of observed choosers' weights. MCD_rep cells get a penalty of at least 0.005 centered on 0, to avoid separation. At convergence the residual satisfies $\ln(\text{target}/\text{pred}) = \text{penalty} \times (\delta - \text{prior})$. The base-year fit is therefore exact only in cells with $n_\text{eff} \ge 100$. Calibration prints the largest misfit in each group.
 
 ### 6.4 Why this is level calibration
 
@@ -499,7 +499,7 @@ These elasticities describe firms' response to the price of offering. The model 
 - Government employers neither drop nor add offers (`offer_public_freeze = TRUE`).
 - Neither do offers held by people who aren't working, such as retirees and people with disabilities, about 3.05M holders (`offer_nonworker_freeze = TRUE`).
 
-**Workers with no matched firm.** Private wage workers missing from the synthetic firms borrow a baseline offer rate and coworker signal from similar workers (`offer_unmatched_priv_impute = "dw_and_p0"`). Unmatched self-employed people still respond at private-sector slopes.
+**Workers with no matched firm.** Private wage workers missing from the synthetic firms borrow a baseline offer rate and coworker signal from matched private workers of similar firm size, group and wage (`offer_unmatched_priv_impute = "dw_and_p0"`). People with an offer borrow from matched people with one, and people who might gain one borrow from matched gainers. Unmatched self-employed people still respond at private-sector slopes.
 
 **Two-way offers** (`offer_two_way = TRUE`; `eo_gain_universe()`, `eo_gain_targets()`). Wage-and-salary workers 19-64 without an offer, who are modeled singles or family heads, can gain one with probability
 
@@ -584,7 +584,7 @@ Bands are reported on annual MAGI FPL (primary) and on the cell income measure. 
 
 **Medicaid/CHIP** (`ledger_medicaid()`). Persons by CBO eligibility group (ACA expansion adults, other adults, children, CHIP, disabled, aged) are priced at federal outlay per enrollee. Modeled persons use the esi_priority MCD type; held-constant enrollees are counted at observed status. The per-enrollee price comes from CBO 62539 Tables A-1 (FY2026 federal outlays) and A-2 (enrollment, put on a fiscal-year basis).
 
-The model uses state FMAPs (`ledger_state_fmap = TRUE`; `choice_model/data/state_fmap_2026.csv`, Federal Register FY2026). The price is the national total cost per enrollee (federal outlay / national FMAP) x the state's FMAP: 90% for expansion adults and the state's CHIP enhanced FMAP for CHIP. Dual (cover D) children are also priced, at `ledger_dual_cost_share` = 0.25 of their group's federal per-enrollee cost (secondary-payer wraparound). This is the `cm_params()` default: `ledger_compute()` passes the share to `ledger_medicaid()`, which adds the dual line whenever the share is above 0, whatever `ledger_state_fmap` says. A child who moves from ECD to EPO or PUB is priced at the full per-enrollee cost, so the code treats child Medicaid changes as an upper bound.
+The model uses state FMAPs (`ledger_state_fmap = TRUE`; `choice_model/data/state_fmap_2026.csv`, Federal Register FY2026). The price is the national total cost per enrollee (federal outlay / national FMAP) x the state's FMAP: 90% for expansion adults and the state's CHIP enhanced FMAP for CHIP. Dual (cover D) children are also priced, at `ledger_dual_cost_share` = 0.25 of their group's federal per-enrollee cost (secondary-payer wraparound). This is the `cm_params()` default: `ledger_compute()` passes the share to `ledger_medicaid()`, which adds the dual line whenever the share is above 0, whatever `ledger_state_fmap` says. A child who moves from ECD to EPO or PUB then counts at the full per-enrollee cost in place of the 0.25 share, so the added cost is 0.75 of it. A dual child's Medicaid cost is below the average, so the code treats child Medicaid changes as an upper bound.
 
 **ESI exclusion offset** (`ledger_esi_state()`, `ledger_esi_change()`). This follows the JCT constant-compensation convention.
 - Premium base: KFF 2025 total premium (\$9,325 single, \$26,993 family) x `prm$esi_prem_growth_2026` (1.050). Two people on one plan count at 68.1% of the family premium, the employee-plus-one share in the 2025 MEPS-IC (`ledger_ee1_tier`). Known limitation: choices still use the full family contribution for them, and the wage gain when their firm drops coverage still uses the full family employer premium.

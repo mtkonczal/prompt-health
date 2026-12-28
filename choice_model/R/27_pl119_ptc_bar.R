@@ -8,8 +8,9 @@
 # raking cell (legal_cell_country x legal_cell_age; choice_model/data_build/pl119_71301_shares.R), with a fixed seed. Born in Cuba
 # (PENATVTY 327) or Haiti (332): exempt. COFA migrants cannot be identified in the CPS (PENATVTY 508 "Other Oceania" mixes
 # them with others) and are not exempted. Parolees, TPS and DACA holders are coded not lawfully present by the legal-status
-# model, so they are already outside the credit in every year. Sec. 71302 (lawfully present, < 100% FPL) is not modeled:
+# model, so they are already outside the credit in every year. Sec. 71302 (lawfully present, < 100% FPL) is not applied here:
 # non-reporters below 100% FPL already fail the credit's income test, and reporters' projected income is not observed.
+# p3_pl119_71302() (R/29_pl119_switches.R) is the switch that reverses it.
 cm_ptc_bar_71301 <- function(p, prm, seed = 71301L) {
   f <- file.path(prm$plan_data_dir, "pl119_71301_cell_shares.csv")
   if (!file.exists(f)) stop("cm_ptc_bar_71301: ", f, " not found (build it with choice_model/data_build/pl119_71301_shares.R).", call. = FALSE)

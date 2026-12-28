@@ -116,9 +116,9 @@ p3_switch_71301 <- function(prm, seed = 71301L) {
 #  - families whose head (the first non-held member in build_families() order) has FPL >= 100 already pass the HIU income test: not binding.
 # REFUSED: prm$family_glitch == "2" (rep_ok is FALSE for every HIU, so the family route is blocked), prm$mkt_proj_income FALSE (the NOW_MRKS route would clamp fpl_proj to 100 and move shifter cells), and
 # prm$ptc_reporters_eligible FALSE.
-# FAST PATH. build_scenario_state() (R/16_scenario.R:269) returns the base state when no column in p2_elig_cols changed, and mkt_sub_adj /
+# FAST PATH. build_scenario_state() (R/16_scenario.R) returns the base state when no column in p2_elig_cols changed, and mkt_sub_adj /
 # fpl_proj_mkt are not in that list: a score with this modifier ALONE must set scenario_spec force_full = TRUE (attr "needs_force_full").
-# The family "changed_only" coverage set (chg_h, 16_scenario.R:348) also misses HIUs changed only through this route.
+# The family "changed_only" coverage set (chg_h, R/16_scenario.R) does count HIUs changed only through this route (chg_ptc_h).
 p3_pl119_71302 <- function(prm, exclude_offer_units = TRUE) {
   if (identical(prm$family_glitch, "2")) stop("p3_pl119_71302: family_glitch = \"2\" zeroes the family reporter override (R/07_family_data.R:182); sec. 71302 cannot run with it.", call. = FALSE)
   if (!isTRUE(prm$mkt_proj_income)) stop("p3_pl119_71302: needs mkt_proj_income = TRUE (the NOW_MRKS reporter route clamps fpl_proj to 100% FPL and moves shifter cells).", call. = FALSE)
