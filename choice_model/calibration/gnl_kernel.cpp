@@ -11,6 +11,14 @@ Rcpp::NumericMatrix tier1_gnl_kernel(
   const int rows = utility.nrow();
   const int alternatives = utility.ncol();
   const int nests = log_alpha.ncol();
+  if (available.nrow() != rows || available.ncol() != alternatives) Rcpp::stop("Availability and utility have different shapes.");
+  if (log_alpha.nrow() != alternatives || mu.size() != nests) Rcpp::stop("Nest inputs have the wrong shape.");
+  for (int k = 0; k < nests; ++k) {
+    if (!std::isfinite(mu[k]) || mu[k] <= 0) Rcpp::stop("Every mu must be positive.");
+    for (int j = 0; j < alternatives; ++j) {
+      if (std::isnan(log_alpha(j, k)) || log_alpha(j, k) == R_PosInf) Rcpp::stop("Every alpha must be zero or positive.");
+    }
+  }
   Rcpp::NumericMatrix probability(rows, alternatives);
 
   std::vector<std::vector<int>> active(nests);
@@ -24,6 +32,12 @@ Rcpp::NumericMatrix tier1_gnl_kernel(
   std::vector<double> log_sum(nests);
   std::vector<double> log_weight(nests);
   for (int h = 0; h < rows; ++h) {
+    if ((h & 4095) == 0) Rcpp::checkUserInterrupt();
+    // NA_LOGICAL reads as true in C++, and a NaN utility would drop out of the maximum unnoticed.
+    for (int j = 0; j < alternatives; ++j) {
+      if (available(h, j) == NA_LOGICAL) Rcpp::stop("Availability has a missing value.");
+      if (available(h, j) && std::isnan(utility(h, j))) Rcpp::stop("An available alternative has no utility.");
+    }
     double largest = R_NegInf;
     for (int k = 0; k < nests; ++k) {
       const double inv_mu = 1.0 / mu[k];

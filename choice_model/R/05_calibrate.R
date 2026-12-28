@@ -236,7 +236,7 @@ cm_calibrate <- function(d, V0, A, prm, verbose = TRUE) {
       worst <- max(worst, by_group[g])
     }
     tier_pred <- colSums(w * Pr[, mkt_cols]) / sum(w * Pr[, mkt_cols])
-    r_t <- log(prm$tier_share_target) - log(tier_pred)
+    r_t <- log(prm$tier_share_target[c("B", "S", "G")]) - log(tier_pred)
     tau <- tau + prm$mu[["MKT"]] * r_t
     tau <- cm_tau_normalize(tau, prm)
     by_group["tier"] <- max(abs(r_t))

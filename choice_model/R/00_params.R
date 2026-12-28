@@ -75,6 +75,23 @@ cm_params <- function(...) {
             is.numeric(prm$prem_joint_stall_tol), length(prm$prem_joint_stall_tol) == 1L, is.finite(prm$prem_joint_stall_tol), prm$prem_joint_stall_tol > 0, prm$prem_joint_stall_tol <= 1e-3,
             is.null(prm$budget_frac_hi) || (is.numeric(prm$budget_frac_hi) && length(prm$budget_frac_hi) == 1L && is.finite(prm$budget_frac_hi) && is.finite(prm$budget_frac) && prm$budget_frac_hi >= prm$budget_frac),
             is.null(prm$offer_cv_tol) || (is.numeric(prm$offer_cv_tol) && length(prm$offer_cv_tol) == 1L && is.finite(prm$offer_cv_tol) && prm$offer_cv_tol > 0))
+  num1 <- function(x, lo = -Inf, hi = Inf) is.numeric(x) && length(x) == 1L && is.finite(x) && x >= lo && x <= hi
+  shares <- function(x, nm) is.numeric(x) && setequal(names(x), nm) && length(x) == length(nm) && all(is.finite(x)) && all(x > 0)
+  stopifnot("beta_age_form must be linear or step" = prm$beta_age_form %in% c("linear", "step"),
+            "beta_family_rule must be adult_mean or oldest_adult" = prm$beta_family_rule %in% c("adult_mean", "oldest_adult"),
+            "beta_age_values must be positive, one for each knot (or step)" = is.null(prm$beta_age_knots) ||
+              (is.numeric(prm$beta_age_values) && all(is.finite(prm$beta_age_values)) && all(prm$beta_age_values > 0) && !is.unsorted(prm$beta_age_knots, strictly = TRUE)),
+            "mu needs a value in (0, 1] for UN, MCD, ESI, MKT and OFF" = shares(prm$mu, c("UN", "MCD", "ESI", "MKT", "OFF")) && all(prm$mu <= 1),
+            "mu_family needs a value in (0, 1] for UN, PUB, ESI, MKT and OFF" = shares(prm$mu_family, c("UN", "PUB", "ESI", "MKT", "OFF")) && all(prm$mu_family <= 1),
+            "tier_share_target needs B, S and G adding to 1" = shares(prm$tier_share_target, c("B", "S", "G")) && abs(sum(prm$tier_share_target) - 1) < 1e-6,
+            "real_plans must be TRUE, FALSE, prices or designs" = length(prm$real_plans) >= 1L && !anyNA(prm$real_plans),
+            "spend_scale must be positive" = num1(prm$spend_scale) && prm$spend_scale > 0,
+            "min_cell_n, family_draws and calib_maxit must be 1 or more" = num1(prm$min_cell_n, 1) && num1(prm$family_draws, 1) && num1(prm$calib_maxit, 1),
+            "calib_tol and family_multiplier must be positive" = num1(prm$calib_tol) && prm$calib_tol > 0 && num1(prm$family_multiplier) && prm$family_multiplier > 0,
+            "mcd_oop_share must be between 0 and 1" = num1(prm$mcd_oop_share, 0, 1),
+            "affordability_pct must be between 0 and 100" = num1(prm$affordability_pct, 0, 100),
+            "esi_plan needs D, c1 and M" = is.list(prm$esi_plan) && all(c("D", "c1", "M") %in% names(prm$esi_plan)) && num1(prm$esi_plan$D, 0) && num1(prm$esi_plan$c1, 0, 1) && num1(prm$esi_plan$M, 0),
+            "un_w_kappa and un_w_cap must be finite numbers" = is.numeric(prm$un_w_kappa) && all(is.finite(prm$un_w_kappa)) && is.numeric(prm$un_w_cap) && !anyNA(prm$un_w_cap))
   # Normalize and validate offer_unmatched_priv_impute (accepts logical FALSE/TRUE or "none"/"dw_only"/"dw_and_p0")
   if (is.logical(prm$offer_unmatched_priv_impute) && length(prm$offer_unmatched_priv_impute) == 1L && !is.na(prm$offer_unmatched_priv_impute)) {
     prm$offer_unmatched_priv_impute <- if (isTRUE(prm$offer_unmatched_priv_impute)) "dw_and_p0" else "none"

@@ -6,7 +6,7 @@ use_gnl_kernel <- function() {
   reference <- gnl_probs
   faster <- function(V, avail, alpha, mu, beta = 1) {
     stopifnot(identical(dim(V), dim(avail)), nrow(alpha) == ncol(V),
-              all(colnames(alpha) %in% names(mu)))
+              all(colnames(alpha) %in% names(mu)), all(is.finite(alpha)), all(alpha >= 0))
     p <- code$tier1_gnl_kernel(V, avail, log(alpha), unname(mu[colnames(alpha)]), beta)
     dimnames(p) <- dimnames(V)
     p

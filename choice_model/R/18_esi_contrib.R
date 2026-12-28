@@ -190,12 +190,15 @@ cm_esi_pt_er_flat <- function(prm) {
   list(single = tot_s * g - prm$esi_ee_contrib_single, family = tot_f * g - prm$esi_ee_contrib_family)
 }
 
+# Wages for the Social Security cap: the column the ledger uses (ledger_wages()). The two are equal in the current base file.
+cm_wages <- function(d) if ("pe_wages" %in% names(d)) d$pe_wages else d$WSAL_VAL
+
 # Singles: wage gain per row of the singles table d (0 unless the worker is observed ESI-enrolled with an offer).
 cm_esi_pt_singles_w <- function(d, prm) {
   er <- if (cm_esi_is_flat(prm)) cm_esi_pt_er_flat(prm)$single else d$esi_er_s
   ok <- d$elig_esi %in% TRUE & d$esi_own %in% TRUE
   if (!isTRUE(prm$esi_passthrough_reporters)) ok <- ok & !(d$ptc_reporter %in% TRUE)   # sensitivity: no wage gain for reporter units
-  ifelse(ok, cm_esi_pt_wage(er, prm, wages = d$WSAL_VAL), 0)
+  ifelse(ok, cm_esi_pt_wage(er, prm, wages = cm_wages(d)), 0)
 }
 
 # d0: the no-offer copy of d; modified by reference. Needs magi, magi_proj, fpl, fpl_proj, income, mtr, tax_unit_size, GESTFIPS.
@@ -223,7 +226,7 @@ cm_esi_pt_hiu_w <- function(fam, prm, k) {
   er <- if (cm_esi_is_flat(prm)) { e <- cm_esi_pt_er_flat(prm); ifelse(fam_tier, e$family, e$single) }
         else ifelse(fam_tier, hu[[paste0("esi_er_f", k)]], hu[[paste0("esi_er_s", k)]])
   if (!isTRUE(prm$esi_passthrough_reporters)) enrolled <- enrolled & !(hu$ptc_reporter %in% TRUE)   # sensitivity: no wage gain for reporter units
-  wk_wages <- mem$WSAL_VAL[match(hu[[paste0("pid", k)]], mem$pid)]
+  wk_wages <- cm_wages(mem)[match(hu[[paste0("pid", k)]], mem$pid)]
   ifelse(enrolled, cm_esi_pt_wage(er, prm, wages = wk_wages), 0)
 }
 

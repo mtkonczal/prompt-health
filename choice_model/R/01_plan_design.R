@@ -13,6 +13,7 @@
 # it (the jump CBO's code produces; spec s. 10, problem 4).
 oop <- function(s, D, c0 = 1, c1, M) {
   stopifnot(all(c(D, M) >= 0), c0 >= 0, c0 <= 1, c1 >= 0, c1 <= 1)
+  if (is.matrix(s)) stopifnot(length(D) %in% c(1L, nrow(s)), length(M) %in% c(1L, nrow(s)))   # one per row; another length would recycle silently
   if (c0 > 0) {
     kink <- D / c0
     out <- ifelse(s <= kink, c0 * s, pmin(D + (s - kink) * c1, M))
