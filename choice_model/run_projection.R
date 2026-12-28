@@ -27,6 +27,7 @@
 #   --po=name=value,... --po_start=2028   public option settings (po_config(), R/28_public_option.R) and first year, for the po scenarios
 #   --decomp=<year>     with po scenarios: split the change in premium credits into steps, in that year
 #   --trace-offers      log timing and convergence of the employer-offer passes
+#   --overwrite         replace the output of an earlier run with the same mode and tag (otherwise the run stops)
 # Premium credits: ptc_full_* is the whole cost and the one to use. ptc_ownmkt_only_* leaves out families that split between a worker's
 # employer plan and the Marketplace, and people whose employer drops coverage, so it understates the cost.
 # Writes choice_model/output/projection_<mode>_<tag>.csv (long, appended year
@@ -40,7 +41,7 @@ a_all <- commandArgs(trailingOnly = TRUE)
 opts <- a_all[startsWith(a_all, "--")]; a <- a_all[!startsWith(a_all, "--")]
 opt <- function(key, default = NULL) { h <- opts[startsWith(opts, paste0("--", key, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else default }
 unknown_opts <- setdiff(sub("^--([^=]*).*$", "\\1", opts), c("align", "parts", "fixprem", "set", "employers", "no-ledger",
-                                                              "po", "po_start", "decomp", "trace-offers", "esi_path"))
+                                                              "po", "po_start", "decomp", "trace-offers", "esi_path", "overwrite"))
 if (length(unknown_opts)) stop("Unknown option(s): ", paste(unknown_opts, collapse = ", "), call. = FALSE)
 # --set=a=1,b=x;y -> list(a = 1, b = c("x", "y")); values typed by utils::type.convert (numbers, TRUE/FALSE, else text).
 parse_set <- function(x) {
@@ -55,7 +56,16 @@ po_args <- parse_set(opt("po")); po_start <- as.integer(opt("po_start", "2028"))
 mode <- if (length(a) >= 1) a[1] else "drift"   # statutory drift by default; "profile"/"aligned" (CBO alignment) are opt-in diagnostics
 if (length(a) > 4L) stop("run_projection.R: unexpected extra positional argument(s): ", paste(a[5:length(a)], collapse = " "), call. = FALSE)
 stopifnot(mode %in% c("drift", "aligned", "profile"))
-years <- if (length(a) >= 2) eval(parse(text = paste0("c(", a[2], ")"))) else 2030L
+parse_years <- function(x) {   # "2027", "2027:2030" or "2027,2031,2036"; read as text, never run as code
+  parts <- trimws(strsplit(x, ",", fixed = TRUE)[[1]])
+  if (!length(parts) || !all(grepl("^[0-9]{4}(:[0-9]{4})?$", parts))) stop("Years must look like 2027, 2027:2030 or 2027,2031,2036; got \"", x, "\".", call. = FALSE)
+  out <- unlist(lapply(strsplit(parts, ":", fixed = TRUE), function(z) { z <- as.integer(z); seq.int(z[1], z[length(z)]) }))
+  if (anyDuplicated(out)) stop("A year is listed twice: ", x, call. = FALSE)
+  out
+}
+years <- if (length(a) >= 2) parse_years(a[2]) else 2030L
+esi_path <- opt("esi_path", "model")
+if (!esi_path %in% c("jct", "model")) stop("--esi_path must be model or jct; got \"", esi_path, "\".", call. = FALSE)
 scen <- if (length(a) >= 3 && a[3] != "all") strsplit(a[3], ",")[[1]] else c("baseline", "perm_hh", "perm_offers", "s3385_offers")
 known_scen <- c("baseline", "perm_hh", "perm_offers", "s3385_offers", "grid_low", "grid_mid", "po", "po_enh", "po_offers", "po_enh_offers")
 if (length(setdiff(scen, known_scen))) stop("Unknown scenario(s): ", paste(setdiff(scen, known_scen), collapse = ", "),
@@ -65,6 +75,11 @@ tag <- if (length(a) >= 4) a[4] else format(Sys.time(), "%Y%m%d_%H%M%S")
 out_dir <- file.path(root, "choice_model/output"); dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)                    # a fresh copy has no output folder
 fn <- file.path(out_dir, sprintf("projection_%s_%s.csv", mode, tag))
 pfile <- sub("[.]csv$", ".progress", fn)
+# Years are appended as they finish, so a second run with the same tag would leave two copies of each row.
+if (file.exists(fn)) {
+  if (!"--overwrite" %in% opts) stop(fn, " already exists. Use another tag, or add --overwrite to replace it.", call. = FALSE)
+  unlink(c(fn, pfile))
+}
 prog <- function(...) { msg <- sprintf("%s %s", format(Sys.time(), "%H:%M:%S"), sprintf(...)); cat(msg, "\n"); cat(msg, "\n", file = pfile, append = TRUE) }
 tick <- function() proc.time()[["elapsed"]]
 timing <- list()
@@ -171,7 +186,6 @@ for (yr in years) {
   # Medicaid/CHIP and employer-exclusion lines and net federal cost per policy, nominal $B,
   # priced at CBO 62539 Tables A-1/A-2 for the year (R/18_ledger.R, ledger_path_lines). Extra rows only.
   led_on <- !"--no-ledger" %in% opts
-  esi_path <- opt("esi_path", "model"); stopifnot(esi_path %in% c("jct", "model"))
   state_program_base <- if (led_on && isTRUE(prm$ledger_bhp_1332)) ledger_bhp_1332(S, F, bl, bl$factors, cl, yr) else NULL
   V0f <- eo_setup(S, F, prm_t)
   ptcf_b <- proj_ptc_full(S, F, prm_t, V0f, cl, bl$factors)$B

@@ -498,6 +498,7 @@ eo_firm_changes <- function(firms, pid, dw, prm = NULL) {
   worker <- firms$workers
   idx <- match(pid, worker$pid)
   use <- which(!is.na(idx))
+  if (anyDuplicated(idx[use])) stop("eo_firm_changes: a worker appears more than once.", call. = FALSE)
   signal <- matrix(0, nrow(worker), 2L)
   signal[idx[use], 1L] <- dw[use]
   signal[idx[use], 2L] <- 1

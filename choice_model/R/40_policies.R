@@ -47,9 +47,9 @@ policy_list <- function() list(
     },
     spec = function(sch, share = 1) list(sched_scen = c(sch$current_law_2026, list(mandate = share)))),
   medicare_buyin = list(label = "Medicare buy-in, ages 50 to 64 (S. 5700)", status = "draft", employers = "full",
-    run = function(bc, employers, ...) policy_buyin(bc, employers, ...)),
+    run = function(bc, employers, ...) policy_buyin(bc, employers, ...), options = policy_buyin),
   medikids = list(label = "MediKids, under 26 (S. 5037), middle case", status = "draft", employers = "fixed",
-    run = function(bc, employers, ...) policy_medikids(bc, employers, ...))
+    run = function(bc, employers, ...) policy_medikids(bc, employers, ...), options = policy_medikids)
 )
 
 policy_offer_mode <- function(employers) {

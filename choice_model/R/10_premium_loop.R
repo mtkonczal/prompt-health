@@ -288,6 +288,7 @@ solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.
   L <- b0$L; last <- NULL; any_cap_hit <- FALSE
   fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)
   if (prem_joint_on(prm)) {
+    if (!is.null(po_warm$x) && length(po_warm$x) != 2L) stop("solve_premiums_silver: the warm start must have two values.", call. = FALSE)
     j <- joint_solve(function(x) {
       if (!joint_domain_ok(x[1], x[2])) return(NULL)
       e <- eval_fun(S, F, prm, sched, fac(x[1], x[2])); cp <- silver_components(S, F, e)
