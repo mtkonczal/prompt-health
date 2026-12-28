@@ -387,8 +387,8 @@ po_eval_mix <- function(S, F, prm, sched, phi, L_po = NULL, V0 = NULL, dv = NULL
          list(f = V0$f10, k = "2", w = (1 - d1) * d2), list(f = V0$f00, k = c("1", "2"), w = d1 * d2))
   fP <- 0; fwpri <- 0; fwpub <- 0; fCp <- 0; fCq <- 0; fp1 <- NULL; fpq1 <- NULL; fE <- 0; fPiE1 <- NULL
   for (st in states) {
-    if (!any(st$w > 0)) next
-    e <- po_f_eval(F, st$f, prm, sched, ctx, st$k, active = if (no_esi_arm) st$w > 0 else NULL)
+    if (!any(st$w > 0) && !is.null(fp1)) next   # the first state, with every offer kept, is always evaluated: its prices and shares are used below
+    e <- po_f_eval(F, st$f, prm, sched, ctx, st$k, active = if (no_esi_arm && any(st$w > 0)) st$w > 0 else NULL)
     if (is.null(fp1)) { fp1 <- e$fp; fpq1 <- e$fpq; fPiE1 <- e$PiE }
     Pp <- if (is.null(e$Pi)) e$P else e$P * (1 - e$Pi); Pq <- if (is.null(e$Pi)) 0 * e$P else e$P * e$Pi
     fP <- fP + st$w * e$P; fwpri <- fwpri + st$w * Pp; fwpub <- fwpub + st$w * Pq

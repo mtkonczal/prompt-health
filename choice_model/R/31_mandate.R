@@ -34,6 +34,7 @@ mandate_rules <- function(...) utils::modifyList(list(
 mand_static <- function(x, r) {
   thr <- unname(r$filing[as.character(x$pe_filing_status)])
   if (anyNA(thr)) stop("mand_static(): unknown filing status.", call. = FALSE)
+  if (anyNA(x$pe_aca_magi_2026) || anyNA(x$pe_aca_magi_fpl_pct)) stop("mand_static(): income is missing.", call. = FALSE)
   magi <- pmax(x$pe_aca_magi_2026, 0)
   gap <- x$GESTFIPS %in% r$nonexpansion & x$pe_aca_magi_fpl_pct < 138 & !(x$medicaid_chip_elig_hisim %in% TRUE) & x$A_AGE >= 19
   list(exempt = !(x$lawful_present %in% TRUE) | magi < thr | x$GESTFIPS %in% r$own_mandate | gap,

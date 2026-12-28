@@ -1,7 +1,7 @@
 # =============================================================================
 # 20_kids_switch.R
 # p5_kids_all(): eligibility modifier "every child 0-18 is Medicaid/CHIP eligible".
-# Same contract as every modifier: function(p) -> p, edits medicaid_chip_elig_rules and medicaid_chip_elig_hisim ONLY (both, so
+# Same contract as every modifier: function(p) -> p, changes the table it is given (pass a copy), edits medicaid_chip_elig_rules and medicaid_chip_elig_hisim ONLY (both, so
 # "rules implies hisim" holds), carries describe(p) for p3_switch_describe(). No coverage outcome is computed here.
 # Depends on: p3_state_fips, p3_wsum_m (17_switches.R), p2_band (16_scenario.R), fm_member_held_constant (07_family_data.R:17-22),
 #             disability_medicaid_categories (03_singles_data.R:29).

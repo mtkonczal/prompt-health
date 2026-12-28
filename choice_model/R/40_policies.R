@@ -16,7 +16,9 @@ policy_base <- function(...) {
   if (prm$employer_response != "full") stop("policy_base() takes employer_response = \"full\". For gradual employers, score a policy with employers = \"year1\" to \"year10\".", call. = FALSE)
   f <- cm_base_file(normalizePath("."), prm$base_file)
   if (!file.exists(f)) stop("Population file not found: ", prm$base_file, call. = FALSE)
-  bc <- calibrate_baseline(readRDS(f), prm, applicable_pct_schedules()$current_law_2026)
+  # Policies that change eligibility read the file again, so the 200 MB table needn't stay in memory. The section 71301 bar edits the table, so it does.
+  keep <- !is.na(prm$ptc_bar_71301_from) && prm$ptc_bar_71301_from <= 2026L
+  bc <- calibrate_baseline(readRDS(f), prm, applicable_pct_schedules()$current_law_2026, p_file = if (keep) NULL else f)
   bc$p_file <- f
   bc
 }
@@ -127,7 +129,8 @@ policy_buyin <- function(bc, employers, design = "ffs_bare") {
   row <- data.table::data.table(insured_m = -g("UN"), employer_m = g("ESI"), medicaid_m = g("MCD"), marketplace_m = g("MKT"), other_nongroup_m = g("OFF"), on_public_plan_m = g("MBI"),
     benchmark_pct = 100 * (sol$factors[["S"]] / ref$factors[["S"]] - 1), credits_b = as.numeric(led$ptc$change_B), medicaid_b = as.numeric(led$medicaid_change_B),
     net_federal_b = as.numeric(led$net_federal_B), coverage_sum_check = sum(dc),
-    offers_lost_m = if (is.null(sol$offers$passes)) 0 else as.numeric(tail(sol$offers$passes$offers_lost_m, 1)), converged = isTRUE(sol$outer$converged) && !isTRUE(sol$outer$unraveled))
+    offers_lost_m = if (is.null(sol$offers$passes)) 0 else as.numeric(tail(sol$offers$passes$offers_lost_m, 1)), 
+    converged = isTRUE(sol$outer$converged) && !isTRUE(sol$outer$unraveled) && (is.null(sol$offers$outer_converged) || isTRUE(sol$offers$outer_converged)) && !isTRUE(sol$offers$diagnostic_only))
   list(row = row, res = list(solution = sol, ledger = led, premium = as.numeric(led$mbi$premium), eligible_m = B$eligible_m))
 }
 
@@ -142,6 +145,7 @@ policy_buyin <- function(bc, employers, design = "ffs_bare") {
 MEDIKIDS_CASES <- list(low = c(per100 = 4.2, crowd = 0.46), main = c(rate = 0.65, crowd = 0.50), high = c(rate = 0.73, crowd = 0.60))
 policy_medikids <- function(bc, employers, case = "main", max_age = 25) {
   if (employers != "fixed") stop("MediKids runs with employers fixed only.", call. = FALSE)
+  if (!is.numeric(max_age) || length(max_age) != 1L || is.na(max_age) || max_age < 0 || max_age > 25) stop("max_age must be between 0 and 25.", call. = FALSE)
   if (!case %in% names(MEDIKIDS_CASES)) stop("case must be low, main or high.", call. = FALSE)
   a <- MEDIKIDS_CASES[[case]]; p <- data.table::as.data.table(readRDS(bc$p_file)); young <- function(x) data.table::fifelse(x < 19, "0-18", "19-25")
   # Credit lost per member who leaves: a single person's own credit; in a family with a credit, that member's share of the benchmark.

@@ -243,7 +243,7 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
   st <- matrix(0L, nrow(Sm), ncol(sub$Sp))
   for (r in seq_len(ncol(sub$Sp))) {
     eq <- Sm == sub$Sp[, r]
-    if (any(rowSums(eq) == 0)) stop("mbi_fam_setup: could not recover the spending state of a family draw.", call. = FALSE)
+    if (any(rowSums(eq) != 1)) stop("mbi_fam_setup: a family draw matches no spending state, or more than one.", call. = FALSE)
     st[, r] <- max.col(eq, ties.method = "first")
   }
   ratios <- mbi_member_price_ratios(ms, rates)

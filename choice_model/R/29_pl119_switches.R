@@ -1,7 +1,7 @@
 # =============================================================================
 # 29_pl119_switches.R
 #
-# Modifiers in the 17_switches.R contract: function(p) -> p on a COPY of the person table, with attr "describe" returning COUNTS of
+# Modifiers in the 17_switches.R contract: function(p) -> p, changing the table it is given (pass a copy), with attr "describe" returning COUNTS of
 # affected people only (no coverage outcome is computed here). All are default off: nothing in this file runs unless a caller builds a
 # modifier and passes it to score_policy() / build_scenario_state().
 #
