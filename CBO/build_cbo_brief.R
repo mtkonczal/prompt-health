@@ -825,7 +825,7 @@ master_rows_r0 <- paste(c(
 
 page_head <- function(page_num, section_lbl, show_horizon = FALSE) {
   h_span <- if (show_horizon) '<span class="hdr-horizon" id="p1-horizon-label">Horizon: 10-Yr Annual Avg (r_w)</span>' else '<span>Core v0.3.10 (2026$)</span>'
-  sprintf('<header class="pg-hdr"><span>PROMPT Policy Brief: %s</span>%s</header>', esc(section_lbl), h_span)
+  sprintf('<header class="pg-hdr"><span>Superseded, see prompt_report.html: %s</span>%s</header>', esc(section_lbl), h_span)
 }
 page_foot <- function(page_num, total = 8L) {
   sprintf('<footer class="pg-ftr"><span>PROMPT Core v0.3.10 (locked 2026-12-22, zero behavioral fits to outside scores)</span><span>Page %d of %d</span></footer>', page_num, total)

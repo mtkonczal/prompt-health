@@ -1,6 +1,8 @@
 # PROMPT Core v0.3.10 CBO-Style Policy Brief: Master Spec, Data Map & Execution Playbook (`CBO/details.md`)
 
-**Status:** Active working specification on `main` (`1e257bc`, tag `v0.3.10`, locked `2026-12-22`).  
+> **Superseded.** This specification and `prompt_cbo_brief.html` report PROMPT v0.3.10, before later refits. For current results see `prompt_report.html` and `docs/results_and_known_problems.md`.
+
+**Status:** Archived. Written for `main` at `1e257bc`, tag `v0.3.10`, locked `2026-12-22`.  
 **Owner:** Mike Konczal.  
 **Team:** Antigravity Gemini Neon High (`t6m`, Conductor & Programmer), Claude Code Opus 5.6 (`t6n`, Independent Read-Only Referee), OpenAI Codex GPT-6.3-Astra (`t6p`, Independent Read-Only Referee).  
 **Important Version Note:** The original policy-brief prompt archived from earlier development was **dated and written for Core v0.3.0** (static 1-year steady state only, `results/scorecard_v03/`, MediKids as Policy #4, Quarto + Typst 6-page PDF). **It no longer refers to Core v0.3.10.** This document reconciles that dated brief to the locked **Core v0.3.10** release, updates every file path and governance rule, postpones Medicaid/MediKids to `v0.3.15` (Diagnostic/Roadmap page), and specifies the target deliverable: a **standalone click-through US Letter HTML Policy Brief** (`CBO/prompt_cbo_brief.html`) generated deterministically from committed CSVs with **zero model reruns**.
