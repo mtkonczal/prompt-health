@@ -1,0 +1,16 @@
+# The fast tests, on every push and pull request. They use small made-up data, so the population files aren't needed.
+name: fast tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - run: Rscript -e 'install.packages(c("data.table", "Matrix", "Rcpp"))'
+      - run: bash choice_model/ops/run_fast_tests.sh

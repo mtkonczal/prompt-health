@@ -45,7 +45,7 @@ policy_list <- function() list(
   mandate = list(label = "Individual mandate, 2018 penalty in 2026 dollars", status = "draft", employers = "full",
     base = function(bc) {   # adds the penalty inputs to the same settings; the baseline is unchanged
       prm <- bc$prm; prm$mandate <- mandate_rules(bronze_cap = mandate_bronze_cap(bc))
-      b <- calibrate_baseline(readRDS(bc$p_file), prm, applicable_pct_schedules()$current_law_2026); b$p_file <- bc$p_file; b
+      b <- calibrate_baseline(p2_person_file(bc), prm, applicable_pct_schedules()$current_law_2026); b$p_file <- bc$p_file; b
     },
     spec = function(sch, share = 1) list(sched_scen = c(sch$current_law_2026, list(mandate = share)))),
   medicare_buyin = list(label = "Medicare buy-in, ages 50 to 64 (S. 5700)", status = "draft", employers = "full",

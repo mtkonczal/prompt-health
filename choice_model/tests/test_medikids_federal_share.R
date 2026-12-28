@@ -48,4 +48,10 @@ ok(errs(ledger_fmap100(base_cal, mk_sc(sd3, fd, pS1, pF1), e)), "missing P2 flag
 sd4 <- copy(sd)[, c("mk_fmap100_rules", "mk_fmap100_p3") := NULL]; fd4 <- copy(fd)[, c("mk_fmap100_rules", "mk_fmap100_p3") := NULL]
 r4 <- ledger_fmap100(base_cal, mk_sc(sd4, fd4, pS1, pF1), e)
 ok(is.null(r4$sens$P1) && is.null(r4$sens$P3) && tol(r4$adj_total_B, r$adj_total_B), "without the P1/P3 columns the sensitivities are NULL and the headline is unchanged")
+# chip_reading = "state": the same people, each weighted by the share of their state's CHIP that is a separate program
+for (st in list(c(39L, 0), c(53L, 1), c(6L, 0.45))) {
+  sg <- copy(sd)[, GESTFIPS := as.integer(st[1])]; fg <- copy(fd)[, GESTFIPS := as.integer(st[1])]
+  rs <- ledger_fmap100(base_cal, mk_sc(sg, fg, pS1, pF1), e, chip_reading = "state")
+  ok(tol(rs$adj_total_B, r$adj_total_B + st[2] * x1[3] * dh / 1e9), sprintf("chip_reading state: FIPS %d counts %.0f%% of its CHIP enrollees", as.integer(st[1]), 100 * st[2]))
+}
 cat("ALL OK\n")

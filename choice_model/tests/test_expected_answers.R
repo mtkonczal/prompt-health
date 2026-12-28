@@ -55,7 +55,7 @@ for (k in intersect(todo, names(cases)[vapply(cases, function(x) length(x) == 2L
   if (!is.null(out$res$ledger$cy)) {
     cy <- out$res$ledger$cy; add(k, paste0("ledger:", cy$line), "billion", cy$change_B)
     parts <- !grepl("^PTC outlays$|^PTC revenue reductions$|memo, not in net|^Net federal cost$", cy$line)
-    check(abs(sum(cy$change_B[parts]) - cy$change_B[cy$line == "Net federal cost"]) < 0.05, paste(k, "budget lines don't add up to the net"))
+    check(abs(sum(cy$change_B[parts]) - cy$change_B[cy$line == "Net federal cost"]) < 1e-9, paste(k, "budget lines don't add up to the net"))
   }
   rm(out); invisible(gc())
 }
