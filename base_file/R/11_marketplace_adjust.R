@@ -122,6 +122,9 @@ cms_marketplace_targets <- function(root, oep_100_150_target = NA_real_, oep_tri
                                       r$FPL_300_400, r$hi_400_500, r$hi_gt500))
   }))
   oep_trim <- NULL
+  # The same 2.3M is taken from plan selections here and from the under-65
+  # effectuated level in mkt_level_target(). Which unit CBO's figure is in has
+  # not been checked. Default is 0 (no trim).
   if (improper_enr_trim > 0) {
     # CBO 61506 estimates 2.3M people enrolled in 2025 owing to intentional
     # income overstatement. Use the 100–138% attested-income bin as a proxy.
@@ -185,11 +188,16 @@ mkt_level_target <- function(root, cms, level = c("cbo", "cms")) {
   # CMS: 2026 plan selections x 2025 effectuation ratio (22.085M Feb 2025 / 24.32M plan selections).
   eff <- data.table::fread(Sys.glob(file.path(root, "data/raw/cms_effectuated_enrollment_*/Health_Insurance_Exchanges_Annual_Effectuated_Enrollment_Data_asof_*.csv"))[1])
   e25 <- eff[State == "Total" & Year == 2025 & Platform == "All", Effectuated_Enr]
-  ps25 <- 24.32e6   # 2025 OEP plan selections (choice_model/output/oep_2025_2026_change.csv)
+  # 2025 OEP plan selections: the 2025 state-level public use file sums to
+  # 24.32M. Typed in, rounded, rather than read from that file.
+  ps25 <- 24.32e6
   if (coverage_year == 2025L) return(max(0, e25 * cms$under65_share / 1e6 - trim))
   max(0, cms$total_selections * e25 / ps25 * cms$under65_share / 1e6 - trim)
 }
 
+# Note: this uses f < 150, 200, 250, 300, while the diagnostic pb() in
+# adjust_marketplace() uses <= (the CMS band edges). Some annual FPL values sit
+# exactly on an edge, so changing this moves built values.
 mkt_income_band <- function(f) {
   data.table::fcase(f < 150, "100_150", f < 200, "150_200", f < 250, "200_250", f < 300, "250_300",
                     f <= 400, "300_400", f <= 500, "400_500", default = "gt500")   # <100 counts as 100-150 (projects >= 100%)
@@ -254,8 +262,11 @@ adjust_marketplace <- function(p, root, level = "cbo", seed = 20261125L, verbose
   if (sum(cur$wgt) / 1e6 + sum(pool$wgt) / 1e6 < T) warning("Relabel pool too small for the level target; all relabeled.", call. = FALSE)
 
   old_seed <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
-  on.exit({ if (is.null(old_seed)) { if (exists(".Random.seed", envir = globalenv())) rm(".Random.seed", envir = globalenv()) }
+  old_kind <- RNGkind()
+  on.exit({ suppressWarnings(do.call(RNGkind, as.list(old_kind)))
+            if (is.null(old_seed)) { if (exists(".Random.seed", envir = globalenv())) rm(".Random.seed", envir = globalenv()) }
             else assign(".Random.seed", old_seed, envir = globalenv()) }, add = TRUE)
+  RNGkind("Mersenne-Twister", "Inversion", "Rejection")
   set.seed(seed)
   hius <- sort(unique(p$hiu_id))
   u_hiu <- stats::runif(length(hius))
