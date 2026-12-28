@@ -17,8 +17,10 @@
 # The taxable share of Social Security + Railroad Retirement uses the IRC 86
 # two-tier formula with provisional income = gi0 + 0.5*(SS+RR) and thresholds
 # by marital status.  CBO CODE QUIRK REPRODUCED: the do-file sets t1 = 0 for
-# a_maritl == 2 (married, spouse absent: presumed MFS) twice and never sets
-# t2 = 0, so for that group t1 = 0 and t2 = 44000. We keep this exactly.
+# a_maritl == 2 twice and never sets t2 = 0, so for that group t1 = 0 and
+# t2 = 44000. We keep this exactly. The do-file treats code 2 as spouse absent
+# (presumed MFS), but in the CPS ASEC 2 is married, Armed Forces spouse present;
+# spouse absent is 3.
 #
 # cbo_ptoty re-adds every component that Census puts in PTOTVAL; CBO asserts it
 # equals PTOTVAL to within $1 for everyone except the few records whose
