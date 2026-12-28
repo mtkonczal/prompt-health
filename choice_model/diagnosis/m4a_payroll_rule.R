@@ -7,9 +7,10 @@
 # An earlier version used the model's synthetic firms. They give a worker with an offer only coworkers with offers, which drops the uncovered payroll.
 #   Rscript choice_model/diagnosis/m4a_payroll_rule.R
 suppressPackageStartupMessages(library(data.table)); setDTthreads(1L)
+source("choice_model/R/00_params.R")
 k <- fread("choice_model/data/kff_ehbs_2025_esi_contrib.csv", colClasses = list(character = "figure"))[figure == "6.7" & firm_class == "Large" & item %in% c("total", "worker")]
 er <- function(t) k[tier == t & item == "total", value] - k[tier == t & item == "worker", value]; single <- er("single"); family <- er("family")
-p <- as.data.table(readRDS("data/processed/base_file/asec2026_persons_v6_areas.rds"))[, .(PH_SEQ, A_LINENO, wgt, WSAL_VAL, PEIO1COW, NOEMP, HRSWK, cov = cov_esi_own == 1, fam = NOW_GRPFTYP == 1)]
+p <- as.data.table(readRDS(cm_base_file(file = cm_params()$base_file)))[, .(PH_SEQ, A_LINENO, wgt, WSAL_VAL, PEIO1COW, NOEMP, HRSWK, cov = cov_esi_own == 1, fam = NOW_GRPFTYP == 1)]
 x <- fread("data/raw/census_asec/asec2026_2026-11-24/csv/pppub26.csv", select = c("PH_SEQ", "A_LINENO", "LJCW", "ERN_VAL")); stopifnot(!anyDuplicated(x, by = c("PH_SEQ", "A_LINENO")))
 p <- merge(p, x, by = c("PH_SEQ", "A_LINENO")); p[, cost := fifelse(cov, fifelse(fam, family, single), 0)]
 one <- function(d, pay, label) d[, .(universe = label, workers_m = sum(wgt) / 1e6, covered_m = sum(wgt * cov) / 1e6, payroll_b = sum(wgt * get(pay)) / 1e9, charge_b = 0.08 * sum(wgt * get(pay)) / 1e9,

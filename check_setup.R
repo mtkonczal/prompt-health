@@ -17,7 +17,8 @@ mem <- tryCatch(as.numeric(if (Sys.info()[["sysname"]] == "Darwin") system2("sys
 if (is.na(mem)) cat("?       Couldn't read this computer's memory. Scoring needs about 5 GB free.\n") else
   say(mem >= 8, sprintf("%.0f GB of memory: run %d at a time", mem, max(1L, min(4L, as.integer(mem %/% 8)))), sprintf("%.0f GB of memory is too little. Scoring needs about 5 GB free.", mem))
 
-optional <- c(readxl = "rebuilding the population files", haven = "rebuilding the population files"); lack <- names(optional)[!vapply(names(optional), requireNamespace, NA, quietly = TRUE)]
+optional <- c(readxl = "rebuilding the population files", haven = "rebuilding the population files", dplyr = "comparisons/cbo_todays_premiums.R",
+  tidyr = "comparisons/cbo_todays_premiums.R", readr = "comparisons/cbo_todays_premiums.R", knitr = "comparisons/cbo_todays_premiums.R", fixest = "diagnosis/offer_test_power.R"); lack <- names(optional)[!vapply(names(optional), requireNamespace, NA, quietly = TRUE)]
 for (p in lack) cat("note    ", p, " isn't installed. You need it only for ", optional[[p]], ".\n", sep = "")
 if (!requireNamespace("jsonlite", quietly = TRUE)) cat("note    jsonlite isn't installed. You need it only to rebuild prompt_report.html.\n")
 if (!nzchar(Sys.which("pandoc"))) cat("note    pandoc isn't installed. You need it only to rebuild prompt_report.html.\n")

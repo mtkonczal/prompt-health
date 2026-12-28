@@ -3,8 +3,8 @@
 # Arithmetic on published numbers: no model run, and not CBO's estimate. Runs in a second.
 #   Rscript choice_model/comparisons/cbo_todays_premiums.R [--out=results/cbo_todays_premiums]
 # Prints every table and figure, and saves the tables in --out. Needs the packages dplyr, tidyr, readr and knitr.
-# Inputs: choice_model/data/cbo_todays_premiums_inputs.csv, one row per number with its source. The KFF state file isn't copied into the repo; the one check
-# that needs it is skipped without it. Premium paths: A = what CBO probably used in 2025 (not published), B = CBO's February 2026 baseline, C = actual 2026 and
+# Inputs: choice_model/data/cbo_todays_premiums_inputs.csv, one row per number with its source, and results/v041/. A few published series are typed below
+# with their sources in comments. The KFF state file isn't copied into the repo; the one check that needs it is skipped without it. Premium paths: A = what CBO probably used in 2025 (not published), B = CBO's February 2026 baseline, C = actual 2026 and
 # 2027 premiums, then CBO's growth. PROMPT = the path our own ten-year score uses.
 # =============================================================================
 suppressPackageStartupMessages({library(dplyr); library(tidyr); library(readr)})
@@ -29,7 +29,7 @@ P <- list(
   B = chain(k(2026), c(0, g(2027:2035))), C = c(k(2026), chain(k(2027), c(0, g(2028:2035)))), PROMPT = k(2026) * byyear("prompt_bench_factor") * byyear("prompt_idx_H"))
 P$A_spring25_rule <- P$A_spring25 * (1 - .026)                              # less CBO's 2.6% for the proposed 2025 rule
 P$C_converge <- P$B + (P$C - P$B) * c(1, 1, 2/3, 1/3, rep(0, 6))           # premiums drift back to CBO's path by 2030
-ratio <- cumprod(1 + sp25 / 100) / cumprod(1 + byyear("cbo_private_growth_b2024") / 100); ratio[is.na(ratio)] <- ratio[9]   # the 2024 run ends in 2034
+ratio <- cumprod(1 + sp25 / 100) / cumprod(1 + byyear("cbo_private_growth_b2024") / 100); ratio[is.na(ratio)] <- tail(ratio[!is.na(ratio)], 1)   # the 2024 run ends in 2034
 P$A_fast <- P$A_best * ratio                                               # best path plus CBO's spring 2025 update to private spending growth
 stopifnot(all(lengths(P) == 10)); P <- lapply(P, unname)
 show("paths", tibble(year = Y, `A best` = P$A_best, `A best, faster growth` = P$A_fast, `A low` = P$A_low, `A high` = P$A_high, `June 2024` = P$A_june24, `Sept 2023` = P$A_sep23, `Spring 2025 rebuild` = P$A_spring25, `Rebuild less 2.6%` = P$A_spring25_rule, B = P$B, C = P$C, PROMPT = P$PROMPT), 0)
@@ -95,13 +95,14 @@ cat("C over A best, 2026, 2027, average:", P$C[1] / P$A_best[1] - 1, P$C[2] / P$
 bz <- 1 - v("kff_bronze")[["2027"]] / k(2027); shr10 <- tot26("Cnsmr_Prm_Aftr_APTC_LTEQ10") / tot26("Cnsmr"); capmax <- .30 * bz; cap0 <- shr10 * bz; cat("\nbronze below benchmark:", bz, " $10-or-less share 2026:", shr10, " cap loss with policy:", capmax, " without:", cap0, "\n")
 insD <- c(2.2, 3.7, rep((3.8 * 9 - 2.2 - 3.7) / 7, 8)); ND <- 79 * insD / sum(insD); Nflat <- c(N0[1], rep(7.9, 9)); cat("N 2027-35: used", mean(N0[-1]), "; December 2024 letter's pattern", mean(ND[-1]), "; flat 7.9\n")
 st <- v("cms_state_2026"); w2 <- sum(st * v("kff_benchmark_2026_state")[names(st)]) / (k(2026) * tot26("Cnsmr")); aNY <- a0 * (1 - w2) + w2; cat("New York and Vermont share of benchmark dollars:", w2, " age factor", aNY, "\n")
+off_emp <- 1.523983 / 7.517678   # offset over credits, PROMPT 2030 control less level (prompt_2030_* in the inputs file)
 S <- list(`Central inputs` = list(), `N of 7.9M in every year from 2027` = list(N = Nflat), `N of 7.0M average` = list(N = N0 * 7 / 7.9), `N of 8.5M average` = list(N = N0 * 8.5 / 7.9), `E 30% higher` = list(E = E0 * 1.3), `Basic Health Program at 100%` = list(E = sub + bhp), `Basic Health Program left out` = list(E = sub),
   `Age factor, New York and Vermont community rated` = list(a = aNY), `Age factor 1.12 (slope inside CBO's tables)` = list(a = 1.12), `Age factor 1.0 (everyone 40)` = list(a = 1), `Age factor 1.33 (net leavers)` = list(a = af(a25 - a26)),
-  `Bronze cap: 30% of enrollees, with and without the policy` = list(k1 = capmax), `Bronze cap: 30% with the policy, 27% without` = list(k1 = capmax, k0 = cap0), `Bronze cap: 30% with the policy, none without` = list(k1 = capmax, k0 = 0), `Employer offset returns 20%` = list(off = 1.523983 / 7.517678))
+  `Bronze cap: 30% of enrollees, with and without the policy` = list(k1 = capmax), `Bronze cap: 30% with the policy, 27% without` = list(k1 = capmax, k0 = cap0), `Bronze cap: 30% with the policy, none without` = list(k1 = capmax, k0 = 0), `Employer offset returns 20%` = list(off = off_emp))
 two <- \(h, s) sapply(c("A_best", "A_fast"), \(p) do.call(reprice, c(list(hi = h, lo = p), s)))
 sens <- tibble(Change = names(S), `C, best A` = sapply(S, \(s) two("C", s)[1]), `C, faster growth A` = sapply(S, \(s) two("C", s)[2]), `B, best A` = sapply(S, \(s) two("B", s)[1]), `B, faster growth A` = sapply(S, \(s) two("B", s)[2]))
 sens <- bind_rows(sens, tibble(Change = "Premiums drift back to B by 2030", `C, best A` = reprice("C_converge"), `C, faster growth A` = reprice("C_converge", "A_fast"))); show("sensitivities", sens, 0)
-st <- list(`High A, everything else central` = list(lo = "A_high"), `High A, age factor 1.12` = list(lo = "A_high", a = 1.12), `High A, bronze cap 30% and 27%` = list(lo = "A_high", k1 = capmax, k0 = cap0), `Faster-growth A, age factor 1.12, bronze cap 30% and 27%` = list(lo = "A_fast", a = 1.12, k1 = capmax, k0 = cap0), `High A, bronze cap with the policy only` = list(lo = "A_high", k1 = capmax, k0 = 0), `Low end of range: high A, age factor 1.12, bronze cap 30% and 27%` = list(lo = "A_high", a = 1.12, k1 = capmax, k0 = cap0), `The same with the employer offset returning 20%` = list(lo = "A_high", a = 1.12, k1 = capmax, k0 = cap0, off = .2027), `Low stack: high A, N 7.0M, age 1.12, cap with the policy only` = list(lo = "A_high", N = N0 * 7 / 7.9, a = 1.12, k1 = capmax, k0 = 0),
+st <- list(`High A, everything else central` = list(lo = "A_high"), `High A, age factor 1.12` = list(lo = "A_high", a = 1.12), `High A, bronze cap 30% and 27%` = list(lo = "A_high", k1 = capmax, k0 = cap0), `Faster-growth A, age factor 1.12, bronze cap 30% and 27%` = list(lo = "A_fast", a = 1.12, k1 = capmax, k0 = cap0), `High A, bronze cap with the policy only` = list(lo = "A_high", k1 = capmax, k0 = 0), `Low end of range: high A, age factor 1.12, bronze cap 30% and 27%` = list(lo = "A_high", a = 1.12, k1 = capmax, k0 = cap0), `The same with the employer offset returning 20%` = list(lo = "A_high", a = 1.12, k1 = capmax, k0 = cap0, off = round(off_emp, 4)), `Low stack: high A, N 7.0M, age 1.12, cap with the policy only` = list(lo = "A_high", N = N0 * 7 / 7.9, a = 1.12, k1 = capmax, k0 = 0),
   `Low A, everything else central` = list(lo = "A_low"), `High stack: low A, N 8.5M, age 1.33, no cap` = list(lo = "A_low", N = N0 * 8.5 / 7.9, a = af(a25 - a26)))
 show("combinations", tibble(Case = names(st), `C adds` = sapply(st, \(s) do.call(reprice, c(list(hi = "C"), s))), `B adds` = sapply(st, \(s) do.call(reprice, c(list(hi = "B"), s)))), 0)
 

@@ -1,4 +1,4 @@
-# test_federal_ledger.R: the federal budget lines (R/18_ledger.R). Part 1 by hand, Part 2 on the population file, Part 3 (LEDGER_FULL=1) on a full policy run.
+# test_federal_ledger.R: the federal budget lines (R/18_ledger.R). Part 1 by hand, Part 2 on the population file, Part 3 on a full policy run.
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_federal_ledger.R
 source("choice_model/tests/helpers.R")
 near <- function(a, b, tol = 1e-12) isTRUE(all.equal(as.numeric(a), as.numeric(b), tolerance = tol))
@@ -119,7 +119,7 @@ if (file.exists(bf)) {
   cat("info base-file Medicaid persons by ledger group (M):", paste(sprintf("%s %.2f", names(mm), mm), collapse = ", "), sprintf("| total %.2f vs CBO A-2 CY2026 80.5\n", sum(mm)))
   ok(sum(mm) > 70 && sum(mm) < 90, "data: Medicaid/CHIP persons by ledger group total within 70-90 million (CBO A-2: 80.5)")
   rm(p, w); invisible(gc())
-} else cat("skip Part 2: person file not found at", bf, "\n")
+} else cat("skipped: Part 2, person file not found at", bf, "\n")
 
 # ---- Part 3: full model ----
 {

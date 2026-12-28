@@ -10,11 +10,11 @@ usd <- function(x) paste0("$", n1(x, 0))
 # ---- Saved results ----
 ea <- rd("choice_model/tests/expected_answers.csv")[case == "credits_permanent"]; v <- function(m) { x <- ea[measure == m]$value; stopifnot(length(x) == 1); x }
 yr <- rd("results/v041/permanent_credits_2026_2036.csv"); gr <- rd("results/v041/permanent_credits_gradual_2026_2036.csv")[year %between% c(2027, 2035)]; ten <- yr[year %between% c(2027, 2036)]; fy <- yr[year %between% c(2027, 2035)]
-c6 <- rd("results/v0315_stage4/cbo_60437_comparison.csv"); mo <- rd("results/v0315_stage3/moments_b100.csv")[at == "refit"]; of <- rd("results/v0315_stage3/offers_b100.csv")
+c6f <- "results/v041/cbo_60437_comparison.csv"; c6 <- rd(if (file.exists(c6f)) c6f else "results/v0315_stage4/cbo_60437_comparison.csv"); mo <- rd("results/v0315_stage3/moments_b100.csv")[at == "refit"]; of <- rd("results/v0315_stage3/offers_b100.csv")
 bt <- rd("results/v0315_stage3/backcast_comparison.csv"); hh <- rd("report/household_examples.csv")
 stopifnot(nrow(ten) == 10, nrow(fy) == 9, nrow(mo) == 9, nrow(of) == 3, nrow(hh) == 3)
 
-# ---- Published estimates, typed from the sources (references/other_model_estimates.md) ----
+# ---- Published estimates, typed from the sources (the working notes, references/other_model_estimates.md, aren't published) ----
 # CBO 60437 (June 2024), average 2025-2034. CBO 61734 (Sept 2025), benchmark premium and yearly cost. Urban (Buettgens et al., Sept 2025), Table 2, 2026, signs flipped to read as extending the credits.
 cbo <- c(insured = 3.4, market = 6.9, employer = -3.5, medicaid = 0.5); cbo_bench <- -7.6
 urban <- c(insured = 4.885, market = 7.288, employer = -3.221, medicaid = 0.403)
