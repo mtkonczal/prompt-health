@@ -16,6 +16,7 @@ The population files are rebuilt, couples are charged the right premium when the
 | Credits under current law, FY2027 to 2035 | $855B | $861B |
 | Temporary credits, 2026 | +3.45M, $39.8B | +3.40M, $39.8B |
 | Work requirements, one draw (under review) | -5.30M, -$57.6B | -5.45M, -$57.3B |
+| Work requirements, average of 32 draws (under review) | not run | -5.43M, -$57.8B |
 | Generic public option, year 10 (draft) | +1.77M, -$17.1B | +1.71M, -$16.7B |
 | CHOICE Act, year 10 (draft) | +2.13M, -$19.8B | +2.05M, -$19.8B |
 | Individual mandate (draft) | +4.58M, $5.6B | +4.63M, $5.7B |

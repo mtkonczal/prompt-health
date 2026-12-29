@@ -27,7 +27,7 @@ One year, 2026 dollars. Employers respond fully to the permanent policies and pa
 | Permanent enhanced credits | +3.07 | +42.1 |
 | Temporary enhanced credits | +3.40 | +39.8 |
 
-Medicaid work requirements and redeterminations (-5.30M insured, -$57.6B) is under review and shouldn't be cited. The model's test is stricter than the law and the federal rule: it ignores school enrollment, household income and the SNAP exclusion.
+Medicaid work requirements and redeterminations (-5.43M insured, -$57.8B, averaged over 32 random draws) is under review and shouldn't be cited. The model's test is stricter than the law and the federal rule: it ignores school enrollment, household income and the SNAP exclusion.
 
 Nine fiscal years, 2027 to 2035:
 
@@ -54,7 +54,7 @@ The close baseline match hides two offsetting misses: 8% fewer enrollees and 10%
 9. **A public plan that costs the same as private ones still moves premiums a little.** They should stay within 0.2%. They do with the starting public share the policies use (0.1%), but not with a constant 20% share, which no policy uses (0.3%).
 10. **Our 2026 Marketplace enrollment is probably too low.** Our 2026 average is 15.5M people under 65, against 16.6M in CBO's February 2026 baseline. After 2026 we follow CBO's changes, not its level. CMS counted 20.2M in January and 19.2M in February. People drop out during the year, so the average will be lower than those counts. We can't yet say how a higher starting point would change the scores.
 11. **Savings don't affect anyone's choice.** They limit what an uninsured household can be billed, but on current settings an unpaid bill carries no cost, so the limit doesn't matter.
-12. **Work requirements depends on who the lottery picks.** The people who lose coverage over paperwork or a review are drawn at random, and one draw can move premiums and cost. The average over 32 draws is in `results/v044/work_requirements_average.csv`.
+12. **Work requirements depends on who the lottery picks.** The people who lose coverage over paperwork or a review are drawn at random, and one draw can move premiums and cost. Across 32 draws the net cost ran from -$59.4B to -$55.9B. The average is in `results/v044/work_requirements_average.csv`.
 13. **An option for small employers misprices some couples.** If small firms can buy the public plan, only the second worker's firm qualifies, and that worker is newly offered a plan, the model splits the public plan's share evenly between the two. That misstates their tax near the Social Security cap. No published score uses the option.
 14. **A tiny credit can remove a family's off-exchange choices.** The model drops off-exchange plans as soon as a household qualifies for any credit, on the logic that the same plan with a credit is better. When a premium change moves the credit from $0 to about $1, that choice disappears at once, and the family's options look much worse than they are. We haven't counted how many people this affects. In the one case we traced, a single survey family kept the solver from settling. Fixing it needs its own design and another fit.
 
