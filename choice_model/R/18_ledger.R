@@ -817,7 +817,7 @@ ledger_bhp_people <- function(S, F) {
   s <- S$d; m <- F$fam$mem; h <- F$fam$hiu; i <- m$h; ns <- nrow(s); nm <- nrow(m); yes <- function(v, n) if (is.null(v)) logical(n) else v %in% TRUE
   x <- data.table::data.table(tu = c(s$tu_id, m$tu_id), age = c(s$A_AGE, m$A_AGE), legal = c(s$lawful_present, m$lawful) %in% TRUE, pub = c(yes(s$elig_mcd, ns), yes(m$pub, nm)),
     job = c(s$cov_esi_adj %in% 1 | yes(s$affordable_esi, ns),
-            m$cov_esi_adj %in% 1 | yes(h$affordable_family, nrow(h))[i] | (yes(m$is_o1, nm) & yes(h$self_aff1, nrow(h))[i]) | (yes(m$is_o2, nm) & yes(h$self_aff2, nrow(h))[i])),
+            m$cov_esi_adj %in% 1 | yes(m$job_ok_ret, nm)),
     bench = c(s$bench_own, h$base21[i] * m$rate_w), fpl = c(s$fpl_proj, m$fpl_ret), magi = c(s$magi_proj, m$magi_ret), projected = !is.na(c(s$fpl_proj_mkt, m$fpl_proj_mkt)))
   # One income per return: the projected income if anyone on the return has one (they never differ within a return), otherwise annual income.
   x[, `:=`(fpl = fpl[which.max(projected)], magi = magi[which.max(projected)]), by = tu]
@@ -827,7 +827,8 @@ ledger_bhp_people <- function(S, F) {
   x[]
 }
 
-ledger_bhp_1332 <- function(S, F, e, fac, sched, year = 2026L) {
+# people: the donors, always from the baseline population. A state in which every worker who might gain an offer already has one would drop donors.
+ledger_bhp_1332 <- function(S, F, e, fac, sched, year = 2026L, people = ledger_bhp_people(S, F)) {
   bhp <- utils::read.csv("choice_model/data/bhp_enrollment_2026.csv")
   reinsurance <- utils::read.csv("choice_model/data/section1332_reinsurance_2026.csv")
   silver <- tier_factor(fac)[["S"]]
@@ -837,7 +838,7 @@ ledger_bhp_1332 <- function(S, F, e, fac, sched, year = 2026L) {
   }
   s <- S$d; m <- F$fam$mem; h <- F$fam$hiu; i <- m$h; ns <- nrow(s)
   sf <- factors(S$po$rows, nrow(s)); ff <- factors(F$po$rows, nrow(h))
-  x <- ledger_bhp_people(S, F)
+  x <- people; stopifnot(nrow(x) == ns + nrow(m))
   is_s <- x$donor[seq_len(ns)]; is_f <- x$donor[-seq_len(ns)]
   credit <- ptc_amount(x$donor, x$fpl, x$magi, x$bench * c(sf, ff[i]), x$share, sched)
   credit_s <- credit[seq_len(ns)]; credit_f <- credit[-seq_len(ns)]
@@ -924,8 +925,9 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
   if (!is.null(pol)) net_B <- net_B + pol$backstop_B + pol$startup_B
   state_program <- NULL
   if (isTRUE(prm$ledger_bhp_1332)) {
-    base <- ledger_bhp_1332(Sb, Fb, base_cal$base_eval, base_cal$factors_base, base_cal$sched_base)
-    scen <- ledger_bhp_1332(S, F, e, fac, sched_scen)
+    ppl <- ledger_bhp_people(Sb, Fb)
+    base <- ledger_bhp_1332(Sb, Fb, base_cal$base_eval, base_cal$factors_base, base_cal$sched_base, people = ppl)
+    scen <- ledger_bhp_1332(S, F, e, fac, sched_scen, people = ppl)
     state_program <- list(base = base, scen = scen, change = scen - base)
     net_B <- net_B + sum(state_program$change)
   }

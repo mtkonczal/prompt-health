@@ -167,6 +167,15 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     }
   }
 
+  # Does a job offer count as affordable for each member on their own return? An offer reaches the holder and the people on the holder's return.
+  ee <- cm_esi_ee_fam(hiu, prm); cut <- prm$affordability_pct / 100 * pmax(mem$magi_ret, 0); ok1 <- numeric(nrow(mem)) > 0
+  for (k in 1:2) {
+    offer <- hiu[[paste0("offer", k)]] & !(k == 1 & isFALSE(prm$fam_imputed_offer_real) & hiu$offer_imputed %in% TRUE); holder <- mem$tu_id[match(hiu[[paste0("pid", k)]], mem$pid)]
+    s_k <- rep_len(ee[[paste0("s", k)]], nrow(hiu)); f_k <- rep_len(ee[[paste0("f", k)]], nrow(hiu))
+    ok1 <- ok1 | (offer[mem$h] & holder[mem$h] == mem$tu_id & (f_k[mem$h] <= cut | (mem[[paste0("is_o", k)]] & s_k[mem$h] <= cut)))
+  }
+  mem[, job_ok_ret := ok1 %in% TRUE]
+
   # Members held constant (a spouse of 65 or older, say) who are covered as dependents on a plan held inside the unit. They aren't in mem, but
   # they make the policyholder's plan a family plan (cm_esi_pt_hiu_w(), R/18_esi_contrib.R).
   hiu[, n_hc_esi_dep := 0]

@@ -49,4 +49,7 @@ stopifnot(x$share[1] == 1, x$share[2] == 1, x$on_plan[2], !x$on_plan[3])
 x <- ledger_bhp_people(one(tu_id = 1000, bench_own = 9600), kid)
 stopifnot(all.equal(x$share[1:2], c(.5, .5)), sum(x$donor) == 2)
 stopifnot(!ledger_bhp_people(one(affordable_esi = TRUE), kid)$donor[1])
+# Donors come from the baseline: hypothetical offers in a policy state must not remove any.
+gain <- S; gain$d$affordable_esi <- TRUE
+stopifnot(all.equal(ledger_bhp_1332(gain, F, list(), 1, sched$current_law_2026, people = ledger_bhp_people(S, F)), base))
 cat("PASS: foundation config, state matching, provider prices, and BHP/Section 1332 signs and timing\n")
