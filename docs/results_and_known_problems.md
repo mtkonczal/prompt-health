@@ -62,7 +62,7 @@ A code review in December 2026 found problems 13 to 17. All of them touch the sc
 14. **The Basic Health Program credit is too high under current law.** The calculation spreads a parent's required contribution over children who are on Medicaid or CHIP. Fixing it adds about $0.2B to the 2026 cost of enhanced credits, and about $0.3B a year after that, before anyone changes coverage in response.
 15. **Dropped employer plans return slightly too much tax**, about 2% on the premium involved. The worker's share of the premium is taxed as if the employer's payroll tax didn't come out of it.
 16. **PolicyEngine's marginal tax rate includes state payroll taxes in 14 states.** The model treats it as federal, so it overstates what the government recovers there. Take-home income has the opposite gap: it leaves those state taxes out.
-17. **Some people in the population files are misclassified.** About 0.33M naturalized citizens are coded as undocumented, which bars them from credits and Medicaid. About 2.8M people under 65 who live in someone else's home are coded as homeowners, which affects what they're assumed to have in savings.
+17. **Some people in the population files are misclassified.** About 0.33M naturalized citizens are coded as undocumented, which bars them from credits and Medicaid. About 2.7M families and single adults under 65 who live in someone else's home are coded as homeowners, which raises the savings they're assumed to have.
 
 ## Changes made after seeing results
 
