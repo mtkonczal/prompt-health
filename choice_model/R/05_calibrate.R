@@ -142,7 +142,7 @@ cm_cell_map <- function(d, A, prm) {
     n_fpl <- c(tapply(cm_cal_obs(d, g) & avail_g, d$fpl_band, sum))
     key <- cm_pool_cells(d$fpl_band, ab_g, n_full, n_fpl, prm, group = g)
     if (g == "MCD_elig") {
-      key <- cm_high_mcd_cells(key, d$fpl >= 400, ab_g,
+      key <- cm_high_mcd_cells(key, d$fpl_band == "f_gt400", ab_g,
                                d$wgt * (cm_cal_obs(d, g) & avail_g))
     }
     # Every person keeps a cell key even where the group is unavailable in the

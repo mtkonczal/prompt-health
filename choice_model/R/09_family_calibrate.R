@@ -103,7 +103,7 @@ fm_ecd_report <- function(hiu, obs_idx, Pr) {
 }
 fm_dual_arg <- function(cal, ND) if (is.null(cal$dual)) NULL else list(g = cal$dual$g, ND = ND, cells = cal$dual$cells, epo = cal$dual$epo, dtype = cal$dual$dtype)
 
-fm_member_cells <- function(fam, prm) {
+fm_member_cells <- function(fam, prm, mapped = NULL) {
   hu <- fam$hiu; mem <- fam$mem
   out <- list()
   types <- setdiff(fm_types, "UN")
@@ -114,11 +114,14 @@ fm_member_cells <- function(fam, prm) {
     eligible <- mem$medicaid_chip_elig_rules %in% TRUE
     obs <- switch(t, MCD_elig = mem$obs_type == "MCD" & eligible,
                   MCD_rep = mem$obs_type == "MCD" & !eligible, mem$obs_type == t)
-    n_full <- c(tapply(obs, full[mem$h], sum)); n_fpl <- c(tapply(obs, hu$fpl_band[mem$h], sum))
+    # A cell needs enough people whose observed coverage maps to a choice they can make, since those people are its target. Reported type alone
+    # overstates it: most outside-plan reporters who would get a credit are matched to a Marketplace plan instead.
+    n_h <- if (is.null(mapped)) c(rowsum(as.numeric(obs), mem$h, reorder = TRUE)) else mapped[[t]]
+    n_full <- c(tapply(n_h, full, sum)); n_fpl <- c(tapply(n_h, hu$fpl_band, sum))
     key <- cm_pool_cells(hu$fpl_band, ab_t, n_full, n_fpl, prm, group = t)
     if (t == "MCD_elig") {
       n <- c(rowsum(mem$wgt * obs, mem$h, reorder = TRUE))
-      key <- cm_high_mcd_cells(key, hu$fpl >= 400, ab_t, n)
+      key <- cm_high_mcd_cells(key, hu$fpl_band == "f_gt400", ab_t, n)
     }
     out[[t]] <- key
   }
@@ -209,7 +212,8 @@ fm_pool_zero_cells <- function(cells, obs_W, types) {
 calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol = 1e-6, maxit = 20000L, verbose = TRUE,
                                       damping = 1, trace_every = 0L, obs_dual = NULL) {
   hu <- fam$hiu; mem <- fam$mem
-  cells <- fm_member_cells(fam, prm)
+  mapped <- lapply(tc$N, function(m) m[cbind(seq_len(nrow(hu)), obs_idx)])   # members of each type under the observed alternative
+  cells <- fm_member_cells(fam, prm, mapped)
   types <- names(cells)
   delta <- lapply(stats::setNames(types, types), function(t) { k <- sort(unique(cells[[t]])); stats::setNames(rep(0, length(k)), k) })
   cidx <- lapply(stats::setNames(types, types), function(t) match(cells[[t]], names(delta[[t]])))
