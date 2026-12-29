@@ -337,7 +337,9 @@ ledger_tax_rate_split <- function(mtr, wages = NULL) {
   ee_oasdi <- oasdi_on * LEDGER_OASDI_RATE; er_oasdi <- oasdi_on * LEDGER_OASDI_RATE
   ee_fica <- ee_oasdi + LEDGER_HI_RATE; er_fica <- er_oasdi + LEDGER_HI_RATE
   mtr_c <- pmin(pmax(mtr, LEDGER_MTR_CLIP[1]), LEDGER_MTR_CLIP[2])
-  fed_inc <- ifelse(is.na(mtr), 0, pmax(mtr_c - ee_fica, 0))
+  # PolicyEngine's rate carries the worker's Social Security tax up to the 2025 cap, not the 2026 one.
+  in_rate <- if (is.null(wages)) rep(LEDGER_OASDI_RATE, n) else LEDGER_OASDI_RATE * ifelse(is.na(wages), 1, pmin(pmax((LEDGER_PE_OASDI_CAP_2025 - wages) / LEDGER_PE_MTR_STEP, 0), 1))
+  fed_inc <- ifelse(is.na(mtr), 0, pmax(mtr_c - in_rate - LEDGER_HI_RATE, 0))
   denom <- 1 + er_fica
   on_b <- (fed_inc + LEDGER_HI_RATE + LEDGER_HI_RATE) / denom
   off_b <- (ee_oasdi + er_oasdi) / denom
@@ -383,6 +385,8 @@ ledger_esi_tax_prorated <- function(er, ee, mtr, wages = NULL) {
   # missing mtr (dependent worker) has 0 federal income tax and employee HI only (r_hi).
   ee_oasdi_embedded <- r_oasdi * ifelse(miss_w, 1, pmin(pmax((LEDGER_PE_OASDI_CAP_2025 - w0) / LEDGER_PE_MTR_STEP, 0), 1))
   mtr_c <- pmin(pmax(mtr, LEDGER_MTR_CLIP[1]), LEDGER_MTR_CLIP[2])
+  # Below zero for a worker whose rate is under 6.2 percent (a refundable credit phasing in, say). Kept, so that on- plus off-budget tax equals
+  # ledger_tax_rate(mtr); the on-budget part of such a worker's line is then a small loss.
   mtr_non_oasdi <- ifelse(is.na(mtr), r_hi, mtr_c - ee_oasdi_embedded)
 
   # On-budget wage tax rate (federal income + ee HI + er HI) applies across all restored wage dollars.

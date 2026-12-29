@@ -186,3 +186,5 @@ ok(near(d$dr_on + d$dr_off, 27470 / 1.0765 * (0.25 + 0.0765)), "dropped plan: ta
 ok(near(d$er_tot + d$ee_tot - d$dr_on - d$dr_off, 7470 * (1 - 1 / 1.0765) * (0.25 + 0.0765)), "dropped plan: below the declined-plan rule by the payroll tax on the worker's share")
 hi <- ledger_esi_tax_prorated(20000, 7470, 0.37, 300000)
 ok(hi$dr_off == 0 && near(hi$dr_on, 27470 / 1.0145 * (0.37 + 0.0145)), "dropped plan: only Medicare tax above the Social Security cap")
+b <- ledger_tax_rate_split(0.22, 180000); a <- ledger_esi_tax_prorated(1, 0, 0.22, 180000)
+ok(near(b$on_budget, a$er_on), "between the 2025 and 2026 caps, the unprorated rate matches the prorated one")
