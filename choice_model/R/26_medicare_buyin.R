@@ -282,11 +282,11 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
     dsh[, a] <- prm$mbi_delta * nB[, a]
     for (t in fm_types) { n_t <- agg(isB & ty == t); if (any(n_t > 0)) dsh[, a] <- dsh[, a] + n_t * (vals[["MKT"]] - vals[[t]]) }
     # fam_tau_scale = "member" (fm_apply_shifters): tau enters tiered columns times the nongroup member count (N_MKT on m*/SM*,
-    # N_OFF on o*). A moved member counts as a Marketplace member (as for delta above), so N_MKT rises by the moved members of
-    # every other type and N_OFF falls by the moved OFF members. Under "hiu" (tau once per HIU) the count does not enter: no term.
+    # N_OFF on o*). A moved member has left the bronze or gold plan, so its tau goes too, as for singles, who start from silver (tau 0).
+    # Under "hiu" (tau once per HIU) the count does not enter: no term.
     if (tau_member && !is.na(fm_tier[[a]])) {
       tv <- cal$tau[[fm_tier[[a]]]]
-      dsh[, a] <- dsh[, a] + if (identical(fm_tau_count_type(a), "OFF")) -tv * agg(isB & ty == "OFF") else tv * agg(isB & ty != "MKT")
+      dsh[, a] <- dsh[, a] - tv * agg(isB & ty == fm_tau_count_type(a))
     }
     tyv <- ifelse(isB, "MBI", ty)
     for (t in MBI_TYPES) Wt[[t]][, a] <- agg(ms$wgt * (tyv == t))
