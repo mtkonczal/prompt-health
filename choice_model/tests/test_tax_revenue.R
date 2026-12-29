@@ -179,3 +179,10 @@ stopifnot(abs(ledger_esi_index(2034) - (743 / (0.75 * 170.1 + 0.25 * 169.8)) / (
 cat(sprintf("ESI index 2034 %.4f; ACA-adult per enrollee FY2026 $%.0f, FY2034 $%.0f\n", ledger_esi_index(2034),
             ledger_medicaid_per_enrollee_year(2026)$per_enrollee_fed[1], ledger_medicaid_per_enrollee_year(2034)$per_enrollee_fed[1]))
 cat("test_path_ledger: all passed\n")
+
+# A dropped plan: taxable pay rises by the whole premium over 1 + the employer payroll rate. $20,000 + $7,470 at a 25% marginal rate.
+d <- ledger_esi_tax_prorated(20000, 7470, 0.25, 50000)
+ok(near(d$dr_on + d$dr_off, 27470 / 1.0765 * (0.25 + 0.0765)), "dropped plan: tax on the whole premium at fixed total compensation, by hand")
+ok(near(d$er_tot + d$ee_tot - d$dr_on - d$dr_off, 7470 * (1 - 1 / 1.0765) * (0.25 + 0.0765)), "dropped plan: below the declined-plan rule by the payroll tax on the worker's share")
+hi <- ledger_esi_tax_prorated(20000, 7470, 0.37, 300000)
+ok(hi$dr_off == 0 && near(hi$dr_on, 27470 / 1.0145 * (0.37 + 0.0145)), "dropped plan: only Medicare tax above the Social Security cap")

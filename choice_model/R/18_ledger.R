@@ -358,7 +358,7 @@ ledger_esi_tax_prorated <- function(er, ee, mtr, wages = NULL) {
   n <- max(length(er), length(ee), length(mtr), if (is.null(wages)) 0L else length(wages))
   if (n == 0L) {
     z <- numeric(0)
-    return(list(er_on = z, er_off = z, er_tot = z, ee_on = z, ee_off = z, ee_tot = z,
+    return(list(er_on = z, er_off = z, er_tot = z, ee_on = z, ee_off = z, ee_tot = z, dr_on = z, dr_off = z,
                 W_er_lo = z, W_er_hi = z, W_ee_lo = z, W_ee_hi = z))
   }
   er <- rep_len(as.numeric(er), n)
@@ -399,7 +399,15 @@ ledger_esi_tax_prorated <- function(er, ee, mtr, wages = NULL) {
   er_on        <- (W_er_lo + W_er_hi) * on_w
   er_off       <- W_er_lo * off_w_lo
 
-  list(er_on = er_on, er_off = er_off, er_tot = er_on + er_off,
+  # dr: the plan itself goes away. The employer's total cost W (1 + t) + er + ee is held fixed, so taxable wages rise by (er + ee) / (1 + t).
+  P       <- er + ee
+  P_max   <- room * (1 + r_full)
+  W_dr_lo <- ifelse(P <= P_max, P / (1 + r_full), room)
+  W_dr_hi <- ifelse(P <= P_max, 0, (P - P_max) / (1 + r_hi))
+  dr_on   <- (W_dr_lo + W_dr_hi) * on_w
+  dr_off  <- W_dr_lo * off_w_lo
+
+  list(er_on = er_on, er_off = er_off, er_tot = er_on + er_off, dr_on = dr_on, dr_off = dr_off,
        ee_on = ee_on, ee_off = ee_off, ee_tot = ee_on + ee_off,
        W_er_lo = W_er_lo, W_er_hi = W_er_hi, W_ee_lo = W_ee_lo, W_ee_hi = W_ee_hi)
 }
@@ -464,7 +472,7 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
   # Holder-2 MTR/wage attribution is strictly gated behind holder2_mtr = TRUE (E3a vs E3b separation, Opus C1)
   mh2 <- if (isTRUE(holder2_mtr)) mtr_h2 else mtr_h
   wh2 <- if (isTRUE(holder2_mtr)) wages_h2 else wages_h
-  er_on <- er_off <- ee_on <- ee_off <- 0
+  er_on <- er_off <- ee_on <- ee_off <- dr_on <- dr_off <- 0
   if (isTRUE(prorate)) {
     er1 <- pmax(tot1 - ee1, 0)
     tx_s <- ledger_esi_tax_prorated(er1, ee1, mtr_s, wages_s)
@@ -475,13 +483,17 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
       er_on  <- er_on  + sum(wt_priv * tx_s$er_on  + wt_pub * tx_sp$er_on)
       er_off <- er_off + sum(wt_priv * tx_s$er_off + wt_pub * tx_sp$er_off)
       ee_on  <- ee_on  + sum(wt_priv * tx_s$ee_on  + wt_pub * tx_sp$ee_on)
+      dr_on  <- dr_on  + sum(wt_priv * tx_s$dr_on  + wt_pub * tx_sp$dr_on)
       ee_off <- ee_off + sum(wt_priv * tx_s$ee_off + wt_pub * tx_sp$ee_off)
+      dr_off <- dr_off + sum(wt_priv * tx_s$dr_off + wt_pub * tx_sp$dr_off)
     } else {
       wt_s <- ws * ps
       er_on  <- er_on  + sum(wt_s * tx_s$er_on)
       er_off <- er_off + sum(wt_s * tx_s$er_off)
       ee_on  <- ee_on  + sum(wt_s * tx_s$ee_on)
+      dr_on  <- dr_on  + sum(wt_s * tx_s$dr_on)
       ee_off <- ee_off + sum(wt_s * tx_s$ee_off)
+      dr_off <- dr_off + sum(wt_s * tx_s$dr_off)
     }
     tx_h1_s <- ledger_esi_tax_prorated(er1, ee1, mtr_h, wages_h)
     tx_h2_s <- ledger_esi_tax_prorated(er1, ee1, mh2, wh2)
@@ -523,13 +535,17 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
         er_on  <- er_on  + sum(w1_pr * tx_h1_s$er_on  + w2_pr * tx_h2_s$er_on)
         er_off <- er_off + sum(w1_pr * tx_h1_s$er_off + w2_pr * tx_h2_s$er_off)
         ee_on  <- ee_on  + sum(w1_pr * tx_h1_s$ee_on  + w2_pr * tx_h2_s$ee_on)
+        dr_on  <- dr_on  + sum(w1_pr * tx_h1_s$dr_on  + w2_pr * tx_h2_s$dr_on)
         ee_off <- ee_off + sum(w1_pr * tx_h1_s$ee_off + w2_pr * tx_h2_s$ee_off)
+        dr_off <- dr_off + sum(w1_pr * tx_h1_s$dr_off + w2_pr * tx_h2_s$dr_off)
         if (any(p_pub != 0)) {
           w1_pu <- fw * p_pub * n1; w2_pu <- fw * p_pub * n2
           er_on  <- er_on  + sum(w1_pu * tx_h1_sp$er_on  + w2_pu * tx_h2_sp$er_on)
           er_off <- er_off + sum(w1_pu * tx_h1_sp$er_off + w2_pu * tx_h2_sp$er_off)
           ee_on  <- ee_on  + sum(w1_pu * tx_h1_sp$ee_on  + w2_pu * tx_h2_sp$ee_on)
+          dr_on  <- dr_on  + sum(w1_pu * tx_h1_sp$dr_on  + w2_pu * tx_h2_sp$dr_on)
           ee_off <- ee_off + sum(w1_pu * tx_h1_sp$ee_off + w2_pu * tx_h2_sp$ee_off)
+          dr_off <- dr_off + sum(w1_pu * tx_h1_sp$dr_off + w2_pu * tx_h2_sp$dr_off)
         }
       } else if (is_self) {
         is_h2 <- a %in% c("S2", "SPO2", "SM2B", "SM2S", "SM2G")
@@ -538,14 +554,18 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
         er_on  <- er_on  + sum(w_pr * tx_pr$er_on)
         er_off <- er_off + sum(w_pr * tx_pr$er_off)
         ee_on  <- ee_on  + sum(w_pr * tx_pr$ee_on)
+        dr_on  <- dr_on  + sum(w_pr * tx_pr$dr_on)
         ee_off <- ee_off + sum(w_pr * tx_pr$ee_off)
+        dr_off <- dr_off + sum(w_pr * tx_pr$dr_off)
         if (any(p_pub != 0)) {
           tx_pu <- if (is_h2) tx_h2_sp else tx_h1_sp
           w_pu <- fw * p_pub * n_a
           er_on  <- er_on  + sum(w_pu * tx_pu$er_on)
           er_off <- er_off + sum(w_pu * tx_pu$er_off)
           ee_on  <- ee_on  + sum(w_pu * tx_pu$ee_on)
+          dr_on  <- dr_on  + sum(w_pu * tx_pu$dr_on)
           ee_off <- ee_off + sum(w_pu * tx_pu$ee_off)
+          dr_off <- dr_off + sum(w_pu * tx_pu$dr_off)
         }
       } else {
         is_h2 <- a %in% c("EF2", "EPO2", "ECD2")
@@ -558,14 +578,18 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
         er_on  <- er_on  + sum(w_pr * tx_pr$er_on)
         er_off <- er_off + sum(w_pr * tx_pr$er_off)
         ee_on  <- ee_on  + sum(w_pr * tx_pr$ee_on)
+        dr_on  <- dr_on  + sum(w_pr * tx_pr$dr_on)
         ee_off <- ee_off + sum(w_pr * tx_pr$ee_off)
+        dr_off <- dr_off + sum(w_pr * tx_pr$dr_off)
         if (any(p_pub != 0)) {
           tx_pu <- ledger_esi_tax_prorated(q_esi * er_a, q_esi * ee_a, mh, wh)
           w_pu <- fw * p_pub
           er_on  <- er_on  + sum(w_pu * tx_pu$er_on)
           er_off <- er_off + sum(w_pu * tx_pu$er_off)
           ee_on  <- ee_on  + sum(w_pu * tx_pu$ee_on)
+          dr_on  <- dr_on  + sum(w_pu * tx_pu$dr_on)
           ee_off <- ee_off + sum(w_pu * tx_pu$ee_off)
+          dr_off <- dr_off + sum(w_pu * tx_pu$dr_off)
         }
       }
     }
@@ -601,12 +625,13 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     tp_tot <- tp_on + tp_off
     if (!isTRUE(budget_split)) {
       return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = sum(tp_tot),
-                  tax_parts_B = rbind(total = tp_tot),
+                  tax_parts_B = rbind(total = tp_tot), tax_drop_B = c(total = (dr_on + dr_off) / 1e9),
                   esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
     }
     return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = sum(tp_tot),
                 tax_on_budget_B = sum(tp_on), tax_off_budget_B = sum(tp_off),
                 tax_parts_B = rbind(total = tp_tot, on_budget = tp_on, off_budget = tp_off),
+                tax_drop_B = c(total = dr_on + dr_off, on_budget = dr_on, off_budget = dr_off) / 1e9,
                 esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
   }
   # E3a non-prorated holder-2 MTR attribution (ledger_holder2_mtr = TRUE, prorate = FALSE)
@@ -621,6 +646,7 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
       rs <- ledger_tax_rate(mtr_s); rh1 <- ledger_tax_rate(mtr_h); rh2 <- ledger_tax_rate(mh2)
       return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9,
                   tax_B = (sum(base_s * rs) + sum(base_h1 * rh1) + sum(base_h2 * rh2)) / 1e9,
+                  tax_drop_B = c(total = (sum(base_s * rs) + sum(base_h1 * rh1) + sum(base_h2 * rh2)) / 1e9),
                   tax_parts_B = rbind(total = tax_parts2(rs, rh1, rh2, LEDGER_FICA_RATE, LEDGER_FICA_RATE, LEDGER_FICA_RATE)),
                   esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
     }
@@ -632,12 +658,13 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     fh2 <- ifelse(rh2$off_budget > 0, LEDGER_FICA_RATE, LEDGER_HI_RATE)
     return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = on_B + off_B,
                 tax_on_budget_B = on_B, tax_off_budget_B = off_B,
+                tax_drop_B = c(total = on_B + off_B, on_budget = on_B, off_budget = off_B),
                 tax_parts_B = rbind(total = tax_parts2(rs$total, rh1$total, rh2$total, fs, fh1, fh2),
                                     on_budget = tax_parts2(rs$on_budget, rh1$on_budget, rh2$on_budget, fs, fh1, fh2),
                                     off_budget = tax_parts2(rs$off_budget, rh1$off_budget, rh2$off_budget, fs, fh1, fh2)),
                 esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
   }
-  # Ending a salary deduction restores gross taxable wages dollar for dollar.
+  # Declining a plan that is still offered ends a salary deduction, which restores taxable wages dollar for dollar (dropped plans: tax_drop_B).
   # Only the employer premium uses the constant-compensation FICA adjustment.
   tax_parts <- function(rate_s, rate_h, employer_fica_s, employer_fica_h) {
     c(employer = (sum((base_s - worker_s) * rate_s) + sum((base_h - worker_h) * rate_h)) / 1e9,
@@ -647,6 +674,7 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     rs <- ledger_tax_rate(mtr_s); rh <- ledger_tax_rate(mtr_h)
     tax_s <- base_s * rs; tax_h <- base_h * rh
     return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = (sum(tax_s) + sum(tax_h)) / 1e9,
+                tax_drop_B = c(total = (sum(tax_s) + sum(tax_h)) / 1e9),
                 tax_parts_B = rbind(total = tax_parts(rs, rh, LEDGER_FICA_RATE, LEDGER_FICA_RATE)),
                 esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
   }
@@ -657,16 +685,22 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
   fica_h <- ifelse(rh$off_budget > 0, LEDGER_FICA_RATE, LEDGER_HI_RATE)
   list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = on_B + off_B,
        tax_on_budget_B = on_B, tax_off_budget_B = off_B,
+                tax_drop_B = c(total = on_B + off_B, on_budget = on_B, off_budget = off_B),
                 tax_parts_B = rbind(total = tax_parts(rs$total, rh$total, fica_s, fica_h),
                                     on_budget = tax_parts(rs$on_budget, rh$on_budget, fica_s, fica_h),
                                     off_budget = tax_parts(rs$off_budget, rh$off_budget, fica_s, fica_h)),
        esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6)
 }
 
+# Tax revenue from less employer coverage. Two different things happen:
+#  - A worker declines a plan that is still offered: their own pre-tax premium becomes taxable pay, dollar for dollar.
+#  - An employer drops the plan: its total cost is held fixed, so taxable pay rises by the whole premium over 1 + the employer payroll tax rate.
+# tax_parts_B values both premiums by the first rule for the worker's share; tax_drop_B values the whole premium by the second.
 ledger_esi_change <- function(base, fixed_offers, scenario, decline_passthrough = 0) {
   if (is.null(decline_passthrough)) decline_passthrough <- 0
   voluntary <- base$tax_parts_B - fixed_offers$tax_parts_B
   offers <- fixed_offers$tax_parts_B - scenario$tax_parts_B
+  offers[, "employee"] <- (fixed_offers$tax_drop_B - scenario$tax_drop_B)[rownames(offers)] - offers[, "employer"]
   voluntary[, "employer"] <- decline_passthrough * voluntary[, "employer"]
   list(gain = rowSums(voluntary + offers), voluntary = voluntary, offers = offers)
 }
