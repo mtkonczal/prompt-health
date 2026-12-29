@@ -76,10 +76,7 @@ out_dir <- file.path(root, "choice_model/output"); dir.create(out_dir, showWarni
 fn <- file.path(out_dir, sprintf("projection_%s_%s.csv", mode, tag))
 pfile <- sub("[.]csv$", ".progress", fn)
 # Years are appended as they finish, so a second run with the same tag would leave two copies of each row.
-if (file.exists(fn)) {
-  if (!"--overwrite" %in% opts) stop(fn, " already exists. Use another tag, or add --overwrite to replace it.", call. = FALSE)
-  unlink(c(fn, pfile))
-}
+if (file.exists(fn) && !"--overwrite" %in% opts) stop(fn, " already exists. Use another tag, or add --overwrite to replace it.", call. = FALSE)
 prog <- function(...) { msg <- sprintf("%s %s", format(Sys.time(), "%H:%M:%S"), sprintf(...)); cat(msg, "\n"); cat(msg, "\n", file = pfile, append = TRUE) }
 tick <- function() proc.time()[["elapsed"]]
 timing <- list()
@@ -95,6 +92,7 @@ if (persist_on && (!identical(as.integer(diff(years)), rep(1L, length(years) - 1
                    length(intersect(scen, c("s3385_offers", "grid_low", "grid_mid", "po_offers", "po_enh_offers")))))
   stop("--employers=gradual needs consecutive years, and perm_offers is the only offer scenario it can score.", call. = FALSE)
 if (persist_on && years[1] != 2026L) message("WARNING: --employers=gradual treats ", years[1], " as the policy's first year, so employers have only begun to respond. To score a policy that starts in 2026, run from 2026.")
+old <- Filter(file.exists, c(fn, pfile)); if (length(old) && !all(file.remove(old))) stop("Couldn't replace ", fn, call. = FALSE)   # only once every option has been checked
 prog("employers %s; settings changed: %s", employers, paste(names(set_ov), vapply(set_ov, paste, "", collapse = ";"), sep = "=", collapse = ", "))
 format_kappa <- function(mode) {
   k <- eo_kappa(prm, mode)

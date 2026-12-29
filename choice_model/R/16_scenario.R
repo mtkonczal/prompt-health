@@ -152,6 +152,7 @@ cm_base_align_mkt <- function(S, F, prm, sched_base, target, tol = 0.002, maxit 
     repeat {
       x0 <- near + step; f <- lev(x0) - target; n <- n + 1L
       if (abs(f) <= tol || sign(f) != sign(f0)) break
+      if (n >= maxit) stop(sprintf("cm_base_align_mkt: no convergence after %d evaluations (residual %.4fM).", n, f), call. = FALSE)
       if (abs(x0) > 20) stop(sprintf("cm_base_align_mkt: %.2fM can't be reached; the closest is %.2fM.", target, f + target), call. = FALSE)
       near <- x0; step <- 2 * step
     }
@@ -264,11 +265,11 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
   if (!data.table::is.data.table(p_scen) || nrow(p_scen) != n0 || !identical(p_scen$pid, pid0))
     stop("elig_modifier must return a data.table with the same rows (pid) in the same order.", call. = FALSE)
   if (!force_full && all(vapply(p2_elig_cols, function(nm) identical(p2_elig_col(p_scen, nm), snap[[nm]]), NA))) return(base_state)   # fast path: no eligibility column changed
-  for (nm in c("medicaid_chip_elig_hisim", "medicaid_chip_elig_rules")) if (anyNA(p2_elig_col(p_scen, nm)) && !anyNA(snap[[nm]]))
+  for (nm in c("medicaid_chip_elig_hisim", "medicaid_chip_elig_rules")) if (any(is.na(p2_elig_col(p_scen, nm)) & !is.na(snap[[nm]])))
     stop("elig_modifier: ", nm, " has missing values.", call. = FALSE)
   # Contract: rules TRUE implies _hisim TRUE (the model flag is rules OR reports) on every row the modifier touched.
-  chr_h <- p2_elig_col(p_scen, "medicaid_chip_elig_hisim") != snap$medicaid_chip_elig_hisim
-  chr_r <- p2_elig_col(p_scen, "medicaid_chip_elig_rules") != snap$medicaid_chip_elig_rules
+  changed <- function(nm) { new <- p2_elig_col(p_scen, nm); old <- snap[[nm]]; is.na(new) != is.na(old) | (new != old) %in% TRUE }
+  chr_h <- changed("medicaid_chip_elig_hisim"); chr_r <- changed("medicaid_chip_elig_rules")
   viol <- (chr_h | chr_r) & (p2_elig_col(p_scen, "medicaid_chip_elig_rules") %in% TRUE) & !(p2_elig_col(p_scen, "medicaid_chip_elig_hisim") %in% TRUE)
   if (any(viol, na.rm = TRUE)) stop(sprintf("elig_modifier: medicaid_chip_elig_rules is TRUE where medicaid_chip_elig_hisim is FALSE on %d touched rows (rules must imply the model flag).", sum(viol, na.rm = TRUE)), call. = FALSE)
   if (!shifter_rule %in% c("base_cell", "neutral", "donor_cell")) stop("shifter_rule must be base_cell, neutral or donor_cell.", call. = FALSE)
