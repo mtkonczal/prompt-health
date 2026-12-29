@@ -164,6 +164,8 @@ ok(isTRUE(all.equal(b$s, c(4500, 0, 300))) && isTRUE(all.equal(b$h, c(4500, 4000
 FF0 <- FF; FF0$fam$hiu <- data.table(h = 1:4)              # HIU 4 has no member rows; no singles at all
 e0 <- ledger_liability(list(d = S$d[0]), FF0, TRUE)
 ok(length(e0$s) == 0L && isTRUE(all.equal(e0$h, c(9000, 4000, 600, 0))), "counted once: works with no singles and with a unit that has no member rows")
+big <- 60000L; a <- rep(seq_len(big) * 100, 2); u <- c(-seq_len(big), rep(seq_len(big / 2), 2)); id <- ledger_pair_id(a, u)   # as many returns and units as the real file
+ok(max(id) == nrow(unique(data.frame(a, u))) && identical(!duplicated(id), !duplicated(data.frame(a, u))), "returns and units are paired without building every combination")
 
 A1 <- LEDGER_A1_PATH; A2 <- LEDGER_A2_PATH
 stopifnot(identical(rownames(A1$out), LEDGER_A1$group), identical(rownames(A2$enr), LEDGER_A1$group))

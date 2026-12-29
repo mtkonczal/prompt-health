@@ -130,6 +130,8 @@ ledger_ptcf_f <- function(ev, fam, fac, wt, sched, liab) {
 }
 
 # liab_s: income tax liability of each row of S$d; liab_h: of each HIU row of F$fam$hiu (dollars). Same structure as proj_ptc_full().
+# One number per distinct pair of a and b. (ave() and interaction() with two groupings build every combination: billions on the full file.)
+ledger_pair_id <- function(a, b) data.table::frankv(list(a, b), ties.method = "dense")
 ledger_ptc_split <- function(S, F, prm, V0, sched, fac, dv = NULL, liab_s, liab_h) {
   ds <- if (is.null(dv)) 0 * S$d$wgt else dv$ds
   d1 <- if (is.null(dv)) numeric(nrow(F$fam$hiu)) else dv$d1
@@ -159,7 +161,7 @@ ledger_liability <- function(S, F, once = FALSE) {
     if (anyDuplicated(S$d$pid)) stop("ledger_liability: ledger_liab_once needs one row per single.", call. = FALSE)
     el <- c(S$d$ptc_base_elig %in% TRUE, stats::ave(as.numeric(m$ptc_elig_m %in% TRUE), m$h, FUN = max) > 0); tu <- c(S$d$tu_id, m$tu_id)
     # Each unit on the return counts once, however many people it has: split by unit, then among the unit's people on the return.
-    unit <- c(-seq_len(nrow(S$d)), m$h); first <- !duplicated(data.frame(tu, unit)); rows <- stats::ave(rep(1, length(tu)), tu, unit, FUN = sum)
+    unit <- c(-seq_len(nrow(S$d)), m$h); pair <- ledger_pair_id(tu, unit); first <- !duplicated(pair); rows <- tabulate(pair)[pair]
     n_el <- stats::ave(as.numeric(el & first), tu, FUN = sum)
     sh <- ifelse(n_el > 0, el / pmax(n_el, 1), 1 / stats::ave(as.numeric(first), tu, FUN = sum)) / rows
     z <- function(x) ifelse(is.na(x), 0, x)
