@@ -133,11 +133,9 @@ build_singles <- function(p, prm, gain_pids = NULL) {
   # feeds the utility cost and the affordability firewall below.
   ee_single <- prm$esi_ee_contrib_single
   if (!cm_esi_is_flat(prm)) { cm_esi_attach_singles(s, prm, u_of); ee_single <- s$esi_ee_s }
-  s[, esi_cost_post := ee_single * (1 - mtr)]
-  if (!is.null(gain_pids) && cm_esi_pt_on(prm)) {   # a newly offered plan also costs the pay that covers the employer's share (cm_esi_cost_fam)
-    er <- if (cm_esi_is_flat(prm)) rep(cm_esi_pt_er_flat(prm)$single, nrow(s)) else s$esi_er_s
-    s[pid %in% gain_pids, esi_cost_post := esi_cost_post + (cm_esi_pt_wage(er, prm, wages = cm_wages(s)) * (1 - s$mtr))[s$pid %in% gain_pids]]
-  }
+  # A newly offered plan also costs the pay that covers the employer's share (cm_esi_cost_fam).
+  if (!is.null(gain_pids)) s[, esi_gain := pid %in% gain_pids]
+  s[, esi_cost_post := cm_esi_cost_single(s, prm)]
   # Projected income for the credit (see ptc_reporters_eligible in 00_params.R).
   # Reporters of subsidized marketplace coverage with annual income outside
   # 100-400% FPL get the nearest boundary; everyone else keeps annual income.

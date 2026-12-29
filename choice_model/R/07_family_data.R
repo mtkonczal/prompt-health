@@ -90,13 +90,16 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   hc_mtr <- stats::setNames(pmin(pmax(data.table::fcoalesce(hold$pe_fed_payroll_mtr_wages, 0), 0), 0.5), hold$hiu_id)
   hiu[, offer_imputed := has_esi & !offer1]
   hiu[offer_imputed == TRUE, `:=`(offer1 = TRUE, mtr1 = data.table::fcoalesce(hc_mtr[match(hiu_id, names(hc_mtr))], head1$mtr[match(h, head1$h)]), pid1 = head1$pid[match(h, head1$h)])]
+  # Where that member is known, the offer is priced, taxed and tested as their job: firm size, pay, tax rate and tax return are theirs.
+  hh <- match(hiu$hiu_id, hold$hiu_id); yes <- hiu$offer_imputed & !is.na(hh); own <- function(v) ifelse(yes, as.numeric(v)[hh], NA_real_)
+  hiu[, `:=`(held_holder1 = yes, held_pid1 = own(hold$pid), held_noemp1 = own(hold$NOEMP), held_wage1 = own(cm_wages(hold)), held_mtr1 = own(hold$pe_fed_payroll_mtr_wages), held_tu1 = own(hold$tu_id))]
   # T2b (esi_contrib_mode != "flat"): per-offer worker and employer premium from each offer holder's own firm size, single and family tier.
   if (!cm_esi_is_flat(prm)) cm_esi_attach_hiu(hiu, mem, prm, u_of)
-  # Members held constant (a spouse of 65 or older, say) who are covered as dependents on a plan held inside the unit. They aren't in mem, but
-  # they make the policyholder's plan a family plan (cm_esi_pt_hiu_w(), R/18_esi_contrib.R).
-  hiu[, n_hc_esi_dep := 0]
-  dep <- hc[cov_esi_adj == 1 & !(NOW_OWNGRP %in% 1) & !(cov_esi_out %in% 1), .N, by = hiu_id]
-  hiu[dep, on = "hiu_id", n_hc_esi_dep := as.numeric(i.N)]
+  # Members held constant (a spouse of 65 or older, say) who are on a plan held inside the unit: its dependents, and its holder if the holder is
+  # held constant too. They aren't in mem, but they decide whether the plan covers one, two or more people.
+  on_plan_hc <- hc[(cov_esi_adj == 1 & !(NOW_OWNGRP %in% 1) & !(cov_esi_out %in% 1)) | pid %in% hiu$held_pid1]
+  hiu[, n_hc_on_plan := 0]; hiu[on_plan_hc[, .N, by = hiu_id], on = "hiu_id", n_hc_on_plan := as.numeric(i.N)]
+  mem[, n_held_ret := 0]; mem[on_plan_hc[, .N, by = .(hiu_id, tu_id)], on = .(hiu_id, tu_id), n_held_ret := as.numeric(i.N)]   # those on the member's own return
   # Workers given an offer they don't have now: their pay, for cm_esi_cost_fam().
   if (!is.null(gain_pids)) for (k in 1:2) { pid_k <- hiu[[paste0("pid", k)]]; data.table::set(hiu, j = paste0("gain_wage", k), value = ifelse(pid_k %in% gain_pids, cm_wages(mem)[match(pid_k, mem$pid)], NA_real_)) }
   # Which members hold offer 1 and offer 2 (they are the takers in CBO's
@@ -182,12 +185,13 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   }
 
   # Does a job offer count as affordable for each member on their own return? An offer reaches the holder and the people on the holder's return.
-  ee <- cm_esi_ee_fam(hiu, prm); lives_ret <- pmax(mem[, n := .N, by = .(h, tu_id)]$n, 2); mem[, n := NULL]
+  ee <- cm_esi_ee_fam(hiu, prm); lives_ret <- pmax(mem[, n := .N, by = .(h, tu_id)]$n + mem$n_held_ret, 2); mem[, n := NULL]; hh1 <- cm_held_holder(hiu)
   cut <- prm$affordability_pct / 100 * pmax(mem$magi_ret, 0); ok1 <- numeric(nrow(mem)) > 0
   for (k in 1:2) {
     offer <- hiu[[paste0("offer", k)]] & !(k == 1 & isFALSE(prm$fam_imputed_offer_real) & hiu$offer_imputed %in% TRUE); holder <- mem$tu_id[match(hiu[[paste0("pid", k)]], mem$pid)]
+    if (k == 1) holder <- ifelse(hh1, hiu$held_tu1, holder)
     s_k <- rep_len(ee[[paste0("s", k)]], nrow(hiu)); f_k <- rep_len(ee[[paste0("f", k)]], nrow(hiu))
-    ok1 <- ok1 | (offer[mem$h] & holder[mem$h] == mem$tu_id & (cm_esi_by_lives(lives_ret, NA_real_, f_k[mem$h], prm) <= cut | (mem[[paste0("is_o", k)]] & s_k[mem$h] <= cut)))
+    ok1 <- ok1 | (offer[mem$h] & holder[mem$h] == mem$tu_id & (cm_esi_by_lives(lives_ret, NA_real_, f_k[mem$h], prm) <= cut | (mem[[paste0("is_o", k)]] & !(k == 1 & hh1[mem$h]) & s_k[mem$h] <= cut)))
   }
   mem[, job_ok_ret := ok1 %in% TRUE]
 
@@ -231,7 +235,7 @@ fm_ptc_eligibility <- function(hiu, mem, prm) {
   rep_ok <- if (identical(prm$family_glitch, "2")) rep(FALSE, nrow(hiu)) else hiu$ptc_reporter
   mem[, ptc_elig_m := on_plan & !ptc_barred & (rep_ok[h] |
                                   (hiu$fpl_proj[h] >= 100 & !hiu$affordable_family[h] &
-                                     !(is_o1 & hiu$self_aff1[h]) & !(is_o2 & hiu$self_aff2[h])))]
+                                     !(is_o1 & (hiu$self_aff1 & !cm_held_holder(hiu))[h]) & !(is_o2 & hiu$self_aff2[h])))]
   stopifnot(identical(hiu$h, unique(mem$h)))
   hiu[, `:=`(n_ptc_elig = mem[, sum(ptc_elig_m), by = h]$V1, rate_elig = mem[, sum(rate_w * ptc_elig_m), by = h]$V1)]
   hiu[, ptc_base_elig := n_ptc_elig > 0]

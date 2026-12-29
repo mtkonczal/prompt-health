@@ -103,7 +103,7 @@ fm_ecd_report <- function(hiu, obs_idx, Pr) {
 }
 fm_dual_arg <- function(cal, ND) if (is.null(cal$dual)) NULL else list(g = cal$dual$g, ND = ND, cells = cal$dual$cells, epo = cal$dual$epo, dtype = cal$dual$dtype)
 
-fm_member_cells <- function(fam, prm, mapped = NULL) {
+fm_member_cells <- function(fam, prm, mapped = NULL, mapped_w = NULL) {
   hu <- fam$hiu; mem <- fam$mem
   out <- list()
   types <- setdiff(fm_types, "UN")
@@ -120,7 +120,7 @@ fm_member_cells <- function(fam, prm, mapped = NULL) {
     n_full <- c(tapply(n_h, full, sum)); n_fpl <- c(tapply(n_h, hu$fpl_band, sum))
     key <- cm_pool_cells(hu$fpl_band, ab_t, n_full, n_fpl, prm, group = t)
     if (t == "MCD_elig") {
-      n <- c(rowsum(mem$wgt * obs, mem$h, reorder = TRUE))
+      n <- if (is.null(mapped_w)) c(rowsum(mem$wgt * obs, mem$h, reorder = TRUE)) else mapped_w[[t]]
       key <- cm_high_mcd_cells(key, hu$fpl_band == "f_gt400", ab_t, n)
     }
     out[[t]] <- key
@@ -213,7 +213,7 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
                                       damping = 1, trace_every = 0L, obs_dual = NULL) {
   hu <- fam$hiu; mem <- fam$mem
   mapped <- lapply(tc$N, function(m) m[cbind(seq_len(nrow(hu)), obs_idx)])   # members of each type under the observed alternative
-  cells <- fm_member_cells(fam, prm, mapped)
+  cells <- fm_member_cells(fam, prm, mapped, lapply(tc$W, function(m) m[cbind(seq_len(nrow(hu)), obs_idx)]))
   types <- names(cells)
   delta <- lapply(stats::setNames(types, types), function(t) { k <- sort(unique(cells[[t]])); stats::setNames(rep(0, length(k)), k) })
   cidx <- lapply(stats::setNames(types, types), function(t) match(cells[[t]], names(delta[[t]])))

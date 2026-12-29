@@ -141,13 +141,8 @@ fm_premiums <- function(fam, prm, sched, factor = 1, bench_fac = NULL) {   # ben
                            elig & ptc > 0 & hu$fpl_proj <= 250, "S73", default = "S")
   # Worker contribution of offer k: flat scalars, or the offer holder's own firm-size value (cm_esi_ee_fam).
   # By the number of people on the plan, counting dependents held constant (cm_esi_by_lives).
-  held <- cm_esi_held(hu); cost <- function(n, k) cm_esi_cost_fam(n + held, k, hu, prm)
-  s1 <- cm_esi_cost_fam(1, 1, hu, prm); s2 <- cm_esi_cost_fam(1, 2, hu, prm)
-  C <- cbind(UN = 0, PUB = 0,
-             EF1 = cost(hu$n_mod, 1), EF2 = cost(hu$n_mod, 2),
-             EPO1 = cost(hu$n_off, 1), EPO2 = cost(hu$n_off, 2),
-             ECD1 = cost(hu$n_mod, 1), ECD2 = cost(hu$n_mod, 2),
-             S1 = s1, S2 = s2, S12 = s1 + s2, SPO1 = s1, SPO2 = s2, SPO12 = s1 + s2,
+  esi <- fm_esi_costs(hu, prm); s1 <- esi[, "S1"]; s2 <- esi[, "S2"]
+  C <- cbind(UN = 0, PUB = 0, esi,
              mB = net_on[, "B"], mS = net_on[, "S"], mG = net_on[, "G"],
              oB = gross_off[, "B"], oS = gross_off[, "S"], oG = gross_off[, "G"])
   # SMk: taker's self-only contribution plus the marketplace premium for the

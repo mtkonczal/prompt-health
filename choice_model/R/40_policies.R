@@ -175,8 +175,9 @@ medikids_offsets <- function(bc, max_age, band) {
   esi <- list(data.table::data.table(age = d$A_AGE, ok = !d$elig_mcd, w = d$wgt * e$sP[, "ESI"], v = tax(1, 0, mt$s, wa$s)))
   for (a in setdiff(fm_alts, c("UN", "PUB", mk, "oB", "oS", "oG"))) {
     on <- fm_member_type(a, fm_member_cover(mem, a)) == "ESI"; go <- on & young; n <- agg(on); y <- agg(go); two <- grepl("2", a) && !grepl("12", a)
+    hh <- !two & cm_held_holder(hu); held <- hu$n_hc_on_plan * (!startsWith(a, "S") | hh)   # people held constant on this plan; a holder held constant stays on it
     v <- if (a %in% c("S12", "SPO12")) ifelse(mem$is_o2, tax(1, 0, mt$h2, wa$h2)[mem$h], tax(1, 0, mt$h, wa$h)[mem$h])   # each worker holds a single plan, taxed at their own rate
-         else (tax(n + hu$n_hc_esi_dep * !startsWith(a, "S"), n - y + hu$n_hc_esi_dep * (!startsWith(a, "S") & n > y), if (two) mt$h2 else mt$h, if (two) wa$h2 else wa$h) / pmax(y, 1))[mem$h]
+         else (tax(n + held, n - y + held * (n > y | hh), if (two) mt$h2 else mt$h, if (two) wa$h2 else wa$h) / pmax(y, 1))[mem$h]
     esi[[length(esi) + 1L]] <- data.table::data.table(age = mem$A_AGE, ok = go, w = mem$wgt * e$fP[mem$h, a], v = ifelse(go, v, 0))
   }
   list(credit = mean_by(one), tax = mean_by(esi))

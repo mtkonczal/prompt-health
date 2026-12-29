@@ -51,7 +51,7 @@ held <- transform(row[FALSE, ], cov_medicaid_adj = integer())
 S <- list(d = row, sg = list(held_constant = held))
 mem <- transform(row[c(1, 1), ], h = 1L, pid = 1:2, pub = FALSE,
                  is_o1 = c(TRUE, FALSE), is_o2 = c(FALSE, TRUE), lawful = TRUE)
-F <- list(fam = list(mem = mem, hiu = data.frame(n_mod = 2L, n_hc_esi_dep = 0, W = 2e6, pid1 = 1L), held_constant = held))
+F <- list(fam = list(mem = mem, hiu = data.frame(n_mod = 2L, n_hc_on_plan = 0, W = 2e6, pid1 = 1L), held_constant = held))
 evaluation <- function(share) {
   fp <- matrix(0, 1L, length(fm_alts), dimnames = list(NULL, fm_alts))
   fp[, c("UN", "S12")] <- c(1 - share, share)

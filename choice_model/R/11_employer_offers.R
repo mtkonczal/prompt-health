@@ -351,8 +351,11 @@ eo_holders <- function(p, S, F, prm) {
   ff <- rbind(f1, f2)
   ff <- cbind(ff, mem[mrow(ff$pid), .(wgt, NOEMP, A_MJIND, WSAL_VAL, GESTFIPS)])
   h <- rbind(sh[, holder := NULL], ff)
-  if ("PEIO1COW" %in% names(p)) h[, PEIO1COW := p$PEIO1COW[match(pid, p$pid)]]
-  if ("PEMLR" %in% names(p)) h[, PEMLR := p$PEMLR[match(pid, p$pid)]]
+  # An imputed offer is the job of someone held constant where that person is known: their firm, industry and pay, not the modeled head's.
+  job <- h$pid; i <- which(h$src == "f1"); i <- i[cm_held_holder(hu)[h$row[i]]]; job[i] <- hu$held_pid1[h$row[i]]
+  if (length(i)) for (v in c("NOEMP", "A_MJIND", "WSAL_VAL")) data.table::set(h, i, v, p[[v]][match(job[i], p$pid)])
+  if ("PEIO1COW" %in% names(p)) h[, PEIO1COW := p$PEIO1COW[match(job, p$pid)]]
+  if ("PEMLR" %in% names(p)) h[, PEMLR := p$PEMLR[match(job, p$pid)]]
   h[, raw_noemp_size := eo_raw_noemp_size(NOEMP)]
   addkeys(h)
   h[, wtp_w := wgt * (1 / 3 + 1 / 3 * pct_of(WSAL_VAL))]       # CBO's weight (calc:251), percentile on a 0-1 scale

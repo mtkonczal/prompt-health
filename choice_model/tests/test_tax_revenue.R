@@ -65,7 +65,7 @@ mem_lo <- data.frame(
   pe_wages = c(50000, 40000), wgt = c(1e6, 1e6), h = c(1L, 1L), pid = 1:2,
   pub = c(FALSE, FALSE), is_o1 = c(TRUE, FALSE), is_o2 = c(FALSE, TRUE), lawful = c(TRUE, TRUE)
 )
-F_lo <- list(fam = list(mem = mem_lo, hiu = data.frame(n_mod = 2L, n_hc_esi_dep = 0, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
+F_lo <- list(fam = list(mem = mem_lo, hiu = data.frame(n_mod = 2L, n_hc_on_plan = 0, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
 fp_mix <- matrix(0, 1L, length(fm_alts), dimnames = list(NULL, fm_alts))
 fp_mix[, c("UN", "S12", "EF2")] <- c(0.3, 0.4, 0.3)
 ev_lo <- list(sP = cbind(ESI = 0.5, UN = 0.5, MCD = 0), fP = fp_mix)
@@ -113,7 +113,7 @@ mem_e3 <- data.frame(
   wgt = c(1e6, 1e6), h = c(1L, 1L), pid = 1:2, pub = c(FALSE, FALSE),
   is_o1 = c(TRUE, FALSE), is_o2 = c(FALSE, TRUE), lawful = c(TRUE, TRUE)
 )
-F_e3 <- list(fam = list(mem = mem_e3, hiu = data.frame(n_mod = 2L, n_hc_esi_dep = 0, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
+F_e3 <- list(fam = list(mem = mem_e3, hiu = data.frame(n_mod = 2L, n_hc_on_plan = 0, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
 mk_ev <- function(ps, pf) {
   fp <- matrix(0, 1L, length(fm_alts), dimnames = list(NULL, fm_alts))
   fp[, c("UN", "S12")] <- c(1 - pf, pf)

@@ -174,6 +174,7 @@ mbi_reprice_fam <- function(fp, fam, prm_core, prm) {
   for (k in 1:2) {
     pid_k <- hu[[paste0("pid", k)]]; j <- match(pid_k, mem$pid)
     mult <- ifelse(is.na(j), NA_real_, mbi_price_mult(fl$cobra[j], fl$retiree[j], prm))
+    if (k == 1) mult[cm_held_holder(hu)] <- NA   # that plan is held by someone who isn't modeled
     i <- which(!is.na(mult))
     if (!length(i)) next
     mtr <- hu[[paste0("mtr", k)]][i]; m <- mult[i]; Hn <- nrow(hu)

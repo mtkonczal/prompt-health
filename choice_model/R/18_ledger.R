@@ -445,7 +445,8 @@ ledger_wages <- function(S, F) {
   ws <- if (has_s) S$d$pe_wages else rep(NA_real_, nrow(S$d))
   if (!has_f) return(list(s = ws, h = rep(NA_real_, nrow(F$fam$hiu)), h2 = rep(NA_real_, nrow(F$fam$hiu))))
   m <- F$fam$mem; pids <- ledger_holder_pids(F)
-  list(s = ws, h = m$pe_wages[match(pids$pid1, m$pid)], h2 = m$pe_wages[match(pids$pid2, m$pid)])
+  hh <- cm_held_holder(F$fam$hiu)   # an imputed offer: the holder's own pay
+  list(s = ws, h = ifelse(hh, if (any(hh)) F$fam$hiu$held_wage1 else NA_real_, m$pe_wages[match(pids$pid1, m$pid)]), h2 = m$pe_wages[match(pids$pid2, m$pid)])
 }
 
 # Expected ESI tax base ($B of premium) and tax ($B) of the modeled population at one evaluation e. Singles: P(ESI) x single premium.
@@ -466,6 +467,8 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     ifelse(n == 0, 0, ifelse(n == 1, s_w, family))
   }
   mem <- F$fam$mem; hu <- F$fam$hiu; fw <- hu$W / hu$n_mod; nh <- nrow(hu); held <- cm_esi_held(hu)
+  # Offer 1 taken by one person: a single plan, or a dependent on the plan of someone held constant.
+  lives1 <- cm_esi_self_lives(hu); tot1_h <- ledger_esi_base(lives1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio); ee1_h <- worker_premium(lives1)
   base_f <- worker_f <- n_exp <- numeric(nh)
   base_f1 <- worker_f1 <- base_f2 <- worker_f2 <- numeric(nh)
   has_po_esi <- !is.null(e[["po"]][["esi"]])
@@ -504,9 +507,10 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
       ee_off <- ee_off + sum(wt_s * tx_s$ee_off)
       dr_off <- dr_off + sum(wt_s * tx_s$dr_off)
     }
-    tx_h1_s <- ledger_esi_tax_prorated(er1, ee1, mtr_h, wages_h)
+    er1_h <- pmax(tot1_h - ee1_h, 0)
+    tx_h1_s <- ledger_esi_tax_prorated(er1_h, ee1_h, mtr_h, wages_h)
     tx_h2_s <- ledger_esi_tax_prorated(er1, ee1, mh2, wh2)
-    tx_h1_sp <- if (has_po_esi) ledger_esi_tax_prorated(q_esi * er1, q_esi * ee1, mtr_h, wages_h) else NULL
+    tx_h1_sp <- if (has_po_esi) ledger_esi_tax_prorated(q_esi * er1_h, q_esi * ee1_h, mtr_h, wages_h) else NULL
     tx_h2_sp <- if (has_po_esi) ledger_esi_tax_prorated(q_esi * er1, q_esi * ee1, mh2, wh2) else NULL
   }
   for (a in fm_alts) {
@@ -514,8 +518,8 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     agg <- rowsum(as.numeric(ty == "ESI"), mem$h); n_a[as.integer(rownames(agg))] <- agg[, 1]
     is_self <- substr(a, 1, 1) == "S"
     lives <- n_a + held * (n_a > 0)   # sets the tier of a plan that covers dependents
-    b_a <- e$fP[, a] * (if (is_self) n_a * tot1 else ledger_esi_base(lives, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
-    w_a <- e$fP[, a] * (if (is_self) n_a * worker_premium(1) else worker_premium(lives))
+    b_a <- e$fP[, a] * (if (is_self) n_a * (if (grepl("2", a)) tot1 else tot1_h) else ledger_esi_base(lives, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
+    w_a <- e$fP[, a] * (if (is_self) n_a * (if (grepl("2", a)) worker_premium(1) else ee1_h) else worker_premium(lives))
     base_f <- base_f + b_a; n_exp <- n_exp + e$fP[, a] * n_a; worker_f <- worker_f + w_a
     if (isTRUE(holder2_mtr) && !isTRUE(prorate) && any(n_a > 0)) {
       if (a %in% c("S12", "SPO12")) {
@@ -726,9 +730,9 @@ ledger_fixed_offer_eval <- function(S, F, prm, sched, fac, e, dv) {
 # of the member rows; NA stays NA (ledger_tax_rate handles it). Returns the raw pe_fed_payroll_mtr_wages.
 ledger_mtr <- function(S, F) {
   if (!"pe_fed_payroll_mtr_wages" %in% names(S$d) || !"pe_fed_payroll_mtr_wages" %in% names(F$fam$mem)) stop("ledger_mtr: pe_fed_payroll_mtr_wages missing.", call. = FALSE)
-  m <- F$fam$mem; pids <- ledger_holder_pids(F)
-  list(s = S$d$pe_fed_payroll_mtr_wages,
-       h = m$pe_fed_payroll_mtr_wages[match(pids$pid1, m$pid)],
+  m <- F$fam$mem; pids <- ledger_holder_pids(F); own <- m$pe_fed_payroll_mtr_wages[match(pids$pid1, m$pid)]
+  hh <- cm_held_holder(F$fam$hiu); if (any(hh)) own <- ifelse(hh, data.table::fcoalesce(F$fam$hiu$held_mtr1, own), own)   # an imputed offer: the holder's own rate
+  list(s = S$d$pe_fed_payroll_mtr_wages, h = own,
        h2 = m$pe_fed_payroll_mtr_wages[match(pids$pid2, m$pid)])
 }
 
