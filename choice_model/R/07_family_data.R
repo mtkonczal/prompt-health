@@ -112,7 +112,11 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   # Each member's own tax-return income, by the same rule. A family's income above is its first head's return (ledger_bhp_people(), R/18_ledger.R).
   ret <- mem[, intersect(c("lawful_present", "NOW_MRKS", "tax_unit_size", "GESTFIPS", "fpl_proj_mkt", "mkt_sub_adj"), names(mem)), with = FALSE]
   ret[, `:=`(fpl = mem$pe_aca_magi_fpl_pct, magi = mem$pe_aca_magi_2026)]; project_ptc_income(ret, prm)
-  mem[, `:=`(fpl_ret = ret$fpl_proj, magi_ret = ret$magi_proj)]
+  mem[, `:=`(fpl_ret = ret$fpl_proj, magi_ret = ret$magi_proj, rep_ret = ret$ptc_reporter %in% TRUE)]
+  # Projected income is on the Marketplace enrollee's row only. It applies to everyone on that return, and so does having reported a credit.
+  mem[, src_ret := if ("fpl_proj_mkt" %in% names(mem)) rep_ret + !is.na(fpl_proj_mkt) else as.numeric(rep_ret)]
+  mem[, `:=`(fpl_ret = fpl_ret[which.max(src_ret)], magi_ret = magi_ret[which.max(src_ret)], rep_ret = any(rep_ret)), by = tu_id]
+  mem[, src_ret := NULL]
   # fixed baseline projected FPL stamped before any offer-drop wage pass-through,
   # so beta(age, fpl) stays strictly invariant across with-offer and without-offer states.
   hiu[, fpl_proj_base := fpl_proj]

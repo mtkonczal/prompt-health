@@ -85,7 +85,7 @@ mand_attach_families <- function(hiu, mem, r, shared = NULL) {
     put(paste0("mand_shared_", j), mem$tu_id[i] %in% shared)
     # What a return's own bronze plan and credit depend on. Bronze is the test only for people with no job offer, so offers play no part here.
     put(paste0("mand_fpl_", j), z(mem$fpl_ret)); put(paste0("mand_mret_", j), z(mem$magi_ret))
-    el <- mem$on_plan & !(mem$ptc_barred %in% TRUE) & (mem$fpl_ret >= 100 | hiu$ptc_reporter[mem$h] %in% TRUE)
+    el <- mem$on_plan & !(mem$ptc_barred %in% TRUE) & (mem$fpl_ret >= 100 | mem$rep_ret)
     put(paste0("mand_on_", j), c(rowsum(mem$rate_w * mem$on_plan * (k == j), mem$h, reorder = TRUE))); put(paste0("mand_el_", j), c(rowsum(mem$rate_w * el * (k == j), mem$h, reorder = TRUE)))
     for (o in 1:2) { pid <- hiu[[paste0("pid", o)]]; put(paste0("mand_o", o, "_", j), (if (is.null(pid)) TRUE else mem$tu_id[match(pid, mem$pid)] == mem$tu_id[i]) %in% TRUE) }
   }

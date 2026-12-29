@@ -32,7 +32,7 @@ ok(all(V[1:3, ] == 0) && V[4, "UN"] < 0 && abs(V[4, "UN"] - cm_beta_single(d, pr
 ok(identical(cm_utility_cost(list(C = C)), C) && identical(mand_dep_utility(C, d, pr, list(C = C)), C), "no mandate: nothing changes")
 
 # ---- families: who is uninsured in each alternative ----
-mem <- data.table(h = 1L, tu_id = 7, pid = 1:4, rate_w = 1, ptc_barred = FALSE, fpl_ret = 180, magi_ret = 60000, A_AGE = c(40, 38, 10, 5), pub = c(FALSE, FALSE, FALSE, TRUE), lawful = TRUE, lawful_present = TRUE, is_o1 = c(TRUE, FALSE, FALSE, FALSE), is_o2 = c(FALSE, TRUE, FALSE, FALSE),
+mem <- data.table(h = 1L, tu_id = 7, pid = 1:4, rate_w = 1, ptc_barred = FALSE, rep_ret = FALSE, fpl_ret = 180, magi_ret = 60000, A_AGE = c(40, 38, 10, 5), pub = c(FALSE, FALSE, FALSE, TRUE), lawful = TRUE, lawful_present = TRUE, is_o1 = c(TRUE, FALSE, FALSE, FALSE), is_o2 = c(FALSE, TRUE, FALSE, FALSE),
                   on_plan = c(TRUE, TRUE, TRUE, FALSE), off_plan = c(TRUE, TRUE, TRUE, FALSE), pe_filing_status = "JOINT", pe_aca_magi_2026 = 60000, pe_aca_magi_fpl_pct = 180, GESTFIPS = 48, medicaid_chip_elig_hisim = c(FALSE, FALSE, FALSE, TRUE))
 hu <- data.table(h = 1L, base21 = 9999, ptc_reporter = FALSE, pid1 = 1L, pid2 = 2L, offer1 = TRUE, offer2 = TRUE, esi_ee_s1 = 1000, esi_ee_s2 = 1000, esi_ee_f1 = 4000, esi_ee_f2 = 4500)
 sc <- c(applicable_pct_schedules()$current_law_2026, s1)
@@ -45,7 +45,7 @@ ok(TRUE, "family penalty matches the uninsured members in every alternative")
 
 # ---- one payment per tax return ----
 # Two unmarried parents with separate returns: each owes on their own income.
-two <- copy(mem)[1:2]; two[, `:=`(tu_id = c(7, 8), pe_filing_status = "SINGLE", pe_aca_magi_2026 = c(20000, 90000), magi_ret = c(20000, 90000), fpl_ret = c(128, 575), is_o1 = FALSE, is_o2 = FALSE)]
+two <- copy(mem)[1:2]; two[, `:=`(tu_id = c(7, 8), pe_filing_status = "SINGLE", pe_aca_magi_2026 = c(20000, 90000), magi_ret = c(20000, 90000), rep_ret = FALSE, fpl_ret = c(128, 575), is_o1 = FALSE, is_o2 = FALSE)]
 h2 <- data.table(h = 1L, base21 = 6000, ptc_reporter = FALSE, pid1 = NA_integer_, pid2 = NA_integer_, offer1 = FALSE, offer2 = FALSE, esi_ee_s1 = 0, esi_ee_s2 = 0, esi_ee_f1 = 0, esi_ee_f2 = 0)
 mand_attach_families(h2, two, r, shared = 8); f2 <- mand_pen_families(h2, pr2, sc, 0.8)
 ok(near(f2$pen[1, "UN"], 895 + 0.025 * (90000 - 16100)), "two returns in one family each owe on their own income")
