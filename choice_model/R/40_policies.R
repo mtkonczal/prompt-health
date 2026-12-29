@@ -175,9 +175,9 @@ medikids_offsets <- function(bc, max_age, band) {
   esi <- list(data.table::data.table(age = d$A_AGE, ok = !d$elig_mcd, w = d$wgt * e$sP[, "ESI"], v = tax(1, 0, mt$s, wa$s)))
   for (a in setdiff(fm_alts, c("UN", "PUB", mk, "oB", "oS", "oG"))) {
     on <- fm_member_type(a, fm_member_cover(mem, a)) == "ESI"; go <- on & young; n <- agg(on); y <- agg(go); two <- grepl("2", a) && !grepl("12", a)
-    v <- if (a %in% c("S12", "SPO12")) y * tax(1, 0, mt$h, wa$h)                                # each worker holds a single plan
-         else tax(n + hu$n_hc_esi_dep * !startsWith(a, "S"), n - y + hu$n_hc_esi_dep * (!startsWith(a, "S") & n > y), if (two) mt$h2 else mt$h, if (two) wa$h2 else wa$h)
-    esi[[length(esi) + 1L]] <- data.table::data.table(age = mem$A_AGE, ok = go, w = mem$wgt * e$fP[mem$h, a], v = ifelse(go, v[mem$h] / pmax(y[mem$h], 1), 0))
+    v <- if (a %in% c("S12", "SPO12")) ifelse(mem$is_o2, tax(1, 0, mt$h2, wa$h2)[mem$h], tax(1, 0, mt$h, wa$h)[mem$h])   # each worker holds a single plan, taxed at their own rate
+         else (tax(n + hu$n_hc_esi_dep * !startsWith(a, "S"), n - y + hu$n_hc_esi_dep * (!startsWith(a, "S") & n > y), if (two) mt$h2 else mt$h, if (two) wa$h2 else wa$h) / pmax(y, 1))[mem$h]
+    esi[[length(esi) + 1L]] <- data.table::data.table(age = mem$A_AGE, ok = go, w = mem$wgt * e$fP[mem$h, a], v = ifelse(go, v, 0))
   }
   list(credit = mean_by(one), tax = mean_by(esi))
 }
@@ -185,7 +185,7 @@ policy_medikids <- function(bc, employers, case = "main", max_age = 25) {
   if (employers != "fixed") stop("MediKids runs with employers fixed only.", call. = FALSE)
   if (!is.numeric(max_age) || length(max_age) != 1L || is.na(max_age) || max_age < 0 || max_age > 25) stop("max_age must be between 0 and 25.", call. = FALSE)
   if (!case %in% names(MEDIKIDS_CASES)) stop("case must be low, main or high.", call. = FALSE)
-  a <- MEDIKIDS_CASES[[case]]; p <- data.table::as.data.table(readRDS(bc$p_file)); young <- function(x) data.table::fifelse(x < 19, "0-18", "19-25")
+  a <- MEDIKIDS_CASES[[case]]; p <- data.table::as.data.table(p2_person_file(bc)); young <- function(x) data.table::fifelse(x < 19, "0-18", "19-25")
   back <- medikids_offsets(bc, max_age, young)
   k <- p[A_AGE <= max_age & !(medicaid_chip_elig_hisim %in% TRUE)]
   k[, src := data.table::fcase(cov_esi_adj == 1, "employer", cov_medicaid_adj == 1 | cov_medicare_adj == 1 | cov_other_adj == 1, "other",
