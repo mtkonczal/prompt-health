@@ -58,7 +58,7 @@ If you were given the population files, or the download isn't available, add `--
 
 That score should say 3.07 million more people insured, at $42.1 billion, the first row of the results above. [Sample results](docs/sample_results.md) has the others, with run times. [Adding a policy](docs/add_a_policy.md) shows how to write your own.
 
-Run at most two model processes at once on a 16 GB machine.
+Run one model process at a time on a 16 GB machine. Each needs about 8 GB.
 
 **Using an AI assistant?** Open this folder in it and ask. It will read `AGENTS.md` for the rules and the known traps.
 

@@ -47,7 +47,7 @@ If the download fails, ask the user whether they have the files, and add `--from
 ## Running it
 
 - Work from the top folder. Start every R command with `OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1`.
-- Run at most two model processes at once on a 16 GB machine.
+- Run one model process at a time on a 16 GB machine. Each needs about 8 GB.
 - Never edit an R script while it runs.
 - Don't edit `base_file/R/06_taxes_eligibility.R` unless you mean to. Even a changed comment restarts a 35-minute PolicyEngine run.
 - Don't run R inside `references/code_releases/github/`. Its startup file installs packages there.

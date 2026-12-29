@@ -14,8 +14,8 @@ say(is.null(attr(small, "status")), "population files, checked against their SHA
 
 mem <- tryCatch(as.numeric(if (Sys.info()[["sysname"]] == "Darwin") system2("sysctl", c("-n", "hw.memsize"), stdout = TRUE) else
   sub("\\D*(\\d+).*", "\\1", grep("^MemTotal", readLines("/proc/meminfo"), value = TRUE))) * (if (Sys.info()[["sysname"]] == "Darwin") 1 else 1024) / 1e9, error = function(e) NA_real_, warning = function(w) NA_real_)
-if (is.na(mem)) cat("?       Couldn't read this computer's memory. Scoring needs about 5 GB free.\n") else
-  say(mem >= 8, sprintf("%.0f GB of memory: run %d at a time", mem, max(1L, min(4L, as.integer(mem %/% 8)))), sprintf("%.0f GB of memory is too little. Scoring needs about 5 GB free.", mem))
+if (is.na(mem)) cat("?       Couldn't read this computer's memory. Scoring needs about 8 GB free.\n") else
+  say(mem >= 12, sprintf("%.0f GB of memory: run %d at a time", mem, max(1L, min(4L, as.integer(mem %/% 9)))), sprintf("%.0f GB of memory is too little. Scoring needs about 8 GB free.", mem))
 
 optional <- c(readxl = "rebuilding the population files", haven = "rebuilding the population files", dplyr = "comparisons/cbo_todays_premiums.R",
   tidyr = "comparisons/cbo_todays_premiums.R", readr = "comparisons/cbo_todays_premiums.R", knitr = "comparisons/cbo_todays_premiums.R", fixest = "diagnosis/offer_test_power.R"); lack <- names(optional)[!vapply(names(optional), requireNamespace, NA, quietly = TRUE)]

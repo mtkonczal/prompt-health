@@ -129,7 +129,7 @@ if (any(d$state == "wrong")) stop(paste(vapply(which(d$state == "wrong"), functi
 
 cat("\n", if (nrow(todo)) sprintf("To %s: %d files, %s.", if (length(from)) paste("copy from", from) else "download", nrow(todo), mb(sum(todo$bytes))) else "Every file is already here.", "\n", sep = "")
 if (nrow(todo)) cat(paste0("  ", todo$what, " (", todo$publisher, ")", collapse = "\n"), "\n", sep = "")
-cat(if (set == "small") "Scoring one policy then takes 2 to 5 minutes and 5 to 7 GB of memory.\n" else if (set == "census") "Space on disk: about 450 MB.\n" else
+cat(if (set == "small") "Scoring one policy then takes 3 to 7 minutes and about 8 GB of memory.\n" else if (set == "census") "Space on disk: about 450 MB.\n" else
   "Space on disk: about 5 GB, including Python and PolicyEngine. The build takes about half an hour on a recent laptop, mostly PolicyEngine, and about 5 GB of memory.\n")
 if (!"--yes" %in% args && (nrow(todo) || building)) {
   cat("Go ahead? [y/N] "); a <- readLines(file("stdin"), 1L)
