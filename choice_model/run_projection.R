@@ -92,6 +92,13 @@ if (persist_on && (!identical(as.integer(diff(years)), rep(1L, length(years) - 1
                    length(intersect(scen, c("s3385_offers", "grid_low", "grid_mid", "po_offers", "po_enh_offers")))))
   stop("--employers=gradual needs consecutive years, and perm_offers is the only offer scenario it can score.", call. = FALSE)
 if (persist_on && years[1] != 2026L) message("WARNING: --employers=gradual treats ", years[1], " as the policy's first year, so employers have only begun to respond. To score a policy that starts in 2026, run from 2026.")
+align_groups <- strsplit(opt("align", "MCD,MKT"), ",")[[1]]   # --align (aligned mode): which groups get year constants; single groups isolate each constant's effect
+if (!length(align_groups) || !all(align_groups %in% c("MCD", "MKT", "ESI", "OFF"))) stop("--align takes MCD, MKT, ESI and OFF, separated by commas.", call. = FALSE)
+if (length(po_start) != 1L || is.na(po_start)) stop("--po_start must be a year.", call. = FALSE)
+if (length(po_args) || any(grepl("^po", scen))) {
+  if (any(grepl("^po", scen)) && !isTRUE(prm$silver_load)) stop("po scenarios need silver_load.", call. = FALSE)
+  for (y in unique(c(po_start, years[years >= po_start]))) do.call(po_config, c(po_args, list(years_since = y - po_start)))   # stops on a bad value
+}
 old <- Filter(file.exists, c(fn, pfile)); if (length(old) && !all(file.remove(old))) stop("Couldn't replace ", fn, call. = FALSE)   # only once every option has been checked
 prog("employers %s; settings changed: %s", employers, paste(names(set_ov), vapply(set_ov, paste, "", collapse = ";"), sep = "=", collapse = ", "))
 format_kappa <- function(mode) {
@@ -129,10 +136,6 @@ prog("2026 base: R0 %.4f; modeled + held under 65: ESI %.2f MCD %.2f MKT %.2f OF
      tot26[["ESI"]], tot26[["MCD"]], tot26[["MKT"]], tot26[["OFF"]], tot26[["UN"]])
 
 groups <- c("ESI", "MCD", "MKT", "OFF", "UN")
-# --align (aligned mode): which groups get year constants; default MCD,MKT.
-# Single groups isolate each constant's effect.
-align_groups <- strsplit(opt("align", "MCD,MKT"), ",")[[1]]
-stopifnot(all(align_groups %in% c("MCD", "MKT", "ESI", "OFF")))
 rows <- function(yr, scenario, tot, extra) {
   data.table(year = yr, mode = mode, scenario = scenario,
              measure = c(paste0("level_", groups), names(extra)), value = c(unname(tot[groups]), unname(unlist(extra))))

@@ -36,7 +36,7 @@ Work requirements and the CHOICE Act barely move. Medicare for America costs abo
 
 Cleanup after a full code review. No results changed. The review also found errors that do affect scores; they were listed as problems 13 to 17 in that version's [Results and known problems](docs/results_and_known_problems.md), and the next two versions fix them.
 
-- **Bad inputs stop the run.** Before, a mistyped year or option could be ignored, run as code, or appended to an old output file. Settings, prices, offers and choice probabilities are checked too.
+- **Bad inputs stop the run.** Before, a mistyped year or option could be ignored, run as code, or appended to an old output file. Settings, prices, offers and choice probabilities are checked too. Every option is checked before `--overwrite` removes an earlier projection.
 - **Solvers say when they fail.** The buy-in reports whether employer offers settled, and calibration prints its largest miss in each group.
 - **The fast tests run on GitHub for every change.** New tests cover bad inputs, the frozen 2027 forecasts and state CHIP shares. Budget lines must now add up to the total within a dollar.
 - **Rebuilding the population files takes longer the first time.** The PolicyEngine cache now checks everything PolicyEngine depends on, so results saved by earlier versions won't be reused. That run takes about 35 minutes. The health spending models are also refit.
