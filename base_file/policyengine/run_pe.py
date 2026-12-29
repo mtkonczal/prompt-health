@@ -32,6 +32,9 @@ import numpy as np
 import pandas as pd
 from policyengine_core.data import Dataset
 from policyengine_us import Microsimulation
+from policyengine_us.variables.gov.states.tax.payroll.employee_state_payroll_tax import (
+    EMPLOYEE_STATE_PAYROLL_TAX_COMPONENTS,
+)
 
 TAX_YEAR = 2025
 COV_YEAR = 2026
@@ -211,10 +214,14 @@ def tax_outputs(sim):
     # state payroll taxes (disability insurance, paid leave) in the states that have them.
     o["pe_employee_payroll_tax_tu"] = calc(sim, "employee_payroll_tax", y)
     o["pe_state_payroll_tax_tu"] = calc(sim, "employee_state_payroll_tax", y)
+    # Each worker's own state payroll taxes, and the unit's Additional Medicare Tax (head and spouse only).
+    o["pe_state_payroll_tax_person"] = sum(calc(sim, v, y) for v in EMPLOYEE_STATE_PAYROLL_TAX_COMPONENTS)
+    o["pe_additional_medicare_tax_tu"] = calc(sim, "additional_medicare_tax", y)
     o["pe_employee_payroll_tax_person"] = calc(sim, "employee_social_security_tax", y, ) + calc(
         sim, "employee_medicare_tax", y
     )
     o["pe_self_employment_tax_person"] = calc(sim, "self_employment_tax", y)
+    o["pe_taxable_self_employment"] = calc(sim, "taxable_self_employment_income", y)
     return o
 
 
@@ -252,10 +259,11 @@ def run_in_parts(df, args):
     """Run this script on separate sets of households at the same time and join the
     results in input order. Households don't affect each other, so the answers are
     the same as in a single run."""
-    part = pd.factorize(df.household_id)[0] % args.jobs
+    jobs = min(args.jobs, df.household_id.nunique())
+    part = pd.factorize(df.household_id)[0] % jobs
     with tempfile.TemporaryDirectory() as tmp:
         runs = []
-        for i in range(args.jobs):
+        for i in range(jobs):
             src, dst = f"{tmp}/in_{i}.csv", f"{tmp}/out_{i}.csv"
             df[part == i].to_csv(src, index=False)
             cmd = [sys.executable, sys.argv[0], "--input", src, "--output", dst] + ["--no-mtr"] * args.no_mtr
@@ -296,7 +304,7 @@ def main():
     if ((roles.heads != 1) | (roles.spouses > 1)).any():
         sys.exit("tax units must have exactly one HEAD and at most one SPOUSE")
 
-    if args.jobs > 1:
+    if args.jobs > 1 and df.household_id.nunique() > 1:
         run_in_parts(df, args)
         log(f"wrote {args.output} ({len(df):,} rows) in {time.time() - t0:.0f}s total")
         return

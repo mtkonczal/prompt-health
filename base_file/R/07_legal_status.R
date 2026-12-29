@@ -88,17 +88,21 @@ add_legal_status <- function(p, root, seed = 731L, survey_year = 2026L, verbose 
   d[, legal_status_final := data.table::fifelse(legal_status == 1L, 1L, data.table::fifelse(u_status < p_lawful, 2L, 3L))]
   # People who report being naturalized citizens stay citizens, in every survey year. DEPARTURE from CBO, whose raking can
   # draw some of them as unlawfully present. The lawful total ends up above the OHSS control by the number kept.
+  # They stay in the raking pool, as in CBO's method, so they still absorb part of the OHSS lawful total.
   kept <- d$citizen == 4 & d$legal_status_final == 3L
   say("  Naturalized citizens kept as citizens: %.3f million (%d records)", sum(d$w[kept]) / 1e6, sum(kept))
-  d[kept, `:=`(legal_status_final = 2L, p_lawful = 1)]
+  d[kept, legal_status_final := 2L]
+  d[citizen == 4, p_lawful := 1]
   d[, legal_status_method := data.table::fcase(
     kept, "reported_citizenship",
     legal_status == 1L, "native",
     legal_status == 2L & cbo_case == "tagged, deflated", "tagged_deflated",
     legal_status == 2L, "tagged",
     default = "assigned")]
-  d[, legal_reason := data.table::fifelse(legal_status == 2L, reason_legal,
-                                          data.table::fifelse(legal_status == 3L & p_lawful > 0, 16L, NA_integer_))]
+  d[, legal_reason := data.table::fcase(legal_status == 2L, reason_legal,
+                                        legal_status == 3L & citizen == 4, 1L,
+                                        legal_status == 3L & p_lawful > 0, 16L,
+                                        default = NA_integer_)]
   say("  Not lawfully present (OFN): %.2f million expected from probabilities, %.2f million drawn (%.2f million under 65)",
       d[, sum(w * (1 - p_lawful))] / 1e6, d[legal_status_final == 3L, sum(w)] / 1e6, d[legal_status_final == 3L & age < 65, sum(w)] / 1e6)
 

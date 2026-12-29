@@ -304,14 +304,17 @@ add_taxes_eligibility <- function(p, root, raw_dir = NULL,
   # charged to the HIU of the unit's head.
   r <- merge(x[, .(pid, tu_id, hiu_id, tax_unit_role, PTOTVAL)], res, by = "pid", sort = FALSE)
   r[, unit_tax := data.table::fifelse(tax_unit_role == "HEAD", pe_fed_income_tax + pe_state_income_tax, 0)]
-  # The person-level payroll tax is FICA only. The rest of the unit's payroll tax (the Additional Medicare Tax and state payroll taxes) is split
-  # by wages, or charged to the head when nobody in the unit has wages.
-  r[, other_payroll := pmax(pe_employee_payroll_tax_tu - sum(pe_employee_payroll_tax_person), 0), by = tu_id]
-  r[, wage_share := if (sum(pe_wages) > 0) pe_wages / sum(pe_wages) else as.numeric(tax_unit_role == "HEAD"), by = tu_id]
-  r[, person_tax := pe_employee_payroll_tax_person + pe_self_employment_tax_person + other_payroll * wage_share]
+  # Each worker owes their own FICA, state payroll taxes and self-employment tax. The Additional Medicare Tax is on the head's and spouse's combined
+  # earnings, so it is split between them by earnings.
+  r[, amt_base := (tax_unit_role %in% c("HEAD", "SPOUSE")) * (pmax(pe_wages, 0) + pmax(pe_taxable_self_employment, 0))]
+  r[, amt_share := if (sum(amt_base) > 0) amt_base / sum(amt_base) else as.numeric(tax_unit_role == "HEAD"), by = tu_id]
+  r[, person_tax := pe_employee_payroll_tax_person + pe_state_payroll_tax_person + pe_self_employment_tax_person + pe_additional_medicare_tax_tu * amt_share]
+  # The parts must add up to PolicyEngine's total for the return.
+  gap <- r[, .(d = sum(pe_employee_payroll_tax_person + pe_state_payroll_tax_person) + pe_additional_medicare_tax_tu[1] - pe_employee_payroll_tax_tu[1]), by = tu_id]
+  if (max(abs(gap$d)) > 1) stop(sprintf("Payroll taxes by person don't add up to the return's total (largest gap $%.2f).", max(abs(gap$d))), call. = FALSE)
   r[, pe_disposable_income_tu := sum(PTOTVAL) - sum(person_tax) - sum(unit_tax), by = tu_id]
   r[, pe_disposable_income_hiu := sum(PTOTVAL) - sum(person_tax) - sum(unit_tax), by = hiu_id]
-  r[, c("tu_id", "hiu_id", "tax_unit_role", "PTOTVAL", "unit_tax", "person_tax", "other_payroll", "wage_share") := NULL]
+  r[, c("tu_id", "hiu_id", "tax_unit_role", "PTOTVAL", "unit_tax", "person_tax", "amt_base", "amt_share") := NULL]
   r[, pe_immigration_status := x$immigration_status[match(pid, x$pid)]]
   r[, pe_immigration_source := imm$source]
   r[, pe_run_stamp := stamp]
