@@ -42,7 +42,8 @@ The population files are rebuilt, couples are charged the right premium when the
 **Employer plans**
 
 - **Couples pay the two-person premium when they choose coverage**, not the family one. About 17M people are affected. The same rule now covers credit eligibility, the mandate and the pay that follows a dropped plan.
-- **A worker whose employer starts offering a plan gives up the pay that covers it**, the mirror image of a dropped plan.
+- **A worker whose employer starts offering a plan gives up the pay that covers it**, the mirror image of a dropped plan. This is why the mandate now adds less employer coverage (+2.50M, not +2.74M): without it the gain would be 2.98M, at the same net cost.
+- **The mandate at half the penalty with employers responding now has a settled answer**, +2.68M insured and $2.4B.
 - **When a family's plan comes from someone the model holds constant**, the offer uses that person's firm, pay, tax return and survey weight. If the family leaves the plan, the budget keeps that person on it.
 - **The tax lost on a new plan is worked out from the lower pay**, which matters near the Social Security cap.
 
