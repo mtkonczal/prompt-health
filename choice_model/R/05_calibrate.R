@@ -97,7 +97,7 @@ cm_pool_cells <- function(fpl, age, n_full, n_fpl, prm, group = NULL) {
   }
   # A band's leftover cell can be too small once its larger age cells are taken out. It joins the largest age cell of its band that is big
   # enough, or "all" if there is none.
-  n_key <- c(tapply(ifelse(is.na(n_full), 0, n_full)[unique(full)], key[!duplicated(full)], sum))
+  n_cell <- unname(n_full[unique(full)]); n_key <- c(tapply(ifelse(is.na(n_cell), 0, n_cell), key[!duplicated(full)], sum))
   for (b in setdiff(names(n_key)[n_key < prm$min_cell_n], "all")) {
     sib <- n_key[startsWith(names(n_key), paste0(b, "|"))]
     key[key == b] <- if (length(sib) && max(sib) >= prm$min_cell_n) names(sib)[which.max(sib)] else "all"

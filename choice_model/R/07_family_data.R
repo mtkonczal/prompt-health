@@ -121,6 +121,13 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     hiu[, `:=`(fpl_proj_mkt = NA_real_, mkt_sub_adj = FALSE)]
     hiu[pj, on = "h", `:=`(fpl_proj_mkt = i.fpl_proj_mkt, mkt_sub_adj = i.mkt_sub_adj)]
   }
+  # The return behind each of the family's two incomes, so that pay restored to a worker goes on that worker's return only (cm_esi_pt_apply_hiu).
+  tu_of <- function(pids) mem$tu_id[match(pids, mem$pid)]; j <- head1[match(hiu$h, h), .(tu_id, tax_unit_size)]
+  hiu[, `:=`(tu_magi = j$tu_id, tu_proj = j$tu_id, size_proj = j$tax_unit_size, tu_o1 = ifelse(held_holder1, held_tu1, tu_of(pid1)), tu_o2 = tu_of(pid2))]
+  if ("fpl_proj_mkt" %in% names(mem)) {
+    pj <- mem[!is.na(fpl_proj_mkt), .(tu = tu_id[which.max(mkt_sub_adj %in% TRUE)], size = tax_unit_size[which.max(mkt_sub_adj %in% TRUE)]), by = h]
+    hiu[pj, on = "h", `:=`(tu_proj = i.tu, size_proj = i.size)]
+  }
   project_ptc_income(hiu, prm)
   # Each member's own tax-return income, by the same rule. A family's income above is its first head's return (ledger_bhp_people(), R/18_ledger.R).
   ret <- mem[, intersect(c("lawful_present", "NOW_MRKS", "tax_unit_size", "GESTFIPS", "fpl_proj_mkt", "mkt_sub_adj"), names(mem)), with = FALSE]

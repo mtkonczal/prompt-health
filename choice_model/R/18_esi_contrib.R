@@ -288,9 +288,13 @@ cm_esi_pt_hiu_w <- function(fam, prm, k) {
 cm_esi_pt_apply_hiu <- function(hiu, fam, prm, drop1, drop2) {
   w1 <- if (drop1) cm_esi_pt_hiu_w(fam, prm, 1) else 0
   w2 <- if (drop2) cm_esi_pt_hiu_w(fam, prm, 2) else 0
-  dw <- w1 + w2
+  # The pay is on the worker's own tax return. It raises the family's credit income only if that income comes from the same return, and always
+  # raises the family's disposable income. (Tables without the return IDs are one-return families.)
+  on <- function(w, tu, ret) if (is.null(hiu[[tu]])) w else w * (hiu[[tu]] == hiu[[ret]]) %in% TRUE
+  dw <- on(w1, "tu_o1", "tu_magi") + on(w2, "tu_o2", "tu_magi"); dp <- on(w1, "tu_o1", "tu_proj") + on(w2, "tu_o2", "tu_proj")
   pl <- poverty_line(hiu$tax_unit_size, hiu$GESTFIPS, prm$pov_scale, prm$pov_guideline_year)
-  hiu[, `:=`(magi = magi + dw, magi_proj = magi_proj + dw, fpl = fpl + 100 * dw / pl, fpl_proj = fpl_proj + 100 * dw / pl,
+  plp <- if (is.null(hiu$size_proj)) pl else poverty_line(hiu$size_proj, hiu$GESTFIPS, prm$pov_scale, prm$pov_guideline_year)
+  hiu[, `:=`(magi = magi + dw, magi_proj = magi_proj + dp, fpl = fpl + 100 * dw / pl, fpl_proj = fpl_proj + 100 * dp / plp,
              income = income + w1 * (1 - mtr1) + w2 * (1 - mtr2))]
   invisible(hiu)
 }

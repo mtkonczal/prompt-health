@@ -99,8 +99,8 @@ add_legal_status <- function(p, root, seed = 731L, survey_year = 2026L, verbose 
     legal_status == 2L & cbo_case == "tagged, deflated", "tagged_deflated",
     legal_status == 2L, "tagged",
     default = "assigned")]
-  d[, legal_reason := data.table::fcase(legal_status == 2L, reason_legal,
-                                        legal_status == 3L & citizen == 4, 1L,
+  d[, legal_reason := data.table::fcase(citizen == 4, 1L,
+                                        legal_status == 2L, reason_legal,
                                         legal_status == 3L & p_lawful > 0, 16L,
                                         default = NA_integer_)]
   say("  Not lawfully present (OFN): %.2f million expected from probabilities, %.2f million drawn (%.2f million under 65)",

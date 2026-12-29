@@ -40,4 +40,8 @@ stopifnot(near(cm_esi_cost_fam(1, 1, data.table(n_hc_on_plan = 0, esi_ee_s1 = 10
 kid <- copy(one)[, `:=`(n_mod = 1, n_off = 1, offer_imputed = TRUE, held_holder1 = TRUE, held_wage1 = 200000, n_hc_on_plan = 1, gain_wage1 = NA_real_, gain_wage2 = NA_real_)]
 kid_mem <- data.table(h = 1L, pid = 1, cov_esi_adj = 1, policyholder = FALSE, pe_wages = 0, WSAL_VAL = 0)
 stopifnot(near(fm_esi_costs(kid, p1)[, c("EF1", "S1")], 0.8 * 7000 * p1$esi_ee1_contrib_ratio), near(cm_esi_pt_hiu_w(list(hiu = kid, mem = kid_mem), p1, 1), er2 / 1.0145))
+# Pay restored after the plan is dropped goes on the worker's own return: a separate filer's pay leaves the family's credit income alone.
+ret <- function(tu) { v <- copy(kid)[, `:=`(magi = 30000, magi_proj = 30000, fpl = 150, fpl_proj = 150, income = 28000, tax_unit_size = 1, size_proj = 1, GESTFIPS = 6, tu_magi = 1, tu_proj = 1, tu_o1 = tu, tu_o2 = NA_real_)]
+  cm_esi_pt_apply_hiu(v, list(hiu = kid, mem = kid_mem), p1, TRUE, FALSE); v }
+stopifnot(near(ret(1)$magi, 30000 + er2 / 1.0145), near(ret(2)$magi, 30000), near(ret(2)$fpl_proj, 150), near(ret(2)$income, 28000 + 0.8 * er2 / 1.0145), near(ret(1)$income, ret(2)$income))
 cat("PASS: two-person premiums and the pay given up for a new offer\n")

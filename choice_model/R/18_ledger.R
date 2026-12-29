@@ -620,8 +620,8 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
       ty <- fm_member_type(a, fm_member_cover(mem, a)); n_a <- numeric(nh)
       agg <- rowsum(as.numeric(ty == "ESI"), mem$h); n_a[as.integer(rownames(agg))] <- agg[, 1]
       lives <- n_a + held * (n_a > 0)
-      pba <- fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * tot1 else ledger_esi_base(lives, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
-      pwa <- fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * worker_premium(1) else worker_premium(lives))
+      pba <- fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * (if (grepl("2", a)) tot1 else tot1_h) else ledger_esi_base(lives, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
+      pwa <- fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * (if (grepl("2", a)) worker_premium(1) else ee1_h) else worker_premium(lives))
       pb <- pb + pba; pw <- pw + pwa
       if (isTRUE(holder2_mtr) && !isTRUE(prorate)) {
         if (a %in% c("S2", "SPO2", "SM2B", "SM2S", "SM2G", "EF2", "EPO2", "ECD2")) { pb2 <- pb2 + pba; pw2 <- pw2 + pwa }
