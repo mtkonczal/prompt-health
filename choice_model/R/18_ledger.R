@@ -155,10 +155,13 @@ ledger_liability <- function(S, F, once = FALSE) {
   if (!all(need %in% names(S$d)) || !all(need %in% names(F$fam$mem))) stop("ledger_liability: person-file columns missing: ", paste(need, collapse = ", "), call. = FALSE)
   ls <- S$d$pe_fed_income_tax_before_refundable
   m <- F$fam$mem
-  if (isTRUE(once)) {      # members of credit-eligible units split their tax unit's liability equally; with no eligible unit, all members do
+  if (isTRUE(once)) {      # credit-eligible units split their tax unit's liability equally; with no eligible unit, all its units do
     if (anyDuplicated(S$d$pid)) stop("ledger_liability: ledger_liab_once needs one row per single.", call. = FALSE)
     el <- c(S$d$ptc_base_elig %in% TRUE, stats::ave(as.numeric(m$ptc_elig_m %in% TRUE), m$h, FUN = max) > 0); tu <- c(S$d$tu_id, m$tu_id)
-    n_el <- stats::ave(as.numeric(el), tu, FUN = sum); sh <- ifelse(n_el > 0, el / pmax(n_el, 1), 1 / stats::ave(rep(1, length(tu)), tu, FUN = sum))
+    # Each unit on the return counts once, however many people it has: split by unit, then among the unit's people on the return.
+    unit <- c(-seq_len(nrow(S$d)), m$h); first <- !duplicated(data.frame(tu, unit)); rows <- stats::ave(rep(1, length(tu)), tu, unit, FUN = sum)
+    n_el <- stats::ave(as.numeric(el & first), tu, FUN = sum)
+    sh <- ifelse(n_el > 0, el / pmax(n_el, 1), 1 / stats::ave(as.numeric(first), tu, FUN = sum)) / rows
     z <- function(x) ifelse(is.na(x), 0, x)
     n_s <- length(ls); lh <- numeric(nrow(F$fam$hiu)); agg <- rowsum(z(m$pe_fed_income_tax_before_refundable) * sh[n_s + seq_len(nrow(m))], m$h)
     lh[as.integer(rownames(agg))] <- agg[, 1]
