@@ -85,8 +85,11 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   # Observed employer coverage with no head offer (usually a held-constant member's job, such as a spouse's; rarely a child's own job):
   # give the HIU an imputed first offer at the first head's tax rate so the
   # observed choice is in the choice set. Counted and reported.
+  # The tax rate is that member's own when they hold the plan, because the first head modeled here can be a child.
+  hold <- hc[cov_esi_adj == 1 & NOW_OWNGRP == 1][order(hiu_id, -A_AGE, pid)][!duplicated(hiu_id)]
+  hc_mtr <- stats::setNames(pmin(pmax(data.table::fcoalesce(hold$pe_fed_payroll_mtr_wages, 0), 0), 0.5), hold$hiu_id)
   hiu[, offer_imputed := has_esi & !offer1]
-  hiu[offer_imputed == TRUE, `:=`(offer1 = TRUE, mtr1 = head1$mtr[match(h, head1$h)], pid1 = head1$pid[match(h, head1$h)])]
+  hiu[offer_imputed == TRUE, `:=`(offer1 = TRUE, mtr1 = data.table::fcoalesce(hc_mtr[match(hiu_id, names(hc_mtr))], head1$mtr[match(h, head1$h)]), pid1 = head1$pid[match(h, head1$h)])]
   # T2b (esi_contrib_mode != "flat"): per-offer worker and employer premium from each offer holder's own firm size, single and family tier.
   if (!cm_esi_is_flat(prm)) cm_esi_attach_hiu(hiu, mem, prm, u_of)
   # Members held constant (a spouse of 65 or older, say) who are covered as dependents on a plan held inside the unit. They aren't in mem, but
