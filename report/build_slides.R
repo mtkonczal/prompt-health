@@ -9,8 +9,8 @@ usd <- function(x) paste0("$", n1(x, 0))
 
 # ---- Saved results ----
 ea <- rd("choice_model/tests/expected_answers.csv")[case == "credits_permanent"]; v <- function(m) { x <- ea[measure == m]$value; stopifnot(length(x) == 1); x }
-yr <- rd("results/v041/permanent_credits_2026_2036.csv"); gr <- rd("results/v041/permanent_credits_gradual_2026_2036.csv")[year %between% c(2027, 2035)]; ten <- yr[year %between% c(2027, 2036)]; fy <- yr[year %between% c(2027, 2035)]
-c6f <- "results/v041/cbo_60437_comparison.csv"; c6 <- rd(if (file.exists(c6f)) c6f else "results/v0315_stage4/cbo_60437_comparison.csv"); mo <- rd("results/v0315_stage3/moments_b100.csv")[at == "refit"]; of <- rd("results/v0315_stage3/offers_b100.csv")
+yr <- rd("results/v043/permanent_credits_2026_2036.csv"); gr <- rd("results/v043/permanent_credits_gradual_2026_2036.csv")[year %between% c(2027, 2035)]; ten <- yr[year %between% c(2027, 2036)]; fy <- yr[year %between% c(2027, 2035)]
+c6f <- "results/v043/cbo_60437_comparison.csv"; c6 <- rd(if (file.exists(c6f)) c6f else "results/v0315_stage4/cbo_60437_comparison.csv"); mo <- rd("results/v0315_stage3/moments_b100.csv")[at == "refit"]; of <- rd("results/v0315_stage3/offers_b100.csv")
 bt <- rd("results/v0315_stage3/backcast_comparison.csv"); hh <- rd("report/household_examples.csv")
 stopifnot(nrow(ten) == 10, nrow(fy) == 9, nrow(mo) == 9, nrow(of) == 3, nrow(hh) == 3)
 

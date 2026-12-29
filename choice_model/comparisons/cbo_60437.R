@@ -1,7 +1,7 @@
 # cbo_60437.R: permanent credits beside CBO's June 2024 letter (publication 60437), which splits added credit cost by enrollee type.
 # CBO: averages over 2025-2034, June 2024 baseline. Model: calendar 2027-2036. Reads saved tables; runs no model.
 #   Rscript choice_model/comparisons/cbo_60437.R
-suppressPackageStartupMessages(library(data.table)); D <- "results/v041/"   # results/v0315_stage4/ is a frozen record
+suppressPackageStartupMessages(library(data.table)); D <- "results/v043/"   # results/v0315_stage4/ is a frozen record
 # The 2026 credit split comes from credit_cost_split.R; until that is rerun, the saved v0.3.15 split is read.
 sp <- paste0(D, "credit_cost_split_2026.csv"); if (!file.exists(sp)) sp <- "results/v0315_stage4/credit_cost_split_2026.csv"
 full <- fread(paste0(D, "permanent_credits_2026_2036.csv"))[year >= 2027]; grad <- fread(paste0(D, "permanent_credits_gradual_2026_2036.csv"))[year >= 2027]

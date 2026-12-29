@@ -12,21 +12,21 @@ tbl <- function(head, rows, num = 2:length(head)) paste0("<div class='scroll'><t
 # ---- Results ----
 # Where the numbers come from, by vintage:
 #   choice_model/tests/expected_answers.csv   one-year scores, current version
-#   results/v041/                             ten-year paths and public options, 0.4.1
-#   results/policies/                         Medicare for America and the MediKids range, 0.4.0
+#   results/v043/                             ten-year paths and public options, 0.4.3
+#   results/policies/                         Medicare for America and the MediKids range, 0.4.3
 #   results/v0315_stage3/                     backcasts, 0.3.15
 #   results/v040_corrected_checks/            silver-loading backcast, corrected December 25, 2026
 # The checks below stop the build if a saved table no longer agrees with the current one-year scores.
 s3 <- dcast(rd("choice_model/tests/expected_answers.csv")[measure %in% c("insured_m", "employer_m", "net_federal_b")], case ~ measure, value.var = "value")   # one-year scores, kept current by the tests
-g <- rd("results/v041/generic_to_choice.csv")
+g <- rd("results/v043/generic_to_choice.csv")
 g[, step := offers]; g <- g[policy %in% c("generic", "choice") & grepl("lambda 0.25", version)]
-all <- rd("results/policies/all.csv"); m5 <- rd("results/policies/m4a_stage5_cases.csv"); s1 <- rd("results/policies/m4a_stage1_people.csv"); av <- rd("results/policies/m4a_stage6_avalere.csv"); sens <- rd("results/policies/m4a_stage5_sensitivity.csv")
-full <- rd("results/v041/permanent_credits_2026_2036.csv")[year %between% c(2027, 2035)]; grad <- rd("results/v041/permanent_credits_gradual_2026_2036.csv")[year %between% c(2027, 2035)]
+all <- rd("results/policies/medikids.csv"); m5 <- rd("results/policies/m4a_stage5_cases.csv"); s1 <- rd("results/policies/m4a_stage1_people.csv"); av <- rd("results/policies/m4a_stage6_avalere.csv"); sens <- rd("results/policies/m4a_stage5_sensitivity.csv")
+full <- rd("results/v043/permanent_credits_2026_2036.csv")[year %between% c(2027, 2035)]; grad <- rd("results/v043/permanent_credits_gradual_2026_2036.csv")[year %between% c(2027, 2035)]
 bt <- rd("results/v0315_stage3/backcast_comparison.csv"); sl <- rd("results/v040_corrected_checks/backcast_comparison.csv")   # the silver test was corrected on December 25, 2026
 s <- function(id) { o <- s3[case == id]; stopifnot(nrow(o) == 1); o }; y10 <- function(p) g[policy == p & step == "y10"];
 mk <- all[policy == "MediKids" & grepl("under 26", version)]
 same <- function(x, id) { o <- s(id); stopifnot(nrow(x) == 1, abs(x$insured_m - o$insured_m) < 0.001, abs(x$net_federal_b - o$net_federal_b) < 0.01) }
-same(rd("results/v041/permanent_credits_2026_2036.csv")[year == 2026, .(insured_m, net_federal_b = net_cy_b)], "credits_permanent")
+same(rd("results/v043/permanent_credits_2026_2036.csv")[year == 2026, .(insured_m, net_federal_b = net_cy_b)], "credits_permanent")
 same(mk[version == "main, under 26", .(insured_m = insured, net_federal_b)], "medikids")
 P <- list(
   list(id = "Permanent enhanced credits", st = "Can be cited", ins = s("credits_permanent")$insured_m, esi = s("credits_permanent")$employer_m, net = s("credits_permanent")$net_federal_b, d = 2, emp = "Full",
@@ -46,7 +46,7 @@ P <- list(
   list(id = "Medicare buy-in, ages 50 to 64", st = "Draft", ins = s("medicare_buyin")$insured_m, esi = s("medicare_buyin")$employer_m, net = s("medicare_buyin")$net_federal_b, d = 1, emp = "Full",
        how = "Sells traditional Medicare to people 50 to 64 in its own risk pool.", out = "RAND 2019: 0 to 1.0 million more insured. Urban 2021: 0.07 million more, at $0.1 billion.", miss = "Lacks the bill's cost-sharing help for low incomes. Supplemental coverage flips its effect on premiums."),
   list(id = "MediKids, under 26", st = "Draft", ins = s("medikids")$insured_m, esi = s("medikids")$employer_m, net = s("medikids")$net_federal_b, d = 1, emp = "None",
-       how = "Opens Medicaid to everyone under 26. Sign-up rates come from published studies, not from the model.", out = "We found no outside score.", miss = sprintf("The sign-up assumption decides the result: $%s billion to $%s billion. It also counts no tax from people leaving employer plans, which would lower the middle case to about $31 billion to $32 billion.", n1(min(mk$net_federal_b), 0), n1(max(mk$net_federal_b), 0))))
+       how = "Opens Medicaid to everyone under 26. Sign-up rates come from published studies, not from the model.", out = "We found no outside score.", miss = sprintf("The sign-up assumption decides the result: $%s billion to $%s billion.", n1(min(mk$net_federal_b), 0), n1(max(mk$net_federal_b), 0))))
 P <- lapply(P, function(p) c(p[c("id", "st", "emp", "how", "out", "miss")], list(ins = rng(p$ins, p$d), esi = rng(p$esi, min(p$d, 1)), net = rng(p$net, if (grepl("MediKids|America", p$id)) 0 else 1))))
 policy_table <- tbl(c("Policy", "Insured (millions)", "Employer coverage (millions)", "Net federal cost, one year ($ billions)", "Employer response", "Status"), lapply(P, function(p) c(p$id, p$ins, p$esi, p$net, p$emp, p$st)), 2:4)
 policy_detail <- paste(vapply(P, function(p) sprintf("<details class='pol'><summary>%s</summary><p>%s</p><p><b>Outside estimates.</b> %s</p><p><b>Main weakness.</b> %s</p></details>", esc(p$id), esc(p$how), esc(p$out), esc(p$miss)), ""), collapse = "\n")

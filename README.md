@@ -11,7 +11,7 @@ PROMPT estimates what a health policy would do to coverage, premiums, employer p
 
 PROMPT was designed and directed by Mike Konczal and vibe coded with AI agents: Claude, Gemini, Codex and DeepSeek. Baseline taxes and eligibility for Medicaid, CHIP and premium tax credits come from [PolicyEngine US](https://github.com/PolicyEngine/policyengine-us), an open-source model of US tax and benefit rules.
 
-**Current version: 0.4.2, a public beta** (December 2026). [What changed](CHANGELOG.md).
+**Current version: 0.4.3, a public beta** (December 2026). [What changed](CHANGELOG.md).
 
 - [Interactive report](prompt_report.html): results, comparisons and the full methods
 - [Slides](prompt_slides.html): thirteen slides on what goes in, how it runs and how it compares
@@ -25,10 +25,10 @@ PROMPT was designed and directed by Mike Konczal and vibe coded with AI agents: 
 
 | | PROMPT | CBO |
 |---|---:|---:|
-| Permanent enhanced credits: insured and net cost, one year, 2026 | +3.15M, $41.7B | |
+| Permanent enhanced credits: insured and net cost, one year, 2026 | +3.15M, $42.0B | |
 | Permanent enhanced credits: insured, 2027 | +3.4M | +3.5M |
-| Permanent enhanced credits: net cost, FY2027-35 | $467B | $326B |
-| Credits under current law, FY2027-35 | $850B | $853B |
+| Permanent enhanced credits: net cost, FY2027-35 | $468B | $326B |
+| Credits under current law, FY2027-35 | $855B | $853B |
 
 Permanent credits cost about 43% more here than at CBO. Higher premiums in PROMPT than in CBO's 2025 baseline explain more than half of the gap: [Would CBO get our number?](docs/cbo_and_our_number.html) Two of three tests against history fail.
 
@@ -56,7 +56,7 @@ Rscript report/build_slides.R
 
 If you were given the population files, or the download isn't available, add `--from=FOLDER`: `Rscript get_data.R small --from=FOLDER`. The folder needs `asec2026_persons_v6_areas.rds`, `asec2026_hiu_wealth_v5.rds` and `synthetic_firms_M_v6.rds`.
 
-That score should say 3.15 million more people insured, at $41.7 billion, the first row of the results above. [Sample results](docs/sample_results.md) has the others, with run times. [Adding a policy](docs/add_a_policy.md) shows how to write your own.
+That score should say 3.15 million more people insured, at $42.0 billion, the first row of the results above. [Sample results](docs/sample_results.md) has the others, with run times. [Adding a policy](docs/add_a_policy.md) shows how to write your own.
 
 Run at most two model processes at once on a 16 GB machine.
 
