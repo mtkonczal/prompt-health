@@ -1,6 +1,6 @@
 # Roadmap
 
-Version 0.4.3 is a public beta. The enhanced credits scores can be cited. Work requirements is under review, and everything else is a draft. [Results and known problems](results_and_known_problems.md) says what's wrong today.
+Version 0.4.4 is a public beta. The enhanced credits scores can be cited. Work requirements is under review, and everything else is a draft. [Results and known problems](results_and_known_problems.md) says what's wrong today.
 
 ## Rules for every version
 

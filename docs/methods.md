@@ -649,10 +649,10 @@ The seven knots and η form a diagonal-weight minimum-distance fit with 9 moment
 
 | | Observed or band | Model | Grade |
 |---|---:|---:|---|
-| Credits expire: individual market | -18% (-22 to -10) | -21.2% | Pass |
-| Credits expire: Marketplace above 400% of poverty | -35% (-55 to -35) | -28.6% | Fail |
-| Silver loading: credit-eligible enrollment at 250-300% of poverty | +7.9% (0.9 to 14.9) | +23.4% | Fail |
-| Silver loading: same, at 300-400% of poverty | +16.5% (-0.3 to 33.3) | +26.6% | In the band, but both groups have to pass |
+| Credits expire: individual market | -18% (-22 to -10) | -21.5% | Pass |
+| Credits expire: Marketplace above 400% of poverty | -35% (-55 to -35) | -30.9% | Fail |
+| Silver loading: credit-eligible enrollment at 250-300% of poverty | +7.9% (0.9 to 14.9) | +23.7% | Fail |
+| Silver loading: same, at 300-400% of poverty | +16.5% (-0.3 to 33.3) | +27.0% | In the band, but both groups have to pass |
 
 We had seen these outcomes before the current version was set, so they are labeled post-revision. The silver loading test was corrected on December 25, 2026, after we had seen its result. The old one added a silver load to prices that already had one, and compared the result with the study's estimate for a different change. It gave 47.5% against 8% to 14%. The study's other design, using all counties, finds 28.3% (standard error 10.5) and 38.9% (12.3). The band at 300-400% is too wide to test much. The unwinding rows are ungraded, and later work found the comparison isn't like for like ([core checks](evidence/core_checks.md)). The graded forecasts are the ones frozen on December 11, 2026, for 2027 (`results/forecasts_2027/`).
 
@@ -697,11 +697,11 @@ PROMPT scores steady states. Households have no enrollment inertia, premiums adj
 
 The [release note](results_and_known_problems.md) lists the known problems. The main ones:
 - **Permanent credits cost more than CBO's estimate:** $468B against $326B over 2027 to 2035. Coverage is close. Higher premiums in PROMPT than in CBO's 2025 baseline explain about 57% to 69% of the gap ([memo](cbo_and_our_number.html)).
-- **Benchmark premiums respond too little:** they fall 3.4% under permanent credits in one year, against 7.6% at CBO. A restored mandate barely moves them ([core checks](evidence/core_checks.md)).
-- **Silver loading** raises enrollment too much at 250-300% of poverty: 23.4%, against 7.9% in the study's preferred design. At 300-400% it's 26.6% against 16.5%, inside a wide margin of error.
-- **The credit cliff** is too small above 400% of poverty: -28.6% against -35%.
+- **Benchmark premiums respond too little:** they fall 3.3% under permanent credits in one year, against 7.6% at CBO. A restored mandate barely moves them ([core checks](evidence/core_checks.md)).
+- **Silver loading** raises enrollment too much at 250-300% of poverty: 23.7%, against 7.9% in the study's preferred design. At 300-400% it's 27.0% against 16.5%, inside a wide margin of error.
+- **The credit cliff** is too small above 400% of poverty: -30.9% against -35%.
 - **Employer losses under a public option** are several times RAND's, even with offers held fixed.
-- **The $1,000 floor** affects 1.61M single buyers in the baseline. Below it, price stops mattering.
+- **The $1,000 floor** affects some single buyers in the baseline (1.61M when last counted, in 0.3.15). Below it, price stops mattering.
 - **Work rules in Arkansas:** the model loses about three times as many people as the state did. Medicaid enrollment falls by 30.8% of everyone eligible aged 30 to 49, enrolled or not. Of people enrolled in the model, that's 38%, or 49% leaving out people the model holds constant. By December 2018 the state had removed 18,164 people ([Urban Institute 2019](https://www.urban.org/research/publication/lessons-launching-medicaid-work-requirements-arkansas)). That is 14.5% of all its enrolled expansion adults aged 30 to 49, the closest match to our 38%. It is 25% of the people subject to the rule, which in 2018 reached only those at or below 100% of poverty. Our survey has 38 people on Medicaid in that group, too few to test the model against the 25%. Paperwork losses in our test are drawn at the rate for ages 19 to 64, which is higher than for 30 to 49. We used to report 72.2%, because a bug let the rule reach other ages. It isn't a pass yet: the test uses the work rules now under review, which fail too many people. In a survey, over 95% of the target group already met the rule or should have been exempt ([Sommers et al. 2019](https://doi.org/10.1056/NEJMsr1901772)).
 
 Measured on earlier settings:

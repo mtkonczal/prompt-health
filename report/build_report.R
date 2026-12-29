@@ -12,21 +12,20 @@ tbl <- function(head, rows, num = 2:length(head)) paste0("<div class='scroll'><t
 # ---- Results ----
 # Where the numbers come from, by vintage:
 #   choice_model/tests/expected_answers.csv   one-year scores, current version
-#   results/v043/                             ten-year paths and public options, 0.4.3
-#   results/policies/                         Medicare for America and the MediKids range, 0.4.3
-#   results/v0315_stage3/                     backcasts, 0.3.15
-#   results/v040_corrected_checks/            silver-loading backcast, corrected December 25, 2026
+#   results/v044/                             ten-year paths and public options, 0.4.4
+#   results/policies/                         Medicare for America and the MediKids range, 0.4.4
+#   results/v044/backcasts.csv                tests against history, 0.4.4
 # The checks below stop the build if a saved table no longer agrees with the current one-year scores.
 s3 <- dcast(rd("choice_model/tests/expected_answers.csv")[measure %in% c("insured_m", "employer_m", "net_federal_b")], case ~ measure, value.var = "value")   # one-year scores, kept current by the tests
-g <- rd("results/v043/generic_to_choice.csv")
+g <- rd("results/v044/generic_to_choice.csv")
 g[, step := offers]; g <- g[policy %in% c("generic", "choice") & grepl("lambda 0.25", version)]
 all <- rd("results/policies/medikids.csv"); m5 <- rd("results/policies/m4a_stage5_cases.csv"); s1 <- rd("results/policies/m4a_stage1_people.csv"); av <- rd("results/policies/m4a_stage6_avalere.csv"); sens <- rd("results/policies/m4a_stage5_sensitivity.csv")
-full <- rd("results/v043/permanent_credits_2026_2036.csv")[year %between% c(2027, 2035)]; grad <- rd("results/v043/permanent_credits_gradual_2026_2036.csv")[year %between% c(2027, 2035)]
-bt <- rd("results/v0315_stage3/backcast_comparison.csv"); sl <- rd("results/v040_corrected_checks/backcast_comparison.csv")   # the silver test was corrected on December 25, 2026
+full <- rd("results/v044/permanent_credits_2026_2036.csv")[year %between% c(2027, 2035)]; grad <- rd("results/v044/permanent_credits_gradual_2026_2036.csv")[year %between% c(2027, 2035)]
+bt <- rd("results/v044/backcasts.csv"); data.table::setnames(bt, "value", "candidate")
 s <- function(id) { o <- s3[case == id]; stopifnot(nrow(o) == 1); o }; y10 <- function(p) g[policy == p & step == "y10"];
 mk <- all[policy == "MediKids" & grepl("under 26", version)]
 same <- function(x, id) { o <- s(id); stopifnot(nrow(x) == 1, abs(x$insured_m - o$insured_m) < 0.001, abs(x$net_federal_b - o$net_federal_b) < 0.01) }
-same(rd("results/v043/permanent_credits_2026_2036.csv")[year == 2026, .(insured_m, net_federal_b = net_cy_b)], "credits_permanent")
+same(rd("results/v044/permanent_credits_2026_2036.csv")[year == 2026, .(insured_m, net_federal_b = net_cy_b)], "credits_permanent")
 same(mk[version == "main, under 26", .(insured_m = insured, net_federal_b)], "medikids")
 P <- list(
   list(id = "Permanent enhanced credits", st = "Can be cited", ins = s("credits_permanent")$insured_m, esi = s("credits_permanent")$employer_m, net = s("credits_permanent")$net_federal_b, d = 2, emp = "Full",
@@ -52,7 +51,7 @@ policy_table <- tbl(c("Policy", "Insured (millions)", "Employer coverage (millio
 policy_detail <- paste(vapply(P, function(p) sprintf("<details class='pol'><summary>%s</summary><p>%s</p><p><b>Outside estimates.</b> %s</p><p><b>Main weakness.</b> %s</p></details>", esc(p$id), esc(p$how), esc(p$out), esc(p$miss)), ""), collapse = "\n")
 
 b <- function(c0, m) bt[case == c0 & metric == m]
-back <- list(list(n = "Credits expire: whole individual market", v = b("1_expiration", "individual_market")), list(n = "Credits expire: above 400% of poverty", v = b("1_expiration", "marketplace_gt400")), list(n = "Silver loading: 250 to 300% of poverty", v = sl[case == "2_silver_from_broad" & metric == "credit_eligible_250_300"]), list(n = "Silver loading: 300 to 400% of poverty", v = sl[case == "2_silver_from_broad" & metric == "credit_eligible_300_400"]))
+back <- list(list(n = "Credits expire: whole individual market", v = b("1_expiration", "individual_market")), list(n = "Credits expire: above 400% of poverty", v = b("1_expiration", "marketplace_gt400")), list(n = "Silver loading: 250 to 300% of poverty", v = b("2_silver_from_broad", "credit_eligible_250_300")), list(n = "Silver loading: 300 to 400% of poverty", v = b("2_silver_from_broad", "credit_eligible_300_400")))
 back <- lapply(back, function(x) list(n = x$n, lo = x$v$lower, hi = x$v$upper, ref = if (is.na(x$v$reference)) NULL else x$v$reference, model = x$v$candidate, ok = x$v$candidate >= x$v$lower && x$v$candidate <= x$v$upper))
 ok <- vapply(back, `[[`, NA, "ok"); stopifnot(identical(c(ok[1:2], all(ok[3:4])), c(TRUE, FALSE, FALSE)))   # the page says one of three tests passes; the two silver rows are one test
 verdict <- ifelse(ok, "Pass", "Fail"); if (!all(ok[3:4])) verdict[3:4][ok[3:4]] <- "In the band, but both groups have to pass"

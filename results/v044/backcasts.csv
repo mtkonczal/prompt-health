@@ -1,0 +1,50 @@
+case,metric,baseline,scenario,value,reference,lower,upper,units,status,note
+1_expiration,individual_market,18.1034413817729,14.2174087315855,-21.4657123374341,-18,-22,-10,percent,pass,KFF June 2025 to June 2026; MKT + OFF
+1_expiration,marketplace,16.8955657353724,12.9953491279865,-23.0842616842385,-11.9266055045872,,,percent,diagnostic,KFF matched February effectuation; MKT
+1_expiration,marketplace_gt400,2.4389412954123,1.68516267662895,-30.9059763021449,-34.7,-55,-35,percent,fail,Families USA OEP change; preregistered effectuation band
+1_expiration,individual_market_gt400,2.77059139535085,2.05936890247151,-25.6704216317424,,,,percent,diagnostic,Tracks off-exchange substitution
+1_expiration,bronze,30.4462528850675,38.7713118991709,8.32505901410347,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,silver,56.0655491137513,51.0818874351704,-4.9836616785809,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,gold,13.4881980011809,10.1468006656584,-3.34139733552245,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,csr,47.7567604430149,41.5699341205867,-6.18682632242826,,,,percentage points,diagnostic,Confounded diagnostic
+1_expiration,marketplace_HC.gov,10.8522186161054,8.63060970251078,-20.47147216789,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,marketplace_gt400_HC.gov,1.27753109510477,0.92533779097188,-27.5682764578036,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,individual_market_HC.gov,11.5975953103152,9.38763823621809,-19.0553042675279,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,marketplace_SBM,6.043347119267,4.36473942547569,-27.7761257240989,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,marketplace_gt400_SBM,1.16141020030752,0.75982488565707,-34.577388294344,,,,percent,diagnostic,2025 OEP platform grouping
+1_expiration,individual_market_SBM,6.50584607145773,4.82977049536745,-25.7626073178017,,,,percent,diagnostic,2025 OEP platform grouping
+2_silver_from_broad,credit_eligible_250_300,1.27969274076742,1.58252564913013,23.6645015412928,7.9,0.9,14.9,percent,fail,Border counties 7.9 (SE 3.5); all counties 28.3 (10.5)
+2_silver_from_broad,cheapest_net_premium_at_40_250_300,2320.06844187646,1594.66136799362,-725.407073882838,,,,2026 dollars a year,diagnostic,""
+2_silver_from_broad,credit_eligible_300_400,1.18363463494242,1.50321139098172,26.9996117556029,16.5,-0.300000000000001,33.3,percent,pass,Border counties 16.5 (SE 8.4); all counties 38.9 (12.3)
+2_silver_from_broad,cheapest_net_premium_at_40_300_400,3510.54937232492,2770.74209617001,-739.807276154914,,,,2026 dollars a year,diagnostic,""
+2_silver_from_broad,bronze,35.3346182503703,40.9847661297804,5.65014787941006,5,,,percentage points,diagnostic,Border counties 5 (SE 3.5); all counties 10.2 (2.9)
+2_silver_from_broad,silver,51.9592895136954,41.1646098760076,-10.7946796376878,-7.2,,,percentage points,diagnostic,Border counties -7.2 (SE 1.8); all counties -13.4 (5.3)
+2_silver_from_broad,gold,12.7060922359343,17.8506239942114,5.1445317582772,4.2,,,percentage points,diagnostic,Border counties 4.2 (SE 3.4); all counties 6.9 (3)
+2_silver_from_broad,credit_eligible_both,,,1,2,,,income groups inside the band,fail,"The graded result: one test, and both groups must pass"
+2_silver_from_none,credit_eligible_250_300,1.25791931880383,1.58252564913013,25.8050198827513,7.6,,,percent,diagnostic,Border counties 7.6 (SE 3.3)
+2_silver_from_none,cheapest_net_premium_at_40_250_300,2316.32116433036,1594.66136799362,-721.659796336742,,,,2026 dollars a year,diagnostic,""
+2_silver_from_none,credit_eligible_300_400,1.15763019822605,1.50321139098172,29.8524687145545,14,,,percent,diagnostic,Border counties 14 (SE 7.1)
+2_silver_from_none,cheapest_net_premium_at_40_300_400,3450.60853177267,2770.74209617001,-679.866435602656,,,,2026 dollars a year,diagnostic,""
+2_silver_from_none,bronze,38.3539551207669,40.9847661297804,2.63081100901348,,,,percentage points,diagnostic,No study estimate
+2_silver_from_none,silver,51.4397097711493,41.1646098760076,-10.2750998951417,,,,percentage points,diagnostic,No study estimate
+2_silver_from_none,gold,10.2063351080835,17.8506239942114,7.6442888861279,,,,percentage points,diagnostic,No study estimate
+3_medicaid_losses,UN_all,,9.82775591851949,68.9015276886086,43.3962264150943,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions
+3_medicaid_losses,ESI_all,,9.82775591851949,4.97190207036567,30.188679245283,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions
+3_medicaid_losses,MKT_all,,9.82775591851949,24.151965784115,15.0943396226415,,,percent,ungraded_pending_KFF_conditional_CI,scenario column is conditional denominator in millions
+3_medicaid_losses,OFF_all,,9.82775591851949,1.97460445691069,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,UN_100_lt138,,2.79973352351118,22.3551991747201,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,ESI_100_lt138,,2.79973352351118,8.417989079917,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,MKT_100_lt138,,2.79973352351118,68.0041416198952,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,OFF_100_lt138,,2.79973352351118,1.22267012546763,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,UN_138_lt200,,0.403516775152475,19.6884333433942,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,ESI_138_lt200,,0.403516775152475,9.83163761580004,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,MKT_138_lt200,,0.403516775152475,70.2096310544617,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,OFF_138_lt200,,0.403516775152475,0.270297986344338,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,UN_200plus,,0.483083630319409,75.9045397777473,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,ESI_200plus,,0.483083630319409,0.21422411207348,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,MKT_200plus,,0.483083630319409,23.8787534926767,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,OFF_200plus,,0.483083630319409,0.00248261750255878,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,UN_lt100,,6.14142198953643,92.8035792344985,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,ESI_lt100,,6.14142198953643,3.45584376711837,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,MKT_lt100,,6.14142198953643,1.1560760402892,,,,percent,diagnostic,scenario column is conditional denominator in millions
+3_medicaid_losses,OFF_lt100,,6.14142198953643,2.58450095809392,,,,percent,diagnostic,scenario column is conditional denominator in millions
