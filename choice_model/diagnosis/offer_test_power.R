@@ -35,7 +35,10 @@ stopifnot(length(st) == 51L, !anyNA(w$fips), w[state == "Texas", all(fips == 48)
 avg <- function(y) w[year %in% y, .(rate = mean(rate_estimate), v = sum(rate_se^2) / .N^2, emp = mean(emp_estimate)), by = .(fips, size = column)]
 d <- merge(avg(2013:2015), avg(2017:2019), by = c("fips", "size"), suffixes = c("_0", "_1"))
 d <- merge(d, x, by = c("fips", "size"))
-d[, `:=`(dy = rate_1 - rate_0, vy = v_0 + v_1, pred = -rate_1 * loss, pred_se = rate_1 * se_loss)]
+# The predicted loss is scaled by the 2012 offer rate, a year in neither window. Scaling by the later window's rate would put the same sampling
+# error in the prediction and the outcome.
+d <- merge(d, avg(2012)[, .(fips, size, rate_2012 = rate, v_2012 = v)], by = c("fips", "size"))
+d[, `:=`(dy = rate_1 - rate_0, vy = v_0 + v_1, pred = -rate_2012 * loss, pred_se = sqrt((rate_2012 * se_loss)^2 + v_2012 * loss^2))]
 cat("dropped, published standard error of zero:", d[vy <= 0, .N], "\n"); d <- d[vy > 0]
 fwrite(d, file.path(OUT, "offer_test_cells.csv"))
 print(d[, .(cells = .N, mean_pred = weighted.mean(pred, emp_1), sd_pred = sd(pred), noise_in_pred = sqrt(mean(pred_se^2)), sd_placebo = sd(dy), sampling_se = sqrt(mean(vy))), by = size], digits = 3)
