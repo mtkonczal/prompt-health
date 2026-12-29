@@ -10,7 +10,7 @@ stopifnot(identical(bc$base_eval$sP, sP0), identical(bc$base_eval$fP, fP0), iden
 rm(sP0, fP0); invisible(gc())
 
 d <- bc$S$d; hu <- bc$F$fam$hiu; cl <- sch$current_law_2026
-rows <- list(); band <- list(); failed <- character()
+rows <- list(); band <- list()
 for (sh in c(1, 0.5)) {
   sc <- c(cl, list(mandate = sh)); ver <- if (sh == 1) "full penalty" else "half penalty"
   # Direct response: premiums and offers held at the baseline. This is what a comparison of people just above and below the cutoff measures.
@@ -36,8 +36,10 @@ for (sh in c(1, 0.5)) {
   for (md in c("none", "perm")) {
     t0 <- proc.time()[["elapsed"]]
     res <- tryCatch(score_policy(bc, list(label = paste("Mandate", ver, md), sched_scen = sc, offers = list(mode = md)), include = c("state", "eval")),
-                    error = function(e) { cat("FAILED ", ver, ", offers ", md, ": ", conditionMessage(e), "\n", sep = ""); NULL })
-    if (is.null(res)) { failed <- c(failed, paste(ver, md)); next }
+                    error = function(e) {   # only the known case below may fail, and only this way
+                      if (sh != 0.5 || md != "perm" || !grepl("entered a 2-cycle", conditionMessage(e), fixed = TRUE)) stop(e)
+                      cat("LEFT OUT ", ver, ", offers ", md, ": ", conditionMessage(e), "\n", sep = ""); NULL })
+    if (is.null(res)) next
     rev <- mand_revenue(res$state$S, res$state$F, res$eval)
     r <- study_row(res, "Individual mandate", ver, if (md == "none") "fixed" else "respond"); r[, `:=`(penalties_b = rev[["revenue"]], penalties_separate_b = rev[["separate"]])]   # the net already counts penalties
     rows[[paste(ver, md)]] <- r
@@ -45,6 +47,5 @@ for (sh in c(1, 0.5)) {
     cat(sprintf("%s, offers %s: %.0fs\n", ver, md, proc.time()[["elapsed"]] - t0)); rm(res); invisible(gc())
   }
 }
-# Half penalty with employers responding has no settled answer at the default limits: employer offers and premiums flip between two states. Left out, not loosened.
-stopifnot(identical(failed, "half penalty perm"))
+# In 0.4.3, half penalty with employers responding has no settled answer: employer offers and premiums flip between two states. It's left out, and the limits aren't loosened.
 study_save(rbindlist(rows), "mandate"); fwrite(rbindlist(band), "results/policies/mandate_direct_response.csv"); print(rbindlist(band), digits = 3)

@@ -4,7 +4,7 @@ What each command should print, to check your copy or to see a policy without ru
 
 | Policy, employer response | Insured | Employer | Medicaid | Marketplace | Benchmark premium | Net federal cost | Minutes |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `credits_permanent`, full | +3.15 | -3.55 | +0.27 | +6.65 | -3.4% | +$42.0B | 2 |
+| `credits_permanent`, full | +3.15 | -3.55 | +0.27 | +6.64 | -3.4% | +$42.0B | 2 |
 | `credits_permanent`, year5 | +3.49 | -1.61 | +0.16 | +5.28 | -3.9% | +$39.2B | 2 |
 | `credits_temporary`, temporary | +3.45 | -1.90 | +0.18 | +5.52 | -3.8% | +$39.8B | 1.5 |
 | `work_requirements`, full (under review) | -5.30 | +0.19 | -5.85 | +0.05 | 0.0% | -$57.6B | 1.5 |

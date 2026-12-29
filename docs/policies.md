@@ -18,6 +18,8 @@ December 29, 2026. One-year results use the 2026 population and 2026 dollars. Th
 | [Medicare buy-in](evidence/breadth_results.md), 50 to 64 | +1.2 | -1.7 | +8 | Full | Draft |
 | [MediKids](evidence/breadth_results.md), under 26, middle case | +3.6 | -3.3 | +32 (11 to 43) | None | Draft |
 
+**Tables behind the drafts:** [public option and CHOICE](../results/v043/generic_to_choice.csv), [mandate](../results/policies/mandate.csv), [MediKids](../results/policies/medikids.csv), and [Medicare for America](../results/policies/m4a_stage5_cases.csv). The buy-in is in the [saved answers](../choice_model/tests/expected_answers.csv). [Which files are older](../results/policies/README.md).
+
 **Why work requirements is under review:** the model's test is stricter than the law and the federal rule. It ignores school enrollment, household income and the SNAP exclusion, so it probably overstates losses. **With those corrected, 1.4M to 3.0M more people are uninsured**, not 5.3M, and net federal spending falls by $15B to $33B. The range depends mostly on how many people who qualify lose coverage over paperwork (2% to 21%), and a little on whose income counts, which is a legal question we haven't settled. It also rests on corrections for caregivers, the child rule and Indian Health coverage, and on a flat paperwork loss rate. The corrections are options, off by default, so the table above still shows the old score. Don't cite either one. [All eleven corrected cases](../results/v041/work_requirements_corrected.csv).
 
 Don't rank these. They use different employer responses, and the ranges mean different things. For the generic option and CHOICE, the range is whether private insurers match a quarter of the public plan's price advantage or none of it.
@@ -66,7 +68,7 @@ Expectations were [written down](evidence/breadth_expectations.md) before the fi
 |---|---|
 | Credits, work requirements, public option, CHOICE, mandate, buy-in, MediKids | `choice_model/run_policy.R --policy=...`, example below |
 | Ten-year credits | `choice_model/run_projection.R`, commands in [results and known problems](results_and_known_problems.md#rerunning-the-ten-year-results) |
-| Generic option to CHOICE, one change at a time | `choice_model/policies/generic_to_choice.R` |
+| Generic option to CHOICE, one change at a time | `generic_to_choice.R` in `choice_model/policies/`: add `--main --part=1/1`, then run it again with `--main --combine --table=results/v043/generic_to_choice.csv` |
 | Medicare for America | `m4a_stage1.R` to `m4a_stage6.R` in `choice_model/policies/`; `choice_model/ops/run_m4a_stage5.sh` runs stages 5 and 6 |
 | Mandate, CHOICE and MediKids variants | `mandate.R`, `choice_act.R` and `medikids.R` in `choice_model/policies/` |
 
