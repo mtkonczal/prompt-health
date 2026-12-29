@@ -323,7 +323,7 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
   if (on) {
     fpq <- fm_premiums(fam, prm, sched, factor = ctx$fpo, bench_fac = ctx$bfac)       # public premiums; the credit is the same (shared benchmark)
     Aq <- fm_availability(fam, prm, fpq)
-    tier_ok <- PO_FTIER %in% po$tiers; credit <- fp$ptc > 0
+    tier_ok <- PO_FTIER %in% po$tiers; credit <- fp$ptc > 0 & hu$n_on == hu$n_off   # same rule as private outside plans above: closed only if everyone could use the credit
     for (j in seq_along(PO_FNG)) { a <- PO_FNG[j]; off <- substr(a, 1, 1) == "o"
       Aq[, a] <- Aq[, a] & F$po$rows$avail & tier_ok[j] & (if (off) po$off_exchange & !credit else TRUE) }
     Aq[, setdiff(colnames(Aq), PO_FNG)] <- FALSE
@@ -333,7 +333,7 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
     if (esi) {                                     # employer arm: public variants of the employer columns at eligible firms
       ek <- po_esi_fam_ok(F, fam, prm); ce <- po_esi_fam_cols(fp$C, A, ek, po$q_esi)
       for (k in dropped) ce$A[, intersect(eo_alts_offer[[k]], PO_FESI)] <- FALSE
-      fpu$C[, PO_FESI] <- ce$C; Aq[, PO_FESI] <- ce$A; dmat[, PO_FESI] <- po$delta * F$tc$N$ESI[, PO_FESI]
+      fpu$C[, PO_FESI] <- ce$C; Aq[, PO_FESI] <- ce$A; dmat[, PO_FESI] <- po$delta * F$tc$N$ESI[, PO_FESI] * ce$share[, PO_FESI]   # share: 1/2 where one of two workers can get the public plan
     }
     if (cv) {
       state <- eo_log_f_state(F, fam, prm, fp, A)
