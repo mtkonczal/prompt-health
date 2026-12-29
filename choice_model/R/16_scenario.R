@@ -287,6 +287,7 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
   }
   chg_s <- d$elig_mcd != S0$d$elig_mcd | d$elig_mkt != S0$d$elig_mkt | d$ptc_base_elig != S0$d$ptc_base_elig | d$ptc_barred != S0$d$ptc_barred
   disp_s <- S0$d$elig_mcd & !d$elig_mcd                                      # displaced singles
+  cm_keep_beta(d, S0$d)
   d[, obs := S0$d$obs]                                                    # the observed base-year choice is data, not scenario
   d[, `:=`(no_force_mcd = S0$d$elig_mcd & !elig_mcd, no_force_mkt = S0$d$elig_mkt & !elig_mkt)]   # lost eligibility is not forced back (cm_availability)
   sg$d <- d
@@ -355,6 +356,7 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
   fam <- tk("build_families", build_families(p_scen, prm, Sp = F0$fam$Sp))
   if (!identical(fam$mem$pid, F0$fam$mem$pid) || !identical(fam$hiu$hiu_id, F0$fam$hiu$hiu_id) || !identical(fam$held_constant$pid, F0$fam$held_constant$pid))
     stop("Scenario families differ from the base in rows or held-constant membership.", call. = FALSE)
+  cm_keep_beta(fam$hiu, F0$fam$hiu)
   stopifnot(identical(fam$hiu$h, seq_len(nrow(fam$hiu))))   # hiu row i is HIU h = i (the row-wise replacement relies on it)
   if (bench_kept) {                                                          # same HIUs (hiu_id checked above)
     stopifnot(nrow(fam$hiu) == nrow(F0$fam$hiu), identical(fam$hiu$hiu_id, F0$fam$hiu$hiu_id))

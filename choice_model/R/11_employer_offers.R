@@ -903,6 +903,7 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
   # the universe must carry the state's eligibility (a scenario state is rebuilt from the same modified person file)
   stopifnot(identical(d$elig_mcd, S$d$elig_mcd), identical(d$elig_mkt, S$d$elig_mkt), identical(d$ptc_barred, S$d$ptc_barred))
   d[, obs := S$d$obs]
+  cm_keep_beta(d, S$d)
   # Keep the state's benchmark: a rebuild re-estimates state medians, which move with a projection year's weights (as proj_build(), build_scenario_state()).
   for (nm in c("bench_own", "bench_share")) data.table::set(d, j = nm, value = data.table::copy(S$d[[nm]]))
   for (nm in c("no_force_mcd", "no_force_mkt")) if (nm %in% names(S$d)) data.table::set(d, j = nm, value = S$d[[nm]])
@@ -913,6 +914,7 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
   stopifnot(identical(fam$mem$pub, F$fam$mem$pub))
   fam$mem[, obs_type := F$fam$mem$obs_type]; fam$hiu[, obs := F$fam$hiu$obs]
   data.table::set(fam$hiu, j = "base21", value = data.table::copy(F$fam$hiu$base21))
+  cm_keep_beta(fam$hiu, F$fam$hiu)
   h0 <- F$fam$hiu; h1 <- fam$hiu
   if (!identical(h1$pid1[h0$offer1], h0$pid1[h0$offer1]) || !identical(h1$pid2[h0$offer2], h0$pid2[h0$offer2])) stop("eo_gain_universe: existing holders changed slots.", call. = FALSE)
   chg <- which(h1$offer1 != h0$offer1 | h1$offer2 != h0$offer2)

@@ -35,6 +35,7 @@ p5_build_fam_k <- function(fam, p_scen, snap, F0, base_cal, prm, seg, lambda, ma
   fk <- if (is.null(gain_pids)) build_families(p_k, prm, Sp = F0$fam$Sp) else build_families(p_k, prm, Sp = F0$fam$Sp, gain_pids = gain_pids)
   if (!identical(fk$mem$pid, fam$mem$pid) || !identical(fk$mem$h, fam$mem$h) || !identical(fk$hiu$hiu_id, fam$hiu$hiu_id))
     stop("fam_k differs from the scenario families in rows or HIU ids.", call. = FALSE)
+  cm_keep_beta(fk$hiu, fam$hiu)
   fk$mem[, obs_type := F0$fam$mem$obs_type]; fk$hiu[, obs := F0$fam$hiu$obs]
   kk <- sort(unique(fam$mem$h[fam$mem$pid %in% p_scen$pid[ii]]))           # k-eligible HIUs: ANY newly eligible child
   im <- which(fk$mem$h %in% kk)

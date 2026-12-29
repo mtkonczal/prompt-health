@@ -45,6 +45,13 @@ cm_beta_single <- function(d, prm) {
   if (!"fpl_proj_base" %in% names(d)) stop("cm_beta_single(): fpl_proj_base required when beta_fpl_eta != 0 (no silent fallback to fpl_proj).", call. = FALSE)
   b * cm_beta_fpl_mult(d$fpl_proj_base, prm)
 }
+# Price sensitivity belongs to the person: it uses 2026 income relative to poverty and stays there when a projection year or a policy rebuilds the
+# table (docs/methods.md, projections). Call after every rebuild. to, from: singles tables, or family hiu tables, with the same rows in the same order.
+cm_keep_beta <- function(to, from) {
+  stopifnot(nrow(to) == nrow(from))
+  for (nm in intersect(c("fpl_proj_base", "beta_hiu", "beta_sig"), names(from))) data.table::set(to, j = nm, value = data.table::copy(from[[nm]]))
+  invisible(to)
+}
 # Signature of the heterogeneous scale settings, stamped on hiu with beta_hiu so a member-less variant can be checked against prm.
 cm_beta_sig <- function(prm) {
   if (!cm_beta_is_heterog(prm)) return(NA_character_)
