@@ -273,7 +273,7 @@ p5_k_eval_mix <- function(S, F, prm, sched, phi, V0, dv) {
   prem1 <- sum(sw * sP[, ng] * s1$sp$gross1) + sum(fw * fPM * fp$gross1) + sum(fw[kk] * Pk * fk1$G1)
   fk <- list(kk = kk, Pi = Pi, Pk = Pk, fp = fk1$fp, G1 = fk1$G1, tc = F$k$tc, n_forced_k = fk1$n_forced_k, mask_used = fk1$mask_used, offer_mix = TRUE)
   list(sP = sP, fP = fP, sp = s1$sp, fp = fp, R = claims / prem1, claims = claims, prem1 = prem1,
-       s_enr = cm_enrollment(S$d, sP), f_enr = p5_k_enr(fm_enrollment(F$fam, fPM, F$tc), fk), fk = fk)
+       s_enr = cm_enrollment(S$d, sP), f_enr = p5_k_enr(fm_enrollment(F$fam, fPM, F$tc), fk), fk = fk, offer1_lost = dv$d1)
 }
 
 # F$k on the full-offer universe (offer_two_way). gain = eo_gain_universe() of the scenario state (S, F); p_s = the scenario person file it was built

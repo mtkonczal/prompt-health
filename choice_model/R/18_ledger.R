@@ -361,7 +361,8 @@ ledger_tax_rate_split <- function(mtr, wages = NULL) {
 #   (d) employee Sec. 125 deduction `ee` uses cap room first (exact for standalone voluntary declines),
 #       and employer pass-through `er` uses remaining room max(room - W_ee_lo, 0) so combined OASDI-taxed
 #       restored wages never exceed room = max(184500 - wages, 0).
-ledger_esi_tax_prorated <- function(er, ee, mtr, wages = NULL) {
+# gain: TRUE for a worker newly offered the plan. Their pay falls by the plan's cost, so it is taxed from the lower pay back up to today's (cm_esi_pt_wage_cut()).
+ledger_esi_tax_prorated <- function(er, ee, mtr, wages = NULL, gain = FALSE) {
   n <- max(length(er), length(ee), length(mtr), if (is.null(wages)) 0L else length(wages))
   if (n == 0L) {
     z <- numeric(0)
@@ -381,6 +382,8 @@ ledger_esi_tax_prorated <- function(er, ee, mtr, wages = NULL) {
   miss_w <- is.na(wages)
   w0     <- ifelse(miss_w, 0, pmax(wages, 0))
   room   <- ifelse(miss_w, Inf, pmax(cap - w0, 0))
+  gain   <- rep_len(gain %in% TRUE, n) & !miss_w
+  if (any(gain)) room[gain] <- pmax(cap - (w0 - cm_esi_pt_wage_cut(er + ee, list(esi_passthrough_oasdi_cap = TRUE, esi_passthrough_fica = r_full), w0)), 0)[gain]
 
   # Embedded 2025 employee OASDI inside PolicyEngine pe_fed_payroll_mtr_wages (+$100 forward diff, $176,100 cap).
   # Subtract ONLY ee_oasdi_embedded to recover non-OASDI MTR (federal income + employee HI/Addl Med);
@@ -487,11 +490,11 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
   er_on <- er_off <- ee_on <- ee_off <- dr_on <- dr_off <- 0
   if (isTRUE(prorate)) {
     er1 <- pmax(tot1 - ee1, 0)
-    tx_s <- ledger_esi_tax_prorated(er1, ee1, mtr_s, wages_s)
+    new_s <- if (is.null(S$d$esi_gain)) FALSE else S$d$esi_gain; tx_s <- ledger_esi_tax_prorated(er1, ee1, mtr_s, wages_s, new_s)
     if (has_po_esi) {
       s_pub <- e$po$esi$s_pub
       wt_priv <- ws * (ps - s_pub); wt_pub <- ws * s_pub
-      tx_sp <- ledger_esi_tax_prorated(q_esi * er1, q_esi * ee1, mtr_s, wages_s)
+      tx_sp <- ledger_esi_tax_prorated(q_esi * er1, q_esi * ee1, mtr_s, wages_s, new_s)
       er_on  <- er_on  + sum(wt_priv * tx_s$er_on  + wt_pub * tx_sp$er_on)
       er_off <- er_off + sum(wt_priv * tx_s$er_off + wt_pub * tx_sp$er_off)
       ee_on  <- ee_on  + sum(wt_priv * tx_s$ee_on  + wt_pub * tx_sp$ee_on)
@@ -508,10 +511,12 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
       dr_off <- dr_off + sum(wt_s * tx_s$dr_off)
     }
     er1_h <- pmax(tot1_h - ee1_h, 0)
-    tx_h1_s <- ledger_esi_tax_prorated(er1_h, ee1_h, mtr_h, wages_h)
-    tx_h2_s <- ledger_esi_tax_prorated(er1, ee1, mh2, wh2)
-    tx_h1_sp <- if (has_po_esi) ledger_esi_tax_prorated(q_esi * er1_h, q_esi * ee1_h, mtr_h, wages_h) else NULL
-    tx_h2_sp <- if (has_po_esi) ledger_esi_tax_prorated(q_esi * er1, q_esi * ee1, mh2, wh2) else NULL
+    new_h <- lapply(c("gain_wage1", "gain_wage2"), function(v) if (is.null(hu[[v]])) FALSE else !is.na(hu[[v]]))
+    new2 <- rep_len(new_h[[2]], nh); mh2 <- ifelse(new2, mtr_h2, mh2); wh2 <- ifelse(new2, if (is.null(wages_h2)) NA_real_ else wages_h2, if (is.null(wh2)) NA_real_ else wh2)   # a newly offered second worker: their own pay and rate
+    tx_h1_s <- ledger_esi_tax_prorated(er1_h, ee1_h, mtr_h, wages_h, new_h[[1]])
+    tx_h2_s <- ledger_esi_tax_prorated(er1, ee1, mh2, wh2, new_h[[2]])
+    tx_h1_sp <- if (has_po_esi) ledger_esi_tax_prorated(q_esi * er1_h, q_esi * ee1_h, mtr_h, wages_h, new_h[[1]]) else NULL
+    tx_h2_sp <- if (has_po_esi) ledger_esi_tax_prorated(q_esi * er1, q_esi * ee1, mh2, wh2, new_h[[2]]) else NULL
   }
   for (a in fm_alts) {
     ty <- fm_member_type(a, fm_member_cover(mem, a)); n_a <- numeric(nh)
@@ -587,7 +592,7 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
         wh <- if (is_h2) wh2 else wages_h
         tot_a <- ledger_esi_base(lives, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
         ee_a <- worker_premium(lives); er_a <- pmax(tot_a - ee_a, 0)
-        tx_pr <- ledger_esi_tax_prorated(er_a, ee_a, mh, wh)
+        tx_pr <- ledger_esi_tax_prorated(er_a, ee_a, mh, wh, new_h[[1 + is_h2]])
         w_pr <- fw * p_priv
         er_on  <- er_on  + sum(w_pr * tx_pr$er_on)
         er_off <- er_off + sum(w_pr * tx_pr$er_off)
@@ -596,7 +601,7 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
         ee_off <- ee_off + sum(w_pr * tx_pr$ee_off)
         dr_off <- dr_off + sum(w_pr * tx_pr$dr_off)
         if (any(p_pub != 0)) {
-          tx_pu <- ledger_esi_tax_prorated(q_esi * er_a, q_esi * ee_a, mh, wh)
+          tx_pu <- ledger_esi_tax_prorated(q_esi * er_a, q_esi * ee_a, mh, wh, new_h[[1 + is_h2]])
           w_pu <- fw * p_pub
           er_on  <- er_on  + sum(w_pu * tx_pu$er_on)
           er_off <- er_off + sum(w_pu * tx_pu$er_off)
@@ -606,6 +611,21 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
           dr_off <- dr_off + sum(w_pu * tx_pu$dr_off)
         }
       }
+    }
+  }
+  # A holder the model holds constant keeps the plan when the people modeled here leave it, until the employer drops it (e$offer1_lost).
+  hh <- cm_held_holder(hu)
+  if (any(hh)) {
+    on1 <- numeric(nh)
+    for (a in fm_alts) on1 <- on1 + e$fP[, a] * (rowsum(as.numeric(fm_member_type(a, fm_member_cover(mem, a)) == "ESI"), mem$h)[as.character(seq_len(nh)), 1] > 0)
+    stay <- ifelse(hh, pmax(1 - (if (is.null(e$offer1_lost)) 0 else e$offer1_lost) - on1, 0), 0); n <- pmax(held, 1)
+    tot_k <- ledger_esi_base(n, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio); ee_k <- worker_premium(n)
+    pub <- if (has_po_esi && !is.null(e$po$esi$f_pi)) e$po$esi$f_pi[, "EF1"] else 0; cut <- 1 - (1 - q_esi) * pub   # the share of these firms that buy the public plan, at its price
+    base_f <- base_f + stay * cut * tot_k; worker_f <- worker_f + stay * cut * ee_k; base_f1 <- base_f1 + stay * cut * tot_k; worker_f1 <- worker_f1 + stay * cut * ee_k
+    if (isTRUE(prorate)) {
+      for (q in unique(c(1, q_esi))) { tx_k <- ledger_esi_tax_prorated(q * pmax(tot_k - ee_k, 0), q * ee_k, mtr_h, wages_h); w_k <- fw * stay * (if (q_esi == 1) 1 else if (q == 1) 1 - pub else pub)
+      er_on <- er_on + sum(w_k * tx_k$er_on); er_off <- er_off + sum(w_k * tx_k$er_off); ee_on <- ee_on + sum(w_k * tx_k$ee_on)
+      dr_on <- dr_on + sum(w_k * tx_k$dr_on); ee_off <- ee_off + sum(w_k * tx_k$ee_off); dr_off <- dr_off + sum(w_k * tx_k$dr_off) }
     }
   }
   base_h <- fw * base_f

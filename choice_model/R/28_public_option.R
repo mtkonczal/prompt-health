@@ -406,7 +406,7 @@ po_eval_mix <- function(S, F, prm, sched, phi, L_po = NULL, V0 = NULL, dv = NULL
   rawC <- c(pri = sum(sw * sCp) + sum(fw * fCp), pub = sum(sw * sCq) + sum(fw * fCq))               # raw claims by plan (no m)
   rawP <- c(pri = sum(sw * wpri * s1$sp$gross1) + sum(fw * fwpri * fp1$gross1), pub = sum(sw * wpub * s1$sp$gross1) + sum(fw * fwpub * fp1$gross1))   # at factor 1
   out <- list(sP = sP, fP = fP, sp = s1$sp, fp = fp1, R = claims / prem1, claims = claims, prem1 = prem1,
-              s_enr = cm_enrollment(d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc))
+              s_enr = cm_enrollment(d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc), offer1_lost = d1)
   out$po <- list(claims_priv = claims_priv, wpri = wpri, wpub = wpub, fwpri = fwpri, fwpub = fwpub, sCp = sCp, sCq = sCq, fCp = fCp, fCq = fCq,
                  fv = ctx$fv, fpo = ctx$fpo, L_po = ctx$L_po, bench = ctx$bench, bench_ratio = ctx$x, gross_po = s1$gross_po, net_po = s1$net_po,
                  Cq = s1$Cq, fpq = fpq1, rawC = rawC, rawP = rawP, m = m, q = po$q, r = po$r, Pi = ifelse(sP[, PO_NG] > 0, wpub / pmax(sP[, PO_NG], 1e-300), 0))

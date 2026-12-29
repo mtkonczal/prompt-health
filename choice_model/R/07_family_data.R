@@ -135,11 +135,14 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   # The return behind each of the family's two incomes, so that pay restored to a worker goes on that worker's return only (cm_esi_pt_apply_hiu).
   tu_of <- function(pids) mem$tu_id[match(pids, mem$pid)]; j <- head1[match(hiu$h, h), .(tu_id, tax_unit_size)]
   hiu[, `:=`(tu_magi = j$tu_id, tu_proj = j$tu_id, size_proj = j$tax_unit_size, tu_o1 = ifelse(held_holder1, held_tu1, tu_of(pid1)), tu_o2 = tu_of(pid2))]
-  if ("fpl_proj_mkt" %in% names(mem)) {
+  proj_on <- "fpl_proj_mkt" %in% names(mem) && isTRUE(prm$mkt_proj_income) && isTRUE(prm$ptc_reporters_eligible)   # as project_ptc_income()
+  if (proj_on) {
     pj <- mem[!is.na(fpl_proj_mkt), .(tu = tu_id[which.max(mkt_sub_adj %in% TRUE)], size = tax_unit_size[which.max(mkt_sub_adj %in% TRUE)]), by = h]
     hiu[pj, on = "h", `:=`(tu_proj = i.tu, size_proj = i.size)]
   }
   project_ptc_income(hiu, prm)
+  # Where projected income comes from another return than the first head's, its dollars use that return's size, even if the two percentages match.
+  if (proj_on) hiu[!is.na(fpl_proj_mkt) & tu_proj != tu_magi, magi_proj := fpl_proj / 100 * poverty_line(size_proj, GESTFIPS, prm$pov_scale, prm$pov_guideline_year)]
   # Each member's own tax-return income, by the same rule. A family's income above is its first head's return (ledger_bhp_people(), R/18_ledger.R).
   ret <- mem[, intersect(c("lawful_present", "NOW_MRKS", "tax_unit_size", "GESTFIPS", "fpl_proj_mkt", "mkt_sub_adj"), names(mem)), with = FALSE]
   ret[, `:=`(fpl = mem$pe_aca_magi_fpl_pct, magi = mem$pe_aca_magi_2026)]; project_ptc_income(ret, prm)

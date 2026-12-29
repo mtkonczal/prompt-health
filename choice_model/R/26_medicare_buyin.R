@@ -1282,7 +1282,7 @@ mbi_ptc <- function(B, e, liab) {
 mbi_ledger <- function(B, e, ref) {
   S <- B$S; F <- B$F; pc <- B$base_cal$prm; prm <- B$prm
   liab <- ledger_liability(S, F, isTRUE(pc$ledger_liab_once)); mt <- ledger_mtr(S, F)
-  std <- function(x) list(sP = x$sP[, cm_alts, drop = FALSE], fP = x$fP, fk = NULL)
+  std <- function(x) list(sP = x$sP[, cm_alts, drop = FALSE], fP = x$fP, fk = NULL, offer1_lost = x$dv$d1)
   p1 <- mbi_ptc(B, e, liab); p0 <- mbi_ptc(B, ref, liab)
   per <- ledger_medicaid_per_enrollee()
   age_r <- if (!is.null(pc$ledger_age_19_25_ratio)) pc$ledger_age_19_25_ratio else NA_real_
