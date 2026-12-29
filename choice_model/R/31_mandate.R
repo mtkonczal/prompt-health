@@ -14,7 +14,8 @@
 # poverty, not eligible for Medicaid, in states that did not expand. Not Medicaid-eligible and coverage above 8.05% of income: exempt.
 # The filer owes a dependent's penalty. A dependent who chooses alone here (an adult child, say) often has no income of their own, so
 # the penalty is valued at the tax unit's disposable income: beta x log((Y - penalty) / Y), added to the utility of being uninsured.
-# Two records of one tax unit can both be charged the full amount; mand_revenue() reports the range that leaves.
+# People act on what their own household unit would pay. Where several units share one return, the government collects one payment
+# (mand_revenue()).
 # Affordability uses base-year premiums, so the exemption does not flip on and off while the solver moves prices.
 # Not modeled: short gaps, hardship, religion, tribe.
 # =============================================================================
@@ -48,10 +49,10 @@ mand_amount <- function(units, n, pct, r) {
 }
 
 # ---- Singles -----------------------------------------------------------------
-mand_attach_singles <- function(s, r) {
+mand_attach_singles <- function(s, r, shared = NULL) {
   m <- mand_static(s, r)
   s[, `:=`(mand_units = (!m$exempt) * ifelse(A_AGE < 18, r$child, 1), mand_pct = m$pct, mand_magi = m$magi,
-             mand_dep = status_on_tax_return %in% c("qualifying child", "qualifying relative"), mand_ytu = pmax(pe_disposable_income_tu, 0))]
+             mand_shared = tu_id %in% shared, mand_dep = status_on_tax_return %in% c("qualifying child", "qualifying relative"), mand_ytu = pmax(pe_disposable_income_tu, 0))]
   invisible(s)
 }
 # Cheapest coverage: Medicaid is free; a worker's own offer; otherwise bronze after the credit.
@@ -66,36 +67,64 @@ mand_pen_singles <- function(d, prm, sched, bronze1, ptc1) {
 # ---- Families ----------------------------------------------------------------
 # Members who would owe, in six classes: Medicaid-eligible or not, by whether they hold offer 1, offer 2 or none.
 MAND_CLASSES <- c("p1", "p2", "p0", "n1", "n2", "n0")
-mand_attach_families <- function(hiu, mem, r) {
-  m <- mand_static(mem, r)
+# A family can hold more than one tax return (two unmarried parents, say). Each return owes its own penalty on its own income, so the columns
+# are kept by return: mand_u_1_p1 is the first return's count for class p1.
+mand_attach_families <- function(hiu, mem, r, shared = NULL) {
+  m <- mand_static(mem, r); H <- nrow(hiu)
+  k <- stats::ave(match(mem$tu_id, unique(mem$tu_id)), mem$h, FUN = function(z) match(z, unique(z)))   # 1, 2, ... within the family
   cls <- paste0(ifelse(mem$pub, "p", "n"), ifelse(mem$is_o1, "1", ifelse(mem$is_o2, "2", "0")))
   u <- (!m$exempt) * ifelse(mem$A_AGE < 18, r$child, 1)
-  for (k in MAND_CLASSES) {
-    data.table::set(hiu, j = paste0("mand_u_", k), value = c(rowsum(u * (cls == k), mem$h, reorder = TRUE)))
-    data.table::set(hiu, j = paste0("mand_n_", k), value = c(rowsum((u > 0) * (cls == k), mem$h, reorder = TRUE)))
+  put <- function(nm, v) data.table::set(hiu, j = nm, value = v)
+  for (j in seq_len(max(k))) {
+    for (c0 in MAND_CLASSES) {
+      put(paste("mand_u", j, c0, sep = "_"), c(rowsum(u * (cls == c0 & k == j), mem$h, reorder = TRUE)))
+      put(paste("mand_n", j, c0, sep = "_"), c(rowsum((u > 0) * (cls == c0 & k == j), mem$h, reorder = TRUE)))
+    }
+    i <- match(paste(hiu$h, j), paste(mem$h, k)); z <- function(v) ifelse(is.na(i), 0, v[i])
+    put(paste0("mand_pct_", j), z(m$pct)); put(paste0("mand_magi_", j), z(m$magi)); put(paste0("mand_tu_", j), mem$tu_id[i])
+    put(paste0("mand_shared_", j), mem$tu_id[i] %in% shared)
+    # What a return's own bronze plan and credit depend on. Bronze is the test only for people with no job offer, so offers play no part here.
+    put(paste0("mand_fpl_", j), z(mem$fpl_ret)); put(paste0("mand_mret_", j), z(mem$magi_ret))
+    el <- mem$on_plan & !(mem$ptc_barred %in% TRUE) & (mem$fpl_ret >= 100 | mem$rep_ret)
+    put(paste0("mand_on_", j), c(rowsum(mem$rate_w * mem$on_plan * (k == j), mem$h, reorder = TRUE))); put(paste0("mand_el_", j), c(rowsum(mem$rate_w * el * (k == j), mem$h, reorder = TRUE)))
+    for (o in 1:2) { pid <- hiu[[paste0("pid", o)]]; put(paste0("mand_o", o, "_", j), (if (is.null(pid)) TRUE else mem$tu_id[match(pid, mem$pid)] == mem$tu_id[i]) %in% TRUE) }
   }
-  first <- match(hiu$h, mem$h)
-  data.table::set(hiu, j = "mand_pct", value = m$pct[first]); data.table::set(hiu, j = "mand_magi", value = m$magi[first])
+  put("mand_returns", rep(as.integer(max(k)), H))
   invisible(hiu)
 }
+# Tax returns split over more than one household unit here (an adult child who chooses alone, say). p: the whole population.
+mand_shared_returns <- function(p) { x <- unique(p[A_AGE <= 64, c("tu_id", "hiu_id"), with = FALSE]); unique(x$tu_id[duplicated(x$tu_id)]) }
 # Which classes each alternative leaves uninsured (fm_member_cover). Marketplace alternatives leave out only people not lawfully
 # present, who are exempt.
 MAND_ALTS <- list(UN = MAND_CLASSES, PUB = c("n1", "n2", "n0"), S1 = c("p2", "p0", "n2", "n0"), S2 = c("p1", "p0", "n1", "n0"),
                   S12 = c("p0", "n0"), SPO1 = c("n2", "n0"), SPO2 = c("n1", "n0"), SPO12 = "n0")
-mand_pen_families <- function(hu, prm, sched, bronze1_net) {
-  r <- prm$mandate; cut <- r$afford_pct / 100 * hu$mand_magi
+# Penalty units (children count half) and people who owe, for one return (j) of each family, by alternative.
+mand_units_families <- function(hu, prm, sched, bronze_ratio, j) {
+  cut <- prm$mandate$afford_pct / 100 * hu[[paste0("mand_magi_", j)]]
   ee <- cm_esi_ee_fam(hu, prm); one <- function(v) rep_len(v, nrow(hu))
   s1 <- one(ee$s1); s2 <- one(ee$s2); f1 <- one(ee$f1); f2 <- one(ee$f2)
-  # A worker is tested on their own self-only cost; the rest of the family on the cheapest family contribution, or bronze if no offer.
-  fam_cost <- pmin(ifelse(hu$offer1, f1, Inf), ifelse(hu$offer2, f2, Inf)); fam_cost <- ifelse(is.finite(fam_cost), fam_cost, bronze1_net)
+  # A worker is tested on their own self-only cost. The others on the return are tested on the cheapest family contribution of a worker on that
+  # return, or on the return's own bronze premium after its credit if there is none.
+  on <- hu$base21 * hu[[paste0("mand_on_", j)]]; el <- hu$base21 * hu[[paste0("mand_el_", j)]]; fpl <- hu[[paste0("mand_fpl_", j)]]
+  bronze <- on * bronze_ratio - pmin(ptc_amount(el > 0 & fpl <= sched$max_fpl, fpl, hu[[paste0("mand_mret_", j)]], el, 1, sched), el * bronze_ratio)
+  fam_cost <- pmin(ifelse(hu$offer1 & hu[[paste0("mand_o1_", j)]], f1, Inf), ifelse(hu$offer2 & hu[[paste0("mand_o2_", j)]], f2, Inf)); fam_cost <- ifelse(is.finite(fam_cost), fam_cost, bronze)
   pay <- list(p1 = TRUE, p2 = TRUE, p0 = TRUE, n1 = ifelse(hu$offer1, s1, fam_cost) <= cut, n2 = ifelse(hu$offer2, s2, fam_cost) <= cut, n0 = fam_cost <= cut)
-  pen <- matrix(0, nrow(hu), length(fm_alts), dimnames = list(NULL, fm_alts))
-  for (a in names(MAND_ALTS)) {
-    u <- n <- numeric(nrow(hu))
-    for (k in MAND_ALTS[[a]]) { u <- u + hu[[paste0("mand_u_", k)]] * pay[[k]]; n <- n + hu[[paste0("mand_n_", k)]] * pay[[k]] }
-    pen[, a] <- mand_amount(u, n, hu$mand_pct, r)
+  u <- n <- matrix(0, nrow(hu), length(fm_alts), dimnames = list(NULL, fm_alts))
+  for (a in names(MAND_ALTS)) for (k in MAND_ALTS[[a]]) {
+    u[, a] <- u[, a] + hu[[paste("mand_u", j, k, sep = "_")]] * pay[[k]]; n[, a] <- n[, a] + hu[[paste("mand_n", j, k, sep = "_")]] * pay[[k]]
   }
-  sched$mandate * pen
+  list(u = u, n = n)
+}
+# A family's penalty in each alternative: the sum over its returns. bronze_ratio: bronze price over the benchmark, one per family. shared: units for returns that also have people in other household units.
+mand_pen_families <- function(hu, prm, sched, bronze_ratio) {
+  pen <- 0; shared <- list()
+  for (j in seq_len(hu$mand_returns[1])) {
+    x <- mand_units_families(hu, prm, sched, bronze_ratio, j); pct <- hu[[paste0("mand_pct_", j)]]
+    pen <- pen + matrix(mand_amount(x$u, x$n, pct, prm$mandate), nrow(hu), dimnames = dimnames(x$u))
+    i <- which(hu[[paste0("mand_shared_", j)]] & rowSums(x$u) > 0)
+    if (length(i)) shared[[length(shared) + 1L]] <- list(row = i, tu = hu[[paste0("mand_tu_", j)]][i], pct = pct[i], u = x$u[i, , drop = FALSE], n = x$n[i, , drop = FALSE])
+  }
+  list(pen = sched$mandate * pen, shared = shared)
 }
 
 mand_on <- function(sched) !is.null(sched$mandate) && sched$mandate > 0
@@ -116,13 +145,38 @@ mand_dep_utility <- function(V, d, prm, prem) {
 # Expected penalties of each record: P(alternative) x penalty, dollars.
 mand_expected <- function(P, pen) if (is.matrix(pen)) rowSums(P * pen) else P[, "UN"] * pen
 
-# Penalties at a solved state, $B, if everyone who chooses to be uninsured pays the amount on the schedule. With an offer response the
-# offer states have different penalties, so eval_both_offers() mixes them and returns $pen_exp. "low" counts one record per tax unit.
+# For returns split over household units: how likely each unit is to have u penalty units and n people uninsured. w: weight of the offer state.
+mand_dist_s <- function(d, P, sp, w = 1) { i <- which(d$mand_shared & sp$pen > 0); w <- rep_len(w, nrow(d))
+  data.table::data.table(src = "s", row = i, tu = d$tu_id[i], pct = d$mand_pct[i], u = d$mand_units[i], n = 1, pr = (w * P[, "UN"])[i]) }
+mand_dist_f <- function(P, fp, w = 1) { w <- rep_len(w, nrow(P))
+  data.table::rbindlist(lapply(fp$pen_shared, function(x) { K <- ncol(x$u); data.table::data.table(src = "f", row = rep(x$row, K), tu = rep(x$tu, K), pct = rep(x$pct, K),
+    u = c(x$u), n = c(x$n), pr = c((w * P)[x$row, , drop = FALSE])) })) }
+
+# Penalties at a solved state, $B, if everyone who chooses to be uninsured pays the amount on the schedule. 26 USC 5000A assesses one payment per
+# tax return: one income amount, and one flat amount of at most three adults' worth. Household units on the same return choose separately in the
+# model, so the return's expected payment is the average over all combinations of their choices.
+#   revenue   one payment per return
+#   separate  what the total would be if each household unit paid on its own (the amounts people act on)
 mand_revenue <- function(S, F, e) {
-  if (is.null(e$sp$pen)) return(c(total = 0, low = 0))
-  x <- if (is.null(e$pen_exp)) list(s = mand_expected(e$sP, e$sp$pen), f = mand_expected(e$fP, e$fp$pen)) else e$pen_exp
-  hu <- F$fam$hiu; first <- match(hu$h, F$fam$mem$h)
-  a <- data.table::data.table(PH_SEQ = c(S$d$PH_SEQ, F$fam$mem$PH_SEQ[first]), tu = c(S$d$taxunit_ID, F$fam$mem$taxunit_ID[first]),
-                              v = c(S$d$wgt * x$s, hu$W / hu$n_mod * x$f) / 1e9)
-  c(total = sum(a$v), low = sum(a[, .(v = max(v)), by = .(PH_SEQ, tu)]$v))
+  if (is.null(e$sp$pen)) return(c(revenue = 0, separate = 0))
+  x <- if (is.null(e$pen_exp)) list(s = mand_expected(e$sP, e$sp$pen), f = mand_expected(e$fP, e$fp$pen), dist = rbind(mand_dist_s(S$d, e$sP, e$sp), mand_dist_f(e$fP, e$fp))) else e$pen_exp
+  r <- e$sp$pen_rules; hu <- F$fam$hiu; ws <- S$d$wgt; wf <- hu$W / hu$n_mod
+  separate <- sum(ws * x$s) + sum(wf * x$f)
+  q <- x$dist[u > 0 & pr > 0, .(pr = sum(pr)), by = .(tu, src, row, pct, u, n)]
+  if (!nrow(q)) return(c(revenue = separate, separate = separate) / 1e9)
+  q[, part := match(paste(src, row), unique(paste(src, row)))]; q <- q[tu %in% q[, data.table::uniqueN(part), by = tu][V1 > 1, tu]]
+  if (!nrow(q)) return(c(revenue = separate, separate = separate) / 1e9)
+  q[, own := pr * mand_amount(u, n, pct, r)]
+  joint <- function(part, u, n, pr, pct) {
+    U <- 0; N <- 0; P <- 1
+    for (h in unique(part)) {
+      i <- part == h; m <- 1 + sum(i); U2 <- as.vector(outer(U, c(0, u[i]), `+`)); N2 <- as.vector(outer(N, c(0, n[i]), `+`)); P2 <- as.vector(outer(P, c(1 - sum(pr[i]), pr[i])))
+      key <- U2 * 1000 + N2; first <- !duplicated(key); P <- as.vector(rowsum(P2, match(key, key[first]), reorder = TRUE)); U <- U2[first]; N <- N2[first]
+    }
+    sum(P * mand_amount(U, N, pct, r))
+  }
+  one <- q[, .(keep = joint(part, u, n, pr, pct[1]) / sum(own)), by = tu]
+  q[, w := ifelse(src == "s", ws[row], wf[row])]
+  over <- sum(q[one, on = "tu", w * own * (1 - i.keep)]) * e$sp$pen_share
+  c(revenue = separate - over, separate = separate) / 1e9
 }

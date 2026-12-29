@@ -282,11 +282,11 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
     dsh[, a] <- prm$mbi_delta * nB[, a]
     for (t in fm_types) { n_t <- agg(isB & ty == t); if (any(n_t > 0)) dsh[, a] <- dsh[, a] + n_t * (vals[["MKT"]] - vals[[t]]) }
     # fam_tau_scale = "member" (fm_apply_shifters): tau enters tiered columns times the nongroup member count (N_MKT on m*/SM*,
-    # N_OFF on o*). A moved member counts as a Marketplace member (as for delta above), so N_MKT rises by the moved members of
-    # every other type and N_OFF falls by the moved OFF members. Under "hiu" (tau once per HIU) the count does not enter: no term.
+    # N_OFF on o*). A moved member has left the bronze or gold plan, so its tau goes too, as for singles, who start from silver (tau 0).
+    # Under "hiu" (tau once per HIU) the count does not enter: no term.
     if (tau_member && !is.na(fm_tier[[a]])) {
       tv <- cal$tau[[fm_tier[[a]]]]
-      dsh[, a] <- dsh[, a] + if (identical(fm_tau_count_type(a), "OFF")) -tv * agg(isB & ty == "OFF") else tv * agg(isB & ty != "MKT")
+      dsh[, a] <- dsh[, a] - tv * agg(isB & ty == fm_tau_count_type(a))
     }
     tyv <- ifelse(isB, "MBI", ty)
     for (t in MBI_TYPES) Wt[[t]][, a] <- agg(ms$wgt * (tyv == t))
@@ -791,8 +791,7 @@ mbi_solve_aca <- function(B, P_mbi, active = TRUE, start = NULL, L_start = NULL,
       stop("mbi_solve_aca: post-root residual is non-finite.", call. = FALSE)
     }
     if (abs(res_root) > 1e-6) {
-      eps <- max(4 * r$estim.prec, 1e-8)
-      g_m <- g(r$root - eps); g_p <- g(r$root + eps)
+      for (eps in c(max(4 * r$estim.prec, 1e-8), 1e-7, 1e-6)) { g_m <- g(r$root - eps); g_p <- g(r$root + eps); if (is.finite(g_m) && is.finite(g_p) && g_m * g_p <= 0) break }   # as in solve_premiums_silver()
       if (is.finite(r$estim.prec) && r$estim.prec <= max(10 * tol_use, 1e-9) &&
           is.finite(g_m) && is.finite(g_p) && (g_m * g_p <= 0) && abs(res_root) < 1e-2 && abs(g_p - g_m) < 1e-2) {
         aca_disc <- TRUE; prem_jump_width <- abs(g_p - g_m)

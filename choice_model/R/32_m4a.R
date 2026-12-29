@@ -309,11 +309,12 @@ m4a_choice_solve <- function(K, Z, ch, cfg, start = c(child = 4000, adult = 1000
 }
 
 # One line of results: millions and $B, people not on Medicare unless said. from_leavers_b and from_decliners_b split contributions in proportion to each person's net fall in
-# employer coverage. That is an allocation: the model gives net changes, not who left. Employer coverage is the modeled part; people held constant are the same before and after.
+# employer coverage. That is an allocation: the model gives net changes, not who left. excess_b: employer payments above a worker's full public premium. The bill sends them
+# to the trust fund and doesn't say anyone gets them back, so they count as receipts here, as in stage 5. Employer coverage is the modeled part; people held constant are the same before and after.
 m4a_choice_row <- function(K, s, cfg) {
   d <- s$Z$d; r <- s$r; mc <- d$cov_medicare_adj %in% 1; b <- function(v, k = !mc) sum((d$w * v)[k]) / 1e9; new_esi <- numeric(nrow(d)); jm <- c(K$js, K$jf); new_esi[jm] <- d$w[jm] - d$PUB[jm]; left <- pmin(pmax(K$esi_w - new_esi, 0) / pmax(d$PUB, 1e-9), 1)
-  data.table::data.table(employer_before_m = sum(K$esi_w) / 1e6, employer_after_m = sum(new_esi) / 1e6, employer_change_m = (sum(new_esi) - sum(K$esi_w)) / 1e6, public_m = sum(d$PUB[!mc]) / 1e6, plan_b = b(r$plan), admin_b = b(cfg$admin * r$plan), premium_b = b(r$premium), contributions_b = b(r$contrib), from_leavers_b = b(r$contrib * left), from_decliners_b = b(r$contrib * (1 - left)), contributions_medicare_b = b(r$contrib, mc), excess_b = b(r$excess, TRUE),
-                         federal_b = b(r$federal - r$contrib), full_adult = s$rate[["adult"]], full_child = s$rate[["child"]], employer_price = s$B$E$kp, iterations = s$iterations)
+  data.table::data.table(employer_before_m = sum(K$esi_w) / 1e6, employer_after_m = sum(new_esi) / 1e6, employer_change_m = (sum(new_esi) - sum(K$esi_w)) / 1e6, public_m = sum(d$PUB[!mc]) / 1e6, plan_b = b(r$plan), admin_b = b(cfg$admin * r$plan), premium_b = b(r$premium), contributions_b = b(r$contrib), from_leavers_b = b(r$contrib * left), from_decliners_b = b(r$contrib * (1 - left)), contributions_medicare_b = b(r$contrib, mc), excess_b = b(r$excess),
+                         federal_b = b(r$federal - r$contrib - r$excess), full_adult = s$rate[["adult"]], full_child = s$rate[["child"]], employer_price = s$B$E$kp, iterations = s$iterations)
 }
 
 # =============================================================================
@@ -396,7 +397,9 @@ m4a_after_drop <- function(bc, x, y, cfg, drop, large, w, holder, ext = NULL) {
   K$A[d1, c("EF1", "S1", "S12")] <- FALSE; K$A[d2, c("EF2", "S2", "S12")] <- FALSE; hu[d1, offer1 := FALSE]; hu[d2, offer2 := FALSE]; K$F$fam$hiu <- hu
   # A worker who loses an offer can still be covered on the spouse's: with one offer left, "only the offer holder" is the single plan and everyone else is on the public plan.
   sd <- data.table::copy(K$S$d); sd[pid %in% drop, elig_esi := FALSE]; K$S$d <- sd; if (!is.null(ext)) { K$ext <- ext[match(Z$d$pid, ext$pid)]$amount; K$ext[is.na(K$ext)] <- 0 }
-  list(Z = Z, K = K, y = y2, moved_held = y$pid[mv])
+  # Some of the people moved have someone else at home who still has an offer. They might have joined that plan, which isn't modeled; the count is reported.
+  other <- unique(bc$F$fam$hiu$hiu_id[hu$offer1 | hu$offer2]); alt <- mv[Z$d$hiu_id[match(y$pid[mv], Z$d$pid)] %in% other]
+  list(Z = Z, K = K, y = y2, moved_held = y$pid[mv], moved_alt_m = sum(y$ESI[alt]) / 1e6)
 }
 
 # Worker-level spending on coverage: today (before) and in the solved state. $ per worker, 2026. Includes people the model holds constant and workers 65 and over, at KFF averages.

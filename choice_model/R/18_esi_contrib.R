@@ -212,13 +212,15 @@ cm_esi_pt_apply_singles <- function(d, d0, prm) {
 # Families: wage gain of offer k's holder per HIU. Reviewer fixes:
 #  - WHO: the holder must be a POLICYHOLDER (cov_esi_adj == 1 and NOW_OWNGRP == 1, mem$policyholder), not merely covered by ESI (that includes
 #    dependents, whose employer pays nothing for them as holders).
-#  - TIER: OBSERVED tier. Family tier (family er) if at least one HIU member is covered by ESI as a non-policyholder (a dependent), else the single
+#  - TIER: OBSERVED tier. Family tier (family er) if at least one HIU member, modeled or held constant, is covered by ESI as a non-policyholder (a dependent), else the single
 #    tier. When both heads are policyholders the dependents are attributed to offer 1 (the policyholder-first, older head), so the family premium
 #    is never counted twice (flag: an arbitrary assignment; the plan the dependents are actually on is not observed separately).
 cm_esi_pt_hiu_w <- function(fam, prm, k) {
   hu <- fam$hiu; mem <- fam$mem; H <- nrow(hu)
   ph <- function(j) hu[[paste0("offer", j)]] %in% TRUE & mem$policyholder[match(hu[[paste0("pid", j)]], mem$pid)] %in% TRUE
   nd <- numeric(H); r <- rowsum(as.numeric(mem$cov_esi_adj == 1 & !mem$policyholder), mem$h); nd[as.integer(rownames(r))] <- r[, 1]
+  stopifnot(!is.null(hu$n_hc_esi_dep))
+  nd <- nd + hu$n_hc_esi_dep                       # dependents held constant (65 or older, on Medicare) aren't in mem
   ph1 <- ph(1); ph2 <- ph(2)
   fam_tier <- if (k == 1) ph1 & nd > 0 else ph2 & !ph1 & nd > 0
   enrolled <- if (k == 1) ph1 else ph2

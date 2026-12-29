@@ -2,7 +2,7 @@
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/policies/mandate.R
 source("choice_model/policies/common.R")
 bc0 <- policy_base()                                             # without a mandate, to confirm the mandate columns change nothing
-bz <- weighted.mean(tier_mult(bc0$S$d$bench_own, tier_ratio(bc0$S$d$GESTFIPS, bc0$prm, bc0$S$d))[, "B"], bc0$S$d$wgt)
+bz <- mandate_bronze_cap(bc0)
 cat(sprintf("Average bronze premium (cap, per person a year): $%.0f\n", bz))
 sP0 <- bc0$base_eval$sP; fP0 <- bc0$base_eval$fP; R0 <- bc0$R0; rm(bc0); invisible(gc())
 bc <- policy_base(mandate = mandate_rules(bronze_cap = bz))
@@ -35,12 +35,17 @@ for (sh in c(1, 0.5)) {
   cat(sprintf("%s: %.2fM singles owe a penalty the filer pays; %.2fM others have income under $1,000\n", ver, sum(w[dep]) / 1e6, sum(w[owes & !dep & d$income < 1000]) / 1e6))
   for (md in c("none", "perm")) {
     t0 <- proc.time()[["elapsed"]]
-    res <- score_policy(bc, list(label = paste("Mandate", ver, md), sched_scen = sc, offers = list(mode = md)), include = c("state", "eval"))
+    res <- tryCatch(score_policy(bc, list(label = paste("Mandate", ver, md), sched_scen = sc, offers = list(mode = md)), include = c("state", "eval")),
+                    error = function(e) {   # only the known case below may fail, and only this way
+                      if (sh != 0.5 || md != "perm" || !grepl("entered a 2-cycle", conditionMessage(e), fixed = TRUE)) stop(e)
+                      cat("LEFT OUT ", ver, ", offers ", md, ": ", conditionMessage(e), "\n", sep = ""); NULL })
+    if (is.null(res)) next
     rev <- mand_revenue(res$state$S, res$state$F, res$eval)
-    r <- study_row(res, "Individual mandate", ver, if (md == "none") "fixed" else "respond", -rev[["total"]]); r[, `:=`(penalties_b = rev[["total"]], penalties_low_b = rev[["low"]])]
+    r <- study_row(res, "Individual mandate", ver, if (md == "none") "fixed" else "respond"); r[, `:=`(penalties_b = rev[["revenue"]], penalties_separate_b = rev[["separate"]])]   # the net already counts penalties
     rows[[paste(ver, md)]] <- r
     fwrite(res$coverage[convention == "esi_priority" & unit_set == "all" & fpl_def == "fpl" & scope == "total" & group == "UN"], sprintf("results/policies/mandate_uninsured_by_income_%s_%s.csv", sub(" .*", "", ver), md))
     cat(sprintf("%s, offers %s: %.0fs\n", ver, md, proc.time()[["elapsed"]] - t0)); rm(res); invisible(gc())
   }
 }
+# In 0.4.3, half penalty with employers responding has no settled answer: employer offers and premiums flip between two states. It's left out, and the limits aren't loosened.
 study_save(rbindlist(rows), "mandate"); fwrite(rbindlist(band), "results/policies/mandate_direct_response.csv"); print(rbindlist(band), digits = 3)

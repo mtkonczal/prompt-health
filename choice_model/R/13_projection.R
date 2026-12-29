@@ -132,12 +132,15 @@ proj_build <- function(inp, S26, F26) {
   sg <- build_singles(inp$p, prm); d <- sg$d
   if (!identical(d$pid, S26$d$pid)) stop("Singles rows differ from 2026.", call. = FALSE)
   d[, obs := S26$d$obs]
+  cm_keep_beta(d, S26$d)
   d[, bench_own := S26$d$bench_own * r]
   d[, bench_share := S26$d$bench_share]
   S <- list(sg = sg, d = d, mom = cm_oop_moments(d, sg$P, sg$S, plans, prm), cal = S26$cal, cal0 = S26$cal, A0 = S26$A0)
   fam <- build_families(inp$p, prm)
   if (!identical(fam$mem$pid, F26$fam$mem$pid)) stop("Family members differ from 2026.", call. = FALSE)
   fam$hiu[, base21 := F26$fam$hiu$base21 * r]
+  stopifnot(identical(fam$hiu$hiu_id, F26$fam$hiu$hiu_id))
+  cm_keep_beta(fam$hiu, F26$fam$hiu)
   F <- list(fam = fam, mom = fm_all_moments(fam, plans, prm), tc = fm_type_counts(fam, dual = !is.null(F26$cal$dual), split_mcd = isTRUE(prm$regularize_shifters)),
             oa = F26$oa, alpha = F26$alpha, probs = F26$probs, cal = F26$cal, cal0 = F26$cal, A0 = F26$A0, ca = fm_claims_all(fam, plans, prm))
   if (!is.null(F26$pubdom_m)) F$pubdom_m <- F26$pubdom_m      # present only when the public-coverage dominance rule is on (base members; pid order checked above)
@@ -167,7 +170,7 @@ proj_state_program_nominal <- function(x, ix) c(bhp = x[["bhp"]] * ix$I, section
 proj_po_net_outlay <- function(pl, yr, po_start, I) (pl$backstop_B + if (yr == po_start) pl$startup_B else 0) * I
 
 # ---- Alignment constants (year-specific, by coverage group) ----------------------------------------
-# c: named vector (MCD, MKT, ESI, OFF), annual dollars in 2026 income units,
+# c: named vector (MCD, MKT, ESI, OFF), in the utility units of the shifters,
 # added to every shifter of that coverage group: singles' cell deltas and
 # families' member-level shifters (N members of the type under the alternative).
 proj_align <- function(S, F, c) {

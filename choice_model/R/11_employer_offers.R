@@ -701,12 +701,12 @@ eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
   sw <- S$d$wgt; fw <- F$fam$hiu$W / F$fam$hiu$n_mod
   s1 <- eo_s_eval(S, S$d, prm, sched, phi, FALSE, need_P = TRUE, need_L = FALSE, active = dv$ds < 1)
   sP <- s1$P; sclaims <- s1$P[, ng] * s1$Cl
-  mand <- !is.null(s1$sp$pen); if (mand) { pen_s <- mand_expected(s1$P, s1$sp$pen); pen_f <- 0 }   # R/31_mandate.R
+  mand <- !is.null(s1$sp$pen); if (mand) { pen_s <- mand_expected(s1$P, s1$sp$pen); pen_f <- 0; dist <- list(mand_dist_s(S$d, s1$P, s1$sp, 1 - dv$ds)) }   # R/31_mandate.R
   if (any(dv$ds > 0)) {
     s0 <- eo_s_eval(S, V0$d0, prm, sched, phi, TRUE, need_P = TRUE, need_L = FALSE, active = dv$ds > 0)
     sP <- (1 - dv$ds) * s1$P + dv$ds * s0$P
     sclaims <- (1 - dv$ds) * s1$P[, ng] * s1$Cl + dv$ds * s0$P[, ng] * s0$Cl
-    if (mand) pen_s <- (1 - dv$ds) * pen_s + dv$ds * mand_expected(s0$P, s0$sp$pen)
+    if (mand) { pen_s <- (1 - dv$ds) * pen_s + dv$ds * mand_expected(s0$P, s0$sp$pen); dist <- c(dist, list(mand_dist_s(V0$d0, s0$P, s0$sp, dv$ds))) }
   }
   states <- list(list(f = F$fam, k = character(0), w = (1 - dv$d1) * (1 - dv$d2)),
                  list(f = V0$f01, k = "1", w = dv$d1 * (1 - dv$d2)),
@@ -718,13 +718,13 @@ eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
     e <- eo_f_eval(F, st$f, prm, sched, phi, st$k, need_P = TRUE, need_L = FALSE, active = st$w > 0)
     if (is.null(fp)) fp <- e$fp
     fP <- fP + st$w * e$P; fclaims <- fclaims + st$w * e$P * e$Cl
-    if (mand) pen_f <- pen_f + st$w * mand_expected(e$P, e$fp$pen)
+    if (mand) { pen_f <- pen_f + st$w * mand_expected(e$P, e$fp$pen); dist <- c(dist, list(mand_dist_f(e$P, e$fp, st$w))) }
   }
   claims <- sum(sw * sclaims) + sum(fw * fclaims)
   prem1 <- sum(sw * sP[, ng] * s1$sp$gross1) + sum(fw * fP * fp$gross1)
   out <- list(sP = sP, fP = fP, sp = s1$sp, fp = fp, R = claims / prem1, claims = claims, prem1 = prem1,
               s_enr = cm_enrollment(S$d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc))
-  if (mand) out$pen_exp <- list(s = pen_s, f = pen_f)
+  if (mand) out$pen_exp <- list(s = pen_s, f = pen_f, dist = data.table::rbindlist(dist))
   out
 }
 
@@ -903,6 +903,7 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
   # the universe must carry the state's eligibility (a scenario state is rebuilt from the same modified person file)
   stopifnot(identical(d$elig_mcd, S$d$elig_mcd), identical(d$elig_mkt, S$d$elig_mkt), identical(d$ptc_barred, S$d$ptc_barred))
   d[, obs := S$d$obs]
+  cm_keep_beta(d, S$d)
   # Keep the state's benchmark: a rebuild re-estimates state medians, which move with a projection year's weights (as proj_build(), build_scenario_state()).
   for (nm in c("bench_own", "bench_share")) data.table::set(d, j = nm, value = data.table::copy(S$d[[nm]]))
   for (nm in c("no_force_mcd", "no_force_mkt")) if (nm %in% names(S$d)) data.table::set(d, j = nm, value = S$d[[nm]])
@@ -913,6 +914,7 @@ eo_gain_universe <- function(S, F, p, prm, plans) {
   stopifnot(identical(fam$mem$pub, F$fam$mem$pub))
   fam$mem[, obs_type := F$fam$mem$obs_type]; fam$hiu[, obs := F$fam$hiu$obs]
   data.table::set(fam$hiu, j = "base21", value = data.table::copy(F$fam$hiu$base21))
+  cm_keep_beta(fam$hiu, F$fam$hiu)
   h0 <- F$fam$hiu; h1 <- fam$hiu
   if (!identical(h1$pid1[h0$offer1], h0$pid1[h0$offer1]) || !identical(h1$pid2[h0$offer2], h0$pid2[h0$offer2])) stop("eo_gain_universe: existing holders changed slots.", call. = FALSE)
   chg <- which(h1$offer1 != h0$offer1 | h1$offer2 != h0$offer2)

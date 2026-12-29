@@ -2,9 +2,39 @@
 
 Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag.
 
+## 0.4.3 (December 2026)
+
+Fixes for errors the code review found, where no new fit was needed. No behavioral setting changed. These are PROMPT's scores, not CBO's.
+
+| | 0.4.1 and 0.4.2 | 0.4.3 |
+|---|---:|---:|
+| Permanent credits, 2026, employers respond fully | +3.15M, $41.7B | +3.15M, $42.0B |
+| Permanent credits, FY2027 to 2035, full response | $467B | $468B |
+| Permanent credits, FY2027 to 2035, gradual response | $444B | $445B |
+| Permanent credits, insured in 2035, full response | +3.78M | +3.64M |
+| Credits under current law, FY2027 to 2035 | $850B | $855B |
+| Temporary credits, 2026 | +3.45M, $39.6B | +3.45M, $39.8B |
+| Generic public option, year 10 (draft) | +1.73M, -$17.0B | +1.77M, -$17.1B |
+| Individual mandate (draft) | +4.53M, $5.3B | +4.58M, $5.6B |
+| Medicare buy-in (draft) | +1.16M, $8.1B | +1.17M, $8.3B |
+| MediKids (draft) | +3.64M, $33.1B | +3.64M, $31.5B |
+
+Work requirements and the CHOICE Act barely move. Medicare for America costs about $0.2B more.
+
+- **Price sensitivity stays at its 2026 value.** Later years were recomputing it as incomes grew. This is why coverage gains shrink in the ten-year credits scores.
+- **The Basic Health Program credit is worked out for the adults who would be on the plan.** It had shared their required contribution with children on Medicaid or CHIP. This adds about $0.2B to the 2026 cost of enhanced credits.
+- **Dropped employer plans are taxed at fixed total compensation**, worker's share included. The tax recovered falls by about 2%.
+- **A return's tax liability is split by household unit, not by person.** This moves dollars between outlays and revenue, not net cost.
+- **MediKids counts the tax recovered when people leave employer plans**, and a credit can't exceed the price of the plan it pays for.
+- **The mandate charges each tax return on its own income**, and its receipts are a line in the federal budget. At half the penalty with employers responding, the solver finds no settled answer, so that case is left out of the table.
+- **The public option follows the same rules as private plans** for off-exchange sales and for counting members. In the buy-in, people who leave a bronze or gold plan leave its preference behind.
+- **Projection baselines must reach CBO's enrollment or the run stops.** The premium solvers also look further for the other side of a small price jump.
+- **Not rerun:** the tests against history, and the figures in [Would CBO get our number?](docs/cbo_and_our_number.html), which use the 0.4.1 score.
+- New tables are in `results/v043/` (ten-year credits, the public option and CHOICE) and `results/policies/` (MediKids, the mandate and Medicare for America).
+
 ## 0.4.2 (December 2026)
 
-Cleanup after a full code review. No results changed. The review also found errors that do affect scores; they are problems 13 to 17 in [Results and known problems](docs/results_and_known_problems.md), and the next two versions fix them.
+Cleanup after a full code review. No results changed. The review also found errors that do affect scores; they were listed as problems 13 to 17 in that version's [Results and known problems](docs/results_and_known_problems.md), and the next two versions fix them.
 
 - **Bad inputs stop the run.** Before, a mistyped year or option could be ignored, run as code, or appended to an old output file. Settings, prices, offers and choice probabilities are checked too. `--overwrite` keeps an earlier projection until the new one finishes.
 - **Solvers say when they fail.** The buy-in reports whether employer offers settled, and calibration prints its largest miss in each group.

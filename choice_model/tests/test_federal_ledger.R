@@ -64,12 +64,14 @@ employer_tax <- 3 * (LEDGER_KFF$single_total - LEDGER_KFF$single_worker) * g26 *
 path <- ledger_path_lines(S, F, eb, es, 2026, prm, e_nd = nd)
 ok(path$esi_voluntary_employer_gain_B == 0 && near(path$esi_voluntary_employee_gain_B, .25 * employee_tax),
    "esi: voluntary exits restore employee pretax wages with zero employer cash-out")
-ok(near(path$esi_offer_change_gain_B, .25 * (employee_tax + employer_tax)) &&
-   near(path$esi_revenue_gain_B, .5 * employee_tax + .25 * employer_tax), "esi: firm offer losses retain full employer pass-through")
+# When the firm drops the plan, total compensation is fixed, so taxable pay rises by the whole premium over 1.0765, the worker's share included.
+dropped_tax <- 3 * LEDGER_KFF$single_total * g26 * ledger_tax_rate(0.20) / 1000
+ok(near(dropped_tax, employer_tax + employee_tax / (1 + LEDGER_FICA_RATE)) && near(path$esi_offer_change_gain_B, .25 * dropped_tax) &&
+   near(path$esi_revenue_gain_B, .25 * (employee_tax + dropped_tax)), "esi: a dropped plan turns its whole cost into pay at fixed total compensation")
 half <- ledger_path_lines(S, F, eb, es, 2026, simple_params(esi_prem_growth_2026 = g26, esi_decline_passthrough = .5), e_nd = nd)
 ok(near(half$esi_revenue_gain_B - path$esi_revenue_gain_B, .125 * employer_tax), "esi: cash-out sensitivity applies only to the employer premium on voluntary exits")
 full <- ledger_path_lines(S, F, eb, es, 2026, simple_params(esi_prem_growth_2026 = g26, esi_decline_passthrough = 1), e_nd = nd)
-ok(near(full$esi_revenue_gain_B, .5 * (employee_tax + employer_tax)), "esi: full cash-out sensitivity restores the entire employer premium")
+ok(near(full$esi_revenue_gain_B, .25 * (employee_tax + employer_tax + dropped_tax)), "esi: full cash-out sensitivity restores the entire employer premium")
 static <- ledger_compute(list(prm = prm, S = S, F = F, base_eval = eb), list(S = S, F = F), nd, 1, NULL, NULL)
 ok(static$esi$voluntary_employer_gain_B == 0 && near(static$esi$revenue_gain_B, path$esi_voluntary_employee_gain_B),
    "esi: static scoring matches the path accounting when offers stay fixed")
@@ -77,7 +79,7 @@ split <- ledger_compute(list(prm = simple_params(esi_prem_growth_2026 = g26, led
 ok(near(split$on_budget_gain_B + split$off_budget_gain_B, static$esi$revenue_gain_B), "esi: on- and off-budget gains sum to the total")
 pair <- po_exclusion_split(S, F, es, evaluation(.8), nd, evaluation(.9), 2026, prm, ledger_mtr(S, F))
 ok(pair[["decline_employer"]] == 0 && near(pair[["decline"]], -.15 * employee_tax) &&
-   near(pair[["drops"]], -.15 * (employee_tax + employer_tax)), "esi: public-option comparison subtracts the paired scenario's own offer changes")
+   near(pair[["drops"]], -.15 * dropped_tax), "esi: public-option comparison subtracts the paired scenario's own offer changes")
 
 # ---- Part 1e: MediKids Phase A switches (age 19-25 ratio, dual wraparound, on/off-budget split, state CHIP, anchored decay) ----
 # 1. 19-25 age multiplier

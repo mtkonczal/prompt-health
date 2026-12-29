@@ -203,18 +203,12 @@ tier_gross <- function(base, fv, ratio, rate = 1) {
 # unchanged) or, with real plan prices, an
 # n x 3 matrix of state ratios.
 tier_ratio <- function(fips, prm, rows = NULL) {
-  local <- !is.null(rows$RatingAreaId) && any(!is.na(rows$RatingAreaId))
-  if (is.null(prm$tier_ratio_state)) {
-    if (!local) return(prm$tier_prem_ratio)
-    out <- matrix(rep(prm$tier_prem_ratio, each = length(fips)), length(fips),
-                  dimnames = list(NULL, c("B", "S", "G")))
-  } else {
-    st <- prm$tier_ratio_state
-    i <- match(as.integer(fips), st$GESTFIPS)
-    if (anyNA(i)) stop("tier_ratio: state missing from the real-plan table.", call. = FALSE)
-    out <- cbind(B = st$B[i], S = st$S[i], G = st$G[i])
-  }
-  if (local) {
+  st <- prm$tier_ratio_state
+  if (is.null(st)) return(prm$tier_prem_ratio)      # real plan prices are off: no state or rating-area ratios either
+  i <- match(as.integer(fips), st$GESTFIPS)
+  if (anyNA(i)) stop("tier_ratio: state missing from the real-plan table.", call. = FALSE)
+  out <- cbind(B = st$B[i], S = st$S[i], G = st$G[i])
+  if (!is.null(rows$RatingAreaId) && any(!is.na(rows$RatingAreaId))) {
     for (t in c("B", "S", "G")) {
       rt <- rows[[paste0("ra_ratio_", tolower(t))]]
       out[is.finite(rt), t] <- rt[is.finite(rt)]
@@ -344,8 +338,9 @@ solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.
       stop("solve_premiums_silver: post-root residual is non-finite.", call. = FALSE)
     }
     if (abs(res_root) > 1e-6) {
-      eps <- max(4 * r$estim.prec, 1e-8)
-      g_m <- g(r$root - eps); g_p <- g(r$root + eps)
+      # Look for the two sides of the jump close to the root first, then a little further out: the silver load jumps too, so which side a point
+      # lands on can depend on where the search came from.
+      for (eps in c(max(4 * r$estim.prec, 1e-8), 1e-7, 1e-6)) { g_m <- g(r$root - eps); g_p <- g(r$root + eps); if (is.finite(g_m) && is.finite(g_p) && g_m * g_p <= 0) break }
       if (is.finite(r$estim.prec) && r$estim.prec <= max(10 * tol_use, 1e-9) &&
           is.finite(g_m) && is.finite(g_p) && (g_m * g_p <= 0) && abs(res_root) < 1e-2 && abs(g_p - g_m) < 1e-2) {
         prem_disc <- TRUE; prem_jump_width <- abs(g_p - g_m)

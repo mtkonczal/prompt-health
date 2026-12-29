@@ -513,7 +513,7 @@ computed from their own firm signal. The premium loop then runs on a "full-offer
 
 ### 8.4 Wage pass-through
 
-When an offer is dropped, the employer-paid premium of an observed policyholder becomes taxable wages, holding total compensation fixed (`esi_passthrough = TRUE`; `18_esi_contrib.R: cm_esi_pt_wage()`): w = er/1.0765. With the OASDI cap on (`esi_passthrough_oasdi_cap`), wages above the 2026 cap bear only the 1.45% HI rate. The wage raises MAGI, FPL and credit income, and raises disposable income by w(1 - mtr). Medicaid eligibility is not recomputed. For families, the family tier applies if the HIU has ESI dependents, and they are attributed to offer 1.
+When an offer is dropped, the employer-paid premium of an observed policyholder becomes taxable wages, holding total compensation fixed (`esi_passthrough = TRUE`; `18_esi_contrib.R: cm_esi_pt_wage()`): w = er/1.0765. With the OASDI cap on (`esi_passthrough_oasdi_cap`), wages above the 2026 cap bear only the 1.45% HI rate. The wage raises MAGI, FPL and credit income, and raises disposable income by w(1 - mtr). Medicaid eligibility is not recomputed. For families, the family tier applies if the HIU has ESI dependents, and they are attributed to offer 1. A dependent the model holds constant still counts.
 
 ### 8.5 Temporary policies
 
@@ -580,7 +580,7 @@ Bands are reported on annual MAGI FPL (primary) and on the cell income measure. 
 
 `18_ledger.R: ledger_compute()` is accounting only; it never changes coverage. All lines are scenario minus base.
 
-**PTC.** Gross credit = Σ over units, offer states and Marketplace tiers of probability x min(credit, gross premium of the eligible members). This includes the SM alternatives and the offer-dropped states (`14_ptc_full.R: proj_ptc_full()`). It is split by `ledger_ptc_split()`: the credit up to the unit's income tax liability before refundable credits is a revenue reduction, and the excess is an outlay. The PTC is given first claim on liability, which overstates the revenue share where the EITC or refundable CTC would be ordered first (flagged in the code). A tax unit's liability is split among its units that can get a credit, so it is counted once (`ledger_liab_once`). That moves dollars between revenue and outlays and leaves net cost alone.
+**PTC.** Gross credit = Σ over units, offer states and Marketplace tiers of probability x min(credit, gross premium of the eligible members). This includes the SM alternatives and the offer-dropped states (`14_ptc_full.R: proj_ptc_full()`). It is split by `ledger_ptc_split()`: the credit up to the unit's income tax liability before refundable credits is a revenue reduction, and the excess is an outlay. The PTC is given first claim on liability, which overstates the revenue share where the EITC or refundable CTC would be ordered first (flagged in the code). A tax unit's liability is split evenly among its household units that can get a credit, so it is counted once (`ledger_liab_once`). That moves dollars between revenue and outlays and leaves net cost alone.
 
 **Medicaid/CHIP** (`ledger_medicaid()`). Persons by CBO eligibility group (ACA expansion adults, other adults, children, CHIP, disabled, aged) are priced at federal outlay per enrollee. Modeled persons use the esi_priority MCD type; held-constant enrollees are counted at observed status. The per-enrollee price comes from CBO 62539 Tables A-1 (FY2026 federal outlays) and A-2 (enrollment, put on a fiscal-year basis).
 
@@ -591,14 +591,14 @@ The model uses state FMAPs (`ledger_state_fmap = TRUE`; `choice_model/data/state
 - Tax per dollar of employer premium: (mtr + 0.0765)/1.0765 below the Social Security cap. A wage change that crosses the 2026 cap pays Social Security tax only on the part below it (`ledger_oasdi_cap_prorate`).
 - The change is reported on-budget and off-budget (`ledger_esi_budget_split`).
 - In families with two offers, both are taxed at the first holder's wages and marginal rate (`ledger_holder2_mtr = FALSE`).
-- The change splits into offer changes, where the full premium becomes wages and deductions end, and voluntary exits, where the worker's pretax deduction ends. The employer share of voluntary exits is passed through at `esi_decline_passthrough`, which is 0 in L.
+- The change splits into offer changes, where the whole premium, worker's share included, becomes wages at fixed total compensation (premium / 1.0765 below the Social Security cap), and voluntary exits, where the worker's pretax deduction ends. The employer share of voluntary exits is passed through at `esi_decline_passthrough`, which is 0 in L.
 - A revenue gain lowers net cost.
 
 **BHP and section 1332** (`ledger_bhp_1332 = TRUE`; `ledger_bhp_1332()`).
-- BHP: 0.95 x administrative enrollment (DC, MN, NY, OR) x months/12 x the mean credit of a proxy CPS cohort in the state (lawful adults 19-64 at 138-200% FPL without ESI) under the scenario schedule and benchmark.
+- BHP: 0.95 x administrative enrollment (DC, MN, NY, OR) x months/12 x the mean credit of a proxy CPS cohort in the state (lawful adults 19-64 at 138-200% FPL without ESI or an affordable offer) under the scenario schedule and benchmark. The credit is worked out per tax return on the return's own income, for the adults who would be on the plan. The donors come from the baseline.
 - 1332: reinsurance pass-through awards x the state's benchmark factor.
 
-**Net federal cost** = Δ PTC gross + Δ Medicaid/CHIP - ESI revenue gain + Δ BHP/1332, plus module lines where present (MediKids 100% FMAP adjustment, public-option backstop). Fiscal-year lines use FY(t) = 0.75 CY(t) + 0.25 CY(t-1). The buy-in has its own ledger, `mbi_ledger()` in `26_medicare_buyin.R`, which a slow test holds to `ledger_compute()`.
+**Net federal cost** = Δ PTC gross + Δ Medicaid/CHIP - ESI revenue gain + Δ BHP/1332, plus module lines where present (MediKids 100% FMAP adjustment, public-option backstop, less individual mandate penalties). Fiscal-year lines use FY(t) = 0.75 CY(t) + 0.25 CY(t-1). The buy-in has its own ledger, `mbi_ledger()` in `26_medicare_buyin.R`, which a slow test holds to `ledger_compute()`.
 
 ---
 
@@ -696,7 +696,7 @@ CBO, Urban, RAND and Avalere policy scores (except work requirements and redeter
 PROMPT scores steady states. Households have no enrollment inertia, premiums adjust at once, and only employers can adjust gradually. Shifters are fixed across scenarios, so taste changes that a policy might cause are excluded. One national risk pool ignores state market dynamics. Spending does not respond to plan generosity, except in Medicare for America.
 
 The [release note](results_and_known_problems.md) lists the known problems. The main ones:
-- **Permanent credits cost more than CBO's estimate:** $467B against $326B over 2027 to 2035. Coverage is close. Higher premiums in PROMPT than in CBO's 2025 baseline explain about 57% to 69% of the gap ([memo](cbo_and_our_number.html)).
+- **Permanent credits cost more than CBO's estimate:** $468B against $326B over 2027 to 2035. Coverage is close. Higher premiums in PROMPT than in CBO's 2025 baseline explain about 57% to 69% of the gap ([memo](cbo_and_our_number.html)).
 - **Benchmark premiums respond too little:** they fall 3.4% under permanent credits in one year, against 7.6% at CBO. A restored mandate barely moves them ([core checks](evidence/core_checks.md)).
 - **Silver loading** raises enrollment too much at 250-300% of poverty: 23.4%, against 7.9% in the study's preferred design. At 300-400% it's 26.6% against 16.5%, inside a wide margin of error.
 - **The credit cliff** is too small above 400% of poverty: -28.6% against -35%.

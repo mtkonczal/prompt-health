@@ -130,6 +130,8 @@ ledger_ptcf_f <- function(ev, fam, fac, wt, sched, liab) {
 }
 
 # liab_s: income tax liability of each row of S$d; liab_h: of each HIU row of F$fam$hiu (dollars). Same structure as proj_ptc_full().
+# One number per distinct pair of a and b. (ave() and interaction() with two groupings build every combination: billions on the full file.)
+ledger_pair_id <- function(a, b) data.table::frankv(list(a, b), ties.method = "dense")
 ledger_ptc_split <- function(S, F, prm, V0, sched, fac, dv = NULL, liab_s, liab_h) {
   ds <- if (is.null(dv)) 0 * S$d$wgt else dv$ds
   d1 <- if (is.null(dv)) numeric(nrow(F$fam$hiu)) else dv$d1
@@ -155,10 +157,13 @@ ledger_liability <- function(S, F, once = FALSE) {
   if (!all(need %in% names(S$d)) || !all(need %in% names(F$fam$mem))) stop("ledger_liability: person-file columns missing: ", paste(need, collapse = ", "), call. = FALSE)
   ls <- S$d$pe_fed_income_tax_before_refundable
   m <- F$fam$mem
-  if (isTRUE(once)) {      # members of credit-eligible units split their tax unit's liability equally; with no eligible unit, all members do
+  if (isTRUE(once)) {      # credit-eligible units split their tax unit's liability equally; with no eligible unit, all its units do
     if (anyDuplicated(S$d$pid)) stop("ledger_liability: ledger_liab_once needs one row per single.", call. = FALSE)
     el <- c(S$d$ptc_base_elig %in% TRUE, stats::ave(as.numeric(m$ptc_elig_m %in% TRUE), m$h, FUN = max) > 0); tu <- c(S$d$tu_id, m$tu_id)
-    n_el <- stats::ave(as.numeric(el), tu, FUN = sum); sh <- ifelse(n_el > 0, el / pmax(n_el, 1), 1 / stats::ave(rep(1, length(tu)), tu, FUN = sum))
+    # Each unit on the return counts once, however many people it has: split by unit, then among the unit's people on the return.
+    unit <- c(-seq_len(nrow(S$d)), m$h); pair <- ledger_pair_id(tu, unit); first <- !duplicated(pair); rows <- tabulate(pair)[pair]
+    n_el <- stats::ave(as.numeric(el & first), tu, FUN = sum)
+    sh <- ifelse(n_el > 0, el / pmax(n_el, 1), 1 / stats::ave(as.numeric(first), tu, FUN = sum)) / rows
     z <- function(x) ifelse(is.na(x), 0, x)
     n_s <- length(ls); lh <- numeric(nrow(F$fam$hiu)); agg <- rowsum(z(m$pe_fed_income_tax_before_refundable) * sh[n_s + seq_len(nrow(m))], m$h)
     lh[as.integer(rownames(agg))] <- agg[, 1]
@@ -334,7 +339,9 @@ ledger_tax_rate_split <- function(mtr, wages = NULL) {
   ee_oasdi <- oasdi_on * LEDGER_OASDI_RATE; er_oasdi <- oasdi_on * LEDGER_OASDI_RATE
   ee_fica <- ee_oasdi + LEDGER_HI_RATE; er_fica <- er_oasdi + LEDGER_HI_RATE
   mtr_c <- pmin(pmax(mtr, LEDGER_MTR_CLIP[1]), LEDGER_MTR_CLIP[2])
-  fed_inc <- ifelse(is.na(mtr), 0, pmax(mtr_c - ee_fica, 0))
+  # PolicyEngine's rate carries the worker's Social Security tax up to the 2025 cap, not the 2026 one.
+  in_rate <- if (is.null(wages)) rep(LEDGER_OASDI_RATE, n) else LEDGER_OASDI_RATE * ifelse(is.na(wages), 1, pmin(pmax((LEDGER_PE_OASDI_CAP_2025 - wages) / LEDGER_PE_MTR_STEP, 0), 1))
+  fed_inc <- ifelse(is.na(mtr), 0, pmax(mtr_c - in_rate - LEDGER_HI_RATE, 0))
   denom <- 1 + er_fica
   on_b <- (fed_inc + LEDGER_HI_RATE + LEDGER_HI_RATE) / denom
   off_b <- (ee_oasdi + er_oasdi) / denom
@@ -358,7 +365,7 @@ ledger_esi_tax_prorated <- function(er, ee, mtr, wages = NULL) {
   n <- max(length(er), length(ee), length(mtr), if (is.null(wages)) 0L else length(wages))
   if (n == 0L) {
     z <- numeric(0)
-    return(list(er_on = z, er_off = z, er_tot = z, ee_on = z, ee_off = z, ee_tot = z,
+    return(list(er_on = z, er_off = z, er_tot = z, ee_on = z, ee_off = z, ee_tot = z, dr_on = z, dr_off = z,
                 W_er_lo = z, W_er_hi = z, W_ee_lo = z, W_ee_hi = z))
   }
   er <- rep_len(as.numeric(er), n)
@@ -380,6 +387,8 @@ ledger_esi_tax_prorated <- function(er, ee, mtr, wages = NULL) {
   # missing mtr (dependent worker) has 0 federal income tax and employee HI only (r_hi).
   ee_oasdi_embedded <- r_oasdi * ifelse(miss_w, 1, pmin(pmax((LEDGER_PE_OASDI_CAP_2025 - w0) / LEDGER_PE_MTR_STEP, 0), 1))
   mtr_c <- pmin(pmax(mtr, LEDGER_MTR_CLIP[1]), LEDGER_MTR_CLIP[2])
+  # Below zero for a worker whose rate is under 6.2 percent (a refundable credit phasing in, say). Kept, so that on- plus off-budget tax equals
+  # ledger_tax_rate(mtr); the on-budget part of such a worker's line is then a small loss.
   mtr_non_oasdi <- ifelse(is.na(mtr), r_hi, mtr_c - ee_oasdi_embedded)
 
   # On-budget wage tax rate (federal income + ee HI + er HI) applies across all restored wage dollars.
@@ -399,7 +408,15 @@ ledger_esi_tax_prorated <- function(er, ee, mtr, wages = NULL) {
   er_on        <- (W_er_lo + W_er_hi) * on_w
   er_off       <- W_er_lo * off_w_lo
 
-  list(er_on = er_on, er_off = er_off, er_tot = er_on + er_off,
+  # dr: the plan itself goes away. The employer's total cost W (1 + t) + er + ee is held fixed, so taxable wages rise by (er + ee) / (1 + t).
+  P       <- er + ee
+  P_max   <- room * (1 + r_full)
+  W_dr_lo <- ifelse(P <= P_max, P / (1 + r_full), room)
+  W_dr_hi <- ifelse(P <= P_max, 0, (P - P_max) / (1 + r_hi))
+  dr_on   <- (W_dr_lo + W_dr_hi) * on_w
+  dr_off  <- W_dr_lo * off_w_lo
+
+  list(er_on = er_on, er_off = er_off, er_tot = er_on + er_off, dr_on = dr_on, dr_off = dr_off,
        ee_on = ee_on, ee_off = ee_off, ee_tot = ee_on + ee_off,
        W_er_lo = W_er_lo, W_er_hi = W_er_hi, W_ee_lo = W_ee_lo, W_ee_hi = W_ee_hi)
 }
@@ -464,7 +481,7 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
   # Holder-2 MTR/wage attribution is strictly gated behind holder2_mtr = TRUE (E3a vs E3b separation, Opus C1)
   mh2 <- if (isTRUE(holder2_mtr)) mtr_h2 else mtr_h
   wh2 <- if (isTRUE(holder2_mtr)) wages_h2 else wages_h
-  er_on <- er_off <- ee_on <- ee_off <- 0
+  er_on <- er_off <- ee_on <- ee_off <- dr_on <- dr_off <- 0
   if (isTRUE(prorate)) {
     er1 <- pmax(tot1 - ee1, 0)
     tx_s <- ledger_esi_tax_prorated(er1, ee1, mtr_s, wages_s)
@@ -475,13 +492,17 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
       er_on  <- er_on  + sum(wt_priv * tx_s$er_on  + wt_pub * tx_sp$er_on)
       er_off <- er_off + sum(wt_priv * tx_s$er_off + wt_pub * tx_sp$er_off)
       ee_on  <- ee_on  + sum(wt_priv * tx_s$ee_on  + wt_pub * tx_sp$ee_on)
+      dr_on  <- dr_on  + sum(wt_priv * tx_s$dr_on  + wt_pub * tx_sp$dr_on)
       ee_off <- ee_off + sum(wt_priv * tx_s$ee_off + wt_pub * tx_sp$ee_off)
+      dr_off <- dr_off + sum(wt_priv * tx_s$dr_off + wt_pub * tx_sp$dr_off)
     } else {
       wt_s <- ws * ps
       er_on  <- er_on  + sum(wt_s * tx_s$er_on)
       er_off <- er_off + sum(wt_s * tx_s$er_off)
       ee_on  <- ee_on  + sum(wt_s * tx_s$ee_on)
+      dr_on  <- dr_on  + sum(wt_s * tx_s$dr_on)
       ee_off <- ee_off + sum(wt_s * tx_s$ee_off)
+      dr_off <- dr_off + sum(wt_s * tx_s$dr_off)
     }
     tx_h1_s <- ledger_esi_tax_prorated(er1, ee1, mtr_h, wages_h)
     tx_h2_s <- ledger_esi_tax_prorated(er1, ee1, mh2, wh2)
@@ -523,13 +544,17 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
         er_on  <- er_on  + sum(w1_pr * tx_h1_s$er_on  + w2_pr * tx_h2_s$er_on)
         er_off <- er_off + sum(w1_pr * tx_h1_s$er_off + w2_pr * tx_h2_s$er_off)
         ee_on  <- ee_on  + sum(w1_pr * tx_h1_s$ee_on  + w2_pr * tx_h2_s$ee_on)
+        dr_on  <- dr_on  + sum(w1_pr * tx_h1_s$dr_on  + w2_pr * tx_h2_s$dr_on)
         ee_off <- ee_off + sum(w1_pr * tx_h1_s$ee_off + w2_pr * tx_h2_s$ee_off)
+        dr_off <- dr_off + sum(w1_pr * tx_h1_s$dr_off + w2_pr * tx_h2_s$dr_off)
         if (any(p_pub != 0)) {
           w1_pu <- fw * p_pub * n1; w2_pu <- fw * p_pub * n2
           er_on  <- er_on  + sum(w1_pu * tx_h1_sp$er_on  + w2_pu * tx_h2_sp$er_on)
           er_off <- er_off + sum(w1_pu * tx_h1_sp$er_off + w2_pu * tx_h2_sp$er_off)
           ee_on  <- ee_on  + sum(w1_pu * tx_h1_sp$ee_on  + w2_pu * tx_h2_sp$ee_on)
+          dr_on  <- dr_on  + sum(w1_pu * tx_h1_sp$dr_on  + w2_pu * tx_h2_sp$dr_on)
           ee_off <- ee_off + sum(w1_pu * tx_h1_sp$ee_off + w2_pu * tx_h2_sp$ee_off)
+          dr_off <- dr_off + sum(w1_pu * tx_h1_sp$dr_off + w2_pu * tx_h2_sp$dr_off)
         }
       } else if (is_self) {
         is_h2 <- a %in% c("S2", "SPO2", "SM2B", "SM2S", "SM2G")
@@ -538,14 +563,18 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
         er_on  <- er_on  + sum(w_pr * tx_pr$er_on)
         er_off <- er_off + sum(w_pr * tx_pr$er_off)
         ee_on  <- ee_on  + sum(w_pr * tx_pr$ee_on)
+        dr_on  <- dr_on  + sum(w_pr * tx_pr$dr_on)
         ee_off <- ee_off + sum(w_pr * tx_pr$ee_off)
+        dr_off <- dr_off + sum(w_pr * tx_pr$dr_off)
         if (any(p_pub != 0)) {
           tx_pu <- if (is_h2) tx_h2_sp else tx_h1_sp
           w_pu <- fw * p_pub * n_a
           er_on  <- er_on  + sum(w_pu * tx_pu$er_on)
           er_off <- er_off + sum(w_pu * tx_pu$er_off)
           ee_on  <- ee_on  + sum(w_pu * tx_pu$ee_on)
+          dr_on  <- dr_on  + sum(w_pu * tx_pu$dr_on)
           ee_off <- ee_off + sum(w_pu * tx_pu$ee_off)
+          dr_off <- dr_off + sum(w_pu * tx_pu$dr_off)
         }
       } else {
         is_h2 <- a %in% c("EF2", "EPO2", "ECD2")
@@ -558,14 +587,18 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
         er_on  <- er_on  + sum(w_pr * tx_pr$er_on)
         er_off <- er_off + sum(w_pr * tx_pr$er_off)
         ee_on  <- ee_on  + sum(w_pr * tx_pr$ee_on)
+        dr_on  <- dr_on  + sum(w_pr * tx_pr$dr_on)
         ee_off <- ee_off + sum(w_pr * tx_pr$ee_off)
+        dr_off <- dr_off + sum(w_pr * tx_pr$dr_off)
         if (any(p_pub != 0)) {
           tx_pu <- ledger_esi_tax_prorated(q_esi * er_a, q_esi * ee_a, mh, wh)
           w_pu <- fw * p_pub
           er_on  <- er_on  + sum(w_pu * tx_pu$er_on)
           er_off <- er_off + sum(w_pu * tx_pu$er_off)
           ee_on  <- ee_on  + sum(w_pu * tx_pu$ee_on)
+          dr_on  <- dr_on  + sum(w_pu * tx_pu$dr_on)
           ee_off <- ee_off + sum(w_pu * tx_pu$ee_off)
+          dr_off <- dr_off + sum(w_pu * tx_pu$dr_off)
         }
       }
     }
@@ -601,12 +634,13 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     tp_tot <- tp_on + tp_off
     if (!isTRUE(budget_split)) {
       return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = sum(tp_tot),
-                  tax_parts_B = rbind(total = tp_tot),
+                  tax_parts_B = rbind(total = tp_tot), tax_drop_B = c(total = (dr_on + dr_off) / 1e9),
                   esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
     }
     return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = sum(tp_tot),
                 tax_on_budget_B = sum(tp_on), tax_off_budget_B = sum(tp_off),
                 tax_parts_B = rbind(total = tp_tot, on_budget = tp_on, off_budget = tp_off),
+                tax_drop_B = c(total = dr_on + dr_off, on_budget = dr_on, off_budget = dr_off) / 1e9,
                 esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
   }
   # E3a non-prorated holder-2 MTR attribution (ledger_holder2_mtr = TRUE, prorate = FALSE)
@@ -621,6 +655,7 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
       rs <- ledger_tax_rate(mtr_s); rh1 <- ledger_tax_rate(mtr_h); rh2 <- ledger_tax_rate(mh2)
       return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9,
                   tax_B = (sum(base_s * rs) + sum(base_h1 * rh1) + sum(base_h2 * rh2)) / 1e9,
+                  tax_drop_B = c(total = (sum(base_s * rs) + sum(base_h1 * rh1) + sum(base_h2 * rh2)) / 1e9),
                   tax_parts_B = rbind(total = tax_parts2(rs, rh1, rh2, LEDGER_FICA_RATE, LEDGER_FICA_RATE, LEDGER_FICA_RATE)),
                   esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
     }
@@ -632,12 +667,13 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     fh2 <- ifelse(rh2$off_budget > 0, LEDGER_FICA_RATE, LEDGER_HI_RATE)
     return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = on_B + off_B,
                 tax_on_budget_B = on_B, tax_off_budget_B = off_B,
+                tax_drop_B = c(total = on_B + off_B, on_budget = on_B, off_budget = off_B),
                 tax_parts_B = rbind(total = tax_parts2(rs$total, rh1$total, rh2$total, fs, fh1, fh2),
                                     on_budget = tax_parts2(rs$on_budget, rh1$on_budget, rh2$on_budget, fs, fh1, fh2),
                                     off_budget = tax_parts2(rs$off_budget, rh1$off_budget, rh2$off_budget, fs, fh1, fh2)),
                 esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
   }
-  # Ending a salary deduction restores gross taxable wages dollar for dollar.
+  # Declining a plan that is still offered ends a salary deduction, which restores taxable wages dollar for dollar (dropped plans: tax_drop_B).
   # Only the employer premium uses the constant-compensation FICA adjustment.
   tax_parts <- function(rate_s, rate_h, employer_fica_s, employer_fica_h) {
     c(employer = (sum((base_s - worker_s) * rate_s) + sum((base_h - worker_h) * rate_h)) / 1e9,
@@ -647,6 +683,7 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     rs <- ledger_tax_rate(mtr_s); rh <- ledger_tax_rate(mtr_h)
     tax_s <- base_s * rs; tax_h <- base_h * rh
     return(list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = (sum(tax_s) + sum(tax_h)) / 1e9,
+                tax_drop_B = c(total = (sum(tax_s) + sum(tax_h)) / 1e9),
                 tax_parts_B = rbind(total = tax_parts(rs, rh, LEDGER_FICA_RATE, LEDGER_FICA_RATE)),
                 esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6))
   }
@@ -657,16 +694,22 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
   fica_h <- ifelse(rh$off_budget > 0, LEDGER_FICA_RATE, LEDGER_HI_RATE)
   list(base_B = (sum(base_s) + sum(base_h)) / 1e9, tax_B = on_B + off_B,
        tax_on_budget_B = on_B, tax_off_budget_B = off_B,
+                tax_drop_B = c(total = on_B + off_B, on_budget = on_B, off_budget = off_B),
                 tax_parts_B = rbind(total = tax_parts(rs$total, rh$total, fica_s, fica_h),
                                     on_budget = tax_parts(rs$on_budget, rh$on_budget, fica_s, fica_h),
                                     off_budget = tax_parts(rs$off_budget, rh$off_budget, fica_s, fica_h)),
        esi_persons_m = (sum(ws * ps) + sum(fw * n_exp)) / 1e6)
 }
 
+# Tax revenue from less employer coverage. Two different things happen:
+#  - A worker declines a plan that is still offered: their own pre-tax premium becomes taxable pay, dollar for dollar.
+#  - An employer drops the plan: its total cost is held fixed, so taxable pay rises by the whole premium over 1 + the employer payroll tax rate.
+# tax_parts_B values both premiums by the first rule for the worker's share; tax_drop_B values the whole premium by the second.
 ledger_esi_change <- function(base, fixed_offers, scenario, decline_passthrough = 0) {
   if (is.null(decline_passthrough)) decline_passthrough <- 0
   voluntary <- base$tax_parts_B - fixed_offers$tax_parts_B
   offers <- fixed_offers$tax_parts_B - scenario$tax_parts_B
+  offers[, "employee"] <- (fixed_offers$tax_drop_B - scenario$tax_drop_B)[rownames(offers)] - offers[, "employer"]
   voluntary[, "employer"] <- decline_passthrough * voluntary[, "employer"]
   list(gain = rowSums(voluntary + offers), voluntary = voluntary, offers = offers)
 }
@@ -768,7 +811,26 @@ ledger_fmap100 <- function(base_cal, ss, e, per = ledger_medicaid_per_enrollee()
 # BHP enrollment is anchored to administrative totals and repriced with a fixed
 # CPS adult cohort. This estimates the PTC component of the payment. CSR, county,
 # enrollment and Treasury rating adjustments require a separate model.
-ledger_bhp_1332 <- function(S, F, e, fac, sched, year = 2026L) {
+# The credit is worked out per tax return, as in 26 CFR 1.36B-3: one income, and one required contribution shared, by rated premium, among the
+# people who would be on the Marketplace plan. Children on Medicaid or CHIP and people with job coverage aren't on it, so they carry no share.
+# Rows: singles, then family members. donor: adults 19-64 at 138-200% of poverty, lawfully present, with no job coverage or affordable offer.
+# They count whether or not they report Medicaid, because surveys record BHP as public coverage.
+ledger_bhp_people <- function(S, F) {
+  s <- S$d; m <- F$fam$mem; h <- F$fam$hiu; i <- m$h; ns <- nrow(s); nm <- nrow(m); yes <- function(v, n) if (is.null(v)) logical(n) else v %in% TRUE
+  x <- data.table::data.table(tu = c(s$tu_id, m$tu_id), age = c(s$A_AGE, m$A_AGE), legal = c(s$lawful_present, m$lawful) %in% TRUE, pub = c(yes(s$elig_mcd, ns), yes(m$pub, nm)),
+    job = c(s$cov_esi_adj %in% 1 | yes(s$affordable_esi, ns),
+            m$cov_esi_adj %in% 1 | yes(m$job_ok_ret, nm)),
+    bench = c(s$bench_own, h$base21[i] * m$rate_w), fpl = c(s$fpl_proj, m$fpl_ret), magi = c(s$magi_proj, m$magi_ret), projected = !is.na(c(s$fpl_proj_mkt, m$fpl_proj_mkt)))
+  # One income per return: the projected income if anyone on the return has one (they never differ within a return), otherwise annual income.
+  x[, `:=`(fpl = fpl[which.max(projected)], magi = magi[which.max(projected)]), by = tu]
+  x[, donor := age >= 19 & age <= 64 & fpl >= 138 & fpl <= 200 & legal & !job]
+  x[, on_plan := donor | (legal & !job & !pub)]
+  x[, share := { tot <- sum(bench[on_plan]); if (tot > 0) bench / tot else 1 }, by = tu]
+  x[]
+}
+
+# people: the donors, always from the baseline population. A state in which every worker who might gain an offer already has one would drop donors.
+ledger_bhp_1332 <- function(S, F, e, fac, sched, year = 2026L, people = ledger_bhp_people(S, F)) {
   bhp <- utils::read.csv("choice_model/data/bhp_enrollment_2026.csv")
   reinsurance <- utils::read.csv("choice_model/data/section1332_reinsurance_2026.csv")
   silver <- tier_factor(fac)[["S"]]
@@ -776,14 +838,12 @@ ledger_bhp_1332 <- function(S, F, e, fac, sched, year = 2026L) {
     if (is.null(e$po)) return(rep(silver, n))
     silver * po_bench_ratio(e$po$bench_ratio, rows$rSmin, rows$avail, S$po, rows$exit)
   }
-  s <- S$d; m <- F$fam$mem; h <- F$fam$hiu; i <- m$h
+  s <- S$d; m <- F$fam$mem; h <- F$fam$hiu; i <- m$h; ns <- nrow(s)
   sf <- factors(S$po$rows, nrow(s)); ff <- factors(F$po$rows, nrow(h))
-  eligible <- function(age, fpl, legal, esi) age >= 19 & age <= 64 & fpl >= 138 & fpl <= 200 & legal %in% TRUE & !(esi %in% 1)
-  is_s <- eligible(s$A_AGE, s$fpl_proj, s$lawful_present, s$cov_esi_adj)
-  is_f <- eligible(m$A_AGE, h$fpl_proj[i], m$lawful, m$cov_esi_adj)
-  hh_rates <- rowsum(m$rate_w, i, reorder = TRUE)[, 1]
-  credit_s <- ptc_amount(is_s, s$fpl_proj, s$magi_proj, s$bench_own * sf, s$bench_share, sched)
-  credit_f <- ptc_amount(is_f, h$fpl_proj[i], h$magi_proj[i], h$base21[i] * m$rate_w * ff[i], m$rate_w / hh_rates[i], sched)
+  x <- people; stopifnot(nrow(x) == ns + nrow(m))
+  is_s <- x$donor[seq_len(ns)]; is_f <- x$donor[-seq_len(ns)]
+  credit <- ptc_amount(x$donor, x$fpl, x$magi, x$bench * c(sf, ff[i]), x$share, sched)
+  credit_s <- credit[seq_len(ns)]; credit_f <- credit[-seq_len(ns)]
   avg <- function(x, w) if (sum(w) > 0) sum(x * w) / sum(w) else NA_real_
   credit <- vapply(bhp$GESTFIPS, function(st) {
     si <- which(is_s & s$GESTFIPS == st); fi <- which(is_f & m$GESTFIPS == st)
@@ -867,11 +927,14 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
   if (!is.null(pol)) net_B <- net_B + pol$backstop_B + pol$startup_B
   state_program <- NULL
   if (isTRUE(prm$ledger_bhp_1332)) {
-    base <- ledger_bhp_1332(Sb, Fb, base_cal$base_eval, base_cal$factors_base, base_cal$sched_base)
-    scen <- ledger_bhp_1332(S, F, e, fac, sched_scen)
+    ppl <- ledger_bhp_people(Sb, Fb)
+    base <- ledger_bhp_1332(Sb, Fb, base_cal$base_eval, base_cal$factors_base, base_cal$sched_base, people = ppl)
+    scen <- ledger_bhp_1332(S, F, e, fac, sched_scen, people = ppl)
     state_program <- list(base = base, scen = scen, change = scen - base)
     net_B <- net_B + sum(state_program$change)
   }
+  mandate_B <- if (mand_on(sched_scen)) mand_revenue(S, F, e)[["revenue"]] else NULL      # individual mandate penalties (R/31_mandate.R), a receipt
+  if (!is.null(mandate_B)) net_B <- net_B - mandate_B
   cy <- data.frame(line = c("PTC outlays", "PTC revenue reductions", "PTC gross", "Medicaid/CHIP federal", "ESI exclusion offset (labeled; revenue gain shown negative)", "Net federal cost"),
                    base_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$base$outlay_B, ptc$base$revenue_B, ptc$base$total_B), NA_real_, NA_real_, NA_real_),
                    scen_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$scen$outlay_B, ptc$scen$revenue_B, ptc$scen$total_B), NA_real_, NA_real_, NA_real_),
@@ -882,6 +945,8 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
   if (!is.null(state_program)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ],
     data.frame(line = c("Basic Health Program PTC component", "Section 1332 pass-through proxy"),
                base_B = unname(state_program$base), scen_B = unname(state_program$scen), change_B = unname(state_program$change)), cy[nrow(cy), ])
+  if (!is.null(mandate_B)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ],
+    data.frame(line = "Individual mandate penalties (receipts shown negative)", base_B = 0, scen_B = -mandate_B, change_B = -mandate_B), cy[nrow(cy), ])
   if (!is.null(pol)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ],
     data.frame(line = c("Public plan premium receipts (memo, not in net)", "Public plan cost (memo, not in net)", "Public plan backstop", "Public plan start-up outlay"),
                base_B = NA_real_, scen_B = NA_real_, change_B = c(pol$receipts_B, pol$cost_B, pol$backstop_B, pol$startup_B), stringsAsFactors = FALSE), cy[nrow(cy), ])

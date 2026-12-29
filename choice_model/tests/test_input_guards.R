@@ -33,4 +33,9 @@ stopifnot(identical(dim(oop(s, rep(500, 3), 1, 0.2, rep(4000, 3))), dim(s)), fai
 j <- suppressMessages(joint_solve(function(x) if (x > 0.52) NULL else list(r = x - 0.5), x = 0.3, B = matrix(2)))
 stopifnot(!is.null(j), abs(j$x - 0.5) < 1e-6)
 stopifnot(is.null(suppressMessages(joint_solve(function(x) NULL, x = 1))))
+# Rating-area price ratios apply only with real plan prices.
+ra <- data.frame(RatingAreaId = c("a", NA), ra_ratio_b = c(0.7, NA), ra_ratio_s = c(0.95, NA), ra_ratio_g = c(1.2, NA))
+for (rp in list(FALSE, "designs")) { pr <- cm_params(real_plans = rp); stopifnot("national ratios when real plan prices are off" = identical(tier_ratio(c(1L, 1L), pr, ra), pr$tier_prem_ratio)) }
+stopifnot("rating-area ratio with real plan prices" = tier_ratio(c(1L, 1L), cm_params(), ra)[1, "B"] == 0.7,
+          "dual children need the pooled Medicaid shifter" = fails(cm_params(fam_ecd_dtype = "mcd", regularize_shifters = TRUE)))
 cat("Input guards hold.\n")

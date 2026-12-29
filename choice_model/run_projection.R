@@ -164,7 +164,8 @@ for (yr in years) {
     tgt <- tot26[align_groups] + unlist(cbo[year == yr, ..align_groups]) - unlist(cbo[year == 2026, ..align_groups])
     n_mod <- sum(S$d$wgt) / 1e6 + sum(F$fam$mem$wgt) / 1e6
     bl <- timed("align_baseline", {
-      for (outer in 1:6) {
+      settled <- FALSE
+      for (outer in 1:12) {
         al <- proj_align(S, F, cst)
         bl <- proj_baseline(yr, al$S, al$F, prm_t, cl, R0, b0)
         e <- bl
@@ -175,9 +176,10 @@ for (yr in years) {
           al <- proj_align(S, F, cst)
           e <- eval_both(al$S, al$F, prm_t, cl, bl$factors)
         }
-        if (inner == 1) break                     # converged at the solved premium factors
+        if (inner == 1) { settled <- TRUE; break }   # on target at the solved premiums, so bl and the shifters in al belong together
       }
-      prog("  alignment: %d outer passes, constants MCD %.0f, MKT %.0f (2026 income-equivalent $/yr); gaps %s", outer,
+      if (!settled) stop(sprintf("%d: the baseline didn't reach CBO's enrollment after %d passes; gaps (millions) %s.", yr, outer, paste(sprintf("%.3f", gap), collapse = " ")), call. = FALSE)
+      prog("  alignment: %d outer passes, constants MCD %.4f, MKT %.4f (utility units); gaps %s", outer,
            cst[["MCD"]], cst[["MKT"]], paste(sprintf("%.3f", gap), collapse = " "))
       bl })
     S <- al$S; F <- al$F
@@ -194,7 +196,8 @@ for (yr in years) {
   # Medicaid/CHIP and employer-exclusion lines and net federal cost per policy, nominal $B,
   # priced at CBO 62539 Tables A-1/A-2 for the year (R/18_ledger.R, ledger_path_lines). Extra rows only.
   led_on <- !"--no-ledger" %in% opts
-  state_program_base <- if (led_on && isTRUE(prm$ledger_bhp_1332)) ledger_bhp_1332(S, F, bl, bl$factors, cl, yr) else NULL
+  bhp_on <- led_on && isTRUE(prm$ledger_bhp_1332); bhp_people <- if (bhp_on) ledger_bhp_people(S, F)   # the year's baseline population, for every policy
+  state_program_base <- if (bhp_on) ledger_bhp_1332(S, F, bl, bl$factors, cl, yr, bhp_people) else NULL
   V0f <- eo_setup(S, F, prm_t)
   ptcf_b <- proj_ptc_full(S, F, prm_t, V0f, cl, bl$factors)$B
   # Dual-coverage reporting (extra rows only; every other row is unchanged): modeled family members with ESI and Medicaid together
@@ -230,7 +233,7 @@ for (yr in years) {
       lp <- ledger_path_lines(S, F, bl, e, yr, prm, e_nd = e_nd, income_index = ixy$I, esi_index = if (esi_path == "model") ixy$H)   # marginal rates of the holders in this S, F
       net <- (pf - ptcf_b) * ixy$I + lp$medicaid_change_B - lp$esi_revenue_gain_B
       if (!is.null(state_program_base)) {
-        dif <- proj_state_program_nominal(ledger_bhp_1332(S, F, e, fac, sch_p, yr) - state_program_base, ixy)
+        dif <- proj_state_program_nominal(ledger_bhp_1332(S, F, e, fac, sch_p, yr, bhp_people) - state_program_base, ixy)
         net <- net + sum(dif)
         extra <- c(extra, list(led_bhp_change_nominal_b = dif[["bhp"]], led_section1332_change_nominal_b = dif[["section1332"]]))
       }

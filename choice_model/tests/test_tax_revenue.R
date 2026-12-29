@@ -159,11 +159,13 @@ FF <- list(fam = list(hiu = data.table(h = 1:3), mem = data.table(h = c(1, 1, 2,
   pe_fed_income_tax_before_refundable = c(9000, 9000, 4000, 4000, 600), ptc_elig_m = c(TRUE, FALSE, TRUE, TRUE, FALSE))))
 a <- ledger_liability(S, FF); b <- ledger_liability(S, FF, TRUE)
 ok(identical(a$s, c(9000, 9000, 600)) && identical(a$h, c(9000, 4000, 600)), "the default gives every unit its tax unit's full liability")
-ok(isTRUE(all.equal(b$s, c(3000, 0, 300))) && isTRUE(all.equal(b$h, c(6000, 4000, 300))), "counted once: credit-eligible units split it, and each tax unit adds up to its liability")
+ok(isTRUE(all.equal(b$s, c(4500, 0, 300))) && isTRUE(all.equal(b$h, c(4500, 4000, 300))), "counted once: credit-eligible units split it evenly whatever their size, and each tax unit adds up to its liability")
 
 FF0 <- FF; FF0$fam$hiu <- data.table(h = 1:4)              # HIU 4 has no member rows; no singles at all
 e0 <- ledger_liability(list(d = S$d[0]), FF0, TRUE)
 ok(length(e0$s) == 0L && isTRUE(all.equal(e0$h, c(9000, 4000, 600, 0))), "counted once: works with no singles and with a unit that has no member rows")
+big <- 60000L; a <- rep(seq_len(big) * 100, 2); u <- c(-seq_len(big), rep(seq_len(big / 2), 2)); id <- ledger_pair_id(a, u)   # as many returns and units as the real file
+ok(max(id) == nrow(unique(data.frame(a, u))) && identical(!duplicated(id), !duplicated(data.frame(a, u))), "returns and units are paired without building every combination")
 
 A1 <- LEDGER_A1_PATH; A2 <- LEDGER_A2_PATH
 stopifnot(identical(rownames(A1$out), LEDGER_A1$group), identical(rownames(A2$enr), LEDGER_A1$group))
@@ -179,3 +181,12 @@ stopifnot(abs(ledger_esi_index(2034) - (743 / (0.75 * 170.1 + 0.25 * 169.8)) / (
 cat(sprintf("ESI index 2034 %.4f; ACA-adult per enrollee FY2026 $%.0f, FY2034 $%.0f\n", ledger_esi_index(2034),
             ledger_medicaid_per_enrollee_year(2026)$per_enrollee_fed[1], ledger_medicaid_per_enrollee_year(2034)$per_enrollee_fed[1]))
 cat("test_path_ledger: all passed\n")
+
+# A dropped plan: taxable pay rises by the whole premium over 1 + the employer payroll rate. $20,000 + $7,470 at a 25% marginal rate.
+d <- ledger_esi_tax_prorated(20000, 7470, 0.25, 50000)
+ok(near(d$dr_on + d$dr_off, 27470 / 1.0765 * (0.25 + 0.0765)), "dropped plan: tax on the whole premium at fixed total compensation, by hand")
+ok(near(d$er_tot + d$ee_tot - d$dr_on - d$dr_off, 7470 * (1 - 1 / 1.0765) * (0.25 + 0.0765)), "dropped plan: below the declined-plan rule by the payroll tax on the worker's share")
+hi <- ledger_esi_tax_prorated(20000, 7470, 0.37, 300000)
+ok(hi$dr_off == 0 && near(hi$dr_on, 27470 / 1.0145 * (0.37 + 0.0145)), "dropped plan: only Medicare tax above the Social Security cap")
+b <- ledger_tax_rate_split(0.22, 180000); a <- ledger_esi_tax_prorated(1, 0, 0.22, 180000)
+ok(near(b$on_budget, a$er_on), "between the 2025 and 2026 caps, the unprorated rate matches the prorated one")

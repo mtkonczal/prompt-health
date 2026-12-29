@@ -103,11 +103,20 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   if ("fpl_proj_mkt" %in% names(mem)) {
     # Base file v4: the HIU's CMS-calibrated projected income comes from its
     # (lawful, under-65) marketplace enrollees; members are ordered heads first.
-    pj <- mem[!is.na(fpl_proj_mkt), .(fpl_proj_mkt = fpl_proj_mkt[1], mkt_sub_adj = any(mkt_sub_adj)), by = h]
+    # Members can file separate returns. If anyone reports a credit, use that person's income, so the credit and the income go together.
+    pj <- mem[!is.na(fpl_proj_mkt), .(fpl_proj_mkt = fpl_proj_mkt[which.max(mkt_sub_adj %in% TRUE)], mkt_sub_adj = any(mkt_sub_adj)), by = h]
     hiu[, `:=`(fpl_proj_mkt = NA_real_, mkt_sub_adj = FALSE)]
     hiu[pj, on = "h", `:=`(fpl_proj_mkt = i.fpl_proj_mkt, mkt_sub_adj = i.mkt_sub_adj)]
   }
   project_ptc_income(hiu, prm)
+  # Each member's own tax-return income, by the same rule. A family's income above is its first head's return (ledger_bhp_people(), R/18_ledger.R).
+  ret <- mem[, intersect(c("lawful_present", "NOW_MRKS", "tax_unit_size", "GESTFIPS", "fpl_proj_mkt", "mkt_sub_adj"), names(mem)), with = FALSE]
+  ret[, `:=`(fpl = mem$pe_aca_magi_fpl_pct, magi = mem$pe_aca_magi_2026)]; project_ptc_income(ret, prm)
+  mem[, `:=`(fpl_ret = ret$fpl_proj, magi_ret = ret$magi_proj, rep_ret = ret$ptc_reporter %in% TRUE)]
+  # Projected income is on the Marketplace enrollee's row only. It applies to everyone on that return, and so does having reported a credit.
+  mem[, src_ret := if ("fpl_proj_mkt" %in% names(mem)) rep_ret + !is.na(fpl_proj_mkt) else as.numeric(rep_ret)]
+  mem[, `:=`(fpl_ret = fpl_ret[which.max(src_ret)], magi_ret = magi_ret[which.max(src_ret)], rep_ret = any(rep_ret)), by = tu_id]
+  mem[, src_ret := NULL]
   # fixed baseline projected FPL stamped before any offer-drop wage pass-through,
   # so beta(age, fpl) stays strictly invariant across with-offer and without-offer states.
   hiu[, fpl_proj_base := fpl_proj]
@@ -162,7 +171,22 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     }
   }
 
-  if (!is.null(prm$mandate)) mand_attach_families(hiu, mem, prm$mandate)   # individual mandate (R/31_mandate.R); NULL = off
+  # Does a job offer count as affordable for each member on their own return? An offer reaches the holder and the people on the holder's return.
+  ee <- cm_esi_ee_fam(hiu, prm); cut <- prm$affordability_pct / 100 * pmax(mem$magi_ret, 0); ok1 <- numeric(nrow(mem)) > 0
+  for (k in 1:2) {
+    offer <- hiu[[paste0("offer", k)]] & !(k == 1 & isFALSE(prm$fam_imputed_offer_real) & hiu$offer_imputed %in% TRUE); holder <- mem$tu_id[match(hiu[[paste0("pid", k)]], mem$pid)]
+    s_k <- rep_len(ee[[paste0("s", k)]], nrow(hiu)); f_k <- rep_len(ee[[paste0("f", k)]], nrow(hiu))
+    ok1 <- ok1 | (offer[mem$h] & holder[mem$h] == mem$tu_id & (f_k[mem$h] <= cut | (mem[[paste0("is_o", k)]] & s_k[mem$h] <= cut)))
+  }
+  mem[, job_ok_ret := ok1 %in% TRUE]
+
+  # Members held constant (a spouse of 65 or older, say) who are covered as dependents on a plan held inside the unit. They aren't in mem, but
+  # they make the policyholder's plan a family plan (cm_esi_pt_hiu_w(), R/18_esi_contrib.R).
+  hiu[, n_hc_esi_dep := 0]
+  dep <- hc[cov_esi_adj == 1 & !(NOW_OWNGRP %in% 1) & !(cov_esi_out %in% 1), .N, by = hiu_id]
+  hiu[dep, on = "hiu_id", n_hc_esi_dep := as.numeric(i.N)]
+
+  if (!is.null(prm$mandate)) mand_attach_families(hiu, mem, prm$mandate, mand_shared_returns(p))   # individual mandate (R/31_mandate.R); NULL = off
 
   list(mem = mem, hiu = hiu, Sp = Sp, held_constant = hc)
 }

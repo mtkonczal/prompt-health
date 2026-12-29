@@ -228,7 +228,7 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
   }
   tier_ok <- PO_TIER %in% po$tiers
   Aq <- matrix(FALSE, n, length(PO_NG), dimnames = list(NULL, PO_NG))
-  credit <- sp$ptc > 0
+  credit <- isTRUE(prm$off_dominance) & sp$ptc > 0
   for (j in seq_along(PO_NG)) {
     a <- PO_NG[j]; on <- substr(a, 1, 1) == "m"
     Aq[, a] <- po$rows$avail & tier_ok[j] & !over[, a] & (if (on) d$elig_mkt else po$off_exchange & !credit)   # off-exchange public plan (if sold there) only where no credit is paid (same unsubsidized price)
@@ -323,7 +323,7 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
   if (on) {
     fpq <- fm_premiums(fam, prm, sched, factor = ctx$fpo, bench_fac = ctx$bfac)       # public premiums; the credit is the same (shared benchmark)
     Aq <- fm_availability(fam, prm, fpq)
-    tier_ok <- PO_FTIER %in% po$tiers; credit <- fp$ptc > 0
+    tier_ok <- PO_FTIER %in% po$tiers; credit <- isTRUE(prm$off_dominance) & fp$ptc > 0 & hu$n_on == hu$n_off   # same rule as private outside plans above: closed only if everyone could use the credit
     for (j in seq_along(PO_FNG)) { a <- PO_FNG[j]; off <- substr(a, 1, 1) == "o"
       Aq[, a] <- Aq[, a] & F$po$rows$avail & tier_ok[j] & (if (off) po$off_exchange & !credit else TRUE) }
     Aq[, setdiff(colnames(Aq), PO_FNG)] <- FALSE
@@ -333,7 +333,7 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
     if (esi) {                                     # employer arm: public variants of the employer columns at eligible firms
       ek <- po_esi_fam_ok(F, fam, prm); ce <- po_esi_fam_cols(fp$C, A, ek, po$q_esi)
       for (k in dropped) ce$A[, intersect(eo_alts_offer[[k]], PO_FESI)] <- FALSE
-      fpu$C[, PO_FESI] <- ce$C; Aq[, PO_FESI] <- ce$A; dmat[, PO_FESI] <- po$delta * F$tc$N$ESI[, PO_FESI]
+      fpu$C[, PO_FESI] <- ce$C; Aq[, PO_FESI] <- ce$A; dmat[, PO_FESI] <- po$delta * F$tc$N$ESI[, PO_FESI] * ce$share[, PO_FESI]   # share: 1/2 where one of two workers can get the public plan
     }
     if (cv) {
       state <- eo_log_f_state(F, fam, prm, fp, A)
@@ -605,8 +605,7 @@ solve_premiums_silver_po <- function(S, F, prm, sched, base = NULL, tol = 1e-5, 
       stop("solve_premiums_silver_po: post-root residual is non-finite.", call. = FALSE)
     }
     if (abs(res_root) > 1e-6) {
-      eps <- max(4 * r$estim.prec, 1e-8)
-      g_m <- g(r$root - eps); g_p <- g(r$root + eps)
+      for (eps in c(max(4 * r$estim.prec, 1e-8), 1e-7, 1e-6)) { g_m <- g(r$root - eps); g_p <- g(r$root + eps); if (is.finite(g_m) && is.finite(g_p) && g_m * g_p <= 0) break }   # as in solve_premiums_silver()
       if (is.finite(r$estim.prec) && r$estim.prec <= max(10 * tol_use, 1e-9) &&
           is.finite(g_m) && is.finite(g_p) && (g_m * g_p <= 0) && abs(res_root) < 1e-2 && abs(g_p - g_m) < 1e-2) {
         prem_disc <- TRUE; prem_jump_width <- abs(g_p - g_m)
@@ -779,7 +778,7 @@ po_exclusion_split <- function(S, F, e1, e0, e1_nd, e0_nd, yr, prm, mt, income_i
   # Signed as deficit cost. Separate comparisons remove the pairing's own offer response.
   gain <- ledger_esi_change(n0, n1, t1, prm$esi_decline_passthrough)
   declines <- gain$voluntary["total", ]
-  drops <- sum(n0$tax_parts_B["total", ] - t0$tax_parts_B["total", ] - gain$offers["total", ])
+  drops <- n0$tax_drop_B[["total"]] - t0$tax_drop_B[["total"]] - sum(gain$offers["total", ])
   income_index * c(total = drops - sum(declines), decline = -sum(declines), drops = drops, decline_employer = -declines[["employer"]])
 }
 
