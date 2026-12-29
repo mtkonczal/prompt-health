@@ -174,7 +174,7 @@ p3_switch_b <- function(states = "all_adult_group", procedural_ratio = 1, seed =
     list(states = sc$states, app = i, noncomplier = fails, compliant_or_exempt = setdiff(i, fails), exempt = sort(union(setdiff(sc$exempt, added), i[ok & !complies])), meets = sort(union(sc$meets, i[complies])),
          restored = setdiff(sc$noncomplier, fails), added = added)
   }
-  take <- function(p, ord, target) if (target > 0 && length(ord)) ord[seq_len(which.min(abs(cumsum(p$wgt[ord]) - target)))] else integer(0)
+  take <- function(p, ord, target) if (target > 0 && length(ord)) ord[seq_len(which.min(abs(c(0, cumsum(p$wgt[ord])) - target)) - 1L)] else integer(0)
   select <- function(p) {
     sc0 <- screen(p); ci <- sc0$compliant_or_exempt; target <- procedural_ratio * sum(p$wgt[sc0$noncomplier])
     rank <- p3_person_u(p$pid, seed); ord <- ci[order(rank[ci])]

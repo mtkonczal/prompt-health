@@ -99,7 +99,7 @@ list(
   fam_imputed_offer_real = TRUE,     # keep TRUE: about 75% of offers imputed to a family head belong to another member's job, usually a spouse's
   fam_obs_tie2 = TRUE, fam_pub_dominance = TRUE,   # children eligible for Medicaid: how ties in reported coverage are read
   family_multiplier = 2,             # family deductibles and limits are twice the single ones
-  family_draws = 100L, family_seed = 20261125L,    # draws for the spread of family spending
+  family_draws = 200L, family_seed = 20261125L,    # draws for the spread of family spending. At 200, changing the seed moves the 2026 cost of permanent credits by under $0.1B
 
   # ---- 6. Matching 2026 enrollment -----------------------------------------------------------
   tier_share_target = c(B = 0.3985, S = 0.4287, G = 0.1728),   # CMS 2026 open enrollment, bronze, silver and gold plan selections
