@@ -84,8 +84,7 @@ run_policy <- function(bc, id, employers = NULL, ...) {
     sch <- applicable_pct_schedules(); spec <- list(label = pol$label, sched_scen = sch$current_law_2026, offers = list(mode = mode))
     own <- pol$spec(sch, ...); spec[names(own)] <- own
     res <- score_policy(bc, spec, include = c("state", "eval"))
-    penalties <- if (id == "mandate") mand_revenue(res$state$S, res$state$F, res$eval)[["total"]] else 0
-    out <- list(row = policy_row(res, penalties), res = res)
+    out <- list(row = policy_row(res), res = res)
     if (!is.null(spec$po)) out$row$on_public_plan_m <- policy_public_m(res$eval, res$state$S, res$state$F)
   }
   out$row <- cbind(data.table::data.table(policy = id, label = pol$label, status = pol$status, employers = employers), out$row)
@@ -93,13 +92,13 @@ run_policy <- function(bc, id, employers = NULL, ...) {
 }
 
 # One line per run: changes in millions of people and billions of 2026 dollars. Someone with both employer coverage and Medicaid counts as employer.
-policy_row <- function(res, revenue_b = 0) {
+policy_row <- function(res) {
   cv <- policy_coverage(res$coverage)[band == "ALL"]
   g <- function(k) { v <- cv[group == k, change]; if (length(v)) v else 0 }
   cy <- res$ledger$cy; line <- function(re) { i <- grep(re, cy$line); if (length(i)) as.numeric(cy$change_B[i[1]]) else 0 }
   data.table::data.table(insured_m = -g("UN"), employer_m = g("ESI"), medicaid_m = g("MCD"), marketplace_m = g("MKT"), other_nongroup_m = g("OFF"), on_public_plan_m = 0,
     benchmark_pct = as.numeric(res$premiums$bench_pct), credits_b = line("^PTC gross"), medicaid_b = as.numeric(res$ledger$medicaid$change_B),
-    net_federal_b = line("^Net federal cost") - revenue_b, coverage_sum_check = sum(cv$change),
+    net_federal_b = line("^Net federal cost"), coverage_sum_check = sum(cv$change),
     offers_lost_m = if (is.null(res$offers$offers_lost_m)) 0 else res$offers$offers_lost_m,
     converged = (is.null(res$offers$outer_converged) || isTRUE(res$offers$outer_converged)) && (is.null(res$eval$po$converged) || isTRUE(res$eval$po$converged)))
 }

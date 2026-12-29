@@ -186,7 +186,7 @@ build_singles <- function(p, prm, gain_pids = NULL) {
   S <- as.matrix(s[, paste0("hs_spend_", 1:16), with = FALSE]) * prm$spend_scale
   if (anyNA(P) || anyNA(S)) stop("Missing health spending for some modeled singles.", call. = FALSE)
 
-  if (!is.null(prm$mandate)) mand_attach_singles(s, prm$mandate)   # individual mandate (R/31_mandate.R); NULL = off
+  if (!is.null(prm$mandate)) mand_attach_singles(s, prm$mandate, mand_shared_returns(p))   # individual mandate (R/31_mandate.R); NULL = off
 
   list(d = s, P = P, S = S, held_constant = hc, bench_base = base)
 }

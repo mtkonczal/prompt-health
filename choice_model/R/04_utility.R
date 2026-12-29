@@ -152,7 +152,7 @@ cm_premiums <- function(d, prm, sched, factor = 1, bench_vec = NULL) {   # bench
   out <- list(C = C, ptc = ptc, elig_ptc = elig_ptc, csr = csr, gross = gross, gross1 = G1)
   if (mand_on(sched)) {
     out$pen <- mand_pen_singles(d, prm, sched, g1[, "B"], ptc_amount(elig_ptc, d$fpl_proj, d$magi_proj, d$bench_own, d$bench_share, sched))
-    out$pen_dep <- d$mand_dep & out$pen > 0
+    out$pen_dep <- d$mand_dep & out$pen > 0; out$pen_rules <- prm$mandate; out$pen_share <- sched$mandate
   }
   out
 }

@@ -929,6 +929,8 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
     state_program <- list(base = base, scen = scen, change = scen - base)
     net_B <- net_B + sum(state_program$change)
   }
+  mandate_B <- if (mand_on(sched_scen)) mand_revenue(S, F, e)[["revenue"]] else NULL      # individual mandate penalties (R/31_mandate.R), a receipt
+  if (!is.null(mandate_B)) net_B <- net_B - mandate_B
   cy <- data.frame(line = c("PTC outlays", "PTC revenue reductions", "PTC gross", "Medicaid/CHIP federal", "ESI exclusion offset (labeled; revenue gain shown negative)", "Net federal cost"),
                    base_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$base$outlay_B, ptc$base$revenue_B, ptc$base$total_B), NA_real_, NA_real_, NA_real_),
                    scen_B = c(if (is.null(ptc)) c(NA, NA, NA) else c(ptc$scen$outlay_B, ptc$scen$revenue_B, ptc$scen$total_B), NA_real_, NA_real_, NA_real_),
@@ -939,6 +941,8 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
   if (!is.null(state_program)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ],
     data.frame(line = c("Basic Health Program PTC component", "Section 1332 pass-through proxy"),
                base_B = unname(state_program$base), scen_B = unname(state_program$scen), change_B = unname(state_program$change)), cy[nrow(cy), ])
+  if (!is.null(mandate_B)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ],
+    data.frame(line = "Individual mandate penalties (receipts shown negative)", base_B = 0, scen_B = -mandate_B, change_B = -mandate_B), cy[nrow(cy), ])
   if (!is.null(pol)) cy <- rbind(cy[seq_len(nrow(cy) - 1L), ],
     data.frame(line = c("Public plan premium receipts (memo, not in net)", "Public plan cost (memo, not in net)", "Public plan backstop", "Public plan start-up outlay"),
                base_B = NA_real_, scen_B = NA_real_, change_B = c(pol$receipts_B, pol$cost_B, pol$backstop_B, pol$startup_B), stringsAsFactors = FALSE), cy[nrow(cy), ])

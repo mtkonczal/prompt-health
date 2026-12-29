@@ -32,12 +32,30 @@ ok(all(V[1:3, ] == 0) && V[4, "UN"] < 0 && abs(V[4, "UN"] - cm_beta_single(d, pr
 ok(identical(cm_utility_cost(list(C = C)), C) && identical(mand_dep_utility(C, d, pr, list(C = C)), C), "no mandate: nothing changes")
 
 # ---- families: who is uninsured in each alternative ----
-mem <- data.table(h = 1L, A_AGE = c(40, 38, 10, 5), pub = c(FALSE, FALSE, FALSE, TRUE), lawful = TRUE, lawful_present = TRUE, is_o1 = c(TRUE, FALSE, FALSE, FALSE), is_o2 = c(FALSE, TRUE, FALSE, FALSE),
+mem <- data.table(h = 1L, tu_id = 7, A_AGE = c(40, 38, 10, 5), pub = c(FALSE, FALSE, FALSE, TRUE), lawful = TRUE, lawful_present = TRUE, is_o1 = c(TRUE, FALSE, FALSE, FALSE), is_o2 = c(FALSE, TRUE, FALSE, FALSE),
                   on_plan = c(TRUE, TRUE, TRUE, FALSE), off_plan = c(TRUE, TRUE, TRUE, FALSE), pe_filing_status = "JOINT", pe_aca_magi_2026 = 60000, pe_aca_magi_fpl_pct = 180, GESTFIPS = 48, medicaid_chip_elig_hisim = c(FALSE, FALSE, FALSE, TRUE))
 hu <- data.table(h = 1L, offer1 = TRUE, offer2 = TRUE, esi_ee_s1 = 1000, esi_ee_s2 = 1000, esi_ee_f1 = 4000, esi_ee_f2 = 4500)
-mand_attach_families(hu, mem, r); fp <- mand_pen_families(hu, pr2 <- modifyList(pr, list(mandate = r)), s1, 9999)
+mand_attach_families(hu, mem, r); fp <- mand_pen_families(hu, pr2 <- modifyList(pr, list(mandate = r)), s1, 9999)$pen
 for (a in fm_alts) {
   u <- sum((fm_member_cover(mem, a) == "U") * c(1, 1, 0.5, 0.5)); want <- mand_amount(u, sum(fm_member_cover(mem, a) == "U"), 0.025 * (60000 - 32200), r)
   if (abs(fp[1, a] - want) > 1e-9) stop("FAIL: family penalty in ", a, ": ", fp[1, a], " against ", want)
 }
 ok(TRUE, "family penalty matches the uninsured members in every alternative")
+
+# ---- one payment per tax return ----
+# Two unmarried parents with separate returns: each owes on their own income.
+two <- copy(mem)[1:2]; two[, `:=`(tu_id = c(7, 8), pe_filing_status = "SINGLE", pe_aca_magi_2026 = c(20000, 90000), is_o1 = FALSE, is_o2 = FALSE)]
+h2 <- data.table(h = 1L, offer1 = FALSE, offer2 = FALSE, esi_ee_s1 = 0, esi_ee_s2 = 0, esi_ee_f1 = 0, esi_ee_f2 = 0)
+mand_attach_families(h2, two, r, shared = 8); f2 <- mand_pen_families(h2, pr2, s1, 0)
+ok(near(f2$pen[1, "UN"], 895 + 0.025 * (90000 - 16100)), "two returns in one family each owe on their own income")
+ok(length(f2$shared) == 1L && f2$shared[[1]]$tu == 8 && f2$shared[[1]]$u[1, "UN"] == 1, "only the return that reaches outside the family is tracked for the joint calculation")
+# That second return also has a single person: they and the family member are uninsured with chances 0.6 and 0.5, independently.
+P <- matrix(0, 1, length(fm_alts), dimnames = list(NULL, fm_alts)); P[, c("UN", "S12")] <- c(0.5, 0.5)
+sg <- data.table(tu_id = 8, mand_shared = TRUE, mand_units = 1, mand_pct = 0.025 * 73900, wgt = 1e9)
+E <- list(sP = cbind(UN = 0.6), fP = P, sp = list(pen = 1847.5, pen_rules = r, pen_share = 1), fp = list(pen = f2$pen, pen_shared = f2$shared))
+rv <- mand_revenue(list(d = sg), list(fam = list(hiu = data.table(h2, W = 2e9, n_mod = 2))), E)
+ok(near(rv[["separate"]], 0.5 * 895 + (0.6 + 0.5) * 1847.5) && near(rv[["revenue"]], 0.5 * 895 + (1 - 0.4 * 0.5) * 1847.5), "a return pays its income amount once if anyone on it is uninsured")
+sg[, mand_pct := 0]; f2$shared[[1]]$pct <- 0; E$sp$pen <- 895; E$fp <- list(pen = f2$pen * 0 + 895 * (f2$pen > 0), pen_shared = f2$shared)
+rv <- mand_revenue(list(d = sg), list(fam = list(hiu = data.table(h2, W = 2e9, n_mod = 2))), E)
+ok(near(rv[["revenue"]], rv[["separate"]]), "flat amounts under the cap add up across people")
+ok(all(mand_revenue(NULL, NULL, list(sp = list())) == 0), "no mandate, no receipts")

@@ -173,7 +173,7 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   dep <- hc[cov_esi_adj == 1 & !(NOW_OWNGRP %in% 1) & !(cov_esi_out %in% 1), .N, by = hiu_id]
   hiu[dep, on = "hiu_id", n_hc_esi_dep := as.numeric(i.N)]
 
-  if (!is.null(prm$mandate)) mand_attach_families(hiu, mem, prm$mandate)   # individual mandate (R/31_mandate.R); NULL = off
+  if (!is.null(prm$mandate)) mand_attach_families(hiu, mem, prm$mandate, mand_shared_returns(p))   # individual mandate (R/31_mandate.R); NULL = off
 
   list(mem = mem, hiu = hiu, Sp = Sp, held_constant = hc)
 }

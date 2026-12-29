@@ -37,7 +37,7 @@ for (sh in c(1, 0.5)) {
     t0 <- proc.time()[["elapsed"]]
     res <- score_policy(bc, list(label = paste("Mandate", ver, md), sched_scen = sc, offers = list(mode = md)), include = c("state", "eval"))
     rev <- mand_revenue(res$state$S, res$state$F, res$eval)
-    r <- study_row(res, "Individual mandate", ver, if (md == "none") "fixed" else "respond", -rev[["total"]]); r[, `:=`(penalties_b = rev[["total"]], penalties_low_b = rev[["low"]])]
+    r <- study_row(res, "Individual mandate", ver, if (md == "none") "fixed" else "respond"); r[, `:=`(penalties_b = rev[["revenue"]], penalties_separate_b = rev[["separate"]])]   # the net already counts penalties
     rows[[paste(ver, md)]] <- r
     fwrite(res$coverage[convention == "esi_priority" & unit_set == "all" & fpl_def == "fpl" & scope == "total" & group == "UN"], sprintf("results/policies/mandate_uninsured_by_income_%s_%s.csv", sub(" .*", "", ver), md))
     cat(sprintf("%s, offers %s: %.0fs\n", ver, md, proc.time()[["elapsed"]] - t0)); rm(res); invisible(gc())
