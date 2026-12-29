@@ -27,7 +27,8 @@
 #   --po=name=value,... --po_start=2028   public option settings (po_config(), R/28_public_option.R) and first year, for the po scenarios
 #   --decomp=<year>     with po scenarios: split the change in premium credits into steps, in that year
 #   --trace-offers      log timing and convergence of the employer-offer passes
-#   --overwrite         replace the output of an earlier run with the same mode and tag (otherwise the run stops)
+#   --overwrite         replace the output of an earlier run with the same mode and tag (otherwise the run stops). The earlier files are
+#                       kept as *.previous until the new run finishes
 # Premium credits: ptc_full_* is the whole cost and the one to use. ptc_ownmkt_only_* leaves out families that split between a worker's
 # employer plan and the Marketplace, and people whose employer drops coverage, so it understates the cost.
 # Writes choice_model/output/projection_<mode>_<tag>.csv (long, appended year
@@ -52,7 +53,9 @@ parse_set <- function(x) {
 }
 # --po=name=value,...: po_config() arguments for the po scenarios (po, po_enh, po_offers, po_enh_offers; R/28_public_option.R), active from --po_start (default 2028).
 # The public rate-growth path enters through years_since = year - po_start (po_pi_rate).
-po_args <- parse_set(opt("po")); po_start <- as.integer(opt("po_start", "2028"))
+po_args <- parse_set(opt("po")); po_start <- opt("po_start", "2028")
+if (!grepl("^[0-9]{4}$", po_start)) stop("--po_start must be a year; got \"", po_start, "\".", call. = FALSE)
+po_start <- as.integer(po_start)
 mode <- if (length(a) >= 1) a[1] else "drift"   # statutory drift by default; "profile"/"aligned" (CBO alignment) are opt-in diagnostics
 if (length(a) > 4L) stop("run_projection.R: unexpected extra positional argument(s): ", paste(a[5:length(a)], collapse = " "), call. = FALSE)
 stopifnot(mode %in% c("drift", "aligned", "profile"))
@@ -94,12 +97,15 @@ if (persist_on && (!identical(as.integer(diff(years)), rep(1L, length(years) - 1
 if (persist_on && years[1] != 2026L) message("WARNING: --employers=gradual treats ", years[1], " as the policy's first year, so employers have only begun to respond. To score a policy that starts in 2026, run from 2026.")
 align_groups <- strsplit(opt("align", "MCD,MKT"), ",")[[1]]   # --align (aligned mode): which groups get year constants; single groups isolate each constant's effect
 if (!length(align_groups) || !all(align_groups %in% c("MCD", "MKT", "ESI", "OFF"))) stop("--align takes MCD, MKT, ESI and OFF, separated by commas.", call. = FALSE)
-if (length(po_start) != 1L || is.na(po_start)) stop("--po_start must be a year.", call. = FALSE)
 if (length(po_args) || any(grepl("^po", scen))) {
-  if (any(grepl("^po", scen)) && !isTRUE(prm$silver_load)) stop("po scenarios need silver_load.", call. = FALSE)
+  if (any(grepl("^po", scen)) && any(years >= po_start) && !isTRUE(prm$silver_load)) stop("po scenarios need silver_load.", call. = FALSE)
   for (y in unique(c(po_start, years[years >= po_start]))) do.call(po_config, c(po_args, list(years_since = y - po_start)))   # stops on a bad value
 }
-old <- Filter(file.exists, c(fn, pfile)); if (length(old) && !all(file.remove(old))) stop("Couldn't replace ", fn, call. = FALSE)   # only once every option has been checked
+# --overwrite keeps the earlier run as *.previous until this one finishes. If a *.previous is already there, the last replacement failed,
+# so the files in the way are its partial output and the *.previous is the one to keep.
+previous <- paste0(c(fn, pfile), ".previous"); failed_before <- file.exists(previous[1])
+if (file.exists(fn)) for (i in 1:2) { f <- c(fn, pfile)[i]
+  if (file.exists(f) && !(if (failed_before) file.remove(f) else file.rename(f, previous[i]))) stop("Couldn't replace ", f, call. = FALSE) }
 prog("employers %s; settings changed: %s", employers, paste(names(set_ov), vapply(set_ov, paste, "", collapse = ";"), sep = "=", collapse = ", "))
 format_kappa <- function(mode) {
   k <- eo_kappa(prm, mode)
@@ -352,3 +358,4 @@ for (yr in years) {
 }
 if (mode == "profile") print(unlist(timing))
 prog("done; wrote %s", fn)
+invisible(file.remove(Filter(file.exists, previous)))   # the run finished, so the earlier one can go
