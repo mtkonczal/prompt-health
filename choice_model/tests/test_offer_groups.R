@@ -7,6 +7,10 @@ prm0 <- cm_params(); S <- list(d = build_singles(p, prm0)$d); F <- list(fam = bu
 hd <- eo_holders(p, S, F, prm0); ho <- eo_holders(p, S, F, cm_params(offer_mix = "own_cell"))
 hf <- eo_holders(p, S, F, cm_params(offer_mix = "firm_avg")); hs <- eo_holders(p, S, F, cm_params(offer_mix = "size_state"))
 ok(identical(hd, ho), "explicit own_cell == default holder table")
+hu <- F$fam$hiu; i <- which(hd$src == "f1"); i <- i[cm_held_holder(hu)[hd$row[i]]]
+ok(length(i) > 100 && identical(hd$pid[i], hu$held_pid1[hd$row[i]]) && all(hd$wgt[i] == p$wgt[match(hd$pid[i], p$pid)]), "an imputed offer carries the survey weight of the person who holds the job")
+x <- hu[!is.na(fpl_proj_mkt) & tu_proj != tu_magi]
+ok(nrow(x) > 0 && near(x$magi_proj, x$fpl_proj / 100 * poverty_line(x$size_proj, x$GESTFIPS, prm0$pov_scale, prm0$pov_guideline_year), 1e-6), "projected income from another tax return is turned into dollars with that return's size")
 keys <- function(h) lapply(strsplit(h$cell, "|", fixed = TRUE), length)
 ok(all(unlist(keys(ho)) %in% c(4, 3, 1)) && all(ho$cell[unlist(keys(ho)) == 3] %in% unique(ho$cell)), "own_cell: cells have 4 keys (size|ind|wage|sgrp), 3 (size|wage|sgrp) or 1 (size)")
 ok(all(grepl("^(lt100|100_999|1000p|unknown)[|]", hf$cell[unlist(keys(hf)) > 1])) && all(unlist(keys(hf)) %in% c(3, 2, 1)), "firm_avg: cells have 3 keys (size|ind|sgrp), 2 (size|sgrp) or 1 (size)")

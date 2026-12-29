@@ -95,10 +95,14 @@ ls_resolve <- function(d) {
     deflate & legal_status == 3L, (groupsum_prev - groupsum_def) / groupsum_prev,
     default = NA_real_)]
 
-  # A negative ratio means more weight to remove than was tagged. Without this
-  # stop, those records would fall through below as p_lawful = 1.
-  bad <- d[legal_status == 2L & deflate & deflate_ratio < 0]
-  if (nrow(bad)) stop("ls_resolve: the OHSS shortfall exceeds the tagged weight in ", data.table::uniqueN(bad, by = cell), " cell(s)", call. = FALSE)
+  # A negative ratio means more weight to remove than was tagged. Take all of the tagged weight. A shortfall of a few hundred
+  # people in a cell with one or two records is reported; more than 5,000 in all means the controls and the survey don't fit together.
+  bad <- d[legal_status == 2L & deflate & deflate_ratio < 0, .(short = -(groupsum_prev[1] + groupsum_def[1])), by = cell]
+  if (nrow(bad)) {
+    if (sum(bad$short) > 5000) stop("ls_resolve: the OHSS shortfall exceeds the tagged weight by ", round(sum(bad$short)), " people in ", nrow(bad), " cell(s)", call. = FALSE)
+    message("ls_resolve: the OHSS shortfall exceeds the tagged weight by ", round(sum(bad$short)), " people in ", nrow(bad), " cell(s); all of the tagged weight there is removed")
+    d[legal_status == 2L & deflate & deflate_ratio < 0, deflate_ratio := 0]
+  }
 
   d[, p_lawful := NA_real_]
   d[, cbo_case := NA_character_]
