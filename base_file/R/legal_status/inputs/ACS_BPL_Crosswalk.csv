@@ -1,0 +1,165 @@
+﻿bpl,bpld_label,pobp
+45675,Albania,100
+45000,Austria,102
+42000,Belgium,103
+45650,Bulgaria,104
+45200,Czechoslovakia,105
+40000,Denmark,106
+40100,Finland,108
+42100,France,109
+45300,Germany,110
+43300,Greece,116
+45400,Hungary,117
+40200,Iceland,118
+41400,Ireland,119
+43400,Italy,120
+42500,Netherlands,126
+40400,Norway,127
+45500,Poland,128
+43600,Portugal,129
+43610,Azores,130
+45600,Romania,132
+43800,Spain,134
+40500,Sweden,136
+42600,Switzerland,137
+41300,"United Kingdom, n.s.",138
+41000,England,139
+41100,Scotland,140
+41410,Northern Ireland,142
+45700,Yugoslavia,147
+45213,Czech Republic,148
+45212,Slovakia,149
+45720,Bosnia and Herzegovina,150
+45730,Croatia,151
+45740,Macedonia,152
+45750,Serbia,154
+46200,Latvia,156
+46300,Lithuania,157
+55100,Armenia,158
+55200,Azerbaijan,159
+46535,Belarus,160
+55300,Georgia,161
+46540,Moldova,162
+46500,"Other USSR/""Russia""",163
+46530,Ukraine,164
+46590,USSR,165
+45760,Kosovo,167
+45770,Montenegro,168
+49900,"Europe, n.s.",169
+52000,Afghanistan,200
+52110,Bangladesh,202
+52120,Bhutan,203
+52130,Myanmar,205
+51100,Cambodia,206
+50000,China,207
+50010,Hong Kong,209
+52100,India,210
+51200,Indonesia,211
+53000,Iran,212
+53200,Iraq,213
+53400,Israel,214
+50100,Japan,215
+53500,Jordan,216
+50200,Korea,217
+55500,Kazakhstan,218
+46500,Kyrgyzstan,219
+54350,Kuwait,222
+51300,Laos,223
+53700,Lebanon,224
+51400,Malaysia,226
+50300,Mongolia,228
+52200,Nepal,229
+52140,Pakistan,231
+51500,Philippines,233
+54000,Saudi Arabia,235
+51600,Singapore,236
+52150,Sri Lanka,238
+54100,Syria,239
+50040,Taiwan,240
+51700,Thailand,242
+54200,Turkey,243
+54500,United Arab Emirates,245
+55400,Uzbekistan,246
+51800,Vietnam,247
+54400,Yemen,248
+59900,"Asia, n.e.c./n.s.",249
+16010,Bermuda,300
+15000,Canada,301
+20000,Mexico,303
+21010,Belize/British Honduras,310
+21020,Costa Rica,311
+21030,El Salvador,312
+21040,Guatemala,313
+21050,Honduras,314
+21060,Nicaragua,315
+21070,Panama,316
+26065,Antigua and Barbuda,321
+26043,Bahamas,323
+26044,Barbados,324
+25000,Cuba,327
+26054,Dominica,328
+26010,Dominican Republic,329
+26055,Grenada,330
+26020,Haiti,332
+26030,Jamaica,333
+26070,St. Kitts--Nevis,338
+26075,St. Lucia,339
+26080,St. Vincent and the Grenadi,340
+26060,Trinidad and Tobago,341
+26091,West Indies,343
+26091,"Caribbean, n.s.",344
+30005,Argentina,360
+30010,Bolivia,361
+30015,Brazil,362
+30020,Chile,363
+30025,Colombia,364
+30030,Ecuador,365
+30040,Guyana/British Guiana,368
+30070,Paraguay,369
+30050,Peru,370
+30060,Uruguay,372
+30065,Venezuela,373
+30090,"South America, n.s.",374
+31000,"Americas, n.s.",399
+60016,Algeria,400
+60032,Cameroon,407
+60033,Cape Verde,408
+60096,Congo,412
+60095,Democratic Republic of the Congo,459
+60012,Egypt/United Arab Rep.,414
+60044,Ethiopia,416
+60040,Eritrea,417
+60099,Gambia,420
+60023,Ghana,421
+60037,Guinea,423
+60038,Ivory Coast,425
+60045,Kenya,427
+60034,Liberia,429
+60019,Libya,430
+60014,Morocco,436
+60031,Nigeria,440
+60099,Rwanda,442
+60035,Senegal,444
+60036,Sierra Leone,447
+60050,Somalia,448
+60094,South Africa (Union of),449
+60018,Sudan,451
+60060,Tanzania,453
+60039,Togo,454
+60065,Uganda,457
+60097,Zambia,460
+60070,Zimbabwe,461
+60099,"Africa, n.s./n.e.c.",462
+60099,South Sudan,463
+60010,Northern Africa,464
+60099,"Western Africa, not specified",467
+60099,"Other Africa, not specified",468
+60099,"Eastern Africa, not specified",469
+70010,Australia,501
+71021,Fiji,508
+71024,Marshall Islands,511
+72000,Micronesia,512
+70020,New Zealand,515
+71022,Tonga,523
+71023,Samoa,527
+96000,"OTHER, n.e.c. and unknown",554
