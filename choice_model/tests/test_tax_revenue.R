@@ -159,7 +159,7 @@ FF <- list(fam = list(hiu = data.table(h = 1:3), mem = data.table(h = c(1, 1, 2,
   pe_fed_income_tax_before_refundable = c(9000, 9000, 4000, 4000, 600), ptc_elig_m = c(TRUE, FALSE, TRUE, TRUE, FALSE))))
 a <- ledger_liability(S, FF); b <- ledger_liability(S, FF, TRUE)
 ok(identical(a$s, c(9000, 9000, 600)) && identical(a$h, c(9000, 4000, 600)), "the default gives every unit its tax unit's full liability")
-ok(isTRUE(all.equal(b$s, c(3000, 0, 300))) && isTRUE(all.equal(b$h, c(6000, 4000, 300))), "counted once: credit-eligible units split it, and each tax unit adds up to its liability")
+ok(isTRUE(all.equal(b$s, c(4500, 0, 300))) && isTRUE(all.equal(b$h, c(4500, 4000, 300))), "counted once: credit-eligible units split it evenly whatever their size, and each tax unit adds up to its liability")
 
 FF0 <- FF; FF0$fam$hiu <- data.table(h = 1:4)              # HIU 4 has no member rows; no singles at all
 e0 <- ledger_liability(list(d = S$d[0]), FF0, TRUE)
