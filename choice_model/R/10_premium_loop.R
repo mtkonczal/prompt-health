@@ -338,8 +338,9 @@ solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.
       stop("solve_premiums_silver: post-root residual is non-finite.", call. = FALSE)
     }
     if (abs(res_root) > 1e-6) {
-      eps <- max(4 * r$estim.prec, 1e-8)
-      g_m <- g(r$root - eps); g_p <- g(r$root + eps)
+      # Look for the two sides of the jump close to the root first, then a little further out: the silver load jumps too, so which side a point
+      # lands on can depend on where the search came from.
+      for (eps in c(max(4 * r$estim.prec, 1e-8), 1e-7, 1e-6)) { g_m <- g(r$root - eps); g_p <- g(r$root + eps); if (is.finite(g_m) && is.finite(g_p) && g_m * g_p <= 0) break }
       if (is.finite(r$estim.prec) && r$estim.prec <= max(10 * tol_use, 1e-9) &&
           is.finite(g_m) && is.finite(g_p) && (g_m * g_p <= 0) && abs(res_root) < 1e-2 && abs(g_p - g_m) < 1e-2) {
         prem_disc <- TRUE; prem_jump_width <- abs(g_p - g_m)

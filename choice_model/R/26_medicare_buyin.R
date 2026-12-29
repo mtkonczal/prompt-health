@@ -791,8 +791,7 @@ mbi_solve_aca <- function(B, P_mbi, active = TRUE, start = NULL, L_start = NULL,
       stop("mbi_solve_aca: post-root residual is non-finite.", call. = FALSE)
     }
     if (abs(res_root) > 1e-6) {
-      eps <- max(4 * r$estim.prec, 1e-8)
-      g_m <- g(r$root - eps); g_p <- g(r$root + eps)
+      for (eps in c(max(4 * r$estim.prec, 1e-8), 1e-7, 1e-6)) { g_m <- g(r$root - eps); g_p <- g(r$root + eps); if (is.finite(g_m) && is.finite(g_p) && g_m * g_p <= 0) break }   # as in solve_premiums_silver()
       if (is.finite(r$estim.prec) && r$estim.prec <= max(10 * tol_use, 1e-9) &&
           is.finite(g_m) && is.finite(g_p) && (g_m * g_p <= 0) && abs(res_root) < 1e-2 && abs(g_p - g_m) < 1e-2) {
         aca_disc <- TRUE; prem_jump_width <- abs(g_p - g_m)
