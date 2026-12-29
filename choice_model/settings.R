@@ -13,12 +13,12 @@ list(
   log_cons_floor = 1000,             # least a household is assumed to consume in any health state
   # Price sensitivity by age: fit to Tebaldi (2025). Straight lines between these ages, flat outside them.
   beta_age_knots = c(28.5, 34.5, 40.5, 46.5, 52.5, 58.5, 63),
-  beta_age_values = c(43.407427167232953, 43.240261430953048, 42.889867234800427, 38.087561673848974,
-                      38.525617296767805, 31.938642660747959, 32.506358492454517),
+  beta_age_values = c(43.028906807831547, 43.405701439371299, 44.814672262733922, 37.284682067221361,
+                      38.976590906938625, 32.250960169768931, 34.43829456682095),
   beta_age_form = "linear",
   beta_family_rule = "adult_mean",   # a family uses the average over its members 19 and older
   # Price sensitivity by income: multiplied by (income / ref)^eta, with income held between lo and hi (% of poverty). eta is fit to Tebaldi (2025).
-  beta_fpl_eta = 0.8768356717258845, beta_fpl_ref = 214.2, beta_fpl_lo = 138, beta_fpl_hi = 400,
+  beta_fpl_eta = 0.87402562930195826, beta_fpl_ref = 214.2, beta_fpl_lo = 138, beta_fpl_hi = 400,
   # One price sensitivity for all ages, read only when beta_age_knots is NULL (tests).
   beta = 58.500831016448,
   # How alike the plans within a group are: 1 = as different as plans in other groups, near 0 = the same.
@@ -59,7 +59,7 @@ list(
 
   # ---- 4. Employers' decisions to offer ------------------------------------------------------
   # Response to a change in what the offer is worth to workers, by firm size. Fit to Abraham, Feldman and Graven (2014).
-  offer_kappa_size = c(lt25 = 0.00031903391894767049, s25_99 = 0.00031903391894767049, s100_999 = 0.00062232955170204974, s1000p = 0.00035704727749972463),
+  offer_kappa_size = c(lt25 = 0.00033321855998663023, s25_99 = 0.00033321855998663023, s100_999 = 0.00066469975343753506, s1000p = 0.00037868894075195519),
   # "full": the whole long-run response in the first year. "gradual": gradual_employer_rate of the old offer remains each year. Choosing
   # "gradual" also sets offer_temp_mult to 1, because slow adjustment already covers what that multiplier stands for.
   employer_response = "full",

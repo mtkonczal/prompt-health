@@ -50,7 +50,8 @@ ok(identical(eS$sP[!okS, ], eN$sP[!okS, ]), sprintf("singles not at a small firm
 ok(all(eS$po$esi$s_pub[!okS] == 0) && any(eS$po$esi$s_pub[okS] > 0), "public employer enrollment only at small firms")
 ok(all(eS$sP[okS, "ESI"] >= eN$sP[okS, "ESI"] - 1e-12) && sum(d$wgt[okS] * (eS$sP[okS, "ESI"] - eN$sP[okS, "ESI"])) > 0, "small-firm singles: ESI take-up does not fall and rises in total (cheaper employer variant)")
 mem <- F$fam$mem; hu <- F$fam$hiu; nz <- function(p) mem$NOEMP[match(p, mem$pid)] %in% 1:3
-okF <- (hu$offer1 & nz(hu$pid1)) | (hu$offer2 & nz(hu$pid2))
+nz1 <- ifelse(cm_held_holder(hu), hu$held_noemp1 %in% 1:3, nz(hu$pid1))   # an imputed offer: the real holder's firm
+okF <- (hu$offer1 & nz1) | (hu$offer2 & nz(hu$pid2))
 ok(identical(eS$fP[!okF, ], eN$fP[!okF, ]), sprintf("families with no small-firm offer (%d HIUs): probabilities EXACTLY unchanged", sum(!okF)))
 # 3. all_firms superset, conservation
 pers <- function(e) c(s = sum(d$wgt * e$sP), f = sum(e$fP * Reduce(`+`, F$tc$W[c("ESI", "MCD", "MKT", "OFF", "UN")])))
@@ -70,7 +71,7 @@ wN <- wv(prmN); wS <- wv(prmS); el <- okS[smp]
 ok(all(wS[el] >= wN[el] - 1e-6) && mean(wS[el] - wN[el]) > 0 && max(abs(wS[!el] - wN[!el])) < 1e-9, sprintf("offer value rises at small firms (mean +$%.0f) and is unchanged at large firms", mean(wS[el] - wN[el])))
 # family holders: offer 1 at a small firm with no second offer (EF1/EPO1/ECD1/S1/SPO1); two offers, exactly one at a small firm (S12/SPO12
 # half share); no small-firm offer (unchanged)
-z1 <- hu$offer1 & nz(hu$pid1); z2 <- hu$offer2 & nz(hu$pid2)
+z1 <- hu$offer1 & nz1; z2 <- hu$offer2 & nz(hu$pid2)
 f_one <- head(which(z1 & !hu$offer2), 80); f_mix <- head(which(hu$offer1 & hu$offer2 & xor(z1, z2)), 60); f_off <- head(which(hu$offer1 & !okF), 40)
 tf <- data.table(src = "f1", row = c(f_one, f_mix, f_off))
 wf <- function(prm) eo_wtp(a$S, a$F, V0, prm, cl, fac, targets = tf)$f1[tf$row]

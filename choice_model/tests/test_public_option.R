@@ -90,7 +90,7 @@ for (s0 in list(0.2, NULL)) {
   if (!is.null(s0)) {
     miss <- en$phi / e0$phi - 1
     cat(sprintf("KNOWN MISS (%s): the premium index moves %.2f%%, over the 0.2%% limit\n", lab, 100 * miss))
-    ok(abs((en$phi - e0$phi) - -2.86e-3) < 5e-5, "the known miss has not moved since December 2026")
+    ok(abs((en$phi - e0$phi) - -2.59e-3) < 5e-5, "the known miss has not moved since version 0.4.4")
   }
   sh <- sum(S$d$wgt * rowSums(en$po$wpub)) / sum(S$d$wgt * rowSums(en$sP[, PO_NG]))
   ok(sh > 0.1 && sh < 0.35, sprintf("public share of singles nongroup enrollment at equal price is about s0 (%.3f)", sh))
