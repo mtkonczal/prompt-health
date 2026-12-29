@@ -65,7 +65,7 @@ mem_lo <- data.frame(
   pe_wages = c(50000, 40000), wgt = c(1e6, 1e6), h = c(1L, 1L), pid = 1:2,
   pub = c(FALSE, FALSE), is_o1 = c(TRUE, FALSE), is_o2 = c(FALSE, TRUE), lawful = c(TRUE, TRUE)
 )
-F_lo <- list(fam = list(mem = mem_lo, hiu = data.frame(n_mod = 2L, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
+F_lo <- list(fam = list(mem = mem_lo, hiu = data.frame(n_mod = 2L, n_hc_esi_dep = 0, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
 fp_mix <- matrix(0, 1L, length(fm_alts), dimnames = list(NULL, fm_alts))
 fp_mix[, c("UN", "S12", "EF2")] <- c(0.3, 0.4, 0.3)
 ev_lo <- list(sP = cbind(ESI = 0.5, UN = 0.5, MCD = 0), fP = fp_mix)
@@ -82,8 +82,8 @@ ok(st_e3a$tax_parts_B["total", "employer"] < st_leg0$tax_parts_B["total", "emplo
    "E3a vs E3b: holder2_mtr=TRUE shifts EF2 & S12 holder-2 onto 0.15 MTR, matching E3b identically below cap")
 
 # Employee-plus-one tier in the ledger: two people on one employer plan are priced at the couple ratio, not the family premium. Two self-only plans, one covered
-# person and three or more people don't move. The tier that also changes what couples pay when they choose (esi_ee1_tier) stays off.
-ok(isTRUE(cm_params()$ledger_ee1_tier) && identical(cm_params()$esi_ee1_tier, FALSE), "couple tier: on in the ledger, off in the choices, by default")
+# person and three or more people don't move. The same ratio sets what couples pay when they choose (esi_ee1_tier).
+ok(isTRUE(cm_params()$ledger_ee1_tier) && isTRUE(cm_params()$esi_ee1_tier), "couple tier: on in the ledger and in the choices")
 only <- function(a) { e <- ev_lo; e$sP[] <- c(0, 1, 0); e$fP[] <- 0; e$fP[, a] <- 1; e }
 base_at <- function(a, on, FF = F_lo) ledger_esi_tax_state(S_lo, FF, only(a), simple_params(ledger_ee1_tier = on), g26, mt_lo, budget_split = FALSE)
 for (a in c("EF1", "EF2")) { x <- base_at(a, FALSE); y <- base_at(a, TRUE)
@@ -113,7 +113,7 @@ mem_e3 <- data.frame(
   wgt = c(1e6, 1e6), h = c(1L, 1L), pid = 1:2, pub = c(FALSE, FALSE),
   is_o1 = c(TRUE, FALSE), is_o2 = c(FALSE, TRUE), lawful = c(TRUE, TRUE)
 )
-F_e3 <- list(fam = list(mem = mem_e3, hiu = data.frame(n_mod = 2L, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
+F_e3 <- list(fam = list(mem = mem_e3, hiu = data.frame(n_mod = 2L, n_hc_esi_dep = 0, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
 mk_ev <- function(ps, pf) {
   fp <- matrix(0, 1L, length(fm_alts), dimnames = list(NULL, fm_alts))
   fp[, c("UN", "S12")] <- c(1 - pf, pf)

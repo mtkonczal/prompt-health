@@ -465,7 +465,7 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     family <- if (ee1_tier) ifelse(n == 2, f_w_ee1, f_w_full) else f_w_full
     ifelse(n == 0, 0, ifelse(n == 1, s_w, family))
   }
-  mem <- F$fam$mem; hu <- F$fam$hiu; fw <- hu$W / hu$n_mod; nh <- nrow(hu)
+  mem <- F$fam$mem; hu <- F$fam$hiu; fw <- hu$W / hu$n_mod; nh <- nrow(hu); held <- cm_esi_held(hu)
   base_f <- worker_f <- n_exp <- numeric(nh)
   base_f1 <- worker_f1 <- base_f2 <- worker_f2 <- numeric(nh)
   has_po_esi <- !is.null(e[["po"]][["esi"]])
@@ -513,8 +513,9 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     ty <- fm_member_type(a, fm_member_cover(mem, a)); n_a <- numeric(nh)
     agg <- rowsum(as.numeric(ty == "ESI"), mem$h); n_a[as.integer(rownames(agg))] <- agg[, 1]
     is_self <- substr(a, 1, 1) == "S"
-    b_a <- e$fP[, a] * (if (is_self) n_a * tot1 else ledger_esi_base(n_a, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
-    w_a <- e$fP[, a] * (if (is_self) n_a * worker_premium(1) else worker_premium(n_a))
+    lives <- n_a + held * (n_a > 0)   # sets the tier of a plan that covers dependents
+    b_a <- e$fP[, a] * (if (is_self) n_a * tot1 else ledger_esi_base(lives, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
+    w_a <- e$fP[, a] * (if (is_self) n_a * worker_premium(1) else worker_premium(lives))
     base_f <- base_f + b_a; n_exp <- n_exp + e$fP[, a] * n_a; worker_f <- worker_f + w_a
     if (isTRUE(holder2_mtr) && !isTRUE(prorate) && any(n_a > 0)) {
       if (a %in% c("S12", "SPO12")) {
@@ -580,8 +581,8 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
         is_h2 <- a %in% c("EF2", "EPO2", "ECD2")
         mh <- if (is_h2) mh2 else mtr_h
         wh <- if (is_h2) wh2 else wages_h
-        tot_a <- ledger_esi_base(n_a, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
-        ee_a <- worker_premium(n_a); er_a <- pmax(tot_a - ee_a, 0)
+        tot_a <- ledger_esi_base(lives, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
+        ee_a <- worker_premium(lives); er_a <- pmax(tot_a - ee_a, 0)
         tx_pr <- ledger_esi_tax_prorated(er_a, ee_a, mh, wh)
         w_pr <- fw * p_priv
         er_on  <- er_on  + sum(w_pr * tx_pr$er_on)
@@ -614,8 +615,9 @@ ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2
     for (a in intersect(PO_FESI, colnames(fpub))) {   # f_pub = P x pi_E x share; S12/SPO12 share 1/2 when one holder is eligible = one self-only plan
       ty <- fm_member_type(a, fm_member_cover(mem, a)); n_a <- numeric(nh)
       agg <- rowsum(as.numeric(ty == "ESI"), mem$h); n_a[as.integer(rownames(agg))] <- agg[, 1]
-      pba <- fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * tot1 else ledger_esi_base(n_a, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
-      pwa <- fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * worker_premium(1) else worker_premium(n_a))
+      lives <- n_a + held * (n_a > 0)
+      pba <- fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * tot1 else ledger_esi_base(lives, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio))
+      pwa <- fpub[, a] * (if (substr(a, 1, 1) == "S") n_a * worker_premium(1) else worker_premium(lives))
       pb <- pb + pba; pw <- pw + pwa
       if (isTRUE(holder2_mtr) && !isTRUE(prorate)) {
         if (a %in% c("S2", "SPO2", "SM2B", "SM2S", "SM2G", "EF2", "EPO2", "ECD2")) { pb2 <- pb2 + pba; pw2 <- pw2 + pwa }

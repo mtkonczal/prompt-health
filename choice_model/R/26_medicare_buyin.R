@@ -169,8 +169,7 @@ mbi_reprice_fam <- function(fp, fam, prm_core, prm) {
   if (!isTRUE(prm$mbi_cobra_retiree)) return(fp)
   hu <- fam$hiu; mem <- fam$mem; fl <- mbi_flags(mem, prm)
   ee <- cm_esi_ee_fam(hu, prm_core)
-  cf <- if (isTRUE(prm_core$esi_ee1_tier)) function(n, k) ifelse(n >= 3, ee[[paste0("f", k)]], ifelse(n == 2, ee[[paste0("f", k)]] * prm_core$esi_ee1_contrib_ratio, ee[[paste0("s", k)]]))
-        else function(n, k) ifelse(n >= 2, ee[[paste0("f", k)]], ee[[paste0("s", k)]])
+  held <- cm_esi_held(hu); cf <- function(n, k) cm_esi_by_lives(n + held, ee[[paste0("s", k)]], ee[[paste0("f", k)]], prm_core)
   C <- fp$C
   for (k in 1:2) {
     pid_k <- hu[[paste0("pid", k)]]; j <- match(pid_k, mem$pid)
@@ -181,7 +180,7 @@ mbi_reprice_fam <- function(fp, fam, prm_core, prm) {
     s_old <- rep_len(ee[[paste0("s", k)]], Hn)[i] * (1 - mtr)
     s_new <- m * mbi_full_prem(1, prm_core)
     f_old <- function(nfull) rep_len(cf(nfull, k), Hn)[i] * (1 - mtr)      # cf on the full HIU vectors, then subset
-    f_new <- function(n) m * mbi_full_prem(n, prm_core)
+    f_new <- function(n) m * mbi_full_prem(n + held[i], prm_core)
     C[i, paste0("EF", k)]  <- C[i, paste0("EF", k)]  - f_old(hu$n_mod) + f_new(hu$n_mod[i])
     C[i, paste0("EPO", k)] <- C[i, paste0("EPO", k)] - f_old(hu$n_off) + f_new(hu$n_off[i])
     C[i, paste0("ECD", k)] <- C[i, paste0("ECD", k)] - f_old(hu$n_mod) + f_new(hu$n_mod[i])

@@ -26,7 +26,7 @@ simple_params <- function(...) {
     shifter_age_cuts = NULL, shifter_age_cuts_groups = NULL, shifter_pool_adjacent = FALSE, regularize_shifters = FALSE,
     fam_segment = FALSE, fam_ecd_shifter = FALSE,
     esi_contrib_mode = "flat", esi_prem_growth_2026 = 1.06, esi_contrib_growth_2026 = NULL, esi_plan = list(D = 1900, c1 = 0.2, M = 5000),
-    esi_passthrough = FALSE, esi_passthrough_oasdi_cap = FALSE,
+    esi_ee1_tier = FALSE, esi_passthrough = FALSE, esi_passthrough_oasdi_cap = FALSE,
     offer_kappa_size = c(lt25 = 8e-4, s25_99 = 8e-4, s100_999 = 6e-4, s1000p = 5e-4), synthetic_firms_file = NULL,
     offer_two_way = FALSE, offer_public_freeze = FALSE, offer_nonworker_freeze = FALSE, offer_unmatched_priv_impute = "none",
     ledger_state_fmap = FALSE, ledger_bhp_1332 = FALSE, ledger_esi_budget_split = FALSE, ledger_oasdi_cap_prorate = FALSE, ledger_liab_once = FALSE,

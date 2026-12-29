@@ -157,6 +157,29 @@ cm_esi_ee_fam <- function(hu, prm) {
   list(s1 = hu$esi_ee_s1, s2 = hu$esi_ee_s2, f1 = hu$esi_ee_f1, f2 = hu$esi_ee_f2)
 }
 
+# One value per plan from the number of people on it: self-only for one; for two, two_ratio of the family amount if two-person plans have a
+# price of their own (prm$esi_ee1_tier), otherwise the family amount; family for three or more. Choice, eligibility, pay and the ledger all use this.
+cm_esi_by_lives <- function(n, single, family, prm, two_ratio = prm$esi_ee1_contrib_ratio) {
+  ifelse(n >= 3, family, ifelse(n == 2, if (isTRUE(prm$esi_ee1_tier)) family * two_ratio else family, single))
+}
+# People held constant who are on the holder's plan as dependents. They count toward the tier when the plan covers dependents.
+cm_esi_held <- function(hu) if (is.null(hu$n_hc_esi_dep)) stop("n_hc_esi_dep is missing from the family table.", call. = FALSE) else hu$n_hc_esi_dep
+
+# Employer share of a plan with n people on it: the whole premium less the worker's part, each at its own two-person ratio.
+cm_esi_er_by_lives <- function(n, k, hu, prm) {
+  ee <- cm_esi_ee_fam(hu, prm); s <- rep_len(ee[[paste0("s", k)]], nrow(hu)); f <- rep_len(ee[[paste0("f", k)]], nrow(hu))
+  er <- if (cm_esi_is_flat(prm)) cm_esi_pt_er_flat(prm) else list(single = hu[[paste0("esi_er_s", k)]], family = hu[[paste0("esi_er_f", k)]])
+  pmax(cm_esi_by_lives(n, er$single + s, er$family + f, prm, prm$esi_ee1_prem_ratio) - cm_esi_by_lives(n, s, f, prm), 0)
+}
+# What the holder of offer k pays, after tax, for a plan with n people on it. A worker whose employer starts offering a plan also gives up the
+# pay that covers the employer's share if they enroll (total compensation is fixed, as when a plan is dropped). hu$gain_wage: that worker's pay; NA for others.
+cm_esi_cost_fam <- function(n, k, hu, prm) {
+  ee <- cm_esi_ee_fam(hu, prm); cost <- cm_esi_by_lives(n, ee[[paste0("s", k)]], ee[[paste0("f", k)]], prm)
+  pay <- hu[[paste0("gain_wage", k)]]
+  if (!is.null(pay) && cm_esi_pt_on(prm)) cost <- cost + ifelse(is.na(pay), 0, cm_esi_pt_wage(cm_esi_er_by_lives(n, k, hu, prm), prm, wages = pay))
+  cost * (1 - hu[[paste0("mtr", k)]])
+}
+
 # =============================================================================
 # fixed-total-compensation wage pass-through (prm$esi_passthrough). Applied ONLY in the no-offer states of the employer-offer
 # module (eo_singles_no_offer, eo_family_variant), so the base year, the shifters and the kept-offer states are unchanged.
@@ -213,19 +236,17 @@ cm_esi_pt_apply_singles <- function(d, d0, prm) {
 #  - WHO: the holder must be a POLICYHOLDER (cov_esi_adj == 1 and NOW_OWNGRP == 1, mem$policyholder), not merely covered by ESI (that includes
 #    dependents, whose employer pays nothing for them as holders).
 #  - TIER: OBSERVED tier. Family tier (family er) if at least one HIU member, modeled or held constant, is covered by ESI as a non-policyholder (a dependent), else the single
-#    tier. When both heads are policyholders the dependents are attributed to offer 1 (the policyholder-first, older head), so the family premium
+#    tier; with prm$esi_ee1_tier, exactly one dependent makes it a two-person plan. When both heads are policyholders the dependents are attributed to offer 1 (the policyholder-first, older head), so the family premium
 #    is never counted twice (flag: an arbitrary assignment; the plan the dependents are actually on is not observed separately).
 cm_esi_pt_hiu_w <- function(fam, prm, k) {
   hu <- fam$hiu; mem <- fam$mem; H <- nrow(hu)
   ph <- function(j) hu[[paste0("offer", j)]] %in% TRUE & mem$policyholder[match(hu[[paste0("pid", j)]], mem$pid)] %in% TRUE
   nd <- numeric(H); r <- rowsum(as.numeric(mem$cov_esi_adj == 1 & !mem$policyholder), mem$h); nd[as.integer(rownames(r))] <- r[, 1]
-  stopifnot(!is.null(hu$n_hc_esi_dep))
-  nd <- nd + hu$n_hc_esi_dep                       # dependents held constant (65 or older, on Medicare) aren't in mem
+  nd <- nd + cm_esi_held(hu)                       # dependents held constant (65 or older, on Medicare) aren't in mem
   ph1 <- ph(1); ph2 <- ph(2)
-  fam_tier <- if (k == 1) ph1 & nd > 0 else ph2 & !ph1 & nd > 0
+  lives <- 1 + nd * (if (k == 1) ph1 else ph2 & !ph1)   # dependents go on the first holder's plan
   enrolled <- if (k == 1) ph1 else ph2
-  er <- if (cm_esi_is_flat(prm)) { e <- cm_esi_pt_er_flat(prm); ifelse(fam_tier, e$family, e$single) }
-        else ifelse(fam_tier, hu[[paste0("esi_er_f", k)]], hu[[paste0("esi_er_s", k)]])
+  er <- cm_esi_er_by_lives(lives, k, hu, prm)
   if (!isTRUE(prm$esi_passthrough_reporters)) enrolled <- enrolled & !(hu$ptc_reporter %in% TRUE)   # sensitivity: no wage gain for reporter units
   wk_wages <- cm_wages(mem)[match(hu[[paste0("pid", k)]], mem$pid)]
   ifelse(enrolled, cm_esi_pt_wage(er, prm, wages = wk_wages), 0)

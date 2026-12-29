@@ -55,7 +55,7 @@ list(
   esi_decline_passthrough = 0,       # share passed to workers who turn an offer down
   # A separate employee-plus-one tier. Ratios to family coverage from MEPS-IC 2025, tables I.C.1, I.D.1, I.E.1 (premiums) and I.C.2, I.D.2, I.E.2 (contributions).
   # esi_ee1_tier changes what couples pay when they choose coverage, and the ledger. ledger_ee1_tier changes only the taxes the ledger counts.
-  esi_ee1_tier = FALSE, ledger_ee1_tier = TRUE, esi_ee1_contrib_ratio = 0.653, esi_ee1_prem_ratio = 0.681,
+  esi_ee1_tier = TRUE, ledger_ee1_tier = TRUE, esi_ee1_contrib_ratio = 0.653, esi_ee1_prem_ratio = 0.681,
 
   # ---- 4. Employers' decisions to offer ------------------------------------------------------
   # Response to a change in what the offer is worth to workers, by firm size. Fit to Abraham, Feldman and Graven (2014).

@@ -140,19 +140,13 @@ fm_premiums <- function(fam, prm, sched, factor = 1, bench_fac = NULL) {   # ben
                            elig & ptc > 0 & hu$fpl_proj <= 200, "S87",
                            elig & ptc > 0 & hu$fpl_proj <= 250, "S73", default = "S")
   # Worker contribution of offer k: flat scalars, or the offer holder's own firm-size value (cm_esi_ee_fam).
-  # Default (esi_ee1_tier = FALSE): 2-tier single (n=1) vs family (n>=2).
-  # MediKids Phase B (esi_ee1_tier = TRUE): 3-tier MEPS-IC single (n=1), employee-plus-one (n=2, ratio esi_ee1_contrib_ratio), family (n>=3).
-  ee <- cm_esi_ee_fam(hu, prm)
-  cf <- if (isTRUE(prm$esi_ee1_tier)) {
-    function(n, k) ifelse(n >= 3, ee[[paste0("f", k)]], ifelse(n == 2, ee[[paste0("f", k)]] * prm$esi_ee1_contrib_ratio, ee[[paste0("s", k)]]))
-  } else {
-    function(n, k) ifelse(n >= 2, ee[[paste0("f", k)]], ee[[paste0("s", k)]])
-  }
-  s1 <- ee$s1 * (1 - hu$mtr1); s2 <- ee$s2 * (1 - hu$mtr2)
+  # By the number of people on the plan, counting dependents held constant (cm_esi_by_lives).
+  held <- cm_esi_held(hu); cost <- function(n, k) cm_esi_cost_fam(n + held, k, hu, prm)
+  s1 <- cm_esi_cost_fam(1, 1, hu, prm); s2 <- cm_esi_cost_fam(1, 2, hu, prm)
   C <- cbind(UN = 0, PUB = 0,
-             EF1 = cf(hu$n_mod, 1) * (1 - hu$mtr1), EF2 = cf(hu$n_mod, 2) * (1 - hu$mtr2),
-             EPO1 = cf(hu$n_off, 1) * (1 - hu$mtr1), EPO2 = cf(hu$n_off, 2) * (1 - hu$mtr2),
-             ECD1 = cf(hu$n_mod, 1) * (1 - hu$mtr1), ECD2 = cf(hu$n_mod, 2) * (1 - hu$mtr2),
+             EF1 = cost(hu$n_mod, 1), EF2 = cost(hu$n_mod, 2),
+             EPO1 = cost(hu$n_off, 1), EPO2 = cost(hu$n_off, 2),
+             ECD1 = cost(hu$n_mod, 1), ECD2 = cost(hu$n_mod, 2),
              S1 = s1, S2 = s2, S12 = s1 + s2, SPO1 = s1, SPO2 = s2, SPO12 = s1 + s2,
              mB = net_on[, "B"], mS = net_on[, "S"], mG = net_on[, "G"],
              oB = gross_off[, "B"], oS = gross_off[, "S"], oG = gross_off[, "G"])

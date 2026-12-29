@@ -82,7 +82,7 @@ mand_attach_families <- function(hiu, mem, r, shared = NULL) {
     }
     i <- match(paste(hiu$h, j), paste(mem$h, k)); z <- function(v) ifelse(is.na(i), 0, v[i])
     put(paste0("mand_pct_", j), z(m$pct)); put(paste0("mand_magi_", j), z(m$magi)); put(paste0("mand_tu_", j), mem$tu_id[i])
-    put(paste0("mand_shared_", j), mem$tu_id[i] %in% shared)
+    put(paste0("mand_shared_", j), mem$tu_id[i] %in% shared); put(paste0("mand_size_", j), c(rowsum(as.numeric(k == j), mem$h, reorder = TRUE)))
     # What a return's own bronze plan and credit depend on. Bronze is the test only for people with no job offer, so offers play no part here.
     put(paste0("mand_fpl_", j), z(mem$fpl_ret)); put(paste0("mand_mret_", j), z(mem$magi_ret))
     el <- mem$on_plan & !(mem$ptc_barred %in% TRUE) & (mem$fpl_ret >= 100 | mem$rep_ret)
@@ -102,7 +102,8 @@ MAND_ALTS <- list(UN = MAND_CLASSES, PUB = c("n1", "n2", "n0"), S1 = c("p2", "p0
 mand_units_families <- function(hu, prm, sched, bronze_ratio, j) {
   cut <- prm$mandate$afford_pct / 100 * hu[[paste0("mand_magi_", j)]]
   ee <- cm_esi_ee_fam(hu, prm); one <- function(v) rep_len(v, nrow(hu))
-  s1 <- one(ee$s1); s2 <- one(ee$s2); f1 <- one(ee$f1); f2 <- one(ee$f2)
+  size <- pmax(hu[[paste0("mand_size_", j)]], 2)   # people on the return, for the two-person or family contribution
+  s1 <- one(ee$s1); s2 <- one(ee$s2); f1 <- cm_esi_by_lives(size, NA_real_, one(ee$f1), prm); f2 <- cm_esi_by_lives(size, NA_real_, one(ee$f2), prm)
   # A worker is tested on their own self-only cost. The others on the return are tested on the cheapest family contribution of a worker on that
   # return, or on the return's own bronze premium after its credit if there is none.
   on <- hu$base21 * hu[[paste0("mand_on_", j)]]; el <- hu$base21 * hu[[paste0("mand_el_", j)]]; fpl <- hu[[paste0("mand_fpl_", j)]]

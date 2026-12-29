@@ -40,7 +40,7 @@ row <- data.frame(A_AGE = 35L, pe_medicaid_group = "not_eligible", pe_chip_eligi
 held <- transform(row[FALSE, ], cov_medicaid_adj = integer())
 S <- list(d = row, sg = list(held_constant = held))
 mem <- transform(row[c(1, 1), ], h = 1L, pid = 1:2, pub = FALSE, is_o1 = c(TRUE, FALSE), is_o2 = c(FALSE, TRUE), lawful = TRUE)
-F <- list(fam = list(mem = mem, hiu = data.frame(n_mod = 2L, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held))
+F <- list(fam = list(mem = mem, hiu = data.frame(n_mod = 2L, n_hc_esi_dep = 0, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held))
 ev <- function(x) { fp <- matrix(0, 1L, length(fm_alts), dimnames = list(NULL, fm_alts)); fp[, c("UN", "S12")] <- c(1 - x, x)
   list(sP = cbind(ESI = x, UN = 1 - x, MCD = 0), fP = fp) }
 pl <- simple_params(ledger_esi_budget_split = TRUE, ledger_oasdi_cap_prorate = TRUE)
