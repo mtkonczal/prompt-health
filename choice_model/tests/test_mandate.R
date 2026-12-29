@@ -32,10 +32,11 @@ ok(all(V[1:3, ] == 0) && V[4, "UN"] < 0 && abs(V[4, "UN"] - cm_beta_single(d, pr
 ok(identical(cm_utility_cost(list(C = C)), C) && identical(mand_dep_utility(C, d, pr, list(C = C)), C), "no mandate: nothing changes")
 
 # ---- families: who is uninsured in each alternative ----
-mem <- data.table(h = 1L, tu_id = 7, A_AGE = c(40, 38, 10, 5), pub = c(FALSE, FALSE, FALSE, TRUE), lawful = TRUE, lawful_present = TRUE, is_o1 = c(TRUE, FALSE, FALSE, FALSE), is_o2 = c(FALSE, TRUE, FALSE, FALSE),
+mem <- data.table(h = 1L, tu_id = 7, pid = 1:4, rate_w = 1, ptc_barred = FALSE, fpl_ret = 180, magi_ret = 60000, A_AGE = c(40, 38, 10, 5), pub = c(FALSE, FALSE, FALSE, TRUE), lawful = TRUE, lawful_present = TRUE, is_o1 = c(TRUE, FALSE, FALSE, FALSE), is_o2 = c(FALSE, TRUE, FALSE, FALSE),
                   on_plan = c(TRUE, TRUE, TRUE, FALSE), off_plan = c(TRUE, TRUE, TRUE, FALSE), pe_filing_status = "JOINT", pe_aca_magi_2026 = 60000, pe_aca_magi_fpl_pct = 180, GESTFIPS = 48, medicaid_chip_elig_hisim = c(FALSE, FALSE, FALSE, TRUE))
-hu <- data.table(h = 1L, offer1 = TRUE, offer2 = TRUE, esi_ee_s1 = 1000, esi_ee_s2 = 1000, esi_ee_f1 = 4000, esi_ee_f2 = 4500)
-mand_attach_families(hu, mem, r); fp <- mand_pen_families(hu, pr2 <- modifyList(pr, list(mandate = r)), s1, 9999)$pen
+hu <- data.table(h = 1L, base21 = 9999, ptc_reporter = FALSE, pid1 = 1L, pid2 = 2L, offer1 = TRUE, offer2 = TRUE, esi_ee_s1 = 1000, esi_ee_s2 = 1000, esi_ee_f1 = 4000, esi_ee_f2 = 4500)
+sc <- c(applicable_pct_schedules()$current_law_2026, s1)
+mand_attach_families(hu, mem, r); fp <- mand_pen_families(hu, pr2 <- modifyList(pr, list(mandate = r)), sc, 1)$pen
 for (a in fm_alts) {
   u <- sum((fm_member_cover(mem, a) == "U") * c(1, 1, 0.5, 0.5)); want <- mand_amount(u, sum(fm_member_cover(mem, a) == "U"), 0.025 * (60000 - 32200), r)
   if (abs(fp[1, a] - want) > 1e-9) stop("FAIL: family penalty in ", a, ": ", fp[1, a], " against ", want)
@@ -44,10 +45,14 @@ ok(TRUE, "family penalty matches the uninsured members in every alternative")
 
 # ---- one payment per tax return ----
 # Two unmarried parents with separate returns: each owes on their own income.
-two <- copy(mem)[1:2]; two[, `:=`(tu_id = c(7, 8), pe_filing_status = "SINGLE", pe_aca_magi_2026 = c(20000, 90000), is_o1 = FALSE, is_o2 = FALSE)]
-h2 <- data.table(h = 1L, offer1 = FALSE, offer2 = FALSE, esi_ee_s1 = 0, esi_ee_s2 = 0, esi_ee_f1 = 0, esi_ee_f2 = 0)
-mand_attach_families(h2, two, r, shared = 8); f2 <- mand_pen_families(h2, pr2, s1, 0)
+two <- copy(mem)[1:2]; two[, `:=`(tu_id = c(7, 8), pe_filing_status = "SINGLE", pe_aca_magi_2026 = c(20000, 90000), magi_ret = c(20000, 90000), fpl_ret = c(128, 575), is_o1 = FALSE, is_o2 = FALSE)]
+h2 <- data.table(h = 1L, base21 = 6000, ptc_reporter = FALSE, pid1 = NA_integer_, pid2 = NA_integer_, offer1 = FALSE, offer2 = FALSE, esi_ee_s1 = 0, esi_ee_s2 = 0, esi_ee_f1 = 0, esi_ee_f2 = 0)
+mand_attach_families(h2, two, r, shared = 8); f2 <- mand_pen_families(h2, pr2, sc, 0.8)
 ok(near(f2$pen[1, "UN"], 895 + 0.025 * (90000 - 16100)), "two returns in one family each owe on their own income")
+rv2 <- copy(h2)[, c("h", "base21", "ptc_reporter", "pid1", "pid2", "offer1", "offer2", "esi_ee_s1", "esi_ee_s2", "esi_ee_f1", "esi_ee_f2")]; mand_attach_families(rv2, two[2:1], r, shared = 8)
+ok(near(mand_pen_families(rv2, pr2, sc, 0.8)$pen, f2$pen), "the order of the two returns doesn't matter")
+dear <- copy(h2)[, base21 := 11000]   # bronze at $8,800: over 8.05% of $90,000 ($7,245), but the credit makes it nearly free at $20,000
+ok(near(mand_pen_families(dear, pr2, sc, 0.8)$pen[1, "UN"], 895), "each return is tested on its own bronze premium and credit")
 ok(length(f2$shared) == 1L && f2$shared[[1]]$tu == 8 && f2$shared[[1]]$u[1, "UN"] == 1, "only the return that reaches outside the family is tracked for the joint calculation")
 # That second return also has a single person: they and the family member are uninsured with chances 0.6 and 0.5, independently.
 P <- matrix(0, 1, length(fm_alts), dimnames = list(NULL, fm_alts)); P[, c("UN", "EF1")] <- c(0.5, 0.5)

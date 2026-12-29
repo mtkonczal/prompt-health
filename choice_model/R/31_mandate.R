@@ -83,6 +83,11 @@ mand_attach_families <- function(hiu, mem, r, shared = NULL) {
     i <- match(paste(hiu$h, j), paste(mem$h, k)); z <- function(v) ifelse(is.na(i), 0, v[i])
     put(paste0("mand_pct_", j), z(m$pct)); put(paste0("mand_magi_", j), z(m$magi)); put(paste0("mand_tu_", j), mem$tu_id[i])
     put(paste0("mand_shared_", j), mem$tu_id[i] %in% shared)
+    # What a return's own bronze plan and credit depend on. Bronze is the test only for people with no job offer, so offers play no part here.
+    put(paste0("mand_fpl_", j), z(mem$fpl_ret)); put(paste0("mand_mret_", j), z(mem$magi_ret))
+    el <- mem$on_plan & !(mem$ptc_barred %in% TRUE) & (mem$fpl_ret >= 100 | hiu$ptc_reporter[mem$h] %in% TRUE)
+    put(paste0("mand_on_", j), c(rowsum(mem$rate_w * mem$on_plan * (k == j), mem$h, reorder = TRUE))); put(paste0("mand_el_", j), c(rowsum(mem$rate_w * el * (k == j), mem$h, reorder = TRUE)))
+    for (o in 1:2) { pid <- hiu[[paste0("pid", o)]]; put(paste0("mand_o", o, "_", j), (if (is.null(pid)) TRUE else mem$tu_id[match(pid, mem$pid)] == mem$tu_id[i]) %in% TRUE) }
   }
   put("mand_returns", rep(as.integer(max(k)), H))
   invisible(hiu)
@@ -94,12 +99,15 @@ mand_shared_returns <- function(p) { x <- unique(p[A_AGE <= 64, c("tu_id", "hiu_
 MAND_ALTS <- list(UN = MAND_CLASSES, PUB = c("n1", "n2", "n0"), S1 = c("p2", "p0", "n2", "n0"), S2 = c("p1", "p0", "n1", "n0"),
                   S12 = c("p0", "n0"), SPO1 = c("n2", "n0"), SPO2 = c("n1", "n0"), SPO12 = "n0")
 # Penalty units (children count half) and people who owe, for one return (j) of each family, by alternative.
-mand_units_families <- function(hu, prm, bronze1_net, j) {
+mand_units_families <- function(hu, prm, sched, bronze_ratio, j) {
   cut <- prm$mandate$afford_pct / 100 * hu[[paste0("mand_magi_", j)]]
   ee <- cm_esi_ee_fam(hu, prm); one <- function(v) rep_len(v, nrow(hu))
   s1 <- one(ee$s1); s2 <- one(ee$s2); f1 <- one(ee$f1); f2 <- one(ee$f2)
-  # A worker is tested on their own self-only cost; the rest of the family on the cheapest family contribution, or bronze if no offer.
-  fam_cost <- pmin(ifelse(hu$offer1, f1, Inf), ifelse(hu$offer2, f2, Inf)); fam_cost <- ifelse(is.finite(fam_cost), fam_cost, bronze1_net)
+  # A worker is tested on their own self-only cost. The others on the return are tested on the cheapest family contribution of a worker on that
+  # return, or on the return's own bronze premium after its credit if there is none.
+  on <- hu$base21 * hu[[paste0("mand_on_", j)]]; el <- hu$base21 * hu[[paste0("mand_el_", j)]]; fpl <- hu[[paste0("mand_fpl_", j)]]
+  bronze <- on * bronze_ratio - pmin(ptc_amount(el > 0 & fpl <= sched$max_fpl, fpl, hu[[paste0("mand_mret_", j)]], el, 1, sched), el * bronze_ratio)
+  fam_cost <- pmin(ifelse(hu$offer1 & hu[[paste0("mand_o1_", j)]], f1, Inf), ifelse(hu$offer2 & hu[[paste0("mand_o2_", j)]], f2, Inf)); fam_cost <- ifelse(is.finite(fam_cost), fam_cost, bronze)
   pay <- list(p1 = TRUE, p2 = TRUE, p0 = TRUE, n1 = ifelse(hu$offer1, s1, fam_cost) <= cut, n2 = ifelse(hu$offer2, s2, fam_cost) <= cut, n0 = fam_cost <= cut)
   u <- n <- matrix(0, nrow(hu), length(fm_alts), dimnames = list(NULL, fm_alts))
   for (a in names(MAND_ALTS)) for (k in MAND_ALTS[[a]]) {
@@ -107,11 +115,11 @@ mand_units_families <- function(hu, prm, bronze1_net, j) {
   }
   list(u = u, n = n)
 }
-# A family's penalty in each alternative: the sum over its returns. shared: units for returns that also have people in other household units.
-mand_pen_families <- function(hu, prm, sched, bronze1_net) {
+# A family's penalty in each alternative: the sum over its returns. bronze_ratio: bronze price over the benchmark, one per family. shared: units for returns that also have people in other household units.
+mand_pen_families <- function(hu, prm, sched, bronze_ratio) {
   pen <- 0; shared <- list()
   for (j in seq_len(hu$mand_returns[1])) {
-    x <- mand_units_families(hu, prm, bronze1_net, j); pct <- hu[[paste0("mand_pct_", j)]]
+    x <- mand_units_families(hu, prm, sched, bronze_ratio, j); pct <- hu[[paste0("mand_pct_", j)]]
     pen <- pen + matrix(mand_amount(x$u, x$n, pct, prm$mandate), nrow(hu), dimnames = dimnames(x$u))
     i <- which(hu[[paste0("mand_shared_", j)]] & rowSums(x$u) > 0)
     if (length(i)) shared[[length(shared) + 1L]] <- list(row = i, tu = hu[[paste0("mand_tu_", j)]][i], pct = pct[i], u = x$u[i, , drop = FALSE], n = x$n[i, , drop = FALSE])

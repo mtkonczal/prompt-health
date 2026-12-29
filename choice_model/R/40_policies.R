@@ -113,7 +113,10 @@ policy_public_m <- function(e, S, F) {
 }
 
 # The 2018 penalty was capped at the national average bronze premium.
-mandate_bronze_cap <- function(bc) weighted.mean(tier_mult(bc$S$d$bench_own, tier_ratio(bc$S$d$GESTFIPS, bc$prm, bc$S$d))[, "B"], bc$S$d$wgt)
+mandate_bronze_cap <- function(bc) {
+  bronze <- function(x) { r <- tier_ratio(x$GESTFIPS, bc$prm, x); x$bench_own * (if (is.matrix(r)) r[, "B"] else r[["B"]]) }
+  d <- bc$S$d; m <- bc$F$fam$mem; weighted.mean(c(bronze(d), bronze(m)), c(d$wgt, m$wgt))
+}
 
 # ---- Medicare buy-in ----------------------------------------------------------------------------
 # Traditional Medicare benefits in their own risk pool, not open to anyone eligible for Medicaid. People 50 to 54 use the spending mix of
