@@ -81,7 +81,7 @@
 mkt_nonexp_fips <- c(AL = 1L, FL = 12L, GA = 13L, KS = 20L, MS = 28L, SC = 45L, TN = 47L, TX = 48L, WI = 55L, WY = 56L)
 
 cms_oep_state <- function(root, year = 2026L) {
-  f <- Sys.glob(file.path(root, sprintf("data/raw/cms_oep_%d_*/unzipped/%d OEP State-Level Public Use File.csv", year, year)))[1]
+  f <- latest_raw(root, sprintf("data/raw/cms_oep_%d_*/unzipped/%d OEP State-Level Public Use File.csv", year, year))
   if (is.na(f)) stop(year, " OEP state-level PUF not found.", call. = FALSE)
   x <- data.table::fread(f, encoding = "UTF-8", header = TRUE)
   data.table::setnames(x, sub("^﻿", "", names(x)))
@@ -186,7 +186,7 @@ mkt_level_target <- function(root, cms, level = c("cbo", "cms")) {
     return(max(0, v * cms$under65_share - trim))
   }
   # CMS: 2026 plan selections x 2025 effectuation ratio (22.085M Feb 2025 / 24.32M plan selections).
-  eff <- data.table::fread(Sys.glob(file.path(root, "data/raw/cms_effectuated_enrollment_*/Health_Insurance_Exchanges_Annual_Effectuated_Enrollment_Data_asof_*.csv"))[1])
+  eff <- data.table::fread(latest_raw(root, "data/raw/cms_effectuated_enrollment_*/Health_Insurance_Exchanges_Annual_Effectuated_Enrollment_Data_asof_*.csv"))
   e25 <- eff[State == "Total" & Year == 2025 & Platform == "All", Effectuated_Enr]
   # 2025 OEP plan selections: the 2025 state-level public use file sums to
   # 24.32M. Typed in, rounded, rather than read from that file.
@@ -199,7 +199,7 @@ mkt_level_target <- function(root, cms, level = c("cbo", "cms")) {
 # adjust_marketplace() uses <= (the CMS band edges). Some annual FPL values sit
 # exactly on an edge, so changing this moves built values.
 mkt_income_band <- function(f) {
-  data.table::fcase(f < 150, "100_150", f < 200, "150_200", f < 250, "200_250", f < 300, "250_300",
+  data.table::fcase(f <= 150, "100_150", f <= 200, "150_200", f <= 250, "200_250", f <= 300, "250_300",
                     f <= 400, "300_400", f <= 500, "400_500", default = "gt500")   # <100 counts as 100-150 (projects >= 100%)
 }
 mkt_age_band <- function(a) {

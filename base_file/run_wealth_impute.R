@@ -12,6 +12,7 @@
 # =============================================================================
 suppressPackageStartupMessages(library(data.table))
 root <- normalizePath(".")
+source(file.path(root, "base_file/R/01_read_asec.R"))
 source(file.path(root, "base_file/R/12_wealth.R"))
 t0 <- Sys.time()
 tag <- Sys.getenv("HISIM_BASE_TAG", "v2"); tg <- if (tag == "v2") "" else paste0("_", tag)

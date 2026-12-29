@@ -95,7 +95,7 @@ show <- function(which, title) {
   for (i in seq_len(nrow(d))) cat(sprintf("  %-8s %7s  %s\n", d$state[i], mb(d$bytes[i]), d$what[i]))
 }
 
-steps <- c("base_file/run_base_file.R", "base_file/run_reweight.R", "base_file/run_marketplace_adjust.R", "base_file/build_v5.R", "base_file/build_v6.R",
+steps <- c("base_file/run_base_file.R", "base_file/build_v5.R", "base_file/build_v6.R",
            "choice_model/data_build/assign_rating_areas.R", "choice_model/data_build/build_synthetic_firms.R")
 packages <- list(small = c("data.table", "Matrix"), census = "data.table",
                  rebuild = c("data.table", "Matrix", "dplyr", "readr", "tidyr", "purrr", "tibble", "haven", "readxl", "MASS", "nnet", "xml2", "rvest", "pdftools"))

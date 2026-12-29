@@ -40,7 +40,7 @@ ihs_u65_m <- sum(p[A_AGE <= 64 & cov_ihs_only == 1L, wgt]) / 1e6
 cat(sprintf("[%5.1fs] D39b IHS-only recoded: %d records (pre-reweight u65 %.3fM)\n", proc.time()[["elapsed"]] - t00, ihs_n, ihs_u65_m))
 
 # 2. D39a: CBO civilian noninstitutionalized weights (stage2_ss_area = FALSE)
-proj_dir <- Sys.glob(file.path(root, "data/raw/cbo_demographic_projections_2026-01_*/unzipped/57059-2026-01-Demographic-Projections"))[1]
+proj_dir <- latest_raw(root, "data/raw/cbo_demographic_projections_2026-01_*/unzipped/57059-2026-01-Demographic-Projections")
 if (is.na(proj_dir)) stop("Missing CBO demographic projections directory.", call. = FALSE)
 p <- reweight_to_cbo(p, proj_dir, stage2_ss_area = FALSE)
 rw_meta <- attr(p, "reweight_meta")
@@ -122,7 +122,8 @@ for (sd in c(20260506L, 20260507L, 20260508L, 20260509L)) {
 seed_dt <- data.table::rbindlist(seed_rows)
 
 # 7. Validation summary tables (v4 vs v5_notrim vs v5)
-p_v4 <- readRDS(file.path(data_dir, "asec2026_persons_v4.rds"))
+# v4 is only shown for comparison. A rebuild no longer makes it, so use it if it is there.
+v4_file <- file.path(data_dir, "asec2026_persons_v4.rds"); p_v4 <- if (file.exists(v4_file)) readRDS(v4_file)
 tfile <- file.path(root, "targets/coverage_targets_long.csv")
 cmp_of <- function(px, nm) {
   x <- data.table::as.data.table(compare_to_cbo(cps_coverage_counts(px, "_adj"), tfile))[age_group == "under_65"]
@@ -140,8 +141,8 @@ mkt_shares <- function(px, nm) {
     share_sub_100_400 = sum(w[f >= 100 & f <= 400]) / sum(w)
   )
 }
-cov_all <- rbind(cmp_of(p_v4, "v4"), cmp_of(res_notrim$p, "v5_notrim"), cmp_of(p_v5, "v5"))
-mkt_all <- rbind(mkt_shares(p_v4, "v4"), mkt_shares(res_notrim$p, "v5_notrim"), mkt_shares(p_v5, "v5"))
+cov_all <- rbind(if (!is.null(p_v4)) cmp_of(p_v4, "v4"), cmp_of(res_notrim$p, "v5_notrim"), cmp_of(p_v5, "v5"))
+mkt_all <- rbind(if (!is.null(p_v4)) mkt_shares(p_v4, "v4"), mkt_shares(res_notrim$p, "v5_notrim"), mkt_shares(p_v5, "v5"))
 data.table::fwrite(cov_all, file.path(out_dir, "v5_coverage_vs_cbo.csv"))
 data.table::fwrite(mkt_all, file.path(out_dir, "v5_marketplace_shares.csv"))
 data.table::fwrite(seed_dt, file.path(out_dir, "v5_seed_dual_counts.csv"))
@@ -158,7 +159,7 @@ summary_rows <- rbind(
 )
 data.table::fwrite(summary_rows, file.path(res_dir, "v5_build_summary.csv"))
 cat("\nUnder-65 coverage summary (M):\n")
-print(data.table::dcast(cov_all, category + cbo ~ version, value.var = "value")[, .(category, cbo = round(cbo, 2), v4 = round(v4, 2), v5_notrim = round(v5_notrim, 2), v5 = round(v5, 2))])
+print(data.table::dcast(cov_all, category + cbo ~ version, value.var = "value"), digits = 4)
 cat("\nMarketplace projected FPL shares:\n")
 print(mkt_all)
 cat("\n4-seed 0-18 dual counts on v5:\n")
