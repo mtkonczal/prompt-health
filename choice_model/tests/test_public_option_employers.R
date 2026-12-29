@@ -135,7 +135,7 @@ rm(cap, gP, gb, poi); invisible(gc())
 mt <- ledger_mtr(S, F); g26 <- prmS$esi_prem_growth_2026
 tx <- function(e) ledger_esi_tax_state(S, F, e, prmS, g26, mt)
 strip <- function(e) { e$po$esi <- NULL; e }
-nofam <- function(e) { e$po$esi$f_pub[] <- 0; e }
+nofam <- function(e) { e$po$esi$f_pub[] <- 0; e$po$esi$f_pi[] <- 0; e }   # f_pi: holders held constant who keep a plan the firm now buys from the public option
 tS <- tx(eS); tS0 <- tx(strip(eS)); tSs <- tx(nofam(eS)); tU <- tx(eU); tU0 <- tx(strip(eU))
 x <- eS$po$esi; sv <- 1 - x$q_esi
 b1 <- ledger_esi_base(1, growth = g26, ee1_tier = isTRUE(prmS$esi_ee1_tier), ee1_prem_ratio = if (is.null(prmS$esi_ee1_prem_ratio)) 0.70 else prmS$esi_ee1_prem_ratio)
@@ -144,10 +144,10 @@ ok(abs(tU$base_B - tU0$base_B) < 1e-9 && max(abs(tU$tax_parts_B - tU0$tax_parts_
    "exclusion line: no change at the private price (q_esi = 1, trivially: saving factor 0); ESI persons unchanged by the repricing")
 sav_s <- tS0$base_B - tSs$base_B; exp_s <- sv * sum(d$wgt * x$s_pub) * b1 / 1e9
 ok(sv > 0 && exp_s > 0 && abs(sav_s - exp_s) < 1e-9 * max(1, exp_s), sprintf("exclusion line, singles: premium base saving = (1 - q_esi) x public employer singles x single premium, exactly (%.4f $B; diff %.1e)", exp_s, abs(sav_s - exp_s)))
-fwh <- hu$W / hu$n_mod; Bh <- pmax(hu$n_mod * b1, bF)
-sav_f <- tSs$base_B - tS$base_B; ub_f <- sv * sum(fwh * rowSums(x$f_pub[, intersect(PO_FESI, colnames(x$f_pub)), drop = FALSE]) * Bh) / 1e9
+fwh <- hu$W / hu$n_mod; Bh <- pmax((hu$n_mod + cm_esi_held(hu)) * b1, bF)
+sav_f <- tSs$base_B - tS$base_B; ub_f <- sv * sum(fwh * rowSums(x$f_pub[, intersect(PO_FESI, colnames(x$f_pub)), drop = FALSE]) * Bh + fwh * cm_held_holder(hu) * x$f_pi[, "EF1"] * Bh) / 1e9
 ok(sav_f > 0 && sav_f <= ub_f + 1e-9 && tS$tax_parts_B[1, "employee"] < tS0$tax_parts_B[1, "employee"],
-   sprintf("exclusion line, families: saving %.4f $B positive and within the bound (1 - q_esi) x public employer probability x max(n_mod x single, family premium) = %.4f $B", sav_f, ub_f))
+   sprintf("exclusion line, families: saving %.4f $B positive and within the bound (1 - q_esi) x public employer probability x max(people on the plan x single, family premium), holders held constant included = %.4f $B", sav_f, ub_f))
 cat(sprintf("part 2 done in %.0f s\n", proc.time()[["elapsed"]] - t0))
 
 # ---- Part 3 (slow tier, GATE_SCOPE=full): small_group score_policy with two-way offers ---------------------------------
