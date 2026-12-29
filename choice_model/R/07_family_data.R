@@ -103,7 +103,8 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   if ("fpl_proj_mkt" %in% names(mem)) {
     # Base file v4: the HIU's CMS-calibrated projected income comes from its
     # (lawful, under-65) marketplace enrollees; members are ordered heads first.
-    pj <- mem[!is.na(fpl_proj_mkt), .(fpl_proj_mkt = fpl_proj_mkt[1], mkt_sub_adj = any(mkt_sub_adj)), by = h]
+    # Members can file separate returns. If anyone reports a credit, use that person's income, so the credit and the income go together.
+    pj <- mem[!is.na(fpl_proj_mkt), .(fpl_proj_mkt = fpl_proj_mkt[which.max(mkt_sub_adj %in% TRUE)], mkt_sub_adj = any(mkt_sub_adj)), by = h]
     hiu[, `:=`(fpl_proj_mkt = NA_real_, mkt_sub_adj = FALSE)]
     hiu[pj, on = "h", `:=`(fpl_proj_mkt = i.fpl_proj_mkt, mkt_sub_adj = i.mkt_sub_adj)]
   }
