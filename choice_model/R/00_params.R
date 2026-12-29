@@ -84,6 +84,8 @@ cm_params <- function(...) {
             "mu needs a value in (0, 1] for UN, MCD, ESI, MKT and OFF" = shares(prm$mu, c("UN", "MCD", "ESI", "MKT", "OFF")) && all(prm$mu <= 1),
             "mu_family needs a value in (0, 1] for UN, PUB, ESI, MKT and OFF" = shares(prm$mu_family, c("UN", "PUB", "ESI", "MKT", "OFF")) && all(prm$mu_family <= 1),
             "tier_share_target needs B, S and G adding to 1" = shares(prm$tier_share_target, c("B", "S", "G")) && abs(sum(prm$tier_share_target) - 1) < 1e-6,
+            "fam_ecd_dtype = \"mcd\" needs regularize_shifters = FALSE (the split Medicaid shifters have no place for dual children)" =
+              !(identical(prm$fam_ecd_dtype, "mcd") && isTRUE(prm$regularize_shifters)),
             "real_plans must be TRUE, FALSE, prices or designs" = length(prm$real_plans) >= 1L && !anyNA(prm$real_plans),
             "spend_scale must be positive" = num1(prm$spend_scale) && prm$spend_scale > 0,
             "min_cell_n, family_draws and calib_maxit must be 1 or more" = num1(prm$min_cell_n, 1) && num1(prm$family_draws, 1) && num1(prm$calib_maxit, 1),

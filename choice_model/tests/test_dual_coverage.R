@@ -4,7 +4,7 @@ source("choice_model/tests/helpers.R")
 
 # ---- Part 1a: params ------------------------------------------------------------------------------------------------------------
 p0 <- cm_params(fam_ecd_shifter = FALSE)
-ok(isTRUE(cm_params(fam_ecd_shifter = TRUE, fam_ecd_epo = "covariate", fam_ecd_dtype = "mcd")$fam_ecd_shifter), "valid fam_ecd_* values are accepted")
+ok(isTRUE(cm_params(fam_ecd_shifter = TRUE, fam_ecd_epo = "covariate", fam_ecd_dtype = "mcd", regularize_shifters = FALSE)$fam_ecd_shifter) && errs(cm_params(fam_ecd_dtype = "mcd", regularize_shifters = TRUE)), "valid fam_ecd_* values are accepted")
 ok(errs(cm_params(fam_ecd_shifter = NA)) && errs(cm_params(fam_ecd_damp = 0)) && errs(cm_params(fam_ecd_damp = 1.5)) && errs(cm_params(fam_ecd_cells = "x")) &&
    errs(cm_params(fam_ecd_epo = TRUE)) && errs(cm_params(fam_ecd_epo = "x")) && errs(cm_params(fam_ecd_dtype = "x")) && errs(cm_params(fam_ecd_newton = "x")), "bad fam_ecd_* arguments are errors")
 
