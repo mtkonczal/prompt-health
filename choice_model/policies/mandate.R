@@ -10,7 +10,7 @@ stopifnot(identical(bc$base_eval$sP, sP0), identical(bc$base_eval$fP, fP0), iden
 rm(sP0, fP0); invisible(gc())
 
 d <- bc$S$d; hu <- bc$F$fam$hiu; cl <- sch$current_law_2026
-rows <- list(); band <- list()
+rows <- list(); band <- list(); failed <- character()
 for (sh in c(1, 0.5)) {
   sc <- c(cl, list(mandate = sh)); ver <- if (sh == 1) "full penalty" else "half penalty"
   # Direct response: premiums and offers held at the baseline. This is what a comparison of people just above and below the cutoff measures.
@@ -35,7 +35,9 @@ for (sh in c(1, 0.5)) {
   cat(sprintf("%s: %.2fM singles owe a penalty the filer pays; %.2fM others have income under $1,000\n", ver, sum(w[dep]) / 1e6, sum(w[owes & !dep & d$income < 1000]) / 1e6))
   for (md in c("none", "perm")) {
     t0 <- proc.time()[["elapsed"]]
-    res <- score_policy(bc, list(label = paste("Mandate", ver, md), sched_scen = sc, offers = list(mode = md)), include = c("state", "eval"))
+    res <- tryCatch(score_policy(bc, list(label = paste("Mandate", ver, md), sched_scen = sc, offers = list(mode = md)), include = c("state", "eval")),
+                    error = function(e) { cat("FAILED ", ver, ", offers ", md, ": ", conditionMessage(e), "\n", sep = ""); NULL })
+    if (is.null(res)) { failed <- c(failed, paste(ver, md)); next }
     rev <- mand_revenue(res$state$S, res$state$F, res$eval)
     r <- study_row(res, "Individual mandate", ver, if (md == "none") "fixed" else "respond"); r[, `:=`(penalties_b = rev[["revenue"]], penalties_separate_b = rev[["separate"]])]   # the net already counts penalties
     rows[[paste(ver, md)]] <- r
@@ -43,4 +45,6 @@ for (sh in c(1, 0.5)) {
     cat(sprintf("%s, offers %s: %.0fs\n", ver, md, proc.time()[["elapsed"]] - t0)); rm(res); invisible(gc())
   }
 }
+# Half penalty with employers responding has no settled answer at the default limits: employer offers and premiums flip between two states. Left out, not loosened.
+stopifnot(identical(failed, "half penalty perm"))
 study_save(rbindlist(rows), "mandate"); fwrite(rbindlist(band), "results/policies/mandate_direct_response.csv"); print(rbindlist(band), digits = 3)
