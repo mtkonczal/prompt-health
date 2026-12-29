@@ -134,8 +134,11 @@ adjust_medicaid <- function(p, root, seed = 20260506L, medicaid_weight = 100, ve
 
   # Draw imputed enrollees within each stratum at the chosen rate.
   old_seed <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
-  on.exit({ if (is.null(old_seed)) { if (exists(".Random.seed", envir = globalenv())) rm(".Random.seed", envir = globalenv()) }
+  old_kind <- RNGkind()
+  on.exit({ suppressWarnings(do.call(RNGkind, as.list(old_kind)))
+            if (is.null(old_seed)) { if (exists(".Random.seed", envir = globalenv())) rm(".Random.seed", envir = globalenv()) }
             else assign(".Random.seed", old_seed, envir = globalenv()) }, add = TRUE)
+  RNGkind("Mersenne-Twister", "Inversion", "Rejection")
   set.seed(seed)
   data.table::setorder(p, pid)
   p[, `:=`(u_draw = stats::runif(.N), u_replace = stats::runif(.N))]
@@ -181,5 +184,6 @@ adjust_medicaid <- function(p, root, seed = 20260506L, medicaid_weight = 100, ve
                            imputation_rate = round(solutions[[g]]$rates, 3),
                            esi_replace_share = data.table::fifelse(strata == "esi", round(solutions[[g]]$esi_replace_share, 3), NA_real_))))
   if (verbose) { print(rates_tab); print(summary_tab) }
+  p[, age_group := NULL]   # working column, not part of the file
   list(p = p[], summary = summary_tab, rates = rates_tab, seed = seed)
 }

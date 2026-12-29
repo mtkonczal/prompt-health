@@ -175,10 +175,10 @@ nhea_full_benchmarks <- function(nhe, bench_year) {
 
 # PHC total and the part in services with no MEPS counterpart ($ billions).
 nhea_phc_unmatched <- function(nhe, yr) {
-  tot <- nhe[section == "Personal Health Care" & payer %in% unlist(nhe_payer_map) & year == yr, sum(value_m)] / 1000
+  tot <- nhe[section == "Personal Health Care" & payer %in% unlist(nhe_payer_map) & year == yr, sum(value_m, na.rm = TRUE)] / 1000
   um <- nhe[section %in% c("Total Nursing Care Facilities and Continuing Care Retirement Communities",
                            "Total Other Health, Residential, and Personal Care Expenditures") &
-              payer %in% unlist(nhe_payer_map) & year == yr, sum(value_m)] / 1000
+              payer %in% unlist(nhe_payer_map) & year == yr, sum(value_m, na.rm = TRUE)] / 1000
   c(phc_b = tot, unmatched_b = um)
 }
 

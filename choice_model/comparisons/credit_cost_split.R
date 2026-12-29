@@ -20,4 +20,4 @@ g <- cut(fpl, c(-Inf,1.5,2,2.5,3,4,Inf), right=FALSE, labels=c("<150","150-200",
 r <- data.table(fpl=g, base=A/1e9, same_people=(B-A)/1e9, new_enrollees=(C-B)/1e9)[, lapply(.SD, sum), keyby=fpl]
 r <- rbind(r, r[, c(list(fpl="All"), lapply(.SD, sum)), .SDcols=2:4]); print(r, digits=3)
 cat(sprintf("offer changes (total less the above): %.2f of %.2f\n", total - r[fpl=="All", same_people + new_enrollees], total))
-fwrite(r, "results/v0315_stage4/credit_cost_split_2026.csv")
+fwrite(r, "results/v041/credit_cost_split_2026.csv")

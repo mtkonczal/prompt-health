@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use PROMPT or its results, please cite it as below."
+title: "PROMPT: Prompt-coded Reform Outlay Microsimulation & Policy Testbed"
+type: software
+authors:
+  - family-names: Konczal
+    given-names: Mike
+repository-code: "https://github.com/mtkonczal/prompt-health"
+license: MIT
+version: "0.4.2"
+date-released: "2026-12-29"

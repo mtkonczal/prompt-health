@@ -3,7 +3,7 @@
 # Eligibility switches as MODIFIER FUNCTIONS for score_policy() / build_scenario_state() (R/16_scenario.R):
 #   p3_switch_b(): P.L. 119-21 sec. 71119 work-requirement denial: removes Medicaid eligibility AND sets ptc_barred (the PTC, and so CSR, only;
 #                  unsubsidized purchase stays open, a modeling ASSUMPTION pending the statute check)
-# A modifier is function(p) -> p. It edits a COPY of the person table: medicaid_chip_elig_rules and medicaid_chip_elig_hisim (both, so the
+# A modifier is function(p) -> p. It changes the table it is given, so pass a copy unless the table was just read. It edits medicaid_chip_elig_rules and medicaid_chip_elig_hisim (both, so the
 # contract "rules implies hisim" holds) and, for Switch B, ptc_barred. Nothing else is touched. Every modifier carries a describe(p) function
 # (p3_switch_describe) returning COUNTS of affected people only; no coverage outcome is computed anywhere in this file.
 #

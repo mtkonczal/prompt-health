@@ -15,7 +15,9 @@
 # =============================================================================
 
 gnl_probs <- function(V, avail, alpha, mu, beta = 1) {
-  stopifnot(identical(dim(V), dim(avail)), nrow(alpha) == ncol(V), all(colnames(alpha) %in% names(mu)))
+  stopifnot(identical(dim(V), dim(avail)), nrow(alpha) == ncol(V), all(colnames(alpha) %in% names(mu)),
+            all(is.finite(alpha)), all(alpha >= 0), all(is.finite(mu[colnames(alpha)])), all(mu[colnames(alpha)] > 0), !anyNA(avail))
+  if (anyNA(V) && anyNA(V[avail])) stop("gnl_probs: an available alternative has no utility.", call. = FALSE)
   if (any(rowSums(avail) == 0)) stop("Some rows have no available alternative.", call. = FALSE)
   H <- nrow(V); J <- ncol(V); nests <- colnames(alpha); M <- length(nests)
   bV <- beta * V

@@ -29,6 +29,7 @@ ls_margins <- function(d, ohss) {
   ohss_m <- dist[, .(reweighted_count = sum(reweighted_count)), by = .(dim, category, label)]
 
   # Noncitizens tagged in step 2 (CBO: citizen == 5 & legal_status == 2 & reason != 1)
+  # ls_control_total() below has no citizen == 5 filter. Kept as is for replication.
   tg <- d[citizen == 5 & legal_status == 2L & reason_legal != 1L]
   surv <- data.table::rbindlist(list(
     tg[, .(tagged = sum(w)), by = .(category = agecat_lsm)][, dim := "age"],
@@ -93,6 +94,11 @@ ls_resolve <- function(d) {
     deflate & legal_status == 2L, (groupsum_prev + groupsum_def) / groupsum_prev,
     deflate & legal_status == 3L, (groupsum_prev - groupsum_def) / groupsum_prev,
     default = NA_real_)]
+
+  # A negative ratio means more weight to remove than was tagged. Without this
+  # stop, those records would fall through below as p_lawful = 1.
+  bad <- d[legal_status == 2L & deflate & deflate_ratio < 0]
+  if (nrow(bad)) stop("ls_resolve: the OHSS shortfall exceeds the tagged weight in ", data.table::uniqueN(bad, by = cell), " cell(s)", call. = FALSE)
 
   d[, p_lawful := NA_real_]
   d[, cbo_case := NA_character_]

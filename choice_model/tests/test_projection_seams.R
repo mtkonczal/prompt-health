@@ -96,6 +96,18 @@ ok(grepl("Unknown scenario", refuse("2027", "perm_ofers", "t")), "run_projection
 ok(grepl("Unknown option", refuse("2027", "baseline", "t", "--config=x")), "run_projection.R refuses an unknown option")
 ok(grepl("unexpected extra positional", refuse("2027", "baseline", "t", "x")), "run_projection.R refuses an extra argument")
 ok(grepl("needs consecutive years", refuse("2027,2029", "perm_offers", "t", "--employers=gradual")), "gradual employers need consecutive years")
+# A bad option with --overwrite must leave the earlier run's files alone.
+keep_tag <- paste0("test_keep_", Sys.getpid()); keep <- file.path("choice_model/output", paste0("projection_drift_", keep_tag, c(".csv", ".progress")))
+dir.create("choice_model/output", showWarnings = FALSE, recursive = TRUE); for (f in keep) writeLines("earlier run", f)
+for (bad in list(c("po", "--po=rho=2"), c("po", "--po=rates=typo"), c("po", "--po_start=soon"), c("po", "--po_start=2028.9"), c("po", "--set=silver_load=FALSE"), c("baseline", "--align=MCDD")))
+  ok(nzchar(refuse("2028", bad[1], keep_tag, bad[2], "--overwrite")) && all(file.exists(keep)) && all(vapply(keep, readLines, "") == "earlier run"),
+     paste("run_projection.R", bad[2], "stops before the earlier run is replaced"))
+# A failure the checks can't foresee keeps the earlier run as *.previous, even after a second failed try.
+prev <- paste0(keep, ".previous")
+for (try in 1:2) { bad <- refuse("2028", "baseline", keep_tag, "--set=base_file=missing.rds", "--overwrite")
+  ok(grepl("already exists", refuse("2028", "baseline", keep_tag)), "run_projection.R: a kept earlier run also needs --overwrite"); writeLines("partial", keep[1])
+  ok(nzchar(bad) && all(file.exists(prev)) && all(vapply(prev, readLines, "") == "earlier run"), paste("run_projection.R keeps the earlier run after failure", try)) }
+invisible(file.remove(Filter(file.exists, c(keep, prev))))
 
 # ---- 7. Separate 2026 worker-contribution growth (esi_contrib_growth_2026) & projection scaling ----
 prm_cg0 <- simple_params(esi_contrib_mode = "size_mean", esi_prem_growth_2026 = 1.050)

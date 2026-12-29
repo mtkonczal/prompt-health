@@ -243,7 +243,7 @@ mbi_fam_setup <- function(F, prm_core, prm, shares, plans, rates = NULL) {
   st <- matrix(0L, nrow(Sm), ncol(sub$Sp))
   for (r in seq_len(ncol(sub$Sp))) {
     eq <- Sm == sub$Sp[, r]
-    if (any(rowSums(eq) == 0)) stop("mbi_fam_setup: could not recover the spending state of a family draw.", call. = FALSE)
+    if (any(rowSums(eq) != 1)) stop("mbi_fam_setup: a family draw matches no spending state, or more than one.", call. = FALSE)
     st[, r] <- max.col(eq, ties.method = "first")
   }
   ratios <- mbi_member_price_ratios(ms, rates)
@@ -1193,10 +1193,10 @@ mbi_stable_colsums <- function(M, block = 256L) {
 }
 
 # Member-level probability of each type (UN, MCD, ESI, MKT, OFF, MBI) for families; singles by row. Returns persons (millions) by type for
-# all modeled persons and by age band (under mbi_min_age, mbi_min_age-64).
+# all modeled persons and by age band (under mbi_min_age, mbi_min_age-64; labels such as lt55 and 55_64).
 mbi_coverage <- function(B, e) {
   S <- B$S; F <- B$F; d <- S$d; mem <- F$fam$mem; prm <- B$prm
-  band <- function(age) ifelse(age >= prm$mbi_min_age, "55_64", "lt55")
+  band <- function(age) ifelse(age >= prm$mbi_min_age, paste0(prm$mbi_min_age, "_64"), paste0("lt", prm$mbi_min_age))
   sP <- e$sP
   sm <- cbind(UN = sP[, "UN"], MCD = sP[, "MCD"], ESI = sP[, "ESI"], MKT = rowSums(sP[, c("mB", "mS", "mG")]), OFF = rowSums(sP[, c("oB", "oS", "oG")]),
               MBI = if ("MBI" %in% colnames(sP)) sP[, "MBI"] else 0)

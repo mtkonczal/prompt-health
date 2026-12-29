@@ -28,7 +28,7 @@ w <- dcast(m, year + state + column ~ paste0(ifelse(table == "II.B.1", "emp", "r
 small <- w[column %in% c("lt10", "s10_24"), .(column = "lt25", rate_estimate = weighted.mean(rate_estimate, emp_estimate),
   rate_se = sqrt(sum((emp_estimate / sum(emp_estimate) * rate_se)^2)), emp_estimate = sum(emp_estimate)), by = .(year, state)]
 w <- rbind(w[column %in% sizes, .(year, state, column, rate_estimate, rate_se, emp_estimate)], small[, .(year, state, column, rate_estimate, rate_se, emp_estimate)])
-st <- sort(c(state.name, "District of Columbia")); w[, fips := c(1:2, 4:6, 8:13, 15:42, 44:51, 53:56)[match(state, st)]]   # FIPS codes run alphabetically
+st <- sort(c(state.name, "District of Columbia")); w[, fips := unname(p3_state_fips())[match(state, st)]]   # both are in state-name order
 stopifnot(length(st) == 51L, !anyNA(w$fips), w[state == "Texas", all(fips == 48)], w[state == "Wyoming", all(fips == 56)])
 
 # 3. Same design as the real test, run on two pre-credit windows: average of 2017-2019 less average of 2013-2015.
@@ -42,7 +42,7 @@ print(d[, .(cells = .N, mean_pred = weighted.mean(pred, emp_1), sd_pred = sd(pre
 
 # Sampling variance alone would give near-infinite weight to large-firm cells at about 100% offering, so add the variance across states beyond it.
 d[, vt := vy + max(0, var(dy) - mean(vy)), by = size]
-r_w <- 0.93398778459925436                                       # yearly persistence
+r_w <- cm_params()$gradual_employer_rate                         # yearly persistence
 realized <- mean(1 - r_w^(2:5))                                  # average share of the full response reached in 2022-2025, first year 2021
 fit <- function(name, dat, f, fx) {
   b <- feols(f, dat, weights = ~ I(1 / vt), cluster = ~ fips); se <- se(b)[["pred"]]

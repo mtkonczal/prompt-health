@@ -36,12 +36,13 @@ make_wr_modifier <- function(states = "all_adult_group", age_min = 19L, age_max 
       # Run baseline p3_switch_b, then restore rows outside [age_min, age_max]. Copy first: the switch updates these columns in place.
       p_orig_elig <- data.table::copy(p$medicaid_chip_elig_hisim)
       p_orig_rules <- data.table::copy(p$medicaid_chip_elig_rules)
+      p_orig_bar <- if ("ptc_barred" %in% names(p)) data.table::copy(p$ptc_barred) else rep(FALSE, nrow(p))
       p <- base_mod(p)
       out_age <- !in_age
       if (any(out_age)) {
         p[out_age, `:=`(medicaid_chip_elig_hisim = p_orig_elig[out_age],
                         medicaid_chip_elig_rules = p_orig_rules[out_age],
-                        ptc_barred = FALSE)]
+                        ptc_barred = p_orig_bar[out_age])]
       }
       return(p)
     }
@@ -49,13 +50,14 @@ make_wr_modifier <- function(states = "all_adult_group", age_min = 19L, age_max 
     # CPS annual-work-pattern sensitivity: run annual screen (procedural_ratio = 0) to get substantive noncompliers
     p_orig_elig <- data.table::copy(p$medicaid_chip_elig_hisim)
     p_orig_rules <- data.table::copy(p$medicaid_chip_elig_rules)
+    p_orig_bar <- if ("ptc_barred" %in% names(p)) data.table::copy(p$ptc_barred) else rep(FALSE, nrow(p))
     p <- base_mod(p)
     # Restore outside age window first
     out_age <- !in_age
     if (any(out_age)) {
       p[out_age, `:=`(medicaid_chip_elig_hisim = p_orig_elig[out_age],
                       medicaid_chip_elig_rules = p_orig_rules[out_age],
-                      ptc_barred = FALSE)]
+                      ptc_barred = p_orig_bar[out_age])]
     }
     # Now identify compliant/exempt rows inside app that were NOT already denied
     still_ok <- app[p$medicaid_chip_elig_hisim[app] %in% TRUE]
@@ -153,6 +155,7 @@ F_fix$cal  <- bc_fg$F$cal
 F_fix$cal0 <- bc_fg$F$cal0
 e_fg0 <- bc_fg$base_eval
 e_fg1 <- solve_premiums_silver(bc_fg$S, F_fix, prm, sch$enhanced, base = e_fg0, b0 = bc_fg$b0, verbose = FALSE)
+if (isTRUE(e_fg1$prem_discontinuous)) message("Test 3 stopped beside a price jump; residual ", signif(e_fg1$prem_resid, 2))
 d_fg  <- proj_modeled(e_fg1) - proj_modeled(e_fg0)
 cat(sprintf("  Family Glitch (enhanced) done in %.1fs: dIns=%+.3fM, dMKT=%+.3fM, dESI=%+.3fM, dMCD=%+.3fM, dOFF=%+.3fM\n",
             proc.time()[["elapsed"]] - t3, -d_fg[["UN"]], d_fg[["MKT"]], d_fg[["ESI"]], d_fg[["MCD"]], d_fg[["OFF"]]))

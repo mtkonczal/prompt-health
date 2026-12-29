@@ -1,5 +1,10 @@
 # Build the pre-expiration base. The 2025 ASEC reports 2024 annual income
 # and coverage at interview in 2025. Use only 2025 program and OEP inputs.
+#
+# Not built the same way as the 2026 file. Keep this in mind when comparing years:
+# Census weights (no reweight to CBO's population), reported coverage with no
+# Medicaid undercount adjustment (cov_*_adj starts equal to cov_*), and observed
+# citizens coded not lawfully present are set back to lawfully present.
 library(data.table)
 setDTthreads(1)
 root <- normalizePath(".")

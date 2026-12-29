@@ -21,7 +21,8 @@ if ("--list" %in% args || is.null(opt("policy"))) {
   print(data.table(policy = names(known), what = vapply(known, `[[`, "", "label"), status = vapply(known, `[[`, "", "status"), employers = vapply(known, `[[`, "", "employers")))
   quit(save = "no")
 }
-ids <- strsplit(opt("policy"), ",")[[1]]
+ids <- unique(strsplit(opt("policy"), ",")[[1]])
+if (!length(ids) || !all(nzchar(ids))) stop("--policy needs at least one name. Known: ", paste(names(known), collapse = ", "), call. = FALSE)
 if (length(bad <- setdiff(ids, names(known)))) stop("Unknown policy: ", paste(bad, collapse = ", "), ". Known: ", paste(names(known), collapse = ", "), call. = FALSE)
 if (!is.null(opt("employers"))) invisible(policy_offer_mode(opt("employers")))
 extra <- list()
@@ -29,7 +30,8 @@ if (!is.null(opt("options"))) {
   if (length(ids) > 1) stop("--options works with one policy at a time.", call. = FALSE)
   kv <- strsplit(strsplit(opt("options"), ",")[[1]], "=", fixed = TRUE); if (any(lengths(kv) != 2L)) stop("--options expects name=value,name=value.", call. = FALSE)
   extra <- stats::setNames(lapply(kv, function(z) utils::type.convert(z[2], as.is = TRUE)), vapply(kv, `[`, "", 1))
-  ok_names <- names(formals(if (is.null(known[[ids]]$run)) known[[ids]]$spec else list(medicare_buyin = policy_buyin, medikids = policy_medikids)[[ids]]))
+  if (anyDuplicated(names(extra))) stop("--options gives ", names(extra)[duplicated(names(extra))][1], " more than once.", call. = FALSE)
+  ok_names <- names(formals(if (is.null(known[[ids]]$run)) known[[ids]]$spec else known[[ids]]$options))
   if (length(bad <- setdiff(names(extra), setdiff(ok_names, c("sch", "bc", "employers"))))) stop(ids, " has no option named ", bad[1], ".", call. = FALSE)
 }
 if (!is.null(opt("out")) && !dir.exists(dirname(opt("out")))) stop("Folder not found: ", dirname(opt("out")), call. = FALSE)

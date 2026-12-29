@@ -130,10 +130,10 @@ p2_donor_cells <- function(S, F, prm) {
 # p_file (optional): path of the person file p_base was read from. If given, base_cal does NOT keep p_base (about 200 MB); the file is
 # re-read when an elig_modifier needs it (build_scenario_state), and the caller must not have modified p_base after reading it.
 # cm_base_align_mkt(): default-OFF base-year alignment (prm$base_align_mkt_u65; vintage tests, 2026-12-07).
-# Adds one constant c (annual dollars, the shifter unit) to the MKT delta of every singles cell and every family member
+# Adds one constant c (log-utility units, as the shifters) to the MKT delta of every singles cell and every family member
 # cell, rebuilds the family shift matrix from those parts (so any later fm_apply_shifters() call, e.g. the offer response,
-# keeps the alignment), and solves c by secant so the under-65 marketplace level at factor 1 equals the target.
-cm_base_align_mkt <- function(S, F, prm, sched_base, target, tol = 0.002, maxit = 15L) {
+# keeps the alignment), and solves c by bracketing so the under-65 marketplace level at factor 1 equals the target.
+cm_base_align_mkt <- function(S, F, prm, sched_base, target, tol = 0.002, maxit = 40L) {
   seg0 <- F$cal$segment
   seg <- if (is.null(seg0)) NULL else list(d = seg0$d, ex_num = as.numeric(seg0$exposed), types = names(seg0$d))
   if (is.null(S$cal$delta$MKT) || is.null(F$cal$delta$MKT)) stop("cm_base_align_mkt: no MKT shifters.", call. = FALSE)
@@ -146,13 +146,23 @@ cm_base_align_mkt <- function(S, F, prm, sched_base, target, tol = 0.002, maxit 
     list(S = S2, F = F2)
   }
   lev <- function(c) { x <- apply_c(c); proj_modeled(eval_both(x$S, x$F, prm, sched_base, 1))[["MKT"]] + held }
-  x0 <- 0; f0 <- lev(x0) - target; level0 <- f0 + target
-  x1 <- -50 * f0; n <- 1L
-  while (abs(f0) > tol) {
-    if (n >= maxit) stop(sprintf("cm_base_align_mkt: no convergence after %d evaluations (residual %.4fM).", n, f0), call. = FALSE)
-    f1 <- lev(x1) - target; n <- n + 1L
-    if (f1 == f0) stop("cm_base_align_mkt: flat response.", call. = FALSE)
-    x2 <- x1 - f1 * (x1 - x0) / (f1 - f0); x0 <- x1; f0 <- f1; x1 <- x2
+  x0 <- 0; f0 <- lev(x0) - target; level0 <- f0 + target; n <- 1L
+  if (abs(f0) > tol) {   # enrollment rises with c: step away from 0 until the target is between two points, then halve
+    near <- 0; step <- -sign(f0) * 0.1
+    repeat {
+      x0 <- near + step; f <- lev(x0) - target; n <- n + 1L
+      if (abs(f) <= tol || sign(f) != sign(f0)) break
+      if (n >= maxit) stop(sprintf("cm_base_align_mkt: no convergence after %d evaluations (residual %.4fM).", n, f), call. = FALSE)
+      if (abs(x0) > 20) stop(sprintf("cm_base_align_mkt: %.2fM can't be reached; the closest is %.2fM.", target, f + target), call. = FALSE)
+      near <- x0; step <- 2 * step
+    }
+    a <- min(near, x0); b <- max(near, x0)
+    while (abs(f) > tol) {
+      if (n >= maxit) stop(sprintf("cm_base_align_mkt: no convergence after %d evaluations (residual %.4fM).", n, f), call. = FALSE)
+      x0 <- (a + b) / 2; f <- lev(x0) - target; n <- n + 1L
+      if (f > 0) b <- x0 else a <- x0
+    }
+    f0 <- f
   }
   out <- apply_c(x0)
   out$info <- list(target = target, c = x0, level_before = level0, level_after = f0 + target, evaluations = n)
@@ -255,11 +265,13 @@ build_scenario_state <- function(base_cal, elig_modifier = NULL, shifter_rule = 
   if (!data.table::is.data.table(p_scen) || nrow(p_scen) != n0 || !identical(p_scen$pid, pid0))
     stop("elig_modifier must return a data.table with the same rows (pid) in the same order.", call. = FALSE)
   if (!force_full && all(vapply(p2_elig_cols, function(nm) identical(p2_elig_col(p_scen, nm), snap[[nm]]), NA))) return(base_state)   # fast path: no eligibility column changed
+  for (nm in c("medicaid_chip_elig_hisim", "medicaid_chip_elig_rules")) if (any(is.na(p2_elig_col(p_scen, nm)) & !is.na(snap[[nm]])))
+    stop("elig_modifier: ", nm, " has missing values.", call. = FALSE)
   # Contract: rules TRUE implies _hisim TRUE (the model flag is rules OR reports) on every row the modifier touched.
-  chr_h <- p2_elig_col(p_scen, "medicaid_chip_elig_hisim") != snap$medicaid_chip_elig_hisim
-  chr_r <- p2_elig_col(p_scen, "medicaid_chip_elig_rules") != snap$medicaid_chip_elig_rules
+  changed <- function(nm) { new <- p2_elig_col(p_scen, nm); old <- snap[[nm]]; is.na(new) != is.na(old) | (new != old) %in% TRUE }
+  chr_h <- changed("medicaid_chip_elig_hisim"); chr_r <- changed("medicaid_chip_elig_rules")
   viol <- (chr_h | chr_r) & (p2_elig_col(p_scen, "medicaid_chip_elig_rules") %in% TRUE) & !(p2_elig_col(p_scen, "medicaid_chip_elig_hisim") %in% TRUE)
-  if (any(viol)) stop(sprintf("elig_modifier: medicaid_chip_elig_rules is TRUE where medicaid_chip_elig_hisim is FALSE on %d touched rows (rules must imply the model flag).", sum(viol)), call. = FALSE)
+  if (any(viol, na.rm = TRUE)) stop(sprintf("elig_modifier: medicaid_chip_elig_rules is TRUE where medicaid_chip_elig_hisim is FALSE on %d touched rows (rules must imply the model flag).", sum(viol, na.rm = TRUE)), call. = FALSE)
   if (!shifter_rule %in% c("base_cell", "neutral", "donor_cell")) stop("shifter_rule must be base_cell, neutral or donor_cell.", call. = FALSE)
   if (!alpha_rule %in% c("base", "scenario")) stop("alpha_rule must be base or scenario.", call. = FALSE)
   S0 <- base_cal$S; F0 <- base_cal$F

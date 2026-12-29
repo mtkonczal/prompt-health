@@ -240,6 +240,7 @@ silver_components <- function(S, F, e) {
   std <- sum(sw * e$sP[, ng] * s_std) + sum(fw * fPM * f_std) + (if (is.null(fk)) 0 else sum(fw[fk$kk] * fk$Pk * f_std_k))
   sil_s <- c("mS", "oS"); sil_f <- c("mS", "oS", "SM1S", "SM2S")
   silver_prem <- sum(sw * e$sP[, sil_s] * e$sp$gross1[, sil_s]) + sum(fw * fPM[, sil_f] * e$fp$gross1[, sil_f]) + (if (is.null(fk)) 0 else sum(fw[fk$kk] * fk$Pk[, sil_f] * fk$G1[, sil_f]))
+  if (!isTRUE(e$prem1 > 0) || !isTRUE(silver_prem > 0)) stop("silver_components: no one buys nongroup or silver coverage, so premiums have no solution.", call. = FALSE)
   list(Rstd = std / e$prem1, L = (e$claims - std) / silver_prem)
 }
 
@@ -258,6 +259,10 @@ joint_solve <- function(r_of, x, B = NULL, tol = 1e-7, maxit = 30L, step_max = 0
   while (size(best$state) > tol && n < maxit && idle < 4L) {
     dx <- -shrink * as.vector(B %*% cur$r); dx <- dx / max(1, abs(dx) / step_max)
     nw <- r_of(x + dx); n <- n + 1L
+    for (back in 1:4) {   # a step out of bounds is halved, up to four times
+      if (is.finite(size(nw)) || n >= maxit) break
+      dx <- dx / 2; nw <- r_of(x + dx); n <- n + 1L
+    }
     if (!is.finite(size(nw))) return(NULL)
     if (max(abs(dx)) > small_step) {
       Bdr <- as.vector(B %*% (nw$r - cur$r)); den <- sum(dx * Bdr)
@@ -288,6 +293,7 @@ solve_premiums_silver <- function(S, F, prm, sched, base, tol = 1e-5, lower = 0.
   L <- b0$L; last <- NULL; any_cap_hit <- FALSE
   fac <- function(phis, L) c(B = phis, S = phis * (1 + L) / (1 + b0$L), G = phis)
   if (prem_joint_on(prm)) {
+    if (!is.null(po_warm$x) && length(po_warm$x) != 2L) stop("solve_premiums_silver: the warm start must have two values.", call. = FALSE)
     j <- joint_solve(function(x) {
       if (!joint_domain_ok(x[1], x[2])) return(NULL)
       e <- eval_fun(S, F, prm, sched, fac(x[1], x[2])); cp <- silver_components(S, F, e)

@@ -93,7 +93,9 @@ add_health_spending <- function(p, root, n_groups = 16, seed = 20260415L, refit 
   if (length(drop)) p <- p[, !..drop]
   p2 <- merge(p, out, by = "pid", all.x = TRUE, sort = FALSE)
   data.table::setcolorder(p2, names(p))
-  data.table::setattr(p2, "hs_meta", list(n_groups = G, seed = seed, alignment = alignment, calibrate = calibrate,
+  # aging_2024_2026 and deflator_2026_2015 are named for the default year. Their
+  # values are for model_year.
+  data.table::setattr(p2, "hs_meta", list(model_year = model_year, n_groups = G, seed = seed, alignment = alignment, calibrate = calibrate,
                                           level_target_2015 = level_target_2015, level_scalar = level_scalar, edges = obj$fit$edges, aging_2024_2026 = aging,
                                           deflator_2026_2015 = defl_2015, models_created = obj$created,
                                           cache_key = obj$key))

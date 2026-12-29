@@ -9,8 +9,8 @@
 # Tolerances: 0.001 million people, $0.01 billion, 0.01 percentage points; projected years 0.005, $0.05 billion and 0.05 (looser solver limits).
 # =============================================================================
 suppressPackageStartupMessages(library(data.table)); setDTthreads(1L)
-if (!exists("run_policy")) for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
-if (!exists("literature_moments")) source("choice_model/calibration/moments.R")
+for (f in sort(list.files("choice_model/R", pattern = "^[0-9].*[.]R$", full.names = TRUE))) source(f)
+source("choice_model/calibration/moments.R")
 args <- if (exists("test_args")) test_args else commandArgs(TRUE)
 opt <- function(k, d = NULL) { h <- args[startsWith(args, paste0("--", k, "="))]; if (length(h)) sub("^[^=]*=", "", h[1]) else d }
 file <- "choice_model/tests/expected_answers.csv"
@@ -55,7 +55,7 @@ for (k in intersect(todo, names(cases)[vapply(cases, function(x) length(x) == 2L
   if (!is.null(out$res$ledger$cy)) {
     cy <- out$res$ledger$cy; add(k, paste0("ledger:", cy$line), "billion", cy$change_B)
     parts <- !grepl("^PTC outlays$|^PTC revenue reductions$|memo, not in net|^Net federal cost$", cy$line)
-    check(abs(sum(cy$change_B[parts]) - cy$change_B[cy$line == "Net federal cost"]) < 0.05, paste(k, "budget lines don't add up to the net"))
+    check(abs(sum(cy$change_B[parts]) - cy$change_B[cy$line == "Net federal cost"]) < 1e-9, paste(k, "budget lines don't add up to the net"))
   }
   rm(out); invisible(gc())
 }

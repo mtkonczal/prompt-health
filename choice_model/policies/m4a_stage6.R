@@ -1,5 +1,5 @@
 # choice_model/policies/m4a_stage6.R: Medicare for America, stage 6: our employer results beside Avalere's estimate of Medicare Extra. No tuning. NOT A SCORE.
-#   Rscript choice_model/policies/m4a_stage6.R        (after 12_m4a_stage5.R)
+#   Rscript choice_model/policies/m4a_stage6.R        (after m4a_stage5.R)
 # Avalere: Center for American Progress, "Medicare Extra," July 23, 2019, Table 2 (people in 2031, millions, all ages, low-cost option). Different bill, year and population, so compare shares.
 suppressPackageStartupMessages(library(data.table))
 a <- data.table(source = "Avalere, Medicare Extra, 2031", preference = NA_character_, employers = "Price response", before_m = 154, choice_m = 18, small_m = 9, large_m = 5, after_m = 121, uninsured_covered_m = 35)

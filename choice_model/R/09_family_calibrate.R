@@ -329,7 +329,8 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
       p
     })
   }
-  worst_by <- c(); r_mcd <- r_mcd_prev <- NULL
+  worst_by <- c(); r_mcd <- r_mcd_prev <- list()
+  misfit <- list()                                          # largest log(target / predicted) by type, printed only
   for (it in seq_len(maxit)) {
     Pr <- probs(V0 + shift_fast(), A)
     worst <- 0
@@ -338,6 +339,7 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
       keep <- !is.na(cidx[[t]])
       pred <- stats::setNames(c(rowsum(masses[keep], cidx[[t]][keep], reorder = TRUE)), names(delta[[t]]))
       r <- log(tgt[[t]]) - log(pred)
+      misfit[[t]] <- r[which.max(abs(r))]
       pred_j <- pred                                           # share used in the step; the reporting-type prediction unless newton "consistent"
       if (newton_c && t %in% c("ESI", "MCD")) { pd_t <- stats::setNames(c(rowsum(rowSums(Pr * Wd), cidx[[t]], reorder = TRUE)), names(delta[[t]])); pred_j <- if (t == "ESI") pred - pd_t else pred + pd_t }
       if (is.null(prior)) {
@@ -348,7 +350,7 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
         delta[[t]] <- delta[[t]] + damping * adj$step
         worst <- max(worst, abs(adj$residual))
       }
-      if (t == "MCD") { r_mcd_prev <- r_mcd; r_mcd <- r }       # last two MCD residuals by cell, printed only on non-convergence (diagnostic; no effect on the iteration)
+      if (startsWith(t, "MCD")) { r_mcd_prev[[t]] <- r_mcd[[t]]; r_mcd[[t]] <- r }   # last two Medicaid residuals by cell, printed only on non-convergence (diagnostic; no effect on the iteration)
       if (trace_every > 0 && it %% trace_every == 0) worst_by[t] <- max(abs(r))
     }
     if (seg_on) for (t in seg_types) {
@@ -378,11 +380,14 @@ calibrate_member_shifters <- function(fam, V0, A, tc, probs, prm, obs_idx, tol =
     if (worst < tol) break
   }
   if (worst >= tol) {
-    dg <- if (!is.null(r_mcd_prev)) sprintf("\nMCD log residual by cell at iterations %d and %d (sign flip = 2-cycle): %s", it - 1L, it,
-            paste(sprintf("%s: %+.2e -> %+.2e%s", names(r_mcd), r_mcd_prev, r_mcd, ifelse(sign(r_mcd_prev) != sign(r_mcd), " FLIP", "")), collapse = "; ")) else ""
+    dg <- paste(vapply(names(r_mcd_prev), function(m) sprintf("\n%s log residual by cell at iterations %d and %d (sign flip = 2-cycle): %s", m, it - 1L, it,
+            paste(sprintf("%s: %+.2e -> %+.2e%s", names(r_mcd[[m]]), r_mcd_prev[[m]], r_mcd[[m]], ifelse(sign(r_mcd_prev[[m]]) != sign(r_mcd[[m]]), " FLIP", "")), collapse = "; ")), ""), collapse = "")
     stop(sprintf("Calibration did not converge: max |log ratio| %.2e after %d iterations%s", worst, it, dg), call. = FALSE)
   }
-  if (verbose) cat(sprintf("Calibration converged in %d iterations (max |log ratio| %.1e)\n", it, worst))
+  if (verbose) {
+    cat(sprintf("Calibration converged in %d iterations (max |log ratio| %.1e)\n", it, worst))
+    cat("Largest log(target / predicted) by member type:", paste(sprintf("%s %+.3f (%s)", names(misfit), vapply(misfit, unname, 0), vapply(misfit, names, "")), collapse = "; "), "\n")
+  }
   cal <- list(delta = delta, tau = tau, cells = cells, iterations = it, targets = tgt, shift = shift(),
               segment = if (seg_on) list(d = dseg, exposed = exposed, targets = seg_tgt) else NULL)
   # added ONLY when the switch is on, so an OFF calibration has exactly the old element set

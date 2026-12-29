@@ -1,6 +1,6 @@
 # Roadmap
 
-Version 0.4.1 is a public beta. The enhanced credits scores can be cited. Work requirements is under review, and everything else is a draft. [Results and known problems](results_and_known_problems.md) says what's wrong today.
+Version 0.4.2 is a public beta. The enhanced credits scores can be cited. Work requirements is under review, and everything else is a draft. [Results and known problems](results_and_known_problems.md) says what's wrong today.
 
 ## Rules for every version
 
@@ -10,6 +10,11 @@ Version 0.4.1 is a public beta. The enhanced credits scores can be cited. Work r
 - The fast and slow tests pass before a version is tagged.
 
 The rest are in `AGENTS.md`.
+
+## Next: fixes from the code review
+
+- **0.4.3:** errors that move results but don't need a new fit: price sensitivity in the ten-year scores, the Basic Health Program credit, tax on dropped employer plans, and the draft policies.
+- **0.4.4:** rebuild the population files, charge couples the right premium when they choose coverage, and fit the model once more.
 
 ## Next: cost
 

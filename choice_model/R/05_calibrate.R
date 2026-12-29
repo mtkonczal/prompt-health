@@ -219,6 +219,7 @@ cm_calibrate <- function(d, V0, A, prm, verbose = TRUE) {
       })
   }
   by_group <- stats::setNames(numeric(length(groups) + 1L), c(groups, "tier"))
+  misfit <- list()                                          # largest log(target / predicted) by group, printed only
   for (it in seq_len(prm$calib_maxit)) {
     Pr <- nl_probs(V0 + cm_shift_matrix(d, cells, delta, tau), A, cm_nest[cm_alts], prm$mu)
     worst <- 0
@@ -230,13 +231,14 @@ cm_calibrate <- function(d, V0, A, prm, verbose = TRUE) {
         pred <- c(tapply(w * rowSums(Pr[, cm_cols_of(g), drop = FALSE]), factor(cells[[g]], levels = names(delta[[g]])), sum))
       }
       r <- log(tgt[[g]]) - log(pred)
+      misfit[[g]] <- r[which.max(abs(r))]
       adj <- cm_shifter_step(r, delta[[g]], pmax(1 - pred / W_avail[[g]], 0.05), prior[[g]])
       delta[[g]] <- delta[[g]] + adj$step
       by_group[g] <- max(abs(adj$residual))
       worst <- max(worst, by_group[g])
     }
     tier_pred <- colSums(w * Pr[, mkt_cols]) / sum(w * Pr[, mkt_cols])
-    r_t <- log(prm$tier_share_target) - log(tier_pred)
+    r_t <- log(prm$tier_share_target[c("B", "S", "G")]) - log(tier_pred)
     tau <- tau + prm$mu[["MKT"]] * r_t
     tau <- cm_tau_normalize(tau, prm)
     by_group["tier"] <- max(abs(r_t))
@@ -246,7 +248,10 @@ cm_calibrate <- function(d, V0, A, prm, verbose = TRUE) {
   if (worst >= prm$calib_tol) stop(sprintf("Calibration did not converge: max residual %.2e after %d iterations (%s)",
                                              worst, it, paste(sprintf("%s %.2e", names(by_group), by_group), collapse = ", ")),
                                         call. = FALSE)
-  if (verbose) cat(sprintf("Calibration converged in %d iterations (max |log ratio| %.1e)\n", it, worst))
+  if (verbose) {
+    cat(sprintf("Calibration converged in %d iterations (max |log ratio| %.1e)\n", it, worst))
+    cat("Largest log(target / predicted) by group:", paste(sprintf("%s %+.3f (%s)", names(misfit), vapply(misfit, unname, 0), vapply(misfit, names, "")), collapse = "; "), "\n")
+  }
   list(delta = delta, tau = tau, cells = cells, iterations = it, targets = tgt)
 }
 

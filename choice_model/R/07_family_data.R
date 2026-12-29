@@ -92,6 +92,7 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   # Which members hold offer 1 and offer 2 (they are the takers in CBO's
   # single-coverage alternatives ESI_S / ESI_Spo).
   mem[, `:=`(is_o1 = pid == hiu$pid1[h] & !is.na(hiu$pid1[h]), is_o2 = pid == hiu$pid2[h] & !is.na(hiu$pid2[h]))]
+  stopifnot(identical(hiu$h, unique(mem$h)))   # the by = h sums below are matched to hiu by position
   hiu[, `:=`(pub_not_o1 = mem[, any(pub & !is_o1), by = h]$V1, pub_not_o2 = mem[, any(pub & !is_o2), by = h]$V1,
              pub_not_o12 = mem[, any(pub & !is_o1 & !is_o2), by = h]$V1, has_pubkid = mem[, any(pub & A_AGE < 19), by = h]$V1)]
   # EPOk is a choice of its own only if it covers two or more non-public members including its policyholder (prm$fam_split_dedupe).
@@ -151,6 +152,7 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     if (nrow(Sp) != nrow(mem) || ncol(Sp) != R) stop("build_families: the supplied Sp does not match the member rows or the number of draws.", call. = FALSE)
   } else {
     old <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
+    on.exit(if (is.null(old)) suppressWarnings(rm(".Random.seed", envir = globalenv())) else assign(".Random.seed", old, envir = globalenv()), add = TRUE)   # also after an error
     set.seed(prm$family_seed)
     Sp <- matrix(0, nrow(mem), R)
     for (r in seq_len(R)) {
@@ -158,7 +160,6 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
       st <- pmin(rowSums(u > cumP) + 1L, 16L)
       Sp[, r] <- Sm[cbind(seq_len(nrow(mem)), st)]
     }
-    if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv())
   }
 
   if (!is.null(prm$mandate)) mand_attach_families(hiu, mem, prm$mandate)   # individual mandate (R/31_mandate.R); NULL = off
@@ -199,6 +200,7 @@ fm_ptc_eligibility <- function(hiu, mem, prm) {
   mem[, ptc_elig_m := on_plan & !ptc_barred & (rep_ok[h] |
                                   (hiu$fpl_proj[h] >= 100 & !hiu$affordable_family[h] &
                                      !(is_o1 & hiu$self_aff1[h]) & !(is_o2 & hiu$self_aff2[h])))]
+  stopifnot(identical(hiu$h, unique(mem$h)))
   hiu[, `:=`(n_ptc_elig = mem[, sum(ptc_elig_m), by = h]$V1, rate_elig = mem[, sum(rate_w * ptc_elig_m), by = h]$V1)]
   hiu[, ptc_base_elig := n_ptc_elig > 0]
   # For "worker on self-only ESI, rest of the family in the marketplace"

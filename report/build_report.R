@@ -6,10 +6,17 @@ esc <- function(x) gsub(">", "&gt;", gsub("<", "&lt;", gsub("&", "&amp;", x, fix
 n1 <- function(x, d = 1) formatC(x, format = "f", digits = d, big.mark = ",")
 sg <- function(x, d = 1) paste0(ifelse(round(x, d) > 0, "+", ifelse(round(x, d) < 0, "\u2212", "")), n1(abs(x), d))
 rng <- function(x, d = 1) { x <- range(x); if (sg(x[1], d) == sg(x[2], d)) sg(x[1], d) else paste(sg(x[1], d), "to", sg(x[2], d)) }
-tbl <- function(head, rows, num = 2:length(head)) paste0("<div class='scroll'><table><thead><tr>", paste0("<th", ifelse(seq_along(head) %in% num, " class='n'", ""), ">", head, "</th>", collapse = ""), "</tr></thead><tbody>",
-  paste(vapply(rows, function(r) paste0("<tr>", paste0(ifelse(seq_along(r) == 1, "<th scope='row'>", ifelse(seq_along(r) %in% num, "<td class='n'>", "<td>")), r, ifelse(seq_along(r) == 1, "</th>", "</td>"), collapse = ""), "</tr>"), ""), collapse = ""), "</tbody></table></div>")
+tbl <- function(head, rows, num = 2:length(head)) paste0("<div class='scroll'><table><thead><tr>", paste0("<th", ifelse(seq_along(head) %in% num, " class='n'", ""), ">", esc(head), "</th>", collapse = ""), "</tr></thead><tbody>",
+  paste(vapply(rows, function(r) paste0("<tr>", paste0(ifelse(seq_along(r) == 1, "<th scope='row'>", ifelse(seq_along(r) %in% num, "<td class='n'>", "<td>")), esc(r), ifelse(seq_along(r) == 1, "</th>", "</td>"), collapse = ""), "</tr>"), ""), collapse = ""), "</tbody></table></div>")
 
 # ---- Results ----
+# Where the numbers come from, by vintage:
+#   choice_model/tests/expected_answers.csv   one-year scores, current version
+#   results/v041/                             ten-year paths and public options, 0.4.1
+#   results/policies/                         Medicare for America and the MediKids range, 0.4.0
+#   results/v0315_stage3/                     backcasts, 0.3.15
+#   results/v040_corrected_checks/            silver-loading backcast, corrected December 25, 2026
+# The checks below stop the build if a saved table no longer agrees with the current one-year scores.
 s3 <- dcast(rd("choice_model/tests/expected_answers.csv")[measure %in% c("insured_m", "employer_m", "net_federal_b")], case ~ measure, value.var = "value")   # one-year scores, kept current by the tests
 g <- rd("results/v041/generic_to_choice.csv")
 g[, step := offers]; g <- g[policy %in% c("generic", "choice") & grepl("lambda 0.25", version)]
@@ -18,6 +25,9 @@ full <- rd("results/v041/permanent_credits_2026_2036.csv")[year %between% c(2027
 bt <- rd("results/v0315_stage3/backcast_comparison.csv"); sl <- rd("results/v040_corrected_checks/backcast_comparison.csv")   # the silver test was corrected on December 25, 2026
 s <- function(id) { o <- s3[case == id]; stopifnot(nrow(o) == 1); o }; y10 <- function(p) g[policy == p & step == "y10"];
 mk <- all[policy == "MediKids" & grepl("under 26", version)]
+same <- function(x, id) { o <- s(id); stopifnot(nrow(x) == 1, abs(x$insured_m - o$insured_m) < 0.001, abs(x$net_federal_b - o$net_federal_b) < 0.01) }
+same(rd("results/v041/permanent_credits_2026_2036.csv")[year == 2026, .(insured_m, net_federal_b = net_cy_b)], "credits_permanent")
+same(mk[version == "main, under 26", .(insured_m = insured, net_federal_b)], "medikids")
 P <- list(
   list(id = "Permanent enhanced credits", st = "Can be cited", ins = s("credits_permanent")$insured_m, esi = s("credits_permanent")$employer_m, net = s("credits_permanent")$net_federal_b, d = 2, emp = "Full",
        how = "Makes the 2021 to 2025 credits permanent. The credit schedule changes, premiums settle again, and employers respond.", out = sprintf("CBO: $%s billion over 2027 to 2035, against $%s billion here. Coverage is close: 3.5 million more insured in 2027, against %s million.", n1(sum(full$cbo_net_fy_b), 0), n1(sum(full$net_fy_b), 0), n1(full[year == 2027]$insured_m)), miss = sprintf("Costs about %s%% more than CBO's estimate. Higher premiums in PROMPT than in CBO's 2025 baseline explain more than half of the gap. The best lead on the rest is the tax recovered when people leave employer plans.", n1(100 * (sum(full$net_fy_b) / sum(full$cbo_net_fy_b) - 1), 0))),
@@ -57,7 +67,7 @@ stopifnot(length(P) == 9, nrow(full) == 9, nrow(m5) == 8, nrow(g) >= 19)
 pd <- Sys.which("pandoc"); if (!nzchar(pd)) { q <- Sys.glob("/Applications/quarto/bin/tools/*/pandoc"); q <- c(q, Sys.glob("/Applications/quarto/bin/tools/pandoc")); if (length(q)) pd <- q[1] else stop("pandoc not found", call. = FALSE) }
 tf <- tempfile(fileext = ".html"); if (system2(pd, c("-f", "markdown+tex_math_dollars-implicit_figures+lists_without_preceding_blankline", "-t", "html5", "--mathml", "--wrap=none", "-o", tf, "docs/methods.md")) != 0) stop("pandoc failed", call. = FALSE)
 h <- paste(readLines(tf, encoding = "UTF-8"), collapse = "\n"); h <- sub("^[\\s\\S]*?</h1>", "", h, perl = TRUE); h <- gsub("<hr ?/?>", "", h); h <- gsub("href=\"(?!https?:|#)([^\"]+)\"", "href=\"docs/\\1\"", h, perl = TRUE); h <- gsub("href=\"docs/../", "href=\"", h, fixed = TRUE); h <- gsub("<table", "<div class='scroll'><table", h, fixed = TRUE); h <- gsub("</table>", "</table></div>", h, fixed = TRUE); h <- gsub(" style=\"[^\"]*text-align: right;?\"", " class=\"n\"", h)
-part <- strsplit(h, "(?=<h2 )", perl = TRUE)[[1]]; k <- grepl("^<h2 |^<$", part); h <- gsub("<h2 id=\"([^\"]+)\">(.*?)</h2>", "\u0001\\1\u0002\\2\u0003", h, perl = TRUE); part <- strsplit(h, "\u0001", fixed = TRUE)[[1]]
+h <- gsub("<h2 id=\"([^\"]+)\">(.*?)</h2>", "\u0001\\1\u0002\\2\u0003", h, perl = TRUE); part <- strsplit(h, "\u0001", fixed = TRUE)[[1]]
 methods <- paste0(part[1], paste(vapply(part[-1], function(x) { id <- sub("\u0002[\\s\\S]*", "", x, perl = TRUE); ti <- sub("^[\\s\\S]*?\u0002([\\s\\S]*?)\u0003[\\s\\S]*$", "\\1", x, perl = TRUE); sprintf("<details class='meth' id='%s'><summary>%s</summary>\n%s</details>", id, ti, sub("^[\\s\\S]*?\u0003", "", x, perl = TRUE)) }, ""), collapse = "\n"))
 stopifnot(length(part) == 15)                                                    # intro and 14 sections
 

@@ -209,7 +209,7 @@ m4a_choice_config <- function(pref = 1, bump = 0, reprice = TRUE, extra = 0.06, 
 
 # Spending state of every family draw (Sp holds hs_spend_g exactly; same rule as mbi_fam_setup()).
 m4a_draw_state <- function(mem, Sp, scale) { Sm <- as.matrix(mem[, paste0("hs_spend_", 1:16), with = FALSE]) * scale; st <- matrix(0L, nrow(Sp), ncol(Sp))
-  for (r in seq_len(ncol(Sp))) { eq <- Sm == Sp[, r]; if (any(rowSums(eq) == 0)) stop("m4a_draw_state: a family draw has no spending state.", call. = FALSE); st[, r] <- max.col(eq, ties.method = "first") }
+  for (r in seq_len(ncol(Sp))) { eq <- Sm == Sp[, r]; if (any(rowSums(eq) != 1)) stop("m4a_draw_state: a family draw matches no spending state, or more than one.", call. = FALSE); st[, r] <- max.col(eq, ties.method = "first") }
   st }
 
 m4a_choice_setup <- function(bc, Z, cfg) {
