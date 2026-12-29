@@ -53,6 +53,7 @@ The population files are rebuilt, couples are charged the right premium when the
 - **Draws belong to people, not to rows**, so a rebuild that changes a few people no longer reshuffles everyone.
 - **Family spending uses 200 draws, spread evenly.** Changing the seed moves the 2026 cost of permanent credits by under $0.1B, down from about $1.6B with the old method. A run now needs about 8 GB of memory.
 - **Work requirements has an average over 32 draws** in `results/v044/work_requirements_average.csv`, from `choice_model/comparisons/work_requirements_draws.R`.
+- **The corrected work requirements cases were rerun.** With the corrections on, 1.4M to 3.1M more people are uninsured (1.4M to 3.0M before) and net federal spending falls by $14B to $33B. The eight cases are in `results/v044/work_requirements_corrected.csv`. Three side cases from 0.4.1 were not rerun.
 
 ## 0.4.3 (December 2026)
 

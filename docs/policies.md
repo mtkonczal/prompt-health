@@ -20,7 +20,7 @@ December 29, 2026. One-year results use the 2026 population and 2026 dollars. Th
 
 **Tables behind the drafts:** [public option and CHOICE](../results/v044/generic_to_choice.csv), [mandate](../results/policies/mandate.csv), [MediKids](../results/policies/medikids.csv), and [Medicare for America](../results/policies/m4a_stage5_cases.csv). The buy-in is in the [saved answers](../choice_model/tests/expected_answers.csv). [Which files are older](../results/policies/README.md).
 
-**Why work requirements is under review:** the model's test is stricter than the law and the federal rule. It ignores school enrollment, household income and the SNAP exclusion, so it probably overstates losses. **With those corrected, 1.4M to 3.0M more people are uninsured**, not 5.3M, and net federal spending falls by $15B to $33B. The range depends mostly on how many people who qualify lose coverage over paperwork (2% to 21%), and a little on whose income counts, which is a legal question we haven't settled. It also rests on corrections for caregivers, the child rule and Indian Health coverage, and on a flat paperwork loss rate. The corrections are options, off by default, so the table above still shows the old score. Don't cite either one. [All eleven corrected cases](../results/v041/work_requirements_corrected.csv).
+**Why work requirements is under review:** the model's test is stricter than the law and the federal rule. It ignores school enrollment, household income and the SNAP exclusion, so it probably overstates losses. **With those corrected, 1.4M to 3.1M more people are uninsured**, not 5.4M, and net federal spending falls by $14B to $33B. The range depends mostly on how many people who qualify lose coverage over paperwork (2% to 21%), and a little on whose income counts, which is a legal question we haven't settled. It also rests on corrections for caregivers, the child rule and Indian Health coverage, and on a flat paperwork loss rate. The corrections are options, off by default, so the table above still shows the old score. Don't cite either one. [All eight corrected cases](../results/v044/work_requirements_corrected.csv).
 
 Don't rank these. They use different employer responses, and the ranges mean different things. For the generic option and CHOICE, the range is whether private insurers match a quarter of the public plan's price advantage or none of it.
 
@@ -76,7 +76,7 @@ Expectations were [written down](evidence/breadth_expectations.md) before the fi
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=credits_permanent,credits_temporary,work_requirements
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=choice_act --options=rho=0
 
-# One corrected work requirements case: 7% paperwork loss, tax-unit income, 1.77M more uninsured
+# One corrected work requirements case: 7% paperwork loss, tax-unit income, 1.83M more uninsured
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/run_policy.R --policy=work_requirements --options=school=full_time,household_income=tax_unit,snap=TRUE,indian_health=TRUE,caregivers=household,child_rule=caretakers,paperwork=rate,paperwork_rate=0.07
 ```
 
