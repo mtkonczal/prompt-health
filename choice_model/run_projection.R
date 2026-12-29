@@ -154,7 +154,8 @@ for (yr in years) {
     tgt <- tot26[align_groups] + unlist(cbo[year == yr, ..align_groups]) - unlist(cbo[year == 2026, ..align_groups])
     n_mod <- sum(S$d$wgt) / 1e6 + sum(F$fam$mem$wgt) / 1e6
     bl <- timed("align_baseline", {
-      for (outer in 1:6) {
+      settled <- FALSE
+      for (outer in 1:12) {
         al <- proj_align(S, F, cst)
         bl <- proj_baseline(yr, al$S, al$F, prm_t, cl, R0, b0)
         e <- bl
@@ -165,9 +166,10 @@ for (yr in years) {
           al <- proj_align(S, F, cst)
           e <- eval_both(al$S, al$F, prm_t, cl, bl$factors)
         }
-        if (inner == 1) break                     # converged at the solved premium factors
+        if (inner == 1) { settled <- TRUE; break }   # on target at the solved premiums, so bl and the shifters in al belong together
       }
-      prog("  alignment: %d outer passes, constants MCD %.0f, MKT %.0f (2026 income-equivalent $/yr); gaps %s", outer,
+      if (!settled) stop(sprintf("%d: the baseline didn't reach CBO's enrollment after %d passes; gaps (millions) %s.", yr, outer, paste(sprintf("%.3f", gap), collapse = " ")), call. = FALSE)
+      prog("  alignment: %d outer passes, constants MCD %.4f, MKT %.4f (utility units); gaps %s", outer,
            cst[["MCD"]], cst[["MKT"]], paste(sprintf("%.3f", gap), collapse = " "))
       bl })
     S <- al$S; F <- al$F
