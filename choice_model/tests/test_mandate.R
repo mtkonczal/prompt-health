@@ -50,7 +50,7 @@ mand_attach_families(h2, two, r, shared = 8); f2 <- mand_pen_families(h2, pr2, s
 ok(near(f2$pen[1, "UN"], 895 + 0.025 * (90000 - 16100)), "two returns in one family each owe on their own income")
 ok(length(f2$shared) == 1L && f2$shared[[1]]$tu == 8 && f2$shared[[1]]$u[1, "UN"] == 1, "only the return that reaches outside the family is tracked for the joint calculation")
 # That second return also has a single person: they and the family member are uninsured with chances 0.6 and 0.5, independently.
-P <- matrix(0, 1, length(fm_alts), dimnames = list(NULL, fm_alts)); P[, c("UN", "S12")] <- c(0.5, 0.5)
+P <- matrix(0, 1, length(fm_alts), dimnames = list(NULL, fm_alts)); P[, c("UN", "EF1")] <- c(0.5, 0.5)
 sg <- data.table(tu_id = 8, mand_shared = TRUE, mand_units = 1, mand_pct = 0.025 * 73900, wgt = 1e9)
 E <- list(sP = cbind(UN = 0.6), fP = P, sp = list(pen = 1847.5, pen_rules = r, pen_share = 1), fp = list(pen = f2$pen, pen_shared = f2$shared))
 rv <- mand_revenue(list(d = sg), list(fam = list(hiu = data.table(h2, W = 2e9, n_mod = 2))), E)
