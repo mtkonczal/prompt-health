@@ -228,7 +228,7 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
   }
   tier_ok <- PO_TIER %in% po$tiers
   Aq <- matrix(FALSE, n, length(PO_NG), dimnames = list(NULL, PO_NG))
-  credit <- sp$ptc > 0
+  credit <- isTRUE(prm$off_dominance) & sp$ptc > 0
   for (j in seq_along(PO_NG)) {
     a <- PO_NG[j]; on <- substr(a, 1, 1) == "m"
     Aq[, a] <- po$rows$avail & tier_ok[j] & !over[, a] & (if (on) d$elig_mkt else po$off_exchange & !credit)   # off-exchange public plan (if sold there) only where no credit is paid (same unsubsidized price)
@@ -323,7 +323,7 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
   if (on) {
     fpq <- fm_premiums(fam, prm, sched, factor = ctx$fpo, bench_fac = ctx$bfac)       # public premiums; the credit is the same (shared benchmark)
     Aq <- fm_availability(fam, prm, fpq)
-    tier_ok <- PO_FTIER %in% po$tiers; credit <- fp$ptc > 0 & hu$n_on == hu$n_off   # same rule as private outside plans above: closed only if everyone could use the credit
+    tier_ok <- PO_FTIER %in% po$tiers; credit <- isTRUE(prm$off_dominance) & fp$ptc > 0 & hu$n_on == hu$n_off   # same rule as private outside plans above: closed only if everyone could use the credit
     for (j in seq_along(PO_FNG)) { a <- PO_FNG[j]; off <- substr(a, 1, 1) == "o"
       Aq[, a] <- Aq[, a] & F$po$rows$avail & tier_ok[j] & (if (off) po$off_exchange & !credit else TRUE) }
     Aq[, setdiff(colnames(Aq), PO_FNG)] <- FALSE
