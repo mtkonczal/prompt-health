@@ -22,6 +22,8 @@ The population files are rebuilt, couples are charged the right premium when the
 | Individual mandate (draft) | +4.58M, $5.6B | +4.63M, $5.7B |
 | Medicare buy-in (draft) | +1.17M, $8.3B | +1.16M, $7.8B |
 | MediKids (draft) | +3.64M, $31.5B | +3.64M, $31.5B |
+| Medicare for America, under 65, net federal cost before state payments (draft) | $213B to $284B | $224B to $288B |
+| Medicare for America, change in employer coverage (draft) | -114M to -34M | -113M to -42M |
 
 **Settings changed by the refit.** The old settings missed every target by less than one standard error on the corrected code, so this is not evidence that the model predicts better. Don't read the ups and downs across ages as real differences in behavior.
 
@@ -54,6 +56,15 @@ The population files are rebuilt, couples are charged the right premium when the
 - **Family spending uses 200 draws, spread evenly.** Changing the seed moves the 2026 cost of permanent credits by under $0.1B, down from about $1.6B with the old method. A run now needs about 8 GB of memory.
 - **Work requirements has an average over 32 draws** in `results/v044/work_requirements_average.csv`, from `choice_model/comparisons/work_requirements_draws.R`.
 - **The corrected work requirements cases were rerun.** With the corrections on, 1.4M to 3.1M more people are uninsured (1.4M to 3.0M before) and net federal spending falls by $14B to $33B. The eight cases are in `results/v044/work_requirements_corrected.csv`. Three side cases from 0.4.1 were not rerun.
+
+**Medicare for America (draft)**
+
+- **It now prices employer plans the way the rest of the model does.** It had its own copy of the prices, which missed the two-person premium and people the model holds constant. A check that compares the two failed when 0.4.4 changed the main model, which is how this came to light.
+- **Plans held by someone the model holds constant** now count in what their employer spends. When a firm drops a plan, its whole cost becomes pay at the same total cost to the employer. The tax on that was slightly too high.
+- **Workers outside the choice model** have their share of the premium grown at the rate for worker contributions, not for premiums.
+- The solver stops once the full premium has settled and fewer than one person is still moving. The allowance for random noise in one check went from $60 to $100.
+
+**Not rerun:** the figures in [Would CBO get our number?](docs/cbo_and_our_number.html), which use the 0.4.1 score, and the count of buyers at the $1,000 floor, from 0.3.15.
 
 ## 0.4.3 (December 2026)
 

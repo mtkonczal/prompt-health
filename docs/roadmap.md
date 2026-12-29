@@ -11,10 +11,6 @@ Version 0.4.4 is a public beta. The enhanced credits scores can be cited. Work r
 
 The rest are in `AGENTS.md`.
 
-## Next: fixes from the code review
-
-- **0.4.4:** rebuild the population files, charge couples the right premium when they choose coverage, and fit the model once more.
-
 ## Next: cost
 
 Permanent credits cost about 43% more here than at CBO, with similar coverage. Higher premiums in PROMPT than in CBO's 2025 baseline explain about 57% to 69% of the gap ([memo](cbo_and_our_number.html)). The best lead on the rest is the tax recovered when people leave employer plans, where we appear to count much less than CBO. CBO publishes only the net, so that's an inference.

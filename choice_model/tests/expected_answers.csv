@@ -544,18 +544,18 @@ medikids,ledger:Medicaid/CHIP federal,billion,34.52685685
 medikids,ledger:ESI exclusion offset (labeled; revenue gain shown negative),billion,-1.756208102
 medikids,ledger:Net federal cost,billion,31.46347974
 medicare_for_america,employer_before_m,million,141.4869891
-medicare_for_america,employer_after_m,million,68.22764404
-medicare_for_america,employer_change_m,million,-73.25934503
-medicare_for_america,public_m,million,172.6341657
-medicare_for_america,plan_b,billion,1309.873293
-medicare_for_america,admin_b,billion,39.2961988
-medicare_for_america,premium_b,billion,145.5759041
-medicare_for_america,contributions_b,billion,449.6993498
-medicare_for_america,from_leavers_b,billion,361.1341358
-medicare_for_america,from_decliners_b,billion,88.56521391
-medicare_for_america,contributions_medicare_b,billion,0.632663984
-medicare_for_america,excess_b,billion,13.87611453
-medicare_for_america,federal_b,billion,740.0181236
+medicare_for_america,employer_after_m,million,74.69188255
+medicare_for_america,employer_change_m,million,-66.79510652
+medicare_for_america,public_m,million,166.1699272
+medicare_for_america,plan_b,billion,1248.367573
+medicare_for_america,admin_b,billion,37.45102718
+medicare_for_america,premium_b,billion,150.5593149
+medicare_for_america,contributions_b,billion,367.0643815
+medicare_for_america,from_leavers_b,billion,287.493633
+medicare_for_america,from_decliners_b,billion,79.57074853
+medicare_for_america,contributions_medicare_b,billion,0.5888336982
+medicare_for_america,excess_b,billion,1.42029179
+medicare_for_america,federal_b,billion,766.7746118
 projection_gradual,2026:baseline:level_ESI,million_projected,162.9045383
 projection_gradual,2026:baseline:level_MCD,million_projected,67.48854983
 projection_gradual,2026:baseline:level_MKT,million_projected,15.46474113

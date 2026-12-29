@@ -13,7 +13,7 @@ December 29, 2026. One-year results use the 2026 population and 2026 dollars. Th
 | Medicaid work requirements and redeterminations | -5.4 | +0.1 | -58 | Full | Under review |
 | [Generic public option](evidence/generic_to_choice.md) | +1.7 to +2.4 | -2.7 to -2.5 | -17 to -8 | Gradual, year 10 | Draft |
 | [Affordable CHOICE Act](evidence/generic_to_choice.md) | +2.0 to +2.7 | -2.7 to -2.6 | -20 to -9 | Gradual, year 10 | Draft |
-| [Medicare for America](specs/medicare_for_america_build.md), under 65 | +25.4 if everyone uninsured is enrolled automatically | -114 to -34 | +213 to +284, before state payments | None to every firm that saves | Draft |
+| [Medicare for America](specs/medicare_for_america_build.md), under 65 | +25.5 if everyone uninsured is enrolled automatically | -113 to -42 | +224 to +288, before state payments | None to every firm that saves | Draft |
 | [Individual mandate](evidence/breadth_results.md), full penalty | +4.6 | +2.5 | +6 | Full | Draft |
 | [Medicare buy-in](evidence/breadth_results.md), 50 to 64 | +1.2 | -1.8 | +8 | Full | Draft |
 | [MediKids](evidence/breadth_results.md), under 26, middle case | +3.6 | -3.3 | +32 (11 to 43) | None | Draft |
@@ -35,7 +35,7 @@ No behavioral setting was fit to these. The work requirements row isn't an indep
 | Public option (CHOICE) | +2.0M to +2.7M insured; employer -2.7M to -2.6M | RAND 2020, Marketplace only: +0.1M to +1.2M; employer -0.4M to -0.1M. RAND ties credits to the public plan and CHOICE doesn't |
 | Medicare buy-in, 50 to 64 | +1.2M insured; +$8B | RAND 2019: 0 to +1.0M insured; credit spending alone changes by -$6B to +$1B. Urban 2021: +0.07M; +$0.1B |
 | Individual mandate | +4.6M insured | CBO, November 2017: 4M more uninsured in the first year without it, 13M by 2027. It later lowered that |
-| Medicare for America | Employer coverage down 21% to 70% | Avalere 2019, for Medicare Extra in 2031: down 21% |
+| Medicare for America | Employer coverage down 26% to 69% | Avalere 2019, for Medicare Extra in 2031: down 21% |
 | MediKids | +3.6M insured | We found no score of this bill |
 
 ## How each was modeled
