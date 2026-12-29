@@ -25,8 +25,7 @@
 # model's 1000p is not matched to a 1000+ mean. (4) The model has two tiers; every multiperson HIU (n >= 2) is on the FAMILY tier,
 # as before (08_family_utility.R), although KFF's family tier is family coverage in general, not employee+1.
 # Employer-paid premium = total - worker, so worker + employer == total exactly (the one published employer figure that differs by
-# $1, All Firms single, is rounding in KFF's table). All 2025 dollars are scaled by prm$esi_prem_growth_2026 (flat path: the same
-# 6% the flat values used). Projection years scale the per-offer premiums and contributions through this growth factor.
+# $1, All Firms single, is rounding in KFF's table). All 2025 dollars are scaled by prm$esi_prem_growth_2026 (5% a year). Projection years scale the per-offer premiums and contributions through this growth factor.
 #
 # Columns attached (2026 dollars, per offer; 0 where there is no offer), for T2a / T1:
 #   singles (S$d):          esi_tot_s, esi_ee_s, esi_er_s

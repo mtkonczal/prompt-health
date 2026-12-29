@@ -315,7 +315,7 @@ ledger_medicaid <- function(S, F, e, per = ledger_medicaid_per_enrollee(), age_1
 # growth (scores pass esi_prem_growth_2026 from settings.R; the default is LEDGER_ESI_GROWTH_2026) so the ESI offset is in 2026 dollars like PTC and Medicaid. Self-only alternatives (S1, S2, S12, SPO1, SPO2,
 # SPO12 and the SM* alternatives, fm_member_cover 08_family_utility.R:45-53) put each taker on his or her OWN self-only plan, so S12 and SPO12 are two
 # self-only plans (2 x $9,325 x 1.06), not one family plan; E* alternatives (EF, EPO, ECD) are one plan covering all ESI members (single if one, family if more).
-ledger_esi_base <- function(n_esi, kff = LEDGER_KFF, growth = LEDGER_ESI_GROWTH_2026, ee1_tier = FALSE, ee1_prem_ratio = 0.70) {
+ledger_esi_base <- function(n_esi, kff = LEDGER_KFF, growth = LEDGER_ESI_GROWTH_2026, ee1_tier = FALSE, ee1_prem_ratio = 0.681) {
   if (!isTRUE(ee1_tier)) return(ifelse(n_esi <= 0, 0, ifelse(n_esi == 1, kff$single_total, kff$family_total)) * growth)
   ifelse(n_esi <= 0, 0, ifelse(n_esi == 1, kff$single_total, ifelse(n_esi == 2, kff$family_total * ee1_prem_ratio, kff$family_total))) * growth
 }
@@ -433,7 +433,7 @@ ledger_wages <- function(S, F) {
 
 # Expected ESI tax base ($B of premium) and tax ($B) of the modeled population at one evaluation e. Singles: P(ESI) x single premium.
 # HIUs: sum over alternatives a of P_a x base(number of members whose type under a is ESI), unit weight W / n_mod (as ptcf_f_state).
-ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2026, budget_split = FALSE, wages_s = NULL, wages_h = NULL, ee1_tier = FALSE, ee1_prem_ratio = 0.70, ee1_contrib_ratio = 0.653, worker_growth = NULL, prorate = FALSE, holder2_mtr = FALSE, mtr_h2 = mtr_h, wages_h2 = wages_h) {
+ledger_esi_state <- function(S, F, e, mtr_s, mtr_h, growth = LEDGER_ESI_GROWTH_2026, budget_split = FALSE, wages_s = NULL, wages_h = NULL, ee1_tier = FALSE, ee1_prem_ratio = 0.681, ee1_contrib_ratio = 0.653, worker_growth = NULL, prorate = FALSE, holder2_mtr = FALSE, mtr_h2 = mtr_h, wages_h2 = wages_h) {
   ps <- e$sP[, "ESI"]; ws <- S$d$wgt
   tot1 <- ledger_esi_base(1, growth = growth, ee1_tier = ee1_tier, ee1_prem_ratio = ee1_prem_ratio)
   base_s <- ws * ps * tot1
@@ -891,7 +891,7 @@ ledger_compute <- function(base_cal, ss, e, fac, dv, sched_scen, ptc_full_scen =
                    stringsAsFactors = FALSE)
   # R3: Medicaid/CHIP and the ESI offset are CHANGE-ONLY lines in $cy (levels NA). The Medicaid levels live in $medicaid$by_group and are NOT comparable to
   # CBO Table A-1 (the base file drops single-HIU 65+ people at R/03_singles_data.R:100 and has 4.3M disabled against CBO's 7.6M); a zero ESI base would
-  # wrongly imply no baseline exclusion. Duals: esi_priority child/CHIP Medicaid changes cost dual-child ECD1 exits at the FULL per-enrollee outlay
+  # wrongly imply no baseline exclusion. Duals: a child who leaves dual coverage for Medicaid alone goes from ledger_dual_cost_share (0.25) of the per-enrollee outlay to all of it
   # (CBO's per-enrollee figure averages all enrollees, a dual child's Medicaid cost is lower): treat the Medicaid change as an upper bound.
   led_out <- list(cy = cy, fy = fy, ptc = ptc, medicaid = medicaid, esi = esi, net_change_B = net_B, notes = notes,
        conventions = "billions of dollars per year; deficit-increasing positive; change = scenario minus base (current law 2026); Medicaid/CHIP change moves with the modeled MCD persons only; ESI offset is a separately labeled line, not folded into PTC or Medicaid")
@@ -950,7 +950,7 @@ ledger_esi_index <- function(fy) {
 
 ledger_esi_tax_state <- function(S, F, e, prm, growth, mt, budget_split = FALSE, prorate = isTRUE(prm$ledger_oasdi_cap_prorate), holder2_mtr = isTRUE(prm$ledger_holder2_mtr)) {
   wages <- if (isTRUE(budget_split) || isTRUE(prorate)) ledger_wages(S, F) else list(s = NULL, h = NULL, h2 = NULL)
-  prem_ratio <- if (is.null(prm$esi_ee1_prem_ratio)) 0.70 else prm$esi_ee1_prem_ratio
+  prem_ratio <- if (is.null(prm$esi_ee1_prem_ratio)) 0.681 else prm$esi_ee1_prem_ratio
   contrib_ratio <- if (is.null(prm$esi_ee1_contrib_ratio)) 0.653 else prm$esi_ee1_contrib_ratio
   wg <- if (is.null(prm$esi_contrib_growth_2026)) NULL else prm$esi_contrib_growth_2026 * (growth / prm$esi_prem_growth_2026)
   mtr_h2 <- if (!is.null(mt$h2)) mt$h2 else mt$h
