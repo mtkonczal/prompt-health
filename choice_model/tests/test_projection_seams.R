@@ -104,7 +104,8 @@ for (bad in list(c("po", "--po=rho=2"), c("po", "--po=rates=typo"), c("po", "--p
      paste("run_projection.R", bad[2], "stops before the earlier run is replaced"))
 # A failure the checks can't foresee keeps the earlier run as *.previous, even after a second failed try.
 prev <- paste0(keep, ".previous")
-for (try in 1:2) { bad <- refuse("2028", "baseline", keep_tag, "--set=base_file=missing.rds", "--overwrite"); writeLines("partial", keep[1])
+for (try in 1:2) { bad <- refuse("2028", "baseline", keep_tag, "--set=base_file=missing.rds", "--overwrite")
+  ok(grepl("already exists", refuse("2028", "baseline", keep_tag)), "run_projection.R: a kept earlier run also needs --overwrite"); writeLines("partial", keep[1])
   ok(nzchar(bad) && all(file.exists(prev)) && all(vapply(prev, readLines, "") == "earlier run"), paste("run_projection.R keeps the earlier run after failure", try)) }
 invisible(file.remove(Filter(file.exists, c(keep, prev))))
 
