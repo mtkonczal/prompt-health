@@ -16,7 +16,7 @@ December 29, 2026. One-year results use the 2026 population and 2026 dollars. Th
 | [Medicare for America](specs/medicare_for_america_build.md), under 65 | +25.5 if everyone uninsured is enrolled automatically | -113 to -42 | +224 to +288, before state payments | None to every firm that saves | Draft |
 | [Individual mandate](evidence/breadth_results.md), full penalty | +4.6 | +2.5 | +6 | Full | Draft |
 | [Medicare buy-in](evidence/breadth_results.md), 50 to 64 | +1.2 | -1.8 | +8 | Full | Draft |
-| [MediKids](evidence/breadth_results.md), under 26, middle case | +3.6 | -3.3 | +32 (11 to 43) | None | Draft |
+| [MediKids](evidence/breadth_results.md), under 26, middle case | +3.6 | -3.3 | +31 (11 to 43) | None | Draft |
 
 **Tables behind the drafts:** [public option and CHOICE](../results/v044/generic_to_choice.csv), [mandate](../results/policies/mandate.csv), [MediKids](../results/policies/medikids.csv), and [Medicare for America](../results/policies/m4a_stage5_cases.csv). The buy-in is in the [saved answers](../choice_model/tests/expected_answers.csv). [Which files are older](../results/policies/README.md).
 
