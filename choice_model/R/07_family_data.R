@@ -109,6 +109,10 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     hiu[pj, on = "h", `:=`(fpl_proj_mkt = i.fpl_proj_mkt, mkt_sub_adj = i.mkt_sub_adj)]
   }
   project_ptc_income(hiu, prm)
+  # Each member's own tax-return income, by the same rule. A family's income above is its first head's return (ledger_bhp_people(), R/18_ledger.R).
+  ret <- mem[, intersect(c("lawful_present", "NOW_MRKS", "tax_unit_size", "GESTFIPS", "fpl_proj_mkt", "mkt_sub_adj"), names(mem)), with = FALSE]
+  ret[, `:=`(fpl = mem$pe_aca_magi_fpl_pct, magi = mem$pe_aca_magi_2026)]; project_ptc_income(ret, prm)
+  mem[, `:=`(fpl_ret = ret$fpl_proj, magi_ret = ret$magi_proj)]
   # fixed baseline projected FPL stamped before any offer-drop wage pass-through,
   # so beta(age, fpl) stays strictly invariant across with-offer and without-offer states.
   hiu[, fpl_proj_base := fpl_proj]

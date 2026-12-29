@@ -768,6 +768,24 @@ ledger_fmap100 <- function(base_cal, ss, e, per = ledger_medicaid_per_enrollee()
 # BHP enrollment is anchored to administrative totals and repriced with a fixed
 # CPS adult cohort. This estimates the PTC component of the payment. CSR, county,
 # enrollment and Treasury rating adjustments require a separate model.
+# The credit is worked out per tax return, as in 26 CFR 1.36B-3: one income, and one required contribution shared, by rated premium, among the
+# people who would be on the Marketplace plan. Children on Medicaid or CHIP and people with job coverage aren't on it, so they carry no share.
+# Rows: singles, then family members. donor: adults 19-64 at 138-200% of poverty, lawfully present, with no job coverage or affordable offer.
+# They count whether or not they report Medicaid, because surveys record BHP as public coverage.
+ledger_bhp_people <- function(S, F) {
+  s <- S$d; m <- F$fam$mem; h <- F$fam$hiu; i <- m$h; ns <- nrow(s); nm <- nrow(m); yes <- function(v, n) if (is.null(v)) logical(n) else v %in% TRUE
+  x <- data.table::data.table(tu = c(s$tu_id, m$tu_id), age = c(s$A_AGE, m$A_AGE), legal = c(s$lawful_present, m$lawful) %in% TRUE, pub = c(yes(s$elig_mcd, ns), yes(m$pub, nm)),
+    job = c(s$cov_esi_adj %in% 1 | yes(s$affordable_esi, ns),
+            m$cov_esi_adj %in% 1 | yes(h$affordable_family, nrow(h))[i] | (yes(m$is_o1, nm) & yes(h$self_aff1, nrow(h))[i]) | (yes(m$is_o2, nm) & yes(h$self_aff2, nrow(h))[i])),
+    bench = c(s$bench_own, h$base21[i] * m$rate_w), fpl = c(s$fpl_proj, m$fpl_ret), magi = c(s$magi_proj, m$magi_ret), projected = !is.na(c(s$fpl_proj_mkt, m$fpl_proj_mkt)))
+  # One income per return: the projected income if anyone on the return has one (they never differ within a return), otherwise annual income.
+  x[, `:=`(fpl = fpl[which.max(projected)], magi = magi[which.max(projected)]), by = tu]
+  x[, donor := age >= 19 & age <= 64 & fpl >= 138 & fpl <= 200 & legal & !job]
+  x[, on_plan := donor | (legal & !job & !pub)]
+  x[, share := { tot <- sum(bench[on_plan]); if (tot > 0) bench / tot else 1 }, by = tu]
+  x[]
+}
+
 ledger_bhp_1332 <- function(S, F, e, fac, sched, year = 2026L) {
   bhp <- utils::read.csv("choice_model/data/bhp_enrollment_2026.csv")
   reinsurance <- utils::read.csv("choice_model/data/section1332_reinsurance_2026.csv")
@@ -776,14 +794,12 @@ ledger_bhp_1332 <- function(S, F, e, fac, sched, year = 2026L) {
     if (is.null(e$po)) return(rep(silver, n))
     silver * po_bench_ratio(e$po$bench_ratio, rows$rSmin, rows$avail, S$po, rows$exit)
   }
-  s <- S$d; m <- F$fam$mem; h <- F$fam$hiu; i <- m$h
+  s <- S$d; m <- F$fam$mem; h <- F$fam$hiu; i <- m$h; ns <- nrow(s)
   sf <- factors(S$po$rows, nrow(s)); ff <- factors(F$po$rows, nrow(h))
-  eligible <- function(age, fpl, legal, esi) age >= 19 & age <= 64 & fpl >= 138 & fpl <= 200 & legal %in% TRUE & !(esi %in% 1)
-  is_s <- eligible(s$A_AGE, s$fpl_proj, s$lawful_present, s$cov_esi_adj)
-  is_f <- eligible(m$A_AGE, h$fpl_proj[i], m$lawful, m$cov_esi_adj)
-  hh_rates <- rowsum(m$rate_w, i, reorder = TRUE)[, 1]
-  credit_s <- ptc_amount(is_s, s$fpl_proj, s$magi_proj, s$bench_own * sf, s$bench_share, sched)
-  credit_f <- ptc_amount(is_f, h$fpl_proj[i], h$magi_proj[i], h$base21[i] * m$rate_w * ff[i], m$rate_w / hh_rates[i], sched)
+  x <- ledger_bhp_people(S, F)
+  is_s <- x$donor[seq_len(ns)]; is_f <- x$donor[-seq_len(ns)]
+  credit <- ptc_amount(x$donor, x$fpl, x$magi, x$bench * c(sf, ff[i]), x$share, sched)
+  credit_s <- credit[seq_len(ns)]; credit_f <- credit[-seq_len(ns)]
   avg <- function(x, w) if (sum(w) > 0) sum(x * w) / sum(w) else NA_real_
   credit <- vapply(bhp$GESTFIPS, function(st) {
     si <- which(is_s & s$GESTFIPS == st); fi <- which(is_f & m$GESTFIPS == st)
