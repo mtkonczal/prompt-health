@@ -30,6 +30,17 @@ fm_member_held_constant <- function(m) {
 # only if the head is the one member it covers.
 fm_epo_ok <- function(n_off, holder_pub, imputed = FALSE) (n_off >= 2 & !holder_pub) | (imputed & (n_off >= 2 | holder_pub))
 
+# Uniforms for the spending draws, one row per member and one column per draw. They belong to the person: drawn for everyone in the file in pid
+# order, so a few people entering or leaving families change nobody else's. Each person gets one draw in each of R equal slices of (0, 1), in
+# random order, so their average spending over the draws is close to its true mean and members' draws stay independent of each other.
+fm_spending_u <- function(pid, roster, R) {
+  up <- sort(unique(roster)); k <- match(pid, up); n <- length(pid); stopifnot(!anyNA(k), !anyDuplicated(pid))
+  draw <- function() { x <- matrix(0, n, R); for (r in seq_len(R)) x[, r] <- stats::runif(length(up))[k]; x }
+  a <- draw(); v <- draw()
+  slice <- matrix(0, R, n); slice[order(rep(seq_len(n), each = R), c(t(a)))] <- rep(seq_len(R), n)
+  (t(slice) - 1 + v) / R
+}
+
 build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   p <- data.table::copy(p)
   u_of <- if (!cm_esi_is_flat(prm)) cm_esi_u_of(p$pid, prm$esi_contrib_seed)   # ranks from the FULL person table
@@ -183,10 +194,10 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     old <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
     on.exit(if (is.null(old)) suppressWarnings(rm(".Random.seed", envir = globalenv())) else assign(".Random.seed", old, envir = globalenv()), add = TRUE)   # also after an error
     set.seed(prm$family_seed)
+    U <- fm_spending_u(mem$pid, p$pid, R)
     Sp <- matrix(0, nrow(mem), R)
     for (r in seq_len(R)) {
-      u <- stats::runif(nrow(mem))
-      st <- pmin(rowSums(u > cumP) + 1L, 16L)
+      st <- pmin(rowSums(U[, r] > cumP) + 1L, 16L)
       Sp[, r] <- Sm[cbind(seq_len(nrow(mem)), st)]
     }
   }
