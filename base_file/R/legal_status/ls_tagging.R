@@ -44,6 +44,13 @@ ls_licensed_occ <- c(10, 540, 565, 800, 1305, 1822, 2002, 2012, 2100, 2300, 2310
                      3220, 3230, 3250, 3255, 3256, 3258, 3323, 3324, 3401, 3421, 3424, 3430,
                      3500, 3750, 3820, 3870, 3910, 4465, 6660, 9030, 9040, 9840)
 
+# The 2025 file has no code 29, and its open-ended code 28 covers 2022 to early 2025. The last bin ends the year before the survey.
+ls_entry_bins <- function(survey_year) {
+  if (survey_year == 2026L) return(ls_entry_bins_2026)
+  if (survey_year == 2025L) return(data.table::copy(ls_entry_bins_2026)[PEINUSYR <= 28][PEINUSYR == 28, last := 2024])
+  stop("No year-of-entry bins for survey year ", survey_year, call. = FALSE)
+}
+
 # Build CBO's harmonized variables. `u_entry` is a uniform draw per person
 # (already in a fixed order) used to pick a single year of entry within the
 # PEINUSYR bin, as CBO does with runiform().
@@ -57,7 +64,7 @@ ls_harmonize <- function(p, extra, refugee_cy, year, u_entry) {
   d[, year := year]
 
   # ---- 1a: single year of entry ------------------------------------------
-  d <- merge(d, ls_entry_bins_2026, by = "PEINUSYR", all.x = TRUE, sort = FALSE)
+  d <- merge(d, ls_entry_bins(year), by = "PEINUSYR", all.x = TRUE, sort = FALSE)
   data.table::setorder(d, pid)
   d[, u_entry := u_entry]
   d[, yrimmig := first + floor(u_entry * (last - first + 1))]

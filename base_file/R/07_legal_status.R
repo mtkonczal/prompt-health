@@ -86,7 +86,13 @@ add_legal_status <- function(p, root, seed = 731L, survey_year = 2026L, verbose 
   data.table::setorder(d, pid)
   d[, u_status := u_status]
   d[, legal_status_final := data.table::fifelse(legal_status == 1L, 1L, data.table::fifelse(u_status < p_lawful, 2L, 3L))]
+  # People who report being naturalized citizens stay citizens, in every survey year. DEPARTURE from CBO, whose raking can
+  # draw some of them as unlawfully present. The lawful total ends up above the OHSS control by the number kept.
+  kept <- d$citizen == 4 & d$legal_status_final == 3L
+  say("  Naturalized citizens kept as citizens: %.3f million (%d records)", sum(d$w[kept]) / 1e6, sum(kept))
+  d[kept, `:=`(legal_status_final = 2L, p_lawful = 1)]
   d[, legal_status_method := data.table::fcase(
+    kept, "reported_citizenship",
     legal_status == 1L, "native",
     legal_status == 2L & cbo_case == "tagged, deflated", "tagged_deflated",
     legal_status == 2L, "tagged",
