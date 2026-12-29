@@ -162,6 +162,12 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     }
   }
 
+  # Members held constant (a spouse of 65 or older, say) who are covered as dependents on a plan held inside the unit. They aren't in mem, but
+  # they make the policyholder's plan a family plan (cm_esi_pt_hiu_w(), R/18_esi_contrib.R).
+  hiu[, n_hc_esi_dep := 0]
+  dep <- hc[cov_esi_adj == 1 & !(NOW_OWNGRP %in% 1) & !(cov_esi_out %in% 1), .N, by = hiu_id]
+  hiu[dep, on = "hiu_id", n_hc_esi_dep := as.numeric(i.N)]
+
   if (!is.null(prm$mandate)) mand_attach_families(hiu, mem, prm$mandate)   # individual mandate (R/31_mandate.R); NULL = off
 
   list(mem = mem, hiu = hiu, Sp = Sp, held_constant = hc)
