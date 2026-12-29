@@ -29,6 +29,25 @@ The population files are rebuilt, couples are charged the right premium when the
 | Employer offer response, 100 to 999 workers | 0.000622 | 0.000665 |
 | Employer offer response, 1,000 or more workers | 0.000357 | 0.000379 |
 
+**Population files**
+
+- **People who report citizenship are treated as citizens.** About 0.33M naturalized citizens had been coded as undocumented, which barred them from credits and Medicaid. Brazil now counts in South America in the legal status controls.
+- **Federal tax rates leave out state payroll taxes**, and take-home income subtracts all payroll taxes, each worker's own. 66.7% of dividends are treated as qualified.
+- **Only the householder's own unit is coded as owning the home.** About 2.7M others had been too. On current settings savings don't change anyone's choice.
+
+**Employer plans**
+
+- **Couples pay the two-person premium when they choose coverage**, not the family one. About 17M people are affected. The same rule now covers credit eligibility, the mandate and the pay that follows a dropped plan.
+- **A worker whose employer starts offering a plan gives up the pay that covers it**, the mirror image of a dropped plan.
+- **When a family's plan comes from someone the model holds constant**, the offer uses that person's firm, pay, tax return and survey weight. If the family leaves the plan, the budget keeps that person on it.
+- **The tax lost on a new plan is worked out from the lower pay**, which matters near the Social Security cap.
+
+**Random draws**
+
+- **Draws belong to people, not to rows**, so a rebuild that changes a few people no longer reshuffles everyone.
+- **Family spending uses 200 draws, spread evenly.** Changing the seed moves the 2026 cost of permanent credits by under $0.1B, down from about $1.6B with the old method. A run now needs about 8 GB of memory.
+- **Work requirements has an average over 32 draws** in `results/v044/work_requirements_average.csv`, from `choice_model/comparisons/work_requirements_draws.R`.
+
 ## 0.4.3 (December 2026)
 
 Fixes for errors the code review found, where no new fit was needed. No behavioral setting changed. These are PROMPT's scores, not CBO's.
