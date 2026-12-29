@@ -25,6 +25,7 @@ Permanent credits cost about 43% more here than at CBO, with similar coverage. H
 
 - Work requirements: rerun the Arkansas test on enrolled people only, and handle missing survey values in the SNAP check.
 - Medicare for America: coverage at offering firms with 1,000 or more workers is 5.2 points too high in stage 4. Is that acceptable for a draft?
+- Population build: the check for legal-status shortfalls skips cells where nobody is tagged.
 - Medicare buy-in: how should supplemental coverage be treated? It flips the effect on premiums.
 
 ## Getting the data

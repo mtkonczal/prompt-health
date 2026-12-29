@@ -25,7 +25,7 @@ This prints, in millions of people and billions of dollars:
   credits_permanent citable      full    3.07    -3.73     0.28        6.71 -0.19          -3.3        42.1
 ```
 
-Dropping help above 400% of poverty cuts the cost by about $13 billion and the coverage gain by 0.54 million. The two took about 6 minutes together.
+Dropping help above 400% of poverty cuts the cost by about $13 billion and the coverage gain by about half a million people. The two took about 6 minutes together.
 
 ## The fields
 

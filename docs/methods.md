@@ -590,7 +590,7 @@ The model uses state FMAPs (`ledger_state_fmap = TRUE`; `choice_model/data/state
 - Premium base: KFF 2025 total premium (\$9,325 single, \$26,993 family) x `prm$esi_prem_growth_2026` (1.050). Two people on one plan count at 68.1% of the family premium, the employee-plus-one share in the 2025 MEPS-IC (`ledger_ee1_tier`). Choices, the pay after a dropped plan and credit eligibility use the same tier (`esi_ee1_tier`).
 - Tax per dollar of employer premium: (mtr + 0.0765)/1.0765 below the Social Security cap. A wage change that crosses the 2026 cap pays Social Security tax only on the part below it (`ledger_oasdi_cap_prorate`).
 - The change is reported on-budget and off-budget (`ledger_esi_budget_split`).
-- In families with two offers, both are taxed at the first holder's wages and marginal rate (`ledger_holder2_mtr = FALSE`).
+- In families with two offers, both are taxed at the first holder's wages and marginal rate (`ledger_holder2_mtr = FALSE`). A second worker who is newly offered a plan is the exception: their own wages and rate apply.
 - The change splits into offer changes, where the whole premium, worker's share included, becomes wages at fixed total compensation (premium / 1.0765 below the Social Security cap), and voluntary exits, where the worker's pretax deduction ends. The employer share of voluntary exits is passed through at `esi_decline_passthrough`, which is 0 in L.
 - A revenue gain lowers net cost.
 
