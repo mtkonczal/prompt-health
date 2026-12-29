@@ -79,7 +79,7 @@ split <- ledger_compute(list(prm = simple_params(esi_prem_growth_2026 = g26, led
 ok(near(split$on_budget_gain_B + split$off_budget_gain_B, static$esi$revenue_gain_B), "esi: on- and off-budget gains sum to the total")
 pair <- po_exclusion_split(S, F, es, evaluation(.8), nd, evaluation(.9), 2026, prm, ledger_mtr(S, F))
 ok(pair[["decline_employer"]] == 0 && near(pair[["decline"]], -.15 * employee_tax) &&
-   near(pair[["drops"]], -.15 * (employee_tax + employer_tax)), "esi: public-option comparison subtracts the paired scenario's own offer changes")
+   near(pair[["drops"]], -.15 * dropped_tax), "esi: public-option comparison subtracts the paired scenario's own offer changes")
 
 # ---- Part 1e: MediKids Phase A switches (age 19-25 ratio, dual wraparound, on/off-budget split, state CHIP, anchored decay) ----
 # 1. 19-25 age multiplier
