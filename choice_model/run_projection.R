@@ -79,7 +79,8 @@ out_dir <- file.path(root, "choice_model/output"); dir.create(out_dir, showWarni
 fn <- file.path(out_dir, sprintf("projection_%s_%s.csv", mode, tag))
 pfile <- sub("[.]csv$", ".progress", fn)
 # Years are appended as they finish, so a second run with the same tag would leave two copies of each row.
-if (file.exists(fn) && !"--overwrite" %in% opts) stop(fn, " already exists. Use another tag, or add --overwrite to replace it.", call. = FALSE)
+previous <- paste0(c(fn, pfile), ".previous")   # where --overwrite keeps the earlier run until this one finishes
+if (any(file.exists(fn, previous[1])) && !"--overwrite" %in% opts) stop(fn, " or its .previous copy already exists. Use another tag, or add --overwrite to replace it.", call. = FALSE)
 prog <- function(...) { msg <- sprintf("%s %s", format(Sys.time(), "%H:%M:%S"), sprintf(...)); cat(msg, "\n"); cat(msg, "\n", file = pfile, append = TRUE) }
 tick <- function() proc.time()[["elapsed"]]
 timing <- list()
@@ -103,7 +104,7 @@ if (length(po_args) || any(grepl("^po", scen))) {
 }
 # --overwrite keeps the earlier run as *.previous until this one finishes. If a *.previous is already there, the last replacement failed,
 # so the files in the way are its partial output and the *.previous is the one to keep.
-previous <- paste0(c(fn, pfile), ".previous"); failed_before <- file.exists(previous[1])
+failed_before <- file.exists(previous[1])
 if (file.exists(fn)) for (i in 1:2) { f <- c(fn, pfile)[i]
   if (file.exists(f) && !(if (failed_before) file.remove(f) else file.rename(f, previous[i]))) stop("Couldn't replace ", f, call. = FALSE) }
 prog("employers %s; settings changed: %s", employers, paste(names(set_ov), vapply(set_ov, paste, "", collapse = ";"), sep = "=", collapse = ", "))
