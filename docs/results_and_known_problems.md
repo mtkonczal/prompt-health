@@ -1,6 +1,6 @@
 # Results and known problems
 
-The behavioral settings behind these results were approved on December 23, 2026 and haven't changed since. Version 0.4.1 corrects one budget line: the tax value of employer plans that cover two people. It changes costs, not coverage or premiums. The settings are in `choice_model/settings.R`.
+The behavioral settings behind these results were approved on December 23, 2026 and haven't changed since. Version 0.4.1 corrected one budget line: the tax value of employer plans that cover two people. It changed costs, not coverage or premiums. Version 0.4.2 changes no results. The settings are in `choice_model/settings.R`.
 
 ## Rerunning the ten-year results
 
@@ -55,6 +55,14 @@ The close baseline match hides two offsetting misses: 9% fewer enrollees and 9% 
 10. **Our 2026 Marketplace enrollment is probably too low.** Our 2026 average is 15.4M people under 65, against 16.6M in CBO's February 2026 baseline. After 2026 we follow CBO's changes, not its level. CMS counted 20.2M in January and 19.2M in February. People drop out during the year, so the average will be lower than those counts. We can't yet say how a higher starting point would change the scores.
 11. **Couples choose between plans using the full family premium.** The budget now values their employer plans correctly, but the choice step still charges them the worker's share of a family plan, about $7,920 a year instead of $5,170. That makes employer coverage look too expensive for about 17M people. When an employer drops coverage, these couples' wage gain is also based on the full family premium. Fixing both means recalibrating, and could move coverage as well as cost. It's first in line for the next version.
 12. **The MediKids draft leaves out a tax offset.** About 3.25M people leave employer plans, and the net cost counts no tax recovered from them. Counting it would lower the cost from $33.1B to about $31B to $32B.
+
+A code review in December 2026 found problems 13 to 17. All of them touch the scores that can be cited. They aren't fixed yet.
+
+13. **Price sensitivity drifts in the ten-year scores.** It should stay at each person's 2026 value. Each later year recomputes it from that year's income, so it moves as incomes grow. One-year scores aren't affected unless a policy changes eligibility.
+14. **The Basic Health Program credit is too high under current law.** The calculation spreads a parent's required contribution over children who are on Medicaid or CHIP. Fixing it adds about $0.2B to the 2026 cost of enhanced credits, and about $0.3B a year after that, before anyone changes coverage in response.
+15. **Dropped employer plans return slightly too much tax**, about 2% on the premium involved. The worker's share of the premium is taxed as if the employer's payroll tax didn't come out of it.
+16. **PolicyEngine's marginal tax rate includes state payroll taxes in 14 states.** The model treats it as federal, so it overstates what the government recovers there. Take-home income has the opposite gap: it leaves those state taxes out.
+17. **Some people in the population files are misclassified.** About 0.33M naturalized citizens are coded as undocumented, which bars them from credits and Medicaid. About 2.8M people under 65 who live in someone else's home are coded as homeowners, which affects what they're assumed to have in savings.
 
 ## Changes made after seeing results
 
