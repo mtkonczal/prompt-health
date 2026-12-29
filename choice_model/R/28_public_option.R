@@ -779,7 +779,7 @@ po_exclusion_split <- function(S, F, e1, e0, e1_nd, e0_nd, yr, prm, mt, income_i
   # Signed as deficit cost. Separate comparisons remove the pairing's own offer response.
   gain <- ledger_esi_change(n0, n1, t1, prm$esi_decline_passthrough)
   declines <- gain$voluntary["total", ]
-  drops <- sum(n0$tax_parts_B["total", ] - t0$tax_parts_B["total", ] - gain$offers["total", ])
+  drops <- n0$tax_drop_B[["total"]] - t0$tax_drop_B[["total"]] - sum(gain$offers["total", ])
   income_index * c(total = drops - sum(declines), decline = -sum(declines), drops = drops, decline_employer = -declines[["employer"]])
 }
 
