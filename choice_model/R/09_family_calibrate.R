@@ -158,7 +158,7 @@ cm_cell_value <- function(delta, keys) {
 fm_apply_shifters <- function(tcN, delta, cells, tau, seg = NULL, dual = NULL, tau_scale = "hiu") {
   types <- names(delta)
   # With (dual$dtype "mcd"): a D child counts as a MEDICAID member in the shifter (shifter counts only; the reporting type is unchanged)
-  if (!is.null(dual) && identical(dual$dtype, "mcd")) { tcN[["ESI"]] <- tcN[["ESI"]] - dual$ND; tcN[["MCD"]] <- tcN[["MCD"]] + dual$ND }
+  if (!is.null(dual) && identical(dual$dtype, "mcd")) { stopifnot("MCD" %in% names(tcN)); tcN[["ESI"]] <- tcN[["ESI"]] - dual$ND; tcN[["MCD"]] <- tcN[["MCD"]] + dual$ND }
   Sh <- matrix(0, nrow(tcN[[types[1]]]), length(fm_alts), dimnames = list(NULL, fm_alts))
   for (t in types) Sh <- Sh + tcN[[t]] * cm_cell_value(delta[[t]], cells[[t]])
   if (!is.null(seg)) for (t in seg$types) Sh <- Sh + tcN[[t]] * (seg$d[[t]] * seg$ex_num)

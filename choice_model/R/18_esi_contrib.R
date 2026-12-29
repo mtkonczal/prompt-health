@@ -219,6 +219,7 @@ cm_esi_pt_hiu_w <- function(fam, prm, k) {
   hu <- fam$hiu; mem <- fam$mem; H <- nrow(hu)
   ph <- function(j) hu[[paste0("offer", j)]] %in% TRUE & mem$policyholder[match(hu[[paste0("pid", j)]], mem$pid)] %in% TRUE
   nd <- numeric(H); r <- rowsum(as.numeric(mem$cov_esi_adj == 1 & !mem$policyholder), mem$h); nd[as.integer(rownames(r))] <- r[, 1]
+  stopifnot(!is.null(hu$n_hc_esi_dep))
   nd <- nd + hu$n_hc_esi_dep                       # dependents held constant (65 or older, on Medicare) aren't in mem
   ph1 <- ph(1); ph2 <- ph(2)
   fam_tier <- if (k == 1) ph1 & nd > 0 else ph2 & !ph1 & nd > 0
