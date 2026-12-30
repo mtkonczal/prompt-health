@@ -11,7 +11,7 @@ PROMPT estimates what a health policy would do to coverage, premiums, employer p
 
 PROMPT was designed and directed by Mike Konczal and vibe coded with AI agents: Claude, Gemini, Codex and DeepSeek. Baseline taxes and eligibility for Medicaid, CHIP and premium tax credits come from [PolicyEngine US](https://github.com/PolicyEngine/policyengine-us), an open-source model of US tax and benefit rules.
 
-**Current version: 0.4.4, a public beta** (December 2026). [What changed](CHANGELOG.md).
+**Current version: 0.4.4, a public beta** (December 2026). [What's new](WHATS_NEW.md), in plain English, and the [full changelog](CHANGELOG.md).
 
 - [Interactive report](prompt_report.html): results, comparisons and the full methods
 - [Slides](prompt_slides.html): thirteen slides on what goes in, how it runs and how it compares

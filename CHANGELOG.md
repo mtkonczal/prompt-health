@@ -1,6 +1,6 @@
 # Changelog
 
-Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag.
+Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag. For a shorter version in plain English, see [What's new](WHATS_NEW.md).
 
 ## 0.4.4 (December 2026)
 
