@@ -24,12 +24,21 @@ Start with the 2025 population and price inputs, the available paid enrollment s
 
 The standard 0.4.4 download does not prepare the 2025 backcast. In stage 1 trace the inputs to the [population builder](../../base_file/build_2025_v6.R), [wealth builder](../../choice_model/comparisons/build_2025_wealth.R) and [backcast script](../../choice_model/comparisons/backcasts.R), including tax and eligibility inputs, plan files and CMS enrollment controls. Document lawful access, exact rebuild commands, software versions and file hashes. Test the instructions from a clean checkout before claiming reproducibility. Missing inputs must produce an explicit error or a clearly marked unavailable row, never a silent substitution of the 2026 file.
 
+The data-v2 release has the 2026 files but not the 2025 ones. The 2025 files rebuilt for 0.4.4 are on the owner's machine, outside version control. `backcasts.R` reads them from `data/processed/base_file/`. Check these hashes before any run:
+
+| File | SHA-256 |
+|---|---|
+| `asec2025_persons_v6.rds` | `a6df60a5b154f38c0cb863cda5682d08d577c8f0a789a308552eab7766d03c46` |
+| `asec2025_hiu_wealth.rds` | `48724019489c9a8531ffcede3c2d68a4a7cf6e9f2bb41a526c3759773606b099` |
+
+Reproduce the saved 0.4.4 backcast from these files first, then compare them with a clean rebuild.
+
 ## Release checks
 
 - Give a clean checkout a source manifest, input hashes, commands, package versions, seeds where relevant and expected outputs. Follow [setup instructions](../../README.md) and the project thread limits. Keep private runs local. Only deliberately selected official release artifacts go into a new `results/v05/` directory. Do not overwrite historical tables or upload raw inputs.
 - Run the fast and slow suites and the expected-answer check in [AGENTS.md](../../AGENTS.md). Verify person counts, federal ledger totals and premium convergence. Compare the 2027 files and their hashes with the [frozen record](../../results/forecasts_2027/README.md). Explain discrepancies before tagging.
 - Check that all registered rows appear, including failures. Reconcile totals across the scorecard, case study, brief and slides. Separate observed evidence, assumptions and model comparisons. Keep every material caveat next to the estimate it qualifies.
-- Review citation status by policy and outcome with the owner. Keep a central estimate with sensitivities where defensible. If an unresolved error or plausible sign reversal undermines it, flag that claim for review. Empirical misses alone do not block a release.
+- Review citation status by policy and outcome with the owner. Keep a central estimate with sensitivities where defensible. If an unresolved error or plausible sign reversal undermines it, flag that claim for review. Apply the [review trigger](v05_validation_protocol.md#when-a-miss-changes-a-claim) set before the official runs. Empirical misses alone do not block a release.
 
 ## Later work
 
