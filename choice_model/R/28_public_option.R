@@ -100,11 +100,12 @@ po_esi_firm_ok <- function(noemp, prm) switch(po_esi_access(prm), all_firms = re
 po_esi_fam_ok <- function(F, fam, prm) {
   mem <- F$fam$mem; hu <- fam$hiu; av <- F$po$rows$avail
   real1 <- !(isFALSE(prm$fam_imputed_offer_real) & hu$offer_imputed %in% TRUE)
-  list(e1 = av & hu$offer1 & real1 & po_esi_firm_ok(mem$NOEMP[match(hu$pid1, mem$pid)], prm),
+  list(e1 = av & hu$offer1 & real1 & po_esi_firm_ok(ifelse(cm_held_holder(hu), if (is.null(hu$held_noemp1)) NA else hu$held_noemp1, mem$NOEMP[match(hu$pid1, mem$pid)]), prm),
        e2 = av & hu$offer2 & po_esi_firm_ok(mem$NOEMP[match(hu$pid2, mem$pid)], prm))
 }
 # Public-variant costs and availability of the family employer columns. C: private cost matrix; A: private availability.
-po_esi_fam_cols <- function(C, A, ek, q) {
+# hu, prm: needed only when some workers are newly offered a plan (hu$gain_wage1/2): the pay they give up isn't proportional to the premium at the Social Security cap.
+po_esi_fam_cols <- function(C, A, ek, q, hu = NULL, prm = NULL) {
   q1 <- ifelse(ek$e1, q, 1); q2 <- ifelse(ek$e2, q, 1)
   CE <- C[, PO_FESI, drop = FALSE]; AE <- A[, PO_FESI, drop = FALSE]; share <- matrix(1, nrow(C), length(PO_FESI), dimnames = list(NULL, PO_FESI))
   for (a in PO_FESI) {
@@ -113,6 +114,8 @@ po_esi_fam_cols <- function(C, A, ek, q) {
     else if (k == 2) { CE[, a] <- q2 * C[, a]; AE[, a] <- A[, a] & ek$e2 }
     else { CE[, a] <- q1 * C[, "S1"] + q2 * C[, "S2"]; AE[, a] <- A[, a] & (ek$e1 | ek$e2); share[, a] <- (ek$e1 + ek$e2) / 2 }   # both holders self-only: each eligible one switches
   }
+  gain <- if (is.null(hu$gain_wage1)) integer(0) else which(!is.na(hu$gain_wage1) | !is.na(hu$gain_wage2))
+  if (length(gain)) CE[gain, ] <- fm_esi_costs(hu, prm, q1, q2)[gain, PO_FESI]
   list(C = CE, A = AE, share = share)
 }
 
@@ -236,6 +239,7 @@ po_s_eval <- function(S, d, prm, sched, ctx, no_offer = FALSE, need_P = TRUE, ne
   if (esi) {
     AqE <- po$rows$avail & sA[, "ESI"] & po_esi_firm_ok(d$NOEMP, prm)
     spq$C[, "ESI"] <- po$q_esi * sp$C[, "ESI"]
+    if (any(d$esi_gain %in% TRUE)) { g <- which(d$esi_gain); spq$C[g, "ESI"] <- cm_esi_cost_single(d, prm, po$q_esi)[g] }
   }
   if (cv) {
     state <- eo_log_s_state(S, d, prm, sp, Sh, sA)
@@ -331,7 +335,7 @@ po_f_eval <- function(F, fam, prm, sched, ctx, dropped = character(0), need_P = 
     ng_members <- F$tc$N$MKT + F$tc$N$OFF
     fpu <- fpq; dmat <- po$delta * ng_members
     if (esi) {                                     # employer arm: public variants of the employer columns at eligible firms
-      ek <- po_esi_fam_ok(F, fam, prm); ce <- po_esi_fam_cols(fp$C, A, ek, po$q_esi)
+      ek <- po_esi_fam_ok(F, fam, prm); ce <- po_esi_fam_cols(fp$C, A, ek, po$q_esi, fam$hiu, prm)
       for (k in dropped) ce$A[, intersect(eo_alts_offer[[k]], PO_FESI)] <- FALSE
       fpu$C[, PO_FESI] <- ce$C; Aq[, PO_FESI] <- ce$A; dmat[, PO_FESI] <- po$delta * F$tc$N$ESI[, PO_FESI] * ce$share[, PO_FESI]   # share: 1/2 where one of two workers can get the public plan
     }
@@ -402,7 +406,7 @@ po_eval_mix <- function(S, F, prm, sched, phi, L_po = NULL, V0 = NULL, dv = NULL
   rawC <- c(pri = sum(sw * sCp) + sum(fw * fCp), pub = sum(sw * sCq) + sum(fw * fCq))               # raw claims by plan (no m)
   rawP <- c(pri = sum(sw * wpri * s1$sp$gross1) + sum(fw * fwpri * fp1$gross1), pub = sum(sw * wpub * s1$sp$gross1) + sum(fw * fwpub * fp1$gross1))   # at factor 1
   out <- list(sP = sP, fP = fP, sp = s1$sp, fp = fp1, R = claims / prem1, claims = claims, prem1 = prem1,
-              s_enr = cm_enrollment(d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc))
+              s_enr = cm_enrollment(d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc), offer1_lost = d1)
   out$po <- list(claims_priv = claims_priv, wpri = wpri, wpub = wpub, fwpri = fwpri, fwpub = fwpub, sCp = sCp, sCq = sCq, fCp = fCp, fCq = fCq,
                  fv = ctx$fv, fpo = ctx$fpo, L_po = ctx$L_po, bench = ctx$bench, bench_ratio = ctx$x, gross_po = s1$gross_po, net_po = s1$net_po,
                  Cq = s1$Cq, fpq = fpq1, rawC = rawC, rawP = rawP, m = m, q = po$q, r = po$r, Pi = ifelse(sP[, PO_NG] > 0, wpub / pmax(sP[, PO_NG], 1e-300), 0))

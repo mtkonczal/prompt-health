@@ -95,7 +95,7 @@ show <- function(which, title) {
   for (i in seq_len(nrow(d))) cat(sprintf("  %-8s %7s  %s\n", d$state[i], mb(d$bytes[i]), d$what[i]))
 }
 
-steps <- c("base_file/run_base_file.R", "base_file/run_reweight.R", "base_file/run_marketplace_adjust.R", "base_file/build_v5.R", "base_file/build_v6.R",
+steps <- c("base_file/run_base_file.R", "base_file/build_v5.R", "base_file/build_v6.R",
            "choice_model/data_build/assign_rating_areas.R", "choice_model/data_build/build_synthetic_firms.R")
 packages <- list(small = c("data.table", "Matrix"), census = "data.table",
                  rebuild = c("data.table", "Matrix", "dplyr", "readr", "tidyr", "purrr", "tibble", "haven", "readxl", "MASS", "nnet", "xml2", "rvest", "pdftools"))
@@ -129,7 +129,7 @@ if (any(d$state == "wrong")) stop(paste(vapply(which(d$state == "wrong"), functi
 
 cat("\n", if (nrow(todo)) sprintf("To %s: %d files, %s.", if (length(from)) paste("copy from", from) else "download", nrow(todo), mb(sum(todo$bytes))) else "Every file is already here.", "\n", sep = "")
 if (nrow(todo)) cat(paste0("  ", todo$what, " (", todo$publisher, ")", collapse = "\n"), "\n", sep = "")
-cat(if (set == "small") "Scoring one policy then takes 2 to 5 minutes and 5 to 7 GB of memory.\n" else if (set == "census") "Space on disk: about 450 MB.\n" else
+cat(if (set == "small") "Scoring one policy then takes 3 to 7 minutes and about 8 GB of memory.\n" else if (set == "census") "Space on disk: about 450 MB.\n" else
   "Space on disk: about 5 GB, including Python and PolicyEngine. The build takes about half an hour on a recent laptop, mostly PolicyEngine, and about 5 GB of memory.\n")
 if (!"--yes" %in% args && (nrow(todo) || building)) {
   cat("Go ahead? [y/N] "); a <- readLines(file("stdin"), 1L)

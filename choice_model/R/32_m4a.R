@@ -202,9 +202,9 @@ m4a_medicaid_basis <- function(bc, x, y, cfg = m4a_config(), reprice = TRUE, mlt
 M4A_CH <- c("PUB", "EF1", "EF2", "S1", "S2", "S12")
 # pref: value of the public plan, in the model's calibrated units, between the household's own Marketplace value (0) and employer value (1); 2 is the mirror case, as far
 # above the employer value as the Marketplace value is below. bump: a constant added per person (tests only). extra: premium added for dental, vision and hearing. claims: claims share of the employer
-# premium (1 - l_priv of the public option). min_share: employer's least share. small_pays: firms under 100 workers also send a contribution. actual: today's share if higher. plus_one: premium for a worker and one other person as a share of the family premium (1 = the
-# model's two tiers). strip: take the nursing-home part out of employer-plan spending too (off only to reproduce the locked model).
-m4a_choice_config <- function(pref = 1, bump = 0, reprice = TRUE, extra = 0.06, claims = 0.83, min_share = 0.70, small_pays = FALSE, actual = FALSE, second_single = TRUE, plus_one = 1, strip = TRUE)
+# premium (1 - l_priv of the public option). min_share: employer's least share. small_pays: firms under 100 workers also send a contribution. actual: today's share if higher. plus_one: price of a two-person plan as a share of the family price, for the premium and the
+# worker's part alike. NULL = the model's own two-person prices (prm$esi_ee1_prem_ratio and prm$esi_ee1_contrib_ratio); 1 = the family price. strip: take the nursing-home part out of employer-plan spending too (off only to reproduce the locked model).
+m4a_choice_config <- function(pref = 1, bump = 0, reprice = TRUE, extra = 0.06, claims = 0.83, min_share = 0.70, small_pays = FALSE, actual = FALSE, second_single = TRUE, plus_one = NULL, strip = TRUE)
   list(pref = pref, bump = bump, reprice = reprice, extra = extra, claims = claims, min_share = min_share, small_pays = small_pays, actual = actual, second_single = second_single, plus_one = plus_one, strip = strip)
 
 # Spending state of every family draw (Sp holds hs_spend_g exactly; same rule as mbi_fam_setup()).
@@ -241,13 +241,20 @@ m4a_choice_setup <- function(bc, Z, cfg) {
        fE = fE, fM = fM, sE = sE, sM = sM, A = A, on_esi = on_esi, nE = nE, nP = nP, alpha = alpha, small1 = small(hu$pid1), small2 = small(hu$pid2), small_s = small(sd$pid), esi_plan = bc$plans[plan == "ESI"], esi_w = esi_w)
 }
 
-# Employer plan prices, worker costs and contributions under a set of choice assumptions.
+# Two-person price as a share of the family price: whole premium and worker's part.
+m4a_two <- function(prm, ch) if (!is.null(ch$plus_one)) c(tot = ch$plus_one, ee = ch$plus_one) else if (isTRUE(prm$esi_ee1_tier)) c(tot = prm$esi_ee1_prem_ratio, ee = prm$esi_ee1_contrib_ratio) else c(tot = 1, ee = 1)
+# Price of offer k's plan with n people on it, from today's prices on the family table. item: "tot" (whole premium) or "ee" (worker's part). Same tiers as cm_esi_by_lives().
+m4a_price <- function(hu, item, k, n, two) { n <- rep_len(n, nrow(hu)); z <- function(v) ifelse(is.na(v), 0, v); f <- z(hu[[paste0("esi_", item, "_f", k)]]); ifelse(n >= 3, f, ifelse(n == 2, f * two[[item]], z(hu[[paste0("esi_", item, "_s", k)]]))) }
+
+# Employer plan prices, worker costs and contributions under a set of choice assumptions. What a plan costs depends on everyone on it, people held constant included, as in the
+# main model (fm_esi_costs()). What an employer sends to the public plan depends on who goes there: the worker and the dependents, without a second worker who brings an amount of their own.
 m4a_employer <- function(K, ch) {
   k <- if (ch$reprice) 1 - ch$claims * (1 - K$med_ratio) else 1; kp <- k + ch$extra * k; hu <- K$F$fam$hiu; sd <- K$S$d; prm <- K$prm; z <- function(v) ifelse(is.na(v), 0, v)
   ee <- function(e, t) pmin(z(e) * kp, (1 - ch$min_share) * z(t) * kp); con <- function(e, t, small) ifelse(small & !ch$small_pays, 0, if (ch$actual) pmax(ch$min_share * z(t) * kp, z(t) * kp - z(e) * kp) else ch$min_share * z(t) * kp)
-  p2 <- ifelse(hu$n_mod == 2, ch$plus_one, 1); fz <- function(v) z(v) * p2
-  list(k = k, kp = kp, R = if (ch$reprice) K$med_ratio else 1, s1 = ee(hu$esi_ee_s1, hu$esi_tot_s1) * (1 - z(hu$mtr1)), s2 = ee(hu$esi_ee_s2, hu$esi_tot_s2) * (1 - z(hu$mtr2)), f1 = ee(fz(hu$esi_ee_f1), fz(hu$esi_tot_f1)) * (1 - z(hu$mtr1)), f2 = ee(fz(hu$esi_ee_f2), fz(hu$esi_tot_f2)) * (1 - z(hu$mtr2)),
-       cs1 = con(hu$esi_ee_s1, hu$esi_tot_s1, K$small1), cs2 = con(hu$esi_ee_s2, hu$esi_tot_s2, K$small2), cf1 = con(fz(hu$esi_ee_f1), fz(hu$esi_tot_f1), K$small1), cf2 = con(fz(hu$esi_ee_f2), fz(hu$esi_tot_f2), K$small2),
+  two <- m4a_two(prm, ch); pr <- function(item, k, n) m4a_price(hu, item, k, n, two); all <- hu$n_mod + cm_esi_held(hu); both <- hu$offer1 & hu$offer2; goes <- pmax(hu$n_mod - both, 2); every <- pmax(hu$n_mod - (ch$second_single & both), 2)
+  cost <- function(k, n) ee(pr("ee", k, n), pr("tot", k, n)) * (1 - z(hu[[paste0("mtr", k)]])); send <- function(k, n, small) con(pr("ee", k, n), pr("tot", k, n), small)
+  list(k = k, kp = kp, R = if (ch$reprice) K$med_ratio else 1, s1 = cost(1, cm_esi_self_lives(hu)), s2 = cost(2, 1), f1 = cost(1, all), f2 = cost(2, all),
+       cs1 = send(1, 1, K$small1), cs2 = send(2, 1, K$small2), cf1 = send(1, goes, K$small1), cf2 = send(2, goes, K$small2), ca1 = send(1, every, K$small1), ca2 = send(2, every, K$small2),   # cf: the other worker stays or brings their own; ca: the whole household comes
        single = ee(sd$esi_ee_s, sd$esi_tot_s) * (1 - z(sd$mtr)), cs = con(sd$esi_ee_s, sd$esi_tot_s, K$small_s) * sd$elig_esi)
 }
 
@@ -256,9 +263,8 @@ m4a_employer <- function(K, ch) {
 # who stays on an employer plan brings nothing (sec. 125(c)). So does an imputed offer: it stands for the job of someone held constant, usually a spouse who stays on that plan.
 m4a_contributions <- function(K, E, ch) {
   hu <- K$F$fam$hiu; H <- nrow(hu); o1 <- hu$offer1; o2 <- hu$offer2; dep <- hu$n_mod - o1 - o2 > 0; w1 <- w2 <- matrix(0, H, 6, dimnames = list(NULL, M4A_CH))
-  three <- ifelse(o1 & o2 & hu$n_mod == 3, ch$plus_one, 1); E$cf1 <- E$cf1 * three; E$cf2 <- E$cf2 * three                 # two workers and one dependent: whoever takes the dependent covers two people
-  o <- if (ch$second_single) 1 else 0; first <- !o2 | (o1 & E$cf1 + o * E$cs2 >= E$cf2 + o * E$cs1)
-  w1[, "PUB"] <- ifelse(o1, ifelse(dep, ifelse(first, E$cf1, o * E$cs1), E$cs1), 0); w2[, "PUB"] <- ifelse(o2, ifelse(dep, ifelse(first, o * E$cs2, E$cf2), E$cs2), 0)
+  o <- if (ch$second_single) 1 else 0; first <- !o2 | (o1 & E$ca1 + o * E$cs2 >= E$ca2 + o * E$cs1)
+  w1[, "PUB"] <- ifelse(o1, ifelse(dep, ifelse(first, E$ca1, o * E$cs1), E$cs1), 0); w2[, "PUB"] <- ifelse(o2, ifelse(dep, ifelse(first, o * E$cs2, E$ca2), E$cs2), 0)
   w2[, "S1"] <- ifelse(o2, ifelse(dep, E$cf2, E$cs2), 0); w1[, "S2"] <- ifelse(o1, ifelse(dep, E$cf1, E$cs1), 0); w1[hu$offer_imputed %in% TRUE, ] <- 0
   list(w1 = w1, w2 = w2)
 }
@@ -268,7 +274,7 @@ m4a_choice_base <- function(K, ch, cfg) {
   prm <- K$prm; F <- K$F; fam <- F$fam; mem <- fam$mem; hu <- fam$hiu; h <- mem$h; E <- m4a_employer(K, ch); pl <- data.table::copy(K$esi_plan); pl[, `:=`(D = D * E$R, M = M * E$R)]     # deductible and limit fall with prices, so the plan stays as generous
   fam2 <- fam; if (ch$reprice) fam2$Sp <- fam$Sp * K$Rf else if (ch$strip) fam2$Sp <- fam$Sp * K$Rf1; costs <- lapply(stats::setNames(M4A_CH, M4A_CH), function(a) { e <- K$on_esi[, a]; cv <- if (a %in% c("EF1", "EF2")) rep("F", nrow(mem)) else ifelse(e, "S", "X")
     O <- if (any(e)) fm_oop_moments(fam2, cv, pl, prm, pl)$O else 0; if (any(!e)) O <- O + pmin(rowsum(K$Opub * !e, h, reorder = TRUE), K$cap_h); O })
-  C <- cbind(PUB = 0, EF1 = ifelse(hu$n_mod >= 2, E$f1, E$s1), EF2 = ifelse(hu$n_mod >= 2, E$f2, E$s2), S1 = E$s1, S2 = E$s2, S12 = E$s1 + E$s2)
+  C <- cbind(PUB = 0, EF1 = E$f1, EF2 = E$f2, S1 = E$s1, S2 = E$s2, S12 = E$s1 + E$s2)
   fP <- K$fM + ch$pref * (K$fE - K$fM) + ch$bump; sP <- K$sM + ch$pref * (K$sE - K$sM) + ch$bump
   shift <- K$nE * ifelse(is.na(K$fE), 0, K$fE) + ifelse(K$nP > 0, K$nP * ifelse(is.na(fP), 0, fP), 0)
   sd <- K$S$d; Ss <- K$S$sg$S; Rs <- if (ch$reprice) K$ratio[K$js, ] else if (ch$strip) K$all_in[K$js, ] else 1; Oe <- oop(Ss * Rs, D = pl$D, c0 = 1, c1 = pl$c1, M = pl$M); Op <- pmin(Ss * K$pubshare[K$js, ], cfg$cap[["person"]] * K$ramp[K$js]) * !K$free[K$js]
@@ -302,8 +308,8 @@ m4a_choice_state <- function(K, Z, B, combos, Q) {
 }
 
 m4a_choice_solve <- function(K, Z, ch, cfg, start = c(child = 4000, adult = 10000), tol = 0.01, tol_p = 1e-5, maxit = 60L) {
-  B <- m4a_choice_base(K, ch, cfg); if (!is.null(K$ext)) B$E$cs <- B$E$cs + K$ext[K$js]; combos <- m4a_choice_combos(K, Z, B$con); rate <- start; asked <- NULL; old <- NULL   # settled = the full premium within tol dollars and every household's choice probabilities within tol_p
-  for (it in seq_len(maxit)) { Q <- m4a_choice_probs(K, Z, B, combos, rate, cfg, asked); Z3 <- m4a_choice_state(K, Z, B, combos, Q); r <- m4a_plan(Z3, cfg); gap <- max(abs(r$rate - rate)); gp <- if (is.null(old)) Inf else max(abs(Q$fQ - old$fQ), abs(Q$sQ - old$sQ)); old <- Q; rate <- r$rate; asked <- r$asked; if (gap < tol && gp < tol_p) break }
+  B <- m4a_choice_base(K, ch, cfg); if (!is.null(K$ext)) B$E$cs <- B$E$cs + K$ext[K$js]; combos <- m4a_choice_combos(K, Z, B$con); rate <- start; asked <- NULL; old <- NULL   # settled = the full premium within tol dollars, and either every household's choice probabilities within tol_p or fewer than one person still moving in all (two units on one tax return can take hundreds of rounds to settle who pays what)
+  for (it in seq_len(maxit)) { Q <- m4a_choice_probs(K, Z, B, combos, rate, cfg, asked); Z3 <- m4a_choice_state(K, Z, B, combos, Q); r <- m4a_plan(Z3, cfg); gap <- max(abs(r$rate - rate)); gp <- if (is.null(old)) Inf else max(abs(Q$fQ - old$fQ), abs(Q$sQ - old$sQ)); if (!is.null(old) && sum(K$F$fam$hiu$W * rowSums(abs(Q$fQ - old$fQ))) + sum(K$S$d$wgt * rowSums(abs(Q$sQ - old$sQ))) < 1) gp <- 0; old <- Q; rate <- r$rate; asked <- r$asked; if (gap < tol && gp < tol_p) break }
   if (gap >= tol || gp >= tol_p) stop(sprintf("m4a_choice_solve: didn't settle (full premium gap $%.3f, probability gap %.1e).", gap, gp), call. = FALSE)
   list(r = r, Z = Z3, Q = Q, B = B, rate = rate, asked = asked, iterations = it)
 }
@@ -380,10 +386,11 @@ m4a_policyholder <- function(p) { own <- p$pid[p$cov_esi_own %in% 1]; hit <- fun
 
 # Employer plan premiums by worker in the solved state: total premium (tot), worker share (ee) and contributions sent to the public plan (sent). $ per worker, 2026.
 m4a_worker_spend <- function(K, s, ch) {
-  z <- function(v) ifelse(is.na(v), 0, v); hu <- K$F$fam$hiu; sd <- K$S$d; kp <- s$B$E$kp; cut <- function(e, t) pmin(z(e) * kp, (1 - ch$min_share) * z(t) * kp); p2 <- ifelse(hu$n_mod == 2, ch$plus_one, 1); fam <- hu$n_mod >= 2; q <- s$Q$fQ; real <- !(hu$offer_imputed %in% TRUE)
-  one <- function(k, pid, qf, qs, W, on) { t1 <- z(hu[[paste0("esi_tot_s", k)]]); e1 <- hu[[paste0("esi_ee_s", k)]]; t2 <- ifelse(fam, z(hu[[paste0("esi_tot_f", k)]]) * p2, t1); e2 <- ifelse(fam, z(hu[[paste0("esi_ee_f", k)]]) * p2, e1)
-    data.table::data.table(pid = pid, tot = (qf * t2 + qs * t1) * kp, ee = qf * cut(e2, t2) + qs * cut(e1, t1), sent = rowSums(q * W))[on] }
+  z <- function(v) ifelse(is.na(v), 0, v); hu <- K$F$fam$hiu; sd <- K$S$d; kp <- s$B$E$kp; cut <- function(e, t) pmin(z(e) * kp, (1 - ch$min_share) * z(t) * kp); two <- m4a_two(K$prm, ch); all <- hu$n_mod + cm_esi_held(hu); q <- s$Q$fQ; real <- !(hu$offer_imputed %in% TRUE)
+  one <- function(k, pid, qf, qs, W, on, n1 = 1, stay = 0) { pr <- function(item, n) m4a_price(hu, item, k, n, two); t1 <- pr("tot", n1); e1 <- pr("ee", n1); t2 <- pr("tot", all); e2 <- pr("ee", all); t0 <- pr("tot", pmax(cm_esi_held(hu), 1)); e0 <- pr("ee", pmax(cm_esi_held(hu), 1))
+    data.table::data.table(pid = pid, tot = (qf * t2 + qs * t1 + stay * t0) * kp, ee = qf * cut(e2, t2) + qs * cut(e1, t1) + stay * cut(e0, t0), sent = rowSums(q * W))[on] }
   a <- rbind(one(1, hu$pid1, q[, "EF1"], q[, "S1"] + q[, "S12"], s$B$con$w1, hu$offer1 & real), one(2, hu$pid2, q[, "EF2"], q[, "S2"] + q[, "S12"], s$B$con$w2, hu$offer2),
+             one(1, hu$held_pid1, q[, "EF1"], q[, "S1"] + q[, "S12"], s$B$con$w1, hu$offer1 & cm_held_holder(hu), cm_esi_self_lives(hu), pmax(1 - q[, "EF1"] - q[, "S1"] - q[, "S12"], 0)),   # someone held constant keeps the plan whoever here joins it
              data.table::data.table(pid = sd$pid, tot = s$Q$sQ[, "ESI"] * z(sd$esi_tot_s) * kp, ee = s$Q$sQ[, "ESI"] * cut(sd$esi_ee_s, sd$esi_tot_s), sent = s$Q$sQ[, "PUB"] * s$B$E$cs)[sd$elig_esi])
   if (anyDuplicated(a$pid)) stop("m4a_worker_spend: a worker appears twice.", call. = FALSE); a
 }
@@ -393,8 +400,9 @@ m4a_worker_spend <- function(K, s, ch) {
 m4a_after_drop <- function(bc, x, y, cfg, drop, large, w, holder, ext = NULL) {
   y2 <- data.table::copy(y); mv <- which(y2$held & y2$ESI > 0 & holder$job[match(y2$pid, holder$pid)] %in% drop); y2[mv, `:=`(PUB = PUB + ESI, ESI = 0)]
   Z <- m4a_setup2(bc, x, y2); K <- m4a_choice_setup(bc, Z, cfg); hu <- data.table::copy(K$F$fam$hiu); sm <- function(pid, old) ifelse(pid %in% w$pid, !(pid %in% large), old); K$small1 <- sm(hu$pid1, K$small1); K$small2 <- sm(hu$pid2, K$small2); K$small_s <- sm(K$S$d$pid, K$small_s)
-  src <- ifelse(hu$offer_imputed %in% TRUE, holder$job[match(K$F$fam$mem$pid[match(seq_len(nrow(hu)), K$F$fam$mem$h)], holder$pid)], hu$pid1); d1 <- hu$offer1 & src %in% drop; d2 <- hu$offer2 & hu$pid2 %in% drop      # an imputed offer ends with the job it stands for
-  K$A[d1, c("EF1", "S1", "S12")] <- FALSE; K$A[d2, c("EF2", "S2", "S12")] <- FALSE; hu[d1, offer1 := FALSE]; hu[d2, offer2 := FALSE]; K$F$fam$hiu <- hu
+  src <- ifelse(cm_held_holder(hu), hu$held_pid1, ifelse(hu$offer_imputed %in% TRUE, holder$job[match(K$F$fam$mem$pid[match(seq_len(nrow(hu)), K$F$fam$mem$h)], holder$pid)], hu$pid1)); d1 <- hu$offer1 & src %in% drop; d2 <- hu$offer2 & hu$pid2 %in% drop      # an imputed offer ends with the job it stands for
+  K$A[d1, c("EF1", "S1", "S12")] <- FALSE; K$A[d2, c("EF2", "S2", "S12")] <- FALSE; hu[d1, offer1 := FALSE]; hu[d2, offer2 := FALSE]; hc <- bc$F$fam$held_constant; hc <- hc[holder$job[match(pid, holder$pid)] %in% drop & ((cov_esi_adj == 1 & !(NOW_OWNGRP %in% 1) & !(cov_esi_out %in% 1)) | pid %in% hu$held_pid1), .N, by = hiu_id]; gone_h <- hc$N[match(hu$hiu_id, hc$hiu_id)]; hu[, n_hc_on_plan := pmax(n_hc_on_plan - ifelse(is.na(gone_h), 0, gone_h), 0)]   # they no longer count toward the price of a plan still offered
+  K$F$fam$hiu <- hu
   # A worker who loses an offer can still be covered on the spouse's: with one offer left, "only the offer holder" is the single plan and everyone else is on the public plan.
   sd <- data.table::copy(K$S$d); sd[pid %in% drop, elig_esi := FALSE]; K$S$d <- sd; if (!is.null(ext)) { K$ext <- ext[match(Z$d$pid, ext$pid)]$amount; K$ext[is.na(K$ext)] <- 0 }
   # Some of the people moved have someone else at home who still has an offer. They might have joined that plan, which isn't modeled; the count is reported.
@@ -402,10 +410,17 @@ m4a_after_drop <- function(bc, x, y, cfg, drop, large, w, holder, ext = NULL) {
   list(Z = Z, K = K, y = y2, moved_held = y$pid[mv], moved_alt_m = sum(y$ESI[alt]) / 1e6)
 }
 
+# Workers the choice model doesn't cover (held constant, 65 and over): KFF averages by firm size in 2026 dollars, with the same two-person ratios as everyone else.
+# lives: how many people in the household get coverage from this worker's job (missing or one with a family plan = family price).
+m4a_outside <- function(w, ch, prm) {
+  m <- cm_esi_means(cm_esi_kff_table(prm)); two <- m4a_two(prm, ch); g <- prm$esi_contrib_growth_2026; g <- if (is.null(g)) c(single = prm$esi_prem_growth_2026, family = prm$esi_prem_growth_2026) else g
+  at <- function(tr, v) m[tier == tr][[v]][match(ifelse(w$grp == 1, "Small", "Large"), m[tier == tr]$firm_class)] * (if (v == "total") prm$esi_prem_growth_2026 else g[[tr]]); pair <- if (is.null(w$lives)) FALSE else w$lives %in% 2; fam <- w$fam %in% TRUE
+  data.table::data.table(tot = ifelse(fam, at("family", "total") * ifelse(pair, two[["tot"]], 1), at("single", "total")), ee = ifelse(fam, at("family", "worker") * ifelse(pair, two[["ee"]], 1), at("single", "worker")))
+}
+
 # Worker-level spending on coverage: today (before) and in the solved state. $ per worker, 2026. Includes people the model holds constant and workers 65 and over, at KFF averages.
 m4a_firm_spend <- function(w, st, s, ch, prm, drop) {
-  kp <- s$B$E$kp; a <- m4a_worker_spend(st$K, s, ch); u <- data.table::copy(w)[, .(pid, grp, cov, own, fam, pay)]; j <- match(u$pid, a$pid); m <- cm_esi_means(cm_esi_kff_table(prm)); val <- function(tr, v) m[tier == tr][[v]][match(ifelse(u$grp == 1, "Small", "Large"), m[tier == tr]$firm_class)] * prm$esi_prem_growth_2026
-  tot <- ifelse(u$fam %in% TRUE, val("family", "total"), val("single", "total")); ee <- ifelse(u$fam %in% TRUE, val("family", "worker"), val("single", "worker"))
+  kp <- s$B$E$kp; a <- m4a_worker_spend(st$K, s, ch); u <- data.table::copy(w)[, .(pid, grp, cov, own, fam, pay)]; j <- match(u$pid, a$pid); o <- m4a_outside(w, ch, prm); tot <- o$tot; ee <- o$ee
   on <- s$Z$d$PUB / s$Z$d$w; on <- on[match(u$pid, s$Z$d$pid)]; on[is.na(on)] <- 0; ex <- if (is.null(st$K$ext)) 0 else { e <- st$K$ext[match(u$pid, st$Z$d$pid)]; ifelse(is.na(e), 0, e) * on }
   held <- is.na(j) & u$cov & !(u$pid %in% drop); z <- function(v) ifelse(is.na(v), 0, v)
   u[, `:=`(prem = z(a$tot[j]) + ifelse(held, tot * kp, 0), ee = z(a$ee[j]) + ifelse(held, pmin(ee, (1 - ch$min_share) * tot) * kp, 0), sent = z(a$sent[j]) + ex)][, employer := prem - ee + sent][]
@@ -413,12 +428,13 @@ m4a_firm_spend <- function(w, st, s, ch, prm, drop) {
 
 # Premiums today by worker, from the locked model's baseline choices, in the same units as m4a_firm_spend(): total employer plan premium and the worker's share.
 m4a_spend_today <- function(w, K0, bc, ch, prm) {
-  hu <- bc$F$fam$hiu; q <- bc$base_eval$fP; g <- function(k) rowSums(q[, intersect(k, colnames(q)), drop = FALSE]); z <- function(v) ifelse(is.na(v), 0, v); p2 <- ifelse(hu$n_mod == 2, ch$plus_one, 1); fam <- hu$n_mod >= 2; real <- !(hu$offer_imputed %in% TRUE); sd <- bc$S$d
-  one <- function(k, on) { v <- function(item) { a1 <- z(hu[[paste0("esi_", item, "_s", k)]]); a2 <- z(hu[[paste0("esi_", item, "_f", k)]]); full <- ifelse(fam, a2 * p2, a1); part <- ifelse(hu$n_off >= 2, a2 * ifelse(hu$n_off == 2, ch$plus_one, 1), a1)   # part: some members have Medicaid, so the plan covers n_off people
-      g(paste0(c("EF", "ECD"), k)) * full + g(paste0("EPO", k)) * part + g(c(paste0("S", k), paste0("SPO", k), paste0("SM", k, c("B", "S", "G")), "S12", "SPO12")) * a1 }
-    data.table::data.table(pid = hu[[paste0("pid", k)]], tot = v("tot"), ee = v("ee"))[on] }
-  a <- rbind(one(1, hu$offer1 & real), one(2, hu$offer2), data.table::data.table(pid = sd$pid, tot = bc$base_eval$sP[, "ESI"] * z(sd$esi_tot_s), ee = bc$base_eval$sP[, "ESI"] * z(sd$esi_ee_s))[sd$elig_esi]); m <- cm_esi_means(cm_esi_kff_table(prm)); val <- function(tr, k) m[tier == tr][[k]][match(ifelse(w$grp == 1, "Small", "Large"), m[tier == tr]$firm_class)] * prm$esi_prem_growth_2026
-  j <- match(w$pid, a$pid); pick <- function(k, col) ifelse(is.na(j), ifelse(w$cov, ifelse(w$fam %in% TRUE, val("family", k), val("single", k)), 0), a[[col]][j]); data.table::data.table(tot = pick("total", "tot"), ee = pick("worker", "ee"))
+  hu <- bc$F$fam$hiu; q <- bc$base_eval$fP; g <- function(k) rowSums(q[, intersect(k, colnames(q)), drop = FALSE]); z <- function(v) ifelse(is.na(v), 0, v); two <- m4a_two(prm, ch); held <- cm_esi_held(hu); real <- !(hu$offer_imputed %in% TRUE); sd <- bc$S$d
+  one <- function(k, on, pid = hu[[paste0("pid", k)]], keeps = FALSE) { v <- function(item) { pr <- function(n) m4a_price(hu, item, k, n, two); a1 <- pr(if (k == 1) cm_esi_self_lives(hu) else 1); full <- pr(hu$n_mod + held); part <- pr(hu$n_off + held)   # part: some members have Medicaid, so the plan covers n_off people
+      g(paste0(c("EF", "ECD"), k)) * full + g(paste0("EPO", k)) * part + g(c(paste0("S", k), paste0("SPO", k), paste0("SM", k, c("B", "S", "G")), "S12", "SPO12")) * a1 +
+        (if (keeps) pmax(1 - g(c(paste0(c("EF", "ECD", "EPO", "S", "SPO"), k), paste0("SM", k, c("B", "S", "G")), "S12", "SPO12")), 0) * pr(pmax(held, 1)) else 0) }   # keeps: a holder held constant has the plan whoever here joins it
+    data.table::data.table(pid = pid, tot = v("tot"), ee = v("ee"))[on] }
+  a <- rbind(one(1, hu$offer1 & real), one(2, hu$offer2), one(1, hu$offer1 & cm_held_holder(hu), hu$held_pid1, TRUE), data.table::data.table(pid = sd$pid, tot = bc$base_eval$sP[, "ESI"] * z(sd$esi_tot_s), ee = bc$base_eval$sP[, "ESI"] * z(sd$esi_ee_s))[sd$elig_esi]); o <- m4a_outside(w, ch, prm)
+  j <- match(w$pid, a$pid); pick <- function(col) ifelse(is.na(j), ifelse(w$cov, o[[col]], 0), a[[col]][j]); data.table::data.table(tot = pick("tot"), ee = pick("ee"))
 }
 
 # Which workers' firms stop offering. need: least saving, as a share of what the firm spends on coverage. small_drop: whether small firms follow the same rule (they pay nothing if they stop).
@@ -428,9 +444,10 @@ m4a_drop_rule <- function(w, f, cost, need, rate = 0.08, public_drop = FALSE) {
 
 # Federal income and payroll tax, both sides, on compensation that moves between untaxed coverage and wages. er: what the employer stops spending (negative = spends more), with total
 # compensation fixed; ee: pretax worker premiums that end. One signed change in wages against one Social Security cap. Same rates and rule as ledger_esi_tax_prorated() in the locked ledger.
-m4a_wage_tax <- function(er, ee, mtr, wages) {
+# ended: the worker's plan is dropped, so its whole cost, both shares, becomes pay with the employer's total cost fixed (dr in ledger_esi_tax_prorated()).
+m4a_wage_tax <- function(er, ee, mtr, wages, ended = FALSE) {
   ss <- LEDGER_OASDI_RATE; hi <- LEDGER_HI_RATE; cap <- LEDGER_OASDI_CAP_2026; w0 <- pmax(wages, 0); in_mtr <- ss * pmin(pmax((LEDGER_PE_OASDI_CAP_2025 - w0) / LEDGER_PE_MTR_STEP, 0), 1)
   rate <- ifelse(is.na(mtr), hi, pmin(pmax(mtr, LEDGER_MTR_CLIP[1]), LEDGER_MTR_CLIP[2]) - in_mtr) + hi                          # everything but Social Security
-  a <- pmax(w0 + ee, 0); g <- a * (1 + hi) + ss * pmin(a, cap) + er; top <- cap * (1 + hi + ss); w1 <- pmax(ifelse(g <= top, g / (1 + hi + ss), cap + (g - top) / (1 + hi)), 0)   # wages that keep the employer's total cost fixed
+  a <- pmax(w0 + ee * !ended, 0); er <- er + ee * ended; g <- a * (1 + hi) + ss * pmin(a, cap) + er; top <- cap * (1 + hi + ss); w1 <- pmax(ifelse(g <= top, g / (1 + hi + ss), cap + (g - top) / (1 + hi)), 0)   # wages that keep the employer's total cost fixed
   rate * (w1 - w0) + 2 * ss * (pmin(w1, cap) - pmin(w0, cap))
 }

@@ -169,19 +169,19 @@ mbi_reprice_fam <- function(fp, fam, prm_core, prm) {
   if (!isTRUE(prm$mbi_cobra_retiree)) return(fp)
   hu <- fam$hiu; mem <- fam$mem; fl <- mbi_flags(mem, prm)
   ee <- cm_esi_ee_fam(hu, prm_core)
-  cf <- if (isTRUE(prm_core$esi_ee1_tier)) function(n, k) ifelse(n >= 3, ee[[paste0("f", k)]], ifelse(n == 2, ee[[paste0("f", k)]] * prm_core$esi_ee1_contrib_ratio, ee[[paste0("s", k)]]))
-        else function(n, k) ifelse(n >= 2, ee[[paste0("f", k)]], ee[[paste0("s", k)]])
+  held <- cm_esi_held(hu); cf <- function(n, k) cm_esi_by_lives(n + held, ee[[paste0("s", k)]], ee[[paste0("f", k)]], prm_core)
   C <- fp$C
   for (k in 1:2) {
     pid_k <- hu[[paste0("pid", k)]]; j <- match(pid_k, mem$pid)
     mult <- ifelse(is.na(j), NA_real_, mbi_price_mult(fl$cobra[j], fl$retiree[j], prm))
+    if (k == 1) mult[cm_held_holder(hu)] <- NA   # that plan is held by someone who isn't modeled
     i <- which(!is.na(mult))
     if (!length(i)) next
     mtr <- hu[[paste0("mtr", k)]][i]; m <- mult[i]; Hn <- nrow(hu)
     s_old <- rep_len(ee[[paste0("s", k)]], Hn)[i] * (1 - mtr)
     s_new <- m * mbi_full_prem(1, prm_core)
     f_old <- function(nfull) rep_len(cf(nfull, k), Hn)[i] * (1 - mtr)      # cf on the full HIU vectors, then subset
-    f_new <- function(n) m * mbi_full_prem(n, prm_core)
+    f_new <- function(n) m * mbi_full_prem(n + held[i], prm_core)
     C[i, paste0("EF", k)]  <- C[i, paste0("EF", k)]  - f_old(hu$n_mod) + f_new(hu$n_mod[i])
     C[i, paste0("EPO", k)] <- C[i, paste0("EPO", k)] - f_old(hu$n_off) + f_new(hu$n_off[i])
     C[i, paste0("ECD", k)] <- C[i, paste0("ECD", k)] - f_old(hu$n_mod) + f_new(hu$n_mod[i])
@@ -1282,7 +1282,7 @@ mbi_ptc <- function(B, e, liab) {
 mbi_ledger <- function(B, e, ref) {
   S <- B$S; F <- B$F; pc <- B$base_cal$prm; prm <- B$prm
   liab <- ledger_liability(S, F, isTRUE(pc$ledger_liab_once)); mt <- ledger_mtr(S, F)
-  std <- function(x) list(sP = x$sP[, cm_alts, drop = FALSE], fP = x$fP, fk = NULL)
+  std <- function(x) list(sP = x$sP[, cm_alts, drop = FALSE], fP = x$fP, fk = NULL, offer1_lost = x$dv$d1)
   p1 <- mbi_ptc(B, e, liab); p0 <- mbi_ptc(B, ref, liab)
   per <- ledger_medicaid_per_enrollee()
   age_r <- if (!is.null(pc$ledger_age_19_25_ratio)) pc$ledger_age_19_25_ratio else NA_real_

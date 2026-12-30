@@ -351,6 +351,10 @@ eo_holders <- function(p, S, F, prm) {
   ff <- rbind(f1, f2)
   ff <- cbind(ff, mem[mrow(ff$pid), .(wgt, NOEMP, A_MJIND, WSAL_VAL, GESTFIPS)])
   h <- rbind(sh[, holder := NULL], ff)
+  # An imputed offer is the job of someone held constant where that person is known: their survey weight, firm, industry and pay, not the modeled head's.
+  # h$pid is then that person's too, so the offer is matched to their employer. Rows of the choice tables are found by src and row, not by pid.
+  i <- which(h$src == "f1"); i <- i[cm_held_holder(hu)[h$row[i]]]
+  if (length(i)) { data.table::set(h, i, "pid", hu$held_pid1[h$row[i]]); for (v in c("wgt", "NOEMP", "A_MJIND", "WSAL_VAL")) data.table::set(h, i, v, p[[v]][match(h$pid[i], p$pid)]) }
   if ("PEIO1COW" %in% names(p)) h[, PEIO1COW := p$PEIO1COW[match(pid, p$pid)]]
   if ("PEMLR" %in% names(p)) h[, PEMLR := p$PEMLR[match(pid, p$pid)]]
   h[, raw_noemp_size := eo_raw_noemp_size(NOEMP)]
@@ -723,7 +727,7 @@ eval_both_offers <- function(S, F, prm, sched, phi, V0, dv) {
   claims <- sum(sw * sclaims) + sum(fw * fclaims)
   prem1 <- sum(sw * sP[, ng] * s1$sp$gross1) + sum(fw * fP * fp$gross1)
   out <- list(sP = sP, fP = fP, sp = s1$sp, fp = fp, R = claims / prem1, claims = claims, prem1 = prem1,
-              s_enr = cm_enrollment(S$d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc))
+              s_enr = cm_enrollment(S$d, sP), f_enr = fm_enrollment(F$fam, fP, F$tc), offer1_lost = dv$d1)
   if (mand) out$pen_exp <- list(s = pen_s, f = pen_f, dist = data.table::rbindlist(dist))
   out
 }

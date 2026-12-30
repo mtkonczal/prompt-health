@@ -65,7 +65,7 @@ mem_lo <- data.frame(
   pe_wages = c(50000, 40000), wgt = c(1e6, 1e6), h = c(1L, 1L), pid = 1:2,
   pub = c(FALSE, FALSE), is_o1 = c(TRUE, FALSE), is_o2 = c(FALSE, TRUE), lawful = c(TRUE, TRUE)
 )
-F_lo <- list(fam = list(mem = mem_lo, hiu = data.frame(n_mod = 2L, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
+F_lo <- list(fam = list(mem = mem_lo, hiu = data.frame(n_mod = 2L, n_hc_on_plan = 0, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
 fp_mix <- matrix(0, 1L, length(fm_alts), dimnames = list(NULL, fm_alts))
 fp_mix[, c("UN", "S12", "EF2")] <- c(0.3, 0.4, 0.3)
 ev_lo <- list(sP = cbind(ESI = 0.5, UN = 0.5, MCD = 0), fP = fp_mix)
@@ -82,8 +82,8 @@ ok(st_e3a$tax_parts_B["total", "employer"] < st_leg0$tax_parts_B["total", "emplo
    "E3a vs E3b: holder2_mtr=TRUE shifts EF2 & S12 holder-2 onto 0.15 MTR, matching E3b identically below cap")
 
 # Employee-plus-one tier in the ledger: two people on one employer plan are priced at the couple ratio, not the family premium. Two self-only plans, one covered
-# person and three or more people don't move. The tier that also changes what couples pay when they choose (esi_ee1_tier) stays off.
-ok(isTRUE(cm_params()$ledger_ee1_tier) && identical(cm_params()$esi_ee1_tier, FALSE), "couple tier: on in the ledger, off in the choices, by default")
+# person and three or more people don't move. The same ratio sets what couples pay when they choose (esi_ee1_tier).
+ok(isTRUE(cm_params()$ledger_ee1_tier) && isTRUE(cm_params()$esi_ee1_tier), "couple tier: on in the ledger and in the choices")
 only <- function(a) { e <- ev_lo; e$sP[] <- c(0, 1, 0); e$fP[] <- 0; e$fP[, a] <- 1; e }
 base_at <- function(a, on, FF = F_lo) ledger_esi_tax_state(S_lo, FF, only(a), simple_params(ledger_ee1_tier = on), g26, mt_lo, budget_split = FALSE)
 for (a in c("EF1", "EF2")) { x <- base_at(a, FALSE); y <- base_at(a, TRUE)
@@ -113,7 +113,7 @@ mem_e3 <- data.frame(
   wgt = c(1e6, 1e6), h = c(1L, 1L), pid = 1:2, pub = c(FALSE, FALSE),
   is_o1 = c(TRUE, FALSE), is_o2 = c(FALSE, TRUE), lawful = c(TRUE, TRUE)
 )
-F_e3 <- list(fam = list(mem = mem_e3, hiu = data.frame(n_mod = 2L, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
+F_e3 <- list(fam = list(mem = mem_e3, hiu = data.frame(n_mod = 2L, n_hc_on_plan = 0, W = 2e6, pid1 = 1L, pid2 = 2L), held_constant = held_e3))
 mk_ev <- function(ps, pf) {
   fp <- matrix(0, 1L, length(fm_alts), dimnames = list(NULL, fm_alts))
   fp[, c("UN", "S12")] <- c(1 - pf, pf)
@@ -152,6 +152,29 @@ st_leg <- ledger_esi_tax_state(S_e3, F_e3, es_e3, prm_leg_sp, g26, ledger_mtr(S_
 st_dir <- ledger_esi_state(S_e3, F_e3, es_e3, 0.2545, 0.2545, growth = g26, budget_split = TRUE,
                            wages_s = 180000, wages_h = 180000, prorate = FALSE, holder2_mtr = FALSE)
 ok(identical(st_leg$tax_parts_B, st_dir$tax_parts_B), "E3 legacy: prorate=FALSE & holder2_mtr=FALSE preserves legacy budget_split bit-identically")
+
+# A new plan at the Social Security cap lowers pay below it, so payroll tax is lost; losing the same plan from the lower pay gives it back.
+cap <- LEDGER_OASDI_CAP_2026; pay <- c(50000, cap, cap + 5000, cap + 80000); P <- 20000
+cut <- cm_esi_pt_wage_cut(P, list(esi_passthrough_oasdi_cap = TRUE, esi_passthrough_fica = LEDGER_FICA_RATE), pay)
+g1 <- ledger_esi_tax_prorated(P - 2000, 2000, 0.3, pay, gain = TRUE); g0 <- ledger_esi_tax_prorated(P - 2000, 2000, 0.3, pay)
+ok(near(g1$dr_off, 2 * LEDGER_OASDI_RATE * (pmin(pay, cap) - pmin(pay - cut, cap))) && near(g1$dr_off[c(1, 4)], g0$dr_off[c(1, 4)]) && g0$dr_off[2] == 0 && g1$dr_off[2] > 2000,
+   "a new plan is taxed from the lower pay up, which matters only near the Social Security cap")
+
+# A newly offered second worker is taxed on their own pay, not the first worker's, whichever way the ledger treats second workers.
+F_g <- F_e3; F_g$fam$mem$pe_wages <- c(60000, cap + 3000); F_g$fam$mem$pe_fed_payroll_mtr_wages <- c(0.2, 0.3)
+F_g$fam$hiu <- cbind(F_e3$fam$hiu, gain_wage1 = NA_real_, gain_wage2 = cap + 3000); S_g <- S_e3; S_g$d$wgt <- 0
+for (h2 in c(TRUE, FALSE)) { x <- mk_ev(0, 0); x$fP[] <- 0; x$fP[, "S2"] <- 1
+  two <- ledger_esi_tax_state(S_g, F_g, x, simple_params(ledger_esi_budget_split = TRUE, ledger_oasdi_cap_prorate = TRUE, ledger_holder2_mtr = h2), g26, ledger_mtr(S_g, F_g), budget_split = TRUE)
+  own <- ledger_esi_tax_prorated(er1_26, ee1_26, 0.3, cap + 3000, gain = TRUE); ok(near(two$tax_drop_B[["off_budget"]], own$dr_off / 1e3) && own$dr_off > 0, paste("a new second offer uses that worker's own pay; ledger_holder2_mtr =", h2)) }
+
+# A child on the plan of a parent the model holds constant: when the child leaves, the parent keeps self-only coverage; when the employer drops, nobody does.
+kid_ev <- function(p, lost = 0) { x <- mk_ev(0, 0); x$fP[] <- 0; x$fP[, c("UN", "EF1")] <- c(1 - p, p); x$offer1_lost <- lost; x }
+F_kid <- F_e3; F_kid$fam$mem <- mem_e3[1, ]; F_kid$fam$hiu <- data.frame(n_mod = 1L, n_hc_on_plan = 1, W = 1e6, pid1 = 1L, pid2 = NA_integer_, held_holder1 = TRUE, held_wage1 = 60000, held_mtr1 = 0.3)
+S_no <- S_e3; S_no$d$wgt <- 0
+tk <- function(p, lost = 0) ledger_esi_tax_state(S_no, F_kid, kid_ev(p, lost), prm_e3, g26, ledger_mtr(S_no, F_kid), budget_split = TRUE)
+one <- ledger_esi_tax_prorated(er1_26, ee1_26, 0.3, 60000)
+ok(near(tk(0)$tax_parts_B["total", ], c(one$er_tot, one$ee_tot) / 1e3) && near(sum(abs(tk(0, 1)$tax_parts_B)), 0) && near(tk(0.5, 0.5)$base_B, tk(1)$base_B / 2) && tk(1)$base_B > tk(0)$base_B,
+   "a holder held constant keeps self-only coverage unless the employer drops the plan")
 
 # Tax liability. Unit 100: a single, a two-person family and an ineligible single. Unit 200: one family alone. Unit 300: nobody eligible.
 S <- list(d = data.table(pid = 1:3, tu_id = c(100, 100, 300), pe_fed_income_tax_before_refundable = c(9000, 9000, 600), ptc_base_elig = c(TRUE, FALSE, FALSE)))

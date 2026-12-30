@@ -1,5 +1,7 @@
 # Medicare for America: build plan (draft)
 
+The stage results below are from when each stage was built. The current numbers are in [the result tables](../../results/policies/README.md).
+
 December 23, 2026. Goes with the [spec](medicare_for_america.md). Mike approved the plan on December 23, 2026. No score until the shared checks in the [round plan](../evidence/agreed_plan.md) (step 5) are done.
 
 **What the first score covers:** people under 65, one year, fully phased in, 2026 dollars, locked v0.3.15. Coverage and federal health cost. Not the cost of the bill.

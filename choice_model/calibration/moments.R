@@ -154,7 +154,8 @@ LIT_TEBALDI_S23 <- list(
   )
 )
 
-LIT_EXPECTED_YR_SLOPES <- c(`2014` = 0.01374, `2015` = -0.08503, `2016` = -0.21072, `2017` = 0.04991)
+# A fingerprint of the population file: these change, a little, when it is rebuilt (0.4.4). Before that they were 0.01374, -0.08503, -0.21072, 0.04991.
+LIT_EXPECTED_YR_SLOPES <- c(`2014` = 0.01349, `2015` = -0.08303, `2016` = -0.2106, `2017` = 0.04978)
 
 lit_age_bin <- function(age) {
   out <- rep(NA_integer_, length(age))

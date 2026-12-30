@@ -30,6 +30,17 @@ fm_member_held_constant <- function(m) {
 # only if the head is the one member it covers.
 fm_epo_ok <- function(n_off, holder_pub, imputed = FALSE) (n_off >= 2 & !holder_pub) | (imputed & (n_off >= 2 | holder_pub))
 
+# Uniforms for the spending draws, one row per member and one column per draw. They belong to the person: drawn for everyone in the file in pid
+# order, so a few people entering or leaving families change nobody else's. Each person gets one draw in each of R equal slices of (0, 1), in
+# random order, so their average spending over the draws is close to its true mean and members' draws stay independent of each other.
+fm_spending_u <- function(pid, roster, R) {
+  up <- sort(unique(roster)); k <- match(pid, up); n <- length(pid); stopifnot(!anyNA(k), !anyDuplicated(pid))
+  draw <- function() { x <- matrix(0, n, R); for (r in seq_len(R)) x[, r] <- stats::runif(length(up))[k]; x }
+  a <- draw(); v <- draw()
+  slice <- matrix(0, R, n); slice[order(rep(seq_len(n), each = R), c(t(a)))] <- rep(seq_len(R), n)
+  (t(slice) - 1 + v) / R
+}
+
 build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   p <- data.table::copy(p)
   u_of <- if (!cm_esi_is_flat(prm)) cm_esi_u_of(p$pid, prm$esi_contrib_seed)   # ranks from the FULL person table
@@ -85,10 +96,23 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
   # Observed employer coverage with no head offer (usually a held-constant member's job, such as a spouse's; rarely a child's own job):
   # give the HIU an imputed first offer at the first head's tax rate so the
   # observed choice is in the choice set. Counted and reported.
+  # The tax rate is that member's own when they hold the plan, because the first head modeled here can be a child.
+  hold <- hc[cov_esi_adj == 1 & NOW_OWNGRP == 1][order(hiu_id, -A_AGE, pid)][!duplicated(hiu_id)]
+  hc_mtr <- stats::setNames(pmin(pmax(data.table::fcoalesce(hold$pe_fed_payroll_mtr_wages, 0), 0), 0.5), hold$hiu_id)
   hiu[, offer_imputed := has_esi & !offer1]
-  hiu[offer_imputed == TRUE, `:=`(offer1 = TRUE, mtr1 = head1$mtr[match(h, head1$h)], pid1 = head1$pid[match(h, head1$h)])]
+  hiu[offer_imputed == TRUE, `:=`(offer1 = TRUE, mtr1 = data.table::fcoalesce(hc_mtr[match(hiu_id, names(hc_mtr))], head1$mtr[match(h, head1$h)]), pid1 = head1$pid[match(h, head1$h)])]
+  # Where that member is known, the offer is priced, taxed and tested as their job: firm size, pay, tax rate and tax return are theirs.
+  hh <- match(hiu$hiu_id, hold$hiu_id); yes <- hiu$offer_imputed & !is.na(hh); own <- function(v) ifelse(yes, as.numeric(v)[hh], NA_real_)
+  hiu[, `:=`(held_holder1 = yes, held_pid1 = own(hold$pid), held_noemp1 = own(hold$NOEMP), held_wage1 = own(cm_wages(hold)), held_mtr1 = own(hold$pe_fed_payroll_mtr_wages), held_tu1 = own(hold$tu_id))]
   # T2b (esi_contrib_mode != "flat"): per-offer worker and employer premium from each offer holder's own firm size, single and family tier.
   if (!cm_esi_is_flat(prm)) cm_esi_attach_hiu(hiu, mem, prm, u_of)
+  # Members held constant (a spouse of 65 or older, say) who are on a plan held inside the unit: its dependents, and its holder if the holder is
+  # held constant too. They aren't in mem, but they decide whether the plan covers one, two or more people.
+  on_plan_hc <- hc[(cov_esi_adj == 1 & !(NOW_OWNGRP %in% 1) & !(cov_esi_out %in% 1)) | pid %in% hiu$held_pid1]
+  hiu[, n_hc_on_plan := 0]; hiu[on_plan_hc[, .N, by = hiu_id], on = "hiu_id", n_hc_on_plan := as.numeric(i.N)]
+  mem[, n_held_ret := 0]; mem[on_plan_hc[, .N, by = .(hiu_id, tu_id)], on = .(hiu_id, tu_id), n_held_ret := as.numeric(i.N)]   # those on the member's own return
+  # Workers given an offer they don't have now: their pay, for cm_esi_cost_fam().
+  if (!is.null(gain_pids)) for (k in 1:2) { pid_k <- hiu[[paste0("pid", k)]]; data.table::set(hiu, j = paste0("gain_wage", k), value = ifelse(pid_k %in% gain_pids, cm_wages(mem)[match(pid_k, mem$pid)], NA_real_)) }
   # Which members hold offer 1 and offer 2 (they are the takers in CBO's
   # single-coverage alternatives ESI_S / ESI_Spo).
   mem[, `:=`(is_o1 = pid == hiu$pid1[h] & !is.na(hiu$pid1[h]), is_o2 = pid == hiu$pid2[h] & !is.na(hiu$pid2[h]))]
@@ -108,7 +132,17 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     hiu[, `:=`(fpl_proj_mkt = NA_real_, mkt_sub_adj = FALSE)]
     hiu[pj, on = "h", `:=`(fpl_proj_mkt = i.fpl_proj_mkt, mkt_sub_adj = i.mkt_sub_adj)]
   }
+  # The return behind each of the family's two incomes, so that pay restored to a worker goes on that worker's return only (cm_esi_pt_apply_hiu).
+  tu_of <- function(pids) mem$tu_id[match(pids, mem$pid)]; j <- head1[match(hiu$h, h), .(tu_id, tax_unit_size)]
+  hiu[, `:=`(tu_magi = j$tu_id, tu_proj = j$tu_id, size_proj = j$tax_unit_size, tu_o1 = ifelse(held_holder1, held_tu1, tu_of(pid1)), tu_o2 = tu_of(pid2))]
+  proj_on <- "fpl_proj_mkt" %in% names(mem) && isTRUE(prm$mkt_proj_income) && isTRUE(prm$ptc_reporters_eligible)   # as project_ptc_income()
+  if (proj_on) {
+    pj <- mem[!is.na(fpl_proj_mkt), .(tu = tu_id[which.max(mkt_sub_adj %in% TRUE)], size = tax_unit_size[which.max(mkt_sub_adj %in% TRUE)]), by = h]
+    hiu[pj, on = "h", `:=`(tu_proj = i.tu, size_proj = i.size)]
+  }
   project_ptc_income(hiu, prm)
+  # Where projected income comes from another return than the first head's, its dollars use that return's size, even if the two percentages match.
+  if (proj_on) hiu[!is.na(fpl_proj_mkt) & tu_proj != tu_magi, magi_proj := fpl_proj / 100 * poverty_line(size_proj, GESTFIPS, prm$pov_scale, prm$pov_guideline_year)]
   # Each member's own tax-return income, by the same rule. A family's income above is its first head's return (ledger_bhp_people(), R/18_ledger.R).
   ret <- mem[, intersect(c("lawful_present", "NOW_MRKS", "tax_unit_size", "GESTFIPS", "fpl_proj_mkt", "mkt_sub_adj"), names(mem)), with = FALSE]
   ret[, `:=`(fpl = mem$pe_aca_magi_fpl_pct, magi = mem$pe_aca_magi_2026)]; project_ptc_income(ret, prm)
@@ -163,28 +197,24 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
     old <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
     on.exit(if (is.null(old)) suppressWarnings(rm(".Random.seed", envir = globalenv())) else assign(".Random.seed", old, envir = globalenv()), add = TRUE)   # also after an error
     set.seed(prm$family_seed)
+    U <- fm_spending_u(mem$pid, p$pid, R)
     Sp <- matrix(0, nrow(mem), R)
     for (r in seq_len(R)) {
-      u <- stats::runif(nrow(mem))
-      st <- pmin(rowSums(u > cumP) + 1L, 16L)
+      st <- pmin(rowSums(U[, r] > cumP) + 1L, 16L)
       Sp[, r] <- Sm[cbind(seq_len(nrow(mem)), st)]
     }
   }
 
   # Does a job offer count as affordable for each member on their own return? An offer reaches the holder and the people on the holder's return.
-  ee <- cm_esi_ee_fam(hiu, prm); cut <- prm$affordability_pct / 100 * pmax(mem$magi_ret, 0); ok1 <- numeric(nrow(mem)) > 0
+  ee <- cm_esi_ee_fam(hiu, prm); lives_ret <- pmax(mem[, n := .N, by = .(h, tu_id)]$n + mem$n_held_ret, 2); mem[, n := NULL]; hh1 <- cm_held_holder(hiu)
+  cut <- prm$affordability_pct / 100 * pmax(mem$magi_ret, 0); ok1 <- numeric(nrow(mem)) > 0
   for (k in 1:2) {
     offer <- hiu[[paste0("offer", k)]] & !(k == 1 & isFALSE(prm$fam_imputed_offer_real) & hiu$offer_imputed %in% TRUE); holder <- mem$tu_id[match(hiu[[paste0("pid", k)]], mem$pid)]
+    if (k == 1) holder <- ifelse(hh1, hiu$held_tu1, holder)
     s_k <- rep_len(ee[[paste0("s", k)]], nrow(hiu)); f_k <- rep_len(ee[[paste0("f", k)]], nrow(hiu))
-    ok1 <- ok1 | (offer[mem$h] & holder[mem$h] == mem$tu_id & (f_k[mem$h] <= cut | (mem[[paste0("is_o", k)]] & s_k[mem$h] <= cut)))
+    ok1 <- ok1 | (offer[mem$h] & holder[mem$h] == mem$tu_id & (cm_esi_by_lives(lives_ret, NA_real_, f_k[mem$h], prm) <= cut | (mem[[paste0("is_o", k)]] & !(k == 1 & hh1[mem$h]) & s_k[mem$h] <= cut)))
   }
   mem[, job_ok_ret := ok1 %in% TRUE]
-
-  # Members held constant (a spouse of 65 or older, say) who are covered as dependents on a plan held inside the unit. They aren't in mem, but
-  # they make the policyholder's plan a family plan (cm_esi_pt_hiu_w(), R/18_esi_contrib.R).
-  hiu[, n_hc_esi_dep := 0]
-  dep <- hc[cov_esi_adj == 1 & !(NOW_OWNGRP %in% 1) & !(cov_esi_out %in% 1), .N, by = hiu_id]
-  hiu[dep, on = "hiu_id", n_hc_esi_dep := as.numeric(i.N)]
 
   if (!is.null(prm$mandate)) mand_attach_families(hiu, mem, prm$mandate, mand_shared_returns(p))   # individual mandate (R/31_mandate.R); NULL = off
 
@@ -199,13 +229,16 @@ build_families <- function(p, prm, Sp = NULL, gain_pids = NULL) {
 fm_ptc_eligibility <- function(hiu, mem, prm) {
   cut <- prm$affordability_pct / 100 * pmax(hiu$magi_proj, 0)
   o1 <- if (isFALSE(prm$fam_imputed_offer_real)) hiu$offer1 & !(hiu$offer_imputed %in% TRUE) else hiu$offer1   # an imputed offer bars no one
+  # Covering the family costs the two-person or the family contribution, by how many people the plan would cover.
+  ee <- cm_esi_ee_fam(hiu, prm); lives <- pmax(hiu$n_mod + cm_esi_held(hiu), 2)
+  fam1 <- cm_esi_by_lives(lives, NA_real_, ee$f1, prm); fam2 <- cm_esi_by_lives(lives, NA_real_, ee$f2, prm)
   if (cm_esi_is_flat(prm)) {
-    hiu[, `:=`(affordable_family = (o1 | offer2) & prm$esi_ee_contrib_family <= cut,
+    hiu[, `:=`(affordable_family = (o1 & fam1 <= cut) | (offer2 & fam2 <= cut),
                self_aff1 = o1 & prm$esi_ee_contrib_single <= cut,
                self_aff2 = offer2 & prm$esi_ee_contrib_single <= cut)]
   } else {
     # each offer is tested on ITS holder's own firm-size contribution (offer 1 and offer 2 can be at different firms).
-    hiu[, `:=`(affordable_family = (o1 & esi_ee_f1 <= cut) | (offer2 & esi_ee_f2 <= cut),
+    hiu[, `:=`(affordable_family = (o1 & fam1 <= cut) | (offer2 & fam2 <= cut),
                self_aff1 = o1 & esi_ee_s1 <= cut,
                self_aff2 = offer2 & esi_ee_s2 <= cut)]
   }
@@ -223,7 +256,7 @@ fm_ptc_eligibility <- function(hiu, mem, prm) {
   rep_ok <- if (identical(prm$family_glitch, "2")) rep(FALSE, nrow(hiu)) else hiu$ptc_reporter
   mem[, ptc_elig_m := on_plan & !ptc_barred & (rep_ok[h] |
                                   (hiu$fpl_proj[h] >= 100 & !hiu$affordable_family[h] &
-                                     !(is_o1 & hiu$self_aff1[h]) & !(is_o2 & hiu$self_aff2[h])))]
+                                     !(is_o1 & (hiu$self_aff1 & !cm_held_holder(hiu))[h]) & !(is_o2 & hiu$self_aff2[h])))]
   stopifnot(identical(hiu$h, unique(mem$h)))
   hiu[, `:=`(n_ptc_elig = mem[, sum(ptc_elig_m), by = h]$V1, rate_elig = mem[, sum(rate_w * ptc_elig_m), by = h]$V1)]
   hiu[, ptc_base_elig := n_ptc_elig > 0]

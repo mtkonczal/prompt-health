@@ -78,7 +78,7 @@
 # =============================================================================
 
 wealth_cpi_factor <- function(root) {
-  f <- Sys.glob(file.path(root, "data/raw/bls_cpiu_*/cuur0000sa0_2021_2026.csv"))[1]
+  f <- latest_raw(root, "data/raw/bls_cpiu_*/cuur0000sa0_2021_2026.csv")
   x <- data.table::fread(f)[period == "M13"]
   as.numeric(x[year == 2025, value]) / as.numeric(x[year == 2022, value])
 }
@@ -103,7 +103,7 @@ wealth_design <- function(d, knots = NULL) {
 }
 
 wealth_scf_donors <- function(root) {
-  f <- Sys.glob(file.path(root, "data/raw/scf_2022_*/rscfp2022.dta"))[1]
+  f <- latest_raw(root, "data/raw/scf_2022_*/rscfp2022.dta")
   x <- data.table::as.data.table(haven::zap_labels(haven::read_dta(f, col_select = c(
     "yy1", "y1", "wgt", "age", "married", "kids", "edcl", "racecl4", "housecl", "income", "kginc",
     "wageinc", "bussefarminc", "intdivinc", "ssretinc", "networth", "liq", "fin", "retqliq", "homeeq"))))
@@ -113,6 +113,7 @@ wealth_scf_donors <- function(root) {
            inc = (income - kginc) * k, intdiv = intdivinc * k, bus = as.integer(bussefarminc != 0),
            ssret = ssretinc * k, wageinc = wageinc * k,
            networth = networth * k, liq = liq * k, fin_nr = (fin - retqliq) * k, homeeq = homeeq * k)]
+  data.table::setorder(x, yy1, y1)
   x[]
 }
 
@@ -120,17 +121,18 @@ wealth_scf_donors <- function(root) {
 # CPS ASEC household file (not carried on the base file).
 wealth_cps_hius <- function(p, root, household_file = NULL) {
   if (is.null(household_file)) {
-    household_file <- Sys.glob(file.path(root, "data/raw/census_asec/asec2026_*/csv/hhpub26.csv"))[1]
+    household_file <- latest_raw(root, "data/raw/census_asec/asec2026_*/csv/hhpub26.csv")
   }
   hh <- data.table::fread(household_file, select = c("H_SEQ", "H_TENURE"))
-  q <- p[, .(hiu_id, pid, PH_SEQ, hiu_member_type, is_ref_person, A_AGE, A_HGA, PRDTRACE, PEHSPNON, wgt,
+  q <- p[, .(hiu_id, pid, PH_SEQ, hiu_member_type, PERRP, A_AGE, A_HGA, PRDTRACE, PEHSPNON, wgt,
              PTOTVAL, WSAL_VAL, SEMP_VAL, FRSE_VAL, INT_VAL, DIV_VAL, SS_VAL, RINT_VAL1, RINT_VAL2, SUR_VAL1, SUR_VAL2)]
   q[hh, on = c(PH_SEQ = "H_SEQ"), H_TENURE := i.H_TENURE]
   num0 <- function(z) data.table::fcoalesce(as.numeric(z), 0)
+  # Only the household reference person's unit owns the home. is_ref_person also marks heads of subfamilies, who live in someone else's.
   heads <- q[hiu_member_type %in% c(1L, 2L)][order(hiu_id, -A_AGE, pid)]
   h1 <- heads[!duplicated(hiu_id)]
   agg <- q[, .(n = .N, n_heads = sum(hiu_member_type %in% c(1L, 2L)), kids = sum(hiu_member_type == 3L),
-               has_ref = any(is_ref_person), tenure = H_TENURE[1],
+               has_ref = any(PERRP %in% c(40L, 41L)), tenure = H_TENURE[1],
                inc = sum(num0(PTOTVAL)), wageinc = sum(num0(WSAL_VAL)),
                bus = as.integer(any(num0(SEMP_VAL) != 0 | num0(FRSE_VAL) != 0)),
                intdiv = sum(num0(INT_VAL) + num0(DIV_VAL)),
@@ -141,6 +143,7 @@ wealth_cps_hius <- function(p, root, household_file = NULL) {
              educ = data.table::fcase(hga <= 38, 1L, hga == 39, 2L, hga <= 42, 3L, default = 4L),
              race = data.table::fcase(hisp == 1, 3L, prdtrace == 1, 1L, prdtrace == 2, 2L, default = 4L),
              owner = as.integer(has_ref & tenure == 1))]
+  data.table::setorder(agg, hiu_id)   # draws are made in this order, so the caller's row order doesn't matter
   agg[]
 }
 
@@ -176,8 +179,12 @@ wealth_predict <- function(fit, d) {
 # PMM hot deck: for each recipient, k nearest donors (same owner stratum) in the
 # standardized plane of the two predictions; one drawn with prob ~ donor weight.
 wealth_pmm <- function(don, rec, pd, pr, k = 20L, seed = 20261126L, chunk = 2000L) {
-  set.seed(seed)
-  sc <- apply(pd, 2, stats::sd)
+  # Fix the generator and put the caller's back afterwards.
+  had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE); old <- if (had) get(".Random.seed", envir = globalenv()); kind <- RNGkind()
+  on.exit({ do.call(RNGkind, as.list(kind)); if (had) assign(".Random.seed", old, envir = globalenv()) else suppressWarnings(rm(".Random.seed", envir = globalenv())) })
+  set.seed(seed, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
+  # Weighted, because the SCF samples wealthy households far more often.
+  sc <- apply(pd, 2, function(v) sqrt(stats::weighted.mean((v - stats::weighted.mean(v, don$w))^2, don$w)))
   pd <- sweep(pd, 2, sc, "/"); pr <- sweep(pr, 2, sc, "/")
   pick <- integer(nrow(rec))
   for (o in c(0L, 1L)) {

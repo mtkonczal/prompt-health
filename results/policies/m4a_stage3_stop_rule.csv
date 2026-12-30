@@ -1,5 +1,5 @@
 span,outcome,preference_range,setting_range,preference_dominates
-Marketplace to neutral,employer_change_m,36.7450905064471,35.7535142862624,TRUE
-Marketplace to neutral,federal_b,56.1668162081911,116.869532770553,FALSE
-All four values,employer_change_m,61.3485368039883,35.7535142862624,TRUE
-All four values,federal_b,73.1099946746224,134.321849250613,FALSE
+Marketplace to neutral,employer_change_m,28.6051463398458,38.9861999506367,FALSE
+Marketplace to neutral,federal_b,42.8901005786926,103.382108230539,FALSE
+All four values,employer_change_m,47.3729761049065,38.9861999506367,TRUE
+All four values,federal_b,55.2439819688125,112.328194807703,FALSE

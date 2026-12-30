@@ -45,6 +45,13 @@ asec_person_vars <- c(
   "MARSUPWT"
 )
 
+# The newest dated download that matches a pattern under root. Stops if there is none.
+latest_raw <- function(root, pattern) {
+  f <- sort(Sys.glob(file.path(root, pattern)), method = "radix")
+  if (length(f) == 0) stop("Nothing matches ", pattern, call. = FALSE)
+  tail(f, 1)
+}
+
 read_asec <- function(raw_dir, yy) {
   p_file <- file.path(raw_dir, "csv", sprintf("pppub%s.csv", yy))
   h_file <- file.path(raw_dir, "csv", sprintf("hhpub%s.csv", yy))

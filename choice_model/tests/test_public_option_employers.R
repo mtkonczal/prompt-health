@@ -50,7 +50,8 @@ ok(identical(eS$sP[!okS, ], eN$sP[!okS, ]), sprintf("singles not at a small firm
 ok(all(eS$po$esi$s_pub[!okS] == 0) && any(eS$po$esi$s_pub[okS] > 0), "public employer enrollment only at small firms")
 ok(all(eS$sP[okS, "ESI"] >= eN$sP[okS, "ESI"] - 1e-12) && sum(d$wgt[okS] * (eS$sP[okS, "ESI"] - eN$sP[okS, "ESI"])) > 0, "small-firm singles: ESI take-up does not fall and rises in total (cheaper employer variant)")
 mem <- F$fam$mem; hu <- F$fam$hiu; nz <- function(p) mem$NOEMP[match(p, mem$pid)] %in% 1:3
-okF <- (hu$offer1 & nz(hu$pid1)) | (hu$offer2 & nz(hu$pid2))
+nz1 <- ifelse(cm_held_holder(hu), hu$held_noemp1 %in% 1:3, nz(hu$pid1))   # an imputed offer: the real holder's firm
+okF <- (hu$offer1 & nz1) | (hu$offer2 & nz(hu$pid2))
 ok(identical(eS$fP[!okF, ], eN$fP[!okF, ]), sprintf("families with no small-firm offer (%d HIUs): probabilities EXACTLY unchanged", sum(!okF)))
 # 3. all_firms superset, conservation
 pers <- function(e) c(s = sum(d$wgt * e$sP), f = sum(e$fP * Reduce(`+`, F$tc$W[c("ESI", "MCD", "MKT", "OFF", "UN")])))
@@ -70,7 +71,7 @@ wN <- wv(prmN); wS <- wv(prmS); el <- okS[smp]
 ok(all(wS[el] >= wN[el] - 1e-6) && mean(wS[el] - wN[el]) > 0 && max(abs(wS[!el] - wN[!el])) < 1e-9, sprintf("offer value rises at small firms (mean +$%.0f) and is unchanged at large firms", mean(wS[el] - wN[el])))
 # family holders: offer 1 at a small firm with no second offer (EF1/EPO1/ECD1/S1/SPO1); two offers, exactly one at a small firm (S12/SPO12
 # half share); no small-firm offer (unchanged)
-z1 <- hu$offer1 & nz(hu$pid1); z2 <- hu$offer2 & nz(hu$pid2)
+z1 <- hu$offer1 & nz1; z2 <- hu$offer2 & nz(hu$pid2)
 f_one <- head(which(z1 & !hu$offer2), 80); f_mix <- head(which(hu$offer1 & hu$offer2 & xor(z1, z2)), 60); f_off <- head(which(hu$offer1 & !okF), 40)
 tf <- data.table(src = "f1", row = c(f_one, f_mix, f_off))
 wf <- function(prm) eo_wtp(a$S, a$F, V0, prm, cl, fac, targets = tf)$f1[tf$row]
@@ -134,7 +135,7 @@ rm(cap, gP, gb, poi); invisible(gc())
 mt <- ledger_mtr(S, F); g26 <- prmS$esi_prem_growth_2026
 tx <- function(e) ledger_esi_tax_state(S, F, e, prmS, g26, mt)
 strip <- function(e) { e$po$esi <- NULL; e }
-nofam <- function(e) { e$po$esi$f_pub[] <- 0; e }
+nofam <- function(e) { e$po$esi$f_pub[] <- 0; e$po$esi$f_pi[] <- 0; e }   # f_pi: holders held constant who keep a plan the firm now buys from the public option
 tS <- tx(eS); tS0 <- tx(strip(eS)); tSs <- tx(nofam(eS)); tU <- tx(eU); tU0 <- tx(strip(eU))
 x <- eS$po$esi; sv <- 1 - x$q_esi
 b1 <- ledger_esi_base(1, growth = g26, ee1_tier = isTRUE(prmS$esi_ee1_tier), ee1_prem_ratio = if (is.null(prmS$esi_ee1_prem_ratio)) 0.70 else prmS$esi_ee1_prem_ratio)
@@ -143,10 +144,10 @@ ok(abs(tU$base_B - tU0$base_B) < 1e-9 && max(abs(tU$tax_parts_B - tU0$tax_parts_
    "exclusion line: no change at the private price (q_esi = 1, trivially: saving factor 0); ESI persons unchanged by the repricing")
 sav_s <- tS0$base_B - tSs$base_B; exp_s <- sv * sum(d$wgt * x$s_pub) * b1 / 1e9
 ok(sv > 0 && exp_s > 0 && abs(sav_s - exp_s) < 1e-9 * max(1, exp_s), sprintf("exclusion line, singles: premium base saving = (1 - q_esi) x public employer singles x single premium, exactly (%.4f $B; diff %.1e)", exp_s, abs(sav_s - exp_s)))
-fwh <- hu$W / hu$n_mod; Bh <- pmax(hu$n_mod * b1, bF)
-sav_f <- tSs$base_B - tS$base_B; ub_f <- sv * sum(fwh * rowSums(x$f_pub[, intersect(PO_FESI, colnames(x$f_pub)), drop = FALSE]) * Bh) / 1e9
+fwh <- hu$W / hu$n_mod; Bh <- pmax((hu$n_mod + cm_esi_held(hu)) * b1, bF)
+sav_f <- tSs$base_B - tS$base_B; ub_f <- sv * sum(fwh * rowSums(x$f_pub[, intersect(PO_FESI, colnames(x$f_pub)), drop = FALSE]) * Bh + fwh * cm_held_holder(hu) * x$f_pi[, "EF1"] * Bh) / 1e9
 ok(sav_f > 0 && sav_f <= ub_f + 1e-9 && tS$tax_parts_B[1, "employee"] < tS0$tax_parts_B[1, "employee"],
-   sprintf("exclusion line, families: saving %.4f $B positive and within the bound (1 - q_esi) x public employer probability x max(n_mod x single, family premium) = %.4f $B", sav_f, ub_f))
+   sprintf("exclusion line, families: saving %.4f $B positive and within the bound (1 - q_esi) x public employer probability x max(people on the plan x single, family premium), holders held constant included = %.4f $B", sav_f, ub_f))
 cat(sprintf("part 2 done in %.0f s\n", proc.time()[["elapsed"]] - t0))
 
 # ---- Part 3 (slow tier, GATE_SCOPE=full): small_group score_policy with two-way offers ---------------------------------

@@ -83,7 +83,7 @@ PolicyEngine-US computes 2025 taxes and 2026 eligibility on CBO tax units, with 
 |---|---|
 | `pe_aca_magi_2026`, `pe_aca_magi_fpl_pct` | Tax-unit MAGI and MAGI as % of the 2025 HHS guideline (the guideline in force for 2026 coverage). Checked at load by `00_params.R: cm_check_pov_guideline()`. |
 | `pe_disposable_income_hiu` | HIU disposable income: Census money income (`PTOTVAL`) minus federal income tax after refundable credits other than the PTC, state income tax, employee payroll tax and self-employment tax (`base_file/R/06_taxes_eligibility.R`). This is Y in utility. |
-| `pe_fed_payroll_mtr_wages` | Federal income plus employee payroll marginal rate on wages, clipped to [0, 0.5]. Converts the pre-tax worker ESI contribution to an after-tax cost. |
+| `pe_fed_payroll_mtr_wages` | Federal income plus the federal employee payroll rate on wages, without state payroll taxes, clipped to [0, 0.5]. Converts the pre-tax worker ESI contribution to an after-tax cost. |
 | `pe_medicaid_eligible`, `pe_chip_eligible`, `pe_medicaid_category`, `pe_medicaid_group` | Rule-based Medicaid/CHIP eligibility and the ledger group |
 | `pe_slcsp_tu` | Second-lowest-cost silver premium for the tax unit, where PolicyEngine reports it |
 | `pe_fed_income_tax_before_refundable` | Income tax liability, used to split PTC into outlays and revenue (Section 10) |
@@ -118,7 +118,7 @@ The coverage observed in the base file is adjusted before calibration. These adj
 
 ### 2.7 Wealth
 
-SCF 2022 net worth and liquid assets are hot-decked onto each HIU (`base_file/R/12_wealth.R`). The file `asec2026_hiu_wealth_v5.rds` is attached by `12_uninsured_wealth.R: cm_attach_wealth()`. Wealth enters only the uninsured out-of-pocket cap (Section 4.3).
+SCF 2022 net worth and liquid assets are hot-decked onto each HIU (`base_file/R/12_wealth.R`). Only the householder's own unit is matched as a homeowner. The file `asec2026_hiu_wealth_v5.rds` is attached by `12_uninsured_wealth.R: cm_attach_wealth()`. Wealth enters only the uninsured out-of-pocket cap (Section 4.3). On current settings that has no effect on choices, because an unpaid bill carries no cost.
 
 ### 2.8 Synthetic firms
 
@@ -192,7 +192,7 @@ Availability rules (`08_family_utility.R: fm_availability()`):
 - Marketplace alternatives need a lawful non-public member;
 - the employer plan for members not eligible for Medicaid (EPO) needs at least two people on it, one of them the policyholder (`fam_split_dedupe`). Otherwise it would repeat an SPO alternative or put dependents on the plan of a worker who is on Medicaid. Imputed offers (below) follow a looser version of this rule.
 
-An HIU with observed ESI but no head offer gets an imputed first offer (`offer_imputed`). In most of these families the coverage comes from someone the model holds constant, usually a spouse. The model can then drop that offer based on the wrong employer. About 1.8M offers are affected. Freezing all of them moves the enhanced-credits score by 0.008M insured, which shows how much it could matter, not the size of the error ([core checks](evidence/core_checks.md)). These families can't gain a second offer.
+An HIU with observed ESI but no head offer gets an imputed first offer (`offer_imputed`). In most of these families the coverage comes from someone the model holds constant, usually a spouse. Such an offer uses that person's firm, pay, tax rate and tax return, and counts them on the plan (`held_noemp1` and the other `held_` columns). Known limitation: dependents who drop the plan are charged the full worker contribution, though the holder keeps paying for self-only coverage. These families can't gain a second offer.
 
 ### 3.3 Budget constraint
 
@@ -269,7 +269,7 @@ For families, uninsured members' spending is summed per draw and the cost is app
 
 ### 4.4 Families
 
-Family spending is simulated with R = 100 draws per member from the member's 16-state distribution (`family_draws`, `family_seed = 20261125`). Members are independent. The same draws are used across alternatives and scenarios (`07_family_data.R: build_families()`). HIU utility (`08_family_utility.R: fm_log_utility()`):
+Family spending is simulated with R = 200 draws per member from the member's 16-state distribution (`family_draws`, `family_seed = 20261125`). Each person's draws are spread evenly across the distribution and belong to that person, so row order doesn't matter. Members are independent. The same draws are used across alternatives and scenarios (`07_family_data.R: build_families()`). HIU utility (`08_family_utility.R: fm_log_utility()`):
 
 $$
 V_{hj} = \beta_h\,\frac{1}{R}\sum_{r=1}^{R}\ln\!\Big(\max\big((Y_h - C_{hj} - O_{hjr})/e_h,\ \underline{c}\big)\Big) + \text{Sh}_{hj}
@@ -285,15 +285,15 @@ The scale varies by age (`04_utility.R: cm_beta_age()`) and is multiplied by an 
 
 | Knot (age) | 28.5 | 34.5 | 40.5 | 46.5 | 52.5 | 58.5 | 63 |
 |---|---|---|---|---|---|---|---|
-| β | 43.41 | 43.24 | 42.89 | 38.09 | 38.53 | 31.94 | 32.51 |
+| β | 43.03 | 43.41 | 44.81 | 37.28 | 38.98 | 32.25 | 34.44 |
 
-`cm_beta_fpl_mult()` multiplies β(age) by `(clamp(fpl_proj_base, 138, 400) / 214.2)^η` with `η = 0.8768` (conditional SE `0.0585`, from an earlier fit). The factor is indexed to fixed baseline `fpl_proj_base` (the code stops if it is missing when `eta != 0`) and clamped to Tebaldi's California expansion support `[138, 400]`% FPL.
+`cm_beta_fpl_mult()` multiplies β(age) by `(clamp(fpl_proj_base, 138, 400) / 214.2)^η` with `η = 0.8740` (conditional SE `0.0585`, from an earlier fit). The factor is indexed to fixed baseline `fpl_proj_base` (the code stops if it is missing when `eta != 0`) and clamped to Tebaldi's California expansion support `[138, 400]`% FPL.
 
 - **Singles** use their own age and `fpl_proj_base` (`cm_beta_single()`).
 - **Families** (`fm_beta_hiu()`, `beta_family_rule = "adult_mean"`). β is the mean of β(age) over modeled members aged 19+, times the HIU's income multiplier from `fpl_proj_base`. HIUs with no such member use β(26).
 - **No-offer family states.** These drop member rows, so the HIU scale is stamped at build time (`hiu$beta_hiu`, `hiu$beta_sig`), and a mismatched stamp is an error (W5, W14).
 
-The age profile stays non-monotone (a dip at 44-49). Monotonicity was reported, not imposed (Section 12). The scalar field `beta` is inert when knots are set.
+The age profile stays non-monotone (a dip at 44-49). Monotonicity was reported, not imposed (Section 12). Don't read the bends as real differences between ages. The scalar field `beta` is inert when knots are set.
 
 ---
 
@@ -457,7 +457,7 @@ Anchoring the base year at φ = 1 means insurers' administrative loading never h
 
 ### 8.1 Worker contributions and plans
 
-With `esi_contrib_mode = "size_bins"` (`18_esi_contrib.R`), each offer holder's single and family contributions are drawn from KFF EHBS 2025 contribution distributions (Figures 6.13, 6.14) by firm class. The classes are Small 10-199 and Large 200+, and the top bin is an exponential tail whose mean reproduces Figure 6.7. Draws use one uniform rank per worker for both tiers. Total premiums scale by `esi_prem_growth_2026 = 1.050` (KFF EHBS 2026 headline 5%), and worker contributions scale separately by `esi_contrib_growth_2026 = c(single = 1.1611, family = 1.0907)` (`+16.1%` single, `+9.1%` family). The same contribution feeds utility (after tax) and the affordability test.
+With `esi_contrib_mode = "size_bins"` (`18_esi_contrib.R`), each offer holder's single and family contributions are drawn from KFF EHBS 2025 contribution distributions (Figures 6.13, 6.14) by firm class. The classes are Small 10-199 and Large 200+, and the top bin is an exponential tail whose mean reproduces Figure 6.7. Draws use one uniform rank per worker for both tiers. Total premiums scale by `esi_prem_growth_2026 = 1.050` (KFF EHBS 2026 headline 5%), and worker contributions scale separately by `esi_contrib_growth_2026 = c(single = 1.1611, family = 1.0907)` (`+16.1%` single, `+9.1%` family). Two people on one plan pay the employee-plus-one contribution, 65.3% of the family one (`esi_ee1_tier`, `esi_ee1_contrib_ratio`; 2025 MEPS-IC). The same contribution feeds utility (after tax) and the affordability test.
 
 ### 8.2 Willingness to pay: exact compensating variation
 
@@ -491,7 +491,7 @@ $$
 P^* = \Lambda\!\big(\Lambda^{-1}(P_0) + \kappa_{\text{size}}\,\overline{\Delta W}\big),\qquad d = \max(0,\ 1 - P_\text{eff}/P_0)
 $$
 
-$P_\text{eff} = P^*$ when employers respond fully. Under the gradual response it is the partly adjusted value in Section 8.6. d is the probability the holder's offer is dropped. `κ_size` is `3.190e-4` for firms `<25` and `25-99`, `6.223e-4` for `100-999`, and `3.570e-4` for `1000+` (per 2026 dollar). These slopes are fit to Abraham, Feldman and Graven (2014, Table 3) offer elasticities for a 10% increase in the employer tax price: -0.813 (0-49 workers), -0.262 (50-499), -0.123 (500+). The fit uses the same rules for who holds an offer as the policy runs do (`holders_drop`).
+$P_\text{eff} = P^*$ when employers respond fully. Under the gradual response it is the partly adjusted value in Section 8.6. d is the probability the holder's offer is dropped. `κ_size` is `3.332e-4` for firms `<25` and `25-99`, `6.647e-4` for `100-999`, and `3.787e-4` for `1000+` (per 2026 dollar). These slopes are fit to Abraham, Feldman and Graven (2014, Table 3) offer elasticities for a 10% increase in the employer tax price: -0.813 (0-49 workers), -0.262 (50-499), -0.123 (500+). The fit uses the same rules for who holds an offer as the policy runs do (`holders_drop`).
 
 These elasticities describe firms' response to the price of offering. The model also applies them when a worker's outside options improve, as under a public option. That step is untested, and [public data can't test it](evidence/offer_test_plan.md).
 
@@ -507,13 +507,13 @@ $$
 g = \min\big(1,\ \max(0, (P_\text{eff} - P_0)/(1 - P_0))\big)
 $$
 
-computed from their own firm signal. The premium loop then runs on a "full-offer universe" in which gainers hold offers with probability g.
+computed from their own firm signal. Someone who takes a new offer gives up the pay that covers the employer's share, the mirror image of a dropped plan (Section 8.4). The premium loop then runs on a "full-offer universe" in which gainers hold offers with probability g.
 
 **Mixing.** Household probabilities mix the kept and dropped offer states before the premium equilibrium. A family's two offers drop independently, with weights $(1-d_1)(1-d_2)$, $d_1(1-d_2)$, and so on (`eval_both_offers()`).
 
 ### 8.4 Wage pass-through
 
-When an offer is dropped, the employer-paid premium of an observed policyholder becomes taxable wages, holding total compensation fixed (`esi_passthrough = TRUE`; `18_esi_contrib.R: cm_esi_pt_wage()`): w = er/1.0765. With the OASDI cap on (`esi_passthrough_oasdi_cap`), wages above the 2026 cap bear only the 1.45% HI rate. The wage raises MAGI, FPL and credit income, and raises disposable income by w(1 - mtr). Medicaid eligibility is not recomputed. For families, the family tier applies if the HIU has ESI dependents, and they are attributed to offer 1. A dependent the model holds constant still counts.
+When an offer is dropped, the employer-paid premium of an observed policyholder becomes taxable wages, holding total compensation fixed (`esi_passthrough = TRUE`; `18_esi_contrib.R: cm_esi_pt_wage()`): w = er/1.0765. With the OASDI cap on (`esi_passthrough_oasdi_cap`), wages above the 2026 cap bear only the 1.45% HI rate. The wage raises MAGI, FPL and credit income, and raises disposable income by w(1 - mtr). Medicaid eligibility is not recomputed. For families, the tier follows the number of people on the plan (single, employee-plus-one or family), and dependents are attributed to offer 1. A dependent the model holds constant still counts.
 
 ### 8.5 Temporary policies
 
@@ -587,10 +587,10 @@ Bands are reported on annual MAGI FPL (primary) and on the cell income measure. 
 The model uses state FMAPs (`ledger_state_fmap = TRUE`; `choice_model/data/state_fmap_2026.csv`, Federal Register FY2026). The price is the national total cost per enrollee (federal outlay / national FMAP) x the state's FMAP: 90% for expansion adults and the state's CHIP enhanced FMAP for CHIP. Dual (cover D) children are also priced, at `ledger_dual_cost_share` = 0.25 of their group's federal per-enrollee cost (secondary-payer wraparound). This is the `cm_params()` default: `ledger_compute()` passes the share to `ledger_medicaid()`, which adds the dual line whenever the share is above 0, whatever `ledger_state_fmap` says. A child who moves from ECD to EPO or PUB then counts at the full per-enrollee cost in place of the 0.25 share, so the added cost is 0.75 of it. A dual child's Medicaid cost is below the average, so the code treats child Medicaid changes as an upper bound.
 
 **ESI exclusion offset** (`ledger_esi_state()`, `ledger_esi_change()`). This follows the JCT constant-compensation convention.
-- Premium base: KFF 2025 total premium (\$9,325 single, \$26,993 family) x `prm$esi_prem_growth_2026` (1.050). Two people on one plan count at 68.1% of the family premium, the employee-plus-one share in the 2025 MEPS-IC (`ledger_ee1_tier`). Known limitation: choices still use the full family contribution for them, and the wage gain when their firm drops coverage still uses the full family employer premium.
+- Premium base: KFF 2025 total premium (\$9,325 single, \$26,993 family) x `prm$esi_prem_growth_2026` (1.050). Two people on one plan count at 68.1% of the family premium, the employee-plus-one share in the 2025 MEPS-IC (`ledger_ee1_tier`). Choices, the pay after a dropped plan and credit eligibility use the same tier (`esi_ee1_tier`).
 - Tax per dollar of employer premium: (mtr + 0.0765)/1.0765 below the Social Security cap. A wage change that crosses the 2026 cap pays Social Security tax only on the part below it (`ledger_oasdi_cap_prorate`).
 - The change is reported on-budget and off-budget (`ledger_esi_budget_split`).
-- In families with two offers, both are taxed at the first holder's wages and marginal rate (`ledger_holder2_mtr = FALSE`).
+- In families with two offers, both are taxed at the first holder's wages and marginal rate (`ledger_holder2_mtr = FALSE`). A second worker who is newly offered a plan is the exception: their own wages and rate apply.
 - The change splits into offer changes, where the whole premium, worker's share included, becomes wages at fixed total compensation (premium / 1.0765 below the Social Security cap), and voluntary exits, where the worker's pretax deduction ends. The employer share of voluntary exits is passed through at `esi_decline_passthrough`, which is 0 in L.
 - A revenue gain lowers net cost.
 
@@ -649,10 +649,10 @@ The seven knots and η form a diagonal-weight minimum-distance fit with 9 moment
 
 | | Observed or band | Model | Grade |
 |---|---:|---:|---|
-| Credits expire: individual market | -18% (-22 to -10) | -21.2% | Pass |
-| Credits expire: Marketplace above 400% of poverty | -35% (-55 to -35) | -28.6% | Fail |
-| Silver loading: credit-eligible enrollment at 250-300% of poverty | +7.9% (0.9 to 14.9) | +23.4% | Fail |
-| Silver loading: same, at 300-400% of poverty | +16.5% (-0.3 to 33.3) | +26.6% | In the band, but both groups have to pass |
+| Credits expire: individual market | -18% (-22 to -10) | -21.5% | Pass |
+| Credits expire: Marketplace above 400% of poverty | -35% (-55 to -35) | -30.9% | Fail |
+| Silver loading: credit-eligible enrollment at 250-300% of poverty | +7.9% (0.9 to 14.9) | +23.7% | Fail |
+| Silver loading: same, at 300-400% of poverty | +16.5% (-0.3 to 33.3) | +27.0% | In the band, but both groups have to pass |
 
 We had seen these outcomes before the current version was set, so they are labeled post-revision. The silver loading test was corrected on December 25, 2026, after we had seen its result. The old one added a silver load to prices that already had one, and compared the result with the study's estimate for a different change. It gave 47.5% against 8% to 14%. The study's other design, using all counties, finds 28.3% (standard error 10.5) and 38.9% (12.3). The band at 300-400% is too wide to test much. The unwinding rows are ungraded, and later work found the comparison isn't like for like ([core checks](evidence/core_checks.md)). The graded forecasts are the ones frozen on December 11, 2026, for 2027 (`results/forecasts_2027/`).
 
@@ -697,11 +697,11 @@ PROMPT scores steady states. Households have no enrollment inertia, premiums adj
 
 The [release note](results_and_known_problems.md) lists the known problems. The main ones:
 - **Permanent credits cost more than CBO's estimate:** $468B against $326B over 2027 to 2035. Coverage is close. Higher premiums in PROMPT than in CBO's 2025 baseline explain about 57% to 69% of the gap ([memo](cbo_and_our_number.html)).
-- **Benchmark premiums respond too little:** they fall 3.4% under permanent credits in one year, against 7.6% at CBO. A restored mandate barely moves them ([core checks](evidence/core_checks.md)).
-- **Silver loading** raises enrollment too much at 250-300% of poverty: 23.4%, against 7.9% in the study's preferred design. At 300-400% it's 26.6% against 16.5%, inside a wide margin of error.
-- **The credit cliff** is too small above 400% of poverty: -28.6% against -35%.
+- **Benchmark premiums respond too little:** they fall 3.3% under permanent credits in one year, against 7.6% at CBO. A restored mandate barely moves them ([core checks](evidence/core_checks.md)).
+- **Silver loading** raises enrollment too much at 250-300% of poverty: 23.7%, against 7.9% in the study's preferred design. At 300-400% it's 27.0% against 16.5%, inside a wide margin of error.
+- **The credit cliff** is too small above 400% of poverty: -30.9% against -35%.
 - **Employer losses under a public option** are several times RAND's, even with offers held fixed.
-- **The $1,000 floor** affects 1.61M single buyers in the baseline. Below it, price stops mattering.
+- **The $1,000 floor** affects some single buyers in the baseline (1.61M when last counted, in 0.3.15). Below it, price stops mattering.
 - **Work rules in Arkansas:** the model loses about three times as many people as the state did. Medicaid enrollment falls by 30.8% of everyone eligible aged 30 to 49, enrolled or not. Of people enrolled in the model, that's 38%, or 49% leaving out people the model holds constant. By December 2018 the state had removed 18,164 people ([Urban Institute 2019](https://www.urban.org/research/publication/lessons-launching-medicaid-work-requirements-arkansas)). That is 14.5% of all its enrolled expansion adults aged 30 to 49, the closest match to our 38%. It is 25% of the people subject to the rule, which in 2018 reached only those at or below 100% of poverty. Our survey has 38 people on Medicaid in that group, too few to test the model against the 25%. Paperwork losses in our test are drawn at the rate for ages 19 to 64, which is higher than for 30 to 49. We used to report 72.2%, because a bug let the rule reach other ages. It isn't a pass yet: the test uses the work rules now under review, which fail too many people. In a survey, over 95% of the target group already met the rule or should have been exempt ([Sommers et al. 2019](https://doi.org/10.1056/NEJMsr1901772)).
 
 Measured on earlier settings:

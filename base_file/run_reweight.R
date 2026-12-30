@@ -8,7 +8,7 @@
 suppressPackageStartupMessages(library(data.table))
 root <- normalizePath(".")
 for (f in sort(list.files(file.path(root, "base_file/R"), pattern = "\\.R$", full.names = TRUE))) source(f)
-proj <- Sys.glob(file.path(root, "data/raw/cbo_demographic_projections_2026-01_*/unzipped/57059-2026-01-Demographic-Projections"))[1]
+proj <- latest_raw(root, "data/raw/cbo_demographic_projections_2026-01_*/unzipped/57059-2026-01-Demographic-Projections")
 tag <- Sys.getenv("HISIM_BASE_TAG", "v2")   # D37b: "v2" = committed chain; any other tag = separate tagged chain
 tg <- if (tag == "v2") "" else paste0("_", tag)
 dual_draw <- Sys.getenv("HISIM_DUAL_DRAW", "person")

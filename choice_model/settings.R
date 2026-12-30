@@ -13,12 +13,12 @@ list(
   log_cons_floor = 1000,             # least a household is assumed to consume in any health state
   # Price sensitivity by age: fit to Tebaldi (2025). Straight lines between these ages, flat outside them.
   beta_age_knots = c(28.5, 34.5, 40.5, 46.5, 52.5, 58.5, 63),
-  beta_age_values = c(43.407427167232953, 43.240261430953048, 42.889867234800427, 38.087561673848974,
-                      38.525617296767805, 31.938642660747959, 32.506358492454517),
+  beta_age_values = c(43.028906807831547, 43.405701439371299, 44.814672262733922, 37.284682067221361,
+                      38.976590906938625, 32.250960169768931, 34.43829456682095),
   beta_age_form = "linear",
   beta_family_rule = "adult_mean",   # a family uses the average over its members 19 and older
   # Price sensitivity by income: multiplied by (income / ref)^eta, with income held between lo and hi (% of poverty). eta is fit to Tebaldi (2025).
-  beta_fpl_eta = 0.8768356717258845, beta_fpl_ref = 214.2, beta_fpl_lo = 138, beta_fpl_hi = 400,
+  beta_fpl_eta = 0.87402562930195826, beta_fpl_ref = 214.2, beta_fpl_lo = 138, beta_fpl_hi = 400,
   # One price sensitivity for all ages, read only when beta_age_knots is NULL (tests).
   beta = 58.500831016448,
   # How alike the plans within a group are: 1 = as different as plans in other groups, near 0 = the same.
@@ -55,11 +55,11 @@ list(
   esi_decline_passthrough = 0,       # share passed to workers who turn an offer down
   # A separate employee-plus-one tier. Ratios to family coverage from MEPS-IC 2025, tables I.C.1, I.D.1, I.E.1 (premiums) and I.C.2, I.D.2, I.E.2 (contributions).
   # esi_ee1_tier changes what couples pay when they choose coverage, and the ledger. ledger_ee1_tier changes only the taxes the ledger counts.
-  esi_ee1_tier = FALSE, ledger_ee1_tier = TRUE, esi_ee1_contrib_ratio = 0.653, esi_ee1_prem_ratio = 0.681,
+  esi_ee1_tier = TRUE, ledger_ee1_tier = TRUE, esi_ee1_contrib_ratio = 0.653, esi_ee1_prem_ratio = 0.681,
 
   # ---- 4. Employers' decisions to offer ------------------------------------------------------
   # Response to a change in what the offer is worth to workers, by firm size. Fit to Abraham, Feldman and Graven (2014).
-  offer_kappa_size = c(lt25 = 0.00031903391894767049, s25_99 = 0.00031903391894767049, s100_999 = 0.00062232955170204974, s1000p = 0.00035704727749972463),
+  offer_kappa_size = c(lt25 = 0.00033321855998663023, s25_99 = 0.00033321855998663023, s100_999 = 0.00066469975343753506, s1000p = 0.00037868894075195519),
   # "full": the whole long-run response in the first year. "gradual": gradual_employer_rate of the old offer remains each year. Choosing
   # "gradual" also sets offer_temp_mult to 1, because slow adjustment already covers what that multiplier stands for.
   employer_response = "full",
@@ -99,7 +99,7 @@ list(
   fam_imputed_offer_real = TRUE,     # keep TRUE: about 75% of offers imputed to a family head belong to another member's job, usually a spouse's
   fam_obs_tie2 = TRUE, fam_pub_dominance = TRUE,   # children eligible for Medicaid: how ties in reported coverage are read
   family_multiplier = 2,             # family deductibles and limits are twice the single ones
-  family_draws = 100L, family_seed = 20261125L,    # draws for the spread of family spending
+  family_draws = 200L, family_seed = 20261125L,    # draws for the spread of family spending. At 200, changing the seed moves the 2026 cost of permanent credits by under $0.1B
 
   # ---- 6. Matching 2026 enrollment -----------------------------------------------------------
   tier_share_target = c(B = 0.3985, S = 0.4287, G = 0.1728),   # CMS 2026 open enrollment, bronze, silver and gold plan selections

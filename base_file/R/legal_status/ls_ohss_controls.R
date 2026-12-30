@@ -342,14 +342,15 @@ ls_ina_2019_baseline <- function(pdf_file) {
            Brazil = get("Brazil"), `Saudi Arabia` = get("Saudi Arabia"), France = get("France"),
            `All others` = get("All others"))
   if (abs(sum(reg) - 3190000) > 20000 || abs(sum(cty) - 3190000) > 20000) stop("FY2019 nonimmigrant baseline does not sum to 3.19 million", call. = FALSE)
-  # build_2019_shares(): rest-of cells net of the seven named countries only;
-  # Brazil, France and Saudi Arabia stay in the "all others" denominator.
+  # build_2019_shares(): rest-of cells net of the seven named countries only.
+  # Brazil, France and Saudi Arabia are in the pool, so they stay in their regions too.
   rest <- c(`Rest of Asia` = reg[["Asia"]] - sum(cty[c("India", "China", "Japan", "South Korea")]),
             `Rest of Europe` = reg[["Europe"]] - cty[["United Kingdom"]],
             `Rest of North America` = reg[["North America"]] - sum(cty[c("Canada", "Mexico")]),
-            `South America` = reg[["South America"]] - cty[["Brazil"]],
+            `South America` = reg[["South America"]],
             Other = reg[["Other"]])
   pool <- sum(cty[c("Brazil", "France", "Saudi Arabia", "All others")])
+  stopifnot(abs(sum(rest) - pool) <= 20000)   # the five regional remainders are the pool, up to rounding in the source
   raw <- rest / pool
   list(region = reg, country = cty, shares = raw / sum(raw))
 }
@@ -393,7 +394,7 @@ build_refugee_country_years <- function(root, yb_dir) {
   m <- m[!grepl("^(All other|Unknown|Other)", country)]   # summary rows, not countries
   new24 <- m[lpr_new > 0 & refugees >= 2 * lpr_new, .(country, yrimmig = 2024L)]
 
-  xw <- data.table::fread(file.path(root, "references/code_releases/github/legal-status-model/data/yearbook_tables/data_sources/ACS_BPL_Crosswalk.csv"), encoding = "UTF-8")
+  xw <- data.table::fread(file.path(root, "base_file/R/legal_status/inputs/ACS_BPL_Crosswalk.csv"), encoding = "UTF-8")
   data.table::setnames(xw, 1, "bpl")
   out <- rbind(hist[, source := "CBO docs, 1982-2023"], new24[, source := "OHSS Yearbook FY2024"])
   out <- merge(out, xw[, .(country = bpld_label, bpl_cps = as.integer(pobp))], by = "country", all.x = TRUE)

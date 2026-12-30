@@ -26,11 +26,16 @@ ok(identical(cm_age_band(c(25, 26, 31, 32, 61, 62), q), c("a_le25", "a_26_31", "
    "Tebaldi-edge bands")
 fpl <- rep("f_138_250", 3); age <- c("a_56_61", "a_62p", "a_50_55")
 n_full <- c("f_138_250|a_56_61" = 40, "f_138_250|a_62p" = 10, "f_138_250|a_50_55" = 30); n_fpl <- c(f_138_250 = 80)
-ok(identical(cm_pool_cells(fpl, age, n_full, n_fpl, q), c("f_138_250|a_56_61", "f_138_250", "f_138_250|a_50_55")),
-   "thin cell without adjacent pooling goes to the FPL band")
+ok(identical(cm_pool_cells(fpl, age, n_full, n_fpl, q), c("f_138_250|a_56_61", "f_138_250|a_56_61", "f_138_250|a_50_55")),
+   "a leftover of 10 can't stand alone: it joins the band's largest age cell")
+ok(identical(cm_pool_cells(fpl, age, n_full * c(1, 3, 1), n_fpl + 20, q)[2], "f_138_250|a_62p") && identical(cm_pool_cells(fpl, age, n_full / 2, n_fpl / 2, q), rep("f_138_250", 3)) &&
+   identical(cm_pool_cells(fpl, age, n_full / 10, n_fpl / 10, q), rep("all", 3)), "big enough cells stay, a thin band is one cell, and a very thin band goes to all")
 q$shifter_pool_adjacent <- TRUE
 ok(identical(cm_pool_cells(fpl, age, n_full, n_fpl, q), c("f_138_250|a_56_61", "f_138_250|a_56_61", "f_138_250|a_50_55")),
    "thin cell joins its adjacent age band in the same FPL band")
+hi <- function(n1, n2) { a <- rep(c("a1", "a2"), c(n1, n2)); unique(cm_high_mcd_cells(rep("x", n1 + n2), rep(TRUE, n1 + n2), a, rep(1, n1 + n2))) }
+ok(identical(hi(150, 120), c("high_income|a1", "high_income|a2")) && identical(hi(150, 40), "high_income") && identical(hi(60, 30), NA_character_),
+   "high-income Medicaid: a leftover too small to stand alone merges the band; a band too small gets no cell")
 fv <- list(hiu = data.frame(id = 1:3, beta_hiu = c(47, 62, 70), beta_sig = cm_beta_sig(p)), mem = NULL)
 ok(isTRUE(all.equal(fm_beta_hiu(fv, p), c(47, 62, 70))), "member-less variant uses the stored hiu$beta_hiu")
 ok(inherits(try(fm_beta_hiu(list(hiu = data.frame(id = 1:3), mem = NULL), p), silent = TRUE), "try-error"),

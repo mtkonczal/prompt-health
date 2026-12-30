@@ -47,5 +47,5 @@ for (sh in c(1, 0.5)) {
     cat(sprintf("%s, offers %s: %.0fs\n", ver, md, proc.time()[["elapsed"]] - t0)); rm(res); invisible(gc())
   }
 }
-# In 0.4.3, half penalty with employers responding has no settled answer: employer offers and premiums flip between two states. It's left out, and the limits aren't loosened.
+# In 0.4.3, half penalty with employers responding flipped between two states and was left out. In 0.4.4 it settles. If it flips again, it's left out and printed, and the limits aren't loosened.
 study_save(rbindlist(rows), "mandate"); fwrite(rbindlist(band), "results/policies/mandate_direct_response.csv"); print(rbindlist(band), digits = 3)

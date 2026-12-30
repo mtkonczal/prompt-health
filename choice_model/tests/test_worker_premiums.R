@@ -58,7 +58,7 @@ for (k in 1:2) for (tr in c("s", "f")) {
   ok(all(nm("tot")[!M$hiu[[paste0("offer", k)]]] == 0), sprintf("families offer %d tier %s: zero where no offer", k, tr))
 }
 # size class of each offer holder: Small holders pay more family-tier worker dollars than Large holders, in dollars and in share
-sz1 <- cm_esi_kff_class(M$mem$NOEMP[match(M$hiu$pid1, M$mem$pid)])
+sz1 <- cm_esi_kff_class(ifelse(cm_held_holder(M$hiu), M$hiu$held_noemp1, M$mem$NOEMP[match(M$hiu$pid1, M$mem$pid)]))   # an imputed offer: the real holder's firm
 w <- M$hiu$W; o1 <- M$hiu$offer1
 sh <- function(cl) { i <- o1 & sz1 == cl; sum(w[i] * M$hiu$esi_ee_f1[i]) / sum(w[i] * M$hiu$esi_tot_f1[i]) }
 ok(sh("Small") > sh("Large") + 0.05, sprintf("family tier worker share: Small %.3f > Large %.3f", sh("Small"), sh("Large")))

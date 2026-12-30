@@ -15,11 +15,11 @@
 # Not here: the paperwork costs of secs. 71303 and 71304, which would need changes to the utility functions. Their settings stay at 0.
 # =============================================================================
 
-# Weighted draw: shuffle `pool` (row indices) with a fixed seed, then take the leading rows whose cumulative weight is closest to
+# Weighted draw: order `pool` (row indices) by each person's fixed random number, then take the leading rows whose cumulative weight is closest to
 # `target` (persons). Unlike p3_switch_b's draw, a target of 0 takes no rows.
-p3_pl119_draw <- function(w, pool, target, seed) {
+p3_pl119_draw <- function(w, pool, target, seed, pid) {
   if (!length(pool) || target <= 0) return(integer(0))
-  ord <- pool[p3_with_seed(seed, sample.int(length(pool)))]
+  ord <- pool[order(p3_person_u(pid, seed)[pool])]
   k <- which.min(abs(c(0, cumsum(w[ord])) - target)) - 1L
   ord[seq_len(k)]
 }
@@ -52,7 +52,7 @@ p3_switch_redeterm <- function(churn_rate = 0.10, procedural_share = 0.70, proce
     fips <- p3_resolve_states(p, states, p3_applicable_adult, "all_adult_group")
     pool_i <- p3_pl119_pool(p, which(p3_applicable_adult(p) & p$GESTFIPS %in% fips), pool)
     target <- churn_rate * sum(p$wgt[pool_i])
-    lost <- p3_pl119_draw(p$wgt, pool_i, target, seed)                 # in shuffled order, so the split below is random too
+    lost <- p3_pl119_draw(p$wgt, pool_i, target, seed, p$pid)                 # in shuffled order, so the split below is random too
     proc <- p3_pl119_split(p$wgt, lost, procedural_share)
     list(states = fips, pool = pool_i, lost = lost, procedural = proc, ineligible = setdiff(lost, proc), target_m = target / 1e6)
   }

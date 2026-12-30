@@ -26,6 +26,10 @@
 # New columns all start with pe_. See base_file/policyengine/README.md.
 # =============================================================================
 
+# The CPS doesn't say which dividends are qualified (taxed at capital gains rates). Everyone gets the national share:
+# $336.070B of $504.225B in ordinary dividends, tax year 2023. IRS SOI Publication 1304, Table 1.4 (23in14ar.xls). It was 76.0% in 2022.
+PE_QUALIFIED_DIVIDEND_SHARE <- 336070296 / 504224981
+
 # Income components in CBO's categories, one row per person, keyed by
 # (PH_SEQ, A_LINENO). Uses CBO's own 3a code so the categories match the tax
 # units, plus the few source codes PolicyEngine needs that CBO does not use
@@ -243,7 +247,8 @@ add_taxes_eligibility <- function(p, root, raw_dir = NULL,
     self_employment_income = inc_se_nonfarm,
     farm_income = inc_se_farm,
     taxable_interest_income = inc_interest,
-    qualified_dividend_income = inc_dividends,
+    qualified_dividend_income = PE_QUALIFIED_DIVIDEND_SHARE * inc_dividends,
+    non_qualified_dividend_income = (1 - PE_QUALIFIED_DIVIDEND_SHARE) * inc_dividends,
     rental_income = inc_rents,
     estate_income = inc_estate_trust,
     taxable_private_pension_income = inc_pension_private,
@@ -278,7 +283,7 @@ add_taxes_eligibility <- function(p, root, raw_dir = NULL,
   # mtr = FALSE skips the two +$100 wage runs (about 18 of the 28 minutes);
   # the marginal-rate columns are then NA.
   status <- system2(python, c(shQuote(script), "--input", shQuote(in_csv), "--output", shQuote(out_csv),
-                              if (!mtr) "--no-mtr"))
+                              "--jobs", Sys.getenv("PE_JOBS", "2"), if (!mtr) "--no-mtr"))
   if (!identical(status, 0L) || !file.exists(out_csv)) stop("run_pe.py failed (exit status ", status, ")", call. = FALSE)
   cat(sprintf("  PolicyEngine run took %.1f minutes\n", as.numeric(difftime(Sys.time(), t0, units = "mins"))))
 
@@ -299,10 +304,17 @@ add_taxes_eligibility <- function(p, root, raw_dir = NULL,
   # charged to the HIU of the unit's head.
   r <- merge(x[, .(pid, tu_id, hiu_id, tax_unit_role, PTOTVAL)], res, by = "pid", sort = FALSE)
   r[, unit_tax := data.table::fifelse(tax_unit_role == "HEAD", pe_fed_income_tax + pe_state_income_tax, 0)]
-  r[, person_tax := pe_employee_payroll_tax_person + pe_self_employment_tax_person]
+  # Each worker owes their own FICA, state payroll taxes and self-employment tax. The Additional Medicare Tax is on the head's and spouse's combined
+  # earnings, so it is split between them by earnings.
+  r[, amt_base := (tax_unit_role %in% c("HEAD", "SPOUSE")) * (pmax(pe_wages, 0) + pmax(pe_taxable_self_employment, 0))]
+  r[, amt_share := if (sum(amt_base) > 0) amt_base / sum(amt_base) else as.numeric(tax_unit_role == "HEAD"), by = tu_id]
+  r[, person_tax := pe_employee_payroll_tax_person + pe_state_payroll_tax_person + pe_self_employment_tax_person + pe_additional_medicare_tax_tu * amt_share]
+  # The parts must add up to PolicyEngine's total for the return.
+  gap <- r[, .(d = sum(pe_employee_payroll_tax_person + pe_state_payroll_tax_person) + pe_additional_medicare_tax_tu[1] - pe_employee_payroll_tax_tu[1]), by = tu_id]
+  if (max(abs(gap$d)) > 1) stop(sprintf("Payroll taxes by person don't add up to the return's total (largest gap $%.2f).", max(abs(gap$d))), call. = FALSE)
   r[, pe_disposable_income_tu := sum(PTOTVAL) - sum(person_tax) - sum(unit_tax), by = tu_id]
   r[, pe_disposable_income_hiu := sum(PTOTVAL) - sum(person_tax) - sum(unit_tax), by = hiu_id]
-  r[, c("tu_id", "hiu_id", "tax_unit_role", "PTOTVAL", "unit_tax", "person_tax") := NULL]
+  r[, c("tu_id", "hiu_id", "tax_unit_role", "PTOTVAL", "unit_tax", "person_tax", "amt_base", "amt_share") := NULL]
   r[, pe_immigration_status := x$immigration_status[match(pid, x$pid)]]
   r[, pe_immigration_source := imm$source]
   r[, pe_run_stamp := stamp]

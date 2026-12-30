@@ -21,11 +21,11 @@ This prints, in millions of people and billions of dollars:
 
 ```
              policy  status employers insured employer medicaid marketplace other benchmark_pct net_federal
-     credits_capped   draft      full    2.61    -1.68     0.19        3.83  0.26          -4.0        29.1
-  credits_permanent citable      full    3.15    -3.55     0.27        6.64 -0.22          -3.4        42.0
+     credits_capped   draft      full    2.54    -1.76     0.19        3.86  0.24          -4.0        29.1
+  credits_permanent citable      full    3.07    -3.73     0.28        6.71 -0.19          -3.3        42.1
 ```
 
-Dropping help above 400% of poverty cuts the cost by about $13 billion and the coverage gain by 0.54 million. The two took 3.5 minutes together.
+Dropping help above 400% of poverty cuts the cost by about $13 billion and the coverage gain by about half a million people. The two took about 6 minutes together.
 
 ## The fields
 

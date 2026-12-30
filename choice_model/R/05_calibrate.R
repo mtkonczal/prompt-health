@@ -95,6 +95,13 @@ cm_pool_cells <- function(fpl, age, n_full, n_fpl, prm, group = NULL) {
       key[thin[use]] <- lab[use]
     }
   }
+  # A band's leftover cell can be too small once its larger age cells are taken out. It joins the largest age cell of its band that is big
+  # enough, or "all" if there is none.
+  n_cell <- unname(n_full[unique(full)]); n_key <- c(tapply(ifelse(is.na(n_cell), 0, n_cell), key[!duplicated(full)], sum))
+  for (b in setdiff(names(n_key)[n_key < prm$min_cell_n], "all")) {
+    sib <- n_key[startsWith(names(n_key), paste0(b, "|"))]
+    key[key == b] <- if (length(sib) && max(sib) >= prm$min_cell_n) names(sib)[which.max(sib)] else "all"
+  }
   key
 }
 
@@ -108,10 +115,11 @@ cm_high_mcd_cells <- function(keys, high, age, observed_weight) {
     squares <- tapply(w^2, cell, sum)
     c(total^2 / pmax(squares, 1))
   }
-  n_fine <- n_eff(fine)
-  n_coarse <- n_eff(coarse)
-  keys[high] <- ifelse(n_fine[fine] >= 100, fine,
-                        ifelse(n_coarse[coarse] >= 100, coarse, NA_character_))
+  enough <- function(cell) { n <- n_eff(cell)[cell]; !is.na(n) & n >= 100 }
+  ok <- enough(fine); key <- ifelse(ok, fine, coarse)
+  # The leftover cell has to be big enough on its own. If it isn't, use one cell for the whole band, or none if that is too small as well.
+  if (!all(ok) && !all(enough(key))) key <- if (all(enough(coarse))) coarse else rep(NA_character_, sum(high))
+  keys[high] <- unname(key)
   keys
 }
 
@@ -142,7 +150,7 @@ cm_cell_map <- function(d, A, prm) {
     n_fpl <- c(tapply(cm_cal_obs(d, g) & avail_g, d$fpl_band, sum))
     key <- cm_pool_cells(d$fpl_band, ab_g, n_full, n_fpl, prm, group = g)
     if (g == "MCD_elig") {
-      key <- cm_high_mcd_cells(key, d$fpl >= 400, ab_g,
+      key <- cm_high_mcd_cells(key, d$fpl_band == "f_gt400", ab_g,
                                d$wgt * (cm_cal_obs(d, g) & avail_g))
     }
     # Every person keeps a cell key even where the group is unavailable in the

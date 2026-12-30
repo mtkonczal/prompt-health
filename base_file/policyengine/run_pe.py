@@ -23,13 +23,18 @@ Output: one row per person, person_id plus pe_* columns.
 
 import argparse
 import importlib.metadata
+import subprocess
 import sys
+import tempfile
 import time
 
 import numpy as np
 import pandas as pd
 from policyengine_core.data import Dataset
 from policyengine_us import Microsimulation
+from policyengine_us.variables.gov.states.tax.payroll.employee_state_payroll_tax import (
+    EMPLOYEE_STATE_PAYROLL_TAX_COMPONENTS,
+)
 
 TAX_YEAR = 2025
 COV_YEAR = 2026
@@ -44,6 +49,7 @@ INCOME_MAP = {
     "farm_income": "farm_income",
     "taxable_interest_income": "taxable_interest_income",
     "qualified_dividend_income": "qualified_dividend_income",
+    "non_qualified_dividend_income": "non_qualified_dividend_income",
     "rental_income": "rental_income",
     "estate_income": "estate_income",
     "taxable_private_pension_income": "taxable_private_pension_income",
@@ -204,11 +210,18 @@ def tax_outputs(sim):
     o["pe_eitc"] = calc(sim, "eitc", y)
     o["pe_refundable_ctc"] = calc(sim, "refundable_ctc", y)
     o["pe_state_income_tax"] = calc(sim, "state_income_tax", y)
+    # PolicyEngine's employee payroll tax: FICA, the Additional Medicare Tax, and
+    # state payroll taxes (disability insurance, paid leave) in the states that have them.
     o["pe_employee_payroll_tax_tu"] = calc(sim, "employee_payroll_tax", y)
+    o["pe_state_payroll_tax_tu"] = calc(sim, "employee_state_payroll_tax", y)
+    # Each worker's own state payroll taxes, and the unit's Additional Medicare Tax (head and spouse only).
+    o["pe_state_payroll_tax_person"] = sum(calc(sim, v, y) for v in EMPLOYEE_STATE_PAYROLL_TAX_COMPONENTS)
+    o["pe_additional_medicare_tax_tu"] = calc(sim, "additional_medicare_tax", y)
     o["pe_employee_payroll_tax_person"] = calc(sim, "employee_social_security_tax", y, ) + calc(
         sim, "employee_medicare_tax", y
     )
     o["pe_self_employment_tax_person"] = calc(sim, "self_employment_tax", y)
+    o["pe_taxable_self_employment"] = calc(sim, "taxable_self_employment_income", y)
     return o
 
 
@@ -242,11 +255,33 @@ def eligibility_outputs(sim):
     return o
 
 
+def run_in_parts(df, args):
+    """Run this script on separate sets of households at the same time and join the
+    results in input order. Households don't affect each other, so the answers are
+    the same as in a single run."""
+    jobs = min(args.jobs, df.household_id.nunique())
+    part = pd.factorize(df.household_id)[0] % jobs
+    with tempfile.TemporaryDirectory() as tmp:
+        runs = []
+        for i in range(jobs):
+            src, dst = f"{tmp}/in_{i}.csv", f"{tmp}/out_{i}.csv"
+            df[part == i].to_csv(src, index=False)
+            cmd = [sys.executable, sys.argv[0], "--input", src, "--output", dst] + ["--no-mtr"] * args.no_mtr
+            runs.append((dst, subprocess.Popen(cmd)))
+        codes = [r.wait() for _, r in runs]
+        if any(codes):
+            sys.exit(f"a part failed (exit codes {codes})")
+        res = pd.concat([pd.read_csv(dst, dtype=str, keep_default_na=False) for dst, _ in runs])
+    res = res.set_index(res.person_id.astype(np.int64)).loc[df.person_id.to_numpy()]
+    res.to_csv(args.output, index=False)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True)
     ap.add_argument("--output", required=True)
     ap.add_argument("--no-mtr", action="store_true", help="skip the marginal-rate perturbation runs")
+    ap.add_argument("--jobs", type=int, default=1, help="split the households across this many processes")
     args = ap.parse_args()
 
     t0 = time.time()
@@ -268,6 +303,11 @@ def main():
     )
     if ((roles.heads != 1) | (roles.spouses > 1)).any():
         sys.exit("tax units must have exactly one HEAD and at most one SPOUSE")
+
+    if args.jobs > 1 and df.household_id.nunique() > 1:
+        run_in_parts(df, args)
+        log(f"wrote {args.output} ({len(df):,} rows) in {time.time() - t0:.0f}s total")
+        return
 
     sim = make_sim(build_data(df))
     log(f"built simulation in {time.time() - t0:.0f}s")
@@ -296,13 +336,14 @@ def main():
     fed_pay_mtr = np.full(len(df), np.nan)
     if not args.no_mtr:
         base_fed = out["pe_fed_income_tax"]
-        base_pay_tu = out["pe_employee_payroll_tax_tu"]
+        # Federal payroll tax only: the ledger counts this rate as federal revenue.
+        base_pay_tu = out["pe_employee_payroll_tax_tu"] - out["pe_state_payroll_tax_tu"]
         for role in ["HEAD", "SPOUSE"]:
             who = (df.tax_unit_role == role).to_numpy()
             bump = np.where(who, PERTURB, 0.0)
             s2 = make_sim(build_data(df, wage_bump=bump))
             fed2 = calc(s2, "income_tax", TAX_YEAR)
-            pay2 = calc(s2, "employee_payroll_tax", TAX_YEAR)
+            pay2 = calc(s2, "employee_payroll_tax", TAX_YEAR) - calc(s2, "employee_state_payroll_tax", TAX_YEAR)
             fed_mtr[who] = ((fed2 - base_fed) / PERTURB)[who]
             fed_pay_mtr[who] = ((fed2 + pay2 - base_fed - base_pay_tu) / PERTURB)[who]
             del s2

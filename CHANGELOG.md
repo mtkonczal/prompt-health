@@ -1,6 +1,70 @@
 # Changelog
 
-Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag.
+Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag. For a shorter version in plain English, see [What's new](WHATS_NEW.md).
+
+## 0.4.4 (December 2026)
+
+The population files are rebuilt, couples are charged the right premium when they choose coverage, and the model is fit once more. The published estimates it is fit to are the same. These are PROMPT's scores, not CBO's.
+
+| | 0.4.3 | 0.4.4 |
+|---|---:|---:|
+| Permanent credits, 2026, employers respond fully | +3.15M, $42.0B | +3.07M, $42.1B |
+| Permanent credits, year 5 of a gradual response | +3.49M, $39.2B | +3.44M, $39.0B |
+| Permanent credits, FY2027 to 2035, full response | $468B | $468B |
+| Permanent credits, FY2027 to 2035, gradual response | $445B | $442B |
+| Permanent credits, insured in 2035, full response | +3.64M | +3.62M |
+| Credits under current law, FY2027 to 2035 | $855B | $861B |
+| Temporary credits, 2026 | +3.45M, $39.8B | +3.40M, $39.8B |
+| Work requirements, one draw (under review) | -5.30M, -$57.6B | -5.45M, -$57.3B |
+| Work requirements, average of 32 draws (under review) | not run | -5.43M, -$57.8B |
+| Generic public option, year 10 (draft) | +1.77M, -$17.1B | +1.71M, -$16.7B |
+| CHOICE Act, year 10 (draft) | +2.13M, -$19.8B | +2.05M, -$19.8B |
+| Individual mandate (draft) | +4.58M, $5.6B | +4.63M, $5.7B |
+| Medicare buy-in (draft) | +1.17M, $8.3B | +1.16M, $7.8B |
+| MediKids (draft) | +3.64M, $31.5B | +3.64M, $31.5B |
+| Medicare for America, under 65, net federal cost before state payments (draft) | $213B to $284B | $224B to $288B |
+| Medicare for America, change in employer coverage (draft) | -114M to -34M | -113M to -42M |
+
+**Settings changed by the refit.** The old settings missed every target by less than one standard error on the corrected code, so this is not evidence that the model predicts better. Don't read the ups and downs across ages as real differences in behavior.
+
+| Setting | 0.4.3 | 0.4.4 |
+|---|---:|---:|
+| Price sensitivity at ages 28.5, 34.5, 40.5, 46.5 | 43.41, 43.24, 42.89, 38.09 | 43.03, 43.41, 44.81, 37.28 |
+| Price sensitivity at ages 52.5, 58.5, 63 | 38.53, 31.94, 32.51 | 38.98, 32.25, 34.44 |
+| How price sensitivity falls with income | 0.877 | 0.874 |
+| Employer offer response, under 100 workers | 0.000319 | 0.000333 |
+| Employer offer response, 100 to 999 workers | 0.000622 | 0.000665 |
+| Employer offer response, 1,000 or more workers | 0.000357 | 0.000379 |
+
+**Population files**
+
+- **People who report citizenship are treated as citizens.** About 0.33M naturalized citizens had been coded as undocumented, which barred them from credits and Medicaid. Brazil now counts in South America in the legal status controls.
+- **Federal tax rates leave out state payroll taxes**, and take-home income subtracts all payroll taxes, each worker's own. 66.7% of dividends are treated as qualified.
+- **Only the householder's own unit is coded as owning the home.** About 2.7M others had been too. On current settings savings don't change anyone's choice.
+
+**Employer plans**
+
+- **Couples pay the two-person premium when they choose coverage**, not the family one. About 17M people are affected. The same rule now covers credit eligibility, the mandate and the pay that follows a dropped plan.
+- **A worker whose employer starts offering a plan gives up the pay that covers it**, the mirror image of a dropped plan. This is why the mandate now adds less employer coverage (+2.50M, not +2.74M): without it the gain would be 2.98M, at the same net cost.
+- **The mandate at half the penalty with employers responding now has a settled answer**, +2.68M insured and $2.4B.
+- **When a family's plan comes from someone the model holds constant**, the offer uses that person's firm, pay, tax return and survey weight. If the family leaves the plan, the budget keeps that person on it.
+- **The tax lost on a new plan is worked out from the lower pay**, which matters near the Social Security cap.
+
+**Random draws**
+
+- **Draws belong to people, not to rows**, so a rebuild that changes a few people no longer reshuffles everyone.
+- **Family spending uses 200 draws, spread evenly.** Changing the seed moves the 2026 cost of permanent credits by under $0.1B, down from about $1.6B with the old method. A run now needs about 8 GB of memory.
+- **Work requirements has an average over 32 draws** in `results/v044/work_requirements_average.csv`, from `choice_model/comparisons/work_requirements_draws.R`.
+- **The corrected work requirements cases were rerun.** With the corrections on, 1.4M to 3.1M more people are uninsured (1.4M to 3.0M before) and net federal spending falls by $14B to $33B. The eight cases are in `results/v044/work_requirements_corrected.csv`. Three side cases from 0.4.1 were not rerun.
+
+**Medicare for America (draft)**
+
+- **It now prices employer plans the way the rest of the model does.** It had its own copy of the prices, which missed the two-person premium and people the model holds constant. A check that compares the two failed when 0.4.4 changed the main model, which is how this came to light.
+- **Plans held by someone the model holds constant** now count in what their employer spends. When a firm drops a plan, its whole cost becomes pay at the same total cost to the employer. The tax on that was slightly too high.
+- **Workers outside the choice model** have their share of the premium grown at the rate for worker contributions, not for premiums.
+- The solver stops once the full premium has settled and fewer than one person is still moving. The allowance for random noise in one check went from $60 to $100.
+
+**Not rerun:** the figures in [Would CBO get our number?](docs/cbo_and_our_number.html), which use the 0.4.1 score, and the count of buyers at the $1,000 floor, from 0.3.15.
 
 ## 0.4.3 (December 2026)
 

@@ -1,6 +1,8 @@
 # test_marketplace_targets.R: moving Marketplace enrollees from 100-150% of poverty to higher bands in the CMS targets (base_file/R/11_marketplace_adjust.R).
 #   OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_marketplace_targets.R
 source("choice_model/tests/helpers.R"); root <- normalizePath(".")
+source(file.path(root, "base_file/R/01_read_asec.R"))
+
 source(file.path(root, "base_file/R/11_marketplace_adjust.R"))
 
 # The CMS enrollment tables come with the source files, not with the three population files.

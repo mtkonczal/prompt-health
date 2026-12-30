@@ -2,6 +2,7 @@
 # Use 2025 dollars for wealth, the coverage and medical-spending year.
 library(data.table)
 setDTthreads(1L)
+source("base_file/R/01_read_asec.R")
 source("base_file/R/12_wealth.R")
 root <- normalizePath(".")
 args <- commandArgs(TRUE)

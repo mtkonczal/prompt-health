@@ -54,6 +54,8 @@ p3_with_seed <- function(seed, expr) {
   force(expr)
 }
 
+# One uniform per person, drawn for the whole file in pid order. A lottery that ranks people by it keeps the same winners when the pool changes a little.
+p3_person_u <- function(pid, seed) { u <- numeric(length(pid)); u[order(pid)] <- p3_with_seed(seed, stats::runif(length(pid))); u }
 p3_wsum_m <- function(p, i) sum(p$wgt[i]) / 1e6
 # Medicaid+ESI dual adults the model holds constant (adjusted coverage: both employer and Medicaid; build_singles 03:94, fm_member_held_constant 07:24).
 p3_held_dual <- function(p) p$cov_esi_adj %in% 1 & p$cov_medicaid_adj %in% 1 & p$A_AGE >= 19
@@ -172,15 +174,14 @@ p3_switch_b <- function(states = "all_adult_group", procedural_ratio = 1, seed =
     list(states = sc$states, app = i, noncomplier = fails, compliant_or_exempt = setdiff(i, fails), exempt = sort(union(setdiff(sc$exempt, added), i[ok & !complies])), meets = sort(union(sc$meets, i[complies])),
          restored = setdiff(sc$noncomplier, fails), added = added)
   }
-  take <- function(p, ord, target) if (target > 0 && length(ord)) ord[seq_len(which.min(abs(cumsum(p$wgt[ord]) - target)))] else integer(0)
+  take <- function(p, ord, target) if (target > 0 && length(ord)) ord[seq_len(which.min(abs(c(0, cumsum(p$wgt[ord])) - target)) - 1L)] else integer(0)
   select <- function(p) {
     sc0 <- screen(p); ci <- sc0$compliant_or_exempt; target <- procedural_ratio * sum(p$wgt[sc0$noncomplier])
-    ord <- if (length(ci)) ci[p3_with_seed(seed, sample.int(length(ci)))] else ci
+    rank <- p3_person_u(p$pid, seed); ord <- ci[order(rank[ci])]
     chosen <- take(p, ord, target); sc <- correct(p, sc0)
     if (corrected && paperwork == "today") chosen <- setdiff(chosen, sc$noncomplier)
     if (paperwork == "rate" || (corrected && paperwork == "ratio")) {
-      # Rank: today's order for people in today's pool; a separate fixed draw places those who enter it.
-      rank <- rep(NA_real_, nrow(p)); rank[ord] <- seq_along(ord) / (length(ord) + 1); rank[sc0$noncomplier] <- p3_with_seed(seed + 1L, stats::runif(length(sc0$noncomplier)))
+      # Everyone keeps their own rank, including people the corrections add to the pool.
       pool <- sc$compliant_or_exempt[order(rank[sc$compliant_or_exempt])]
       if (paperwork == "ratio") {
         target <- procedural_ratio * sum(p$wgt[sc$noncomplier]); chosen <- take(p, pool, target)

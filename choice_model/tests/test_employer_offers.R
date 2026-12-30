@@ -324,7 +324,7 @@ mem_f <- data.table(
   cov_esi_adj = c(1L, 1L, 1L, 0L, 0L, 0L), cov_medicaid_adj = rep(0L, 6)
 )
 hiu_f <- data.table(
-  h = 1:3, hiu_id = 1:3, n_mod = c(2L, 2L, 2L), n_on = c(2L, 2L, 2L), n_off = c(2L, 2L, 2L),
+  h = 1:3, hiu_id = 1:3, n_hc_on_plan = 0, n_mod = c(2L, 2L, 2L), n_on = c(2L, 2L, 2L), n_off = c(2L, 2L, 2L),
   n_pub = c(0L, 0L, 0L), n_unlawful = c(0L, 0L, 0L),
   split_ok = c(FALSE, FALSE, FALSE), has_pubkid = c(FALSE, FALSE, FALSE),
   pub_not_o1 = c(FALSE, FALSE, FALSE), pub_not_o2 = c(FALSE, FALSE, FALSE), pub_not_o12 = c(FALSE, FALSE, FALSE),
