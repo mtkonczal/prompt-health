@@ -71,3 +71,9 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/tests/test_expec
 ## Writing
 
 Short and direct. No em dashes. Use they/them for a generic person.
+
+## Private experiments and official validation
+
+Private experiments need no registration, publication or reporting. Keep local runs in ignored `choice_model/output/` or outside the repository. Check output paths before running scripts that write to tracked tables. Do not automatically publish runs or collect a history of private work. If prior exploration informed an official test, label that test as previously explored without requiring disclosure of private runs.
+
+For official validation, agree on the tests and record the protocol before running them. Mark outcomes already seen. Report every designated test, including misses, inconclusive comparisons and unavailable evidence. Keep the original record when a method changes. See the [0.5 validation plan](docs/plans/v05_validation_protocol.md).
