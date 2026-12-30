@@ -42,7 +42,8 @@ If the download fails, ask the user whether they have the files, and add `--from
 4. **Cleanup never changes results.** If a change is meant to move them, commit it by itself, together with the new `choice_model/tests/expected_answers.csv`, after someone compares before and after.
 5. **The 2027 forecasts in `results/forecasts_2027/` never change.**
 6. **Check the accounting.** Everyone is counted once, budget lines add up to the total, and premium solutions settle.
-7. **Never say something ran if it didn't.** Flag any change to who is in a sample, weights, deflators, units, or what a number means.
+7. **Every public release updates `WHATS_NEW.md`.** It's the plain-English changelog for the public: what changed, whether the numbers moved, and a new row in its table. `CHANGELOG.md` keeps the technical detail.
+8. **Never say something ran if it didn't.** Flag any change to who is in a sample, weights, deflators, units, or what a number means.
 
 ## Running it
 

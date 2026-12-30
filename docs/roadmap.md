@@ -30,4 +30,4 @@ Permanent credits cost about 43% more here than at CBO, with similar coverage. H
 
 ## Getting the data
 
-`get_data.R` fetches the finished population files from the GitHub release `data-v1`, or rebuilds them from public data in about half an hour. If the release isn't available, use `--from=FOLDER`.
+`get_data.R` fetches the finished population files from the GitHub release `data-v2`, or rebuilds them from public data in about half an hour. If the release isn't available, use `--from=FOLDER`.
