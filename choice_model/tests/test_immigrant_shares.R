@@ -1,8 +1,7 @@
 # The table of noncitizens who lose the credit under P.L. 119-21 sec. 71301 matches the OHSS controls it is built from, by country and age.
-# Needs the raw OHSS files; skipped without them, or without the packages that read them.
+# Needs the raw OHSS files; skipped without them.
 suppressPackageStartupMessages(library(data.table))
-if (!dir.exists("data/raw/legal_status")) { cat("skipped: no OHSS files\n"); quit(save = "no") }
-if (!requireNamespace("xml2", quietly = TRUE) || !requireNamespace("readxl", quietly = TRUE)) { cat("skipped: needs the xml2 and readxl packages\n"); quit(save = "no") }
+if (!length(list.files("data/raw/legal_status", "\\.html$", recursive = TRUE))) { cat("skipped: no OHSS files\n"); quit(save = "no") }
 f <- "choice_model/data/pl119_71301_cell_shares.csv"; saved <- fread(f); keep <- tempfile(); invisible(file.copy(f, keep))
 code <- readLines("choice_model/data_build/pl119_71301_shares.R"); new_file <- tempfile(fileext = ".csv")
 hit <- grepl(f, code, fixed = TRUE) & !startsWith(code, "#"); stopifnot(sum(hit) == 1)
