@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Health Insurance Microsimulation Models: Teaching Deck</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --wash: #f2f6f6;
+    --tint: #e3f0f1;
+    --ink: #16191d;
+    --muted: #4e5c5e;
+    --rule: #d2dfe0;
+    --accent: #0f5c66;
+    --amber: #d55e00;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 15.5px;
+    line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
+  }
+  nav.deck-nav {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 46px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    padding: 0 24px;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 100;
+  }
+  body.js-deck nav.deck-nav { display: flex; }
+  .nav-left { font-size: 13px; color: var(--muted); }
+  .nav-left a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .nav-controls { display: flex; align-items: center; gap: 10px; }
+  .nav-controls button {
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    padding: 4px 12px;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .nav-controls button:hover { background: var(--wash); border-color: var(--ink); }
+  .nav-controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .slide-counter { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 54px; text-align: center; }
+  main.deck { max-width: 1040px; margin: 0 auto; padding: 24px 24px 56px; }
+  body.js-deck:not(.view-all) main.deck {
+    padding-top: 62px;
+    padding-bottom: 24px;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  section.slide { width: 100%; padding: 30px 0 38px; border-bottom: 1px solid var(--rule); }
+  section.slide:last-child { border-bottom: none; }
+  body.js-deck:not(.view-all) section.slide { display: none; border-bottom: none; padding: 12px 0 20px; }
+  body.js-deck:not(.view-all) section.slide.active { display: block; }
+  body.js-deck.view-all main.deck { padding-top: 62px; }
+  .brand-bar { width: 44px; height: 4px; background: var(--accent); margin-bottom: 18px; }
+  h1 {
+    margin: 0 0 12px;
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-size: clamp(30px, 4.4vw, 44px);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .deck-sub {
+    margin: 0 0 18px;
+    font-family: "Iowan Old Style", Georgia, serif;
+    font-size: 19px;
+    line-height: 1.44;
+    color: var(--muted);
+    max-width: 780px;
+  }
+  .deck-meta { margin: 0 0 22px; font-size: 13.5px; color: var(--muted); }
+  .deck-meta a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .callout-strip { padding: 12px 16px; background: var(--wash); border-left: 3px solid var(--accent); max-width: 840px; }
+  .callout-strip p { margin: 0; font-size: 14px; line-height: 1.48; }
+  h2 {
+    margin: 0 0 12px;
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-size: clamp(22px, 2.8vw, 29px);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  p.lead {
+    margin: 0 0 14px;
+    font-family: "Iowan Old Style", Georgia, serif;
+    font-size: 15px;
+    line-height: 1.48;
+    color: var(--ink);
+    max-width: 920px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px;
+    font-size: 13.2px;
+    line-height: 1.38;
+    font-variant-numeric: tabular-nums;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+  thead th { padding: 7px 9px; border-bottom: 1.5px solid var(--ink); font-weight: 600; text-align: left; vertical-align: bottom; }
+  tbody td { padding: 7px 9px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  .al-right { text-align: right; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84em; }
+  code.cid { font-size: 0.8em; color: var(--accent); background: var(--wash); padding: 1px 4px; white-space: nowrap; }
+  .svg-wrap { margin: 10px 0 14px; padding: 10px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  p.takeaway { margin: 12px 0 0; padding: 10px 14px; background: var(--wash); border-left: 3px solid var(--amber); font-size: 13.8px; line-height: 1.45; }
+  @media (max-width: 740px) {
+    table { font-size: 12px; display: block; overflow-x: auto; }
+  }
+  @page { size: letter landscape; margin: 0.45in; }
+  @media print {
+    nav.deck-nav { display: none !important; }
+    main.deck { padding: 0 !important; max-width: 100%; display: block !important; }
+    section.slide {
+      display: block !important;
+      border-bottom: none;
+      page-break-after: always;
+      break-after: page;
+      padding: 8pt 0;
+    }
+    section.slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<nav class="deck-nav" aria-label="Slide navigation">
+  <div class="nav-left">PROMPT 0.5 Comparative Methods (<a href="comparative_methods_brief.html">Full brief</a>)</div>
+  <div class="nav-controls">
+    <button type="button" id="btn-prev" aria-label="Previous slide">Previous</button>
+    <span class="slide-counter" id="slide-counter">1 / 12</span>
+    <button type="button" id="btn-next" aria-label="Next slide">Next</button>
+    <button type="button" id="btn-all" aria-label="Toggle all slides view">All slides</button>
+  </div>
+</nav>
+<main class="deck">
+<section class="slide slide-cover" data-slide="1">
+      <div class="brand-bar"></div>
+      <h1>Four Health Insurance Microsimulation Models</h1>
+      <p class="deck-sub">Assumptions, evidence, and what moves the score across PROMPT, CBO HISIM2, Urban HIPSM, and RAND COMPARE</p>
+      <p class="deck-meta">PROMPT 0.5 Comparative Methods Teaching Deck. Primary-source audit and web search date: December 30, 2026. Companion to <a href="../../results/v05/model_source_matrix.csv">model_source_matrix.csv</a>, <a href="../plans/v05_stage1_four_model_sources.md">Stage 1 source inventory</a>, <a href="comparative_methods_brief.html">comparative_methods_brief.html</a>, and <a href="../../choice_model/comparisons/v05_worked_example.R">v05_worked_example.R</a>.</p>
+      <div class="callout-strip">
+        <p><strong>Citation status and baseline disclosure.</strong> All PROMPT headline figures come from frozen v0.4.4 (<code>15ba1d8f</code>), except where we cite the earlier v0.4.1 premium reconstruction (<code>cbo_and_our_number.html</code>). Behavioral parameters are estimated independently of CBO, Urban, and RAND policy scores, while PROMPT's baseline incorporates CBO-derived Medicaid and Marketplace enrollment targets, Stage-1 civilian weights, Medicaid per-enrollee outlays, and 2027-36 macro/demographic trends. Enhanced-credit scores are <strong>citable</strong> (+3.07M insured, +$42.1B in 2026 full employer response; $468B FY2027-35 full, $442B gradual); all other policy scores in v0.4.4 are <strong>draft</strong>.</p>
+      </div>
+    </section><section class="slide" data-slide="2">
+      <h2>Agreement across models does not establish accuracy</h2>
+      <p class="lead">Three of the four models are proprietary. Separating verified code from institutional documentation, inferences, and unknowns comes before comparing any policy score.</p>
+      <table>
+        <thead><tr><th>Model</th><th class="al-right">Verified in code</th><th class="al-right">Documented</th><th class="al-right">Inferred by us</th><th class="al-right">Unknown</th><th class="al-right">Total claims</th></tr></thead>
+        <tbody><tr><td><strong>PROMPT</strong></td><td class="al-right">12</td><td class="al-right">1</td><td class="al-right">0</td><td class="al-right">0</td><td class="al-right"><strong>13</strong></td></tr><tr><td><strong>CBO HISIM2</strong></td><td class="al-right">3</td><td class="al-right">8</td><td class="al-right">3</td><td class="al-right">3</td><td class="al-right"><strong>17</strong></td></tr><tr><td><strong>Urban HIPSM</strong></td><td class="al-right">0</td><td class="al-right">9</td><td class="al-right">1</td><td class="al-right">3</td><td class="al-right"><strong>13</strong></td></tr><tr><td><strong>RAND COMPARE</strong></td><td class="al-right">0</td><td class="al-right">8</td><td class="al-right">0</td><td class="al-right">2</td><td class="al-right"><strong>10</strong></td></tr></tbody>
+      </table>
+      <p class="takeaway"><strong>How to read this deck:</strong> Every claim ID (such as <code class="cid">D2-CBO-01</code>) matches one audited row in <code>model_source_matrix.csv</code>. Where published methods stop (<code class="cid">D2-CBO-02</code>, <code class="cid">D2-URB-02</code>, <code class="cid">D3-CBO-02</code>, <code class="cid">D5-URB-02</code>, <code class="cid">D5-RND-02</code>), we stop and say so.</p>
+    </section><section class="slide" data-slide="3">
+      <h2>Decision 1: Population and baseline</h2>
+      <table>
+        <thead><tr><th>Model</th><th>Base microdata and weights</th><th>Counting rule and spending</th><th>Claim IDs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PROMPT v0.4.4</strong></td><td>2026 CPS ASEC (275.5M &lt;65), CBO Stage-1 civilian weights, CBO Medicaid/Marketplace level targets</td><td>Reports both <code>esi_priority</code> and <code>any_source</code>; 16-state fixed spending (no moral hazard outside M4A)</td><td><code class="cid">D1-PR-01</code>, <code class="cid">D1-PR-02</code>, <code class="cid">D1-PR-03</code></td></tr>
+          <tr><td><strong>CBO HISIM2</strong></td><td>CPS ASEC (2018 in 2023 docs) + restricted IRS/SSA/CMS links + public tax/legal GitHub repos</td><td><code>any_source</code> counting (dual ESI-Medicaid counted twice); 14-state fixed spending</td><td><code class="cid">D1-CBO-01</code>, <code class="cid">D1-CBO-02</code>, <code class="cid">D1-CBO-03</code></td></tr>
+          <tr><td><strong>Urban HIPSM</strong></td><td>Pooled 2012-13 ACS (&gt;6M records) reweighted to recent ACS and 2030 state projections</td><td>Primary-source + noncompliant nongroup; spending varies by coverage (moral hazard via ARC)</td><td><code class="cid">D1-URB-01</code>, <code class="cid">D1-URB-02</code></td></tr>
+          <tr><td><strong>RAND COMPARE</strong></td><td>2008 SIPP in 2013-20 docs (<code class="cid">D1-RND-01</code>); 2022 CPS / 2018-19 MEPS in 2024 MN report; 2023 ACS in 2026 Medicaid study (<code class="cid">D1-RND-02</code>)</td><td>Primary-source (under-65 Medicare-Medicaid duals in Other); endogenous care consumption</td><td><code class="cid">D1-RND-01</code>, <code class="cid">D1-RND-02</code></td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway"><strong>Consequential difference:</strong> Counting rules alongside different population totals put RAND's 2022 baseline Medicaid count ~10M below CBO's. Moral-hazard spending in HIPSM and COMPARE raises the utility and health-spending value of insurance relative to fixed-spending models.</p>
+    </section><section class="slide" data-slide="4">
+      <h2>Decision 2: Eligibility and household demand</h2>
+      <table>
+        <thead><tr><th>Model</th><th>Utility function and choice structure</th><th>Key wedges and unknowns</th><th>Claim IDs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PROMPT v0.4.4</strong></td><td>Expected log consumption (16 states), PolicyEngine-US 2.153.8, age-income scale clamped at 400%, GNL families + <code>SM</code> split</td><td>Zero bad-debt weight (liquid assets still enter cap); 100% budget cap; IRC 162(l) not modeled</td><td><code class="cid">D2-PR-01</code>, <code class="cid">D2-PR-02</code></td></tr>
+          <tr><td><strong>CBO HISIM2</strong></td><td>Expected log consumption (14 states, 2021+; replaced 2019 CARA SAS code), GNL families</td><td>Wealth-dependent bad-debt penalty on charity-scaled spending above cap; exact params unpublished</td><td><code class="cid">D2-CBO-01</code>, <code class="cid">D2-CBO-02</code></td></tr>
+          <tr><td><strong>Urban HIPSM</strong></td><td>CRRA (<code>sigma = 2</code>) over consumption + care (<code>gamma_s = 0.5</code>), Taylor-expanded into sequential binary regressions</td><td>Latent preference terms fit to choices and elasticities; post-2022 elasticities unpublished</td><td><code class="cid">D2-URB-01</code>, <code class="cid">D2-URB-02</code></td></tr>
+          <tr><td><strong>RAND COMPARE</strong></td><td>2013-20 docs: dollar-scaled CARA <code>u(H) - E(OOP) - p - 0.5*r*Var(OOP) + Cal</code>, <code>u(H) = 0.3*E[spend]</code></td><td>2019-20 docs: 25% of credit-eligible ignore PTCs; +$200 welcome mat; <code>r</code> unpublished</td><td><code class="cid">D2-RND-01</code></td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway"><strong>Consequential difference:</strong> Under log utility, dollar price sensitivity declines as <code>1/Y</code> above PROMPT's 400% FPL clamp, whereas COMPARE's linear premium keeps dollar sensitivity flat across income and CBO's wealth-dependent bad-debt term lifts older-adult demand.</p>
+    </section><section class="slide" data-slide="5">
+      <h2>Decision 3: Plans and insurers</h2>
+      <table>
+        <thead><tr><th>Model</th><th>Geography, risk pools, and loading</th><th>Permanent ePTC benchmark response</th><th>Claim IDs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PROMPT v0.4.4</strong></td><td>3 tiers + 1 ESI; CMS PY2026 rating areas (30 HC.gov states); 1 national pool, silver load, Broyden solver (<code>R0 = 1.013</code>)</td><td><strong>-3.3%</strong> (2026); <strong>-4.1% to -5.7%</strong> (2027-36)</td><td><code class="cid">D3-PR-01</code>, <code class="cid">D3-PR-02</code></td></tr>
+          <tr><td><strong>CBO HISIM2</strong></td><td>3 nongroup + 7 ESI combos; public PGM repo (<code class="cid">D3-CBO-04</code>); balancing code and baseline benchmark dollars unpublished</td><td><strong>-2.4%</strong> (2026), <strong>-7.6%</strong> (2026-35 avg, Pub. 61734); <strong>-9.0%</strong> (2028, S. 3385)</td><td><code class="cid">D3-CBO-01</code>, <code class="cid">D3-CBO-02</code>, <code class="cid">D3-CBO-03</code>, <code class="cid">D3-CBO-04</code></td></tr>
+          <tr><td><strong>Urban HIPSM</strong></td><td>3 tiers + noncompliant + 2 ESI; <strong>51 state single risk pools</strong> mapped to ACS PUMAs; experience/stop-loss ESI</td><td><strong>~+6%</strong> on expiration ("data not shown"; -5.7% rec., <code class="cid">D3-URB-02</code>)</td><td><code class="cid">D3-URB-01</code>, <code class="cid">D3-URB-02</code></td></tr>
+          <tr><td><strong>RAND COMPARE</strong></td><td>4 tiers (incl. Platinum); 1 national pool + 2016 state index (2019-20); silver load (also in 2024 MN); CMS risk transfer</td><td>No national 2025-26 ePTC estimate found</td><td><code class="cid">D3-RND-01</code></td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway"><strong>Consequential difference:</strong> In PROMPT's earlier v0.4.1 reconstruction ($467B vs $326B = $141B gap; v0.4.4 headline is $468B, a $142B gap), premium differences account for <strong>57% to 69% ($80B-$97B)</strong> ($46B-$64B from the 2026 jump, failing PROMPT's $68B test, plus $34B post-2026 growth; <code class="cid">D3-CBO-03</code>). Across 2026-35, PROMPT's benchmark drop averages -4.65% (61% of CBO's -7.6%).</p>
+    </section><section class="slide" data-slide="6">
+      <h2>Decision 4: Employers</h2>
+      <table>
+        <thead><tr><th>Model</th><th>Synthetic firms and offer decision</th><th>Wage pass-through and ePTC ESI shift</th><th>Claim IDs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PROMPT v0.4.4</strong></td><td>CPS synthetic firms, inferred CBO <code>(1+wage_pct)/3</code> weights (<code class="cid">D4-CBO-02</code>), exact CV, logit shift fit to AFG (2014)</td><td><code>w = er/1.0765</code> on drop, <strong>0%</strong> employer pass-through on voluntary exit; <strong>-3.73M</strong> ESI (2026 full)</td><td><code class="cid">D4-PR-01</code>, <code class="cid">D4-PR-02</code></td></tr>
+          <tr><td><strong>CBO HISIM2</strong></td><td>IRS W-2/941/1095 + SSA firms; deterministic 7-plan max + switching costs; 2020 SAS layout (<code class="cid">D4-CBO-03</code>), params unknown (<code class="cid">D4-CBO-02</code>)</td><td>Long-run tax pass-through (small short-run retention); <strong>-3.5M/yr</strong> ESI (Pub. 60437)</td><td><code class="cid">D4-CBO-01</code>, <code class="cid">D4-CBO-02</code>, <code class="cid">D4-CBO-03</code></td></tr>
+          <tr><td><strong>Urban HIPSM</strong></td><td>ACS/SUSB/MEPS-IC synthetic firms; offer if worker gains &gt; cost; Table 12 elasticities (-1.16 to -0.047)</td><td>Costs/savings spread across firm wages; <strong>-3.22M</strong> ESI (Sep 2025 brief; up 5-8x from 2021-22)</td><td><code class="cid">D4-URB-01</code></td></tr>
+          <tr><td><strong>RAND COMPARE</strong></td><td>KFF/worker firms (2013-20 docs); <code>U = lambda*V - C</code>; small (&lt;=50) SHOP vs large-firm equations</td><td>Partial pass-through on drop; Marketplace public-option ESI -0.1M to -0.4M (-0.6M off-MKT), not comparable to PROMPT CHOICE -2.6M to -2.7M (RAND MKT ties PTCs)</td><td><code class="cid">D4-RND-01</code></td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway"><strong>Consequential difference:</strong> Employer offer drops under subsidy expansions have <strong>no historical validation in public data</strong>. Urban's ESI drop jumped from -0.48M (2021) to -3.22M (2025) without publishing the offer-drop vs worker-switching split.</p>
+    </section><section class="slide" data-slide="7">
+      <h2>Decision 5: Federal budget</h2>
+      <table>
+        <thead><tr><th>Model</th><th>Budget lines and tax-exclusion engine</th><th>Permanent ePTC federal cost</th><th>Claim IDs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PROMPT v0.4.4</strong></td><td>Standalone ledger: PTC split, state FMAP Medicaid, JCT ESI offset on drops, both-sides FICA on voluntary Sec. 125 end; no employer penalties</td><td><strong>+$42.1B</strong> (2026 full; $2,175/yr ESI rev per net enrollee-yr lost; $2,725 CY26-34, $2,846 FY27-35); <strong>$468B</strong> FY27-35 full, <strong>$442B</strong> gradual</td><td><code class="cid">D5-PR-01</code></td></tr>
+          <tr><td><strong>CBO HISIM2</strong></td><td>CBO outlays + JCT SOI revenues, employer penalties ($3B), filing lags; Pub. 60437 separates $101B rev (~$2,886/yr per net enrollee-yr lost, authors' calc) from $4,350 forgone benefit</td><td><strong>$335B</strong> FY25-34 (Pub. 60437; $336B rounded sum); <strong>$326.4B</strong> FY27-35 (Pub. 61734, net only)</td><td><code class="cid">D5-CBO-01</code>, <code class="cid">D5-CBO-02</code></td></tr>
+          <tr><td><strong>Urban HIPSM</strong></td><td>Health spending (Medicaid, PTC, BHP/1332, proportional Medicare DSH uncomp. care); TPC tax link optional</td><td><strong>No 2025-35 ePTC deficit score found</strong> (2022 brief: +$17.6B health spending, excl. ESI tax)</td><td><code class="cid">D5-URB-01</code>, <code class="cid">D5-URB-02</code></td></tr>
+          <tr><td><strong>RAND COMPARE</strong></td><td>Calendar-year federal spending + ESI exclusion in full-budget studies (RR-4246, RR-3153)</td><td><strong>No national 2025-26 ePTC score found</strong> (2022 ASPE sunset had no budget total)</td><td><code class="cid">D5-RND-01</code>, <code class="cid">D5-RND-02</code></td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway"><strong>Consequential difference:</strong> After the earlier v0.4.1 premium reconstruction, $43B-$61B remains unexplained. On matched years, projected ESI revenue per net enrollee-year lost is close ($2,725-$2,846 vs CBO Jun 2024 ~$2,886, ~$1B-$5B gap; <code class="cid">D5-CBO-02</code>), subject to the pre-jump/pre-OBBBA caveat. Never compare Urban health spending directly to CBO/PROMPT deficits.</p>
+    </section><section class="slide" data-slide="8">
+      <h2>Decision 6: Adjustment over time</h2>
+      <table>
+        <thead><tr><th>Model</th><th>Default horizon and adjustment mechanics</th><th>Example impact on enhanced-credit scores</th><th>Claim IDs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PROMPT v0.4.4</strong></td><td>Steady-state 2026 (zero household inertia, instant pricing); explicit firm switch: full vs temp (0.31-0.41) vs gradual (<code>r = 0.934</code>); CBO-aligned 2027-36 paths</td><td>Full vs gradual shifts 2026 insured from <strong>+3.07M</strong> to <strong>+3.56M</strong>, 2026 ESI from -3.73M to -1.04M, and FY27-35 cost by <strong>$26B</strong></td><td><code class="cid">D6-PR-01</code></td></tr>
+          <tr><td><strong>CBO HISIM2</strong></td><td>Multi-year dynamic ramp (10-yr scores, 11-yr baselines): household phase-in, firm switching costs, 2-yr court-stay delays, enactment-date rate lags</td><td>Permanent (Sep 30, 2025): <strong>+2.0M</strong> (2026) to <strong>+3.8M</strong> (2035). 3-yr S. 3385 (by Dec 15): <strong>+0.4M</strong> (2026; differs in duration &amp; date)</td><td><code class="cid">D6-CBO-01</code></td></tr>
+          <tr><td><strong>Urban HIPSM</strong></td><td>Documented full-adjustment steady state in 2021-22 (<code class="cid">D6-URB-01</code>); inferred steady-state framing for 2026 brief (<code class="cid">D6-URB-02</code>)</td><td>2026 expiration jump (+4.8M uninsured) exceeds CBO 2026 (+2.2M) and still sits 1.0M above CBO 2035 (+3.8M)</td><td><code class="cid">D6-URB-01</code>, <code class="cid">D6-URB-02</code></td></tr>
+          <tr><td><strong>RAND COMPARE</strong></td><td>Fully phased-in steady state in 2019-22 studies; 2-year penalty ramp in historical 2013 ACA work</td><td>Steady-state 2023 sunset (3.0M uninsured) not comparable to first-year phase-in</td><td><code class="cid">D6-RND-01</code></td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway"><strong>Consequential difference:</strong> Timing explains part, not all, of the first-year gap. Match horizons first (2027-35 or steady state), while noting that Urban's +4.8M still sits 1.0M above CBO's long-run +3.8M.</p>
+    </section><section class="slide" data-slide="9">
+      <h2>Decision 7: Evidence and validation</h2>
+      <table>
+        <thead><tr><th>Model</th><th>Calibration method</th><th>Public historical / out-of-sample record (Dec 30, 2026)</th><th>Claim IDs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PROMPT v0.4.4</strong></td><td>Published elasticities (structural + quasi-experimental) + descriptive MEPS fits + disclosed hand-set/HISIM2 settings; never fit to CBO/Urban/RAND</td><td>Archived v0.4.4 misses preserved alongside Stage 1 limits: indiv. market -21.5% (updated KFF -18.7% to -12.7%; 11.1 pp Feb gap); &gt;400% -30.9% (known -34.7% vs total -15.7%); silver load +23.7%/+27.0% failed joint test; no employer validation</td><td><code class="cid">D7-PR-01</code>, <code class="cid">D7-PR-02</code></td></tr>
+          <tr><td><strong>CBO HISIM2</strong></td><td>Base ASCs fit to admin targets; exogenous behavioral params from literature and Technical Review Panel</td><td>No formal post-2019 HISIM2 behavioral backcast scorecard found in sources searched</td><td><code class="cid">D7-CBO-01</code>, <code class="cid">D7-CBO-02</code></td></tr>
+          <tr><td><strong>Urban HIPSM</strong></td><td>Latent preferences fit to reported choices, state counts, literature elasticities, and 2022 ARPA OEP state data</td><td>Urban cites Glied et al. (2015) + 2006 MA / 2020 COVID comparisons; no post-2020 backcast scorecard found (ARPA used in calibration)</td><td><code class="cid">D7-URB-01</code>, <code class="cid">D7-URB-02</code></td></tr>
+          <tr><td><strong>RAND COMPARE</strong></td><td>Literature risk aversion + age/income constants + post-ACA wedges (+$200 welcome mat, 25% unawareness in 2019-20)</td><td>Baseline CBO comparisons in 2013/2019/2020; no post-2020 backcast scorecard found</td><td><code class="cid">D7-RND-01</code>, <code class="cid">D7-RND-02</code></td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway"><strong>Consequential difference:</strong> Annual ASC re-anchoring obscures out-of-sample error. Preserving archived misses and unmatched-evidence limits keeps PROMPT's boundaries clear ahead of formal Stage 2A grading.</p>
+    </section><section class="slide" data-slide="10">
+      <h2>Worked example: self-employed 58-year-old at 450% FPL</h2>
+      <p class="lead">Illustrative single-person trace (<code>v05_worked_example.R</code>). <strong>FL Rating Area 60</strong> (unweighted median of 349 HC.gov areas; $0 state tax), 2025 tax rules paired with PY2026 premiums, fixed MAGI <strong>$70,425</strong> (disposable income <strong>$60,061</strong>; fed income tax $5,010). <strong>Tax simplification:</strong> neither PROMPT nor this example models IRC 162(l) self-employed premium deductibility (on a real return, deducting Bronze lowers MAGI to $59,059, 377% FPL; enhanced Silver iterates to ~$64,908 MAGI, ~$9,878 PTC). Synthetic spending profile: $19,846 (group mean $19,717 across 714 people).</p>
+      <table>
+        <thead><tr><th>Step</th><th>Current Law 2026</th><th>Enhanced Credits (base prices)</th><th>Cross-model boundary</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Eligibility &amp; cap</strong></td><td>450% &gt; 400% cliff: <strong>$0 PTC</strong> (fixed MAGI)</td><td>8.5% cap = <strong>$5,986/yr</strong></td><td>Same 2026 statute; RAND 2026 unverified (<code class="cid">D5-RND-02</code>); 2019-20 RAND assumed 25% unaware (<code class="cid">D2-RND-01</code>)</td></tr>
+          <tr><td><strong>2. Gross premiums</strong></td><td>Bronze $11,366; Silver $15,395; Gold $15,067</td><td>Same at base prices (age-58 factor 2.548)</td><td>Posted CMS rates put Gold $329 below Silver in FL RA 60 (<code class="cid">D3-PR-01</code>)</td></tr>
+          <tr><td><strong>3. Net prices</strong></td><td>$11,366 B / $15,395 S / $15,067 G</td><td><strong>$9,409 PTC</strong>: $1,957 B / $5,986 S / $5,657 G</td><td>Off-exchange drops out once <code>PTC &gt; 0</code> (<code class="cid">D2-PR-02</code>)</td></tr>
+          <tr><td><strong>4. Choice (PROMPT)</strong></td><td>Zero shifters: 100% UN. Calibrated 25% UN anchor: 25.0% UN</td><td>Zero shifters: 99.85% UN. Calibrated anchor: <strong>&lt;0.01% UN, 99.99% MKT</strong></td><td><strong>Published methods stop</strong> for CBO, Urban, RAND: params unpublished (<code class="cid">D2-CBO-02</code>, <code class="cid">D2-URB-02</code>, <code class="cid">D2-RND-01</code>)</td></tr>
+        </tbody>
+      </table>
+      <p class="takeaway"><strong>Model mechanics:</strong> With PROMPT's <code>theta = 0</code>, expected uninsured OOP is $1,354 ($18,492 of care not paid by the person carries $0 disutility), showing why calibrated shifters (+18.20 log pts) carry the weight of omitted care access and debt aversion.</p>
+    </section><section class="slide" data-slide="11">
+      <h2>Worked example: benchmark decline flows straight to federal outlays</h2>
+      <p class="lead">Illustrative <strong>flat shocks across all tiers</strong> on the FL Rating Area 60 quote (in full PROMPT, Silver can move separately via silver loading; Urban and CBO national rates do not forecast Florida). Net Silver stays at <strong>$5,986</strong> while Bronze ticks up ($1,957 to $2,263).</p>
+      <div class="svg-wrap"><svg viewBox="0 0 860 262" width="100%" role="img" aria-label="Decomposition of annual age-58 benchmark silver premium into household payment, PTC revenue reduction, and PTC outlay across flat premium shocks">
+  <rect x="0" y="0" width="860" height="262" fill="#ffffff"/>
+  
+  <rect x="220" y="14" width="11" height="11" fill="#8b95a0"/>
+  <text x="236" y="24" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">Household net silver</text>
+  <rect x="375" y="14" width="11" height="11" fill="#0f5c66"/>
+  <text x="391" y="24" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">PTC revenue reduction</text>
+  <rect x="540" y="14" width="11" height="11" fill="#d55e00"/>
+  <text x="556" y="24" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" fill="#16191d">PTC refundable outlay</text>
+  <text x="854" y="24" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#4e5c5e">Gross SLCSP</text>
+  <line x1="220.0" y1="38" x2="220.0" y2="237" stroke="#16191d" stroke-width="1.2"/><text x="220.0" y="253" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">$0</text><line x1="358.8" y1="38" x2="358.8" y2="237" stroke="#e6eeee" stroke-width="1"/><text x="358.8" y="253" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">$4,000</text><line x1="497.5" y1="38" x2="497.5" y2="237" stroke="#e6eeee" stroke-width="1"/><text x="497.5" y="253" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">$8,000</text><line x1="636.2" y1="38" x2="636.2" y2="237" stroke="#e6eeee" stroke-width="1"/><text x="636.2" y="253" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">$12,000</text><line x1="775.0" y1="38" x2="775.0" y2="237" stroke="#e6eeee" stroke-width="1"/><text x="775.0" y="253" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">$16,000</text>
+  <text x="208" y="59" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#16191d">Current Law 2026</text><text x="208" y="72" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">base prices</text><rect x="220.0" y="49" width="534.0" height="22" fill="#8b95a0"/><text x="487.0" y="64" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$15,395</text><text x="762.0" y="64" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">$15,395</text><text x="208" y="98" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#16191d">Enhanced (no feedback)</text><text x="208" y="111" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">base prices</text><rect x="220.0" y="88" width="207.6" height="22" fill="#8b95a0"/><text x="323.8" y="103" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$5,986</text><rect x="427.6" y="88" width="173.8" height="22" fill="#0f5c66"/><text x="514.5" y="103" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$5,010</text><rect x="601.4" y="88" width="152.6" height="22" fill="#d55e00"/><text x="677.7" y="103" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$4,399</text><text x="762.0" y="103" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">$15,395</text><text x="208" y="137" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#16191d">Enhanced, PROMPT (-3.3%)</text><text x="208" y="150" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">flat -3.3% shock</text><rect x="220.0" y="127" width="207.6" height="22" fill="#8b95a0"/><text x="323.8" y="142" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$5,986</text><rect x="427.6" y="127" width="173.8" height="22" fill="#0f5c66"/><text x="514.5" y="142" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$5,010</text><rect x="601.4" y="127" width="134.9" height="22" fill="#d55e00"/><text x="668.9" y="142" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$3,889</text><text x="744.3" y="142" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">$14,885</text><text x="208" y="176" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#16191d">Enhanced, Urban (-5.7%)</text><text x="208" y="189" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">flat -5.7% shock</text><rect x="220.0" y="166" width="207.6" height="22" fill="#8b95a0"/><text x="323.8" y="181" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$5,986</text><rect x="427.6" y="166" width="173.8" height="22" fill="#0f5c66"/><text x="514.5" y="181" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$5,010</text><rect x="601.4" y="166" width="122.4" height="22" fill="#d55e00"/><text x="662.6" y="181" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$3,527</text><text x="731.8" y="181" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">$14,524</text><text x="208" y="215" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#16191d">Enhanced, CBO (-7.6%)</text><text x="208" y="228" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" fill="#4e5c5e">flat -7.6% shock</text><rect x="220.0" y="205" width="207.6" height="22" fill="#8b95a0"/><text x="323.8" y="220" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$5,986</text><rect x="427.6" y="205" width="173.8" height="22" fill="#0f5c66"/><text x="514.5" y="220" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$5,010</text><rect x="601.4" y="205" width="112.0" height="22" fill="#d55e00"/><text x="657.4" y="220" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff">$3,229</text><text x="721.4" y="220" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">$14,225</text>
+</svg></div>
+      <p class="takeaway"><strong>Conditional PROMPT split (<code class="cid">D5-PR-01</code>, fixed $5,010 tax liability):</strong> Moving from the -3.3% flat shock ($8,899 PTC) to the -7.6% shock ($8,239 PTC) cuts conditional federal spending by <strong>$660/yr</strong> on this person, all off refundable outlays ($3,889 vs $3,229).</p>
+    </section><section class="slide" data-slide="12">
+      <h2>Sidebar: employer offer eligibility, taxes, and firm drop incentives</h2>
+      <p class="lead">Same 58-year-old at $70,425 wages (29.65% fed + FICA MTR) with an affordable, minimum-value Large-firm (200+ KFF 2025 scaled to 2026) offer ($9,829 total, $1,705 worker share = <strong>2.42% &lt;= 9.96% firewall</strong>, PTC = $0 while offered, <code class="cid">D2-PR-02</code>). All enhanced values below use the consistent <strong>-3.31% flat shock</strong>.</p>
+      <div class="svg-wrap"><svg viewBox="0 0 860 196" width="100%" role="img" aria-label="Employer offer sidebar showing worker compensating variation and conditional net federal cost under consistent -3.3% feedback">
+  <rect x="0" y="0" width="860" height="196" fill="#ffffff"/>
+  
+  <line x1="287.0" y1="10" x2="287.0" y2="170" stroke="#e6eeee" stroke-width="1"/><text x="287.0" y="186" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">-$4,000</text><line x1="356.0" y1="10" x2="356.0" y2="170" stroke="#e6eeee" stroke-width="1"/><text x="356.0" y="186" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">-$2,000</text><line x1="425.0" y1="10" x2="425.0" y2="170" stroke="#16191d" stroke-width="1.2"/><text x="425.0" y="186" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">$0</text><line x1="494.0" y1="10" x2="494.0" y2="170" stroke="#e6eeee" stroke-width="1"/><text x="494.0" y="186" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">+$2,000</text><line x1="563.0" y1="10" x2="563.0" y2="170" stroke="#e6eeee" stroke-width="1"/><text x="563.0" y="186" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">+$4,000</text><line x1="632.0" y1="10" x2="632.0" y2="170" stroke="#e6eeee" stroke-width="1"/><text x="632.0" y="186" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">+$6,000</text><line x1="701.0" y1="10" x2="701.0" y2="170" stroke="#e6eeee" stroke-width="1"/><text x="701.0" y="186" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">+$8,000</text><line x1="770.0" y1="10" x2="770.0" y2="170" stroke="#e6eeee" stroke-width="1"/><text x="770.0" y="186" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11" fill="#4e5c5e">+$10,000</text><text x="0" y="33" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#16191d">Worker offer value (CV), Current Law</text><rect x="425.0" y="20" width="251.8" height="18" fill="#0f5c66"/><text x="682.8" y="33" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">+$7,300</text><text x="0" y="63" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#16191d">Worker offer value (CV), Enhanced (-3.3%)</text><rect x="400.6" y="50" width="24.4" height="18" fill="#d55e00"/><text x="394.6" y="63" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">-$708</text><line x1="0" y1="74" x2="860" y2="74" stroke="#d2dfe0" stroke-width="1"/><text x="0" y="93" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#16191d">Conditional PTC on firm drop (-3.3%)</text><rect x="425.0" y="80" width="284.9" height="18" fill="#2f7eb2"/><text x="715.9" y="93" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">+$8,257</text><text x="0" y="123" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#16191d">Federal ESI tax receipts recovered on drop</text><rect x="307.5" y="110" width="117.5" height="18" fill="#0f5c66"/><text x="301.5" y="123" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">-$3,406</text><text x="0" y="153" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#16191d">Conditional net federal cost of firm drop</text><rect x="425.0" y="140" width="167.4" height="18" fill="#d55e00"/><text x="598.4" y="153" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#16191d">+$4,852</text>
+</svg></div>
+      <p class="takeaway"><strong>Conditional switch &amp; firm drop probabilities (<code class="cid">D4-PR-01</code>, <code class="cid">D4-PR-02</code>):</strong> Dropping ESI raises MAGI by +$7,547 to $77,972 (498% FPL; +$5,309 after-tax wage gain under both laws), unlocking $8,257 PTC minus $3,406 federal tax receipts = <strong>+$4,852 conditional net cost</strong> (voluntary decline taxes ended Sec. 125 for $636 receipts vs $505 worker saving). Equal-shifter CV drops by -$8,008 (vs -$1.10 at zero shifters). At illustrative assumptions (15% coworker share; <code>P0</code> = 98% large, 45% small), firm drop probabilities are <strong>1.14%</strong> (1,000+ slope; 2.39% at 100-999 slope) vs <strong>21.31%</strong> (Small 10-199 premiums, &lt;25 slope).</p>
+    </section>
+</main>
+<script>
+(function () {
+  var body = document.body;
+  var slides = Array.prototype.slice.call(document.querySelectorAll("section.slide"));
+  var counter = document.getElementById("slide-counter");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var btnAll  = document.getElementById("btn-all");
+  var cur = 0;
+
+  function show(idx) {
+    cur = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach(function (s, i) { s.classList.toggle("active", i === cur); });
+    counter.textContent = (cur + 1) + " / " + slides.length;
+    btnPrev.disabled = (cur === 0);
+    btnNext.disabled = (cur === slides.length - 1);
+  }
+
+  body.classList.add("js-deck");
+  show(0);
+
+  btnPrev.addEventListener("click", function () { show(cur - 1); });
+  btnNext.addEventListener("click", function () { show(cur + 1); });
+  btnAll.addEventListener("click", function () {
+    var all = body.classList.toggle("view-all");
+    btnAll.textContent = all ? "Slide view" : "All slides";
+  });
+  document.addEventListener("keydown", function (e) {
+    if (body.classList.contains("view-all")) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); show(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Home") { e.preventDefault(); show(0); }
+    else if (e.key === "End") { e.preventDefault(); show(slides.length - 1); }
+  });
+})();
+</script>
+</body>
+</html>

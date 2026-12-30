@@ -1,0 +1,13 @@
+check,value
+persons_rows_match,TRUE
+persons_cols_match,TRUE
+persons_pid_order_match,TRUE
+persons_max_numeric_diff_excl_stamps,0.000e+00
+persons_mismatched_cols_count,0
+wealth_identical_table,FALSE
+wealth_max_numeric_diff,0.000e+00
+pinned_hs_models_created,2026-12-28 20:05:03 EST
+clean_hs_models_created,2026-12-30 11:22:01 EST
+pinned_pe_run_stamp,20261229_091337
+clean_pe_run_stamp,20261230_111312
+elapsed_seconds,594.2
