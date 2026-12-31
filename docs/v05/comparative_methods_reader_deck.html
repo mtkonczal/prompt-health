@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Four U.S. Health Insurance Models: Literature &amp; Architecture Review</title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --wash: #f2f6f6;
+  --amber-wash: #fdf3eb;
+  --ink: #16191d;
+  --muted: #4e5c5e;
+  --rule: #d2dfe0;
+  --teal: #0f5c66;
+  --amber: #d55e00;
+  --steel: #2f7eb2;
+  --gray: #8b95a0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #e9eff0;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+main { padding: 14px 0 40px; }
+.slide {
+  max-width: 1056px;
+  min-height: 700px;
+  margin: 22px auto;
+  padding: 38px 54px 32px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(22, 25, 29, 0.08);
+  page-break-after: always;
+}
+.slide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 8px;
+  margin-bottom: 15px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.slide-num { font-size: 12.8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.slide-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; }
+h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 35px;
+  line-height: 1.18;
+  margin: 8px 0 12px;
+  font-weight: 600;
+}
+h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24.5px;
+  line-height: 1.2;
+  margin: 0 0 9px;
+  font-weight: 600;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 7px;
+  color: var(--ink);
+}
+.lead {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 0 0 14px;
+  max-width: 890px;
+}
+p { font-size: 14.8px; line-height: 1.48; margin: 0 0 9px; max-width: 890px; }
+ul, ol { margin: 0 0 10px; padding-left: 20px; }
+li { font-size: 14.3px; line-height: 1.44; margin-bottom: 7px; }
+.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; margin-top: 6px; }
+.cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; align-items: start; margin-top: 10px; }
+.col-open h3 { border-bottom: 1.5px solid var(--rule); padding-bottom: 5px; margin-bottom: 9px; }
+.col-open.teal h3 { border-bottom-color: var(--teal); color: var(--teal); }
+.col-open.amber h3 { border-bottom-color: var(--amber); color: var(--amber); }
+.strip {
+  background: var(--wash);
+  border-left: 3px solid var(--teal);
+  padding: 12px 16px;
+  margin-top: 12px;
+}
+.strip.amber { background: var(--amber-wash); border-left-color: var(--amber); }
+.strip p { font-size: 13.8px; margin: 0; max-width: none; }
+.kpi-card {
+  background: var(--wash);
+  padding: 14px 16px;
+  border-top: 3px solid var(--teal);
+}
+.kpi-card.amber { background: var(--amber-wash); border-top-color: var(--amber); }
+.kpi-num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.15; margin-bottom: 5px; }
+.kpi-card p { font-size: 13.6px; line-height: 1.42; margin: 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.2px;
+  line-height: 1.36;
+  font-variant-numeric: tabular-nums;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  margin-top: 4px;
+}
+table caption { text-align: left; font-weight: 600; font-size: 13.6px; padding-bottom: 6px; color: var(--ink); }
+th, td { text-align: left; padding: 6.5px 10px 6.5px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { border-bottom: 1.5px solid var(--ink); font-weight: 600; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+.num { text-align: right; white-space: nowrap; }
+.compact-tbl { font-size: 12.1px; line-height: 1.32; }
+.compact-tbl th, .compact-tbl td { padding: 5px 8px 5px 0; }
+.svg-box { margin: 8px 0 6px; }
+.svg-box svg { display: block; width: 100%; height: auto; }
+.slide-foot {
+  border-top: 1px solid var(--rule);
+  padding-top: 7px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+a { color: var(--teal); }
+@media (max-width: 820px) {
+  .slide { margin: 12px; padding: 24px 20px; min-height: auto; }
+  .cols-2, .cols-3 { grid-template-columns: 1fr; }
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 20px; }
+}
+@page { size: 11in 7.5in; margin: 0; }
+@media print {
+  body { background: #ffffff; }
+  main { padding: 0; }
+  .slide {
+    width: 11in;
+    height: 7.5in;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0.42in 0.56in 0.36in;
+    box-shadow: none;
+    overflow: hidden;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+<section class="slide" aria-labelledby="s1">
+  <div class="slide-head">
+    <div class="brand"><svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+  <path d="M6 12 L19 24 L6 36" fill="none" stroke="#0f5c66" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="24" y="13.5" width="18" height="6" fill="#d55e00"/>
+  <rect x="24" y="28.5" width="13" height="6" fill="#16191d"/>
+</svg><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">1 / 24</div>
+  </div>
+  <div class="slide-body">
+  <div style="margin-top:14px;">
+    <h1 id="s1">Four U.S. Health Insurance Microsimulation Models: Architecture, the CBO Cost Gap, and Where PROMPT Goes Next</h1>
+    <p class="lead">A literature-style synthesis of CBO (HISIM2), Urban Institute (HIPSM), RAND (COMPARE), and PROMPT (v0.4.4): how each team approaches health insurance markets, why PROMPT and CBO disagree by $142 billion on permanent enhanced credits, how the choice templates differ, and what PROMPT should build or leave out in 0.6.</p>
+    <div class="cols-3" style="margin-top:20px;">
+      <div class="kpi-card">
+        <div class="kpi-num">Part I &amp; II</div>
+        <p><strong>Models &amp; the $142B puzzle:</strong> Intellectual strengths and weaknesses of all four models, followed by our full decomposition of PROMPT ($468B) vs CBO ($326B).</p>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-num">Part III</div>
+        <p><strong>Utility, provenance &amp; templates:</strong> Exact utility measures, what is estimated vs. level-calibrated vs. hardcoded, plus insurer, employer, and timing engines.</p>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-num">Part IV &amp; V</div>
+        <p><strong>Where PROMPT goes next:</strong> Grounding 0.6 priorities in our 0.5 historical scorecard and sensitivity hierarchy, with explicit tests that could change our mind.</p>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="slide-foot"><span>Audited across 57 primary sources organized into 53 verified claims (December 30, 2026)</span><span><a href="comparative_methods_reader_guide.html">Read the companion literature review</a></span></div>
+</section>
+
+<section class="slide" aria-labelledby="s2">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">2 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s2">How the U.S. health microsimulation literature splits</h2>
+  <p class="lead">Every national health model simulates how households, insurers, and employers re-sort when subsidies or mandates change. In practice, the four major models divide along two fundamental axes: structural theory vs. reduced-form state fitting, and proprietary administrative data vs. open-source auditability.</p>
+  <div class="cols-2">
+    <div class="col-open teal">
+      <h3>Axis 1: How choices are modeled</h3>
+      <ul>
+        <li><strong>Structural expected-utility family (PROMPT, CBO HISIM2, RAND COMPARE):</strong> Derive coverage choices from an explicit utility function over consumption, medical-bill risk, and plan attributes. Behavioral responses follow from utility curvature and risk aversion rather than elasticity targets alone.</li>
+        <li><strong>Hybrid utility + reduced-form family (Urban HIPSM):</strong> Computes an expected-utility index over cash and medical care consumed, then feeds it into sequential binary choice equations calibrated directly to 51 state targets and empirical elasticities.</li>
+      </ul>
+    </div>
+    <div class="col-open amber">
+      <h3>Axis 2: Data access vs. transparency</h3>
+      <ul>
+        <li><strong>Institutional incumbents (CBO, Urban, RAND):</strong> Built for official scoring or state consulting. CBO links confidential IRS W-2 and Medicaid files; Urban uses a 6-million-record ACS sample. None publishes its full current demand parameters, pricing code, or a post-2020 out-of-sample scorecard.</li>
+        <li><strong>Open-source counterweight (PROMPT):</strong> Built strictly from public surveys and published quasi-experimental elasticities, with a hard firewall against tuning to CBO, Urban, or RAND scores. Every equation and historical miss is public.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="strip">
+    <p><strong>Strategic lens for this deck:</strong> Agreement between two models never proves accuracy (especially when both rely on untested employer or baseline assumptions). The goal is to separate genuine structural advantages worth borrowing from institutional habits PROMPT should reject.</p>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part I: The Four Models (1 of 5)</span><span>Literature overview</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s3">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">3 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s3">Model profile: CBO HISIM2 (the institutional benchmark)</h2>
+  <p class="lead">Built with the Joint Committee on Taxation (JCT) to produce official 10-year congressional deficit and coverage scores. HISIM2 is the closest structural cousin to PROMPT's household utility model, but runs on confidential federal microdata.</p>
+  <div class="cols-2">
+    <div class="col-open teal">
+      <h3>Genuine strengths</h3>
+      <ul>
+        <li><strong>Confidential coworker sorting:</strong> Links CPS surveys to IRS W-2 and tax records so synthetic firms reflect actual coworker wage and age distributions rather than demographic matches alone.</li>
+        <li><strong>Richer household &amp; firm microfoundations:</strong> Switched from flat-dollar risk aversion to log-consumption utility by 2021; adds a <strong>wealth-scaled penalty on unpaid medical bills</strong>; lets firms choose among No Offer + 7 plan combinations with explicit switching costs.</li>
+        <li><strong>Full dynamic 10-year fiscal path:</strong> Models year-by-year take-up phase-in, enactment-date timing, and full unified deficit effects (outlays, revenue, Medicaid, BHP/1332, wage-tax offsets, employer penalties).</li>
+      </ul>
+    </div>
+    <div class="col-open amber">
+      <h3>Weaknesses &amp; blind spots</h3>
+      <ul>
+        <li><strong>Opaque equilibrium pricing:</strong> Projects a <strong>-7.6%</strong> 10-year benchmark cut under permanent credits (63% deeper than PROMPT's -4.65%; PROMPT's cut is 61% of CBO's), but its price-balancing code and starting baseline benchmarks are unpublished.</li>
+        <li><strong>Private behavioral parameters:</strong> Core demand slopes, phase-in weights, and firm switching costs have not been published since the 2019-2020 SAS/deck releases.</li>
+        <li><strong>Vintage lag &amp; judgment calls:</strong> September 2025 permanent-credit score predates final 2026 (+26%) and 2027 (+12.5%) premiums and embeds non-mechanical enactment odds (50% odds 2026 rates stay fixed).</li>
+        <li><strong>No public recent scorecard:</strong> No post-2019 out-of-sample backcast table found in public CBO releases.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part I: The Four Models (2 of 5) | Primary sources: CBO 2019/2020 SAS, 2019/2021 decks, 2023 appendix, Pub. 60437, 61734, 61938</span><span>CBO HISIM2</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s4">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">4 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s4">Model profile: Urban Institute HIPSM (the 50-state machine)</h2>
+  <p class="lead">Built to deliver state-by-state, local-area, and demographic coverage impacts plus health spending estimates across all 50 states and D.C. Strongest on geographic granularity; weakest on unified deficit scoring and out-of-sample discipline.</p>
+  <div class="cols-2">
+    <div class="col-open teal">
+      <h3>Genuine strengths</h3>
+      <ul>
+        <li><strong>Massive state-level sample:</strong> Uses pooled American Community Survey microdata (&gt;6 million records), supporting reliable state and demographic subgroup estimates that CPS cannot support.</li>
+        <li><strong>51 separate state risk pools:</strong> Captures the real institutional split between Medicaid-expansion states and nonexpansion states (where 100-138% FPL adults sit in Marketplace pools).</li>
+        <li><strong>Endogenous medical care use &amp; firm wage pooling:</strong> Lets better coverage increase medical utilization (moral hazard) and spreads employer benefit savings across all workers' wages in the firm.</li>
+      </ul>
+    </div>
+    <div class="col-open amber">
+      <h3>Weaknesses &amp; blind spots</h3>
+      <ul>
+        <li><strong>Aged pre-ACA base survey:</strong> Documented 2020-2022 baselines still age forward a 2012-2013 ACS survey collected before the ACA Marketplaces existed.</li>
+        <li><strong>In-sample tuning on 2022 ARPA sign-ups:</strong> Folded 2022 enhanced-credit enrollment directly into model calibration, improving fit while retiring 2022 as an independent test.</li>
+        <li><strong>Volatile employer estimates &amp; non-deficit budgets:</strong> Permanent-credit ESI loss jumped from -0.48M (2021) to -4.03M (2024) and -3.22M (2025) with no drop-vs-switch split published. Standard briefs omit wage-tax offsets, subtract proportional hospital uncompensated care, and publish no 10-year deficit score.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part I: The Four Models (3 of 5) | Primary sources: Urban 2020/2022 methods manuals, 2021/2024/Sep 2025 ePTC briefs</span><span>Urban HIPSM</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s5">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">5 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s5">Model profile: RAND COMPARE (the structural reform workhorse)</h2>
+  <p class="lead">Built for state-commissioned reform analyses, public options, Medicare buy-in, and earlier federal ACA evaluations. Historically influential in the literature, though documentation for current national enhanced-credit scoring is thin.</p>
+  <div class="cols-2">
+    <div class="col-open teal">
+      <h3>Genuine strengths</h3>
+      <ul>
+        <li><strong>Explicit risk-adjustment transfers:</strong> Documented 2013-2020 appendices model insurer-level ACA risk transfers alongside state price indices, plus a four-tier market including Platinum.</li>
+        <li><strong>Separate small vs. large firm rules:</strong> Explicitly distinguishes firms at or below 50 workers from larger firms maximizing weighted worker utility minus offering cost.</li>
+        <li><strong>Endogenous utilization &amp; structural reform breadth:</strong> Allows care use to respond to actuarial value; published detailed appendices for public options (RR-3153), Medicare buy-in, and state waivers.</li>
+      </ul>
+    </div>
+    <div class="col-open amber">
+      <h3>Weaknesses &amp; blind spots</h3>
+      <ul>
+        <li><strong>Dated documented utility functional form:</strong> Documented national appendices (2013-2020) rely on linear-dollar mean-variance risk aversion (constant dollar risk penalty across incomes), a form CBO abandoned by 2021.</li>
+        <li><strong>Ad hoc post-2014 calibration wedges:</strong> Documented 2019-2020 studies assume <strong>25% of credit-eligible buyers ignore tax credits</strong> and add a fixed +$200 Medicaid welcome-mat adjustment to match enrollment.</li>
+        <li><strong>Shifting survey vintages &amp; missing 2026 national score:</strong> Uses 2008 SIPP in older national studies, 2022 CPS in Minnesota (2024), and 2023 ACS in Medicaid (2026). No comparable national 2025-26 permanent-credit deficit or coverage score found.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part I: The Four Models (4 of 5) | Primary sources: RAND 2009/2013/2020 manuals, RR-3153, ASPE HP-2022-10, 2024/2026 state studies</span><span>RAND COMPARE</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s6">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">6 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s6">Model profile: PROMPT v0.4.4 (open-source structural discipline)</h2>
+  <p class="lead">Built as an auditable, independent counterweight to proprietary models. Every equation, setting, input hash, and historical miss is public, giving us a clear diagnostic map of what works and what needs fixing in 0.6.</p>
+  <div class="cols-2">
+    <div class="col-open teal">
+      <h3>Genuine strengths</h3>
+      <ul>
+        <li><strong>Strict empirical firewall:</strong> Behavioral parameters come primarily from published quasi-experimental studies (Tebaldi 2025, Saltzman 2019, Finkelstein et al. 2019, Abraham et al. 2014), plus MEPS fits and explicit structural rules (Slide 13). Never tuned to CBO, Urban, RAND, or held-out backcasts.</li>
+        <li><strong>Full JCT-style deficit accounting &amp; dual coverage counts:</strong> Outputs both <code>esi_priority</code> and <code>any_source</code> coverage with exact zero-sum reconciliation, plus full outlay/revenue/wage-tax/Medicaid/BHP/1332 ledgers.</li>
+        <li><strong>Published 14-row historical scorecard + blind 2027 forecasts:</strong> Openly grades misses alongside hits and froze December 2026 forecasts for 2027 before outcomes existed.</li>
+      </ul>
+    </div>
+    <div class="col-open amber">
+      <h3>Known structural weaknesses (what 0.5 just exposed)</h3>
+      <ul>
+        <li><strong>Below-400% demand &amp; zero renewal inertia:</strong> Overshoots both 2026 expiration below 400% FPL and 2018-style silver loading at 250-300% FPL; households re-optimize instantaneously every year.</li>
+        <li><strong>Coarse insurer structure:</strong> One national risk pool (coupling expansion and nonexpansion states) and only one aggregate Silver plan per market (causing a cross-tier switching miss on Tebaldi row 4).</li>
+        <li><strong>Zero unpaid-bill penalty &amp; untested employer drops:</strong> With <code>un_debt_theta = 0</code>, SCF net worth drops out and liquid assets enter only through the uninsured payment cap; employer offer drops drive 77.2% of 2026 ESI losses with zero direct empirical test.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part I: The Four Models (5 of 5) | Frozen reference: PROMPT v0.4.4 (commit 15ba1d8f)</span><span>PROMPT v0.4.4</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s7">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">7 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s7">The core puzzle: PROMPT and CBO agree on average coverage, yet diverge by $142B</h2>
+  <p class="lead">Permanent extension of enhanced Marketplace credits is the centerpiece test of PROMPT 0.5. On ten-year average coverage, PROMPT and CBO look almost identical. On nine-year federal cost, PROMPT is 43% higher.</p>
+  <table>
+    <caption>Permanent enhanced credits aligned to extension minus expiration (PROMPT v0.4.4 vs CBO &amp; Urban)</caption>
+    <thead>
+      <tr>
+        <th scope="col">Model &amp; regime</th>
+        <th scope="col">Window &amp; scope</th>
+        <th scope="col" class="num">2026 insured</th>
+        <th scope="col" class="num">2026-35 avg ins.</th>
+        <th scope="col" class="num">Avg ESI</th>
+        <th scope="col" class="num">Avg bench %</th>
+        <th scope="col" class="num">FY27-35 net cost</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">PROMPT v0.4.4 (full employers, citable)</th>
+        <td>Under 65, long-run yr 1</td>
+        <td class="num">+3.07M</td>
+        <td class="num"><strong>+3.42M/yr</strong></td>
+        <td class="num">-3.54M/yr</td>
+        <td class="num">-4.65%</td>
+        <td class="num"><strong>$468.1B</strong></td>
+      </tr>
+      <tr>
+        <th scope="row">PROMPT v0.4.4 (gradual employers)</th>
+        <td>Under 65, ~7% yr 1 to 50% yr 10</td>
+        <td class="num">+3.56M</td>
+        <td class="num"><strong>+3.84M/yr</strong></td>
+        <td class="num">-1.48M/yr</td>
+        <td class="num">-5.19%</td>
+        <td class="num"><strong>$441.9B</strong></td>
+      </tr>
+      <tr>
+        <th scope="row">PROMPT v0.4.4 (fixed offers, diagnostic)</th>
+        <td>Under 65, zero firm offer drops</td>
+        <td class="num">+3.59M</td>
+        <td class="num">+4.01M/yr</td>
+        <td class="num">-0.69M/yr</td>
+        <td class="num">-5.44%</td>
+        <td class="num">$429.7B</td>
+      </tr>
+      <tr>
+        <th scope="row">CBO Pub. 61734 (Sep 18, 2025)</th>
+        <td>All ages, Sep 30 enactment ramp</td>
+        <td class="num">+2.00M</td>
+        <td class="num"><strong>+3.48M/yr</strong></td>
+        <td class="num">NA (-3.5M in '24)</td>
+        <td class="num"><strong>-7.60%</strong></td>
+        <td class="num"><strong>$326.4B</strong></td>
+      </tr>
+      <tr>
+        <th scope="row">Urban HIPSM U-06 (Sep 2025)</th>
+        <td>Under 65 (281.4M), inferred steady state</td>
+        <td class="num">+4.77M</td>
+        <td class="num">NA</td>
+        <td class="num">-3.22M ('26)</td>
+        <td class="num">~-5.7% gross</td>
+        <td class="num">Not published</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="strip amber">
+    <p><strong>Why coverage parity is deceptive:</strong> CBO ramps from +2.0M (CY2026) to +3.5M (2027) and +3.8M (2035), while PROMPT runs +3.07M (2026) to +3.62M (2035) on full firms. Meanwhile, the <strong>+$141.7B</strong> FY2027-35 deficit gap ($468.1B vs $326.4B; CBO's 10-yr FY26-35 total is $349.8B) forced a full forensic decomposition.</p>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part II: Explaining the CBO Cost Gap (1 of 3) | Fixed-offer 9-yr ($429.7B) is native PROMPT v0.4.4</span><span>The $142B puzzle</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s8">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">8 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s8" style="font-size:22.5px;margin-bottom:6px;">Decomposing the $142B gap: what baseline premiums explain, and what they don't</h2>
+  <p class="lead" style="font-size:15px;margin-bottom:8px;">CBO wrote Pub. 61734 before final 2026 benchmarks jumped ~26% ($625/mo) and 2027 rose 12.5% ($703/mo). Swapping baseline paths inside PROMPT separates vintage timing from model structure.</p>
+  <div class="svg-box" style="margin:2px 0;">
+    <svg viewBox="0 0 880 158" role="img" aria-label="FY2027-35 federal deficit comparison across PROMPT v0.4.4, CBO premium paths, and published CBO Pub. 61734 ($326.4B).">
+      <line x1="285.0" y1="10" x2="285.0" y2="136" stroke="#e6eeee" stroke-width="1"/><text x="285.0" y="150" font-size="10.8" fill="#4e5c5e" text-anchor="middle">$0B</text><line x1="381.0" y1="10" x2="381.0" y2="136" stroke="#e6eeee" stroke-width="1"/><text x="381.0" y="150" font-size="10.8" fill="#4e5c5e" text-anchor="middle">$100B</text><line x1="477.0" y1="10" x2="477.0" y2="136" stroke="#e6eeee" stroke-width="1"/><text x="477.0" y="150" font-size="10.8" fill="#4e5c5e" text-anchor="middle">$200B</text><line x1="573.0" y1="10" x2="573.0" y2="136" stroke="#e6eeee" stroke-width="1"/><text x="573.0" y="150" font-size="10.8" fill="#4e5c5e" text-anchor="middle">$300B</text><line x1="669.0" y1="10" x2="669.0" y2="136" stroke="#e6eeee" stroke-width="1"/><text x="669.0" y="150" font-size="10.8" fill="#4e5c5e" text-anchor="middle">$400B</text><line x1="765.0" y1="10" x2="765.0" y2="136" stroke="#e6eeee" stroke-width="1"/><text x="765.0" y="150" font-size="10.8" fill="#4e5c5e" text-anchor="middle">$500B</text>
+      <line x1="285" y1="10" x2="285" y2="136" stroke="#16191d" stroke-width="1.3"/>
+      
+          <text x="0" y="21" font-size="11.5" font-weight="600" fill="#16191d">PROMPT v0.4.4 central (full)</text>
+          <rect x="285" y="10" width="449.4" height="14" fill="#0f5c66"/>
+          <text x="742.4" y="21" font-size="11.5" font-weight="600" fill="#16191d">$468.1B</text>
+        
+          <text x="0" y="42" font-size="11.5" font-weight="600" fill="#16191d">Actual 2026+2027 KFF Path C (full)</text>
+          <rect x="285" y="31" width="484.4" height="14" fill="#2f7eb2"/>
+          <text x="777.4" y="42" font-size="11.5" font-weight="600" fill="#16191d">$504.6B</text>
+        
+          <text x="0" y="63" font-size="11.5" font-weight="600" fill="#16191d">CBO Feb 2026 growth (Path B, full)</text>
+          <rect x="285" y="52" width="409.9" height="14" fill="#2f7eb2"/>
+          <text x="702.9" y="63" font-size="11.5" font-weight="600" fill="#16191d">$427.0B</text>
+        
+          <text x="0" y="84" font-size="11.5" font-weight="600" fill="#16191d">CBO Sep 2025 Path A_fast (full)</text>
+          <rect x="285" y="73" width="358.7" height="14" fill="#e0a81e"/>
+          <text x="651.7" y="84" font-size="11.5" font-weight="600" fill="#16191d">$373.6B</text>
+        
+          <text x="0" y="105" font-size="11.5" font-weight="600" fill="#16191d">CBO Sep 2025 Path A_best (full)</text>
+          <rect x="285" y="94" width="339.6" height="14" fill="#d55e00"/>
+          <text x="632.6" y="105" font-size="11.5" font-weight="600" fill="#16191d">$353.8B</text>
+        
+          <text x="0" y="126" font-size="11.5" font-weight="600" fill="#16191d">CBO Pub. 61734 (Sep 2025 published)</text>
+          <rect x="285" y="115" width="313.3" height="14" fill="#16191d"/>
+          <text x="606.3" y="126" font-size="11.5" font-weight="600" fill="#16191d">$326.4B</text>
+        
+    </svg>
+  </div>
+  <div class="cols-2" style="margin-top:4px;gap:22px;">
+    <div class="col-open teal">
+      <h3>1. Starting premiums &amp; growth explain 67% to 81%</h3>
+      <ul style="margin-bottom:0;">
+        <li style="font-size:13.3px;margin-bottom:4px;"><strong>Post-2026 growth (Path B):</strong> <strong>-$41.1B</strong> (v0.4.4 native: $468.1B to $427.0B; 29.0% of gap).</li>
+        <li style="font-size:13.3px;margin-bottom:4px;"><strong>Observed 2026 jump:</strong> <strong>-$73.2B</strong> on A_best (to $353.8B) or <strong>-$53.4B</strong> on A_fast (to $373.6B) (realized 2027 KFF Path C reaches <strong>$504.6B</strong>).</li>
+        <li style="font-size:13.3px;margin-bottom:0;"><strong>CBO repricing cross-check:</strong> Applying CBO's enrollment and -7.6% cut to realized premiums lifts CBO's score to <strong>$380B-$399B</strong> (Path B), <strong>$419B-$439B</strong> (PROMPT path), or <strong>$472B</strong> (Path C).</li>
+      </ul>
+    </div>
+    <div class="col-open amber">
+      <h3>2. Unexplained residual: <strong>+$27.4B to +$47.2B</strong> (19% to 33% of gap)</h3>
+      <ul style="margin-bottom:0;">
+        <li style="font-size:13.1px;margin-bottom:4px;">Even on reconstructed pre-2026 CBO benchmarks, native v0.4.4 still lands <strong>$27.4B to $47.2B</strong> above CBO's $326.4B (v0.4.1 gave $43B-$61B; candidate contributors not separately isolated include holding ESI fixed and a 0.9%-2.1% Path A benchmark undershoot that puts on-target Path A near ~61%-74%).</li>
+        <li style="font-size:13.1px;margin-bottom:0;"><strong>Non-linear interaction (+$25.1B):</strong> Gradual employers cut -$26.2B on PROMPT premiums, but only -$1.15B on A_best ($353.8B to $352.6B), where +$41.4B of added spending (+$37.4B PTC, +$4.05B Medicaid/BHP/1332) is nearly offset by -$40.3B of recovered wage-tax revenue.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part II: Explaining the CBO Cost Gap (2 of 3) | Native PROMPT v0.4.4 FY2027-35 totals (gap $141.7B): premiums account for 66.7% (A_fast $373.6B) to 80.7% (A_best $353.8B); ~61%-74% on-target; v0.4.1 gave 57%-69%</span><span>Premium decomposition</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s9">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">9 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s9" style="font-size:22.5px;margin-bottom:6px;">What explains the $27B to $47B residual? One false lead cleared, two open candidates left</h2>
+  <p class="lead" style="font-size:14.6px;margin-bottom:8px;">Our Stage 2B ledger audit overturned an earlier PROMPT inference and narrowed the remaining gap to two open structural candidates between PROMPT and CBO.</p>
+  <div class="cols-2" style="gap:20px;">
+    <div class="col-open teal">
+      <h3>Cleared lead: Employer wage-tax recovery is NOT supported as the culprit</h3>
+      <p style="font-size:13.5px;margin-bottom:6px;">Earlier v0.4.4 notes (<code>cbo_and_our_number.html</code> and <code>results_and_known_problems.md</code> #1) called employer wage-tax recovery the "best lead" for the residual by inference from CBO's net total (without printing per-enrollee ratios).</p>
+      <p style="font-size:13.5px;margin-bottom:4px;">Matched multi-year ratios do not support that inference:</p>
+      <ul style="margin-bottom:6px;">
+        <li style="font-size:13.2px;margin-bottom:3px;"><strong>PROMPT v0.4.4 FY2027-35:</strong> <strong>$2,846</strong> per net enrollee-year ($89.7B / 31.5M enrollee-years; $2,725 over CY2026-34; $2,885 over CY2027-35).</li>
+        <li style="font-size:13.2px;margin-bottom:3px;"><strong>CBO June 2024 FY2025-34:</strong> <strong>~$2,886</strong> ($101B / ~35M enrollee-years).</li>
+      </ul>
+      <p style="font-size:13.2px;margin-bottom:0;">A $40 to $160 gap is worth only <strong>$1B to $5B</strong> over nine years, not $27B to $47B (caveat: CBO's Sep 2025 tax offset is unpublished and could still be higher at equal premiums).</p>
+    </div>
+    <div class="col-open amber">
+      <h3>Two open structural candidates</h3>
+      <ul style="margin-bottom:6px;">
+        <li style="font-size:13.2px;margin-bottom:5px;"><strong>1. Equilibrium benchmark price feedback (-7.6% vs -4.65%):</strong> CBO projects a benchmark reduction <strong>3.0 percentage points deeper</strong> than PROMPT over 2026-2035. Because Silver contributions are capped at a share of income, every extra point of benchmark decline directly cuts federal PTC outlays.</li>
+        <li style="font-size:13.2px;margin-bottom:4px;"><strong>2. Employer timing, phase-in, &amp; small omitted lines:</strong> Gradual employers cut <strong>-$26.2B</strong> on PROMPT premiums ($468.1B to $441.9B), but only <strong>-$1.15B</strong> at A_best where the $27.4B residual is measured ($353.8B to $352.6B, leaving $26.24B). CBO also phases in household take-up and scores ~$3B in employer penalties (omitted in PROMPT).</li>
+      </ul>
+      <div class="strip amber" style="margin-top:6px;padding:7px 11px;">
+        <p style="font-size:12.8px;margin:0;"><strong>Discipline:</strong> Because CBO Pub. 61734 published zero budget line items, we never infer an unpublished CBO line from our residual.</p>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part II: Explaining the CBO Cost Gap (3 of 3) | Matched ESI ratios verified in results/v044/permanent_credits_2026_2036.csv</span><span>Residual diagnosis</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s10">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">10 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s10">Inside the four engines: side-by-side structural templates</h2>
+  <p class="lead">Stepping back from individual numbers, here is how each modeling team structures the four core behavioral blocks of a health insurance microsimulation.</p>
+  <table class="compact-tbl">
+    <caption>Structural modeling templates across PROMPT, CBO, Urban, and RAND (audited through December 30, 2026)</caption>
+    <thead>
+      <tr>
+        <th scope="col" style="width:15%;">Engine block</th>
+        <th scope="col" style="width:21%;">PROMPT (v0.4.4)</th>
+        <th scope="col" style="width:21%;">CBO (HISIM2)</th>
+        <th scope="col" style="width:22%;">Urban (HIPSM)</th>
+        <th scope="col" style="width:21%;">RAND (COMPARE)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">1. Household choice template</th>
+        <td>Nested logit over log-consumption EU; fixed care use; <strong>zero</strong> unpaid-bill penalty; Tebaldi age/income knots clamped at 400% FPL</td>
+        <td>Nested logit over log-consumption EU; fixed care use; <strong>wealth-scaled unpaid-bill penalty</strong>; unpublished slopes</td>
+        <td>Expected utility over cash + <strong>endogenous care use</strong> inside sequential binary choice equations; tuned to 51 states &amp; 2022 ARPA</td>
+        <td>Linear-dollar mean-variance EU (2013-20 docs); endogenous care use; <strong>25% PTC unawareness</strong> &amp; +$200 Medicaid welcome-mat shift</td>
+      </tr>
+      <tr>
+        <th scope="row">2. Insurer &amp; risk-pool template</th>
+        <td><strong>1 national pool</strong>; 3 aggregate tiers (1 plan each); endogenous silver loading; -4.65% 10-yr benchmark cut</td>
+        <td>Unpublished pooling and price-balancing code; <strong>-7.6%</strong> 10-yr benchmark cut</td>
+        <td><strong>51 separate state pools</strong>; 3 tiers + non-ACA plans; ~-5.7% gross Marketplace change ("data not shown")</td>
+        <td>1 national pool + state price index + explicit ACA risk transfers; 4 tiers incl. Platinum</td>
+      </tr>
+      <tr>
+        <th scope="row">3. Employer &amp; wage template</th>
+        <td>Public CPS firms; logit offer shift fit to Abraham et al. (2014); 100% pass-through on drops, 0% on voluntary exits</td>
+        <td><strong>IRS W-2 firms</strong>; deterministic choice over No Offer + 7 plan bundles with switching costs; long-run pass-through</td>
+        <td>ACS firms; collective worker-gain &amp; majority rule; spreads savings across <strong>all workers' wages</strong></td>
+        <td>Survey firms; separate &lt;=50 vs &gt;50 rules maximizing weighted worker utility minus firm cost</td>
+      </tr>
+      <tr>
+        <th scope="row">4. Timing, fiscal &amp; evidence</th>
+        <td>Zero renewal inertia; explicit firm dial (fixed/gradual/full); full unified deficit; <strong>strict empirical firewall + 14-row scorecard</strong></td>
+        <td>Dynamic 10-yr ramp + enactment timing; full unified deficit (CBO+JCT); no post-2019 scorecard found</td>
+        <td>Target-year steady state; standard briefs report <strong>health spending</strong> (no wage taxes, subtracts DSH); 2022 folded into tuning</td>
+        <td>Target-year steady state; full budget in older studies (none for 2026 credits); no post-2020 scorecard found</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+  <div class="slide-foot"><span>Part III: Choice Templates (1 of 7) | Complete 53-claim audit in results/v05/model_source_matrix.csv</span><span>Architecture matrix</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s11">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">11 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s11" style="font-size:22.5px;margin-bottom:6px;">Utility measures: exact equations, units, curvature, and what is missing</h2>
+  <p class="lead" style="font-size:14.8px;margin-bottom:8px;">The four models do not even measure utility in the same units. How a model curves utility with income, prices unpaid hospital bills, and values medical care dictates how it responds to subsidies.</p>
+  <table class="compact-tbl">
+    <caption>Utility functional forms, units, and risk mechanisms across PROMPT, CBO, Urban, and RAND</caption>
+    <thead>
+      <tr>
+        <th scope="col" style="width:15%;">Model</th>
+        <th scope="col" style="width:30%;">Utility equation &amp; units</th>
+        <th scope="col" style="width:27%;">How income scales price sensitivity</th>
+        <th scope="col" style="width:28%;">Unpaid bills &amp; medical care use</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">PROMPT (v0.4.4)</th>
+        <td><code>V = beta(age) * (fpl/214.2)^0.874 * E[ln(max(Y - C - OOP, $1k))] + delta + tau</code><br><em>Dimensionless log-consumption (CRRA = 1)</em></td>
+        <td>Log utility alone decays as <code>1/Y</code>. Multiplying by <code>fpl^0.874</code> flattens decay to <code>~Y^-0.13</code> on 138-400% FPL; clamping at 400% restores full <code>1/Y</code> decay above 400%.</td>
+        <td><strong>Unpaid-bill penalty = 0</strong> (<code>un_debt_theta = 0</code>: net worth has no effect; liquid assets enter only via uninsured payment cap). <strong>Care use fixed.</strong> 1.61M singles hit the $1,000 floor (last counted in v0.3.15).</td>
+      </tr>
+      <tr>
+        <th scope="row">CBO (HISIM2)</th>
+        <td>Switched from flat-dollar (2019) to <strong>expected log consumption</strong> <code>E[ln(Y - C - OOP)]</code> by 2021.<br><em>Dimensionless CRRA log-consumption</em></td>
+        <td>Natural diminishing marginal utility of consumption (<code>1/Y</code>); exact income/age scale weights unpublished since 2019.</td>
+        <td>Adds a <strong>wealth-scaled penalty on unpaid bills</strong> above payment cap (real asset-protection demand). <strong>Care use fixed</strong> across plans.</td>
+      </tr>
+      <tr>
+        <th scope="row">Urban (HIPSM)</th>
+        <td>Expected utility over <strong>both cash and medical care used</strong>: <code>U(C, M)</code> with diminishing returns.<br><em>Utility index fed into binary regressions</em></td>
+        <td>Curvature over both remaining cash and care value, then scaled inside reduced-form sequential choice equations (slopes unpublished).</td>
+        <td>No separate wealth-scaled debt penalty documented. <strong>Care use rises</strong> with better coverage (moral hazard adds utility to richer plans).</td>
+      </tr>
+      <tr>
+        <th scope="row">RAND (COMPARE, 2013-20)</th>
+        <td><code>U = -E[OOP] - P - r*Var(OOP) + care + wedges</code><br><em>Linear dollar equivalents (CARA)</em></td>
+        <td>Flat-dollar risk penalty <code>r</code> across incomes (same dollar variance hurts rich and poor equally unless externally scaled); CBO abandoned this form.</td>
+        <td>No wealth-scaled debt penalty documented. <strong>Care use rises</strong> with actuarial value. Adds dollar wedges (+$200 Medicaid welcome-mat shift; 25% ignore PTC).</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="strip amber" style="margin-top:8px;">
+    <p><strong>Why PROMPT's <code>un_debt_theta = 0</code> matters:</strong> CBO's 2021 wealth-debt equation is already wired into PROMPT (<code>docs/methods.md</code> Section 4.3), but <code>theta</code> was zeroed out in v0.2.1 to avoid copying CBO's fitted parameter. That forces calibrated shifters (<code>delta</code>) to carry the entire non-financial motive for insuring older and higher-asset households.</p>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part III: Choice Templates (2 of 7) | Exact PROMPT utility equations verified in choice_model/settings.R & docs/methods.md Section 4</span><span>Utility measures</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s12">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">12 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s12" style="font-size:22.5px;margin-bottom:6px;">How utility turns into enrollment: choice sets, nesting, and decision structure</h2>
+  <p class="lead" style="font-size:14.8px;margin-bottom:8px;">Even with identical utility scores, simultaneous nested logit (PROMPT/CBO), sequential binary regressions (Urban), and wedge-adjusted logit (RAND) route switchers differently across plans.</p>
+  <div class="svg-box" style="margin:4px 0;">
+    <svg viewBox="0 0 940 232" role="img" aria-label="Architectural comparison of the three household choice templates: PROMPT and CBO nested log-consumption expected utility, Urban two-stage consumption-and-care hybrid, and RAND linear-dollar mean-variance utility.">
+  <!-- Column 1: PROMPT & CBO -->
+  <rect x="0" y="0" width="300" height="30" fill="#0f5c66"/>
+  <text x="150" y="20" font-size="12.8" font-weight="600" fill="#ffffff" text-anchor="middle">PROMPT &amp; CBO HISIM2</text>
+  <rect x="0" y="30" width="300" height="200" fill="#f7fafa" stroke="#d2dfe0" stroke-width="1"/>
+  <text x="14" y="50" font-size="11.8" font-weight="600" fill="#16191d">Structural nested-logit expected utility</text>
+  <text x="14" y="68" font-size="11.2" fill="#16191d">U = E[ln(Y - P - OOP)] - penalty(unpaid) + shifters</text>
+  <line x1="14" y1="79" x2="286" y2="79" stroke="#d2dfe0" stroke-width="1"/>
+  <text x="14" y="96" font-size="11.3" fill="#16191d">- Medical care held fixed across plans</text>
+  <text x="14" y="113" font-size="11.3" fill="#16191d">- Diminishing marginal utility of cash (CRRA)</text>
+  <text x="14" y="130" font-size="11.3" fill="#16191d">- Nesting: ESI / MCD / MKT (B,S,G) / OFF / UN</text>
+  <rect x="12" y="144" width="276" height="76" fill="#fdf3eb" stroke="#d55e00" stroke-width="1"/>
+  <text x="22" y="162" font-size="11.3" font-weight="600" fill="#16191d">Key split inside this family:</text>
+  <text x="22" y="178" font-size="11" fill="#16191d">CBO adds a wealth-scaled unpaid-bill penalty</text>
+  <text x="22" y="193" font-size="11" fill="#16191d">and multi-year phase-in. PROMPT sets unpaid</text>
+  <text x="22" y="208" font-size="11" fill="#16191d">penalty = 0 and has zero renewal inertia.</text>
+
+  <!-- Column 2: Urban HIPSM -->
+  <rect x="320" y="0" width="300" height="30" fill="#2f7eb2"/>
+  <text x="470" y="20" font-size="12.8" font-weight="600" fill="#ffffff" text-anchor="middle">Urban HIPSM</text>
+  <rect x="320" y="30" width="300" height="200" fill="#f7fafa" stroke="#d2dfe0" stroke-width="1"/>
+  <text x="334" y="50" font-size="11.8" font-weight="600" fill="#16191d">Hybrid utility + sequential choice equations</text>
+  <text x="334" y="68" font-size="11.2" fill="#16191d">U = f(remaining cash, medical care used)</text>
+  <line x1="334" y1="79" x2="606" y2="79" stroke="#d2dfe0" stroke-width="1"/>
+  <text x="334" y="96" font-size="11.3" fill="#16191d">- Care use rises with better coverage</text>
+  <text x="334" y="113" font-size="11.3" fill="#16191d">- Sequential binary steps: ESI -&gt; MKT/MCD/UN</text>
+  <text x="334" y="130" font-size="11.3" fill="#16191d">- Latent terms tuned to 51 state targets</text>
+  <rect x="332" y="144" width="276" height="76" fill="#ffffff" stroke="#d2dfe0" stroke-width="1"/>
+  <text x="342" y="162" font-size="11.3" font-weight="600" fill="#16191d">Modeling tradeoff:</text>
+  <text x="342" y="178" font-size="11" fill="#16191d">Matches state totals and 2022 ARPA sign-ups</text>
+  <text x="342" y="193" font-size="11" fill="#16191d">tightly, at the cost of retiring 2022 as an</text>
+  <text x="342" y="208" font-size="11" fill="#16191d">out-of-sample test and opaque elasticities.</text>
+
+  <!-- Column 3: RAND COMPARE -->
+  <rect x="640" y="0" width="300" height="30" fill="#4e5c5e"/>
+  <text x="790" y="20" font-size="12.8" font-weight="600" fill="#ffffff" text-anchor="middle">RAND COMPARE (2013-20 docs)</text>
+  <rect x="640" y="30" width="300" height="200" fill="#f7fafa" stroke="#d2dfe0" stroke-width="1"/>
+  <text x="654" y="50" font-size="11.8" font-weight="600" fill="#16191d">Linear-dollar mean-variance utility</text>
+  <text x="654" y="68" font-size="11.2" fill="#16191d">U = -E[OOP] - P - r*Var(OOP) + care + wedges</text>
+  <line x1="654" y1="79" x2="926" y2="79" stroke="#d2dfe0" stroke-width="1"/>
+  <text x="654" y="96" font-size="11.3" fill="#16191d">- Flat-dollar risk aversion across incomes</text>
+  <text x="654" y="113" font-size="11.3" fill="#16191d">- Care use rises with actuarial value</text>
+  <text x="654" y="130" font-size="11.3" fill="#16191d">- Explicit post-2014 calibration wedges</text>
+  <rect x="652" y="144" width="276" height="76" fill="#ffffff" stroke="#d2dfe0" stroke-width="1"/>
+  <text x="662" y="162" font-size="11.3" font-weight="600" fill="#16191d">Modeling tradeoff:</text>
+  <text x="662" y="178" font-size="11" fill="#16191d">Simple dollar-equivalent welfare math, but</text>
+  <text x="662" y="193" font-size="11" fill="#16191d">CBO abandoned this form by 2021; relies on</text>
+  <text x="662" y="208" font-size="11" fill="#16191d">ad hoc 25% PTC unawareness in 2019-20 docs.</text>
+</svg>
+  </div>
+  <div class="cols-2" style="margin-top:6px;">
+    <div class="col-open teal">
+      <h3>PROMPT's exact choice set &amp; nesting</h3>
+      <p style="font-size:13.6px;margin-bottom:0;"><strong>Singles (9 options):</strong> UN, MCD, ESI, Marketplace (B/S/G, nest <code>mu=0.35</code>), Off-exchange (B/S/G, <code>mu=0.35</code>). <strong>Families (26 options):</strong> includes post-2023 <code>SM</code> alternatives (worker on self-only ESI, dependents on Marketplace, absent from CBO's 2019 code) and <code>ECD</code> dual ESI+Medicaid child plans (<code>mu=0.50</code> on family ESI/PUB).</p>
+    </div>
+    <div class="col-open amber">
+      <h3>Hard structural rules inside PROMPT's choice set</h3>
+      <p style="font-size:13.6px;margin-bottom:0;"><strong>Budget cap:</strong> rules out plans costing &gt;=100% of income (moved from CBO's 30% cap after a preregistered test rejected 30%). <strong>Off-exchange dominance:</strong> any positive credit ($1+) drops all off-exchange plans at once (known problem #14). <strong>Child public dominance:</strong> families with a child observed on Medicaid cannot drop to UN.</p>
+    </div>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part III: Choice Templates (3 of 7) | Choice sets & nesting verified in docs/methods.md Sections 3 & 5</span><span>Choice sets & nesting</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s13">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">13 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s13" style="font-size:22.5px;margin-bottom:6px;">What is estimated, what is level-calibrated, and what is hardcoded?</h2>
+  <p class="lead" style="font-size:14.6px;margin-bottom:8px;">Separating causal elasticities from base-year constants and hand-set rules is the only way to see which parts of a model rest on evidence versus judgment.</p>
+  <table class="compact-tbl">
+    <caption>Parameter provenance audit: PROMPT v0.4.4 (fully transparent in settings.R) vs. CBO, Urban, and RAND</caption>
+    <thead>
+      <tr>
+        <th scope="col" style="width:17%;">Provenance bucket</th>
+        <th scope="col" style="width:45%;">PROMPT v0.4.4 (exact parameters in <code>settings.R</code>)</th>
+        <th scope="col" style="width:38%;">CBO, Urban, and RAND</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">1. Estimated / fit to quasi-experimental elasticities</th>
+        <td><strong>Demand slopes:</strong> 7 age knots <code>beta_age</code> (32.3 to 44.8) &amp; income exponent <code>eta=0.874</code> fit to Tebaldi (2025) &amp; CommCare (FHS 2019). <strong>Nesting:</strong> <code>mu_MKT=0.35</code> imported from Saltzman (2019). <strong>Firms:</strong> 4 <code>offer_kappa_size</code> slopes fit to Abraham et al. (2014). <strong>OOP:</strong> <code>un_w_kappa/cap</code> &amp; <code>mcd_oop_share=0.029</code> fit to MEPS 2023-24.</td>
+        <td><strong>CBO:</strong> Literature slopes + Technical Review Panel judgment (unpublished since 2019). <strong>Urban:</strong> Literature elasticities <em>plus 2022 ARPA sign-ups folded into tuning</em> (unpublished). <strong>RAND:</strong> Literature risk aversion + older survey fits (unpublished).</td>
+      </tr>
+      <tr>
+        <th scope="row">2. Level-calibrated free constants (base year only)</th>
+        <td><strong>Preference shifters <code>delta</code></strong> (age x FPL x coverage cell, shrunk when <code>n_eff &lt; 100</code>) and <strong>tier offsets <code>tau</code></strong> (matched to CMS 2026 OEP shares: 39.9% B, 42.9% S, 17.3% G). Fit strictly to 2026 base counts (embedding CBO base totals), <strong>never</strong> to policy changes. Base risk ratio anchored at <code>phi=1</code> (hides <code>R0=1.013</code> in v0.4.4 vs CMS <code>0.842</code>).</td>
+        <td><strong>CBO:</strong> Tuned annually to CMS/IRS baselines. <strong>Urban:</strong> Latent constants tuned to 51 state totals and 2022 ARPA outcomes. <strong>RAND:</strong> Constants tuned to baseline national/state enrollment and benchmarked against CBO totals.</td>
+      </tr>
+      <tr>
+        <th scope="row">3. Hardcoded / assumed structural rules</th>
+        <td><code>log_cons_floor = $1,000</code>; <code>un_debt_theta = 0</code> (net worth drops out); <code>beta_fpl</code> clamp <code>[138%, 400%]</code>; <code>mu_family = 0.50</code> (ESI/PUB); <strong>zero renewal inertia</strong>; <code>esi_decline_passthrough = 0%</code> (100% on drops); <code>gradual_employer_rate = 0.934</code> (sourced from Abraham, Royalty, and Drake 2016 routine churn, applied to policy speed by assumption); CBO coworker weight <code>(1+pct)/3</code>; <code>off_dominance = TRUE</code>; 1 national pool &amp; 1 plan/tier.</td>
+        <td><strong>CBO:</strong> Enactment odds (50% on 2026 rates), switching costs = 0 for firms &lt;2 yrs, unpublished phase-in weights. <strong>Urban:</strong> Firm-wide wage pooling, proportional DSH hospital offsets, inferred steady state. <strong>RAND:</strong> 25% PTC unawareness &amp; +$200 Medicaid welcome-mat shift (2019-20 docs).</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+  <div class="slide-foot"><span>Part III: Choice Templates (4 of 7) | Every PROMPT parameter audited directly in choice_model/settings.R & docs/methods.md</span><span>Estimated vs. calibrated vs. hardcoded</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s14">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">14 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s14" style="font-size:22.5px;margin-bottom:6px;">Template 2: Insurer pooling, plan menus, and equilibrium price closure</h2>
+  <p class="lead" style="font-size:14.6px;margin-bottom:8px;">Once households sort across plans, insurers reprice to cover expected claims. Three structural choices here explain both PROMPT's cross-tier switching miss and part of its gap with CBO.</p>
+  <div class="cols-2" style="gap:20px;">
+    <div class="col-open teal">
+      <h3>1. Single Silver plan vs. within-tier insurer choice</h3>
+      <p style="font-size:13.5px;margin-bottom:6px;">PROMPT puts <strong>one aggregate Bronze, Silver, and Gold plan</strong> in each market, with one nesting parameter (<code>mu = 0.35</code> from Saltzman 2019). When all Silver net premiums rise +1% (Tebaldi 2025 Table 3 row 4), PROMPT's Silver enrollment falls only <strong>-1.36% to -0.49%</strong> across seven age bins versus Tebaldi's <strong>-2.48% to -1.49%</strong> (z = 12.8 to 38.7).</p>
+      <p style="font-size:13.5px;margin-bottom:6px;">Testing within-tier Silver plan differentiation directly targets this documented structural shortfall.</p>
+      <h3 style="margin-top:8px;">2. National pool vs. 51 state pools</h3>
+      <p style="font-size:13.5px;margin-bottom:0;">PROMPT pools all 50 states + D.C. into one national risk pool, so enrollment shifts in nonexpansion states (Florida, Texas) move benchmarks in expansion states (Ohio, California). Urban isolates 51 separate state pools; CPS sample size cannot support noisy single-state pools, but a <strong>2-pool (expansion vs. nonexpansion) or 4-region</strong> split is clean and testable.</p>
+    </div>
+    <div class="col-open amber">
+      <h3>3. The benchmark-feedback puzzle (-4.65% vs -7.6%)</h3>
+      <p>In 2026 alone, PROMPT's benchmark falls <strong>-3.3%</strong> vs CBO's <strong>-2.4%</strong> (CBO assumed 50% odds 2026 rates stayed fixed). Over 2026-2035, the order flips: CBO averages <strong>-7.6%</strong> while PROMPT averages <strong>-4.65%</strong> (and Urban estimates ~-5.7% gross Marketplace change in 2026).</p>
+      <p>Because CBO's price-balancing code is unpublished, we cannot inspect why it gets -7.6%. Instead of copying -7.6%, PROMPT's 0.5.x/0.6 check should compare our modeled claim-to-premium ratio directly against <strong>federal CMS Unified Rate Review (URR) issuer filings</strong> from PY2025-2026.</p>
+      <div class="strip" style="margin-top:10px;">
+        <p><strong>Remember:</strong> Lower benchmark premiums save Washington dollar for dollar on subsidized Silver buyers, while raising net Bronze prices for buyers using the Silver-anchored credit.</p>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part III: Choice Templates (5 of 7) | Claims D3-PR-01 to D3-RND-01 and T6A</span><span>Insurer pricing template</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s15">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">15 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s15">Template 3: Employer synthesis, offer decisions, and wage pass-through</h2>
+  <p class="lead">Apparent headline agreement on permanent-credit job-coverage losses (PROMPT -3.54M/yr, CBO -3.5M/yr in 2024, Urban -3.22M in 2026) masks four completely different firm models and zero direct post-ACA empirical validation.</p>
+  <table class="compact-tbl">
+    <caption>How each institution models firm behavior and compensation offsets</caption>
+    <thead>
+      <tr>
+        <th scope="col">Mechanism</th>
+        <th scope="col">PROMPT (v0.4.4)</th>
+        <th scope="col">CBO (HISIM2)</th>
+        <th scope="col">Urban (HIPSM)</th>
+        <th scope="col">RAND (COMPARE)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Firm construction</th>
+        <td>CPS workers grouped by size, industry, age, pay</td>
+        <td><strong>Confidential IRS W-2</strong> firm-worker links</td>
+        <td>ACS workers matched to firm-size counts</td>
+        <td>Employer survey firms matched to workers</td>
+      </tr>
+      <tr>
+        <th scope="row">Offer choice rule</th>
+        <td>Logit offer shift fit to Abraham et al. (2014) tax-price elasticity; higher earners weighted more</td>
+        <td>Deterministic choice over No Offer + 7 plan bundles with <strong>switching costs</strong> (0 if firm &lt;2 yrs)</td>
+        <td>Collective benefit-cost &amp; worker-majority rule; fit to firm elasticities</td>
+        <td>Weighted worker utility minus firm cost; separate &lt;=50 vs &gt;50 rules</td>
+      </tr>
+      <tr>
+        <th scope="row">Wage pass-through</th>
+        <td>100% on dropped offers; <strong>0% on voluntary declines</strong></td>
+        <td>Small short-run retention; long-run pass-through</td>
+        <td>Pooled across <strong>all workers' wages</strong> in the firm</td>
+        <td>Partial pass-through (exact share unpublished)</td>
+      </tr>
+      <tr>
+        <th scope="row">Drop vs. voluntary split</th>
+        <td><strong>77.2% offer drops</strong> (-2.88M of -3.73M in 2026)</td>
+        <td>Not separately published for ePTC</td>
+        <td>Not published (total ESI swung -0.48M to -4.03M)</td>
+        <td>No 2026 national credit score found</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="strip amber">
+    <p><strong>Why this is the highest-stakes unvalidated margin:</strong> Inside PROMPT (2026), turning employer offer drops on cuts insured gains by <strong>-0.52M</strong> (+3.59M fixed to +3.07M full) and raises net federal cost by <strong>+$4.30B</strong> ($37.8B to $42.1B), and by <strong>+$38.4B</strong> over nine years ($429.7B fixed vs $468.1B full). Separately, worker ESI take-up drifted slightly past the literature edge (-0.1059 vs [-0.10, -0.03] in T6B).</p>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part III: Choice Templates (6 of 7) | Claims D4-PR-01 to D4-RND-01, T2, and T6B</span><span>Employer choice template</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s16">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">16 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s16">Template 4: Dynamic timing, fiscal accounting, and calibration discipline</h2>
+  <p class="lead">Three institutional choices outside the static choice equations routinely create the largest misunderstandings when readers compare scores across organizations.</p>
+  <div class="cols-3">
+    <div class="col-open teal">
+      <h3>1. Timing &amp; renewal inertia</h3>
+      <p><strong>PROMPT</strong> has zero household renewal inertia (instant re-shopping) and an explicit employer-speed dial: <code>fixed</code>, <code>gradual</code> (closing 6.6% of the offer-probability gap/yr, ~50% by yr 10), or <code>full</code>.</p>
+      <p><strong>CBO</strong> models a dynamic 10-year ramp with take-up phase-in, switching costs, and enactment-date rules.</p>
+      <p><strong>Urban &amp; RAND</strong> generally report fully adjusted target-year steady states.</p>
+    </div>
+    <div class="col-open">
+      <h3>2. Unified deficit vs. health spending</h3>
+      <p><strong>PROMPT &amp; CBO+JCT</strong> score the unified federal deficit: PTC outlays/revenue, Medicaid, BHP/1332, and income + payroll wage-tax offsets (PROMPT omits ~$3B employer penalties).</p>
+      <p><strong>Urban</strong> standard briefs report federal health spending (omitting wage-tax offsets unless linked to TPC, and subtracting proportional federal hospital uncompensated care).</p>
+    </div>
+    <div class="col-open amber">
+      <h3>3. Calibration vs. empirical firewall</h3>
+      <p><strong>PROMPT</strong> enforces a strict firewall: never tune behavioral slopes to CBO/Urban/RAND or held-out policy shocks, and publish misses in a reproducible scorecard.</p>
+      <p><strong>Urban</strong> folded 2022 ARPA sign-ups into calibration (retiring ARPA as an out-of-sample test); <strong>RAND</strong> added post-2014 wedges; <strong>CBO</strong> tunes baselines annually with no post-2019 public scorecard found.</p>
+    </div>
+  </div>
+  <div class="strip">
+    <p><strong>Takeaway for reading any score:</strong> Always check timing (year 1 vs steady state), baseline prices, fixed-offer vs full-employer results, unified deficit vs health spending, and whether the model was tested on a shock it wasn't tuned to.</p>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part III: Choice Templates (7 of 7) | Claims D5-PR-01 to D7-RND-02</span><span>Timing, budget, and evidence</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s17">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">17 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s17" style="font-size:22.5px;margin-bottom:6px;">0.5 Scorecard (1 of 3): 2026 expiration splits cleanly at 400% of poverty</h2>
+  <p class="lead" style="font-size:14.6px;margin-bottom:8px;">We rebuilt PROMPT's 2025 population from raw public data (matching archived files to 0.000e+00), let enhanced credits expire with employer offers fixed, and compared PROMPT against early 2026 Marketplace enrollment.</p>
+  <table class="compact-tbl">
+    <caption>2025-to-2026 Marketplace enrollment change: solved prices vs. actual 2026 prices vs. CMS data</caption>
+    <thead>
+      <tr>
+        <th scope="col" style="width:23%;">Outcome tested</th>
+        <th scope="col" style="width:12%;">Solved (+6%)</th>
+        <th scope="col" style="width:16%;">Actual 2026 (+22%)</th>
+        <th scope="col" style="width:19%;">Observed CMS data</th>
+        <th scope="col" style="width:30%;">Plain-English verdict</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Above 400% of poverty (credits vanish)</th>
+        <td>-30.9%</td>
+        <td><strong>-37.7%</strong> (-35.5% HC.gov)</td>
+        <td>-34.7% known income (-15.7% incl. unknown)</td>
+        <td><strong>Holds up once prices match:</strong> initial miss came from solved prices rising too little.</td>
+      </tr>
+      <tr>
+        <th scope="row">At or below 400% (credits shrink)</th>
+        <td>-21.8%</td>
+        <td><strong>-18.6%</strong></td>
+        <td>-3.6% plan selections (~-11% rough paid alloc.)</td>
+        <td><strong>Clear overshoot (trigger fired):</strong> steepest losses in 150-300% of poverty.</td>
+      </tr>
+      <tr>
+        <th scope="row">All incomes: Feb paid Marketplace</th>
+        <td><strong>-23.1%</strong></td>
+        <td>-21.3%</td>
+        <td><strong>-12.0%</strong> paid</td>
+        <td><strong>11.1 pp gap (trigger fired):</strong> PROMPT has zero renewal lag; people drop later.</td>
+      </tr>
+      <tr>
+        <th scope="row">All incomes: June individual (on + off)</th>
+        <td>-21.5%</td>
+        <td>-21.1%</td>
+        <td>-18.0% (-18.7% to -12.7% range)</td>
+        <td><strong>Weak pass:</strong> clears -22% edge by 0.5 pp; mixes timing and off-exchange shifts.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="strip amber" style="margin-top:8px;">
+    <p><strong>What this test shows:</strong> Above 400% of poverty, PROMPT tracks known-income sign-ups closely once actual 2026 premiums enter. Below 400%, even real 2026 prices leave PROMPT ~7 to 9 pp steeper than early paid losses, pointing to excessive short-run sensitivity and zero auto-renewal inertia (alongside paid-vs-selection and program-integrity confounders).</p>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part IV: Empirical Diagnosis (1 of 4) | Scorecard rows T1A & T1B (docs/v05/historical_scorecard.md)</span><span>2026 expiration test</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s18">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">18 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s18" style="font-size:22.5px;margin-bottom:6px;">0.5 Scorecard (2 of 3): Four independent quasi-experimental benchmark checks</h2>
+  <p class="lead" style="font-size:14.8px;margin-bottom:8px;">To avoid relying on 2026 alone, we tested PROMPT against four published empirical studies covering silver loading, Silver plan switching, worker job-plan take-up, and child Medicaid crowd-out.</p>
+  <table class="compact-tbl">
+    <caption>PROMPT v0.4.4 vs. published quasi-experimental benchmarks (none used to fit PROMPT's slopes)</caption>
+    <thead>
+      <tr>
+        <th scope="col" style="width:24%;">Empirical test &amp; mechanism</th>
+        <th scope="col" style="width:21%;">PROMPT v0.4.4</th>
+        <th scope="col" style="width:21%;">Published study benchmark</th>
+        <th scope="col" style="width:34%;">What it implies for PROMPT 0.6</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Silver loading (Drake et al.)<br><em>250-300% &amp; 300-400% FPL</em></th>
+        <td><strong>+23.7%</strong> at 250-300% (+23.7% to +24.3% all 4 defs); +26.8% at 300-400%</td>
+        <td><strong>+7.9%</strong> (SE 3.5) border counties at 250-300% (+28.3% all counties); +16.5% (SE 8.4) at 300-400%</td>
+        <td><strong>Second independent overshoot below 400% (trigger fired):</strong> even on a completely different 2018-style shock, 250-300% FPL reacts ~16 pp too strongly (300-400% inconclusive).</td>
+      </tr>
+      <tr>
+        <th scope="row">All-Silver +1% price shock<br><em>Tebaldi (2025) California row 4</em></th>
+        <td><strong>-1.36% to -0.49%</strong> across 7 age bins (young/old ratio 2.27)</td>
+        <td><strong>-2.48% to -1.49%</strong> across 7 age bins (young/old ratio 1.47)</td>
+        <td><strong>Structural miss (every age bin too small):</strong> modeling only one aggregate Silver plan per market misses within-tier insurer switching.</td>
+      </tr>
+      <tr>
+        <th scope="row">Worker job-plan take-up<br><em>+10% worker contribution</em></th>
+        <td><strong>-0.1059</strong> elasticity (-1.06% take-up)</td>
+        <td><strong>[-0.10, -0.03]</strong> (Cutler 2002 et al.; v0.3 was -0.0865)</td>
+        <td><strong>Slight drift past band edge:</strong> drifted 0.006 more elastic since v0.3; worth checking alongside employer offer assumptions in 0.6.</td>
+      </tr>
+      <tr>
+        <th scope="row">Child Medicaid crowd-out<br><em>+100 pp FPL eligibility shock</em></th>
+        <td><strong>53.5%</strong> private crowd-out (0.535)</td>
+        <td><strong>[25%, 55%]</strong> (Dubay-Kenney; Gruber-Simon)</td>
+        <td><strong>Reasonable match (upper edge):</strong> +6.44M Medicaid/CHIP, -3.44M private, +2.44M dual-covered children, -0.56M uninsured.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+  <div class="slide-foot"><span>Part IV: Empirical Diagnosis (2 of 4) | Scorecard rows T4, T6A, T6B, T6C (docs/v05/historical_scorecard.md)</span><span>Quasi-experimental checks</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s19">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">19 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s19" style="font-size:22.5px;margin-bottom:6px;">0.5 Scorecard (3 of 3): Four things 0.5 could NOT test (and why that limits claims)</h2>
+  <p class="lead" style="font-size:14.8px;margin-bottom:10px;">Knowing where historical evidence runs out is just as important as knowing where PROMPT missed. Four major mechanisms remain unvalidated or pending in 0.5.</p>
+  <div class="cols-2">
+    <div class="col-open amber">
+      <h3>1. Employer offer drops (completely untested)</h3>
+      <p style="font-size:13.8px;">Our three-run bridge shows that allowing employers to drop offers drives <strong>77.2%</strong> of PROMPT's 2026 job-coverage loss (-2.88M of -3.73M) and raises 2026 net federal cost by +$4.3B (+$38.4B over 9 years). Yet both historical Marketplace tests hold employer offers fixed. <strong>No test in 0.5 validates firm offer drops.</strong></p>
+      <h3 style="margin-top:12px;">2. 2021-2022 ARPA credit expansion (infeasible)</h3>
+      <p style="font-size:13.8px;">Missing pre-policy 2021 inputs plus pandemic confounders (April rollout, 6-month Special Enrollment Period, Medicaid continuous-enrollment freeze, 2021 UI zero-dollar rule) block a clean static simulation. Instead, 0.5 publishes verified 2019-2023 CMS paid enrollment tables (10.35M in 2020, 11.73M in 2021, 13.48M in 2022).</p>
+    </div>
+    <div class="col-open teal">
+      <h3>3. Medicaid unwinding destinations (not comparable)</h3>
+      <p style="font-size:13.8px;">PROMPT's Medicaid test repeals expansion for 9.83M adults (62.5% under poverty, 87% with no job offer), yielding 68.9% uninsured vs. KFF's 43.4% unwinding survey (procedural and income losses). Among the 1.28M PROMPT losers <em>with</em> a job offer, uninsurance drops to <strong>46.2%</strong> and job take-up jumps to <strong>38.2%</strong>, pointing to who lost coverage rather than a single transition rate.</p>
+      <h3 style="margin-top:12px;">4. Blind 2027 prospective forecasts (awaiting data)</h3>
+      <p style="font-size:13.8px;">Three forecast files were frozen on December 10-12, 2026 before any 2027 outcomes existed (all three SHA-256 hashes verified untouched). Grading them once 2027 CMS and KFF enrollment releases arrive will provide PROMPT's first truly blind out-of-sample test.</p>
+    </div>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part IV: Empirical Diagnosis (3 of 4) | Scorecard rows T2, T3, T5, T7 (docs/v05/historical_scorecard.md)</span><span>Unvalidated & pending tests</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s20">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">20 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s20">Which assumptions actually move PROMPT's permanent-credit score?</h2>
+  <p class="lead">Keeping nine-year fiscal levers and one-year behavioral levers on separate axes shows clearly where engineering effort pays off and where parameter tweaks barely register.</p>
+  <div class="svg-box">
+    <svg viewBox="0 0 960 245" role="img" aria-label="Two-panel sensitivity hierarchy inside PROMPT v0.4.4 separating nine-year fiscal levers from one-year behavioral and baseline levers.">
+  <!-- Left Panel: 9-Year Fiscal Levers (FY2027-35) -->
+  <text x="0" y="16" font-size="13.2" font-weight="600" fill="#16191d">A. Nine-year FY2027-35 net cost shifts (from $468.1B)</text>
+  <line x1="185" y1="28" x2="185" y2="210" stroke="#16191d" stroke-width="1.2"/>
+  <text x="0" y="54" font-size="11.8" font-weight="600" fill="#16191d">CBO baseline premiums</text>
+  <text x="0" y="67" font-size="10.6" fill="#4e5c5e">A_fast to A_best (v0.4.4)</text>
+  <rect x="185" y="42" width="149" height="19" fill="#d55e00"/>
+  <text x="340" y="56" font-size="11.3" font-weight="600" fill="#16191d">-$95B to -$114B</text>
+
+  <text x="0" y="100" font-size="11.8" font-weight="600" fill="#16191d">Post-2026 growth only</text>
+  <text x="0" y="113" font-size="10.6" fill="#4e5c5e">Path B, v0.4.4 native</text>
+  <rect x="185" y="88" width="53.5" height="19" fill="#2f7eb2"/>
+  <text x="244.5" y="102" font-size="11.3" font-weight="600" fill="#16191d">-$41.1B</text>
+
+  <text x="0" y="146" font-size="11.8" font-weight="600" fill="#16191d">Fixed employer offers</text>
+  <text x="0" y="159" font-size="10.6" fill="#4e5c5e">v0.4.4 native ($429.7B)</text>
+  <rect x="185" y="134" width="49.9" height="19" fill="#0f5c66"/>
+  <text x="240.9" y="148" font-size="11.3" font-weight="600" fill="#16191d">-$38.4B</text>
+
+  <text x="0" y="192" font-size="11.8" font-weight="600" fill="#16191d">Gradual employer speed</text>
+  <text x="0" y="205" font-size="10.6" fill="#4e5c5e">v0.4.4 ($441.9B vs $468.1B)</text>
+  <rect x="185" y="180" width="34.1" height="19" fill="#0f5c66"/>
+  <text x="225" y="194" font-size="11.3" font-weight="600" fill="#16191d">-$26.2B</text>
+
+  <text x="185" y="230" font-size="10.6" fill="#4e5c5e" text-anchor="middle">$0</text>
+  <text x="250" y="230" font-size="10.6" fill="#4e5c5e" text-anchor="middle">$50B</text>
+  <text x="315" y="230" font-size="10.6" fill="#4e5c5e" text-anchor="middle">$100B</text>
+
+  <!-- Right Panel: 1-Year 2026 Behavioral & Baseline Levers -->
+  <text x="495" y="16" font-size="13.2" font-weight="600" fill="#16191d">B. One-year 2026 shifts (from $42.1B, +3.07M)</text>
+  <line x1="690" y1="28" x2="690" y2="210" stroke="#16191d" stroke-width="1.2"/>
+
+  <text x="495" y="54" font-size="11.8" font-weight="600" fill="#16191d">0.50x all-income demand</text>
+  <text x="495" y="67" font-size="10.6" fill="#4e5c5e">Stylized stress test</text>
+  <rect x="690" y="42" width="140" height="19" fill="#d55e00"/>
+  <text x="836" y="56" font-size="11.4" font-weight="600" fill="#16191d">-$7.0B (-1.03M)</text>
+
+  <text x="495" y="100" font-size="11.8" font-weight="600" fill="#16191d">Fixed employer offers</text>
+  <text x="495" y="113" font-size="10.6" fill="#4e5c5e">No firm offer drops</text>
+  <rect x="690" y="88" width="86" height="19" fill="#0f5c66"/>
+  <text x="782" y="102" font-size="11.4" font-weight="600" fill="#16191d">-$4.3B (+0.52M)</text>
+
+  <text x="495" y="146" font-size="11.8" font-weight="600" fill="#16191d">0.75x all-income demand</text>
+  <text x="495" y="159" font-size="10.6" fill="#4e5c5e">Stylized stress test</text>
+  <rect x="690" y="134" width="48" height="19" fill="#0f5c66"/>
+  <text x="744" y="148" font-size="11.4" font-weight="600" fill="#16191d">-$2.4B (-0.40M)</text>
+
+  <text x="495" y="192" font-size="11.8" font-weight="600" fill="#16191d">16.6M base MKT / 600% cap</text>
+  <text x="495" y="205" font-size="10.6" fill="#4e5c5e">Can-trigger baseline/curve</text>
+  <rect x="690" y="180" width="28" height="19" fill="#8b95a0"/>
+  <text x="724" y="194" font-size="11.4" font-weight="600" fill="#16191d">+$1.4B / +$0.85B</text>
+
+  <text x="690" y="230" font-size="10.6" fill="#4e5c5e" text-anchor="middle">$0</text>
+  <text x="790" y="230" font-size="10.6" fill="#4e5c5e" text-anchor="middle">$5B</text>
+  <text x="890" y="230" font-size="10.6" fill="#4e5c5e" text-anchor="middle">$10B</text>
+</svg>
+  </div>
+  <div class="strip">
+    <p><strong>Pre-registered 1-year trigger result:</strong> Zero <code>can_trigger</code> 1-year sensitivities (16.6M base MKT, 600% income cap, or <code>beta_fpl_eta</code> [0.762, 0.991] +/-$0.13B) tripped the +/-0.75M or +/-$6.0B materiality bounds. Only the stylized 0.50x all-income demand stress test (report-only) exceeded them, while on the 9-year horizon baseline premium paths dominate everything else.</p>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part IV: Empirical Diagnosis (4 of 4) | Exact figures from stage3_sensitivities_1yr.csv & native v0.4.4 9-yr runs</span><span>Sensitivity hierarchy</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s21">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">21 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s21">Where to take PROMPT next: our comparative advantage vs. the three incumbents</h2>
+  <p class="lead">Each incumbent dominates a niche built on proprietary assets PROMPT does not have. The winning strategy for 0.6 through 1.0 is to fix our empirically proven structural weak spots while doubling down on open, reproducible microfoundations.</p>
+  <table>
+    <caption>Comparing strategic advantages and what PROMPT should (and shouldn't) chase</caption>
+    <thead>
+      <tr>
+        <th scope="col">Model</th>
+        <th scope="col">Core institutional moat</th>
+        <th scope="col">What PROMPT should learn from it</th>
+        <th scope="col">What PROMPT should NOT try to copy</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">CBO HISIM2</th>
+        <td>Confidential IRS W-2 firm links &amp; official scorekeeper status</td>
+        <td>Wealth-scaled unpaid-bill penalty; dynamic take-up phase-in; optional 50+ FTE employer penalties</td>
+        <td>Unpublished price-balancing target (-7.6%); opaque enactment-date judgment calls; IRS-only data dependencies</td>
+      </tr>
+      <tr>
+        <th scope="row">Urban HIPSM</th>
+        <td>6M-record ACS microdata &amp; 51 state risk pools</td>
+        <td>Medicaid-expansion vs. nonexpansion risk pools (CPS-feasible); firm-wide wage pooling sensitivity; optional care-use toggle</td>
+        <td>Aging a 2012-13 pre-ACA survey; folding 2022 ARPA sign-ups into calibration; non-deficit health-spending framing</td>
+      </tr>
+      <tr>
+        <th scope="row">RAND COMPARE</th>
+        <td>State reform consulting &amp; risk-transfer plumbing</td>
+        <td>Explicit insurer risk-transfer audit; separate small vs. large firm diagnostic checks</td>
+        <td>Linear-dollar CARA risk aversion; ad hoc 25% PTC unawareness wedges without fresh post-2021 evidence</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+  <div class="slide-foot"><span>Part V: Strategic Roadmap (1 of 4) | Grounded in Stage 2A, Stage 2B, and Stage 3 evidence</span><span>Strategic positioning</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s22">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">22 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s22">Tier 1 for PROMPT 0.6: build and fix first (highest empirical return)</h2>
+  <p class="lead">Four concrete priorities driven directly by our 0.5 historical misses and statutory/baseline audits, each paired with a falsifying test that could change our mind.</p>
+  <table class="compact-tbl">
+    <caption>Ranked Tier 1 priorities for PROMPT 0.6 (from results/v05/v06_proposals.csv)</caption>
+    <thead>
+      <tr>
+        <th scope="col" style="width:5%;">#</th>
+        <th scope="col" style="width:24%;">Priority</th>
+        <th scope="col" style="width:35%;">Problem evidenced in 0.5 &amp; expected impact</th>
+        <th scope="col" style="width:36%;">Falsifying test that could change our mind</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td><strong>Household renewal inertia &amp; below-400% demand audit</strong></td>
+        <td>T1B-3 (-18.6% vs -3.6% OEP; -23.1% vs -12.0% Feb paid) and T4 (+23.7% vs +7.9% border counties) both overshoot below 400% FPL. High impact: separates year-1 inertia from steady state.</td>
+        <td>If full-year 2026 CMS paid data by income show 15-20% paid losses &lt;=400% FPL and frozen 2027 forecasts hit within +/-3 pp without inertia, retain static demand.</td>
+      </tr>
+      <tr>
+        <td><strong>2</strong></td>
+        <td><strong>Within-tier Silver differentiation &amp; CMS URR risk-pool audit</strong></td>
+        <td>T6A misses Tebaldi all-Silver switching in all 7 age bins; 10-yr benchmark cut (-4.65%) is 61% of CBO (-7.6%). Moderate-to-high 9-yr cost impact ($10B-$35B if feedback moves 1.5-3 pp).</td>
+        <td>If within-Silver nesting fails to close half of T6A without breaking T4 metal shares, or CMS URR filings match current claim/premium slopes, keep single-plan tiers.</td>
+      </tr>
+      <tr>
+        <td><strong>3</strong></td>
+        <td><strong>IRC 162(l) self-employed deduction &amp; tiny-credit off-exchange fix</strong></td>
+        <td>Omitting IRC 162(l) misclassifies self-employed buyers near 400% FPL; a $1 credit currently drops all off-exchange options at once (known problem #14), hurting solver convergence.</td>
+        <td>If IRC 162(l) moves &lt;50k self-employed units and &lt;$0.3B PTC, and keeping off-exchange plans changes scores by &lt;0.01M / $0.1B, defer as negligible.</td>
+      </tr>
+      <tr>
+        <td><strong>4</strong></td>
+        <td><strong>2026 starting Marketplace base audit (15.46M vs CBO 16.6M)</strong></td>
+        <td>Creates offsetting 9-year baseline errors (-8% enrollees, +10% cost/enrollee for $861B vs $853B); aligning to 16.6M adds +$1.40B in 2026.</td>
+        <td>If realized full-year 2026 under-65 effectuated CMS enrollment lands between 15.0M and 16.0M rather than 16.6M, retain the 15.46M base.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+  <div class="slide-foot"><span>Part V: Strategic Roadmap (2 of 4) | Full ranked proposals in results/v05/v06_proposals.csv</span><span>0.6 Tier 1 priorities</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s23">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">23 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s23">Tier 2 for PROMPT 0.6: structural ideas from CBO, Urban, and RAND to test carefully</h2>
+  <p class="lead">Borrow the strongest structural ideas from the other three models as isolated, testable modules, never adopting any module unless it beats or clarifies our frozen empirical scorecard.</p>
+  <table class="compact-tbl">
+    <caption>Ranked Tier 2 experimental modules for PROMPT 0.6</caption>
+    <thead>
+      <tr>
+        <th scope="col" style="width:5%;">#</th>
+        <th scope="col" style="width:24%;">Module &amp; inspiration</th>
+        <th scope="col" style="width:35%;">Why it is worth testing</th>
+        <th scope="col" style="width:36%;">Accept / reject falsifying test</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>5</strong></td>
+        <td><strong>Employer validation, T6B drift, &amp; firm-wide wage pooling</strong> (Urban / CBO)</td>
+        <td>Offer drops drive 77.2% of 2026 ESI losses and -$38.4B over 9 yrs (fixed vs full) with zero direct test; T6B worker take-up drifted to -0.1059. Also test optional 50+ FTE employer penalties.</td>
+        <td>If post-2021 MEPS-IC and CPS small-firm offer trends show &lt;0.5 pp offer response in &lt;50 firms, down-weight full employer drops and make gradual/damped central.</td>
+      </tr>
+      <tr>
+        <td><strong>6</strong></td>
+        <td><strong>Wealth-based unpaid-bill penalty</strong> (CBO HISIM2)</td>
+        <td>We already hot-deck SCF liquid/net wealth onto HIUs, yet unpaid-bill disutility is 0 (known problem #11), forcing preference shifters to carry older/wealthier take-up.</td>
+        <td>Reject unless it reduces age-specific residual shifters by &gt;=20% without worsening T1A/T1B, T4, or T6B empirical fit.</td>
+      </tr>
+      <tr>
+        <td><strong>7</strong></td>
+        <td><strong>Expansion vs. nonexpansion risk pools</strong> (Urban HIPSM)</td>
+        <td>Captures Urban's biggest state-pool insight (nonexpansion 100-138% FPL composition) cleanly within CPS sample power without noisy 51-state cells.</td>
+        <td>Keep national pool as default if 2-pool split moves permanent credits by &lt;0.05M and &lt;$2B (9-yr) and cuts T1B state-group error by &lt;1 pp.</td>
+      </tr>
+      <tr>
+        <td><strong>8</strong></td>
+        <td><strong>Optional moral-hazard care-use toggle</strong> (Urban / RAND)</td>
+        <td>Matters little for credits, but directly affects take-up and spending in Medicaid work requirements, MediKids, and Medicare for America.</td>
+        <td>Keep fixed utilization default if RAND/Oregon HIE elasticities move credits &lt;0.1M and fail to improve T5/T6C Medicaid diagnostics.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+  <div class="slide-foot"><span>Part V: Strategic Roadmap (3 of 4) | Full proposals & decision rules in docs/v05/v06_decision_memo.md</span><span>0.6 Tier 2 modules</span></div>
+</section>
+
+<section class="slide" aria-labelledby="s24">
+  <div class="slide-head">
+    <div class="brand"><span>PROMPT 0.5 Literature &amp; Architecture Review (v0.4.4 reference)</span></div>
+    <div class="slide-num">24 / 24</div>
+  </div>
+  <div class="slide-body">
+  <h2 id="s24">Guardrails and sequencing: from 0.5 through 0.5.x and 0.6 to 1.0</h2>
+  <p class="lead">Clear boundaries on what NOT to borrow keep PROMPT credible, while a disciplined two-step sequence keeps benchmark expansion separate from model refitting.</p>
+  <div class="cols-2">
+    <div class="col-open amber">
+      <h3>Four habits PROMPT must NOT borrow</h3>
+      <ul>
+        <li><strong>Tuning to match CBO, Urban, or RAND:</strong> Never hard-code CBO's -7.6% benchmark cut or chase its $326B total. Agreement is not proof.</li>
+        <li><strong>Folding policy shocks into calibration:</strong> Absorbing 2022 ARPA sign-ups into baseline tuning (Urban's choice) buys in-sample fit by destroying an out-of-sample test.</li>
+        <li><strong>Ad hoc awareness wedges:</strong> Skip RAND's 25% credit unawareness unless fresh post-2021 evidence directly supports it.</li>
+        <li><strong>Mixing health spending into deficit tables:</strong> Label health-spending tables separately from unified federal deficits, and never drop employer wage-tax offsets from a deficit score.</li>
+      </ul>
+    </div>
+    <div class="col-open teal">
+      <h3>Clean execution path: 0.5.x -> 0.6 -> 1.0</h3>
+      <ol>
+        <li><strong>0.5.x (benchmarks &amp; companion, frozen v0.4.4):</strong> Add CMS URR PY2025-26 issuer claims/MLR check, zero-dollar Bronze / silver-loading literature, deferred episodes O1-O5 (family glitch, mandate repeal, Medicaid expansions, 2014 ACA, Arkansas), CBO structural cross-checks kept strictly outside calibration, and the 30-50p technical companion.</li>
+        <li><strong>0.6 (targeted structural upgrades):</strong> Implement Tier 1 priorities (renewal inertia &amp; &lt;=400% demand, within-Silver nesting, IRC 162(l), base audit) and test Tier 2 modules one-by-one against the expanded 0.5/0.5.x scorecard.</li>
+        <li><strong>1.0 (external validation):</strong> Grade frozen December 2026 forecasts against realized 2027 outcomes, publish policy-level uncertainty bands, and seek outside code replication.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="strip">
+    <p><strong>Companion files:</strong> <a href="comparative_methods_reader_guide.html">Literature review guide</a> | <a href="comparative_methods_brief.html">Technical brief</a> | <a href="historical_scorecard.md">Historical scorecard</a> | <a href="enhanced_credits_case_study.html">Enhanced credits case study</a> | <a href="v06_decision_memo.md">0.6 decision memo</a></p>
+  </div>
+</div>
+  <div class="slide-foot"><span>Part V: Strategic Roadmap (4 of 4) | PROMPT 0.5 Literature & Architecture Review</span><span>24 / 24</span></div>
+</section>
+</main>
+</body>
+</html>

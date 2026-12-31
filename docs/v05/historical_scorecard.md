@@ -16,7 +16,7 @@ Runtime: `279.7` seconds (4.7 minutes) on a 16 GB machine with single-threaded e
 
 1. **Archived v0.4.4 backcast reproduction:** Re-running `choice_model/comparisons/backcasts.R` on the pinned 2025 files (`asec2025_persons_v6.rds` SHA-256 `a6df60a5...`, `asec2025_hiu_wealth.rds` SHA-256 `48724019...`) reproduced every single cell of `results/v044/backcasts.csv` (49 rows, 6 numeric columns) with **max absolute difference `0`**.
 2. **Isolated clean 2025 rebuild:** Rebuilding the 2025 population and wealth files from raw public inputs (`asecpub25csv.zip`, PolicyEngine-US 2.153.8 via `run_pe_2025.py`, MEPS/NHEA spending, CMS 2025 OEP relabeling, SCF wealth hot deck) in an isolated scratch directory (`594.2` seconds) matched the pinned 0.4.4 pair with **`0.000e+00` max numeric difference** across all 142,125 persons, every column, and all HIU wealth records, excluding only the two run timestamps (`pe_run_stamp` and `attr(p, "hs_meta")$models_created`) ([clean_2025_rebuild_check.csv](../../results/v05/clean_2025_rebuild_check.csv)).
-3. **Frozen prospective 2027 forecasts (`T7`, D81):** All three frozen December 11, 2026 forecast files in `results/forecasts_2027/` matched their published SHA-256 hashes bit-for-bit ([v05_input_hashes.csv](../../results/v05/v05_input_hashes.csv)). Grading awaits 2027 CMS and KFF outcome releases.
+3. **Frozen prospective 2027 forecasts (`T7`, D81):** All three frozen December 10-12, 2026 forecast files in `results/forecasts_2027/` matched their published SHA-256 hashes bit-for-bit ([v05_input_hashes.csv](../../results/v05/v05_input_hashes.csv)). Grading awaits 2027 CMS and KFF outcome releases.
 
 ---
 
@@ -37,7 +37,7 @@ Runtime: `279.7` seconds (4.7 minutes) on a 16 GB machine with single-threaded e
 | **T6A** | Tebaldi (2025) Table 3 row 4 (+1% all-Silver) | `-1.36%` to `-0.49%` (Y/O ratio `2.27`) | `-2.48%` to `-1.49%` (Y/O ratio `1.47`) | `+0.76` to `+1.30 pp` (`z = 12.8-38.7`) | Honest miss | Partially comparable / diagnostic (structural magnitude shortfall) |
 | **T6B** | Worker ESI take-up elasticity (+10% contrib) | `-0.1059` | `[-0.10, -0.03]` (Cutler 2002 et al.) | `-0.0059` past `-0.10` | Pass in v0.3 (`-0.0865`) | Partially comparable / diagnostic (drifted `0.0059` past `-0.10` in v0.4.4) |
 | **T6C** | Child Medicaid/CHIP crowd-out (+100 pp FPL) | `0.5350` | `[0.25, 0.55]` (Dubay-Kenney; Gruber-Simon) | Inside band (near upper edge) | Pass (`0.528` in v0.3) | Partially comparable / diagnostic (uniform +100 pp shock vs SCHIP) |
-| **T7** | Prospective 2027 forecasts (D81, 3 files) | 3/3 hashes exact | Awaits 2027 outcomes | `0` | Frozen Dec 11, 2026 | Prospective blind (verified untouched) |
+| **T7** | Prospective 2027 forecasts (D81, 3 files) | 3/3 hashes exact | Awaits 2027 outcomes | `0` | Frozen Dec 10-12, 2026 | Prospective blind (verified untouched) |
 
 ---
 
@@ -92,7 +92,7 @@ Key structural takeaways:
 - **`T5` (Medicaid loss destinations):** Not comparable to KFF's 2024 unwinding survey (`68.9%` UN vs KFF `43.4%`) because expansion repeal strips coverage from `9.83M` adults where `62.5%` are `<100%` FPL and `87.0%` have no ESI offer ([t5_medicaid_destinations.csv](../../results/v05/t5_medicaid_destinations.csv)). Among the `1.28M` losers with **any ESI offer access** (`519` unweighted), uninsurance drops to **`46.2%`** and ESI take-up jumps to **`38.2%`** (`39.4%` own offer, `28.4%` family-only offer), directly illustrating why Medicaid policy scores depend heavily on assumed employer-offer access.
 - **`T6A` (Tebaldi row 4):** PROMPT's all-Silver `+1%` net-premium response (`-1.36%` to `-0.49%` across 7 age bins; young/old ratio `2.27` vs Tebaldi `1.47`) remains an honest magnitude miss (`z = 12.8` to `38.7`, [t6_literature_audit.csv](../../results/v05/t6_literature_audit.csv)).
 - **`T6B` (Worker ESI take-up):** v0.4.4 produces **`-0.1059`** (`0.0059` past the `-0.10` edge of Cutler 2002 et al.'s `[-0.10, -0.03]` band), drifting slightly more elastic than v0.3 (`-0.0865`). Flagged as a diagnostic check for Stage 3/4.
-- **`T6C` (Child Medicaid/CHIP crowd-out):** v0.4.4 produces **`0.5350`** (inside `[0.25, 0.55]` near the upper edge; `+1.075M` MCD, `-0.575M` private, [t6c_child_destinations.csv](../../results/v05/t6c_child_destinations.csv)).
+- **`T6C` (Child Medicaid/CHIP crowd-out):** v0.4.4 produces **`0.5350`** (inside `[0.25, 0.55]` near the upper edge; `+6.437M` Medicaid/CHIP, `-3.444M` private [`-2.513M` ESI, `-0.856M` MKT, `-0.074M` OFF], `+2.438M` dual ESI+MCD, `-0.555M` uninsured, [t6c_child_destinations.csv](../../results/v05/t6c_child_destinations.csv)).
 
 ---
 
