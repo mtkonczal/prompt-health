@@ -2,13 +2,37 @@
 
 **Official Stage 2A record, December 30, 2026.** Frozen reference model: v0.4.4 (`15ba1d8f1cb3af2820b9e362a46ef29a3122ef1a`). Pre-registered protocol freeze: commit `72d9a78` ([v05_stage1_test_records.md](../plans/v05_stage1_test_records.md), [v05_stage1_feasibility.md](../plans/v05_stage1_feasibility.md)).
 
-One command regenerates every table below locally after data preparation:
+For a visual version, see the [scorecard page](historical_scorecard.html).
+
+This command regenerates the historical results in sections 1 to 4 locally, after data preparation. The model comparisons use the saved tables linked below them.
 
 ```bash
 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 Rscript choice_model/comparisons/v05_official_scorecard.R results/v05
 ```
 
 Runtime: `279.7` seconds (4.7 minutes) on a 16 GB machine with single-threaded execution. All 14 official scorecard rows live in [scorecard.csv](../../results/v05/scorecard.csv).
+
+---
+
+## Three questions
+
+The [scorecard page](historical_scorecard.html) asks whether PROMPT matches CBO, the real world and other models. Sections 1 to 4 below are the registered record for the second question. The model comparisons here were added on December 31, 2026, after those tests, from estimates already seen. They have no pass or fail, because another model's estimate isn't an outcome. PROMPT 0.5.0 is the v0.4.4 engine unchanged.
+
+| ID | Permanent enhanced credits | PROMPT, full employer response | PROMPT, alternative | Other model |
+|---|---|---:|---:|---:|
+| C1 | Insured, 2026-35 average | `+3.42M` | `+3.84M` gradual | CBO 2025: `+3.48M` |
+| C2 | Insured, 2026 | `+3.07M` | `+3.56M` gradual | CBO 2025: `+2.0M` |
+| C3 | Net federal cost, FY2027-35 | `$468.1B` | `$441.9B` gradual; `$353.8B` to `$373.6B` on reconstructed CBO premiums | CBO 2025: `$326.4B` |
+| C4 | Benchmark premium, 2026-35 average | `-4.65%` | `-5.19%` gradual | CBO 2025: `-7.6%` |
+| C5 | Employer coverage, yearly average | `-3.54M` | `-1.48M` gradual | CBO 2024, 2025-34: `-3.5M` |
+| C6 | Marketplace, yearly average | `+6.88M` | `+5.57M` gradual | CBO 2024, 2025-34: `+6.9M` |
+| C7 | Credit per new enrollee (rough; uses a v0.3.15 split) | `$7,973`, 2027-36 | NA | CBO 2024, 2025-34: `$5,370` |
+| O1 | Insured, 2026 | `+3.07M` | `+3.59M` fixed offers | Urban 2025: `+4.77M` |
+| O2 | Individual coverage, 2026 | `+6.52M` | `+4.33M` fixed offers | Urban 2025: `+7.70M` |
+| O3 | Employer coverage, 2026 | `-3.73M` | `-0.85M` fixed offers | Urban 2025: `-3.22M` |
+| O4 | Premiums, 2026 (benchmark in PROMPT, average in Urban) | `-3.31%` | `-4.20%` fixed offers | Urban 2025: about `-5.7%` |
+
+Sources: [stage3_cross_model_comparison.csv](../../results/v05/stage3_cross_model_comparison.csv), [stage3_projections_9yr.csv](../../results/v05/stage3_projections_9yr.csv), and `results/v044/` for C2 and C7. CBO counts all ages. RAND's March 2022 study (`+2.95M`) followed only the individual market under earlier law, so it has no row.
 
 ---
 

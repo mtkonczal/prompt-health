@@ -129,7 +129,7 @@ Two focused `0.5.x` workstreams (`P05X-01` and `P05X-02` in [v06_proposals.csv](
 
 ## 6. Release check record
 
-All required checks from [v05_plan.md](../plans/v05_plan.md) and [AGENTS.md](../../AGENTS.md) are recorded below upon execution. All 43 official 0.5 deliverables and frozen 2027 files (with SHA-256 hashes, byte sizes, commands, seed `family_seed=20261125` / `family_draws=200`, and R/Python/PolicyEngine `2.153.8` versions) are indexed in [v05_release_manifest.csv](../../results/v05/v05_release_manifest.csv).
+All required checks from [v05_plan.md](../plans/v05_plan.md) and [AGENTS.md](../../AGENTS.md) are recorded below upon execution. All 45 official 0.5 deliverables and frozen 2027 files (with SHA-256 hashes, byte sizes, commands, seed `family_seed=20261125` / `family_draws=200`, and R/Python/PolicyEngine `2.153.8` versions) are indexed in [v05_release_manifest.csv](../../results/v05/v05_release_manifest.csv).
 
 | Release check | Command / verification | Status | Result & notes |
 |---|---|---|---|

@@ -11,13 +11,16 @@ PROMPT estimates what a health policy would do to coverage, premiums, employer p
 
 PROMPT was designed and directed by Mike Konczal and vibe coded with AI agents: Claude, Gemini, Codex and DeepSeek. Baseline taxes and eligibility for Medicaid, CHIP and premium tax credits come from [PolicyEngine US](https://github.com/PolicyEngine/policyengine-us), an open-source model of US tax and benefit rules.
 
-**Current version: 0.4.4, a public beta** (December 2026). [What's new](WHATS_NEW.md), in plain English, and the [full changelog](CHANGELOG.md).
+**Current version: 0.5.0, a public beta** (December 2026). The model and scores are the same as 0.4.4. This version adds tests against history and comparisons with other models. [What's new](WHATS_NEW.md), in plain English, and the [full changelog](CHANGELOG.md).
 
 - [Interactive report](prompt_report.html): results, comparisons and the full methods
 - [Slides](prompt_slides.html): thirteen slides on what goes in, how it runs and how it compares
 - [What the model covers](docs/policies.md): every policy, beside outside estimates, with the command to rerun it
 - [Results and known problems](docs/results_and_known_problems.md): which scores can be cited, and what's wrong
 - [Would CBO get our number?](docs/cbo_and_our_number.html): the credits score beside CBO's, and what today's premiums would add to CBO's
+- [Scorecard](docs/v05/historical_scorecard.html): does PROMPT match CBO, the real world and other models?
+- [Enhanced credits case study](docs/v05/enhanced_credits_case_study.html): what drives the main score, and why it differs from CBO's
+- [Comparison with other models](docs/v05/comparative_methods_reader_guide.html): PROMPT beside CBO, Urban and RAND, also as [slides](docs/v05/comparative_methods_reader_deck.html)
 - [Methods](docs/methods.md): how it works, with equations and code locations
 - [Roadmap](docs/roadmap.md): what comes next
 

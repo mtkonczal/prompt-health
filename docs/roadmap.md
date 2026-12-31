@@ -2,26 +2,24 @@
 
 PROMPT aims to produce independent estimates people can cite alongside CBO, Urban and RAND. We should be able to explain why we get a different answer and show what the historical evidence says about our assumptions.
 
-[0.4.4 is the current public beta](results_and_known_problems.md). The enhanced credit scores are citable. Medicaid work requirements and redeterminations remain under review. The other policies are drafts.
+[0.5.0 is the current public beta](results_and_known_problems.md). It uses the 0.4.4 model unchanged. The enhanced credit scores are citable. Medicaid work requirements and redeterminations remain under review. The other policies are drafts.
 
 ## 0.5 | Historical validation and comparative methods
 
-Start with enhanced credits. How many people gain coverage, how much does it cost, and which assumptions matter most? Keep the 0.4.4 model fixed while we answer those questions.
+**Released December 31, 2026.** We asked how many people gain coverage under enhanced credits, how much it costs, and which assumptions matter most, with the 0.4.4 model held fixed.
 
-| Work | What readers get |
+| Work | Result |
 |---|---|
-| [A. Historical validation](plans/v05_validation_protocol.md) | A reproducible scorecard showing successes, misses and limits on each comparison. The 2021 expansion gets an evidence table and a backcast if feasible |
-| [B. Comparative methods](plans/v05_comparative_methods.md) | A sourced comparison of PROMPT, CBO's HISIM2, Urban's HIPSM and RAND's COMPARE, a short research brief and a teaching deck |
-| [C. Enhanced credits](plans/v05_comparative_methods.md#c-enhanced-credits) | PROMPT's preferred coverage and cost estimates, sensitivities and a reconciliation with published estimates on comparable terms |
-| [D. Research priorities](plans/v05_plan.md) | A ranked list of changes worth testing and the evidence that would justify each one |
+| [A. Historical validation](plans/v05_validation_protocol.md) | The [scorecard](v05/historical_scorecard.html). The 2021 expansion couldn't be simulated, so it has an evidence table |
+| [B. Comparative methods](plans/v05_comparative_methods.md) | A [guide](v05/comparative_methods_reader_guide.html), [slides](v05/comparative_methods_reader_deck.html) and a [technical brief](v05/comparative_methods_brief.html) on PROMPT, CBO's HISIM2, Urban's HIPSM and RAND's COMPARE |
+| [C. Enhanced credits](plans/v05_comparative_methods.md#c-enhanced-credits) | A [case study](v05/enhanced_credits_case_study.html) with sensitivities and a reconciliation with CBO |
+| [D. Research priorities](plans/v05_plan.md) | A [decision memo](v05/v06_decision_memo.md) with ten ranked proposals and the evidence that would change our minds |
 
-A and B start together. C draws on both. A miss can limit what we claim about a policy. There is no minimum pass rate for releasing the model. Anyone can experiment privately without registering or publishing their runs.
-
-The [implementation plan](plans/v05_plan.md) sets the conditions for release. The longer technical paper follows in 0.5.x. The [2027 forecasts](../results/forecasts_2027/README.md) stay frozen.
+Still to come in 0.5.x: the longer technical paper, checks against insurers' rate filings, and more historical episodes where the data allow. The [2027 forecasts](../results/forecasts_2027/README.md) stay frozen.
 
 ## From 0.6 to 1.0
 
-Choose the next change based on the evidence from 0.5. Candidates include household demand, risk selection, employer offers and contributions, tax offsets and adjustment over time. Test changes separately against the frozen reference. Expand the historical record to the family glitch correction, mandate repeal and staggered Medicaid expansions, then the original ACA rollout if the inputs permit.
+The evidence from 0.5 points first to demand and renewals below 400% of poverty. Other candidates include risk selection, employer offers and contributions, tax offsets and adjustment over time. Test changes separately against the frozen reference. Expand the historical record to the family glitch correction, mandate repeal and staggered Medicaid expansions, then the original ACA rollout if the inputs permit.
 
 Before 1.0, seek outside replication and review of the methods, run instructions, empirical record and uncertainty around each citable estimate. Keep the scope of claims tied to the evidence. Follow the [project rules](../AGENTS.md) for every release.
 

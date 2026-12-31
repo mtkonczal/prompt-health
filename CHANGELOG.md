@@ -2,6 +2,23 @@
 
 Each entry says what changed, why, and how the main results moved. Full files for any version are at its git tag. For a shorter version in plain English, see [What's new](WHATS_NEW.md).
 
+## 0.5.0 (December 2026)
+
+Historical validation and comparative methods. The engine, settings, population files, expected answers and frozen 2027 forecasts are unchanged from 0.4.4 (`15ba1d8`), so every score is too. Saved 0.4.4 results stay in `results/v044/`; the new tables are in `results/v05/`.
+
+- **Protocol.** The tests, their comparability grades and the rules for reviewing a claim were fixed in `72d9a78` before the official runs. Most outcomes had been seen before, and each record says so. See `docs/plans/v05_stage1_test_records.md`.
+- **Historical scorecard.** 14 records in `results/v05/scorecard.csv`, from `choice_model/comparisons/v05_official_scorecard.R`. A clean rebuild of the 2025 files matches the pinned ones. The [written record](docs/v05/historical_scorecard.md) has the detail, and the [page](docs/v05/historical_scorecard.html) is built by `v05_scorecard_page.R`.
+    - The page leads with CBO, then history, then Urban. The eleven model comparisons were added on December 31, after the registered tests, and aren't graded.
+    - Both triggers for reviewing demand below 400% of poverty fired: Marketplace enrollment for that group, -21.8%, past the -17% cutoff (plan selections fell 3.6%), and silver loading at 250 to 300% of poverty, +23.7% against +7.9% (SE 3.5).
+    - Separately, February paid Marketplace enrollment at all incomes is a material discrepancy: -23.1% against -12.0%.
+    - Worker take-up of employer coverage is -0.106, just outside the published range of -0.10 to -0.03. It was -0.087 in 0.3.
+    - The 2021-22 credit expansion couldn't be simulated. The evidence table is there instead.
+- **Enhanced credits case study.** Nine one-year runs and 13 nine-year runs, one of which doesn't converge and is reported as such. On our reconstructions of CBO's 2025 premiums, the FY2027 to 2035 cost falls from $468.1B to between $353.8B and $373.6B, which closes 67% to 81% of the $141.7B gap. Those runs land 0.9% to 2.1% under their premium targets. A rough correction gives 61% to 74%.
+- **Employer tax offset.** Over similar years, PROMPT recovers about as much tax per person leaving employer coverage as CBO's June 2024 estimate implies ($2,846 against about $2,886 a year). That doesn't support the tax offset as the main lead on the rest of the gap, as earlier pages suggested.
+- **Comparative methods.** A brief, a reader guide, two slide decks and a 53-claim source matrix on PROMPT, CBO's HISIM2, Urban's HIPSM and RAND's COMPARE.
+- **Next steps.** Ten ranked proposals, with tests that could change our minds, in `results/v05/v06_proposals.csv` and the [decision memo](docs/v05/v06_decision_memo.md). The memo recommends keeping the two credits scores citable with three caveats. No citation status has changed.
+- **Release manifest.** `results/v05/v05_release_manifest.csv` lists each 0.5 file with its SHA-256, command and versions.
+
 ## 0.4.4 (December 2026)
 
 The population files are rebuilt, couples are charged the right premium when they choose coverage, and the model is fit once more. The published estimates it is fit to are the same. These are PROMPT's scores, not CBO's.

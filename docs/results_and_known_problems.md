@@ -1,5 +1,7 @@
 # Results and known problems
 
+**Version 0.5.0 uses the 0.4.4 model unchanged, so every score here is the same.** It adds the tests and comparisons under [What 0.5 found](#what-05-found).
+
 Version 0.4.4 rebuilt the population files, fixed what couples pay when they choose coverage, and fit the behavioral settings once more to the same published estimates. The headline scores barely moved. [The changelog](../CHANGELOG.md) has every fix and the settings before and after. The settings are in `choice_model/settings.R`.
 
 ## Rerunning the ten-year results
@@ -40,6 +42,13 @@ Nine fiscal years, 2027 to 2035:
 The close baseline match hides two offsetting misses: 8% fewer enrollees and 10% more spent on each.
 
 **Do not cite the public option, Medicare buy-in, MediKids, mandate or Medicare for America results.** Older public option, buy-in and MediKids scores didn't match the bills. New versions that follow the bills have been run on these settings, but they are drafts. [What the model covers](policies.md) has every policy, its result and how it was modeled.
+
+## What 0.5 found
+
+- **Demand below 400% of poverty looks too strong.** For this group, PROMPT estimates a 21.8% fall in Marketplace enrollment as the enhanced credits expired. Plan selections fell 3.6%, but selections and paid enrollment differ. Silver loading points the same way (item 2 below). Across all incomes, PROMPT estimates a 23.1% fall, and paid enrollment fell 12.0% from February 2025 to February 2026. Both comparisons are partial: PROMPT leaves out people 65 and older and automatic renewals, and it doesn't predict a particular month. [Scorecard](v05/historical_scorecard.html)
+- **The employer response is untested.** Dropped offers account for 77% of the employer coverage lost under permanent credits. Quote the range beside the main score: +3.07M and $42.1B with a full response in 2026, +3.56M and $38.1B in year one of a gradual one, +3.59M and $37.8B with offers fixed.
+- **Premiums explain about 67% to 81% of the gap with CBO,** or 61% to 74% after a rough correction for runs that landed under their premium targets. This is 0.4.4's version of the 57% to 69% in item 1, which came from 0.4.1. [Case study](v05/enhanced_credits_case_study.html)
+- **The employer tax offset no longer looks like the best lead on the rest.** Over similar years PROMPT recovers about as much per person as CBO's June 2024 estimate implies. CBO hasn't published the offset in its 2025 score, so this isn't settled. Item 1 predates this finding.
 
 ## Known problems
 
